@@ -117,5 +117,22 @@ export class ModelsEffects {
     )
   );
 
+  deleteModel$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteModel),
+      concatMap((_action) => {
+        return this.modelsService.deleteModel(_action.model).pipe(
+          map((psetResponse) => {
+            let model = psetResponse['props'] as Model3D;
+            return ModelsActions.deleteModelSuccess({ modelId: model.id });
+          }),
+          catchError((error) => {
+            return of(ModelsActions.deleteModelError(error));
+          })
+        );
+      })
+    )
+  );
+
   constructor(private actions$: Actions, private modelsService: ModelsService) {}
 }

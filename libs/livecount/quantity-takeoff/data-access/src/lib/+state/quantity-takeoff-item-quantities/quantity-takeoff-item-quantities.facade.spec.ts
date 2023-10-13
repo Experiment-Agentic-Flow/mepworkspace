@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
@@ -26,7 +27,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesCount, {
-        quantityTakeoffId: '1', 
+        quantityTakeoffId: '1',
         value: 1,
       });
 
@@ -43,7 +44,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesElementSurfaceArea, {
-        quantityTakeoffId: '1', 
+        quantityTakeoffId: '1',
         value: 1,
       });
 
@@ -60,7 +61,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesHeight, {
-        quantityTakeoffId: '1', 
+        quantityTakeoffId: '1',
         value: 1,
       });
 
@@ -77,7 +78,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesPerimeter, {
-        quantityTakeoffId: '1', 
+        quantityTakeoffId: '1',
         value: 1,
       });
 
@@ -94,7 +95,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesWidth, {
-        quantityTakeoffId: '1', 
+        quantityTakeoffId: '1',
         value: 1,
       });
 
@@ -115,7 +116,9 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       subject.countUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: {quantityTakeoffId: '1', value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({
+          value: { quantityTakeoffId: '1', value: 1 },
+        })
       );
     });
   });
@@ -129,7 +132,9 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       subject.widthUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: { quantityTakeoffId: '1', value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({
+          value: { quantityTakeoffId: '1', value: 1 },
+        })
       );
     });
   });
@@ -143,7 +148,9 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       subject.elementSurfaceAreaUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: { quantityTakeoffId: '1', value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({
+          value: { quantityTakeoffId: '1', value: 1 },
+        })
       );
     });
   });
@@ -157,7 +164,9 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       subject.heightUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: { quantityTakeoffId: '1', value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({
+          value: { quantityTakeoffId: '1', value: 1 },
+        })
       );
     });
   });
@@ -171,7 +180,9 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       subject.perimeterUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: { quantityTakeoffId: '1', value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({
+          value: { quantityTakeoffId: '1', value: 1 },
+        })
       );
     });
   });
@@ -194,10 +205,12 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.setActiveQuantity('count', 'count');
+      subject.setActiveQuantity('count', QuantityAnnotationType.count);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.setActiveQuantity({ quantity: { name: 'count', annotationType: 'count' } })
+        QuantityTakeoffItemQuantitiesAction.setActiveQuantity({
+          quantity: { name: 'count', annotationType: QuantityAnnotationType.count },
+        })
       );
     });
   });

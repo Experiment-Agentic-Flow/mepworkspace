@@ -7,13 +7,12 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
- } from '@hcworkspace/sxui/procurement-projects/model';
+} from '@hcworkspace/sxui/procurement-projects/model';
 import * as SxuiProjectsActions from './projects.actions';
-import { SxuiProjectsState, reducer } from './projects.reducer';
+import { reducer, SxuiProjectsState } from './projects.reducer';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('Projects Reducer', () => {
-
   const mockErpProjectsResponse = {
     itemCount: 2,
     items: [
@@ -110,7 +109,6 @@ describe('Projects Reducer', () => {
 
   describe('projectDistributorDeleted ', () => {
     it('Should delete distribuitor from state', () => {
-
       const distributors = [
         { name: 'First Distributor', relationshipId:'1' },
         { name: 'Second Distributor', relationshipId:'2'},
@@ -169,6 +167,20 @@ describe('Projects Reducer', () => {
       const result = reducer(initialState as any, action);
 
       expect(result.selectedBom).toEqual(selectedBom);
+    });
+  });
+
+  describe('Selected bom lines ', () => {
+    it('should set selectedBomLines object on selectedBomLines acction', () => {
+      const initialState = {
+        selectedBom: undefined,
+      };
+
+      const selectedBomLines = ['id-1', 'id-2'] as string[];
+      const action = SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines });
+      const result = reducer(initialState as any, action);
+
+      expect(result.selectedBomLines).toEqual(selectedBomLines);
     });
   });
 
@@ -295,6 +307,19 @@ describe('Projects Reducer', () => {
         action
       );
       expect(result.bomLines.items).toEqual([]);
+    });
+  });
+
+  describe('Search Opened from BOM', () => {
+    it('Should set the searchOpenedFromBomPage flag when the action was triggered', () => {
+      const initialState = {
+        searchOpenedFromBomPage: false,
+      };
+
+      const action = SxuiProjectsActions.searchOpenedFromBomPage({ searchOpenedFromBomPage: true });
+      const result = reducer(initialState as any, action);
+
+      expect(result.searchOpenedFromBomPage).toEqual(true);
     });
   });
 });
