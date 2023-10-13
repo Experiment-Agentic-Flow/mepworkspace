@@ -1,4 +1,3 @@
-import { Observable } from 'rxjs';
 import { OrderLineResponse, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
@@ -58,7 +57,11 @@ export class OrdersEffects {
           }),
           catchError((response) => {
             const errors: Object = response.error.errors;
-            const reason = errors[Object.keys(errors)[0]][0];
+            let reason = errors[Object.keys(errors)[0]][0];
+
+            if(reason.includes('Identifier')) {
+              reason = reason.replace('Identifier', 'Catalog Number');
+            }
 
             return of(OrdersActions.syncOrderFailure({ reason: reason }));
           })
