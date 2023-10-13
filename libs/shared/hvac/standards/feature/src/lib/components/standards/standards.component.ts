@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { PressureClass, Shape, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -30,7 +30,7 @@ import cloneDeep from 'lodash/cloneDeep';
   templateUrl: './standards.component.html',
   styleUrls: ['./standards.component.scss'],
 })
-export class StandardsComponent implements OnInit, OnDestroy {
+export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
   @ViewChild('importDialog') importDialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
@@ -68,10 +68,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private readonly projectsFacade: ProjectsFacade,
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService,
+    private cdref: ChangeDetectorRef,
     private route: ActivatedRoute
   ) {
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
     this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
+  }
+
+  ngAfterContentChecked() {
+    this.cdref.detectChanges();
   }
 
   ngOnInit(): void {
