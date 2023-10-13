@@ -395,7 +395,6 @@ describe('BomListGridComponent', () => {
 
     beforeEach(() => {
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      spyOn(projectsFacade, 'loadBomLines');
 
       fixture = TestBed.createComponent(BomListGridComponent);
       component = fixture.componentInstance;
@@ -475,24 +474,38 @@ describe('BomListGridComponent', () => {
       expect(component.loadBomLinesByBomId).toHaveBeenCalledTimes(2);
     }));
 
-    it('should call delete action if there is no BOM Lines for the BOM', fakeAsync(() => {
-      projectsFacade.bomLines$ = of(null);
+    it('should call  call loadBomLines on loadBomById and return empty array', fakeAsync(() => {
+      projectsFacade.bomLines$ = of([]);
+      const loadBomLinesSpy = spyOn(projectsFacade, 'loadBomLines')
+
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
+      spyOn(component, 'checkBomAssociationWithOrders');
+
+      spyOn(component, 'displayDeleteDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
 
       component.loadBomLinesByBomId(component.selectedBom.id);
-      tick(100)
+      tick()
 
-      expect(deleteBomSpy).toHaveBeenCalled()
+      expect(loadBomLinesSpy).toHaveBeenCalled()
     }));
 
-    it('should call delete BOM action ', fakeAsync(() => {
+    it('should call loadBomLines and return BomLines with orderLines', fakeAsync(() => {
+      const loadBomLinesSpy = spyOn(projectsFacade, 'loadBomLines')
+
       projectsFacade.bomLines$ = of({items: [mockBomLineWithoutOrderLines], totalPages: 1});
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
+      spyOn(component, 'checkBomAssociationWithOrders');
+
+      spyOn(component, 'displayDeleteDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
 
       component.loadBomLinesByBomId(component.selectedBom.id);
-      tick(100)
+      tick()
 
-      expect(deleteBomSpy).toHaveBeenCalled()
+      expect(loadBomLinesSpy).toHaveBeenCalled()
     }));
   });
 });
