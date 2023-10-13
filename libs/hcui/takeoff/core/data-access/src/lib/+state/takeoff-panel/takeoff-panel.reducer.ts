@@ -33,7 +33,7 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: false,
   })),
-  on(CoreTakeoffAction.assemblyLoadedForEdit, (state) => ({
+  on(CoreTakeoffAction.contentLoadingForEdit, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: true,

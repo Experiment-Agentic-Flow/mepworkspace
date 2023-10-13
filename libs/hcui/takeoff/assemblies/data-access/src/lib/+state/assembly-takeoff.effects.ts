@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -92,57 +92,14 @@ export class AssemblyTakeoffEffects {
     )
   );
 
-  private mapEstimateLineItemToAssembly(item: EstimateLineItem): Assembly {
-    return {
-      assemblyType: item.assemblyType,
-      catalog: item.catalog,
-      description: item.itemDescription,
-      itemId: item.itemId,
-      items: [],
-      measureType: item.measureType,
-    }
-  }
-  
-  private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem): AssemblyItem {
-    return {
-      catalog: item.catalog,
-      catalogNumber: item.catalogNumber,
-      frequency: item.assemblyItemFrequency,
-      frequencyManuallyChanged: false, //???
-      itemDescription: item.itemDescription,
-      itemId: item.itemId, //??? id or itemId
-      itemType: item.itemType,
-      laborHours: item.laborTotal,
-      laborQuantity: item.laborQuantity,
-      manufacturer: item.manufacturer,
-      material: item.material,
-      measureType: item.measureType,
-      priceQuantity: item.priceQuantity,
-      quantity: item.quantity, //??? quantity or totalQuantity
-      quantityManuallyChanged: false, //???
-      size: item.sizeString,
-      totalQuantity: item.quantity, //??? quantity or totalQuantity
-      unitPrice: item.unitPrice,
-    }
-  }
-
-  private mapEstimateLineItemsToAssemblyContentItems(content: EstimateLineItem[]): AssemblyItem[] {
-    const assemblyItems: AssemblyItem[] = content.map((item) => {
-      return this.mapEstimateLineItemToAssemblyItem(item);
-    });
-  
-    return assemblyItems;
-  }
-
   loadAssemblyForEdit$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
       concatMap((action) =>
         this.estimateItemService.getAssemblyContents(action.assembly.estimateId, action.assembly.id).pipe(
           map((content) => {
-            const assemblyContent = this.mapEstimateLineItemToAssembly(action.assembly);
-            assemblyContent.items = this.mapEstimateLineItemsToAssemblyContentItems(content);
-            return AssemblyAction.assemblyLoaded({ assembly: assemblyContent });
+            const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly(action.assembly, content);
+            return AssemblyAction.assemblyLoaded({ assembly: assembly });
           }),
           catchError((error) => {
             return of(CoreTakeoffAction.contentLoadingFailure({ error }));
@@ -152,10 +109,10 @@ export class AssemblyTakeoffEffects {
     )
   );
 
-  assemblyLoadedForEdit$ = createEffect(() =>
+  assemblyLoadingForEdit$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
-      map((action) => CoreTakeoffAction.assemblyLoadedForEdit())
+      map((action) => CoreTakeoffAction.contentLoadingForEdit())
     )
   );
 

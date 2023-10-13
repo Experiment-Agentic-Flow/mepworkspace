@@ -84,6 +84,7 @@ describe('AssemblyTakeoffEffects', () => {
 
   const mockAssemblyItem = () => {
     const assemblyItem: AssemblyItem = {
+      id: undefined,
       frequency: 1,
       catalogNumber: 'cat-no',
       itemType: 'item-type',
@@ -353,18 +354,18 @@ describe('AssemblyTakeoffEffects', () => {
     }));
   });
   
-  describe('assemblyLoadedForEdit$', () => {
-    it('should dispatch CoreTakeoffAction.assemblyLoadedForEdit action', fakeAsync(() => {
+  describe('assemblyLoadingForEdit$', () => {
+    it('should dispatch CoreTakeoffAction.contentLoadingForEdit action', fakeAsync(() => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
-      effect.assemblyLoadedForEdit$.subscribe((action) => emits.push(action));
+      effect.assemblyLoadingForEdit$.subscribe((action) => emits.push(action));
 
       // Act
       actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "abc", id: "123" } as any }));
       tick(100);
 
       // Assert
-      expect(emits[0]).toEqual(CoreTakeoffAction.assemblyLoadedForEdit());
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForEdit());
     }));
   });
 
