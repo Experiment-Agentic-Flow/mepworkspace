@@ -73,6 +73,7 @@ describe('AssemblyTakeoffEffects', () => {
 
   const mockAssemblyItem = () => {
     const assemblyItem: AssemblyItem = {
+      estimateLineItemId: 'id',
       assemblyItemId: 'id1',
       frequency: 1,
       catalogNumber: 'cat-no',
