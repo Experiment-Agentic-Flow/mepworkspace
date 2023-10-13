@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { Subject, combineLatest } from 'rxjs';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { StateService } from '../application-services/state.service';
 
@@ -19,9 +19,18 @@ export class FavoriteListsContainerComponent {
   ngOnInit(): void {}
 
   constructor(private favoriteListsFacade: FavoriteListsFacade, private stateService: StateService) {
-    this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      this.availableIndustries = settings.selectedIndustries;
-    });
+    combineLatest([
+      this.stateService.hvacFeatureEnabled$,
+      this.stateService.applicationSettings$,
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([hvacFeatureEnabled, settings]) => {
+        this.availableIndustries = hvacFeatureEnabled
+        ? settings.selectedIndustries
+        : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
+      })
+    ).subscribe();
+
     this.favoriteListsFacade.activeIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeIndustry) => {
       this.categories = [this.defaultCategory, DiscriminatorIndustry[activeIndustry]];
     });
