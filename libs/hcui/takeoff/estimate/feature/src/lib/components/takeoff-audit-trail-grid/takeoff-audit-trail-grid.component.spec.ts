@@ -480,7 +480,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('deleteSelectedRow()', () => {
-    it('should emit a removeRow event if the selected item has annotations', () => {
+    it('should emit a removeRow event if the selected item is an automatic fitting and has an annotation', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -513,48 +513,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
       expect(removeRowSpy).toHaveBeenCalledWith(selectedRowData);
-    });
-
-    it('should call deleteLineItem if the selected item has no annotations', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'createToast');
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jasmine
-            .createSpy('getSelectedRowsData')
-            .and.returnValue([{ id: '123456', isAutomaticFitting: true }]),
-        },
-      };
-
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456', isAutomaticFitting: true }] });
-      const removeRowSpy = spyOn(component.removeRow, 'emit');
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
-      const deleteLineItemSpy = spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      fixture.detectChanges();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-      item.itemClicked(undefined);
-      fixture.detectChanges();
-
-      expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
-      expect(deleteLineItemSpy).toHaveBeenCalledWith('123456');
-      expect(removeRowSpy).not.toHaveBeenCalled();
-      expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -2171,6 +2129,45 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
         annotationGroupId: selectedRowData.annotationGroupId,
+        estimateId: selectedRowData.estimateId,
+      };
+      expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
+    });
+
+    it('should call startDeleteTakeoff and start the spinner when estimateLineItem.isAutomaticFitting is true but has no annotation on deleteSelectedRow', () => {
+      const stateService = TestBed.inject(StateService);
+      const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const selectedRowData = { id: '123456', estimateId: '112', isAutomaticFitting: true };
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '31', quantity: 10 }, selectedRowData],
+        },
+      });
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
+            refresh() {},
+          },
+        },
+      };
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+      fixture.detectChanges();
+
+      component.deleteSelectedRow();
+
+      const expectedDeleteItem = {
+        estimateLineItemId: selectedRowData.id,
+        annotationGroupId: undefined,
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);

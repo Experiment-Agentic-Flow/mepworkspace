@@ -473,27 +473,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
-
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
-    if (!estimateLineItem.isAutomaticFitting) {
-      this.stateService.startDeleteTakeoff({
-        estimateLineItemId: estimateLineItem.id,
-        annotationGroupId: estimateLineItem.annotationGroupId,
-        estimateId: estimateLineItem.estimateId,
-      });
-      this.onToggleSpinner(true);
-      return;
-    }
 
-    //Let Graphical takeoff handle deleting the row
-    if (selectedRowsData[0].annotationGroupId) {
+    if(estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
+      //let graphical takeoff handle deleting the row
       this.removeRow.emit(selectedRowsData[0]);
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
-    } else {
-      this.estimateTakeoffFacade.deleteLineItem(this.selectedRows.value[0].id);
-      this.deleteSuccess(selectedRowsData[0].itemDescription);
+      return;
     }
+
+    this.stateService.startDeleteTakeoff({
+      estimateLineItemId: estimateLineItem.id,
+      annotationGroupId: estimateLineItem.annotationGroupId,
+      estimateId: estimateLineItem.estimateId,
+    });
+    this.onToggleSpinner(true);
   }
 
   duplicateSelectedRow() {

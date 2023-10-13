@@ -73,9 +73,6 @@ describe('GraphicalTakeoffStateService', () => {
       isUkLicenseFlag$: of(false),
       featureAutomaticFittings$: of(),
       license$: of(),
-      get featureDeleteTakeoffSaga$() {
-        return EMPTY;
-      },
       featureDevAutomaticFittingsPreview$: of(),
     };
 

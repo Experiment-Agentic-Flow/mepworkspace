@@ -1877,7 +1877,7 @@ describe('GraphicalTakeoffComponent', () => {
     { deleteErrorInformation: null },
     { deleteErrorInformation: { errorMessage: undefined } },
   ].forEach((item) => {
-    it(`should not call refreshGrid and stop the spinner when deleteErrorInformation$ is undefined`, () => {
+    it(`should not stop the spinner when deleteErrorInformation$ is undefined`, () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
@@ -1890,20 +1890,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
     });
-  });
-
-  it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
-
-    const component = fixture.componentInstance;
-    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
-
-    fixture.detectChanges();
-
-    expect(onToggleSpinnerSpy).toHaveBeenCalled();
   });
 
   describe('setDetailWhenIsLinkToEstimateStep()', () => {
