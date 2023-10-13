@@ -1,0 +1,40 @@
+<sysque-popup  
+  [visible]="visible"
+  [componentTitle]="componentTitle"
+  [width]="width"
+  [height]="height"
+  [dragEnabled]="dragEnabled"
+  [hideOnOutsideClick]="hideOnOutsideClick"
+  [showCloseButton]="showCloseButton"
+  (onHiding)="closeWindow()"   
+>
+<div class="content-container">
+    <label class="path-label">{{data.pathLabel}}</label>
+    <div>
+        <input #input type="text" (keyup)="onKey($event)" [ngClass]="[isDisabledPath ? 'path-file-disabled' : 'path-file-enabled']" [disabled]="isDisabledPath"/>
+        <input type="file" webkitdirectory class="file-input" (change)="onFileSelected($event)" #fileUpload/>
+        <button class="icon-button" (click)="fileUpload.click()">
+            <img
+              class="icon"
+              src="assets/img/Save Search.png"
+            />
+        </button>
+    </div>
+    <sysque-alert class="warning-alert" [message]="warningMessage" [isDissmisible]="true" [type]="warning" *ngIf="warningMessage" (click)="onDismissClick()"></sysque-alert>
+  </div>
+
+<div class="bottom-container">
+    <dx-button
+      id="revert-button"
+      class="revert-container"
+      text="{{data.revertName}}"
+      (click)="onRevertClick()"
+    ></dx-button>
+    <dx-button
+      id="apply-button"
+      class="apply-container-enabled"
+      text="{{data.applyName}}"
+      [disabled]="isDisabledButton"
+    ></dx-button>
+</div>
+</sysque-popup>

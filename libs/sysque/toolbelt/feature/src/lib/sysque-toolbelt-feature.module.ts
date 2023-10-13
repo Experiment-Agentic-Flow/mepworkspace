@@ -33,9 +33,12 @@ import { CableTraySystemComponent } from './components/system-options/cable-tray
 import { SelectSystemComponent } from './components/select-system/select-system.component';
 import { PanelSystemComponent } from './components/system-options/panel-system/panel-system.component';
 import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
-import { SysqueCheckBoxContainerComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-check-box-container/sysque-check-box-container.component';
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
+import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
+import { ConfigurationLocationInfo } from './models/configuration-location-model';
+import { SysqueAlertComponent } from './../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
+import { SysQuePopupComponent } from './../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 
 @NgModule({
   imports: [
@@ -71,11 +74,13 @@ import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data
     PanelSystemComponent,
     CategoryScopeComponent,
     RootPathSelectorComponent,
-    
+    ConfigurationLocationComponent,
+    ConfigurationLocationInfo,
     ApplyPanelDataComponent,
-
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent
+    RemoveSystemComponent,
+    SysqueAlertComponent,
+    SysQuePopupComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -91,7 +96,10 @@ import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data
     PanelSystemComponent,
     CableTraySystemComponent,
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent
+    RemoveSystemComponent,
+    ConfigurationLocationComponent,
+    SysqueAlertComponent,
+    SysQuePopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
