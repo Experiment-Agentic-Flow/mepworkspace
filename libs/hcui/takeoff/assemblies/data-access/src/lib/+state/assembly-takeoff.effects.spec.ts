@@ -313,9 +313,10 @@ describe('AssemblyTakeoffEffects', () => {
         description: undefined,
         itemId: undefined,
         items: [{
+          id: undefined,
           catalog: undefined, 
           catalogNumber: undefined, 
-          frequency: undefined, 
+          frequency: 1, 
           frequencyManuallyChanged: false, 
           itemDescription: undefined, 
           itemId: undefined, 
@@ -329,7 +330,7 @@ describe('AssemblyTakeoffEffects', () => {
           quantity: undefined, 
           quantityManuallyChanged: false, 
           size: undefined, 
-          totalQuantity: undefined, 
+          totalQuantity: 0, 
           unitPrice: undefined 
         }],
         measureType: undefined
