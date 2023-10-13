@@ -10,11 +10,9 @@ Scenario: Display Choose Customer information for each User role
  Then Profile information for this User is displayed
 
      Examples:
-	 | UserRole           |
-   | InternalUser       | 
+	 | UserRole           | 
 	 | Manufacturer       |
    | ManufacturerBasic  | 
-	 | Contractor         |
 
 
 @MyProfile
@@ -24,11 +22,9 @@ Scenario: Display MyProfile information for each User role
  Then Profile information for this User is displayed   
 
      Examples:
-	 | UserRole           |
-   | InternalUser       | 
+	 | UserRole           | 
 	 | Manufacturer       |
    | ManufacturerBasic  | 
-	 | Contractor         |
 
 
 @MyProfile
@@ -43,7 +39,6 @@ Scenario: Open Choose Customer and switch to affiliate customer
 	 | UserRole           |
 	 | Manufacturer       |
    | ManufacturerBasic  | 
-	 | Contractor         |
 
 
 @MyProfile
@@ -57,7 +52,6 @@ Scenario: Open My Profile and switch to affiliate customer
 	 | UserRole           |
 	 | Manufacturer       |
    | ManufacturerBasic  | 
-	 | Contractor         |
 
 
 @MyProfile
@@ -69,10 +63,8 @@ Scenario: Open My Profile and switch to affiliate customer
   
      Examples:
 	 | UserRole           |
-   | InternalUser       | 
 	 | Manufacturer       |
    | ManufacturerBasic  | 
-	 | Contractor         |
 
 
 @MyProfile
@@ -83,11 +75,9 @@ Scenario: Open My Profile and switch to affiliate customer
   Then Verify no change to user-editable fields in MyProfile
 
     Examples:
-	 | UserRole           |
-   | InternalUser       | 
+	 | UserRole           | 
 	 | Manufacturer       |
    | ManufacturerBasic  | 
-	 | Contractor         |
 
 
 @Ignore

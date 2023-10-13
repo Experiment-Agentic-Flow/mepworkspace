@@ -24,15 +24,18 @@ namespace analyticsPortal_e2e.Helper
       _output = output;
     }
 
-    public ProfileData CaptureMyProfileData(string modalName)   // populate ProfileData struct from text and data-values captured from the modal
-    {                 
+    public ProfileData CaptureMyProfileData(string modalName, string role)   // populate ProfileData struct from text and data-values captured from the modal
+    {
+      //_myProfilePage.WaitMyProfileAffiliateControl();      // if (role == "InternalUser")
+      //_waitHelper.PowerNap("large");
+
       if (modalName == "Choose Customer")
       {
         ProfileData capturedData = new ProfileData
         {
           modalTitle = _myProfilePage.CaptureModalTitle(),
-          companyName = ""
-          //capturedData.affiliates = new List<string>;
+          companyName = _myProfilePage.GetChooseCompanyName(),
+          affiliates = _myProfilePage.GetChooseCompanyAffiliate()
         };
         return capturedData;
       }
@@ -41,11 +44,12 @@ namespace analyticsPortal_e2e.Helper
         ProfileData capturedData2 = new ProfileData
         {
           modalTitle = _myProfilePage.CaptureModalTitle(),
-          firstName = "",
-          lastName = "",
-          email = "",
-          userRole = "",
-          companyName = ""
+          userName = _myProfilePage.GetMyProfileUserName(),
+          email = _myProfilePage.GetMyProfileEmailAddress(),
+          userRole = _myProfilePage.GetMyProfileUserRole(),
+          companyName = _myProfilePage.GetMyProfileCompanyName(),
+          jobTitle = _myProfilePage.GetMyProfileJobTitle(),
+          phoneNumber = _myProfilePage.GetMyProfilePhoneNumber()
         };
         return capturedData2;
       }
