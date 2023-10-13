@@ -26,7 +26,7 @@ describe('Takeoff Labor Selectors', () => {
   describe('getQuantityTakeoffItemDetialsState', () => {
     it('should return the takeoff Item Details state', () => {
       quantityTakeoffItemDetailsState.itemDescription = 'item 1';
-      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.manual;
+      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.other;
       quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = false;
 
       const result = TakeoffItemDetailsQuery.getQuantityTakeoffItemDetialsState(storeState);
@@ -38,7 +38,7 @@ describe('Takeoff Labor Selectors', () => {
   describe('getQuantityTakeoffItemDetails', () => {
     it('should return the takeoff Item Details', () => {
       quantityTakeoffItemDetailsState.itemDescription = 'item 1';
-      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.manual;
+      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.other;
       quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = false;
 
       const result = TakeoffItemDetailsQuery.getQuantityTakeoffItemDetails(storeState);
@@ -50,7 +50,7 @@ describe('Takeoff Labor Selectors', () => {
   describe('getIsItemDescriptionUniqueError', () => {
     it('should return the Item Desc Unique Error', () => {
       quantityTakeoffItemDetailsState.itemDescription = 'item 1';
-      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.manual;
+      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.other;
       quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = true;
 
       const result = TakeoffItemDetailsQuery.getIsItemDescriptionUniqueError(storeState);
@@ -62,7 +62,7 @@ describe('Takeoff Labor Selectors', () => {
   describe('getItemDescription', () => {
     it('should return the Item Description', () => {
       quantityTakeoffItemDetailsState.itemDescription = 'item 1';
-      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.manual;
+      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.other;
       quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = true;
 
       const result = TakeoffItemDetailsQuery.getItemDescription(storeState);
@@ -74,7 +74,7 @@ describe('Takeoff Labor Selectors', () => {
   describe('getItemType', () => {
     it('should return the Item type', () => {
       quantityTakeoffItemDetailsState.itemDescription = 'item 1';
-      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.manual;
+      quantityTakeoffItemDetailsState.itemType = QuantityTakeoffItemType.other;
       quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = true;
 
       const result = TakeoffItemDetailsQuery.getItemType(storeState);
