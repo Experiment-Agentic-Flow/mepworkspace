@@ -170,6 +170,20 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('Selected bom lines ', () => {
+    it('should set selectedBomLines object on selectedBomLines acction', () => {
+      const initialState = {
+        selectedBom: undefined,
+      };
+
+      const selectedBomLines = ['id-1', 'id-2'] as string[];
+      const action = SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines });
+      const result = reducer(initialState as any, action);
+
+      expect(result.selectedBomLines).toEqual(selectedBomLines);
+    });
+  });
+
   describe('Bom unloaded ', () => {
     it('Should set the selected bom to be null', () => {
       const initialState = {

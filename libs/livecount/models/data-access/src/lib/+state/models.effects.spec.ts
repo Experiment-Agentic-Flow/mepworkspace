@@ -275,4 +275,32 @@ describe(ModelsEffects.name, () => {
     });
   });
 
+  describe('deleteModel$', () => {
+    it('should dispatch deleteModelSuccess', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceResponse: TC.ServiceResponse<TC.PSetResponse> = <any>{
+        props: model,
+      };
+      const serviceSpy = spyOn(serviceStub, 'deleteModel').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', { a: ModelsActions.deleteModel({ model }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.deleteModelSuccess({ modelId: model.id }),
+      });
+
+      expect(effects.deleteModel$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit an error action when there has been error deleting model', () => {
+      actions = hot('a', { a: ModelsActions.deleteModel({ model }) });
+
+      const serviceStub = TestBed.inject(ModelsService);
+      spyOn(serviceStub, 'deleteModel').and.returnValue(throwError('test-error'));
+
+      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
+
+      subject.deleteModel$.subscribe((result) => expect(result.type).toEqual(ModelsActions.deleteModelError.type));
+    });
+  });
 });
