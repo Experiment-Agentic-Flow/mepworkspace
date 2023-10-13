@@ -47,7 +47,7 @@ describe('TakeoffItemGridComponent', () => {
     selectedRowItem$: of({
       id: '1',
       itemDescription: 'item',
-      itemType: QuantityTakeoffItemType.manual,
+      itemType: QuantityTakeoffItemType.other,
       estimateId: '1',
     }),
     isTakeoffManagerLoaded$: EMPTY,
@@ -129,7 +129,7 @@ describe('TakeoffItemGridComponent', () => {
     const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     const getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration');
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.manual);
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
@@ -331,7 +331,7 @@ describe('TakeoffItemGridComponent', () => {
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
       let spy = spyOn(facade, 'rowSelected');
-      let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual, estimateId: '1' };
+      let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, estimateId: '1' };
       component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
@@ -457,7 +457,7 @@ describe('TakeoffItemGridComponent', () => {
     ];
 
     component.itemTypes = [
-      { id: 'manual', name: 'manual' },
+      { id: 'other', name: 'Other' },
       { id: 'window', name: 'Window' },
     ];
 
