@@ -19,6 +19,7 @@ describe('AssemblyItemsGridComponent', () => {
 
   const assemblyItemsSubject = new BehaviorSubject<AssemblyItem[]>([
     {
+      estimateLineItemId: 'eliid1',
       assemblyItemId: 'id1',
       itemId: 'item1',
       itemType: 'item-type' ,
@@ -382,6 +383,7 @@ describe('AssemblyItemsGridComponent', () => {
 
     assemblyItemsSubject.next([
       {
+        estimateLineItemId: 'eliid1',
         assemblyItemId: 'id1',
         itemId: 'item1',
         catalog: Catalog.Assemblies,
@@ -403,6 +405,7 @@ describe('AssemblyItemsGridComponent', () => {
 
     expect(component.gridOptions.dataSource).toEqual([
       {
+        estimateLineItemId: 'eliid1',
         assemblyItemId: 'id1',
         itemId: 'item1',
         itemType: 'item-type',

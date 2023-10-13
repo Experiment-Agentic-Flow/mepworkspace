@@ -111,6 +111,7 @@ describe('AssemblyMapperService', () => {
     const result = subject.mapContentItemToAssemblyItem(assemblyItemContent);
 
     expect(result).toEqual({
+      estimateLineItemId: result.estimateLineItemId,
       assemblyItemId: result.assemblyItemId,
       catalog: assemblyItemContent.catalog,
       catalogNumber: assemblyItemContent.catalogNumber,
@@ -141,7 +142,8 @@ describe('AssemblyMapperService', () => {
 
     // Assert
     expect(result).toEqual({
-      assemblyItemId: componentLine.id,
+      estimateLineItemId: componentLine.id,
+      assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
       frequency: 0,
       itemDescription: componentLine.itemDescription,
@@ -164,6 +166,7 @@ describe('AssemblyMapperService', () => {
     const subject = TestBed.inject(AssemblyMapperService);
     
     const assemblyItem : AssemblyItem = {
+      estimateLineItemId: 'id',
       assemblyItemId: 'id',
       frequency: 10,
       quantity: 1,
@@ -188,6 +191,7 @@ describe('AssemblyMapperService', () => {
 
     // Assert
     expect(result).toEqual(jasmine.objectContaining({
+      id: assemblyItem.estimateLineItemId,
       assemblyItemFrequency: assemblyItem.frequency,
       assemblyItemQuantity: assemblyItem.quantity,
       catalog: assemblyItem.catalog,
