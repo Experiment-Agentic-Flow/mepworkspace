@@ -21,7 +21,6 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = ToolbarOptions.AuditTrail;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
-  hasBreadcrumbs$: Observable<boolean>;
 
   constructor(
     private router: Router,
