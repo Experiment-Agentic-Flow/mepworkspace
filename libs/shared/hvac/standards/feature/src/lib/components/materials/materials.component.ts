@@ -14,6 +14,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-hvac-materials',
@@ -49,7 +50,8 @@ export class MaterialsComponent implements OnInit, OnDestroy {
 
     this.hvacStandardsFacade.materials$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedMaterialId$))
-      .subscribe(([materials, selectedMaterialId]) => {
+      .subscribe(([stateMaterials, selectedMaterialId]) => {
+        let materials =  cloneDeep(stateMaterials);
         if (materials) {
           this.materialsDataSource = materials.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId && this.selectedMaterialItem) {
