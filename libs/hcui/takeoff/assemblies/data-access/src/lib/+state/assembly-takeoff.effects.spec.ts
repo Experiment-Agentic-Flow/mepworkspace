@@ -71,6 +71,7 @@ describe('AssemblyTakeoffEffects', () => {
 
   const mockAssembly = () => {
     const assembly: Assembly = {
+      id: undefined,
       assemblyType: AssemblyType.Length,
       catalog: 'test-catalog',
       itemId: 'item-id',
@@ -308,6 +309,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(jasmine.objectContaining(AssemblyAction.assemblyLoaded({ assembly: {
+        id: "123",
         assemblyType: undefined,
         catalog: undefined,
         description: undefined,
@@ -316,7 +318,7 @@ describe('AssemblyTakeoffEffects', () => {
           id: undefined,
           catalog: undefined, 
           catalogNumber: undefined, 
-          frequency: 1, 
+          frequency: undefined, 
           frequencyManuallyChanged: false, 
           itemDescription: undefined, 
           itemId: undefined, 

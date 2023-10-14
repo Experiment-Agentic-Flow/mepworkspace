@@ -9,6 +9,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 export class AssemblyMapperService {
   mapContentItemToAssembly = (assemblyContent: ContentItem) => {
     const assembly: Assembly = {
+      id: assemblyContent.id,
       assemblyType: assemblyContent.assemblyType,
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
@@ -93,13 +94,14 @@ export class AssemblyMapperService {
 
   mapEstimateLineItemToAssembly(item: EstimateLineItem, content: EstimateLineItem[]): Assembly {
     return {
+      id: item.id,
       assemblyType: item.assemblyType,
       catalog: item.catalog,
       description: item.itemDescription,
       itemId: item.itemId,
       items: this.mapEstimateLineItemsToAssemblyContentItems(content, item.assemblyCount, item.assemblyLength),
       measureType: item.measureType,
-    }
+    } as Assembly;
   }
   
   private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem, assemblyCount: number, assemblyLength: number): AssemblyItem {
@@ -129,7 +131,7 @@ export class AssemblyMapperService {
       id: item.id,
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
-      frequency: item.assemblyItemFrequency ? item.assemblyItemFrequency : 1, //TODO: howOften
+      frequency: item.assemblyItemFrequency, //TODO: howOften
       frequencyManuallyChanged: false, //???
       itemDescription: item.itemDescription,
       itemId: item.itemId,
@@ -143,9 +145,9 @@ export class AssemblyMapperService {
       quantity: item.quantity, //TODO: howMany
       quantityManuallyChanged: false, //???
       size: item.sizeString,
-      totalQuantity: totalQuantity ? totalQuantity : 0, //??? Gets calculated
+      totalQuantity: totalQuantity, //??? Gets calculated in the panel, but should it be stored for when it is shown in the summary sheet?
       unitPrice: item.unitPrice,
-    }
+    } as AssemblyItem;
   }
 
   private mapEstimateLineItemsToAssemblyContentItems(content: EstimateLineItem[], assemblyCount: number, assemblyLength: number): AssemblyItem[] {
