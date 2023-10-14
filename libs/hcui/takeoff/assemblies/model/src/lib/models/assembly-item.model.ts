@@ -1,7 +1,7 @@
 import { ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
 
 export interface AssemblyItem {
-    id: string;
+    id?: string;
     catalog: string;
     catalogNumber?: string;
     frequency: number;
