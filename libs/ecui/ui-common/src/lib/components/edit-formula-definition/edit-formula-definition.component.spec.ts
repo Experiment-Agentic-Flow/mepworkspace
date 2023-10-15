@@ -400,9 +400,11 @@ describe('EditFormulaDefinitionComponent', () => {
   it('on dropdown Focus',()=>{
     const spy = spyOn(component.onSelect,'emit');
     const reloadSuggestionsSpy = spyOn(component.unitSearchProvider,'reloadSuggestions');
-    component.onFocus();
+    component.onFocusDefinition();
     expect(spy).toHaveBeenCalled();
     expect(reloadSuggestionsSpy).toHaveBeenCalled();
+
+    component.onFocusUnit();
   });
 
   it('set Caret Position for the input',()=>{
