@@ -15,9 +15,11 @@ export interface SxuiProjectsState extends ProjectsState {
   myDistributors: MyDistributor[];
   boms: BomModel[];
   bom: BomModel;
-  bomLines: Paginated<BomLineResponse>,
+  bomLines: Paginated<BomLineResponse>;
   selectedBom: BomModel;
   erpProjects: Paginated<ErpProjectResponse>;
+  searchOpenedFromBomPage: boolean;
+  selectedBomLines: string[];
 }
 
 export interface ProjectsPartialState {
@@ -31,7 +33,9 @@ export const initialState: SxuiProjectsState = {
   bomLines: undefined,
   bom: undefined,
   selectedBom: undefined,
-  erpProjects: undefined
+  erpProjects: undefined,
+  searchOpenedFromBomPage: false,
+  selectedBomLines: []
 };
 
 const projectsReducer = createReducer(
@@ -66,18 +70,35 @@ const projectsReducer = createReducer(
     selectedBom: null,
   })),
   on(SxuiProjectsActions.loadErpRegistrationsSuccess, (state) => ({
-    ...state
+    ...state,
   })),
   on(SxuiProjectsActions.loadErpProjects, (state) => ({ ...state, erpProjects: undefined })),
   on(SxuiProjectsActions.loadErpProjectsSuccess, (state, action) => ({
     ...state,
-    erpProjects: action.erpProjects
+    erpProjects: action.erpProjects,
   })),
   on(SxuiProjectsActions.loadBomLines, (state) => ({ ...state, bomLines: undefined })),
   on(SxuiProjectsActions.loadBomLinesSuccess, (state, action) => ({
     ...state,
-    bomLines: action.bomLines
+    bomLines: action.bomLines,
   })),
+  on(SxuiProjectsActions.searchOpenedFromBomPage, (state, action) => ({
+    ...state,
+    searchOpenedFromBomPage: action.searchOpenedFromBomPage,
+  })),
+  on(SxuiProjectsActions.selectedBomLines, (state, action) => ({
+    ...state,
+    selectedBomLines: action.selectedBomLines
+  })),
+  on(SxuiProjectsActions.deleteBomLinesSuccess, (state, action) => ({
+    ...state,
+    bomLines: {
+      ...state.bomLines,
+      itemCount: state.bomLines.itemCount - action.bomLineIds.length,
+      totalItems: state.bomLines.totalItems - action.bomLineIds.length,
+      items: state.bomLines.items.filter((bomLine) => !action.bomLineIds.includes(bomLine.id))
+    } as Paginated<BomLineResponse>
+  }))
 );
 
 export const reducer = (state: SxuiProjectsState | undefined, action: Action) => {
@@ -89,7 +110,9 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     bom: state.bom,
     bomLines: state.bomLines,
     selectedBom: state.selectedBom,
-    erpProjects: state.erpProjects
+    erpProjects: state.erpProjects,
+    searchOpenedFromBomPage: state.searchOpenedFromBomPage,
+    selectedBomLines: state.selectedBomLines
   };
   return projectsReducer(sxuiProjectState, action);
 };

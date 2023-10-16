@@ -4,10 +4,16 @@ import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, merge, of } from 'rxjs';
 import { catchError, map, mapTo, switchMap } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { HubAction, signalrDisconnected, signalrHubUnstarted, startSignalRHub, switchMapHubToAction } from 'ngrx-signalr-core';
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub
+};
 
 @Injectable()
 export class HcuiEstimatesEffects extends EstimatesEffects {
@@ -69,7 +75,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       switchMap((action) =>
         this.estimateDataService.duplicateEstimate(action.estimateId).pipe(
           switchMap(() => {
-            return of(HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: '' }));
+            return EMPTY;
           }),
           catchError((error) => {
             return of(HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: error }));
@@ -79,13 +85,44 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
+  listenToDuplicateEvents$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrHubUnstarted),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        const onDuplicateEstimateSuccess$ = hub
+          .on<{ success: boolean; estimateId: string }>('DuplicateEstimateCompleted')
+          .pipe(
+            map((duplicateResult) => {
+              this.toastService.success(this.translocoService.translate('mepEstimates.estimates.duplicateSuccess'));
+            return HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: duplicateResult.estimateId });
+            })
+          );
+
+        return merge(
+          onDuplicateEstimateSuccess$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        );
+      })
+    )
+  );
+
+  hubDisconnected$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrDisconnected),
+      map(() => {
+        return HcuiEstimateActions.copyjobOrchestratorDisconnected();
+      })
+    )
+  );
+
   constructor(
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected actions$: Actions,
-    protected aptrinsicService: AptrinsicService
+    protected aptrinsicService: AptrinsicService,
+    protected actionsHub$: Actions<HubAction>,
   ) {
     super(estimateDataService, estimatesFacade, toastService, translocoService, actions$, aptrinsicService);
   }

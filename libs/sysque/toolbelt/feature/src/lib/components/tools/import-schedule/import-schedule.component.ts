@@ -24,8 +24,6 @@ export class ImportScheduleComponent implements OnInit {
   alertHeight = 350;
   nonAlertHeight = 298;
 
-  constructor() {}
-
   ngOnInit() {}
 
   onFileSelected(event: any) {

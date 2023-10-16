@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.pricing.Helper;
-using MEP.automation.pricing.Pages;
-using MEP.automation.pricing.TestData;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
@@ -16,44 +15,44 @@ namespace sxui_e2e.Steps
   public class OrderSteps
   {
     public int previousItemCount;
-    private static List<PricingResultsFields> _pricingResultsFieldsDataAll;
+
+    private static List<ProjectFields> _projectFieldsDataAll;
+    private BOMCreation _bOMCreation;
     private BOMDetailPage _bomdetailPage;
-    private BOMFieldsData _bOMFieldsData;
-    private PricingResultsFields _initalPricingResultsFields;
+    private BOMHelper _bOMHelper;
+    private BOMResults _bOMResults;
     private Messages _messages;
-    private MyQuotesOrdersPage _myOrdersPage;
+    private MyQuotesOrdersPage _myQuotesOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
-    private PickSuppliersPage _pickSuppliersPage;
-    private PricingAssertHelper _pricingAssertHelper;
-    private PricingFields _pricingFields;
     private PricingHelper _pricingHelper;
-    private PricingPickSuppliersFields _pricingPickSuppliersFields;
-    private PricingResultsFields _pricingResultsAfterLowestPriceSelectionFields;
+    private ProjectFields _projectFields;
+    private ProjectHelper _projectHelper;
+    private ScenarioContext _scenarioContext;
     private string expectedOrder;
 
-    public OrderSteps(MyQuotesOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
-                      BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage, PricingAssertHelper pricingAssertHelper)
+    public OrderSteps(BOMHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
+                      BOMDetailPage bomdetailPage, ProjectHelper projectHelper, PricingAssertHelper pricingAssertHelper, ScenarioContext scenarioContext)
     {
-      _myOrdersPage = myOrdersPage;
+      _projectHelper = projectHelper;
+      _bOMHelper = bOMHelper;
+      _myQuotesOrdersPage = myQuotesOrdersPage;
       _orderDetailPage = orderDetailPage;
       _orderHelper = orderHelper;
       _pricingHelper = pricingHelper;
       _bomdetailPage = bomdetailPage;
-      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
+      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMCreation.json"))[0];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      _pricingFields = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"))[0];
-      _pricingPickSuppliersFields = JsonConvert.DeserializeObject<List<PricingPickSuppliersFields>>(File.ReadAllText(@"TestData/PricingPickSuppliersData.json"))[0];
-      _pricingResultsFieldsDataAll = JsonConvert.DeserializeObject<List<PricingResultsFields>>(File.ReadAllText(@"TestData/PricingResultsData.json"));
-      _initalPricingResultsFields = _pricingResultsFieldsDataAll[0];
-      _pricingResultsAfterLowestPriceSelectionFields = _pricingResultsFieldsDataAll[1];
-      _pickSuppliersPage = pickSuppliersPage;
-      _pricingAssertHelper = pricingAssertHelper;
+      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMResults.json"))[0];
+      _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
+      _projectFields = _projectFieldsDataAll[0];
+      _scenarioContext = scenarioContext;
     }
 
-    public void CreateOrder(string type = "manual")
+    public void CreateOrder(string projectName, string type = "manual")
     {
-      _orderHelper.InitiatePricing();
+      _projectHelper.CreateProject(projectName, _projectFields);
+      _bOMHelper.CreateBOMAndInitiatePricing();
       _pricingHelper.GetPrices(type);
       _bomdetailPage.WaitUntilCheckBoxVisible();
       _orderHelper.FillOutOrder(type);
@@ -62,10 +61,10 @@ namespace sxui_e2e.Steps
     [Then(@"BOM greater quantities are accurate")]
     public void ThenBOMGreaterQuantitiesAreAccurate()
     {
-      Assert.Equal(_bOMFieldsData.ItemRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMFieldsData.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMCreation.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity());
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity());
-      Assert.Equal(_bOMFieldsData.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
+      Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
       //_orderHelper.DeleteAllOrders();
     }
@@ -73,19 +72,10 @@ namespace sxui_e2e.Steps
     [Then(@"BOM lesser quantities are accurate")]
     public void ThenBOMLesserQuantitiesAreAccurate()
     {
-      Assert.Equal(_bOMFieldsData.ItemRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMFieldsData.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity());
-      Assert.Equal(_bOMFieldsData.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
-      Assert.Equal(_bOMFieldsData.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
-
-      //_orderHelper.DeleteAllOrders();
-    }
-
-    [Then(@"the BOM Detail page is valid")]
-    public void ThenTheBOMDetailPageIsValid()
-    {
-      Assert.Equal(_pricingFields.ManualSupplierName, _bomdetailPage.ReturnSupplierName());
-      Assert.Equal(_initalPricingResultsFields.PricingResultsAcceptedPriceWithDollarSign, _bomdetailPage.ReturnSupplierPrice());
+      Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
       //_orderHelper.DeleteAllOrders();
     }
@@ -101,14 +91,6 @@ namespace sxui_e2e.Steps
     public void ThenTheErrorMessageIsDisplayed()
     {
       Assert.Equal(_messages.InvalidQuantityMessage, _orderDetailPage.ReturnInvalidQuantityMessage());
-      //_orderHelper.DeleteAllOrders();
-    }
-
-    [Then(@"the Initial Pricing Results page is valid")]
-    public void ThenTheInitialPricingResultsPageIsValid()
-    {
-      _pricingAssertHelper.AssertPricingResults(_initalPricingResultsFields);
-
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -129,7 +111,7 @@ namespace sxui_e2e.Steps
     [Then(@"the order is deleted")]
     public void ThenTheOrderIsDeleted()
     {
-      Assert.Equal(_messages.NoDataMessage, _myOrdersPage.ReturnNoDataMessage());
+      Assert.Equal(_messages.NoDataMessage, _myQuotesOrdersPage.ReturnNoDataMessage());
     }
 
     [Then(@"the order is edited")]
@@ -144,61 +126,6 @@ namespace sxui_e2e.Steps
     {
       Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
       //_orderHelper.DeleteAllOrders();
-    }
-
-    [Then(@"the Pick Suppliers page loads")]
-    public void ThenThePickSuppliersPageLoads()
-    {
-      Assert.Equal(_pricingPickSuppliersFields.PickSuppliersHeader, _pickSuppliersPage.ReturnPageHeader());
-      Assert.Equal(_pricingPickSuppliersFields.PickSuppliersColumnName, _pickSuppliersPage.ReturnSupplierNameColumnHeader());
-      Assert.Equal(_pricingPickSuppliersFields.PickSuppliersColumnAddress, _pickSuppliersPage.ReturnSupplierAddressColumnHeader());
-
-      //_orderHelper.DeleteAllOrders();
-    }
-
-    [Then(@"the Pricing Results page is valid")]
-    public void ThenThePricingResultsPageIsValid()
-    {
-      _pricingAssertHelper.AssertPricingResults(_pricingResultsAfterLowestPriceSelectionFields);
-
-      //_orderHelper.DeleteAllOrders();
-    }
-
-    [When(@"Alternates is not selected")]
-    public void WhenAlternatesIsNotSelected()
-    {
-      _pickSuppliersPage.ClickAlternatesSwitch();
-      _pricingHelper.ApplyPickedSuppliers();
-    }
-
-    [When(@"Alternates is selected")]
-    public void WhenAlternatesIsSelected()
-    {
-      _pricingHelper.ApplyPickedSuppliers();
-    }
-
-    [When(@"BOM pricing is initiated")]
-    public void WhenBOMPricingIsInitiated()
-    {
-      _orderHelper.InitiatePricing();
-      _pricingHelper.PickSuppliers();
-    }
-
-    [When(@"lowest price is selected")]
-    public void WhenLowestPriceIsSelected()
-    {
-      _orderHelper.InitiatePricing();
-      _pricingHelper.PickSuppliers();
-      _pricingHelper.SelectLowestPrice();
-    }
-
-    [When(@"price selections are applied")]
-    public void WhenPriceSelectionsAreApplied()
-    {
-      _orderHelper.InitiatePricing();
-      _pricingHelper.PickSuppliers();
-      _pricingHelper.SelectLowestPrice();
-      _pricingHelper.ApplyPriceSelections();
     }
 
     [When(@"the item quantity is negative")]
@@ -228,7 +155,7 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      CreateOrder();
+      CreateOrder(_scenarioContext.ScenarioInfo.Title + " Project");
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
     }
@@ -254,7 +181,7 @@ namespace sxui_e2e.Steps
     [When(@"the user deletes an order")]
     public void WhenTheUserDeletesAnOrder()
     {
-      CreateOrder();
+      CreateOrder(_scenarioContext.ScenarioInfo.Title);
       _orderHelper.SaveAndGoToOrders();
       _orderHelper.DeleteAllOrders();
     }
@@ -262,7 +189,7 @@ namespace sxui_e2e.Steps
     [When(@"the user edits an order")]
     public void WhenTheUserEditsAnOrder()
     {
-      CreateOrder();
+      CreateOrder(_scenarioContext.ScenarioInfo.Title);
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
       _orderHelper.EditOrder();
@@ -272,18 +199,14 @@ namespace sxui_e2e.Steps
     [When(@"the user submits a digital order")]
     public void WhenTheUserSubmitsADigitalOrder()
     {
-      CreateOrder("digital");
-      _orderHelper.EnterQuantity("15");
-      _orderDetailPage.EnterInternalNote("Quantity changed to 15");
+      CreateOrder(_scenarioContext.ScenarioInfo.Title, "digital");
       _orderHelper.SendOrder();
     }
 
     [When(@"the user submits an order")]
     public void WhenTheUserSubmitsAnOrder()
     {
-      CreateOrder();
-      _orderHelper.EnterQuantity("15");
-      _orderDetailPage.EnterInternalNote("Quantity changed to 15");
+      CreateOrder(_scenarioContext.ScenarioInfo.Title);
       _orderHelper.SendOrder();
     }
   }

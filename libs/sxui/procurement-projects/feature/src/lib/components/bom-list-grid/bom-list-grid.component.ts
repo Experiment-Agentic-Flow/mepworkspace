@@ -135,7 +135,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.dialog.closeAll()
     this.unsubscribe$.next();
-    this.dialogRef?.close(CreateBomComponent);
   }
 }

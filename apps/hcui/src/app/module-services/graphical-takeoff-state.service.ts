@@ -25,9 +25,8 @@ export class GraphicalTakeoffStateService extends StateService {
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
-  currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
-  currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
+  currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
@@ -50,10 +49,7 @@ export class GraphicalTakeoffStateService extends StateService {
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   featureDevAutomaticFittingsPreview$: Observable<boolean>;
 
-  cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
-  createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -141,6 +137,7 @@ export class GraphicalTakeoffStateService extends StateService {
     estimateId: string;
     count: number;
     length: number;
+    itemDescription: string;
   }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
   }

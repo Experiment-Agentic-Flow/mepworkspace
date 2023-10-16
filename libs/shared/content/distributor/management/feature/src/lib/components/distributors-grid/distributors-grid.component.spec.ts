@@ -1,4 +1,4 @@
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
@@ -18,6 +18,7 @@ import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { StateService } from '../../application-services/state.service';
+import { ContractorIntegrationService } from 'libs/shared/content/distributor/management/data-access/src/lib/services/contractor-integration.service';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -45,6 +46,24 @@ describe('DistributorsGridComponent', () => {
     pageSize: 1
   } as any;
 
+  const mockErpVendorsResponse = {
+    itemCount: 2,
+    items: [
+      {
+        name: 'erpVendorName-1',
+        erpVendorCode: 'erpVendorCode-1'
+      },
+      {
+        name: 'erpVendorName-2',
+        erpVendorCode: 'erpVendorCode-2'
+      }
+  ] as ErpVendorResponse[],
+    pageNumber: 1,
+    pageSize: 2,
+    totalItems: 2,
+    totalPages: 2
+  } as Paginated<ErpVendorResponse>;
+
   beforeEach(
     waitForAsync(() => {
       const mockGridOptions = <MEPGridOptions>{
@@ -62,6 +81,7 @@ describe('DistributorsGridComponent', () => {
 
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
         myDistributors$: EMPTY,
+        erpVendors$: EMPTY,
         approvedDistributors$: EMPTY,
         loadMyDistributors() {},
         distributorDeleted() {},
@@ -72,6 +92,10 @@ describe('DistributorsGridComponent', () => {
         getMyDistributors: () => EMPTY
       });
 
+      const contractorIntegrationServiceStub = MockService(ContractorIntegrationService, {
+        getErpVendors: () => EMPTY
+      });
+
       const toastServiceStub = MockService(ToastService, {
         success: () => {},
         error: () => {},
@@ -79,6 +103,7 @@ describe('DistributorsGridComponent', () => {
 
       const stateServiceStub = MockService(StateService, {
         isVendorCodeVisible$: EMPTY,
+        isSendToERPEnabled$: EMPTY,
       });
 
       TestBed.configureTestingModule({
@@ -91,6 +116,7 @@ describe('DistributorsGridComponent', () => {
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
           { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
+          { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationServiceStub },
           { provide: StateService, useFactory: () => stateServiceStub },
         ],
       }).compileComponents();
@@ -109,6 +135,7 @@ describe('DistributorsGridComponent', () => {
     it('should allow grid editing when allowUpdating is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isVendorCodeVisible$ = of(true);
+      stateService.isSendToERPEnabled$ = of(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
@@ -122,6 +149,7 @@ describe('DistributorsGridComponent', () => {
     it('should not allow grid editing when allowUpdating is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isVendorCodeVisible$ = of(false);
+      stateService.isSendToERPEnabled$ = of(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
@@ -135,6 +163,7 @@ describe('DistributorsGridComponent', () => {
     it('should exclude vendorCode column from grid when it is configured not to show it', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isVendorCodeVisible$ = of(false);
+      stateService.isSendToERPEnabled$ = of(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
@@ -223,6 +252,96 @@ describe('DistributorsGridComponent', () => {
             totalCount: 0,
           } as any);
         });
+    });
+  });
+
+  describe('Load Erp Vendors', () => {
+    it('should GET the loadErpVendors and returns data', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(true);
+      stateService.isSendToERPEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      let loadErpVendorsSpy = spyOn(distributorManagementFacade, "loadErpVendors")
+        .withArgs(1, 100).and.returnValue();
+      distributorManagementFacade.erpVendors$ = of(mockErpVendorsResponse);
+
+      fixture.detectChanges();
+
+      expect(loadErpVendorsSpy).toHaveBeenCalledWith(1, 100);
+    });
+
+    it('the GET erpVendors should return empty list when no one items were fund', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(true);
+      stateService.isSendToERPEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      let loadErpVendorsSpy = spyOn(distributorManagementFacade, 'loadErpVendors').and.returnValue();
+      distributorManagementFacade.erpVendors$ = of(null);
+
+      fixture.detectChanges();
+
+      expect(component.erpVendors).toEqual([]);
+      expect(loadErpVendorsSpy).toHaveBeenCalledWith(1, 100);
+    });
+  });
+
+  describe('renderTemplate', () => {
+    it('should render the correct template for given item data', () => {
+      const itemData = {
+          erpVendorCode: 'testCode',
+          name: 'testName'
+      };
+
+      const template = component.renderTemplate(itemData);
+
+      expect(template.children[0].tagName).toBe('B');
+      expect(template.children[0].textContent).toBe('testCode');
+      expect(template.children[1].tagName).toBe('DIV');
+      expect(template.children[1].textContent).toBe('testName');
+      expect(template.children[1].className).toBe('erp-vendor-name');
+    });
+  });
+
+  describe('onEditorPreparing', () => {
+    it('should configure the editor for "vendorCode" dataField', () => {
+      const mockEvent = {
+          dataField: 'vendorCode',
+          editorName: '',
+          editorOptions: {}
+      } as any;
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject' as any)
+        .withArgs('distributorManagement.erpVendrCodePlaceholder')
+        .and.returnValue('ERP Place Holder Test' as any);
+
+      component.onEditorPreparing(mockEvent);
+
+      expect(mockEvent.editorName).toBe('dxSelectBox');
+      expect(mockEvent.editorOptions.placeholder).toBe('ERP Place Holder Test');
+      expect(mockEvent.editorOptions.searchEnabled).toBe(true);
+      expect(mockEvent.editorOptions.acceptCustomValue).toBe(true);
+    });
+
+    it('should not modify editor options for non "vendorCode" dataField', () => {
+      const mockEvent = {
+          dataField: 'someOtherField',
+          editorName: '',
+          editorOptions: {}
+      };
+
+      component.onEditorPreparing(mockEvent);
+
+      expect(mockEvent.editorName).toBe('');
+      expect(mockEvent.editorOptions).toEqual({});
     });
   });
 

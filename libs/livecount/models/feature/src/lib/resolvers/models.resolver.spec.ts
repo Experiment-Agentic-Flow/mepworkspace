@@ -1,4 +1,4 @@
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { ModelsResolver } from './models.resolver';
 import { ModelsFacade, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
 import { TestBed, fakeAsync, flush } from '@angular/core/testing';
@@ -16,7 +16,7 @@ describe('ModelsResolver', () => {
 
   beforeEach(() => {
     const modelsFacadeStub: ModelsFacade = <any>{
-      loadEstimateModels() {},
+      loadModels() {},
       get models$() {
         return of([
           {
@@ -41,8 +41,8 @@ describe('ModelsResolver', () => {
       getCurrentNavigation: jasmine.createSpy('router.getCurrentNavigation').and.returnValue({}),
     });
     stateService = MockService(StateService, {
-      selectedEstimateId$: of('estimateId'),
-      selectedProjectId$: of('projectId'),
+      selectedEstimate$: of(<any>{ id: 'estimateId' }),
+      selectedProject$: of(<any>{ id: 'projectId' }),
       customerId$: of('customerId'),
     });
     spyOnAllFunctions(stateService);
@@ -66,7 +66,7 @@ describe('ModelsResolver', () => {
     const modelsLoadedMock = modelsLoaded({ models: [] });
     actions$ = hot('(a)', { a: modelsLoadedMock });
     const modelsFacade = TestBed.inject(ModelsFacade);
-    const loadAllModelsSpy = spyOn(modelsFacade, 'loadEstimateModels');
+    const loadAllModelsSpy = spyOn(modelsFacade, 'loadModels');
     spyOnProperty(modelsFacade, 'modelsLoaded$').and.returnValue(hot('a', { a: true }));
     flush();
     const route: ActivatedRouteSnapshot = <any>{};
@@ -79,7 +79,7 @@ describe('ModelsResolver', () => {
     actions$ = hot('a', { a: loadError });
 
     const facadeStub = TestBed.inject(ModelsFacade);
-    spyOn(facadeStub, 'loadEstimateModels');
+    spyOn(facadeStub, 'loadModels');
     spyOnProperty(facadeStub, 'modelsLoadError$').and.returnValue(hot('a', { a: 'error' }));
 
     const route: ActivatedRouteSnapshot = <any>{};

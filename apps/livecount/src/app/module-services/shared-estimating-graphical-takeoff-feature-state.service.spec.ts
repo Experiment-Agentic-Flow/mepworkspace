@@ -281,28 +281,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('enableLegend$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        environment.features.drawingLegend = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on environment feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        environment.features.drawingLegend = value;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: false } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -727,5 +705,18 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
+  });
+
+  describe('isPrimaryDrawingWindowDetachable$', () => {
+    it(`should provide false for isPrimaryDrawingWindowDetachable$`, () => {
+      const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+      licenseFacadeStub.featurePrimaryDrawingWindow$ = of(true);
+      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      let result: boolean;
+      service.isPrimaryDrawingWindowDetachable$.subscribe((res) => (result = res));
+
+      expect(result).toBeFalsy();
+    });
   });
 });
