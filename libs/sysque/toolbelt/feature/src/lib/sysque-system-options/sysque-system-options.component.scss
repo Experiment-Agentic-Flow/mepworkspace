@@ -42,15 +42,13 @@
   color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
 
   /* Subtitle */
-  font-family: Segoe UI Variable;
+  font-family: "Segoe UI Variable", system-ui, sans-serif;
   font-size: 20px;
   font-style: normal;
   font-weight: 600;
   line-height: 28px;
   /* 140% */
 }
-
-;
 
 .input-textbox {
   height: 32px;
