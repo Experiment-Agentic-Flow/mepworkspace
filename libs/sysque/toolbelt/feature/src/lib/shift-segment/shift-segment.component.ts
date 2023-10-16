@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { ShiftAction } from '../models/shift-action';
 
 @Component({
@@ -7,10 +7,8 @@ import { ShiftAction } from '../models/shift-action';
   styleUrls: ['./shift-segment.component.scss'],
 })
 export class ShiftSegmentComponent {
-    
     @Output() emitShiftValue: EventEmitter<ShiftAction> = new EventEmitter<ShiftAction>(); ;
     
-  
     emitShiftCommand(update:ShiftAction){
       this.emitShiftValue.emit(update);
     }
