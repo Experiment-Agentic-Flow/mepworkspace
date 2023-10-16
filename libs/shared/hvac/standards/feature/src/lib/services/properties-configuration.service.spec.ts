@@ -22,7 +22,7 @@ describe('PropertiesConfigurationService', () => {
   });
 
   describe('pasteEvent ', () => {
-    [{ value: 'p', expectedValue: '0', previousValue: "" },
+    [{ value: 'p', expectedValue: '0', previousValue: "0" },
     { value: '12', expectedValue: '112', previousValue: "1" },
     { value: '12.22', expectedValue: '12.22', previousValue: "" },
     { value: '-12', expectedValue: '12', previousValue: "" }].forEach(testCase => {

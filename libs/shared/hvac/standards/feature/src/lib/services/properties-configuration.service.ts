@@ -19,11 +19,8 @@ export class PropertiesConfigurationService {
     const newValue = this.unitConversionService.convertToLocaleNumberFormat(currentValue.substring(0, currentPosition) + modifiedText + currentValue.substring(input.selectionEnd),
       measurementType);
 
-    if (newValue) {
+    if (+newValue > 0) {
       input.value = newValue.toString();
-    } else {
-      //set default value
-      input.value = '0';
     }
 
     // Move the cursor to the end of the pasted text
