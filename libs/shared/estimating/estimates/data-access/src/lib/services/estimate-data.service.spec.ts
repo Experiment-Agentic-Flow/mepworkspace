@@ -87,7 +87,7 @@ describe('EstimateDataService', () => {
 
   describe('getEstimatesByProjectId', () => {
     it('should return all estimates by project id from the server', () => {
-      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate/';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
       const projectId = 'testId';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -108,7 +108,7 @@ describe('EstimateDataService', () => {
 
     it('should make a httpClient GET request with "X-Application" in headers', () => {
       const projectId = 'testId';
-      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate/';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
       config.applicationId = 'test-app-id';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -127,7 +127,7 @@ describe('EstimateDataService', () => {
 
     it('should make a httpClient GET request with default application id in headers', () => {
       const projectId = 'testId';
-      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate/';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
       config.applicationId = null;
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -147,7 +147,7 @@ describe('EstimateDataService', () => {
 
   describe('checkEstimatesWithoutAProject', () => {
     it('should return if there are estimates without project id from the server', () => {
-      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate/';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(EstimateDataService);
@@ -166,7 +166,7 @@ describe('EstimateDataService', () => {
     });
 
     it('should make a httpClient GET request with "X-Application" in headers', () => {
-      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate/';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
       config.applicationId = 'test-app-id';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -184,7 +184,7 @@ describe('EstimateDataService', () => {
     });
 
     it('should make a httpClient GET request with default application id in headers', () => {
-      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate/';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
       config.applicationId = null;
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
