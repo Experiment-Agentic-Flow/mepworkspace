@@ -43,7 +43,7 @@ export class SysqueSystemOptionsComponent {
 
   showAlert() {   
     this.showOrNotShow = true;
-    this.warningType = 'primary';
+    this.warningType = 'success';
     this.warningMessage = 'Name must start with alphabetic character.';
     this.height = this.alertHeight;
   }
