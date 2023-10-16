@@ -23,9 +23,9 @@ import {
   Pricing,
   Product,
   Supplier,
+  UpdateBomLineRequest,
   UploadBomFileResponse,
-  WorkBreakDown,
-  UpdateBomLineRequest
+  WorkBreakDown
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
@@ -746,6 +746,26 @@ describe('ProjectsEffects', () => {
 
       expect(service.deleteBom).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.deleteBomSuccess({bomId}));
+    });
+
+    it('should return error toaster, when any status, except 204 received', () => {
+      const bomId = 'testBomID'
+      const service = TestBed.inject(BomService);
+      const response = {
+        status: 201,
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      service.deleteBom = jasmine.createSpy('deleteBom').and.returnValue(of(response));
+
+      let result;
+      effects.deleteBom$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.deleteBom({bomId}));
+
+      expect(service.deleteBom).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.deleteBomFailure({errorMessage: ''}));
     });
 
     it('should return failure action if Bom delete was failed', () => {

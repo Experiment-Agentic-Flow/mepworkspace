@@ -3,7 +3,7 @@ import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributo
 import {
   initialState as sharedProjectsInitialState,
   ProjectsState,
-  reducer as sharedProjectsReducer,
+  reducer as sharedProjectsReducer
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SxuiProjectsActions from './projects.actions';
@@ -100,7 +100,11 @@ const projectsReducer = createReducer(
       totalItems: state.bomLines.totalItems - action.bomLineIds.length,
       items: state.bomLines.items.filter((bomLine) => !action.bomLineIds.includes(bomLine.id))
     } as Paginated<BomLineResponse>
-  }))
+  })),
+  on(SxuiProjectsActions.deleteBomSuccess, (state, action) => ({
+    ...state,
+    boms: state.boms.filter((bom) => bom.id !== action.bomId)
+  })),
 );
 
 export const reducer = (state: SxuiProjectsState | undefined, action: Action) => {
