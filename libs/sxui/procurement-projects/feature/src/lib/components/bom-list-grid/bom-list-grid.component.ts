@@ -161,11 +161,26 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.loadAllBomLines(this.selectedBom?.id).then((bomLines) => {
       const isBomHasAssociatedOrders =
         bomLines.length && bomLines?.some((item) => item.orderLines.length >= 1);
+      let dialogOptions;
 
       if (isBomHasAssociatedOrders) {
-        this.displayDeleteWarningDialog();
+        dialogOptions = {
+          title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom`),
+          message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomPermanently`),
+          primaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
+          secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`)
+        };
+
+        this.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
       } else {
-        this.displayDeleteDialog()
+        dialogOptions = {
+          title: this.translocoService.translate(`${this.bomListGridTranslationKey}.cannotDeleteBOM`),
+          message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomWarning`),
+          primaryButtonText: '',
+          secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.close`)
+        };
+
+        this.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText)
           .afterClosed$.pipe(takeUntil(this.unsubscribe$))
           .subscribe((confirmed) => {
             if (confirmed) {
@@ -230,29 +245,12 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.dialogRef?.close();
   }
 
-
-
-  displayDeleteDialog() {
-    const title = this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom`);
-    const message = this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomPermanently`);
+  displayDialog(title: string, message: string, primaryButtonText: string, secondaryButtonText: string) {
     const dialogOptions = createDialogOptions({
       title: title,
       message: message,
-      primaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
-      secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`),
-      dialogWidth: '307px',
-    });
-
-    return this.dialogService.customDialog(dialogOptions);
-  }
-
-  displayDeleteWarningDialog() {
-    const title = this.translocoService.translate(`${this.bomListGridTranslationKey}.cannotDeleteBOM`);
-    const message = this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomWarning`);
-    const dialogOptions = createDialogOptions({
-      title: title,
-      message: message,
-      secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.close`),
+      primaryButtonText: primaryButtonText,
+      secondaryButtonText: secondaryButtonText,
       dialogWidth: '307px',
     });
 
