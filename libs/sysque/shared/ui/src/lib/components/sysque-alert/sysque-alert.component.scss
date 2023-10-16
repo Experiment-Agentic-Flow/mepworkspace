@@ -2,9 +2,6 @@
 
 .sysque-alert-content {
   border-radius: 3px;
-  border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
-  background: var(--light-fill-color-system-caution-background, #FFF4CE);
-  
   display: flex;
   align-items: center;
 
@@ -18,5 +15,25 @@
     width: 16px;
     height: 16px;
     flex-shrink: 0;
+  }
+
+  .warning {
+    background: var(--light-fill-color-system-caution-background, #FFF4CE);
+    border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
+  }
+
+  .success {
+    background: var(--light-fill-color-system-success-background, #E6F4EA);
+    border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
+  }
+
+  .error {
+    background: var(--light-fill-color-system-error-background, #FDECEC);
+    border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
+  }
+
+  .info {
+    border: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
+    border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
   }
 }
