@@ -103,50 +103,6 @@ describe('BomListGridComponent', () => {
       lastUpdatedDate: new Date(),
     };
 
-    translocoScopeKey = 'procurementProjects.projectDetails.bomListGrid';
-    mockBomLine = {
-      id: 'id',
-      catalog: 'catalog-1',
-      bomId: 'bomId',
-      lastUpdatedDate: new Date(),
-      orderLines: [
-        {
-          id: 'orderLine-id',
-          isDeleted: false,
-          orderId: 'order-id',
-          quantity: 1,
-        } as OrderLineModel,
-      ] as OrderLineModel[],
-    } as BomLineResponse;
-
-    mockBomLineWithoutOrderLines = {
-      id: 'id',
-      catalog: 'catalog-1',
-      bomId: 'bomId',
-      lastUpdatedDate: new Date(),
-      orderLines: [],
-    } as BomLineResponse;
-
-    mockBomLines = {
-      itemCount: 1,
-      items: [mockBomLine] as BomLineResponse[],
-      pageNumber: 1,
-      pageSize: 1,
-      totalItems: 1,
-      totalPages: 1,
-    } as Paginated<BomLineResponse>;
-
-    mockedBom = {
-      id: 'abc123',
-      projectId: 'project123',
-      name: 'Dummy Name',
-      description: 'Dummy Description',
-      applicationName: 'Dummy App',
-      createDate: new Date(),
-      createdBy: 'Dummy User',
-      lastUpdatedDate: new Date(),
-    };
-
     const mockGridOptions = <MEPGridOptions>{
       columns: [{ dataField: 'name' }, { dataField: 'description' }],
       onContentReady: undefined,
