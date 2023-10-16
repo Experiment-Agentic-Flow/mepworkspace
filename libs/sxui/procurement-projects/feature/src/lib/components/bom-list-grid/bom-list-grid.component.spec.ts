@@ -267,18 +267,48 @@ describe('BomListGridComponent', () => {
     });
   });
 
-  describe('displayDeleteDialog', () => {
+  describe('displayDialog method', () => {
     it('should return custom dialog with options on displayDeleteDialog call', () => {
       const dialogService = TestBed.inject(MepDialogService);
       const dialogSpy = spyOn(dialogService, 'customDialog');
-
-      component.displayDeleteDialog();
-
-      expect(dialogSpy).toHaveBeenCalledWith({
+      const dialogOptions = {
         title: `en.${component.bomListGridTranslationKey}.deleteBom`,
         message: `en.${component.bomListGridTranslationKey}.deleteBomPermanently`,
         primaryButtonText: `en.${component.bomListGridTranslationKey}.yesDelete`,
         secondaryButtonText: `en.${component.bomListGridTranslationKey}.cancel`,
+      }
+
+      component.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
+
+      expect(dialogSpy).toHaveBeenCalledWith({
+        title: dialogOptions.title,
+        message: dialogOptions.message,
+        primaryButtonText: dialogOptions.primaryButtonText,
+        secondaryButtonText: dialogOptions.secondaryButtonText,
+        dialogWidth: '307px',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+      } as MEPDialogOptions);
+    });
+
+    it('should return customDialog with options on displayDeleteWarningDialog call', () => {
+      const dialogService = TestBed.inject(MepDialogService);
+      const dialogSpy = spyOn(dialogService, 'customDialog');
+      const dialogOptions = {
+        title: `en.${component.bomListGridTranslationKey}.cannotDeleteBOM`,
+        message: `en.${component.bomListGridTranslationKey}.deleteBomWarning`,
+        primaryButtonText: '',
+        secondaryButtonText: `en.${component.bomListGridTranslationKey}.close`,
+      }
+
+      component.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
+
+      expect(dialogSpy).toHaveBeenCalledWith({
+        title: dialogOptions.title,
+        message: dialogOptions.message,
+        primaryButtonText: dialogOptions.primaryButtonText,
+        secondaryButtonText: dialogOptions.secondaryButtonText,
         dialogWidth: '307px',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
@@ -286,25 +316,6 @@ describe('BomListGridComponent', () => {
       } as MEPDialogOptions);
     });
   });
-
-  describe('displayDeleteWarningDialog', () => {
-    it('should return customDialog with options on displayDeleteWarningDialog call', () => {
-      const dialogService = TestBed.inject(MepDialogService);
-      const dialogSpy = spyOn(dialogService, 'customDialog');
-
-      component.displayDeleteWarningDialog();
-
-      expect(dialogSpy).toHaveBeenCalledWith({
-        title: `en.${component.bomListGridTranslationKey}.cannotDeleteBOM`,
-        message: `en.${component.bomListGridTranslationKey}.deleteBomWarning`,
-        secondaryButtonText: `en.${component.bomListGridTranslationKey}.close`,
-        dialogWidth: '307px',
-        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
-        dialogHeight: defaultDialogOptions.dialogHeight,
-        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
-      } as MEPDialogOptions);
-    });
-  })
 
   describe('selectedProjectId$ subscription', () => {
     it('should set selectedProjectId on selectedProjectId$ trigger', () => {
@@ -391,12 +402,12 @@ describe('BomListGridComponent', () => {
     it('should handle delete bom click  and display warning dialog if some bom lines has orders', fakeAsync(() => {
       projectsFacade.bomLines$ = of(mockBomLines);
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLine]));
-      spyOn(component, 'displayDeleteWarningDialog');
+      spyOn(component, 'displayDialog');
 
       component.checkBomAssociationWithOrders();
       tick()
       expect(component.loadAllBomLines).toHaveBeenCalledWith(mockedBom.id);
-      expect(component.displayDeleteWarningDialog).toHaveBeenCalled();
+      expect(component.displayDialog).toHaveBeenCalled();
     }));
 
     it('should handle delete bom click  and display delete dialog and delete dialog', fakeAsync(() => {
@@ -404,14 +415,14 @@ describe('BomListGridComponent', () => {
       projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
 
-      spyOn(component, 'displayDeleteDialog').and.returnValue({
+      spyOn(component, 'displayDialog').and.returnValue({
         afterClosed$: of(true),
       });
 
       component.checkBomAssociationWithOrders();
       tick()
 
-      expect(component.displayDeleteDialog).toHaveBeenCalled()
+      expect(component.displayDialog).toHaveBeenCalled()
       expect(deleteBomSpy).toHaveBeenCalled()
     }));
 
@@ -419,7 +430,7 @@ describe('BomListGridComponent', () => {
       projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
       spyOn(component, 'loadBomLinesByBomId').and.returnValue(Promise.resolve({totalPages: 1, bomLines: [mockBomLineWithoutOrderLines]}));
 
-      spyOn(component, 'displayDeleteDialog').and.returnValue({
+      spyOn(component, 'displayDialog').and.returnValue({
         afterClosed$: of(true),
       });
 
@@ -434,7 +445,7 @@ describe('BomListGridComponent', () => {
       projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
       spyOn(component, 'loadBomLinesByBomId').and.returnValue(Promise.resolve({totalPages: 2, bomLines: [mockBomLineWithoutOrderLines]}));
 
-      spyOn(component, 'displayDeleteDialog').and.returnValue({
+      spyOn(component, 'displayDialog').and.returnValue({
         afterClosed$: of(true),
       });
 
@@ -452,7 +463,7 @@ describe('BomListGridComponent', () => {
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
       spyOn(component, 'checkBomAssociationWithOrders');
 
-      spyOn(component, 'displayDeleteDialog').and.returnValue({
+      spyOn(component, 'displayDialog').and.returnValue({
         afterClosed$: of(true),
       });
 
@@ -469,7 +480,7 @@ describe('BomListGridComponent', () => {
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
       spyOn(component, 'checkBomAssociationWithOrders');
 
-      spyOn(component, 'displayDeleteDialog').and.returnValue({
+      spyOn(component, 'displayDialog').and.returnValue({
         afterClosed$: of(true),
       });
 
