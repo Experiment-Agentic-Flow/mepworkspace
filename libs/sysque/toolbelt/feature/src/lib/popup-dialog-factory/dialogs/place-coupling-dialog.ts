@@ -1,23 +1,23 @@
 
 
-import { PlaceCoupling } from "../../models/place-coupling-info";
-// import { projectlist, panellist, circuitlist } from "../../models/paneldata-info";
+import { ConvertOptionsComponent } from "../../components/workspace/convert-options/convert-options.component";
+import { ConvertOptions } from "../../models/convert-options-info";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { PopupDialog } from "../popup-dialog.interface";
 
 export class PlaceCouplingDialog implements PopupDialog {
 
   create(sysquePopupConfig: SysquePopupConfig): any {
- 
-   const placeCoupling = new PlaceCoupling();
+    sysquePopupConfig.component =ConvertOptionsComponent ;
+   const convertOptions = new ConvertOptions();
     
-    placeCoupling.systemName="MySystem";
-    sysquePopupConfig.data = placeCoupling;
+   convertOptions.systemName="MySystem";
+    sysquePopupConfig.data = convertOptions;
     sysquePopupConfig.component.data = sysquePopupConfig.data
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 650;
-    sysquePopupConfig.height = 550;
+    sysquePopupConfig.height = 570;
     sysquePopupConfig.componentTitle = "Place Couplings";
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
