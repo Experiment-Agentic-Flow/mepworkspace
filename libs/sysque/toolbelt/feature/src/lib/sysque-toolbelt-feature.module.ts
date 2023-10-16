@@ -10,7 +10,6 @@ import {
   DxPopupModule,
   DxSelectBoxModule,
   DxSwitchModule,
-  DxTemplateHost,
   DxTemplateModule,
   DxScrollViewModule,
 } from 'devextreme-angular';
@@ -32,10 +31,9 @@ import { CableTraySystemComponent } from './components/system-options/cable-tray
 import { SelectSystemComponent } from './components/select-system/select-system.component';
 import { PanelSystemComponent } from './components/system-options/panel-system/panel-system.component';
 import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
-import { SysqueCheckBoxContainerComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-check-box-container/sysque-check-box-container.component';
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
-import { PlaceCouplingComponent } from './components/workspace/place-coupling/place-coupling/place-coupling.component';
+
 
 @NgModule({
   imports: [
@@ -71,12 +69,10 @@ import { PlaceCouplingComponent } from './components/workspace/place-coupling/pl
     PanelSystemComponent,
     CategoryScopeComponent,
     RootPathSelectorComponent,
-
     ApplyPanelDataComponent,
-
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent,
-    PlaceCouplingComponent,
+    RemoveSystemComponent
+   
   ],
   exports: [
     ShiftSegmentComponent,

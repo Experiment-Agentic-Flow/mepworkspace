@@ -1,5 +1,5 @@
 
-import { PlaceCouplingComponent } from "../../components/workspace/place-coupling/place-coupling/place-coupling.component";
+
 import { PlaceCoupling } from "../../models/place-coupling-info";
 // import { projectlist, panellist, circuitlist } from "../../models/paneldata-info";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
@@ -8,7 +8,7 @@ import { PopupDialog } from "../popup-dialog.interface";
 export class PlaceCouplingDialog implements PopupDialog {
 
   create(sysquePopupConfig: SysquePopupConfig): any {
-    sysquePopupConfig.component = PlaceCouplingComponent;
+ 
    const placeCoupling = new PlaceCoupling();
     
     placeCoupling.systemName="MySystem";
