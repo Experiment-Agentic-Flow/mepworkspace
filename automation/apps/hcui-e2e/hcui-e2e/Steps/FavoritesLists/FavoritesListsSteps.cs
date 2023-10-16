@@ -96,7 +96,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenTheItemsAreAddedToTheFavoritesList()
     {
       EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_scenarioRegionIndustry)];
-      //_favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickFirstInFavoritesList();
 
       Assert.Equal(searchItem.CatalogNumber, _favoritesListsPage.CatalogNumberDisplayed(0));
@@ -132,7 +131,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     {
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
-      //_favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
     }
 
     [When(@"the estimator adds the item to the favourites list from a count based item")]
@@ -226,7 +224,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void WhenTheEstimatorDeletesItemsFromAFavoritesList()
     {
       _favoritesListsHelper.SelectAFavoritesList(_favoritesListName);
-      //_favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.DeleteItemsFromAFavoritesList();
     }
 
