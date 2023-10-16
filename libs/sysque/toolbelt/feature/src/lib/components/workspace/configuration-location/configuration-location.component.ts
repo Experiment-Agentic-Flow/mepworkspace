@@ -1,4 +1,8 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { SysqueAlertComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 
@@ -7,7 +11,7 @@ import { SysqueAlertComponent } from '../../../../../../../shared/ui/src/lib/com
   templateUrl: './configuration-location.component.html',
   styleUrls: ['./configuration-location.component.scss'],
 })
-export class ConfigurationLocationComponent implements OnInit, AfterViewInit{
+export class ConfigurationLocationComponent implements AfterViewInit{
   @Input() data: ConfigurationLocationInfo
   @Input() visible: boolean;
   @Input() width: number;
@@ -27,8 +31,6 @@ export class ConfigurationLocationComponent implements OnInit, AfterViewInit{
   onKey(event: any) {
     this.input += event.target.value + ' | ';
   }
-
-  ngOnInit(){}
 
   closeWindow() {
     this.visible = false;
@@ -76,5 +78,4 @@ export class ConfigurationLocationComponent implements OnInit, AfterViewInit{
     this.width = 539;
     this.height = 350;
   }
-
 }

@@ -34,6 +34,7 @@ import { PanelSystemComponent } from './components/system-options/panel-system/p
 import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
+import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
 
 @NgModule({
   imports: [
@@ -71,7 +72,8 @@ import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data
     RootPathSelectorComponent,
     ApplyPanelDataComponent,
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent
+    RemoveSystemComponent,
+    ConfigurationLocationComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -87,7 +89,8 @@ import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data
     PanelSystemComponent,
     CableTraySystemComponent,
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent
+    RemoveSystemComponent,
+    ConfigurationLocationComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
