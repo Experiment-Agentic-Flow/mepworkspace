@@ -227,7 +227,7 @@ describe('HcuiEstimatesFacade', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
       const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       subject.loadByProjectId('projectId');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
@@ -239,7 +239,7 @@ describe('HcuiEstimatesFacade', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
       const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       subject.checkEstimatesWithoutProject();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
