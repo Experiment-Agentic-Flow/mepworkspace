@@ -5,10 +5,8 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction} from './toolbelt.actions';
 import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
-import { SysquePopupAdDirective, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 ;
-
-
 
 export const toolBeltFeatureKey = 'ToolBelt';
 

@@ -396,11 +396,11 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     private void CommonStepsToSelectItemsToAFavoritesList(EstimateLineItemData searchItem)
     {
+      _waitHelper.WaitUntilUrlContains("favorites");
       _favoritesListsPage.ClickAddItemsButton();
       _favoritesListsPage.WaitForClosePanelToBeVisible();
       _addItemsPage.WaitForBeginYourSearchIconToBeVisible();
-      _addItemsPage.WaitForContentSourcesToBeVisible();
-      _waitHelper.WaitUntilUrlContains("favorites");
+      _addItemsPage.MoveToContentSourcesDropdownArrow();
       _addItemsPage.ClickContentSourcesDropdownArrow();
       _addItemsPage.WaitForContentSearchInputToBeClickable();
       _addItemsPage.SelectContentSource(searchItem.ItemSource);

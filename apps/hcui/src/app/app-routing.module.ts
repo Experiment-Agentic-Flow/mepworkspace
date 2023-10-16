@@ -5,6 +5,7 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
+  EstimatesProjectsResolverService,
   EstimatesResolverService,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
@@ -238,7 +239,7 @@ const appRoutes: Routes = [
     component: ProjectsComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
+    resolve: { ProjectsResolverService, EstimatesProjectsResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
