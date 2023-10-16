@@ -156,11 +156,11 @@ export const environment: IEnvironment = {
   },
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
-    //return 'http://localhost:50013/estimatedata/estimate';
+    //return 'https://localhost:50013/estimatedata/estimate';
   },
   get estimateDataURIV2() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
-    //return 'http://localhost:50013/estimatedata/v2/estimate/';
+    //return 'https://localhost:50013/estimatedata/v2/estimate/';
   },
   get drawingCompareSettings() {
     return {
