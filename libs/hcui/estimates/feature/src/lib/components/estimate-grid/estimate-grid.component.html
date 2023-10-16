@@ -37,6 +37,7 @@
     <mep-duplicate-estimate
       (close)="onClosePopup()"
       [isPopUpVisible]="isDuplicateEstimatePopUpVisible"
+      [estimateId]="this.estimateViewModel?.id"
     ></mep-duplicate-estimate>
   </div>
 </ng-container>

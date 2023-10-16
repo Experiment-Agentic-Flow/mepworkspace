@@ -80,7 +80,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   private itemKeyFieldName: string;
   private unsubscribe = new Subject<void>();
   private translationLanguageChanged: TranslationLanguageChanged;
-  private booleanComboBoxEntries = [{ id: false.toString(), name: 'No' }, { id: true.toString(), name: 'Yes' }];
+  private booleanComboBoxEntries = [{ id: false.toString(), name: "" }, { id: true.toString(), name: "" }];
 
   /*
       // this seems to be subsumed under isExpanded

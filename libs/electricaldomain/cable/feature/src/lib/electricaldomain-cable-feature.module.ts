@@ -22,6 +22,8 @@ import { CableNeutralConductorSizingComponent } from './components/cable-neutral
 import { CableComplianceRuleComponent } from './components/cable-compliance-rule/cable-compliance-rule.component';
 import { CableEarthFaultDisconnectionLimitComponent } from "./components/cable-earth-fault-disconnection-limit/cable-earth-fault-disconnection-limit.component";
 import { CableParallelCablesComponent } from "./components/cable-parallel-cables/cable-parallel-cables.component";
+import { GroupedCablesComponent } from './components/grouped-cables/grouped-cables.component';
+import { CableArrangementComponent } from './components/cable-arrangement/cable-arrangement.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -41,6 +43,8 @@ export const cableRoutes: Route[] = [
     MatProgressSpinnerModule,
     CableEarthFaultDisconnectionLimitComponent,
     CableParallelCablesComponent,
+    GroupedCablesComponent,
+    CableArrangementComponent,
   ],
   declarations: [
     CableComponent,
