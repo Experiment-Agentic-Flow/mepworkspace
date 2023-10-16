@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, Input, Output  } from '@angular/core';
+import { Component, EventEmitter, Input, Output  } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 
 @Component({
@@ -6,7 +6,7 @@ import { ImportScheduleInfo } from '../../../models/import-schedule-model';
   templateUrl: './import-schedule.component.html',
   styleUrls: ['./import-schedule.component.scss']
 })
-export class ImportScheduleComponent implements OnInit {
+export class ImportScheduleComponent {
   @Input() data: ImportScheduleInfo
   @Input() visible: boolean;
   @Input() applicationTitle: string;
@@ -23,10 +23,6 @@ export class ImportScheduleComponent implements OnInit {
   warningMessage: string;
   alertHeight = 350;
   nonAlertHeight = 298;
-
-  constructor() {}
-
-  ngOnInit() {}
 
   onFileSelected(event: any) {
     const allowedExtensions = ['.xls', '.xlsx'];
@@ -72,6 +68,5 @@ export class ImportScheduleComponent implements OnInit {
 
   importSchedule(){
     console.log('importSchedule');
-    // const requestResponse = this.messageHandler.sendRequest('OnImportScheduleCommand', [this.selectedFileName, this.scheduleName]);
   }
 }

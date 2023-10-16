@@ -9,6 +9,7 @@ import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 @Injectable()
 export class GaugesGridColumnDefinition implements OnDestroy {
@@ -19,7 +20,8 @@ export class GaugesGridColumnDefinition implements OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private readonly stateService: StateService,
-    private readonly unitConversionService: UnitConversionService) {
+    private readonly unitConversionService: UnitConversionService,
+    private readonly propertiesService: PropertiesConfigurationService) {
     this.stateService.region$.pipe(takeUntil(this.unsubscribe$)).subscribe(region => {
       this.currency = this.getCurrencySymbolBasedOnRegion(region);
     })
@@ -98,7 +100,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
         precision = 10;
         break;
     }
-    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`,{ maxValue: maxValue.toPrecision(precision)});
+    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`, { maxValue: maxValue.toPrecision(precision) });
   }
 
   private getWeightsCaption() {
@@ -127,14 +129,9 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       min: 0,
       precision: measurementType === MeasurementType.UnitlessPerMass ? 4 : 5,
       pattern: '[^-]+',
-      onKeyDown: (event) => this.keyDownValidator(event),
+      onKeyDown: (event) => this.propertiesService.keyDownValidator(event),
+      onPaste: (event) => this.propertiesService.pasteEvent(event, measurementType, /[^0-9.]/g)
     };
-  }
-
-  keyDownValidator(event) {
-    if (event.event.key === "-") {
-      event.event.preventDefault();
-    }
   }
 
   // Will return the currency based on the region specified

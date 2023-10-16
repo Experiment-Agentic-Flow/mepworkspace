@@ -1,16 +1,14 @@
 import { Injectable } from '@angular/core';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { Observable, of } from 'rxjs';
-import { catchError, filter, map, switchMap } from 'rxjs/operators';
+import { Observable, from, of } from 'rxjs';
+import { catchError, filter, map, switchMap, take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable({ providedIn: 'root' })
 export class LivecountConnectLicenseService {
-  private _hasConnectLicense: boolean;
-
   private hasNamedLicense$ = this.licenseFacade.license$.pipe(
     map((license) => {
       const NAMED_FEATURES = environment.licenseFeatures
@@ -64,6 +62,8 @@ export class LivecountConnectLicenseService {
       );
     })
   );
+  private _hasConnectLicense: boolean;
+  private _hasConnectLicensePromise: Promise<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -72,29 +72,38 @@ export class LivecountConnectLicenseService {
   ) {}
 
   private hasConnectLicense(): Observable<boolean> {
-    if (this._hasConnectLicense !== undefined) {
+    if (typeof this._hasConnectLicense === 'boolean') {
+      // this is to support where enableTrimbleConnectProjects$ is used in withLatestFrom which expects the value to be emitted immediately
       return of(this._hasConnectLicense);
     }
 
-    return this.mepAuthenticateFacade.validAuthentication$.pipe(
-      filter((valid) => valid),
-      switchMap(() =>
-        this.projectsFacade.getConnectLicenses().pipe(
-          catchError((err) => {
-            console.error('Failed to get connect licenses.', err);
-            return of([]);
-          }),
-          map((connectLicenses) => {
-            const UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER = 99999;
+    if (this._hasConnectLicensePromise) {
+      return from(this._hasConnectLicensePromise);
+    }
 
-            // It is sufficient to verify if the user has a Connect license from a different customer
-            this._hasConnectLicense = connectLicenses.some((connectLicense) => {
-              return connectLicense.maxProjects >= UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER;
-            });
-            return this._hasConnectLicense;
-          })
-        )
+    this._hasConnectLicensePromise = this.mepAuthenticateFacade.validAuthentication$
+      .pipe(
+        filter((valid) => valid),
+        switchMap(() =>
+          this.projectsFacade.getConnectLicenses().pipe(
+            catchError((err) => {
+              console.error('Failed to get connect licenses.', err);
+              return of([]);
+            }),
+            map((connectLicenses) => {
+              const UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER = 99999;
+
+              // It is sufficient to verify if the user has a Connect license from a different customer
+              this._hasConnectLicense = connectLicenses.some((connectLicense) => {
+                return connectLicense.maxProjects >= UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER;
+              });
+              return this._hasConnectLicense;
+            })
+          )
+        ),
+        take(1)
       )
-    );
+      .toPromise();
+    return from(this._hasConnectLicensePromise);
   }
 }

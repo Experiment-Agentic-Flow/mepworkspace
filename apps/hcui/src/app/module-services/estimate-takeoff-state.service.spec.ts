@@ -30,7 +30,7 @@ import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilitie
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
 
-  
+
   beforeEach(() => {
     const contentProviderFactoryStub = <any>{
       get takeoffAssemblyFavoritesContentProviders$() {
@@ -118,7 +118,7 @@ describe('EstimateTakeoffStateService', () => {
       loadNodes() {},
       getTreeIdColors() {},
     };
-  
+
     const takeoffOrchestratorFacadeStub = <any>{
       get isUnlinkedSuccessfully$() {
         return EMPTY;
@@ -141,27 +141,27 @@ describe('EstimateTakeoffStateService', () => {
         return EMPTY;
       },
     };
-  
+
     const projectsFacadeStub = <any>{
       get selectedProject$() {
         return EMPTY;
       },
     };
-  
+
     const graphicalTakeoffFacadeStub = <any>{
       initializeStateForCreateLineItemsAnnotation() {},
     };
-  
+
     const applicationSettingsStub = <any>{
       applicationSettings$: of({}),
     };
-  
+
     const regionsIndustriesHelperMock = {
       checkIfSelectedRegionAndIndustriesAreSupported() {
         return false;
       },
     };
-  
+
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.isRootFoldersLoaded$ = of(false);
@@ -905,19 +905,6 @@ describe('EstimateTakeoffStateService', () => {
     service.unlinkLineItemAnnotation(unlinkInformation);
 
     expect(takeoffOrchestratorFacade.unlinkLineItemAnnotation).toHaveBeenCalledWith(unlinkInformation);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set isDeleteTakeoffSagaEnabled$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(testcase));
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.isDeleteTakeoffSagaEnabled$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((testcase) => {
