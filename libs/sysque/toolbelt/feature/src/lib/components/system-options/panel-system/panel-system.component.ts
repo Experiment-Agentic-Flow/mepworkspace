@@ -1,4 +1,4 @@
-import { Component, Input, Output } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CheckBoxConfig } from 'libs/sysque/shared/ui/src/lib/models/check-box-config';
 
 @Component({

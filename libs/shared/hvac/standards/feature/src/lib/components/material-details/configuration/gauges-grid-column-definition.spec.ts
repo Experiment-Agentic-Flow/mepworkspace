@@ -3,7 +3,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
 import { of } from 'rxjs';
-import { UnitConversionService } from '../../../services/unit-conversion.service';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { ValidationRule } from 'devextreme/common';
 import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
@@ -130,7 +130,7 @@ describe('GaugesGridColumnDefinition', () => {
         const options = definitions.weight.editorOptions;
         options.onPaste(event);
 
-        expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event);
+        expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event, MeasurementType.MassPerArea, /[^0-9.]/g);
       });
 
     });
@@ -249,7 +249,7 @@ describe('GaugesGridColumnDefinition', () => {
         const options = definitions.flatSheetPrice.editorOptions;
         options.onPaste(event);
 
-        expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event);
+        expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event, MeasurementType.UnitlessPerMass, /[^0-9.]/g);
       });
     });
   });

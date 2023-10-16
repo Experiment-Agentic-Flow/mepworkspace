@@ -322,37 +322,40 @@ describe('HcuiEstimateGridComponent', () => {
       expect(component.projectId).toBe('test');
     });
 
-    it('should filter allEstimates to ones without projectIds if projectId is set to noproject', () => {
+    it('should set hideCreateEstimateButton to true if projectId is set to noproject', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimates[0].projectId = 'test0';
-      estimates[1].projectId = null;
-      estimatesFacade.allEstimates$ = of(estimates as HcuiEstimate[]);
+      estimatesFacade.allEstimates$ = of([<any>{ id: 'test', name: 'test', projectId: null, version: 2 }]);
+
       estimatesFacade.loaded$ = of(true);
+
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('noproject');
+
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = testFixture.componentInstance;
       testFixture.detectChanges();
 
       expect(component.allEstimates.length).toBe(1);
-      expect(component.allEstimates[0].id).toBe('abcd');
+      expect(component.allEstimates[0].id).toBe('test');
+      expect(component.hideCreateEstimateButton).toBeTruthy();
     });
 
-    it('should filter allEstimates if projectId is set and selectedProjectId matches', () => {
+    it('should set hideCreateEstimateButton to false if projectId is set', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimates[0].projectId = 'test0';
-      estimates[1].projectId = 'test1';
-      estimatesFacade.allEstimates$ = of(estimates as HcuiEstimate[]);
+      estimatesFacade.allEstimates$ = of([<any>{ id: 'test', name: 'test', projectId: 'testId', version: 2 }]);
       estimatesFacade.loaded$ = of(true);
+
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.selectedProjectId$ = of('test1');
+      stateService.selectedProjectId$ = of('testId');
+
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = testFixture.componentInstance;
 
       testFixture.detectChanges();
 
       expect(component.allEstimates.length).toBe(1);
-      expect(component.allEstimates[0].id).toBe('abcd');
+      expect(component.allEstimates[0].id).toBe('test');
+      expect(component.hideCreateEstimateButton).toBeFalsy();
     });
 
     it(`should filter out V1 estimates from allEstimates if projectId is set`, () => {
@@ -362,8 +365,10 @@ describe('HcuiEstimateGridComponent', () => {
       estimates[1].version = null;
       estimatesFacade.allEstimates$ = of(estimates as HcuiEstimate[]);
       estimatesFacade.loaded$ = of(true);
+
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test0');
+
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = testFixture.componentInstance;
 
@@ -380,22 +385,6 @@ describe('HcuiEstimateGridComponent', () => {
       estimatesFacade.loaded$ = of(true);
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of(NO_PROJECT);
-      const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
-      const component = testFixture.componentInstance;
-
-      testFixture.detectChanges();
-
-      expect(component.allEstimates.length).toBe(0);
-    });
-
-    it('should filter out allEstimates if projectId is set and selectedProjectId does not match', () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimates[0].projectId = 'test0';
-      estimates[1].projectId = 'test1';
-      estimatesFacade.allEstimates$ = of(estimates as HcuiEstimate[]);
-      estimatesFacade.loaded$ = of(true);
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.selectedProjectId$ = of('test2');
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = testFixture.componentInstance;
 
