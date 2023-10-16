@@ -124,11 +124,18 @@ export class UnitConversionService {
     return Number.isNaN(convertedValue) ? value : Number(convertedValue.toFixed(precision));
   };
 
-  public getDisplayMinLongSideDimension() : number {
+  //Convert to a number without locale settings and symbols applied 
+  public convertToInvariantNumber(value: string) {
+    const localized = this.translocoLocaleService.localizeNumber(1000, 'decimal', this.translocoLocaleService.getLocale());
+    const thousandsSeparator = localized[1];
+    return +value.replace(thousandsSeparator, '');
+  }
+
+  public getDisplayMinLongSideDimension(): number {
     return Math.round(this.isMetric ? UnitConversionService.minMetricDimensionLongSideValue : UnitConversionService.minImperialDimensionLongSideValue);
   };
 
-  public getDisplayMaxLongSideDimension() : number {
+  public getDisplayMaxLongSideDimension(): number {
     return Math.round(this.isMetric ? UnitConversionService.maxMetricDimensionLongSideValue : UnitConversionService.maxImperialDimensionLongSideValue);
   };
 };
