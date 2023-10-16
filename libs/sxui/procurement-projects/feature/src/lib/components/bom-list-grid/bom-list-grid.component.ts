@@ -99,7 +99,15 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     });
 
     this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.reloadGridOnDelete();
+      this.toastService.success(
+        this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
+      );
+    });
+
+    this.projectsFacade.isDeleteBomFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(
+        this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMFailed`)
+      );
     });
   }
 
@@ -223,15 +231,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.dialogRef?.close();
   }
 
-  reloadGridOnDelete(): void {
-    this.projectsFacade.loadBoms(this.selectedProjectId);
 
-    this.mepGrid.dxGrid?.instance.refresh(true);
-
-    this.toastService.success(
-      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
-    );
-  }
 
   displayDeleteDialog() {
     const title = this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom`);
