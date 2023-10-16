@@ -29,6 +29,7 @@ export class SysqueSystemOptionsComponent {
 
   onUserInputChanged() {
     this.validateCreateButton();
+    this.showAlert();
   }
 
   validateCreateButton() {   
@@ -43,7 +44,7 @@ export class SysqueSystemOptionsComponent {
 
   showAlert() {   
     this.showOrNotShow = true;
-    this.warningType = 'success';
+    this.warningType = 'info';
     this.warningMessage = 'Name must start with alphabetic character.';
     this.height = this.alertHeight;
   }
