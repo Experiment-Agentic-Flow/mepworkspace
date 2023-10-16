@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -30,9 +32,13 @@ namespace sxui_e2e.Steps
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string expectedOrder;
+    private int[] xyCoords = { 0, 0, 500, 0 };
+    private WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
 
     public OrderSteps(BOMHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
-                      BOMDetailPage bomdetailPage, ProjectHelper projectHelper, PricingAssertHelper pricingAssertHelper, ScenarioContext scenarioContext)
+                      BOMDetailPage bomdetailPage, ProjectHelper projectHelper, PricingAssertHelper pricingAssertHelper,
+                      ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper)
     {
       _projectHelper = projectHelper;
       _bOMHelper = bOMHelper;
@@ -41,16 +47,19 @@ namespace sxui_e2e.Steps
       _orderHelper = orderHelper;
       _pricingHelper = pricingHelper;
       _bomdetailPage = bomdetailPage;
-      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMCreation.json"))[0];
+      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOM Data/BOMCreation.json"))[0];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMResults.json"))[0];
+      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOM Data/BOMResults.json"))[0];
       _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
       _projectFields = _projectFieldsDataAll[0];
       _scenarioContext = scenarioContext;
+      _webDriverManager = webDriverManager;
+      _waitHelper = waitHelper;
     }
 
     public void CreateOrder(string projectName, string type = "manual")
     {
+      _webDriverManager.WebDriver.Manage().Window.Maximize();
       _projectHelper.CreateProject(projectName, _projectFields);
       _bOMHelper.CreateBOMAndInitiatePricing();
       _pricingHelper.GetPrices(type);
@@ -60,7 +69,8 @@ namespace sxui_e2e.Steps
 
     [Then(@"BOM greater quantities are accurate")]
     public void ThenBOMGreaterQuantitiesAreAccurate()
-    {
+    {     
+      _bomdetailPage.MoveScrollbarToRight(xyCoords);     
       Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
       Assert.Equal(_bOMCreation.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity());
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity());
@@ -71,7 +81,8 @@ namespace sxui_e2e.Steps
 
     [Then(@"BOM lesser quantities are accurate")]
     public void ThenBOMLesserQuantitiesAreAccurate()
-    {
+    {       
+      _bomdetailPage.MoveScrollbarToRight(xyCoords);
       Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
       Assert.Equal(_bOMCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity());
       Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
@@ -155,10 +166,16 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title + " Project");
+      CreateOrder(_scenarioContext.ScenarioInfo.Title + " Project");     
+    }
+
+    [When(@"the user saves and reopens order")]
+    public void WhenTheUserSavesAndReopensOrder()
+    {      
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
     }
+
 
     [When(@"the user deletes all items from the order")]
     public void WhenTheUserDeletesAlltemsFromTheOrder()
