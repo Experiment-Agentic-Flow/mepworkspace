@@ -6,7 +6,7 @@ import {
   Pricing,
   Product,
   Supplier,
-  WorkBreakDown,
+  WorkBreakDown
 } from '@hcworkspace/sxui/procurement-projects/model';
 import * as SxuiProjectsActions from './projects.actions';
 import { reducer, SxuiProjectsState } from './projects.reducer';
@@ -86,6 +86,29 @@ describe('Projects Reducer', () => {
     totalItems: 1,
     totalPages: 1
   } as Paginated<BomLineResponse>;
+
+  const mockedBomList = [
+    {
+      id: 'testID1',
+      projectId: 'project123',
+      name: 'Dummy Name',
+      description: 'Dummy Description',
+      applicationName: 'Dummy App',
+      createDate: new Date(),
+      createdBy: 'Dummy User',
+      lastUpdatedDate: new Date(),
+    },
+    {
+      id: 'testID2',
+      projectId: 'project123',
+      name: 'Dummy Name',
+      description: 'Dummy Description',
+      applicationName: 'Dummy App',
+      createDate: new Date(),
+      createdBy: 'Dummy User',
+      lastUpdatedDate: new Date(),
+    }
+  ];
 
   describe('loadProjectMyDistributors ', () => {
     it('Should set myDistributors', () => {
@@ -320,6 +343,22 @@ describe('Projects Reducer', () => {
       const result = reducer(initialState as any, action);
 
       expect(result.searchOpenedFromBomPage).toEqual(true);
+    });
+  });
+
+  describe('delete bom', () => {
+    const bomId = 'testID1'
+
+    it('should return bom list without deleted BOM item', () => {
+      const action = SxuiProjectsActions.deleteBomSuccess( {bomId});
+
+      const result = reducer(
+        <SxuiProjectsState>{
+          boms: mockedBomList
+        },
+        action
+      );
+      expect(result.boms).toEqual([mockedBomList[1]]);
     });
   });
 });
