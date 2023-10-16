@@ -665,4 +665,20 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
+
+  [true, false].forEach((value) => {
+    it('featureDevFavouritesNewUX$ should return TruEst_DEV_FavouritesNewUX FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_FavouritesNewUX: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevFavouritesNewUX$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
 });
