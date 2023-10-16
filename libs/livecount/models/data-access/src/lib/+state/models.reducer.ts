@@ -10,7 +10,7 @@ export interface ModelsState {
   modelsLoadError?: any;
   psetLibraryCreated: boolean;
   psetDefinitionCreated: boolean;
-  selectedModelId?: string;
+  selectedConnectFileId?: string;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -18,17 +18,22 @@ export const initialState: ModelsState = {
   modelsLoadError: undefined,
   psetLibraryCreated: false,
   psetDefinitionCreated: false,
-  selectedModelId: undefined,
+  selectedConnectFileId: undefined,
 };
 
 export const modelsReducer = createReducer<ModelsState>(
   initialState,
-  on(ModelsActions.loadModels, (state) => ({
-    ...state,
-    modelsList: [],
-    modelsLoaded: false,
-    modelsLoadError: undefined,
-  })),
+  on(ModelsActions.loadModels, (state, action) => {
+    const previousEstimateId = state.modelsList[0]?.estimateId;
+    
+    return {
+      ...state,
+      modelsList: [],
+      modelsLoaded: false,
+      modelsLoadError: undefined,
+      selectedConnectFileId: action.psetParams.estimateId !== previousEstimateId ? undefined : state.selectedConnectFileId,
+    };
+  }),
   on(ModelsActions.modelsLoaded, (state, action) => ({
     ...state,
     modelsList: action.models,
@@ -56,12 +61,20 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     psetDefinitionCreated: true,
   })),
+  on(ModelsActions.addModelSuccess, (state, action) => ({
+    ...state,
+    modelsList: [...state.modelsList, action.model],
+  })),
   on(ModelsActions.selectedModel, (state, action) => ({
     ...state,
-    selectedModelId: action.modelId,
+    selectedConnectFileId: action.connectFileId,
   })),
   on(ModelsActions.clearSelectedModel, (state, action) => ({
     ...state,
-    selectedModelId: undefined,
-  }))
+    selectedConnectFileId: undefined,
+  })),
+  on(ModelsActions.deleteModelSuccess, (state, action) => ({
+    ...state,
+    modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
+  })),
 );

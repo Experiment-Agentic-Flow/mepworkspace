@@ -255,7 +255,7 @@ import {
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig, jobContentsConfig),
-    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
+    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig, contractorIntegrationConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),

@@ -1,0 +1,20 @@
+[
+  {
+    "ItemLesserQuantity": "2295",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Accubid Classic",
+    "CostCode": "Sort Code 3",
+    "Description": "This is a test BOM",
+    "Folder": "TestData",
+    "FileName": "Accubid_Classic_Nine_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "2295",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Autobid",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData",
+    "FileName": "Autobid_Nine_Items.csv"
+  }
+]

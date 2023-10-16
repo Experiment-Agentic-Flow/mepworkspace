@@ -14,7 +14,6 @@ export interface IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -68,6 +67,7 @@ export interface IFeatureToggle {
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_DuplicateEstimate: boolean;
+  TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -88,7 +88,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_LayerTemplates: boolean;
   CX_Distributor_Management: boolean;
@@ -151,6 +150,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_DuplicateEstimate: boolean;
+  TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -171,7 +171,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
-  TruEst_LC_DrawingLegend: false,
   TruEst_LC_SymbolPoints: false,
   TruEst_LC_LayerTemplates: false,
   CX_Distributor_Management: false,
@@ -234,4 +233,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Hvac_Dynamic_Forms: false,
   TruEst_DEV_EditAssemblyAfterTO: false,
   TruEst_DEV_DuplicateEstimate: false,
+  TruEst_DEV_2DTakeoffCanvasSeparateWindow: false,
 };

@@ -41,7 +41,7 @@ describe('BomListGridComponent', () => {
 
     const dialogServiceStub = <any>{
       open() { },
-      close() { }
+      closeAll() { }
     };
 
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
@@ -164,13 +164,13 @@ describe('BomListGridComponent', () => {
 
   });
 
-  it('should call close on ngOnDestroy if dialogRef is defined', () => {
-    let dialogRefSpy: jasmine.SpyObj<DialogRef<any, any, ComponentRef<CreateBomComponent>>>;
-    dialogRefSpy = jasmine.createSpyObj('DialogRef', ['close']);
-    component.dialogRef = dialogRefSpy;
+  it('should call closeAll on ngOnDestroy so all open dialogs are closed when paging changes', () => {
+    const dialogService = TestBed.inject(DialogService);
+
+    const dialogSpy = spyOn(dialogService, 'closeAll');
 
     component.ngOnDestroy();
 
-    expect(dialogRefSpy.close).toHaveBeenCalledWith(CreateBomComponent);
+    expect(dialogSpy).toHaveBeenCalled();
   });
 });

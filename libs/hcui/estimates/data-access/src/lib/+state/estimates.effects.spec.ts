@@ -10,8 +10,9 @@ import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
-import { HcuiEstimatesEffects } from './estimates.effects';
+import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -174,16 +175,14 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('duplicateEstimate$', () => {
-    it('should call estimate data service and return duplicateEstimateSuccess if the duplicate is successfully', () => {
+    it('should call estimate data service and return EMPTY if the duplicate is successfully', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimateId = '112';
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
       actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }) });
 
-      expect(subject.duplicateEstimate$).toBeObservable(
-        hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: '' }) })
-      );
+      expect(subject.duplicateEstimate$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -199,5 +198,67 @@ describe('HcuiEstimatesEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('should start hub, handle "DuplicateEstimateCompleted" event and show a success toast message', () => {
+    const message = 'Estimate successfully duplicated';
+    const toastService: ToastService = TestBed.inject(ToastService);
+    toastService.success = jasmine.createSpy('success');
+    const translocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate')
+      .withArgs('mepEstimates.estimates.duplicateSuccess')
+      .and.returnValue(message);
+
+    const duplicateResult = { success: true, estimateId: 'estimateId' };
+    const hub = {
+      on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+        if (eventName === 'DuplicateEstimateCompleted') {
+          return of(duplicateResult);
+        } else {
+          return EMPTY;
+        }
+      }),
+    };
+    spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+      const result = callback({ hub });
+      return () => result;
+    }) as any);
+    spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      return {
+        type: 'fake-startSignalRHub',
+        hub: _hub,
+      };
+    }) as any);
+
+    actions$ = hot('a|', {
+      a: signalrHubUnstarted,
+    });
+
+    const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
+
+    expect(hcuiEstimatesEffect.listenToDuplicateEvents$).toBeObservable(
+      hot('(ab|)', {
+        a: HcuiEstimateActions.duplicateEstimateSuccess({
+          estimateId: duplicateResult.estimateId,
+        }),
+        b: { type: 'fake-startSignalRHub', hub },
+      })
+    );
+    expect(toastService.success).toHaveBeenCalledTimes(1);
+    expect(toastService.success).toHaveBeenCalledWith(message);
+  });
+
+  it('should return copyjobOrchestratorDisconnected on signalrDisconnected', () => {
+    actions$ = hot('a|', {
+      a: signalrDisconnected,
+    });
+
+    const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
+
+    expect(hcuiEstimatesEffect.hubDisconnected$).toBeObservable(
+      hot('b|', {
+        b: HcuiEstimateActions.copyjobOrchestratorDisconnected(),
+      })
+    );
   });
 });

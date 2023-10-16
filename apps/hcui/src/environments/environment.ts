@@ -25,7 +25,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: false,
     settings: true,
-    drawingLegend: false,
     symbolPoints: false,
     layerTemplates: false,
     autoCountTool: false,
@@ -117,9 +116,20 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
     //return 'https://localhost:59445/copyjoborchestrators'
   },
+  get coyJobSagaHubConfig() {
+    return {
+      hubName: 'DuplicateHub',
+      url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
+    };
+    //return { hubName: 'DuplicateHub', url: 'https://localhost:59445/copyjoborchestrators/duplicatehub' };
+  },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
     //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
+  },
+  get contractorIntegrationURI() {
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
+    // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
   },
   get distributorPricingURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';

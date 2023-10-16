@@ -1,43 +1,49 @@
 <div class="content-search-container">
   <div
-    class="content-search-view"
-    [mepSpinner]="!isFeatureScopeAdded"
-    mepSpinnerSize="medium"
-    mepSpinnerPosition="centre"
-  >
-    <div class="side-panel" [hidden]="isResultFilterPanelOpen$ | async">
-      <div class="search-panel" *ngIf="showSearchPanel$ | async">
-        <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
-      </div>
-      <div class="search-filter-panel" *ngIf="showSearchFilterPanel$ | async">
-        <mep-content-search-filter-panel></mep-content-search-filter-panel>
-      </div>
-    </div>
+  class="content-search-view"
+  [mepSpinner]="!isFeatureScopeAdded"
+  mepSpinnerSize="medium"
+  mepSpinnerPosition="centre"
+>
+    <as-split direction="horizontal" unit="pixel" (dragEnd)="onDragEnd($event)">
+      <as-split-area [minSize]="minSliderWidth" [size]="currentSliderWidth" [maxSize]="maxSliderWidth">
+        <div class="side-panel" [hidden]="isResultFilterPanelOpen$ | async">
+          <div class="search-panel" *ngIf="showSearchPanel$ | async">
+            <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
+          </div>
+          <div class="search-filter-panel" *ngIf="showSearchFilterPanel$ | async">
+            <mep-content-search-filter-panel></mep-content-search-filter-panel>
+          </div>
+        </div>
 
-    <div class="result-filter-panel" *ngIf="isResultFilterPanelOpen$ | async">
-      <mep-content-search-result-filter-panel></mep-content-search-result-filter-panel>
-    </div>
+        <div class="result-filter-panel" *ngIf="isResultFilterPanelOpen$ | async">
+          <mep-content-search-result-filter-panel></mep-content-search-result-filter-panel>
+        </div>
 
-    <div class="main-panel">
-      <div class="action-panel">
-        <mep-content-search-action-panel
-          [options]="options.actions"
-          [showSelectedSearchResultsCount]="options.searchResults.enableMultiSelect"
-          (addItem)="onAddItem()"
-          (createItem)="onCreateItem()"
-        >
-        </mep-content-search-action-panel>
-      </div>
-      <div class="applied-result-filter-panel" *ngIf="showAppliedFilterPanel$ | async">
-        <mep-content-search-applied-result-filter-panel></mep-content-search-applied-result-filter-panel>
-      </div>
-      <div class="search-results-panel">
-        <mep-content-search-results-panel
-          [options]="options.searchResults"
-          (itemSelected)="onItemSelected($event)"
-          (itemRowDblClicked)="onRowDblClicked($event)"
-        ></mep-content-search-results-panel>
-      </div>
-    </div>
+      </as-split-area>
+      <as-split-area size="*">
+        <div class="main-panel">
+          <div class="action-panel">
+            <mep-content-search-action-panel
+              [options]="options.actions"
+              [showSelectedSearchResultsCount]="options.searchResults.enableMultiSelect"
+              (addItem)="onAddItem()"
+              (createItem)="onCreateItem()"
+            >
+            </mep-content-search-action-panel>
+          </div>
+          <div class="applied-result-filter-panel" *ngIf="showAppliedFilterPanel$ | async">
+            <mep-content-search-applied-result-filter-panel></mep-content-search-applied-result-filter-panel>
+          </div>
+          <div class="search-results-panel">
+            <mep-content-search-results-panel
+              [options]="options.searchResults"
+              (itemSelected)="onItemSelected($event)"
+              (itemRowDblClicked)="onRowDblClicked($event)"
+            ></mep-content-search-results-panel>
+          </div>
+        </div>
+      </as-split-area>
+    </as-split>
   </div>
 </div>
