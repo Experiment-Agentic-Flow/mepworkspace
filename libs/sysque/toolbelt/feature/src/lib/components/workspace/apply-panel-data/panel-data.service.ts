@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { circuitlist, panellist, projectlist } from '../../../models/paneldata-info';
+import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
 
 @Injectable({
   providedIn: 'root'
@@ -13,15 +13,11 @@ export class PanelDataService {
   paneldataList: any;
   projName: any;
 
-  constructor() {
-
-
-  }
-  getprojectdata(): Observable<projectlist[]> {
+  getprojectdata(): Observable<ProjectList[]> {
     return of([{ project: "project1", id: 1 }, { project: "project2", id: 2 }, { project: "project3", id: 3 }]);
   }
 
-  getpaneldata(): Observable<panellist[]> {
+  getpaneldata(): Observable<PanelList[]> {
     return of([
       { project: "project1", panel: "panel1", id: 1 },
       { project: "project1", panel: "panel2", id: 2 },
@@ -34,7 +30,7 @@ export class PanelDataService {
       { project: "project3", panel: "panel7", id: 7 }])
   }
 
-  getcircuitdata(): Observable<circuitlist[]> {
+  getcircuitdata(): Observable<CircuitList[]> {
     return of([
       { project: "project1", panel: "panel1", circuitName: "circuit1", ischecked: false, id: 1 },
       { project: "project1", panel: "panel1", circuitName: "circuit2", ischecked: false, id: 2 },

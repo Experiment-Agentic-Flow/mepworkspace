@@ -19,17 +19,15 @@ export class ElectricalToolbeltComponent {
   shiftAction: ShiftAction;
   infoDialogVisible = false;
   itemName: string;
-  constructor(private store: Store) { }
+  constructor(public store: Store) { }
 
   emitRotationValue(value: number, direction: RotationDirection): void {
-    //todo
     this.rotationValue = value;
     this.rotationDirection = direction;
     console.log(`Rotation value: ${value} --- Rotation direction: ${direction}`);
   }
 
   emitShiftValue(shiftAction: ShiftAction) {
-    //todo
     this.shiftAction = shiftAction;
     console.log(`Shift value: ${JSON.stringify(shiftAction)} `);
   }
