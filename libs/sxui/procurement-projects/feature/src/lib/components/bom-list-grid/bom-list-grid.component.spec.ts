@@ -95,6 +95,7 @@ describe('BomListGridComponent', () => {
       selectedProject$: EMPTY,
       selectedProjectId$: EMPTY,
       isDeleteBomSuccess$: of(),
+      isDeleteBomFailure$: of(),
       isDeleteBomLinesSuccess$: EMPTY,
       boms$: EMPTY,
       loadBoms: EMPTY,
@@ -305,31 +306,6 @@ describe('BomListGridComponent', () => {
     });
   })
 
-  describe('reloadGridOnDelete', () => {
-    it('should call reloadGridOnDelete once BOM was successfully delete', fakeAsync(() => {
-      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
-      sxuiProjectsFacade.selectedProjectId$ = of('id');
-      sxuiProjectsFacade.isDeleteBomSuccess$ = of();
-      const loadBomsSpy = spyOn(sxuiProjectsFacade, 'loadBoms');
-      const toastService = TestBed.inject(MepToastService);
-      toastService.success = jasmine.createSpy('success');
-
-      fixture.componentInstance.mepGrid = <any>{
-        dxGrid: {
-          instance: {
-            refresh: jasmine.createSpy('refresh'),
-          },
-        },
-      };
-
-      component.reloadGridOnDelete();
-
-      expect(loadBomsSpy).toHaveBeenCalled();
-      expect( fixture.componentInstance.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-      expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
-    }));
-  })
-
   describe('selectedProjectId$ subscription', () => {
     it('should set selectedProjectId on selectedProjectId$ trigger', () => {
       const projId = 'id';
@@ -342,17 +318,33 @@ describe('BomListGridComponent', () => {
     });
   });
 
-  describe('selectedProjectId$ subscription', () => {
-    it('should set selectedProjectId on selectedProjectId$ trigger', fakeAsync(() => {
+  describe('isDeleteBomSuccess$ subscription', () => {
+    it('should show success toaster', fakeAsync(() => {
       let isDeleteBomSuccessSubject: Subject<any> = new Subject<any>;
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
       projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccessSubject.asObservable();
-      const reloadSpy = spyOn(component, 'reloadGridOnDelete')
+      const toastService = TestBed.inject(MepToastService);
+          toastService.success = jasmine.createSpy('success');
       component.ngOnInit();
       isDeleteBomSuccessSubject.next()
       tick()
-      expect(reloadSpy).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
+    }));
+  });
+
+  describe('isDeleteBomFailure$ subscription', () => {
+    it('should show error toaster', fakeAsync(() => {
+      let isDeleteBomFailureSubject: Subject<any> = new Subject<any>;
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+      projectsFacade.isDeleteBomFailure$ = isDeleteBomFailureSubject.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.error = jasmine.createSpy('error');
+      component.ngOnInit();
+      isDeleteBomFailureSubject.next()
+      tick()
+      expect(toastService.error).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMFailed`);
     }));
   });
 

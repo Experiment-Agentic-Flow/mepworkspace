@@ -36,6 +36,7 @@
       "deleteBomWarning": "BOMs associated with a quote or order cannot be deleted",
       "deleteBomSelectRow": "To delete a BOM, select a row first",
       "deleteBOMSuccessMessage": "BOM was successfully deleted",
+      "deleteBOMFailed": "Error deleting BOM",
       "cancel": "Cancel",
       "yesDelete": "Yes, Delete",
       "close": "Close"
