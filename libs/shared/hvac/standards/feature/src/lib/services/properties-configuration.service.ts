@@ -15,12 +15,11 @@ export class PropertiesConfigurationService {
 
     const input = event.event.originalEvent.target as HTMLInputElement;
     const currentPosition = input.selectionStart;
-    const currentValue = input.value;
-    const newValue = this.unitConversionService.convertToLocaleNumberFormat(currentValue.substring(0, currentPosition) + modifiedText + currentValue.substring(input.selectionEnd),
-      measurementType);
+    const currentValue = input.value.replace(',', '');
+    const newValue = currentValue.substring(0, currentPosition) + modifiedText + currentValue.substring(input.selectionEnd);
 
     if (+newValue > 0) {
-      input.value = newValue.toString();
+      input.value = this.unitConversionService.convertToLocaleNumberFormat(newValue, measurementType).toString();
     }
 
     // Move the cursor to the end of the pasted text
