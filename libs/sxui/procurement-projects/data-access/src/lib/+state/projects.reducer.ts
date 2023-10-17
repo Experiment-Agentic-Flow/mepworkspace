@@ -103,7 +103,7 @@ const projectsReducer = createReducer(
   })),
   on(SxuiProjectsActions.deleteBomSuccess, (state, action) => ({
     ...state,
-    boms: state.boms.filter((bom) => bom.id !== action.bomId)
+    boms: {...state.boms, items: state.boms.items.filter((bom) => bom.id !== action.bomId)}
   })),
 );
 
