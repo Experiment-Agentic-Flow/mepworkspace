@@ -15,10 +15,10 @@ import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
-import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
+import { MepTreeComponent, SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 import { ManageDialogHandler } from './manage-dialog-handler';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
 import { ActivatedRoute } from '@angular/router';
 import { ImportDialogHandler } from './import-dialog-handler';
@@ -28,12 +28,10 @@ import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component'
 import { ImportDialogComponent } from '../import-dialog/import-dialog.component';
 import { DxTemplateModule } from 'devextreme-angular/core';
 import { StandardPropertiesComponent } from '../standard-properties/standard-properties.component';
-import { SharedUserInterfaceMepTreeModule } from '../../../../../../../user-interface/mep-tree/src/lib/shared-user-interface-mep-tree.module';
 import { CreatePopoverMenuComponent } from './create-popover-menu/create-popover-menu.component';
 import { NgIf, NgClass, AsyncPipe } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
-import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '../../../../../../../user-interface/mep-navigation-breadcrumbs/src/lib/shared-user-interface-mep-navigation-breadcrumbs.module';
-import { SharedUserInterfaceMepSpinnerModule } from '../../../../../../../user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
     selector: 'mep-hvac-standards',

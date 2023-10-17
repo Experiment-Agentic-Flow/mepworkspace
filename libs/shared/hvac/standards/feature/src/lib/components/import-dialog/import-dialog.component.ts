@@ -7,19 +7,19 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
-    selector: 'mep-import-dialog',
-    templateUrl: './import-dialog.component.html',
-    styleUrls: ['./import-dialog.component.scss'],
-    standalone: true,
-    imports: [
-        TranslocoModule,
-        FormsModule,
-        DxDropDownBoxModule,
-        DxTemplateModule,
-        DxTreeViewModule,
-        AsyncPipe,
-        UpperCasePipe,
-    ],
+  selector: 'mep-import-dialog',
+  templateUrl: './import-dialog.component.html',
+  styleUrls: ['./import-dialog.component.scss'],
+  standalone: true,
+  imports: [
+    TranslocoModule,
+    FormsModule,
+    DxDropDownBoxModule,
+    DxTemplateModule,
+    DxTreeViewModule,
+    AsyncPipe,
+    UpperCasePipe,
+  ],
 })
 export class ImportDialogComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;

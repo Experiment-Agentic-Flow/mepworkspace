@@ -10,8 +10,8 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { UiStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 
 @Directive({
-    selector: '[mepSpinner]',
-    standalone: true
+  selector: '[mepSpinner]',
+  standalone: true
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -32,13 +32,13 @@ describe('StandardPropertiesComponent', () => {
       hvacFacade.standards$ = new Observable<UiStandard[]>();
 
       TestBed.configureTestingModule({
-    imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, StandardPropertiesComponent, MepSpinnerDirectiveStub],
-    providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: HvacStandardsFacade, useValue: hvacFacade },
-    ],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-}).compileComponents();
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, StandardPropertiesComponent, MepSpinnerDirectiveStub],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: HvacStandardsFacade, useValue: hvacFacade },
+        ],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      }).compileComponents();
 
       fixture = TestBed.createComponent(StandardPropertiesComponent);
       component = fixture.componentInstance;

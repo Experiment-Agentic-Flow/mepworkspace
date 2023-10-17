@@ -4,8 +4,8 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 import { DxTemplateModule } from 'devextreme-angular/core';
 
 @Component({
-    selector: 'mep-weight-cell-template',
-    template: `
+  selector: 'mep-weight-cell-template',
+  template: `
     <div
       *dxTemplate="let cell of 'weightTemplate'" 
       [attr.data-test-row]="cell.rowIndex"
@@ -14,8 +14,8 @@ import { DxTemplateModule } from 'devextreme-angular/core';
     {{ formatWeight(cell.data[cell.column.dataField]) }}
     </div>
   `,
-    standalone: true,
-    imports: [DxTemplateModule],
+  standalone: true,
+  imports: [DxTemplateModule],
 })
 export class WeightCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

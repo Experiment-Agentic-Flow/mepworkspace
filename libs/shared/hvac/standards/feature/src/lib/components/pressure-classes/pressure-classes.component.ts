@@ -7,18 +7,18 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
-    selector: 'mep-hvac-standards-pressure-classes',
-    templateUrl: './pressure-classes.component.html',
-    styleUrls: ['./pressure-classes.component.scss'],
-    standalone: true,
-    imports: [
-        TranslocoModule,
-        NgSelectModule,
-        FormsModule,
-        NgFor,
-        NgIf,
-        DimensionsComponent,
-    ],
+  selector: 'mep-hvac-standards-pressure-classes',
+  templateUrl: './pressure-classes.component.html',
+  styleUrls: ['./pressure-classes.component.scss'],
+  standalone: true,
+  imports: [
+    TranslocoModule,
+    NgSelectModule,
+    FormsModule,
+    NgFor,
+    NgIf,
+    DimensionsComponent,
+  ],
 })
 export class PressureClassesComponent {
   shapes = [

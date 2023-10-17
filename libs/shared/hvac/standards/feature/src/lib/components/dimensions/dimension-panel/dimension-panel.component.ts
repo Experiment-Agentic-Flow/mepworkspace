@@ -11,19 +11,19 @@ import { NgClass, NgIf } from '@angular/common';
 import { SharedUserInterfaceMepSliderPanelModule } from '../../../../../../../../user-interface/mep-slider-panel/src/lib/shared-user-interface-mep-slider-panel.module';
 
 @Component({
-    selector: 'mep-hvac-dimension-panel',
-    templateUrl: './dimension-panel.component.html',
-    styleUrls: ['./dimension-panel.component.scss'],
-    standalone: true,
-    imports: [
-        TranslocoModule,
-        SharedUserInterfaceMepSliderPanelModule,
-        FormsModule,
-        ReactiveFormsModule,
-        NgClass,
-        NgIf,
-        NgSelectModule,
-    ],
+  selector: 'mep-hvac-dimension-panel',
+  templateUrl: './dimension-panel.component.html',
+  styleUrls: ['./dimension-panel.component.scss'],
+  standalone: true,
+  imports: [
+    TranslocoModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgClass,
+    NgIf,
+    NgSelectModule,
+  ],
 })
 export class DimensionPanelComponent implements OnInit {
   @Input({ required: true }) shape: string;
@@ -42,7 +42,7 @@ export class DimensionPanelComponent implements OnInit {
   isDimensionsPanelVisible = false;
   gaugeList = [...Array(50).keys()].map((num) => num + 1);
 
-  constructor(private formBuilder: FormBuilder, 
+  constructor(private formBuilder: FormBuilder,
     private unitConversionService: UnitConversionService,
     private translocoService: TranslocoService,
     readonly hvacStandardsFacade: HvacStandardsFacade) {
@@ -113,8 +113,8 @@ export class DimensionPanelComponent implements OnInit {
     }
 
     this.isAddDimensionDisabled = this.dimensionForm.value.gauge <= 0 ||
-                                  this.dimensionForm.value.dimension == null ||
-                                  this.invalidDimension;
+      this.dimensionForm.value.dimension == null ||
+      this.invalidDimension;
   }
 
   createFormObject(): FormGroup {
@@ -136,15 +136,15 @@ export class DimensionPanelComponent implements OnInit {
   }
 
   private getDimensionRangeValidationMessage(minValue: number, maxValue: number): string {
-    return this.shape === Shape[Shape.Rectangular] 
-      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`, 
+    return this.shape === Shape[Shape.Rectangular]
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`,
         { minValue, maxValue })
-      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`, 
-      { minValue, maxValue })
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`,
+        { minValue, maxValue })
   }
 
   private getDimensionUnicityValidationMessage(): string {
-    return this.shape === Shape[Shape.Rectangular] 
+    return this.shape === Shape[Shape.Rectangular]
       ? this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRectangular`)
       : this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRound`);
   }

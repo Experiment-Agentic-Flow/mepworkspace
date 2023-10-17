@@ -10,8 +10,8 @@ import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { DxToolbarModule } from 'devextreme-angular';
 import { AngularSplitModule } from 'angular-split';
 import { NgIf, NgClass, AsyncPipe } from '@angular/common';
-import { SharedUserInterfaceMepSpinnerModule } from '../../../../../../../user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
 import { TranslocoModule } from '@ngneat/transloco';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
     selector: 'hvac-standards-standard-properties',

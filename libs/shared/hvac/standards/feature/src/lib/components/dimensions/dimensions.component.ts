@@ -3,33 +3,32 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { DimensionsGridConfig } from './configuration/dimensions-grid-config';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Dimension, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { DimensionsGridColumnDefinition } from './configuration/dimensions-grid-column-definition';
 import { MEPToolbarItem, defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { DimensionPanelComponent } from './dimension-panel/dimension-panel.component';
 import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
-import { SharedUserInterfaceMepGridModule } from '../../../../../../../user-interface/mep-grid/src/lib/shared-user-interface-mep-grid.module';
 import { NgClass, NgIf, AsyncPipe } from '@angular/common';
-import { SharedUserInterfaceMepSpinnerModule } from '../../../../../../../user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
 import { TranslocoModule } from '@ngneat/transloco';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
-    selector: 'mep-hvac-standards-dimensions',
-    templateUrl: './dimensions.component.html',
-    styleUrls: ['./dimensions.component.scss'],
-    providers: [DimensionsGridConfig, DimensionsGridColumnDefinition],
-    standalone: true,
-    imports: [
-        TranslocoModule,
-        SharedUserInterfaceMepSpinnerModule,
-        NgClass,
-        SharedUserInterfaceMepGridModule,
-        NgIf,
-        DimensionPanelComponent,
-        AsyncPipe,
-    ],
+  selector: 'mep-hvac-standards-dimensions',
+  templateUrl: './dimensions.component.html',
+  styleUrls: ['./dimensions.component.scss'],
+  providers: [DimensionsGridConfig, DimensionsGridColumnDefinition],
+  standalone: true,
+  imports: [
+    TranslocoModule,
+    SharedUserInterfaceMepSpinnerModule,
+    NgClass,
+    SharedUserInterfaceMepGridModule,
+    NgIf,
+    DimensionPanelComponent,
+    AsyncPipe,
+  ],
 })
 export class DimensionsComponent implements OnInit, OnDestroy {
   @ViewChild('mepGrid') dimensionsGrid: MEPGridComponent;
@@ -54,7 +53,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
     private readonly gridConfig: DimensionsGridConfig,
     private readonly dialogService: MepDialogService,
     private readonly unitConversionService: UnitConversionService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.selectedPressureClassId = null;
@@ -150,8 +149,8 @@ export class DimensionsComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-         this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.id !== this.selectedDimensionId);
-         this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
+        this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.id !== this.selectedDimensionId);
+        this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
         this.setSelectedDimensionId(null);
       }
     });
@@ -227,7 +226,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
     if (this.dimensions.find(dimension => event.data.id != dimension.id && event.data.shape === dimension.shape && dimension.longSideDimension === event.value)) {
       return false;
     }
-    
+
     return true;
   }
 

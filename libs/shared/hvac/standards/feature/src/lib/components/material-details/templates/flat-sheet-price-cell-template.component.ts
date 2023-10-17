@@ -4,8 +4,8 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 import { DxTemplateModule } from 'devextreme-angular/core';
 
 @Component({
-    selector: 'mep-flat-sheet-price-cell-template',
-    template: `
+  selector: 'mep-flat-sheet-price-cell-template',
+  template: `
     <div
       *dxTemplate="let cell of 'flatSheetPriceTemplate'"
       [attr.data-test-row]="cell.rowIndex"
@@ -14,8 +14,8 @@ import { DxTemplateModule } from 'devextreme-angular/core';
     {{ formatFlatSheetPrice(cell.data[cell.column.dataField]) }}
     </div>
   `,
-    standalone: true,
-    imports: [DxTemplateModule],
+  standalone: true,
+  imports: [DxTemplateModule],
 })
 export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
@@ -26,6 +26,6 @@ export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateCompone
   }
 
   public formatFlatSheetPrice = (value) => {
-   return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.UnitlessPerMass);
+    return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.UnitlessPerMass);
   };
 }
