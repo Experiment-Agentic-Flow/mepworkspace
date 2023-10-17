@@ -55,4 +55,12 @@ describe('AddListItemContainerComponent', () => {
             expect(component.isClosed.emit).toHaveBeenCalledWith(true);
         });
     });
+
+    describe('getImageSource', () => { 
+      it('should return the correct image source', () => {
+        initComponent();
+        const result = component.getImageSource('Library');
+        expect(result).toEqual('/assets/shared/images/library.svg');
+      });
+    });
 });
