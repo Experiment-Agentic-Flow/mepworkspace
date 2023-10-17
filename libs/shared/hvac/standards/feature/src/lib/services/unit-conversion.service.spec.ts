@@ -159,7 +159,7 @@ describe('UnitConversionService', () => {
       });
     });
   });
-  
+
   describe('convertToLocaleNumberFormat', () => {
     const cases = [
       {
@@ -202,6 +202,19 @@ describe('UnitConversionService', () => {
     });
   });
 
+  describe('convertToInvariantNumber', () => {
+
+    it('Should call convertToInvariantNumber', () => {
+      const unitConversionService = TestBed.inject(UnitConversionService);
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      spyOn(translocoLocaleService, 'localizeNumber').and.returnValue("1,222")
+
+      let actualValue = unitConversionService.convertToInvariantNumber("12");
+
+      expect(actualValue).toEqual(12)
+    });
+  });
+
   describe('getDisplayMinLongSideDimension', () => {
     const cases = [
       {
@@ -210,7 +223,7 @@ describe('UnitConversionService', () => {
       },
       {
         isMetric: false,
-        expectedValue:1,
+        expectedValue: 1,
       },
     ];
     cases.forEach((testData) => {
