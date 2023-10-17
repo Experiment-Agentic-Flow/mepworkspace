@@ -125,9 +125,7 @@ describe('ContentListManagementEffects', () => {
         }),
       });
 
-      expect(subject.listSelected$).toBeObservable(
-        hot('-a', { a: contentListManagementActions.itemsLoadedFailure() })
-      );
+      expect(subject.listSelected$).toBeObservable(hot('-a', { a: contentListManagementActions.itemsLoadedFailure() }));
     });
   });
 
@@ -183,9 +181,7 @@ describe('ContentListManagementEffects', () => {
         }),
       });
 
-      expect(subject.listsLoaded$).toBeObservable(
-        hot('-a', { a: contentListManagementActions.listsLoadedFailure() })
-      );
+      expect(subject.listsLoaded$).toBeObservable(hot('-a', { a: contentListManagementActions.listsLoadedFailure() }));
     });
   });
 
@@ -235,9 +231,55 @@ describe('ContentListManagementEffects', () => {
         }),
       });
 
-      expect(subject.listAdded$).toBeObservable(
-        hot('-a', { a: contentListManagementActions.listAddedFailure() })
+      expect(subject.listAdded$).toBeObservable(hot('-a', { a: contentListManagementActions.listAddedFailure() }));
+    });
+  });
+
+  describe('listDeleted$', () => {
+    it('should dispatch an action to listDeletedSuccess after success deleting content list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const listResponse = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+
+      const contentListManagementServiceResponse = cold('a', { a: listResponse });
+      const serviceSpy = spyOn(serviceStub, 'deleteList').and.returnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listDeleted({
+          listId: '1234',
+        }),
+      });
+
+      expect(subject.listDeleted$).toBeObservable(
+        hot('-a', {
+          a: contentListManagementActions.listDeletedSuccess({
+            listId: '1234',
+          }),
+        })
       );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to listDeletedFailure when there has been error deleting content list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listResponse = cold('#', {}, errorResponse);
+      spyOn(serviceStub, 'deleteList').and.returnValue(listResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listDeleted({
+          listId: '1234',
+        }),
+      });
+
+      expect(subject.listDeleted$).toBeObservable(hot('-a', { a: contentListManagementActions.listDeletedFailure() }));
     });
   });
 });

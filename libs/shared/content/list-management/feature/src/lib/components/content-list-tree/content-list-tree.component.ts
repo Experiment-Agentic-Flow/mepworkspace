@@ -8,12 +8,13 @@ import {
   MEPToolbarItem,
   createToolbarItem,
   defaultAddToolbarItem,
+  defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { take } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
-import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
 
 @Component({
   selector: 'mep-content-list-tree',
@@ -22,7 +23,6 @@ import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
   providers: [ContentListTreeFacade],
 })
 export class ContentListTreeComponent implements OnChanges {
-  @ViewChild('treeList') treeList: DxTreeListComponent;
   @Input() categories: string[];
 
   contentListTreeDataSource: DataSource;
@@ -35,6 +35,7 @@ export class ContentListTreeComponent implements OnChanges {
 
   constructor(
     private toastService: MepToastService,
+    private dialogService: MepDialogService,
     private translocoService: TranslocoService,
     private contentListTreeFacade: ContentListTreeFacade
   ) {
@@ -97,6 +98,23 @@ export class ContentListTreeComponent implements OnChanges {
   private setupToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({
+        ...defaultDeleteToolbarItem,
+        id: 'deleteListButton',
+        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => !Boolean(list))),
+        tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
+          map((list) =>
+            list
+              ? this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltip`)
+              : this.translocoService.translate(
+                  `${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`
+                )
+          )
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteList();
+        },
+      }),
+      createToolbarItem({
         ...defaultAddToolbarItem,
         id: 'addListButton',
         tooltipText: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`),
@@ -105,5 +123,36 @@ export class ContentListTreeComponent implements OnChanges {
         },
       }),
     ] as MEPToolbarItem[];
+  }
+
+  private deleteList() {
+    const deleteListTitle = `${featureScopeName}.contentListsTree.deleteListDialogTitle`;
+    const deleteListDescription = `${featureScopeName}.contentListsTree.deleteListDialogDescription`;
+
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(deleteListTitle),
+      message: this.translocoService.translate(deleteListDescription),
+      primaryButtonText: this.translocoService.translate('yesDelete'),
+      secondaryButtonText: this.translocoService.translate('cancelButton'),
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.contentListTreeFacade.listDeleted(this.selectedList.id);
+      }
+    });
+
+    this.contentListTreeFacade.listDeletedSuccess$.pipe(take(1)).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listDeletedSuccess`)
+      );
+    });
+
+    this.contentListTreeFacade.listDeletedFailure$.pipe(take(1)).subscribe(() => {
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listDeletedFailure`)
+      );
+    });
   }
 }

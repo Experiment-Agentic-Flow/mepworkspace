@@ -40,6 +40,18 @@ export const itemsLoadedSuccess = createAction(
   props<{ loadedItems: ListItem[] }>()
 );
 
+export const listDeleted = createAction(
+  '[Content List Management] List Deleted',
+  props<{ listId: string }>()
+);
+
+export const listDeletedSuccess = createAction(
+  '[Content List Management] List Deleted Success',
+  props<{ listId: string }>()
+);
+
+export const listDeletedFailure = createAction('[Content List Management] List Deleted Failure');
+
 export const itemsLoadedFailure = createAction('[Content List Management] Items Loaded Failure');
 
 export const clearState = createAction('[Content List Management] Clear state');
