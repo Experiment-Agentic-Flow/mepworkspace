@@ -11,12 +11,12 @@ describe('HcuiEstimatesDataAccessModule', () => {
   );
 
   it('should create', () => {
-    const coyJobSagaHubConfig = {
+    const copyJobSagaHubConfig = {
       url: 'test_url',
       hubName: 'duplicateEstimateTest',
     };
-    
+
     expect(HcuiEstimatesDataAccessModule).toBeDefined();
-    expect(HcuiEstimatesDataAccessModule.forRoot({coyJobSagaHubConfig: coyJobSagaHubConfig, copyJobOrchestratorURI: "copyJobOrchestratorUri" })).toBeDefined();
+    expect(HcuiEstimatesDataAccessModule.forRoot({copyJobSagaHubConfig: copyJobSagaHubConfig, copyJobOrchestratorURI: "copyJobOrchestratorUri" })).toBeDefined();
   });
 });
