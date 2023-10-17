@@ -14,7 +14,6 @@ describe('AssemblyMapperService', () => {
 
   const mockAssemblyContent = () => {
     const assemblyContent = {
-      id: 'item-id',
       itemId: 'item-item-id',
       assemblyType: AssemblyType.Count,
       catalog: 'catalog',
@@ -28,7 +27,6 @@ describe('AssemblyMapperService', () => {
 
   const mockAssemblyItemContent = () => {
     const assemblyItemContent = {
-      id: 'item-id',
       catalog: 'item-catalog',
       catalogNumber: 'item-catalog-number',
       assemblyItemFrequency: 10,
@@ -116,7 +114,7 @@ describe('AssemblyMapperService', () => {
 
     // Assert
     expect(result).toEqual({
-      id: assemblyContent.id,
+      id: undefined,
       assemblyType: assemblyContent.assemblyType,
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
