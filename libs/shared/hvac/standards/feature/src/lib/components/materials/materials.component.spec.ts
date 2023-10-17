@@ -1,4 +1,4 @@
-import { Gauge, Material } from '@hcworkspace/shared/hvac/standards/model';
+import { Material } from '@hcworkspace/shared/hvac/standards/model';
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

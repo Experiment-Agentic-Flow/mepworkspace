@@ -10,8 +10,8 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Directive({
-    selector: '[mepSpinner]',
-    standalone: true
+  selector: '[mepSpinner]',
+  standalone: true
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -31,13 +31,13 @@ describe('GeneralPropertiesComponent', () => {
       hvacFacade.standards$ = new Observable<UiStandard[]>();
 
       TestBed.configureTestingModule({
-    imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, GeneralPropertiesComponent, MepSpinnerDirectiveStub],
-    providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: HvacStandardsFacade, useValue: hvacFacade },
-    ],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-}).compileComponents();
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, GeneralPropertiesComponent, MepSpinnerDirectiveStub],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: HvacStandardsFacade, useValue: hvacFacade },
+        ],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      }).compileComponents();
 
       fixture = TestBed.createComponent(GeneralPropertiesComponent);
       component = fixture.componentInstance;
@@ -53,8 +53,8 @@ describe('GeneralPropertiesComponent', () => {
     it(`should set the component's standards if standards are valid`, () => {
       const standardId = 'Standard Id';
       const standardName = 'Standard Name';
-      const pressureClasses = [{name: 'pressureClass', id: 'pressureClassId'}];
-      const standards: UiStandard[] = [{ id: standardId, name: standardName, pressureClasses: pressureClasses}];
+      const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
+      const standards: UiStandard[] = [{ id: standardId, name: standardName, pressureClasses: pressureClasses }];
       const standardsSubject$ = new BehaviorSubject(null);
       hvacFacade.selectedStandardId$ = of(standardId);
       hvacFacade.standards$ = standardsSubject$;

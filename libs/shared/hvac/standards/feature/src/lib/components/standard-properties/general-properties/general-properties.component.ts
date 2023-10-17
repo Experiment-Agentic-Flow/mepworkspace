@@ -4,8 +4,8 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { skip, takeUntil } from 'rxjs/operators';
 import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { AsyncPipe } from '@angular/common';
-import { SharedUserInterfaceMepSpinnerModule } from '../../../../../../../../user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
 import { TranslocoModule } from '@ngneat/transloco';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
     selector: 'hvac-standards-general-properties',

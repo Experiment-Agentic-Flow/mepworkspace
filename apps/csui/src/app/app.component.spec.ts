@@ -24,33 +24,33 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
-    declarations: [LayoutComponent],
-    providers: [
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      declarations: [LayoutComponent],
+      providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
-            provide: MepAuthenticateFacade,
-            useFactory: () => MockService(MepAuthenticateFacade, {
-                isLogRocketEnabled$: EMPTY,
-                sessionToken$: EMPTY,
-                logout: () => true,
-            }),
+          provide: MepAuthenticateFacade,
+          useFactory: () => MockService(MepAuthenticateFacade, {
+            isLogRocketEnabled$: EMPTY,
+            sessionToken$: EMPTY,
+            logout: () => true,
+          }),
         },
         {
-            provide: LogRocketService,
-            useFactory: () => MockService(LogRocketService, {
-                initLogRocket: () => { },
-            }),
+          provide: LogRocketService,
+          useFactory: () => MockService(LogRocketService, {
+            initLogRocket: () => { },
+          }),
         },
         {
-            provide: AptrinsicService,
-            useFactory: () => MockService(AptrinsicService, {
-                initializeGainsight: () => { },
-            }),
+          provide: AptrinsicService,
+          useFactory: () => MockService(AptrinsicService, {
+            initializeGainsight: () => { },
+          }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-    ],
-}).compileComponents();
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -80,7 +80,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => { });
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
@@ -89,7 +89,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
