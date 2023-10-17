@@ -73,24 +73,22 @@ describe('ProjectsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        HvacProjectsComponent,
+    imports: [HvacProjectsComponent,
         MockComponent(SharedProjectsComponent),
         MockComponent(SharedManageProjectComponent),
-        MockComponent(AdditionalProjectFieldsComponent),
-      ],
-      providers: [
+        MockComponent(AdditionalProjectFieldsComponent),],
+    providers: [
         {
-          provide: ProjectsFacade,
-          useFactory: () => MockService(ProjectsFacade, projectsFacadeStub),
+            provide: ProjectsFacade,
+            useFactory: () => MockService(ProjectsFacade, projectsFacadeStub),
         },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
-      ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
+    ],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+}).compileComponents();
   });
 
   it('should create', () => {

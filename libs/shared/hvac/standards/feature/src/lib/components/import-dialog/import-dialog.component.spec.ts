@@ -10,9 +10,8 @@ describe('ImportStandardsPopoverComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ImportDialogComponent],
-      imports: [DxDropDownBoxModule, DxTreeViewModule]
-    }).compileComponents();
+    imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent]
+}).compileComponents();
 
     fixture = TestBed.createComponent(ImportDialogComponent);
     component = fixture.componentInstance;

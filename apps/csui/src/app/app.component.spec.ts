@@ -24,36 +24,33 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
-      declarations: [LayoutComponent],
-      providers: [
+    imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+    declarations: [LayoutComponent],
+    providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
-          provide: MepAuthenticateFacade,
-          useFactory: () =>
-            MockService(MepAuthenticateFacade, {
-              isLogRocketEnabled$: EMPTY,
-              sessionToken$: EMPTY,
-              logout: () => true,
+            provide: MepAuthenticateFacade,
+            useFactory: () => MockService(MepAuthenticateFacade, {
+                isLogRocketEnabled$: EMPTY,
+                sessionToken$: EMPTY,
+                logout: () => true,
             }),
         },
         {
-          provide: LogRocketService,
-          useFactory: () =>
-            MockService(LogRocketService, {
-              initLogRocket: () => {},
+            provide: LogRocketService,
+            useFactory: () => MockService(LogRocketService, {
+                initLogRocket: () => { },
             }),
         },
         {
-          provide: AptrinsicService,
-          useFactory: () =>
-            MockService(AptrinsicService, {
-              initializeGainsight: () => {},
+            provide: AptrinsicService,
+            useFactory: () => MockService(AptrinsicService, {
+                initializeGainsight: () => { },
             }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
   });
 
   beforeEach(() => {

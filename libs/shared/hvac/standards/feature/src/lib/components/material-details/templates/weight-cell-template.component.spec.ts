@@ -9,14 +9,14 @@ describe('WeightCellTemplateComponent', () => {
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [WeightCellTemplateComponent],
-      providers: [
+    imports: [WeightCellTemplateComponent],
+    providers: [
         {
-          provide: UnitConversionService, 
-          useFactory: () => unitConversionServiceStub,
+            provide: UnitConversionService,
+            useFactory: () => unitConversionServiceStub,
         }
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
   }));
 
   describe('formatWeight', () => {

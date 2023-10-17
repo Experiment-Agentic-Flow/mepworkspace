@@ -9,14 +9,14 @@ describe('FlatSheetPriceCellTemplateComponent', () => {
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [FlatSheetPriceCellTemplateComponent],
-      providers: [
+    imports: [FlatSheetPriceCellTemplateComponent],
+    providers: [
         {
-          provide: UnitConversionService, 
-          useFactory: () => unitConversionServiceStub,
+            provide: UnitConversionService,
+            useFactory: () => unitConversionServiceStub,
         }
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
   }));
 
   describe('formatFlatSheetPrice', () => {

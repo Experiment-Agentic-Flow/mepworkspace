@@ -7,12 +7,22 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
+import { SharedUserInterfaceMepGridModule } from '../../../../../../../user-interface/mep-grid/src/lib/shared-user-interface-mep-grid.module';
+import { NgIf, AsyncPipe } from '@angular/common';
+import { SharedUserInterfaceMepSpinnerModule } from '../../../../../../../user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
 
 @Component({
-  selector: 'hvac-standards-material-details',
-  templateUrl: './material-details.component.html',
-  styleUrls: ['./material-details.component.scss'],
-  providers: [GaugesGridConfig, GaugesGridColumnDefinition],
+    selector: 'hvac-standards-material-details',
+    templateUrl: './material-details.component.html',
+    styleUrls: ['./material-details.component.scss'],
+    providers: [GaugesGridConfig, GaugesGridColumnDefinition],
+    standalone: true,
+    imports: [
+        SharedUserInterfaceMepSpinnerModule,
+        NgIf,
+        SharedUserInterfaceMepGridModule,
+        AsyncPipe,
+    ],
 })
 export class MaterialDetailsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();

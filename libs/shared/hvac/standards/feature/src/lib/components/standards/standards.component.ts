@@ -13,8 +13,8 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent } from 'devextreme-angular';
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 import { ManageDialogHandler } from './manage-dialog-handler';
@@ -24,11 +24,39 @@ import { ActivatedRoute } from '@angular/router';
 import { ImportDialogHandler } from './import-dialog-handler';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import cloneDeep from 'lodash/cloneDeep';
+import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component';
+import { ImportDialogComponent } from '../import-dialog/import-dialog.component';
+import { DxTemplateModule } from 'devextreme-angular/core';
+import { StandardPropertiesComponent } from '../standard-properties/standard-properties.component';
+import { SharedUserInterfaceMepTreeModule } from '../../../../../../../user-interface/mep-tree/src/lib/shared-user-interface-mep-tree.module';
+import { CreatePopoverMenuComponent } from './create-popover-menu/create-popover-menu.component';
+import { NgIf, NgClass, AsyncPipe } from '@angular/common';
+import { AngularSplitModule } from 'angular-split';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '../../../../../../../user-interface/mep-navigation-breadcrumbs/src/lib/shared-user-interface-mep-navigation-breadcrumbs.module';
+import { SharedUserInterfaceMepSpinnerModule } from '../../../../../../../user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
 
 @Component({
-  selector: 'mep-hvac-standards',
-  templateUrl: './standards.component.html',
-  styleUrls: ['./standards.component.scss'],
+    selector: 'mep-hvac-standards',
+    templateUrl: './standards.component.html',
+    styleUrls: ['./standards.component.scss'],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        SharedUserInterfaceMepNavigationBreadcrumbsModule,
+        AngularSplitModule,
+        NgIf,
+        CreatePopoverMenuComponent,
+        SharedUserInterfaceMepTreeModule,
+        PressureClassesComponent,
+        StandardPropertiesComponent,
+        NgClass,
+        DxPopupModule,
+        DxTemplateModule,
+        ImportDialogComponent,
+        ManageDialogComponent,
+        AsyncPipe,
+    ],
 })
 export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild('manageDialog') dialog: DxPopupComponent;

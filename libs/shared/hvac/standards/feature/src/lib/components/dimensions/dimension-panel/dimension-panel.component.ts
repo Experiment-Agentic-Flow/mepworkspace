@@ -1,16 +1,29 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { CreateDimensionRequest, Shape, Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { NgClass, NgIf } from '@angular/common';
+import { SharedUserInterfaceMepSliderPanelModule } from '../../../../../../../../user-interface/mep-slider-panel/src/lib/shared-user-interface-mep-slider-panel.module';
 
 @Component({
-  selector: 'mep-hvac-dimension-panel',
-  templateUrl: './dimension-panel.component.html',
-  styleUrls: ['./dimension-panel.component.scss'],
+    selector: 'mep-hvac-dimension-panel',
+    templateUrl: './dimension-panel.component.html',
+    styleUrls: ['./dimension-panel.component.scss'],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        SharedUserInterfaceMepSliderPanelModule,
+        FormsModule,
+        ReactiveFormsModule,
+        NgClass,
+        NgIf,
+        NgSelectModule,
+    ],
 })
 export class DimensionPanelComponent implements OnInit {
   @Input({ required: true }) shape: string;

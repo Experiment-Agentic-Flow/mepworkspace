@@ -12,7 +12,10 @@ import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { UnitConversionService } from '../../services/unit-conversion.service';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+    selector: '[mepSpinner]',
+    standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -76,18 +79,17 @@ describe('MaterialDetailsComponent', () => {
         }
       );
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
-        declarations: [MaterialDetailsComponent, MepSpinnerDirectiveStub],
-        providers: [
-          {
+    imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, MaterialDetailsComponent, MepSpinnerDirectiveStub],
+    providers: [
+        {
             provide: UnitConversionService,
             useFactory: () => unitConversionServiceStub,
-          },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: HvacStandardsFacade, useValue: hvacFacade },
-        ],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      }).compileComponents();
+        },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: HvacStandardsFacade, useValue: hvacFacade },
+    ],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+}).compileComponents();
 
       fixture = TestBed.createComponent(MaterialDetailsComponent);
       component = fixture.componentInstance;
