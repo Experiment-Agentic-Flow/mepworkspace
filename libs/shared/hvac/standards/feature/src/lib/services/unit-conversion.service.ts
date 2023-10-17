@@ -127,8 +127,8 @@ export class UnitConversionService {
   //Convert to a number without locale settings and symbols applied 
   public convertToInvariantNumber(value: string) {
     const localized = this.translocoLocaleService.localizeNumber(1000, 'decimal', this.translocoLocaleService.getLocale());
-    const thousandsSeparator = localized[1];
-    return +value.replace(thousandsSeparator, '');
+    const groupingSeparator = localized[1];
+    return +value.replace(groupingSeparator, '');
   }
 
   public getDisplayMinLongSideDimension(): number {
