@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateActions, EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -10,8 +10,9 @@ import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
-import { HcuiEstimatesEffects } from './estimates.effects';
+import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -100,17 +101,88 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
+  describe('loadEstimatesByProjectId$', () => {
+    it('should emit an error action when there has been error loading estimates by project id', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const loadEstimatesByProjectResponse = cold('#', null, 'error');
+      spyOn(serviceStub, 'getEstimatesByProjectId').and.returnValue(loadEstimatesByProjectResponse);
+
+      actions$ = hot('-a', { a: HcuiEstimateActions.loadEstimatesByProjectId({ projectId: 'proj_123' }) });
+
+      expect(subject.loadEstimatesByProjectId$).toBeObservable(
+        hot('-a', { a: EstimateActions.loadEstimatesFailure({ error: 'error' }) })
+      );
+    });
+
+    it('should call estimate data service and return the estimates by project id if successful', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+
+      const estimateResponse = of([
+        <any>{
+          id: 'estimate-1',
+          region: 'UK',
+          projectId: 'proj_123',
+          workBreakdownTreeList: [],
+        },
+      ]);
+
+      const loadEstimatesByProjectResponse = cold('a', { a: estimateResponse });
+      const serviceSpy = spyOn(serviceStub, 'getEstimatesByProjectId').and.returnValue(loadEstimatesByProjectResponse);
+
+      actions$ = hot('-a', { a: HcuiEstimateActions.loadEstimatesByProjectId({ projectId: 'proj_123' }) });
+
+      subject.loadEstimatesByProjectId$.subscribe();
+
+      expect(subject.loadEstimatesByProjectId$).toBeObservable(
+        hot('-a', { a: EstimateActions.loadEstimatesSuccess({ estimates: <any>estimateResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadEstimatesWithoutAProject$', () => {
+    it('should emit an error action when there has been error checking for estimates without project id', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const checkEstimatesWithoutProjectResponse = cold('#', null, 'error');
+      spyOn(serviceStub, 'checkEstimatesWithoutAProject').and.returnValue(checkEstimatesWithoutProjectResponse);
+
+      actions$ = hot('-a', { a: HcuiEstimateActions.checkEstimatesWithoutProject() });
+
+      expect(subject.loadEstimatesWithoutAProject$).toBeObservable(
+        hot('-a', { a: HcuiEstimateActions.hasEstimatesWithoutProjectError({ error: 'error' }) })
+      );
+    });
+
+    it('should call estimate data service and return if there are the estimates without project id', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+
+      const checkEstimatesWithoutProjectResponse = cold('a', { a: true });
+      const serviceSpy = spyOn(serviceStub, 'checkEstimatesWithoutAProject').and.returnValue(checkEstimatesWithoutProjectResponse);
+
+      actions$ = hot('-a', { a: HcuiEstimateActions.checkEstimatesWithoutProject() });
+
+      subject.loadEstimatesWithoutAProject$.subscribe();
+
+      expect(subject.loadEstimatesWithoutAProject$).toBeObservable(
+        hot('-a', { a: HcuiEstimateActions.setHasEstimatesWithoutProject({ hasEstimatesWithoutProject: true }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('duplicateEstimate$', () => {
-    it('should call estimate data service and return duplicateEstimateSuccess if the duplicate is successfully', () => {
+    it('should call estimate data service and return EMPTY if the duplicate is successfully', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimateId = '112';
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
       actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }) });
 
-      expect(subject.duplicateEstimate$).toBeObservable(
-        hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: '' }) })
-      );
+      expect(subject.duplicateEstimate$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -126,5 +198,67 @@ describe('HcuiEstimatesEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('should start hub, handle "DuplicateEstimateCompleted" event and show a success toast message', () => {
+    const message = 'Estimate successfully duplicated';
+    const toastService: ToastService = TestBed.inject(ToastService);
+    toastService.success = jasmine.createSpy('success');
+    const translocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate')
+      .withArgs('mepEstimates.estimates.duplicateSuccess')
+      .and.returnValue(message);
+
+    const duplicateResult = { success: true, estimateId: 'estimateId' };
+    const hub = {
+      on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+        if (eventName === 'DuplicateEstimateCompleted') {
+          return of(duplicateResult);
+        } else {
+          return EMPTY;
+        }
+      }),
+    };
+    spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+      const result = callback({ hub });
+      return () => result;
+    }) as any);
+    spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      return {
+        type: 'fake-startSignalRHub',
+        hub: _hub,
+      };
+    }) as any);
+
+    actions$ = hot('a|', {
+      a: signalrHubUnstarted,
+    });
+
+    const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
+
+    expect(hcuiEstimatesEffect.listenToDuplicateEvents$).toBeObservable(
+      hot('(ab|)', {
+        a: HcuiEstimateActions.duplicateEstimateSuccess({
+          estimateId: duplicateResult.estimateId,
+        }),
+        b: { type: 'fake-startSignalRHub', hub },
+      })
+    );
+    expect(toastService.success).toHaveBeenCalledTimes(1);
+    expect(toastService.success).toHaveBeenCalledWith(message);
+  });
+
+  it('should return copyjobOrchestratorDisconnected on signalrDisconnected', () => {
+    actions$ = hot('a|', {
+      a: signalrDisconnected,
+    });
+
+    const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
+
+    expect(hcuiEstimatesEffect.hubDisconnected$).toBeObservable(
+      hot('b|', {
+        b: HcuiEstimateActions.copyjobOrchestratorDisconnected(),
+      })
+    );
   });
 });

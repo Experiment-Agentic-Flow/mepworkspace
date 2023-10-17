@@ -3,7 +3,6 @@ import {
   Annotation,
   AnnotationGroupType,
   AnnotationType,
-  LengthTakeoffAnnotation,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -102,13 +101,13 @@ describe('ToolsService', () => {
         toolsProvider.arrowAnnotation,
         toolsProvider.lineHighlighterAnnotation,
         toolsProvider.freehandHighlighterAnnotation,
+        toolsProvider.dimensionAnnotation,
       ]);
     });
 
-    it('should not include dimension and linkedView tools for detached window', () => {
+    it('should not include linkedView tools for detached window', () => {
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
 
-      expect(tools).not.toContain(toolsProvider.dimensionAnnotation);
       expect(tools).not.toContain(toolsProvider.linkedViewAnnotation);
     });
   });
@@ -338,7 +337,7 @@ describe('ToolsService', () => {
       ]);
     });
 
-   it('should not include toggle Adders/Elevations if not enabled', () => {
+    it('should not include toggle Adders/Elevations if not enabled', () => {
       stateService.enableAddersElevation$ = of(false);
 
       const tools = TestBed.inject(ToolsService).getModeTools();
