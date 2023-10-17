@@ -19,6 +19,7 @@ describe('DimensionCellTemplateComponent', () => {
         }
       ],
     }).compileComponents();
+    
     TestBed.overrideComponent(DimensionCellTemplateComponent, {
       set: {
         imports: [],

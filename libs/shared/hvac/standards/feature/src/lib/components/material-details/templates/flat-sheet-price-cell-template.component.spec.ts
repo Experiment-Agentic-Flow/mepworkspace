@@ -18,6 +18,7 @@ describe('FlatSheetPriceCellTemplateComponent', () => {
         }
       ],
     }).compileComponents();
+    
     TestBed.overrideComponent(FlatSheetPriceCellTemplateComponent, {
       set: {
         imports: [],
