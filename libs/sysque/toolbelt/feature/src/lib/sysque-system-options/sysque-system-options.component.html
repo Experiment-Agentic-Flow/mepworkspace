@@ -15,13 +15,9 @@
       </div>
     </dx-select-box>
 
-    <!-- <div style="margin-top: 20px;">
-      <modus-toast type={{warningType}} class="modus-alert" *ngIf="showOrNotShow">{{warningMessage}}</modus-toast>
-    </div> -->
     <div style="margin-top: 20px;">
-      <sysque-alert [alertType]="warningType" [message]="warningMessage" type="success"
-      [isDissmisible]="showOrNotShow" [isShow]="showOrNotShow"></sysque-alert>
-      <!-- <sysque-alert class="warning-alert" [message]="warningMessage" [isDissmisible]="true" type="warning" *ngIf="warningMessage" (click)="onDismissClick()"></sysque-alert> -->
+      <sysque-alert [alertType]="alertType" [message]="alertMessage" type="warning" [isDissmisible]="showClose"
+        [isShow]="showOrNotShow" (click)="onDismissClick()"></sysque-alert>
     </div>
   </div>
 
