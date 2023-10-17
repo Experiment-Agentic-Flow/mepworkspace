@@ -17,18 +17,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
-  public currentProjectId: string;
   loadBoms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBoms),
       switchMap((action) => {
-        return this.bomService.getBoms(action.projectId).pipe(
-          map((bomList) => {
-            this.currentProjectId = action.projectId;
-            return SxuiProjectsActions.loadBomsSuccess({ boms: bomList });
+        return this.bomService.getBoms(action.projectId, action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            return SxuiProjectsActions.loadBomsSuccess({ response: response });
           }),
           catchError((error) => {
-            console.error('Boms Load Error', error);
             return of(SxuiProjectsActions.loadBomsFailure({ errorMessage: error }));
           })
         );
@@ -169,7 +166,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     this.actions$.pipe(
       ofType(SxuiProjectsActions.updateBomLine),
       concatMap((action) => {
-        return this.bomService.updateBomLine(action.bomLineId, action.operation, action.path, action.value).pipe(
+        return this.bomService.updateBomLine(action.bomLineId, action.operations).pipe(
           map((response) => {
             if(response.status === 204) {
               return SxuiProjectsActions.updateBomLineSuccess();

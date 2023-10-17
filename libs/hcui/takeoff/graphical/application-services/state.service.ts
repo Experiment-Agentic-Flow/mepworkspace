@@ -1,14 +1,14 @@
-import { Observable } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
-  abstract currentLineItemQuantity$: Observable<number>;
-  abstract currentAnnotationQuantities$;
+  abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimate$: Observable<Estimate>;
@@ -21,21 +21,28 @@ export abstract class StateService {
   abstract userName$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
-  abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   abstract isLinkedSuccessfully$: Observable<boolean>;
-  abstract linkErrorInformation$: Observable<{ errorMessage?: string; }>;
+  abstract linkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
-  abstract deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
-  abstract isAutoRenameSnapshotPanelOpen$:  Observable<boolean>;
+  abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
+  abstract isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   abstract featureDevAutomaticFittingsPreview$: Observable<boolean>;
 
-  abstract cancelCurrentTakeoff();
-  abstract createAnnotationGroup(payload: any);
   abstract notifyActiveAnnotationsUpdated();
-  abstract resetCurrentTakeoff();
-  abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string });
+  abstract startDeleteTakeoff(deleteItem: {
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    estimateId: string;
+  });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string);
-  abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string, count: number, length: number, itemDescription: string });
+  abstract linkLineItemAnnotation(linkItem: {
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    estimateId: string;
+    count: number;
+    length: number;
+    itemDescription: string;
+  });
 }

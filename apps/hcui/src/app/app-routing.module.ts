@@ -1,18 +1,18 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import {
-  estimateCloseoutRoutes,
-} from '@hcworkspace/hcui/closeout/feature';
+import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
+  EstimatesProjectsResolverService,
   EstimatesResolverService,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -58,7 +58,6 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
-import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -240,7 +239,7 @@ const appRoutes: Routes = [
     component: ProjectsComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
+    resolve: { ProjectsResolverService, EstimatesProjectsResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
@@ -380,6 +379,21 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'primary-drawing',
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.PrimaryDrawingWindowModule),
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
     path: 'summary',
     loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
@@ -499,9 +513,7 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
-  imports: [
-    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }),
-  ],
+  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

@@ -10,4 +10,8 @@ export class GlobalConstants {
     public static CREATE_SYSTEM_NAME_DIALOG: string = 'Apply Equipment Details'; //Create System
     public static RENAME_SYSTEM_NAME_DIALOG: string = 'Code Checking'; //Rename System
     public static REMOVE_SYSTEM_NAME_DIALOG: string = 'Go To System'; //Remove System
+    public static APPLY_PANEL_DATA_NAME_DIALOG: string = 'Add Data Parameters';
+    public static CONFIGURATION_LOCATION_NAME_DIALOG: string = 'Configuration Location';
+    public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
+    public static CONVERT_SYSTEM_DIALOG: string = 'Convert System';
 }

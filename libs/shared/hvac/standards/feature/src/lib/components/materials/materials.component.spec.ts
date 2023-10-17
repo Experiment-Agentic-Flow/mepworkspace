@@ -99,7 +99,7 @@ describe('MaterialsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.materialsDataSource).toBe(testValue);
+      expect(component.materialsDataSource).toEqual(testValue);
     });
 
     it(`should set the selectedMaterialItem when the materials list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {

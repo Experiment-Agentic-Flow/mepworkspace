@@ -1,16 +1,16 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
-import { QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface QuantityTakeoffItemQuantitiesState {
-    count: QuantityValue;
-    width: QuantityValue;
-    height: QuantityValue;
-    perimeter: QuantityValue;
-    elementSurfaceArea: QuantityValue;
-    activeQuantity: {name: string, annotationType: string};
-    inActiveQuantityName: string;
- }
+  count: QuantityValue;
+  width: QuantityValue;
+  height: QuantityValue;
+  perimeter: QuantityValue;
+  elementSurfaceArea: QuantityValue;
+  activeQuantity: { name: string; annotationType: QuantityAnnotationType };
+  inActiveQuantityName: string;
+}
 
 export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
   count: undefined,
@@ -64,13 +64,13 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
       annotationId: action.value.annotationId,
     },
   })),
-  on(quantityTakeoffItemQuantitiesAction.clearState,()=>({
-    ...initialQuantitiesState
+  on(quantityTakeoffItemQuantitiesAction.clearState, () => ({
+    ...initialQuantitiesState,
   })),
   on(quantityTakeoffItemQuantitiesAction.setActiveQuantity, (state, action) => ({
     ...state,
     activeQuantity: action.quantity,
-    inActiveQuantityName: undefined
+    inActiveQuantityName: undefined,
   })),
   on(quantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId, (state, action) => {
     let clonedState = { ...state };

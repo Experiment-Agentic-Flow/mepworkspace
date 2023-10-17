@@ -1,10 +1,11 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 @Component({
   selector: 'mep-add-item-to-bom-popup',
@@ -29,8 +30,11 @@ export class AddItemToBomPopupComponent implements OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private formBuilder: FormBuilder, private projectFacade: SxuiProjectsFacade) {
-    this.boms$ = this.projectFacade.boms$;
+  constructor(
+    private formBuilder: FormBuilder,
+    private projectFacade: SxuiProjectsFacade,
+    private bomService: BomsService) {
+    this.boms$ = this.projectFacade.boms$.pipe(map(response => response?.items));
   }
 
   get submitDisabled() {
@@ -74,11 +78,10 @@ export class AddItemToBomPopupComponent implements OnDestroy {
   }
 
   getBomsByProjectId(): void {
-    this.showSpinner = true;
-
     if (this.assignedProjectId) {
+      this.showSpinner = true;
       this.projectFacade.selectProject(this.assignedProjectId);
-      this.projectFacade.loadBoms(this.assignedProjectId);
+      this.bomService.loadAllBoms(this.assignedProjectId);
     }
   }
 

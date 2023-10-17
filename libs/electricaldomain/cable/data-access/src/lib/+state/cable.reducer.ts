@@ -463,12 +463,13 @@ on(CableActions.setIsSpacedMoreThanTwo, (state, {isSpacedMoreThanTwo}) => ({...s
       }
     }
   })),
+  
   on(CableActions.setNoGroupedCircuits, (state, {noGroupedCircuits}) => ({...state, 
     cableEntity: 
       {...state.cableEntity,
         currentState: 
         {...state.cableEntity?.currentState, 
-          groupedCircuitsSettings: 
+          groupedCablesSettings: 
           {...state.cableEntity?.currentState?.groupedCablesSettings!, noInGroup : noGroupedCircuits
           }
         }
@@ -480,8 +481,20 @@ on(CableActions.setIsSpacedMoreThanTwo, (state, {isSpacedMoreThanTwo}) => ({...s
       {...state.cableEntity,
         currentState: 
         {...state.cableEntity?.currentState, 
-          groupedCircuitsSettings: 
+          groupedCablesSettings: 
           {...state.cableEntity?.currentState?.groupedCablesSettings!, isSimultaneousOverload: isLiableToSimOverload
+          }
+        }
+      }
+    })),
+
+  on(CableActions.setGroupingArrangement, (state, {groupingArrangement}) => ({...state, 
+    cableEntity: 
+      {...state.cableEntity,
+        currentState: 
+        {...state.cableEntity?.currentState, 
+          groupedCablesSettings: 
+          {...state.cableEntity?.currentState?.groupedCablesSettings!, groupingArrangement: groupingArrangement
           }
         }
       }

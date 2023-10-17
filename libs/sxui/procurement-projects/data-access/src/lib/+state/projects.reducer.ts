@@ -13,12 +13,13 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface SxuiProjectsState extends ProjectsState {
   myDistributors: MyDistributor[];
-  boms: BomModel[];
+  boms: Paginated<BomModel>;
   bom: BomModel;
   bomLines: Paginated<BomLineResponse>;
   selectedBom: BomModel;
   erpProjects: Paginated<ErpProjectResponse>;
   searchOpenedFromBomPage: boolean;
+  selectedBomLines: string[];
 }
 
 export interface ProjectsPartialState {
@@ -28,12 +29,13 @@ export interface ProjectsPartialState {
 export const initialState: SxuiProjectsState = {
   ...sharedProjectsInitialState,
   myDistributors: [],
-  boms: [],
+  boms: undefined,
   bomLines: undefined,
   bom: undefined,
   selectedBom: undefined,
   erpProjects: undefined,
   searchOpenedFromBomPage: false,
+  selectedBomLines: []
 };
 
 const projectsReducer = createReducer(
@@ -55,7 +57,7 @@ const projectsReducer = createReducer(
 
   on(SxuiProjectsActions.loadBomsSuccess, (state, action) => ({
     ...state,
-    boms: action.boms,
+    boms: action.response,
   })),
 
   on(SxuiProjectsActions.bomSelected, (state, action) => ({
@@ -84,6 +86,10 @@ const projectsReducer = createReducer(
     ...state,
     searchOpenedFromBomPage: action.searchOpenedFromBomPage,
   })),
+  on(SxuiProjectsActions.selectedBomLines, (state, action) => ({
+    ...state,
+    selectedBomLines: action.selectedBomLines
+  })),
   on(SxuiProjectsActions.deleteBomLinesSuccess, (state, action) => ({
     ...state,
     bomLines: {
@@ -106,6 +112,7 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     selectedBom: state.selectedBom,
     erpProjects: state.erpProjects,
     searchOpenedFromBomPage: state.searchOpenedFromBomPage,
+    selectedBomLines: state.selectedBomLines
   };
   return projectsReducer(sxuiProjectState, action);
 };
