@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
+  ProjectsComponent,
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
 } from '@hcworkspace/shared/platform/projects/feature';
@@ -89,6 +90,12 @@ describe('ProjectsComponent', () => {
     ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 }).compileComponents();
+TestBed.overrideComponent(ProjectsComponent, {
+  set: {
+    imports: [],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  }
+});
   });
 
   it('should create', () => {

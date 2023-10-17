@@ -2,16 +2,23 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImportDialogComponent } from './import-dialog.component';
 import { DxDropDownBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { of } from 'rxjs';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
-describe('ImportStandardsPopoverComponent', () => {
+describe('ImportPopoverComponent', () => {
   let component: ImportDialogComponent;
   let fixture: ComponentFixture<ImportDialogComponent>;
   let spyOnUnselectAll: any;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent]
-}).compileComponents();
+      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent]
+    }).compileComponents();
+    TestBed.overrideComponent(ImportDialogComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
 
     fixture = TestBed.createComponent(ImportDialogComponent);
     component = fixture.componentInstance;
