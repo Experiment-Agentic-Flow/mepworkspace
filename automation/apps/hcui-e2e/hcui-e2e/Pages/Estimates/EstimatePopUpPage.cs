@@ -11,11 +11,8 @@ namespace hcui_e2e.Pages.Estimates
     }
 
     #region By Elements
-
     private By _byBidDateCombobox = By.CssSelector("#submitDate .dx-texteditor-input");
     private By _byCancelButton = By.Id("btnCancelNewEstimate");
-    private By _byContentLanguageDropdown = By.Id("estimateContentLanguage");
-    private By _byContentLanguageOption = By.CssSelector("div[class^='ng-option']");
     private By _byCreateButton = By.Id("btnCreateNewEstimate");
     private By _byEstimateId = By.Id("estimateId");
     private By _byEstimateName = By.Id("estimateName");
@@ -23,8 +20,8 @@ namespace hcui_e2e.Pages.Estimates
     private By _byLaborUnitsDropdown = By.Id("laborUnits");
     private By _byProjectsOptions = By.CssSelector("div[class^='ng-option']");
     private By _byRadioButtons = By.CssSelector(".theme-radio-label");
-    private By _bySelectCreateNewProjectOption = By.Id("btnCreateNewProjectOption");
     private By _bySelectProjectDropdown = By.Id("estimateProjects");
+    private By _bySelectCreateNewProjectOption = By.Id("btnCreateNewProjectOption");
     private By _byStatusCombobox = By.CssSelector("div[class^='ng-option']");
     private By _byStatusDropdown = By.Id("estimateStatus");
 
@@ -33,8 +30,6 @@ namespace hcui_e2e.Pages.Estimates
     #region Methods
 
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
-
-    public void ClickContentLanguageDropdown() => ActionsHelper.Click(_byContentLanguageDropdown);
 
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
 
@@ -58,12 +53,6 @@ namespace hcui_e2e.Pages.Estimates
     {
       ActionsHelper.Clear(_byEstimateName);
       ActionsHelper.SendKeys(_byEstimateName, estimateName);
-    }
-
-    public void SelectContentLanguage(string contentLanguage)
-    {
-      ClickContentLanguageDropdown();
-      ActionsHelper.ClickOnEqualText(_byContentLanguageOption, contentLanguage);
     }
 
     public void SelectCreatNewProject()

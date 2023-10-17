@@ -18,7 +18,7 @@ Scenario: Delete all Favorites List
 
 Examples:
   | regionIndustry |
-  | USElec         |
+  | USElec         | 
  
 Scenario: Edits a Favorites List
   Given the estimator for <regionIndustry> has logged in

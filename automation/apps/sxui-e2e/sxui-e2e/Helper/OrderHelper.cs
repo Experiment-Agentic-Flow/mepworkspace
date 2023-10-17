@@ -12,7 +12,7 @@ namespace sxui_e2e.Helper
 {
   public class OrderHelper
   {
-    public BOMFieldsData _bOMFieldsData;
+    public BOMCreation _bOMCreation;
     private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
@@ -35,7 +35,7 @@ namespace sxui_e2e.Helper
       _orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
       _orderFieldsData = _orderFieldsDataAll[0];
       _orderFieldsDataEdits = _orderFieldsDataAll[1];
-      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
+      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOM Data/BOMCreation.json"))[0];
     }
 
     public void AssertOrderDetails(bool edit = false)
@@ -93,10 +93,11 @@ namespace sxui_e2e.Helper
 
     public void EditItemQuantity(string value)
     {
-      if (value == "greater") EnterQuantity(_bOMFieldsData.ItemGreaterQuantity);
-      else EnterQuantity(_bOMFieldsData.ItemLesserQuantity);
+      if (value == "greater") EnterQuantity(_bOMCreation.ItemGreaterQuantity, 1);
+      else EnterQuantity(_bOMCreation.ItemLesserQuantity, 1);
       SendOrder();
       _orderDetailPage.ClickBreadcrumbBom();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void EditOrder()
@@ -121,9 +122,9 @@ namespace sxui_e2e.Helper
       _orderDetailPage.ClickOrderDetailsTab();
     }
 
-    public void EnterQuantity(string quantity)
+    public void EnterQuantity(string quantity, int index = 0)
     {
-      _orderDetailPage.ClickItemQuantity(0);
+      _orderDetailPage.ClickItemQuantity(index);
       _orderDetailPage.EnterItemQuantity(quantity);
       _waitHelper.PowerNap("large");
       if (quantity != "0" && quantity != "-10")
@@ -212,6 +213,7 @@ namespace sxui_e2e.Helper
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _orderDetailPage.WaitUntilSendOrderToastSuccessInVisible();
     }
   }
 }

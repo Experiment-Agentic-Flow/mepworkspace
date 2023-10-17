@@ -1,6 +1,7 @@
 import { Action } from '@ngrx/store';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
+import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 
 export enum SummaryActionTypes {
   LoadContacts = '[Summary] Load Contacts',
@@ -17,6 +18,9 @@ export enum SummaryActionTypes {
   FilterSummaryMissingLaborItems = '[Summary] Filter Missing Labor Items',
   SummaryGridLoadSuccess = '[Summary] Summary Grid Load Success',
   ClearNotificationsFilter = '[Summary] Clear Notifications Filter',
+  AlternateItemSelected = '[Summary] Alternate Item Selected',
+  GetReplacedItemDetailSuccess = '[Summary] Get Replaced Item Detail Success',
+  GetReplacedItemDetailError = '[Summary] Get Replaced Item Detail Error',
 }
 
 export class LoadContacts implements Action {
@@ -87,6 +91,20 @@ export class ClearNotificationsFilter implements Action {
   constructor() {}
 }
 
+export class AlternateItemSelected implements Action {
+  readonly type = SummaryActionTypes.AlternateItemSelected;
+  constructor(public replacedId: string) {}
+}
+
+export class GetReplacedItemDetailSuccess implements Action {
+  readonly type = SummaryActionTypes.GetReplacedItemDetailSuccess;
+  constructor(public replacedItemDetail: ReplacedItemDetail, public isNew = false) {}
+}
+
+export class GetReplacedItemDetailError implements Action {
+  readonly type = SummaryActionTypes.GetReplacedItemDetailError;
+}
+
 export type SummaryAction =
   | LoadContacts
   | LoadSummaryNotification
@@ -101,7 +119,10 @@ export type SummaryAction =
   | FilterSummaryMissingPriceItems
   | FilterSummaryMissingLaborItems
   | SummaryGridLoadSuccess
-  | ClearNotificationsFilter;
+  | ClearNotificationsFilter
+  | AlternateItemSelected
+  | GetReplacedItemDetailSuccess
+  | GetReplacedItemDetailError;
 
 export const fromSummaryActions = {
   LoadContacts,
@@ -118,4 +139,7 @@ export const fromSummaryActions = {
   FilterSummaryMissingLaborItems,
   SummaryGridLoadSuccess,
   ClearNotificationsFilter,
+  AlternateItemSelected,
+  GetReplacedItemDetailSuccess,
+  GetReplacedItemDetailError,
 };

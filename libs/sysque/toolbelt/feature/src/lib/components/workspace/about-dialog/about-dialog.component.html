@@ -1,62 +1,87 @@
-<sysque-popup  [(visible)]="visible" [title]="title" [width]="width" [height]="height" [dragEnabled]="dragEnabled"
+<dx-popup class="main-container"
+   [(visible)]="visible" [title]="title" [width]="width" [height]="height" [dragEnabled]="dragEnabled"
    [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton" (onHiding)="closeWindow()">
-   <div style="margin-top: 50px; margin-bottom: 20px; height: 450px; width: 100%;"  >
-      <span class="electrical-content">{{data.productName}}</span>
-      <span class="about-version">{{"Version " + data.version}}</span>
-      <div class="about-copyright"> {{data.copyrights}}</div>
-      <img src="assets/img/about electrcial.png" width="70px" height="100px"
-         style="margin-left: 60px; margin-top: -40px;" />
-      <div class="about-user-container">
-         <div class="about-help-content">
-            <div class="about-help-content-text">Company</div>
-            <div class="about-help-content-text-value">{{data.companyName}}</div>
+
+
+   <div class="sysque-about">
+      <div class="dialog-base-fill-stroke">
+         <div class="content-wrapper">
+            <div class="frame-parent">
+               <div class="group-wrapper">
+                  <div class="frame-wrapper">
+                     <div class="content-wrapper-parent">
+                        <div class="content-wrapper1">
+                           <div class="content-wrapper-inner">
+                              <div class="title-wrapper">
+                                 <div class="title"> <b>{{data.productName}}</b></div>
+                              </div>
+                           </div>
+                        </div>
+                        <div class="side-nav-parts-header">
+                           <div class="text">{{"Version " + data.version}}</div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+               <div class="text-wrapper">
+                  <div class="text1">{{data.copyrights}}</div>
+               </div>
+            </div>
+            <div class="frame-group">
+               <div class="group-container">
+                  <img class="frame-child" alt="" src="assets/img/about electrcial.png">
+               </div>
+               <div class="frame-container">
+                  <div class="group-frame">
+                     <div class="group-div">
+                        <div class="frame-div">
+                           <div class="text-parent">
+                              <div class="text1">Company</div>
+                              <div class="text3">{{data.companyName}}</div>
+                           </div>
+                           <div class="text-parent">
+                              <div class="text1">User</div>
+                              <div class="text3">{{data.useremail}}</div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="title-parent">
+                     <span class="title1"><b>Get Help</b></span>
+                     <div class="frame-parent1">
+                        <div class="text-container ">
+                           <div class="text1">YouTube Tutorials</div>
+                           <a class="text7" href="https://www.youtube.com/watch?v=XD7NuKFn7C8" target="_blank" rel="noopener">
+                              <span class="tooltip-text" id="top">https://www.youtube.com/watch?v=XD7NuKFn7C8</span>
+                              SysQue Electrical 101 Training</a>
+                        </div>
+                        <div class="text-container">
+                           <div class="text8">Community</div>
+                           <a class="text9" href="https://www.trimbleenterprisecommunity.com"
+                              target="_blank" rel="noopener">https://www.trimbleenterprisecommunity.com</a>
+                        </div>
+                        <div class="text-parent2">
+                           <div class="text8">Support</div>
+                           <div class="text3">mepsupport@trimble.com</div>
+                        </div>
+                        <div class="text-parent3">
+                           <div class="text8">Phone</div>
+                           <div class="text3">1-800-234-3758</div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="divider">
+            </div>
          </div>
-         <div class="about-help-content">
-            <div class="about-help-content-text">User</div>
-            <div class="about-help-content-text-value">{{data.useremail}}</div>
-         </div>
+         <span class="bottom-container">
+            <dx-button class="done-button" text="Done" (onClick)="closeWindow()"></dx-button>
+         </span>
       </div>
-      <div class="about-help"> Get Help</div>
-
-      <div class="about-help-container">
-
-
-         <div class="about-help-content">
-            <div class="about-help-content-text">
-               YouTube Tutorials
-            </div>
-            <div class="hover-text about-help-content-text-value">
-               <a href="https://www.youtube.com/watch?v=XD7NuKFn7C8" target="_blank" style="color: rgba(0, 0, 0, 0.9)">
-                  <span class="tooltip-text" id="top">https://www.youtube.com/watch?v=XD7NuKFn7C8</span>
-                  SysQue Electrical 101 Training
-               </a>
-            </div>
-         </div>
-         <div class="about-help-content">
-            <div class="about-help-content-text"> Community</div>
-            <div class="about-help-content-text-value">
-               https://www.trimbleenterprisecommunity.com
-            </div>
-         </div>
-         <div class="about-help-content">
-            <div class="about-help-content-text">
-               Support
-            </div>
-            <div class="about-help-content-text-value">
-               mepsupport@trimble.com
-            </div>
-         </div>
-         <div class="about-help-content">
-            <div class="about-help-content-text">
-               Phone
-            </div>
-            <div class="about-help-content-text-value">
-               1-800-234-3758
-            </div>
-         </div>
+      <div class="min-width-320">
       </div>
    </div>
-   <span class="bottom-container" >
-      <dx-button class="done-button" text="Done" (onClick)="closeWindow()"></dx-button>
-   </span>
-</sysque-popup>
+
+</dx-popup>
+```

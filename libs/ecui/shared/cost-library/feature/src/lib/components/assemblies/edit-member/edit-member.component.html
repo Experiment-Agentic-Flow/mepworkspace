@@ -136,6 +136,7 @@
         [variables]="variables"
         [formulaMetaData]="assemblyMember.formulaMetaData"
         [isDisable]="isAssemblyNameHasError"
+        [definitionRowCount]="10"
         [warningMessage]="warningMessage"
         (onChanges)="onFormulaChanged($event)"
       ></twineworkspace-edit-formula-definition>
@@ -143,7 +144,7 @@
 
     </twn-tab>
     <twn-tab id="{{ id }}-tab3" tabTitle="{{ tl('costLibrary.createAssembly.formulaTestTab') }}">
-      <div class="scroll-box">
+      <div class="container">
         <twineworkspace-takeoff-calculator  
           #takeoffCalculator                    
           [isActive]="true"
