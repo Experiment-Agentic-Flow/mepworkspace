@@ -5,6 +5,7 @@ Basic CRUD for orders
 Scenario: Create Order
 Given the <user> has logged in
 When the user creates an order
+And the user saves and reopens order
 Then the order is created
 
 Examples:
