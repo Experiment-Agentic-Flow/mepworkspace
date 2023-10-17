@@ -77,6 +77,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   currentGridStateInfo: any;
   groupKeys: string[];
 
+  viewGroups: { id: string; name: string; source: View[]; expanded: boolean }[] = [];
+
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -221,6 +223,21 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe((views) => {
         this.views = views;
+
+        this.viewGroups = [
+          {
+            id: '1',
+            name: 'System Views',
+            source: this.views.filter((view) => view.isDefaultView),
+            expanded: true,
+          },
+          {
+            id: '2',
+            name: 'My Views',
+            source: this.views.filter((view) => !view.isDefaultView),
+            expanded: true,
+          },
+        ];
       });
 
     this.stateService.selectedView$
@@ -283,6 +300,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  toggleViewGroup(item: { id: string; name: string; source: View[]; expanded: boolean }) {
+    item.expanded = !item.expanded;
   }
 
   loadCellLookupData = (cell) => {
@@ -568,5 +589,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   saveCurrentGridState(){
     this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: this.currentGridStateInfo, groupInfo: this.groupKeys });
     this.quantityTakeoffManagerFacade.setGridEdited(false);
+  }
+
+  compareAccounts = (item, selected) => {
+
+    console.log('compare item ', item)
+    console.log('compare selected ', selected)
+    return false
   }
 }
