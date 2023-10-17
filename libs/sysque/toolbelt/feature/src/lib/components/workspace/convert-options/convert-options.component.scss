@@ -441,9 +441,7 @@
 .dialog-base-fill-stroke {
 
     background-color: #f3f3f3;
-
     box-sizing: border-box;
-
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -477,9 +475,7 @@
     display: flex;
     padding: 1px;
     justify-content: center;
-    
     align-self: stretch;
-
 }
 
 .warning-alert ::content {
@@ -492,5 +488,3 @@
     line-height: 20px;
 
 }
-
-
