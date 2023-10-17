@@ -13,7 +13,7 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface SxuiProjectsState extends ProjectsState {
   myDistributors: MyDistributor[];
-  boms: BomModel[];
+  boms: Paginated<BomModel>;
   bom: BomModel;
   bomLines: Paginated<BomLineResponse>;
   selectedBom: BomModel;
@@ -29,7 +29,7 @@ export interface ProjectsPartialState {
 export const initialState: SxuiProjectsState = {
   ...sharedProjectsInitialState,
   myDistributors: [],
-  boms: [],
+  boms: undefined,
   bomLines: undefined,
   bom: undefined,
   selectedBom: undefined,
@@ -55,9 +55,11 @@ const projectsReducer = createReducer(
     bom: action.bom,
   })),
 
+  on(SxuiProjectsActions.loadBoms, (state) => ({ ...state, boms: undefined })),
+
   on(SxuiProjectsActions.loadBomsSuccess, (state, action) => ({
     ...state,
-    boms: action.boms,
+    boms: action.response,
   })),
 
   on(SxuiProjectsActions.bomSelected, (state, action) => ({
