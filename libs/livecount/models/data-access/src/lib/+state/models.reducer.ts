@@ -72,5 +72,9 @@ export const modelsReducer = createReducer<ModelsState>(
   on(ModelsActions.clearSelectedModel, (state, action) => ({
     ...state,
     selectedConnectFileId: undefined,
-  }))
+  })),
+  on(ModelsActions.deleteModelSuccess, (state, action) => ({
+    ...state,
+    modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
+  })),
 );

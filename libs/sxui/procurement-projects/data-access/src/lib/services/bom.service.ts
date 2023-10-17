@@ -7,6 +7,7 @@ import {
   BomModel,
   CreateBomDefinitionRequest,
   JobContentsSource,
+  UpdateBomLineRequest,
   UploadBomFileResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { BomConfig } from '../config/bomConfig';
@@ -37,12 +38,17 @@ export class BomService {
     return this.httpClient.post<string>(`${this.config.contentProcurementManagerURI}/v2/bomdefinitions`, bomDefinition);
   }
 
-  getBoms(projectId: string) {
-    return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/bom/${projectId}`);
-  }
+  getBoms(projectId: string, pageNumber: number, pageSize: number): Observable<Paginated<BomModel>> {
+    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
 
-  getBomsCount(projectId: string) {
-    return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/bom/count/${projectId}`);
+    if(projectId) {
+      paramsObj.ProjectId = projectId;
+    }
+
+    const searchParams = new URLSearchParams(paramsObj);
+
+    const url = `${this.config.contentProcurementManagerURI}/v2/boms?${searchParams.toString()}`;
+    return this.httpClient.get<Paginated<BomModel>>(url);
   }
 
   getBomFileUploadUri(applicationName: string, source: JobContentsSource): Observable<UploadBomFileResponse> {
@@ -101,10 +107,9 @@ export class BomService {
     return this.httpClient.get<Paginated<BomLineResponse>>(url);
   }
 
-  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
-    return this.httpClient.patch(
-      `${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
-      [{ op: operation, path: path, value: value }],
+  updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
+    return this.httpClient.patch(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
+      operations,
       { observe: 'response' }
     );
   }

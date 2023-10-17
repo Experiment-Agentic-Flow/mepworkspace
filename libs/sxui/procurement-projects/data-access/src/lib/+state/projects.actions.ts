@@ -5,6 +5,7 @@ import {
   CreateBomDefinitionRequest,
   ErpProjectResponse,
   JobContentsSource,
+  UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
@@ -22,17 +23,28 @@ export const deleteProjectDistributor = createAction(
   })
 );
 
+export const selectedBomLines = createAction('[Procurement Projects] Get Selected Bom Lines', props<{ selectedBomLines: string[] }>());
+
 export const loadBom = createAction('[Procurement Projects] Load Bom', props<{ bomId: string }>());
 
 export const loadBomSuccess = createAction('[Procurement Projects] Load Bom Success', props<{ bom: BomModel }>());
 
 export const loadBomFailure = createAction('[Procurement Projects] Load Bom Failure', props<{ errorMessage: any }>());
 
-export const loadBoms = createAction('[Procurement Projects] Load Boms', (projectId: string) => ({ projectId }));
+export const loadBoms = createAction(
+  '[Procurement Projects] Load Boms',
+  props<{ projectId: string; pageNumber: number; pageSize: number }>()
+  );
 
-export const loadBomsSuccess = createAction('[Procurement Projects] Load Boms Success', props<{ boms: BomModel[] }>());
+export const loadBomsSuccess = createAction(
+  '[Procurement Projects] Load Boms Success',
+  props<{ response: Paginated<BomModel> }>()
+);
 
-export const loadBomsFailure = createAction('[Procurement Projects] Load Boms Failure', props<{ errorMessage: any }>());
+export const loadBomsFailure = createAction(
+  '[Procurement Projects] Load Boms Failure',
+  props<{ errorMessage: any }>()
+);
 
 export const loadBomLines = createAction(
   '[Procurement Projects] Load Bom Lines',
@@ -51,7 +63,7 @@ export const loadBomLinesFailure = createAction(
 
 export const updateBomLine = createAction(
   '[Procurement Projects] Update Bom Line',
-  props<{ bomLineId: string; operation: string; path: string; value: string }>()
+  props<{ bomLineId: string; operations: UpdateBomLineRequest[] }>()
 );
 
 export const updateBomLineSuccess = createAction('[Procurement Projects] Update Bom Line Success');

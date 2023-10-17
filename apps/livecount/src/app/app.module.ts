@@ -5,7 +5,6 @@ import {
   ConnectViewerFeatureModule,
   ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/connect-viewer/feature';
-import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
 import {
   StateService as JobsFeatureStateServiceInterface,
@@ -170,7 +169,6 @@ import { ConnectViewerFeatureStateService } from './module-services/connect-view
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
-import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
@@ -292,7 +290,6 @@ import { SetJobComponent } from './set-job/set-job.component';
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },

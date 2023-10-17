@@ -1,0 +1,23 @@
+@import 'trimbleThemes/theme.scss';
+
+.sysque-alert-content {
+  border-radius: 3px;
+  border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
+  background: var(--light-fill-color-system-caution-background, #FFF4CE);
+  
+  display: flex;
+  align-items: center;
+
+  .sysque-alert-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .ticons {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+}

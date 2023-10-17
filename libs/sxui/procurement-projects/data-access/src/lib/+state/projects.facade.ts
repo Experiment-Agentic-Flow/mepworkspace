@@ -4,7 +4,8 @@ import {
   AddNewBomModel,
   BomModel,
   CreateBomDefinitionRequest,
-  JobContentsSource
+  JobContentsSource,
+  UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
@@ -24,6 +25,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
   searchOpenedFromBomPage$ = this.store.select(projectsQuery.getSearchOpenedFromState);
+  selectedBomLines$ = this.store.select(projectsQuery.getSelectedBomLines);
 
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isLoadBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesSuccess));
@@ -57,8 +59,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadBom({ bomId }));
   }
 
-  loadBoms(projectId: string) {
-    this.store.dispatch(SxuiProjectsActions.loadBoms(projectId));
+  loadBoms(projectId = '', pageNumber = 1, pageSize = 100) {
+    this.store.dispatch(SxuiProjectsActions.loadBoms({ projectId, pageNumber, pageSize }));
   }
 
   getProject(projectId: string) {
@@ -89,8 +91,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadBomLines({bomId, pageNumber, pageSize }));
   }
 
-  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
-    this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operation, path, value }));
+  updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
+    this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operations }));
   }
 
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
@@ -109,4 +111,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
   }
 
+  selectedBomLines(selectedBomLines: string[]) {
+    this.store.dispatch(SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines }))
+  }
 }
