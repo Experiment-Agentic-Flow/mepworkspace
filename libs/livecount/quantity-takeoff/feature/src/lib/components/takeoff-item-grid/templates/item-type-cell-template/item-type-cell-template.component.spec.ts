@@ -12,8 +12,8 @@ describe('ItemTypeCellTemplateComponent', () => {
   let fixture: ComponentFixture<ItemTypeCellTemplateComponent>;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-    getUpdatedItemType$: of(QuantityTakeoffItemType.manual),
-    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual, estimateId: '1' }),
+    getUpdatedItemType$: of(QuantityTakeoffItemType.other),
+    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, estimateId: '1' }),
   });
 
   beforeEach(waitForAsync(() => {
@@ -37,7 +37,7 @@ describe('ItemTypeCellTemplateComponent', () => {
     createComponent();
 
     const rowData = { column: { dataField: 'itemType' }, data: { key: '1234' } };
-    const cellLookupData = [{ id: '1234', name: 'Manual' }];
+    const cellLookupData = [{ id: '1234', name: 'Other' }];
 
     spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
 
@@ -52,8 +52,8 @@ describe('ItemTypeCellTemplateComponent', () => {
     const cellInfo: any = { value: ['window'], setValue: () => {} };
 
     let facadeSpy = spyOn(takeoffManagerFacade, 'itemTypeUpdated');
-    component.itemTypeChanged(cellInfo, { value: QuantityTakeoffItemType.manual });
-    expect(facadeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.manual);
+    component.itemTypeChanged(cellInfo, { value: QuantityTakeoffItemType.other });
+    expect(facadeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
   });
 
   it('hasAnnotation() should return true if any of the quantities have annotation', () => {

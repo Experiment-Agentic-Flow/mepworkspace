@@ -113,4 +113,29 @@ describe('ModelsService', () => {
       expect(okResponse.blob).toHaveBeenCalled();
     }));
   });
+
+  describe('deleteModel', () => {
+    it('should delete Model', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      let model: Model3D = {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'mode1.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        projectId: 'projectId',
+        customerId: 'customerId',
+        connectFileId: 'connectFileId',
+      };
+
+      subject.deleteModel(model).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(
+        `${models3DConfig.psetsURI}psets/${model.id}/${model.projectId}/${model.estimateId}`
+      );
+      expect(request.request.method).toEqual('DELETE');
+    });
+  });
 });

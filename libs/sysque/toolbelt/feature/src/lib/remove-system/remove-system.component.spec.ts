@@ -1,0 +1,42 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RemoveSystemComponent } from './remove-system.component';
+import { FormsModule } from '@angular/forms';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { RemoveSystem } from '../models/remove-system';
+import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
+import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
+
+describe('RemoveSystemComponent', () => {
+  let component: RemoveSystemComponent;
+  let fixture: ComponentFixture<RemoveSystemComponent>;
+  const msgSystemName = "system name"
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [RemoveSystemComponent, SysQuePopupComponent],
+      imports: [FormsModule, DxPopupModule],
+      providers: [DotNetRequestMessageService],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(RemoveSystemComponent);
+    component = fixture.componentInstance;
+    const data = new RemoveSystem();
+    data.msgSystemName = msgSystemName;
+    component.data = data;
+    fixture.detectChanges();
+  });
+
+  it('should close window', () => {
+    component.closeWindow();
+    expect(component.visible).toBeFalsy();
+  });
+
+  it('should create the component', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should remove system', () => {
+    jest.spyOn(component, 'closeWindow');
+    component.removeSystem();
+    expect(component.closeWindow).toHaveBeenCalled();
+  });
+});

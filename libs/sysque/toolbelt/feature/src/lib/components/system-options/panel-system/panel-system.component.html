@@ -1,0 +1,18 @@
+<div class="p-system">
+  <div class="p-container">
+    <div class="panel-name">
+      <dx-select-box [items]="panelsList" [readOnly]="false" [disabled]="false" placeholder="A Panel Name">
+        <div *dxTemplate="let data of 'dropDownButton'">
+          <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
+        </div>
+      </dx-select-box>
+    </div>
+    <div class="p-name-group-btn">
+      <modus-button button-style="borderless">
+        <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+      </modus-button>
+    </div>
+  </div>
+
+  <hcworkspace-check-box-container [data]="checkBoxConfigs"> </hcworkspace-check-box-container>
+</div>
