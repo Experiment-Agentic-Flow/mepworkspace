@@ -88,28 +88,6 @@ describe('Projects Reducer', () => {
     totalPages: 1
   } as Paginated<BomLineResponse>;
 
-  const mockedBomList = [
-    {
-      id: 'testID1',
-      projectId: 'project123',
-      name: 'Dummy Name',
-      description: 'Dummy Description',
-      applicationName: 'Dummy App',
-      createDate: new Date(),
-      createdBy: 'Dummy User',
-      lastUpdatedDate: new Date(),
-    },
-    {
-      id: 'testID2',
-      projectId: 'project123',
-      name: 'Dummy Name',
-      description: 'Dummy Description',
-      applicationName: 'Dummy App',
-      createDate: new Date(),
-      createdBy: 'Dummy User',
-      lastUpdatedDate: new Date(),
-    }
-  ];
 
   const mockBom1 = {
     id: '1',
@@ -132,6 +110,8 @@ describe('Projects Reducer', () => {
     totalItems: 1,
     totalPages: 1
   } as Paginated<BomModel>;
+
+  const emptyBoms = {...mockBoms, items: []}
 
   describe('loadProjectMyDistributors ', () => {
     it('Should set myDistributors', () => {
@@ -384,18 +364,18 @@ describe('Projects Reducer', () => {
   });
 
   describe('delete bom', () => {
-    const bomId = 'testID1'
+    const bomId = '1'
 
     it('should return bom list without deleted BOM item', () => {
       const action = SxuiProjectsActions.deleteBomSuccess( {bomId});
 
       const result = reducer(
         <SxuiProjectsState>{
-          boms: mockedBomList
+          boms: mockBoms
         },
         action
       );
-      expect(result.boms).toEqual([mockedBomList[1]]);
+      expect(result.boms).toEqual(emptyBoms);
     });
   });
 });

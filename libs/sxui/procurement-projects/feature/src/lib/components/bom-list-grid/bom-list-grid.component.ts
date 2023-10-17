@@ -53,7 +53,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
-    public projetsEffects: SxuiProjectsEffects,
     private router: Router
   ) {}
 
@@ -164,17 +163,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       const isBomHasAssociatedOrders =
         bomLines.length && bomLines?.some((item) => item.orderLines.length >= 1);
       let dialogOptions;
-
       if (isBomHasAssociatedOrders) {
-        dialogOptions = {
-          title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom`),
-          message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomPermanently`),
-          primaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
-          secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`)
-        };
-
-        this.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
-      } else {
         dialogOptions = {
           title: this.translocoService.translate(`${this.bomListGridTranslationKey}.cannotDeleteBOM`),
           message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomWarning`),
@@ -182,6 +171,14 @@ export class BomListGridComponent implements OnInit, OnDestroy {
           secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.close`)
         };
 
+        this.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
+      } else {
+        dialogOptions = {
+          title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom`),
+          message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomPermanently`),
+          primaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
+          secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`)
+        };
         this.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText)
           .afterClosed$.pipe(takeUntil(this.unsubscribe$))
           .subscribe((confirmed) => {
@@ -239,10 +236,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   }
 
-  private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
-    this.bomDblClick.emit(e.data);
-  }
-
   public closeDialog() {
     this.dialogRef?.close();
   }
@@ -270,5 +263,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.dialog.closeAll()
     this.unsubscribe$.next();
+  }
+
+  private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
+    this.bomDblClick.emit(e.data);
   }
 }
