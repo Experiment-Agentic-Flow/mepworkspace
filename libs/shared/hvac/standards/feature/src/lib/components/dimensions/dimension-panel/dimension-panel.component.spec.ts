@@ -41,6 +41,13 @@ describe('DimensionPanelComponent', () => {
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
       .compileComponents();
+
+      TestBed.overrideComponent(DimensionPanelComponent, {
+        set: {
+          imports: [],
+          schemas: [CUSTOM_ELEMENTS_SCHEMA]
+        }
+      });
   }));
 
   beforeEach(() => {
