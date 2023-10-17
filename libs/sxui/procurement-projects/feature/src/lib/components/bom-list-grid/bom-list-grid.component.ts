@@ -126,8 +126,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      this.gridOptions.dataSource = response?.items;
+    this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((boms) => {
+      this.gridOptions.dataSource = boms;
       this.isLoading = false;
     });
   }
@@ -233,7 +233,11 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   onCreateNewBomClicked(): void {
-    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
+    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<
+      any,
+      any,
+      ComponentRef<CreateBomComponent>
+    >;
   }
 
   public closeDialog() {

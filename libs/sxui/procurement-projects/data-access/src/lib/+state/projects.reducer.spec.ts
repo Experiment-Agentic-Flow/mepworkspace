@@ -113,6 +113,29 @@ describe('Projects Reducer', () => {
 
   const emptyBoms = {...mockBoms, items: []}
 
+  const mockedBomList = [
+    {
+      id: 'testID1',
+      projectId: 'project123',
+      name: 'Dummy Name',
+      description: 'Dummy Description',
+      applicationName: 'Dummy App',
+      createDate: new Date(),
+      createdBy: 'Dummy User',
+      lastUpdatedDate: new Date(),
+    },
+    {
+      id: 'testID2',
+      projectId: 'project123',
+      name: 'Dummy Name',
+      description: 'Dummy Description',
+      applicationName: 'Dummy App',
+      createDate: new Date(),
+      createdBy: 'Dummy User',
+      lastUpdatedDate: new Date(),
+    }
+  ];
+
   describe('loadProjectMyDistributors ', () => {
     it('Should set myDistributors', () => {
       const initialState = {
