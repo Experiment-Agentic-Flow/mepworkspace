@@ -40,8 +40,7 @@ describe('UserSettingsComponent', () => {
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: StateService, useFactory: () => mockStateService },
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, MepSpinnerDirectiveStub,],
-      declarations: [UserSettingsComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, MepSpinnerDirectiveStub,UserSettingsComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
