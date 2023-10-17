@@ -203,7 +203,7 @@ describe('BomListGridComponent', () => {
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
+      expect(mepGrid.gridOptions.dataSource).toEqual(boms);
     });
 
     it('should set the right columns for the grid and the editing mode to cell', () => {
