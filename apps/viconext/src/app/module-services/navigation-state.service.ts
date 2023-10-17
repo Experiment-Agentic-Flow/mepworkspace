@@ -33,7 +33,7 @@ export class NavigationStateService implements StateService {
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
     this.headerText$ = of('Viconext');
-    this.featureDevBreadcrumbs$ = of();
+    this.featureDevBreadcrumbs$ = of(false);
   }
 
   logout() {

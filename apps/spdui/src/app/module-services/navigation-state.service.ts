@@ -25,7 +25,7 @@ export class NavigationStateService implements StateService {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
 
-    this.headerText$ = of();
+    this.headerText$ = of('');
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
