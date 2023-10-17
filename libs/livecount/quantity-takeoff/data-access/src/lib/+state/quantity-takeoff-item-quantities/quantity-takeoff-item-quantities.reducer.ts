@@ -81,5 +81,15 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
       }
     });
     return { ...clonedState };
-  })
+  }),
+  on(quantityTakeoffItemQuantitiesAction.quantityValueUpdated, (state, action) => {
+    let clonedState = { ...state };
+    clonedState[action.quantity] = {
+      quantityTakeoffId: action.value.quantityTakeoffId,
+      value: action.value.value,
+      annotationId: action.value.annotationId,
+    }
+    console.log("quantityValueUpdated", clonedState);
+    return { ...clonedState };
+  }),
 );

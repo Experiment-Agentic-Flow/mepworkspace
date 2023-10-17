@@ -17,8 +17,8 @@
                     <div class="input-container">
                         <dx-number-box #count id="count" class="theme-input input-with-clear quantity-input"
                             mepClearButton [ngClass]="{ invalid: count.errors && (count.dirty || count.touched) }"
-                            [readOnly]="false" (onValueChanged)="onCountChange($event)" formControlName="count"
-                            format="#,##0.##" (onFocusIn)="quantityFocusIn(count)">
+                            [readOnly]="false" (onValueChanged)="onQuantityValueChange($event)" formControlName="count"
+                            format="#,##0.##" (onFocusIn)="quantityFocusIn(count)" (clearButtonClicked)="onValueCleared(count)">
                         </dx-number-box>
                     </div>
                 </div>
@@ -29,8 +29,8 @@
                         <div class="input-container">
                             <dx-number-box #width id="width" class="theme-input input-with-clear quantity-input"
                                 mepClearButton [ngClass]="{ invalid: width.errors && (width.dirty || width.touched) }"
-                                [readOnly]="false" (onValueChanged)="onWidthChange($event)" formControlName="width"
-                                format="#,##0.##" (onFocusIn)="quantityFocusIn(width)">
+                                [readOnly]="false" (onValueChanged)="onQuantityValueChange($event)" formControlName="width"
+                                format="#,##0.##" (onFocusIn)="quantityFocusIn(width)" (clearButtonClicked)="onValueCleared(width)">
                             </dx-number-box>
                         </div>
                     </div>
@@ -41,8 +41,8 @@
                             <dx-number-box #height id="height" class="theme-input input-with-clear quantity-input"
                                 mepClearButton
                                 [ngClass]="{ invalid: height.errors && (height.dirty || height.touched) }"
-                                [readOnly]="false" (onValueChanged)="onHeightChange($event)" formControlName="height"
-                                format="#,##0.##" (onFocusIn)="quantityFocusIn(height)">
+                                [readOnly]="false" (onValueChanged)="onQuantityValueChange($event)" formControlName="height"
+                                format="#,##0.##" (onFocusIn)="quantityFocusIn(height)" (clearButtonClicked)="onValueCleared(height)">
                             </dx-number-box>
                         </div>
                     </div>
@@ -55,8 +55,8 @@
                         <dx-number-box #perimeter id="perimeter" class="theme-input input-with-clear quantity-input"
                             mepClearButton
                             [ngClass]="{ invalid: perimeter.errors && (perimeter.dirty || perimeter.touched) }"
-                            [readOnly]="false" (onValueChanged)="onPerimeterChange($event)" formControlName="perimeter"
-                            format="#,##0.##" (onFocusIn)="quantityFocusIn(perimeter)">
+                            [readOnly]="false" (onValueChanged)="onQuantityValueChange($event)" formControlName="perimeter"
+                            format="#,##0.##" (onFocusIn)="quantityFocusIn(perimeter)" (clearButtonClicked)="onValueCleared(perimeter)">
                         </dx-number-box>
                     </div>
                 </div>
@@ -67,8 +67,9 @@
                         <dx-number-box #elementSurfaceArea id="elementSurfaceArea"
                             class="theme-input input-with-clear quantity-input" mepClearButton
                             [ngClass]="{ invalid: elementSurfaceArea.errors && (elementSurfaceArea.dirty || elementSurfaceArea.touched) }"
-                            [readOnly]="false" (onValueChanged)="onElementSurfaceAreaChange($event)"
-                            formControlName="elementSurfaceArea" format="#,##0.##" (onFocusIn)="quantityFocusIn(elementSurfaceArea)">
+                            [readOnly]="false" (onValueChanged)="onQuantityValueChange($event)"
+                            formControlName="elementSurfaceArea" format="#,##0.##"
+                            (onFocusIn)="quantityFocusIn(elementSurfaceArea)" (clearButtonClicked)="onValueCleared(elementSurfaceArea)">
                         </dx-number-box>
                     </div>
                 </div>

@@ -1,15 +1,15 @@
-import { Component, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityAnnotationType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityAnnotationType, QuantityTakeoffItemType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
 
@@ -18,7 +18,7 @@ import { ColumnNames } from '../takeoff-item-grid/configuration/takeoff-item-gri
   templateUrl: './add-takeoff-item-quantities.component.html',
   styleUrls: ['./add-takeoff-item-quantities.component.scss'],
 })
-export class AddTakeoffItemQuantitiesComponent implements OnInit {
+export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   @ViewChildren(DxNumberBoxComponent) dxNumberBoxComponents: QueryList<DxNumberBoxComponent>;
 
   @Input() takeoffItemForm: FormGroup;
@@ -34,7 +34,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
     perimeter: new FormControl<number>(null),
     elementSurfaceArea: new FormControl<number>(null),
   });
-  private withoutEmit = { emitEvent: false };
+  private withoutEmit = { emitEvent: true };
   readonly formControlName = 'takeoffItemQuantities';
   minCountValue = 0;
   currentAnnotationId: string = null;
@@ -61,6 +61,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       )
       .subscribe((count) => {
         this.hasAnnotation = true;
+    console.log("updateQuantityTakeoffCount");
+
         this.currentQuantityTakeoffId = count.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.count.setValue(count.value);
       });
@@ -73,6 +75,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       )
       .subscribe((width) => {
         this.hasAnnotation = true;
+    console.log("updateQuantityTakeoffWidth");
+
         this.currentQuantityTakeoffId = width.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.width.setValue(width.value);
       });
@@ -85,6 +89,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       )
       .subscribe((height) => {
         this.hasAnnotation = true;
+    console.log("updateQuantityTakeoffHeight");
+
         this.currentQuantityTakeoffId = height.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.height.setValue(height.value);
       });
@@ -97,6 +103,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       )
       .subscribe((perimeter) => {
         this.hasAnnotation = true;
+    console.log("takeoffItemQuantitiesPerimeter");
+
         this.currentQuantityTakeoffId = perimeter.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.perimeter.setValue(perimeter.value);
       });
@@ -111,6 +119,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       )
       .subscribe((elementSurfaceArea) => {
         this.hasAnnotation = true;
+    console.log("takeoffItemQuantitiesElementSurfaceArea");
+
         this.currentQuantityTakeoffId = elementSurfaceArea.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.elementSurfaceArea.setValue(elementSurfaceArea.value);
       });
@@ -141,13 +151,17 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
 
     this.itemQuantitiesFacade.getInActiveQuantityName$
       .pipe(
-        filter((inActiveQuantityName) => !!inActiveQuantityName),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((quantityName) => {
         this.setQuantityFieldAsReadOnly(quantityName, false);
-        this.takeoffQuantitiesForm.controls[quantityName].setValue(null);
+        this.takeoffQuantitiesForm.controls[quantityName]?.setValue(null);
       });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.takeoffItemForm.removeControl(this.formControlName);
   }
 
   public get count() {
@@ -174,85 +188,118 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
     this.takeoffQuantitiesExpanded = !this.takeoffQuantitiesExpanded;
   }
 
-  onCountChange(count: any) {
-    const id = this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString();
-    this.itemQuantitiesFacade.countUpdated({
-      quantityTakeoffId: id,
-      value: count.value,
-      annotationId: this.hasAnnotation && count.value ? this.currentAnnotationId : null,
-    });
+  // onCountChange(count: any) {
+  //   const id = this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString();
+  //   this.itemQuantitiesFacade.countUpdated({
+  //     quantityTakeoffId: id,
+  //     value: count.value,
+  //     annotationId: this.hasAnnotation && count.value ? this.currentAnnotationId : null,
+  //   });
 
-    if (this.hasAnnotation && count.value !== null) {
-      this.setQuantityFieldAsReadOnly(ColumnNames.count, true);
-    }
-  }
+  //   if (this.hasAnnotation && count.value !== null) {
+  //     this.setQuantityFieldAsReadOnly(ColumnNames.count, true);
+  //   }
+  // }
 
-  onWidthChange(width: any) {
-    const id = this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString();
-    this.itemQuantitiesFacade.widthUpdated({
-      quantityTakeoffId: id,
-      value: width.value,
-      annotationId: this.hasAnnotation && width.value ? this.currentAnnotationId : null,
-    });
+  // onWidthChange(width: any) {
+  //   const id = this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString();
+  //   this.itemQuantitiesFacade.widthUpdated({
+  //     quantityTakeoffId: id,
+  //     value: width.value,
+  //     annotationId: this.hasAnnotation && width.value ? this.currentAnnotationId : null,
+  //   });
 
-    if (this.hasAnnotation && width.value !== null) {
-      this.setQuantityFieldAsReadOnly(ColumnNames.width, true);
-    }
-  }
+  //   if (this.hasAnnotation && width.value !== null) {
+  //     this.setQuantityFieldAsReadOnly(ColumnNames.width, true);
+  //   }
+  // }
 
-  onHeightChange(height: any) {
-    const id = this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString();
-    this.itemQuantitiesFacade.heightUpdated({
-      quantityTakeoffId: id,
-      value: height.value,
-      annotationId: this.hasAnnotation && height.value ? this.currentAnnotationId : null,
-    });
+  // onHeightChange(height: any) {
+  //   const id = this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString();
+  //   this.itemQuantitiesFacade.heightUpdated({
+  //     quantityTakeoffId: id,
+  //     value: height.value,
+  //     annotationId: this.hasAnnotation && height.value ? this.currentAnnotationId : null,
+  //   });
 
-    if (this.hasAnnotation && height.value !== null) {
-      this.setQuantityFieldAsReadOnly(ColumnNames.height, true);
-    }
-  }
+  //   if (this.hasAnnotation && height.value !== null) {
+  //     this.setQuantityFieldAsReadOnly(ColumnNames.height, true);
+  //   }
+  // }
 
-  onPerimeterChange(perimeter: any) {
+  // onPerimeterChange(perimeter: any) {
+  //   if (!this.hasAnnotation) {
+  //     this.itemQuantitiesFacade.perimeterUpdated({
+  //       quantityTakeoffId: Guid.create().toString(),
+  //       value: perimeter.value,
+  //     });
+  //     this.hasAnnotation = false;
+  //   }
+
+  //   if (this.hasAnnotation && perimeter.value !== null) {
+  //     this.setQuantityFieldAsReadOnly(ColumnNames.perimeter, true);
+  //   }
+  // }
+
+  // onElementSurfaceAreaChange(elementSurfaceArea: any) {
+  //   if (!this.hasAnnotation) {
+  //     this.itemQuantitiesFacade.elementSurfaceAreaUpdated({
+  //       quantityTakeoffId: Guid.create().toString(),
+  //       value: elementSurfaceArea.value,
+  //     });
+  //     this.hasAnnotation = false;
+  //   }
+
+  //   if (this.hasAnnotation && elementSurfaceArea.value !== null) {
+  //     this.setQuantityFieldAsReadOnly(ColumnNames.elementSurfaceArea, true);
+  //   }
+  // }
+
+  onQuantityValueChange(quantity){
+    let quantityName = quantity.element.id;
     if (!this.hasAnnotation) {
-      this.itemQuantitiesFacade.perimeterUpdated({
-        quantityTakeoffId: Guid.create().toString(),
-        value: perimeter.value,
-      });
-      this.hasAnnotation = false;
+      if(quantity.value === null){
+      console.log("onQuantityValueChange", quantityName, this.currentQuantityTakeoffId);
+      this.itemQuantitiesFacade.takeoffItemQuantitiesDetails$
+        .pipe(take(1))
+        .subscribe((takeoffQuantities) => {
+          this.currentQuantityTakeoffId = takeoffQuantities[quantityName]?.quantityTakeoffId;
+          this.itemQuantitiesFacade.quantityValueUpdated(quantityName ,{
+            quantityTakeoffId: Guid.create().toString(),
+            value: quantity.value,
+          });
+        });
+      }
+      else{
+        this.itemQuantitiesFacade.quantityValueUpdated(quantityName ,{
+          quantityTakeoffId: Guid.create().toString(),
+          value: quantity.value,
+        });
+      }
     }
 
-    if (this.hasAnnotation && perimeter.value !== null) {
-      this.setQuantityFieldAsReadOnly(ColumnNames.perimeter, true);
-    }
-  }
-
-  onElementSurfaceAreaChange(elementSurfaceArea: any) {
-    if (!this.hasAnnotation) {
-      this.itemQuantitiesFacade.elementSurfaceAreaUpdated({
-        quantityTakeoffId: Guid.create().toString(),
-        value: elementSurfaceArea.value,
-      });
-      this.hasAnnotation = false;
-    }
-
-    if (this.hasAnnotation && elementSurfaceArea.value !== null) {
-      this.setQuantityFieldAsReadOnly(ColumnNames.elementSurfaceArea, true);
+    if (this.hasAnnotation && quantity.value !== null) {
+      this.setQuantityFieldAsReadOnly(quantityName, true);
     }
   }
 
   quantityFocusIn(event: any) {
-    if (!event.readOnly) {
-      this.hasAnnotation = false;
+    const quantityName = event.element.nativeElement.id;
+    this.itemQuantitiesFacade.takeoffItemQuantitiesDetails$
+    .pipe(take(1))
+    .subscribe((takeoffQuantities) => {
+      this.currentQuantityTakeoffId = takeoffQuantities[quantityName]?.quantityTakeoffId;
+      console.log("focus in", takeoffQuantities, quantityName, this.currentQuantityTakeoffId);
+    });
 
-      const quantityName = event.element.nativeElement.id;
+    if (!this.hasAnnotation) {
       const annotationType = this.getAnnotationTypeByQuantity(quantityName);
       this.itemQuantitiesFacade.setActiveQuantity(quantityName, annotationType);
     }
   }
 
   private setQuantityFieldAsReadOnly(quantityName: string, isReadOnly: boolean) {
-    this.dxNumberBoxComponents.forEach((comp) => {
+    this.dxNumberBoxComponents?.forEach((comp) => {
       if (comp['element'].nativeElement.id === quantityName) {
         comp.readOnly = isReadOnly;
       }
@@ -273,4 +320,25 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
         return QuantityAnnotationType.area;
     }
   }
+
+  onValueCleared(quantity) {
+    console.log("onValueCleared", this.currentQuantityTakeoffId);
+    if(this.currentQuantityTakeoffId){
+      //this.setQuantityFieldAsReadOnly(quantityName, false);
+      this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds([this.currentQuantityTakeoffId]);
+    }
+
+    // const quantityName = quantity.element.nativeElement.id;
+    // this.itemQuantitiesFacade.takeoffItemQuantitiesDetails$
+    //   .pipe(take(1))
+    //   .subscribe((takeoffQuantities) => {
+    //     this.currentQuantityTakeoffId = takeoffQuantities[quantityName]?.quantityTakeoffId;
+    //     if(this.currentQuantityTakeoffId){
+    //       this.setQuantityFieldAsReadOnly(quantityName, false);
+    //       this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds([this.currentQuantityTakeoffId]);
+    //       console.log("onValueCleared in", takeoffQuantities, quantityName, this.currentQuantityTakeoffId);
+    //     }
+    //   });
+  }
+
 }
