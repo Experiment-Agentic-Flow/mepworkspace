@@ -47,8 +47,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   duplicateEstimateHubConnection(userId: string) {
     const hub = {
-      url: `${this.copyJobOrchestratorConfig.coyJobSagaHubConfig.url}?userId=${userId}`,
-      hubName: this.copyJobOrchestratorConfig.coyJobSagaHubConfig.hubName,
+      url: `${this.copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
       automaticReconnect: true
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
@@ -56,8 +56,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   disconnectDuplicateEstimateHub(userId: string) {
     const hub = {
-      url: `${this.copyJobOrchestratorConfig.coyJobSagaHubConfig.url}?userId=${userId}`,
-      hubName: this.copyJobOrchestratorConfig.coyJobSagaHubConfig.hubName,
+      url: `${this.copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
     };
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
