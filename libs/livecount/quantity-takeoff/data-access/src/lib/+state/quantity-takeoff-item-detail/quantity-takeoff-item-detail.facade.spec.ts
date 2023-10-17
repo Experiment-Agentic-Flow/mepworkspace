@@ -24,7 +24,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
   describe('quantityTakeoffItemDetails$', () => {
     it('should provide the quantity takeoff item details in state', () => {
-      const expectedItemDetails = {itemDescription: 'item 1', itemType: QuantityTakeoffItemType.manual};
+      const expectedItemDetails = {itemDescription: 'item 1', itemType: QuantityTakeoffItemType.other};
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemDetailsSelector.getQuantityTakeoffItemDetails, expectedItemDetails);
 
@@ -82,9 +82,9 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-      subject.itemTypeUpdated(QuantityTakeoffItemType.manual);
+      subject.itemTypeUpdated(QuantityTakeoffItemType.other);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemDetailsAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.manual }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemDetailsAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.other }));
     });
 
   });

@@ -148,8 +148,8 @@ import { ProjectsService, ProjectsConfig, ProfilesConfig } from '@hcworkspace/sh
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
         strictStateSerializability: false,
         strictActionSerializability: false,
       },

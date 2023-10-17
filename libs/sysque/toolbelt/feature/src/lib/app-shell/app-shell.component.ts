@@ -60,7 +60,6 @@ export class AppShellComponent implements OnInit {
         this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: null }));
       });
     }
-  
   }
-  }
+}
 }
