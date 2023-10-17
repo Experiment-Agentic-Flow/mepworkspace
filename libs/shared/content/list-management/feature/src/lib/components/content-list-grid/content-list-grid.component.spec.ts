@@ -146,4 +146,14 @@ describe('ContentListGridComponent', () => {
       expect(component.listsLoaded$).toBeTruthy();
     });
   });
+
+  describe('Toolbar Item', () => {
+  it('addContentListitem should emit openAddListItem event', () => {
+      initializeComponent();
+      spyOn(component.openAddListItem, 'emit');
+      component.gridOptions.toolbarOptions.items[0].itemClicked('test');
+
+      expect(component.openAddListItem.emit).toHaveBeenCalledWith(true);
+    });
+  });
 });
