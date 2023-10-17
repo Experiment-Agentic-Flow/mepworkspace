@@ -28,10 +28,6 @@ textarea {
   resize: none;
 }
 
-#projectDescription {
-  height: 80px;
-}
-
 ::ng-deep .manage-project-dialog {
   & .dx-overlay-content {
     padding: 0;
@@ -127,6 +123,7 @@ textarea {
 }
 
 #projectDescription {
+  height: 80px;
   font-size: 12px !important;
   border: 1px solid #e0e1e9 !important;
 
