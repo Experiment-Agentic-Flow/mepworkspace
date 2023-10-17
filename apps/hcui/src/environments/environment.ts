@@ -116,7 +116,7 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
     //return 'https://localhost:59445/copyjoborchestrators'
   },
-  get coyJobSagaHubConfig() {
+  get copyJobSagaHubConfig() {
     return {
       hubName: 'DuplicateHub',
       url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',

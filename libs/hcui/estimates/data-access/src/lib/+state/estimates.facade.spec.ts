@@ -14,7 +14,7 @@ import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config
 
 describe('HcuiEstimatesFacade', () => {
   const copyJobOrchestratorConfigStub = {
-    coyJobSagaHubConfig:  {
+    copyJobSagaHubConfig:  {
       url: 'test_url',
       hubName: 'duplicateEstimateTest',
     }
@@ -282,7 +282,7 @@ describe('HcuiEstimatesFacade', () => {
 
   it('duplicateEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
     const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.coyJobSagaHubConfig = {
+    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
       url: 'test_url',
       hubName: 'createTakeoffTest',
     };
@@ -295,8 +295,8 @@ describe('HcuiEstimatesFacade', () => {
     subject.duplicateEstimateHubConnection(userId);
 
     const expectedHubConnection = {
-      hubName: copyJobOrchestratorConfig.coyJobSagaHubConfig.hubName,
-      url: `${copyJobOrchestratorConfig.coyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
+      url: `${copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
       automaticReconnect: true
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
@@ -304,7 +304,7 @@ describe('HcuiEstimatesFacade', () => {
 
   it('disconnectDuplicateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
     const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.coyJobSagaHubConfig = {
+    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
       url: 'test_url',
       hubName: 'createTakeoffTest',
     };
@@ -318,8 +318,8 @@ describe('HcuiEstimatesFacade', () => {
     subject.disconnectDuplicateEstimateHub(userId);
 
     const expectedHubConnection = {
-      hubName: copyJobOrchestratorConfig.coyJobSagaHubConfig.hubName,
-      url: `${copyJobOrchestratorConfig.coyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
+      url: `${copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
   });
