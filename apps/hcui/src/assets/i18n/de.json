@@ -230,8 +230,7 @@
       "itemsFilteredOn": "Artikel gefiltert nach",
       "clear": "Löschen",
       "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
-      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer",
-      "alternateItemTooltip": "Dies ist ein alternativer Artikel"
+      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -714,7 +713,7 @@
       "noScaleSet": "Kein Massstab gesetzt",
       "calibrateDrawing": "Zeichnung kalibrieren"
     },
-    "assemblyLibraryUnavailable":"[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
+    "assemblyLibraryUnavailable": "[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Gruppen definieren",

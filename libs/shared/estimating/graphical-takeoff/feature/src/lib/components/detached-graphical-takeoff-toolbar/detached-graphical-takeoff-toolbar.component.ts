@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
@@ -14,8 +15,13 @@ export class DetachedGraphicalTakeoffToolbarComponent extends GraphicalTakeoffTo
   @Input() disableScaledTools = false;
   @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
 
-  constructor(activeCanvasService: ActiveCanvasService, stateService: StateService, toolsService: ToolsService) {
-    super(activeCanvasService, toolsService, true, stateService.featureSaveOverlays$);
+  constructor(
+    activeCanvasService: ActiveCanvasService,
+    scalesService: ScalesService,
+    stateService: StateService,
+    toolsService: ToolsService
+  ) {
+    super(activeCanvasService, true, stateService.featureSaveOverlays$, scalesService, toolsService);
   }
 
   ngOnDestroy(): void {

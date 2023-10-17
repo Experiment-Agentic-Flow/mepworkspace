@@ -14,6 +14,7 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
+import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: any) => {
@@ -112,9 +113,7 @@ describe('Estimate Line Item Summary Service', () => {
         authorizationToken: 'token',
       });
 
-      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
-        'http://estimate-line-item/summary/1'
-      );
+      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://estimate-line-item/summary/1');
 
       expect(datasourceConfig.dataSource.filter()).toEqual(['estimateId', '=', '1']);
     });
@@ -168,8 +167,7 @@ describe('Estimate Line Item Summary Service', () => {
       let data: SummaryNotification;
       subject.getNotifications(estimateId).subscribe((notifications) => (data = notifications));
 
-      const expectedUrl =
-        config.estimateLineItemURI + '/summary/records/notifications?estimateID=' + estimateId;
+      const expectedUrl = config.estimateLineItemURI + '/summary/records/notifications?estimateID=' + estimateId;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -366,22 +364,18 @@ describe('Estimate Line Item Summary Service', () => {
       const rollUpKeys = ['itemId', 'sizeString', 'replacedId'];
 
       const configStub: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      configStub.estimateLineItemURI=  'http://estimate-line-item';
+      configStub.estimateLineItemURI = 'http://estimate-line-item';
 
       const subject = TestBed.inject(EstimateLineItemSummaryService);
       subject.getSummary(estimateId).subscribe();
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne(
-        'http://estimate-line-item/summary/' +
-          estimateId +
-          `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
+        'http://estimate-line-item/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
       );
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual(
-        'http://estimate-line-item/summary/' +
-          estimateId +
-          `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
+        'http://estimate-line-item/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
       );
     });
   });
@@ -402,6 +396,37 @@ describe('Estimate Line Item Summary Service', () => {
       const expectedUrl = config.estimateLineItemURI + '/summary/priceupdate/' + estimateId;
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
+    });
+  });
+
+  describe('getOriginalItemDetails', () => {
+    it('should retrieve original item details by replace id', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.estimateLineItemURI = 'http://estimate-line-item/summary.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(EstimateLineItemSummaryService);
+      const replaceId = 'replace-id-1';
+
+      let data: ReplacedItemDetail;
+      subject.getReplacedItemDetail(replaceId).subscribe((details) => (data = details));
+
+      const expectedUrl = `${config.estimateLineItemURI}/ReplacedItemDetail/${replaceId}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+
+      const resultToReturn = {
+        catalogNumber: 'catalog-number-1',
+        itemDescription: 'item-description-1',
+        manufacturer: 'manufacturer-1',
+        sizeString: 'size-string-1'
+      } as ReplacedItemDetail;
+
+      testRequest.flush(resultToReturn);
+      expect(data).toEqual(resultToReturn);
     });
   });
 });

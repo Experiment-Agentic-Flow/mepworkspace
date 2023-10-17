@@ -7,12 +7,15 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer } from '@hcworkspace/sysque/toolbelt/feature';
+import { DxTemplateModule } from 'devextreme-angular';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
+      DxTemplateModule,
       BrowserModule, 
       RouterModule.forRoot(appRoutes), 
+      DxTemplateModule,
       StoreModule.forRoot( {},
         { runtimeChecks:{
           strictActionImmutability: false,

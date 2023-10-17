@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
+import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('ObjectFactory', () => {
   let objectFactory: ObjectFactory;
@@ -38,19 +39,18 @@ describe('ObjectFactory', () => {
         return Object.assign(this, properties);
       } as any;
 
+      ActiveCanvas.drawingId = 'test-drawing-id';
+
       const options = {
         groupType: 'linkedVew',
         left: 150,
         top: 25,
       };
+      const result = ObjectFactory.buildLinkedView(options);
 
-      spyOn(ObjectFactory, 'getDefaults');
-
-      const results = <any>ObjectFactory.buildLinkedView(options);
-
-      expect(results.left).toEqual(options.left);
-      expect(results.top).toEqual(options.top);
-      expect(ObjectFactory.getDefaults).toHaveBeenCalled();
+      expect(result.left).toEqual(options.left);
+      expect(result.top).toEqual(options.top);
+      expect(result.drawingId).toBe('test-drawing-id');
     });
   });
 
@@ -75,8 +75,8 @@ describe('ObjectFactory', () => {
     it('should set points on polygon workspace', () => {
       fabric.PolygonWorkspace = function (points, options) {
         return Object.assign(this, options, {
-          type: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-          groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          type: AnnotationGroupType.polygonWorkspace,
+          groupType: AnnotationGroupType.polygonWorkspace,
           points,
         });
       } as any;
@@ -86,8 +86,8 @@ describe('ObjectFactory', () => {
       const result = ObjectFactory.buildPolygonWorkspace({}, [{ x: 1, y: 2 }]);
       expect(result).toEqual(
         jasmine.objectContaining({
-          type: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-          groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          type: AnnotationGroupType.polygonWorkspace,
+          groupType: AnnotationGroupType.polygonWorkspace,
           points: [{ x: 1, y: 2 }],
           label: 'Indexed Label 1',
         })
@@ -101,7 +101,7 @@ describe('ObjectFactory', () => {
     beforeEach(() => {
       pathObject = {
         type: 'path',
-        groupType: AnnotationsConstants.GROUP_TYPE.highlighter,
+        groupType: AnnotationGroupType.freehandHighlighter,
       };
     });
 
@@ -133,12 +133,13 @@ describe('ObjectFactory', () => {
     });
 
     it('should set baseStroke as default options.baseStroke', () => {
+      ActiveTool.properties.baseStroke = 'pink';
       const options = {
         highlighterStroke: null,
       };
       const result = ObjectFactory.buildHighlighterPath(pathObject, options);
 
-      expect((result as any).baseStroke).toEqual(ObjectFactory.getDefaults().baseStroke);
+      expect((result as any).baseStroke).toEqual('pink');
     });
   });
 
@@ -230,6 +231,22 @@ describe('ObjectFactory', () => {
 
         expect(result).toBe('Active Label 3');
       });
+    });
+  });
+
+  describe('buildCircle', () => {
+    it('should include item description if it is defined for the active tool', () => {
+      {
+        ActiveTool.properties.itemDescription = undefined;
+        const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
+        expect(circle.description).toBeUndefined();
+      }
+
+      {
+        ActiveTool.properties.itemDescription = 'test description';
+        const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
+        expect(circle.description).toBe('test description');
+      }
     });
   });
 

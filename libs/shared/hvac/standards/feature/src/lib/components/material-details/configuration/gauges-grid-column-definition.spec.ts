@@ -5,6 +5,7 @@ import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/app
 import { of } from 'rxjs';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { ValidationRule } from 'devextreme/common';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 describe('GaugesGridColumnDefinition', () => {
   const unitConversionServiceStub = <any>{
@@ -15,6 +16,7 @@ describe('GaugesGridColumnDefinition', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [GaugesGridColumnDefinition,
+        PropertiesConfigurationService,
         {
           provide: StateService, useValue: {
             userSettings$: of({
@@ -43,7 +45,7 @@ describe('GaugesGridColumnDefinition', () => {
           expectedCaption: 'imperial (imperial/imperial)'
         },
       ];
-      
+
       const validRulesMetricWeight: ValidationRule[] = [
         {
           type: 'range',
@@ -110,12 +112,25 @@ describe('GaugesGridColumnDefinition', () => {
         const event = {};
 
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
-        spyOn(definitions, 'keyDownValidator');
+        const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+        spyOn(propertiesConfigS, 'keyDownValidator');
 
         const options = definitions.weight.editorOptions;
         options.onKeyDown(event);
 
-        expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+        expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
+      });
+
+      it('should call pasteEvent when onPaste is triggered', () => {
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        const event = {};
+        const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+        spyOn(propertiesConfigS, 'pasteEvent');
+
+        const options = definitions.weight.editorOptions;
+        options.onPaste(event);
+
+        expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event, MeasurementType.MassPerArea, /[^0-9.]/g);
       });
 
     });
@@ -143,13 +158,13 @@ describe('GaugesGridColumnDefinition', () => {
           region: "UK"
         },
       ];
-            
+
       const validRulesMetricFlatSheetPrice: ValidationRule[] = [
         {
           type: 'range',
           min: 0.0,
           max: UnitConversionService.maxMetricFlatSheetPriceValue,
-          message:'hvacStandards.materials.validationErrorMessage999999.9999.'
+          message: 'hvacStandards.materials.validationErrorMessage999999.9999.'
         },
       ];
 
@@ -216,44 +231,26 @@ describe('GaugesGridColumnDefinition', () => {
         const event = {};
 
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
-        spyOn(definitions, 'keyDownValidator');
+        const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+        spyOn(propertiesConfigS, 'keyDownValidator');
 
-        const options = definitions.weight.editorOptions;
+        const options = definitions.flatSheetPrice.editorOptions;
         options.onKeyDown(event);
 
-        expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+        expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
       });
 
-    });
-  });
+      it('should call pasteEvent when onPaste is triggered', () => {
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        const event = {};
+        const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+        spyOn(propertiesConfigS, 'pasteEvent');
 
-  describe('keyDownValidator', () => {
-    let definitions;
+        const options = definitions.flatSheetPrice.editorOptions;
+        options.onPaste(event);
 
-    beforeEach(() => {
-      definitions = TestBed.inject(GaugesGridColumnDefinition);
-
-    });
-    it('should prevent keypress propagation for - key', () => {
-      const event = {
-        event: {
-          key: '-',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).toHaveBeenCalled();
-    });
-
-    it('should not prevent keypress propagation for numeric keys', () => {
-      const event = {
-        event: {
-          key: '1',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).not.toHaveBeenCalled();
+        expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event, MeasurementType.UnitlessPerMass, /[^0-9.]/g);
+      });
     });
   });
 });

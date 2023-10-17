@@ -304,6 +304,19 @@ namespace hcui_e2e.Steps.ContentSearch
       WhenTheEstimatorTakesOffTheCountBasedAssemblyContent();
     }
 
+    [When(@"the estimator drillsdown and opens an assembly")]
+    public void WhenTheEstimatorDrillsdownAndOpensAnAssembly()
+    {
+      _contentSearchHelper.DrilldownForAssembly();
+    }
+
+    [Then(@"the correct details are shown in the side panel")]
+    public void ThenTheCorrectDetailsAreShownInTheSidePanel()
+    {
+      Assert.Equal(_contentSearchPage.ReturnTextForAssemblyDescription(), _contentSearchPage.ReturnTextForAssemblyName());
+      _projectHelper.DeleteAllProjects();
+    }
+
     [When(@"the estimator creates and commits a count based trade service item")]
     public void WhenTheEstimatorCreatesAndCommitsACountBasedTradeServiceItem()
     {

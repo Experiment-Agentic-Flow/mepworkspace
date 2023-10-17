@@ -41,7 +41,7 @@ describe('BomListGridComponent', () => {
 
     const dialogServiceStub = <any>{
       open() { },
-      close() { }
+      closeAll() { }
     };
 
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
@@ -162,5 +162,15 @@ describe('BomListGridComponent', () => {
       expect(component.closeDialog).toHaveBeenCalledTimes(0);
     });
 
+  });
+
+  it('should call closeAll on ngOnDestroy so all open dialogs are closed when paging changes', () => {
+    const dialogService = TestBed.inject(DialogService);
+
+    const dialogSpy = spyOn(dialogService, 'closeAll');
+
+    component.ngOnDestroy();
+
+    expect(dialogSpy).toHaveBeenCalled();
   });
 });
