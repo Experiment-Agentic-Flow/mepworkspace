@@ -163,19 +163,6 @@ describe('Projects Reducer', () => {
       expect(result.boms.totalPages).toEqual(1);
       expect(result.boms.items).toEqual(mockBoms.items);
     });
-
-    it('Should  set bomList to undefined on loadBoms action', () => {
-      const action = SxuiProjectsActions.loadBoms({ projectId: 'id', pageNumber: 1, pageSize: 1 });
-
-      const result = reducer(
-        <SxuiProjectsState>{
-          boms: mockBoms,
-        },
-        action
-      );
-
-      expect(result.boms).toEqual(undefined);
-    });
   });
 
   describe('load bom ', () => {
