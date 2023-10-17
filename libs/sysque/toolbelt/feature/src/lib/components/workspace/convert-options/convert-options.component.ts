@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ConvertOptions } from '../../../models/convert-options-info';
-import { SysqueAlertComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
+import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 
 
 @Component({
@@ -27,7 +27,7 @@ export class ConvertOptionsComponent {
     "Values of shared project parameters"]
   warningMessage: string;
   constructor() {
-   
+
     this.showAlert();
   }
   closeWindow() {
@@ -38,8 +38,8 @@ export class ConvertOptionsComponent {
   savedata(event) {
     console.log(event);
   }
-  showAlert(){
-    
+  showAlert() {
+
     this.warningMessage = "<div><b>Caution</b><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>";
     let alertComponent = new SysqueAlertComponent();
     alertComponent.message = this.warningMessage;
@@ -48,13 +48,12 @@ export class ConvertOptionsComponent {
 
   }
 
-  onRetainValueChanged(event:any) {
-    this.isRetain=event.detail;
-    
+  onRetainValueChanged(event: any) {
+    this.isRetain = event.detail;
+
   }
-  onIgonreValueChanged(event:any)
-  {
-    this.isIgnore==event.detail;
-    
+  onIgonreValueChanged(event: any) {
+    this.isIgnore = event.detail;
+
   }
 }
