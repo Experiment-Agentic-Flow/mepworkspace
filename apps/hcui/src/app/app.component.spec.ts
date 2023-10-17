@@ -68,8 +68,8 @@ describe('AppComponent', () => {
 
     const licenseFacadeStub = <LicenseFacade>{
       featureDevBreadcrumbs$: of(false),
-      featureFlagData$: of(),
-      license$: of(),
+      featureFlagData$: of({}),
+      license$: of({}),
     };
 
     TestBed.configureTestingModule({
