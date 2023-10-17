@@ -1,17 +1,34 @@
 import { TestBed } from '@angular/core/testing';
 
 import { PropertiesConfigurationService } from './properties-configuration.service';
+import { MeasurementType, UnitConversionService } from './unit-conversion.service';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('PropertiesConfigurationService', () => {
   let service: PropertiesConfigurationService;
-
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToLocaleNumberFormat(value) { return value },
+    convertToInvariantNumber(value: string) { }
+  };
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [{
+        provide: UnitConversionService,
+        useFactory: () => unitConversionServiceStub,
+      }]
+    });
     service = TestBed.inject(PropertiesConfigurationService);
   });
 
   describe('pasteEvent ', () => {
-    [{ value: 'p', expectedValue: '0', previousValue: "" }, { value: '12', expectedValue: '112', previousValue: "1" }, { value: '-12', expectedValue: '12', previousValue: "" }].forEach(testCase => {
+    [{ value: 'p', expectedValue: '0', previousValue: "0", numberValue: NaN},
+    { value: '12', expectedValue: '112', previousValue: "1",  numberValue: 112 },
+    { value: '122,2', expectedValue: '11,222', previousValue: "1",  numberValue: 11222 },
+    { value: '12.22', expectedValue: '12.22', previousValue: "", numberValue: 12.22 },
+    { value: '1.22', expectedValue: '12.22', previousValue: "12.22", numberValue: NaN },
+    { value: '-12', expectedValue: '12', previousValue: "",numberValue: 12 }].forEach(testCase => {
       it('should prevent keypress propagation for - key', () => {
         const event = {
           event:
@@ -32,11 +49,15 @@ describe('PropertiesConfigurationService', () => {
           }
 
         };
+        let unitService = TestBed.inject(UnitConversionService);
         spyOn(event.event.originalEvent, "preventDefault");
+        spyOn(unitService, "convertToInvariantNumber").and.returnValue(testCase.numberValue);
+        spyOn(unitService, "convertToLocaleNumberFormat").and.returnValue(testCase.expectedValue);
 
-        service.pasteEvent(event);
+        service.pasteEvent(event, MeasurementType.MassPerArea, /[^0-9.]/g);
 
         expect(event.event.originalEvent.target.value).toBe(testCase.expectedValue);
+        expect(unitService.convertToInvariantNumber).toHaveBeenCalled();
       });
     });
   });

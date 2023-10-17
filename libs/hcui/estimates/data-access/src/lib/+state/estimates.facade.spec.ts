@@ -53,6 +53,7 @@ describe('HcuiEstimatesFacade', () => {
       estimatesNavigationList: {},
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
+      hasEstimatesWithoutProject: false,
     };
     TestBed.configureTestingModule({
       imports: [],
@@ -67,57 +68,11 @@ describe('HcuiEstimatesFacade', () => {
   });
 
   describe('hasEstimatesWithoutAProject$', () => {
-    it('hasEstimatesWithoutAProject$ should return true if there are estimates that are not V1 without a project', () => {
+    it('hasEstimatesWithoutAProject$ should return true if there are estimates without a project', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const estimates = [
-        <HcuiEstimate>{
-          id: 'estimateId',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: '',
-          estimateid: 'estimateid',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-          version: 2,
-        },
-        {
-          id: 'estimateId1',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: 'projectId1',
-          estimateid: 'estimateid1',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-          version: 1,
-        },
-      ];
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(estimates);
+          return of(true);
         }
         return EMPTY;
       });
@@ -134,76 +89,9 @@ describe('HcuiEstimatesFacade', () => {
 
     it('hasEstimatesWithoutAProject$ should return false if there are not estimates without a project', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const estimates = [];
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(estimates);
-        }
-        return EMPTY;
-      });
-
-       const subject = TestBed.inject(HcuiEstimatesFacade);
-      
-       const emits = [];
-
-      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
-        emits.push(result);
-      });
-
-      expect(emits[0]).toEqual(false);
-    });
-
-    it('hasEstimatesWithoutAProject$ should return false if there are only estimates without a project that are V1', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const estimates = [
-        {
-          id: 'estimateId1',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: 'projectId1',
-          estimateid: 'estimateid1',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-          version: 1,
-        },
-        {
-          id: 'estimateId2',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: 'projectId2',
-          estimateid: 'estimateid2',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-        },
-      ];
-
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(estimates);
+          return of(false);
         }
         return EMPTY;
       });
@@ -332,6 +220,30 @@ describe('HcuiEstimatesFacade', () => {
           pendingEstimate: <any>{ id: 'test' },
           pendingEstimateMode: PendingEstimateMode.Create,
         })
+      );
+    });
+
+    it('should dispatch a loadEstimatesByProjectId action when loadByProjectId is called', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      subject.loadByProjectId('projectId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.loadEstimatesByProjectId({ projectId: 'projectId' })
+      );
+    });
+
+    it('should dispatch a checkEstimatesWithoutProject action when checkEstimatesWithoutProject is called', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      subject.checkEstimatesWithoutProject();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.checkEstimatesWithoutProject()
       );
     });
   });

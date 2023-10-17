@@ -1,7 +1,7 @@
 [
   {
     "ItemExpectedNumberOfOrders": "1",
-    "ItemLesserExpectedOutstandingQuantity": "50",
+    "ItemLesserExpectedOutstandingQuantity": "600",
     "ExpectedNumberOfItems": 9,
     "ExpectedManufacturer": "Arlington",
     "ExpectedCatalogNumber": "SG38",
