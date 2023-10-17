@@ -13,27 +13,14 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props, union } from '@ngrx/store';
 
-export const createAnnotationGroup = createAction('[Annotations] Create AnnotationGroup', (payload: any) => ({
-  payload,
-}));
-
-export const updateCurrentAnnotationGroup = createAction(
-  '[Annotations] Update Current AnnotationGroup',
-  (payload: Partial<AnnotationGroup>) => ({ payload })
+export const setCurrentAnnotationGroup = createAction(
+  '[Annotations] Update Current Annotation Group',
+  (group: AnnotationGroup) => ({ group })
 );
 
-export const cancelTakeoff = createAction('[Annotations] Cancel Takeoff');
-
-export const cancelRun = createAction('[Annotations] Cancel Run');
-
-export const resetCurrentTakeoff = createAction('[Annotations] Reset Current Takeoff');
+export const resetCurrentAnnotationGroup = createAction('[Annotations] Reset Current Annotation Group');
 
 export const saveAnnotationGroup = createAction('[Annotations] Save Annotations');
-
-export const saveAnnotationGroupSuccess = createAction(
-  '[Annotations] Save Annotations Group Success',
-  (payload: AnnotationGroup) => ({ payload })
-);
 
 export const saveNonTakeoffAnnotations = createAction(
   '[Annotations] Save Non-Takeoff Annotations',
@@ -290,7 +277,7 @@ export const linkAnnotationGroup = createAction(
 
 export const linkAnnotationSuccess = createAction(
   '[Annotations] Link Annotation Success',
-  ( estimateLineItemId: string, annotationGroupId: string) => ({estimateLineItemId, annotationGroupId})
+  ( estimateLineItemId: string, annotationGroupId: string, itemDescription: string ) => ({estimateLineItemId, annotationGroupId, itemDescription})
 );
 
 export const unlinkTakeoffs = createAction(
@@ -408,14 +395,23 @@ export const unlinkAnnotationSuccess = createAction(
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
 );
 
+export const deleteAnnotationGroupsByItemIds = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsSuccess = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids Success',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsError = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids Error');
+
 const allAnnotationActions = union({
-  createAnnotationGroup,
-  updateCurrentAnnotationGroup,
-  cancelTakeoff,
-  cancelRun,
-  resetCurrentTakeoff,
+  setCurrentAnnotationGroup,
+  resetCurrentAnnotationGroup,
   saveAnnotationGroup,
-  saveAnnotationGroupSuccess,
   annotationsError,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
@@ -500,6 +496,9 @@ const allAnnotationActions = union({
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
   unlinkAnnotationSuccess,
+  deleteAnnotationGroupsByItemIds,
+  deleteAnnotationGroupsByItemIdsSuccess,
+  deleteAnnotationGroupsByItemIdsError,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

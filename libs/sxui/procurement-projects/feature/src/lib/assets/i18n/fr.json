@@ -58,6 +58,10 @@
         "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
         "text": "Quote"
       },
+      "editButton": {
+        "tooltip": "To edit a bom line, select an item(s) first",
+        "text": "Edit"
+      },
       "pricing": {
         "getPrice": "Obtenir des prix",
         "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
@@ -88,7 +92,7 @@
         "message": "Are you sure you want to delete the item(s)?"
       },
       "deleteBomLinesMessage": {
-        "success": "The bom item(s) was successfully deleted",
+        "success": "Successfully deleted BOM item(s)",
         "failure": "Error deleting BOM item(s)"
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
@@ -158,8 +162,21 @@
     "state": "State / Province"
   },
   "createBomFailure": "The BOM {{bomName}} was not successfully created",
+  "updateBomLinesSuccess": "The bom lines were successfully updated",
+  "updateBomLinesFailure": "Failed to update the bom lines",
   "updateBomLineSuccess": "The bom line was successfully updated",
   "updateBomLineFailure": "Failed to update the bom line",
   "loadBomLinesFailure": "Failed to load bom lines",
-  "notMatched": "Items not matched"
+  "notMatched": "Items not matched",
+  "editBomLineDialog": {
+    "title": "Edit BOM Item(s)",
+    "costCodeLabel": "Cost Code",
+    "quantityLabel": "Quantity",
+    "costCodePlaceholder": "Enter Cost Code",
+    "quantityPlaceholder": "Enter Quantity",
+    "selectedItem": "item selected for bulk edit",
+    "selectedItems": "items selected for bulk edit",
+    "save":"Save",
+    "cancel":"Cancel"
+  }
 }

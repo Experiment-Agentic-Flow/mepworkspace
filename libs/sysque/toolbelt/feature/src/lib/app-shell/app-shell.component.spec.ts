@@ -13,11 +13,10 @@ import { toolGroupsData } from '../../../../../toolbelt/data-access/src/lib/doma
 import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ShowSysquePopupAction } from '../+state/toolbelt.actions';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-
+import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
-
 };
 
 describe('AppShellComponent', () => {
@@ -35,7 +34,8 @@ describe('AppShellComponent', () => {
         RotateSegmentComponent,
         DxAccordionComponent,
         DxTemplateDirective,
-        SysquePopupAdDirective
+        SysquePopupAdDirective,
+        SysqueAlertComponent
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
 
@@ -61,9 +61,6 @@ describe('AppShellComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-
-
 
   it('should dispatch InitializeToolbeltAccordionGroups, InitializeSystemDef, and InitializeHangerSpecifications on init', () => {
     jest.spyOn(store, 'dispatch');

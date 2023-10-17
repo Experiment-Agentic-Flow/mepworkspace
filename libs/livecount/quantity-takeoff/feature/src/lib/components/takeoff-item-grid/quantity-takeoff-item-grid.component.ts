@@ -163,9 +163,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
             (value) =>
               value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
           ).length >= 1;
-
         if (this.hasAnnotation) {
-          this.stateService.deleteAnnotationGroupByQuantityTakeoffId(this.selectedRow.id);
+          this.deleteTakeoffItemAnnotation();
         }
 
         this.takeoffItems.reload().then(() => {
@@ -264,6 +263,18 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
+  }
+
+  private deleteTakeoffItemAnnotation() {
+    const quantitiesWithAnnotation =
+      Object.values(this.selectedRow).filter(
+        (value) =>
+          value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+      );
+    if (quantitiesWithAnnotation) {
+      const quantityTakeoffId = quantitiesWithAnnotation.map(quantity => quantity.quantityTakeoffId);
+      this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
+    }
   }
 
   ngAfterViewInit(): void {
@@ -439,16 +450,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       if (this.isGroupingApplied) {
         //get ItemType based on the Key and filter for desired ItemType and map ID value
         let itemTypes = [...new Set(gridItems.map((row) => this.itemTypes[row.key]))];
-        itemTypes = itemTypes?.filter(
-          (itemType) =>
-            itemType?.name === QuantityTakeoffItemType.pipeFitting || itemType?.name === QuantityTakeoffItemType.window
-        );
+        itemTypes = itemTypes?.filter((itemType) => itemType?.name === QuantityTakeoffItemType.window);
         uniqueItemTypes = itemTypes?.map((itemType) => itemType.id);
       } else {
         gridItems = gridItems?.filter(
-          (row) =>
-            QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.pipeFitting ||
-            QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
+          (row) => QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
         );
         uniqueItemTypes = [...new Set(gridItems?.map((row) => row.itemType))];
       }
