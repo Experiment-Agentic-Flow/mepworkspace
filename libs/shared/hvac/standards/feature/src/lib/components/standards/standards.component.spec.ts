@@ -212,12 +212,25 @@ describe('StandardsComponent', () => {
     describe('standards$', () => {
       it('should set dataSource to data from hvacStandardsFacade.standards$', () => {
         const testValue = [{ id: 'testId', name: 'testName' }] as UiStandard[];
+        testValue[0]['expanded'] = false;
         hvacFacade.selectedStandardId$ = of(null);
         hvacFacade.standards$ = of(testValue);
 
         component.ngOnInit();
 
-        expect(component.standardsDataSource).toBe(testValue);
+        expect(component.standardsDataSource).toEqual(testValue);
+      });
+
+      it('should set dataSource to data from hvacStandardsFacade.standards$ with expanded standard', () => {
+        const testValue = [{ id: 'testId', name: 'testName' }] as UiStandard[];
+        testValue[0]['expanded'] = true;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+        component.expandedStandards = [testValue[0].id]
+
+        component.ngOnInit();
+
+        expect(component.standardsDataSource).toEqual(testValue);
       });
 
       [null, []].forEach(standards =>

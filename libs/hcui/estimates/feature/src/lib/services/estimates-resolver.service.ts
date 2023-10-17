@@ -26,7 +26,9 @@ export class EstimatesResolverService {
     this.stylesFacade.clearJobStyles();
     this.stylesFacade.resetActiveStyle();
     this.layersFacade.resetActiveLayer();
-    this.estimatesFacade.loadAll();
+    const projectId = route.paramMap.get('projectId');
+
+    this.estimatesFacade.loadByProjectId(projectId);
 
     const success$ = this.actions$.pipe(
       ofType(EstimateActions.loadEstimatesSuccess),

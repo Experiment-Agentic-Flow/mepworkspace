@@ -130,7 +130,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       precision: measurementType === MeasurementType.UnitlessPerMass ? 4 : 5,
       pattern: '[^-]+',
       onKeyDown: (event) => this.propertiesService.keyDownValidator(event),
-      onPaste: (event) => this.propertiesService.pasteEvent(event)
+      onPaste: (event) => this.propertiesService.pasteEvent(event, measurementType, /[^0-9.]/g)
     };
   }
 

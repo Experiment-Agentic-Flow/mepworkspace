@@ -23,7 +23,7 @@
     padding: 0;
   }
   & .dx-popup-title.dx-toolbar {
-    padding: 16px 0px 0px 16px;
+    padding: 10px 16px 0px 16px;
     border-bottom: 0;
   }
   & .dx-popup-content {
@@ -31,5 +31,11 @@
   }
   & .dx-popup-bottom.dx-toolbar {
     padding: 16px;
+  }
+  & .dx-toolbar-label {
+    font-size: 16px !important;
+  }
+  & .dx-closebutton {
+    left: 0px !important;
   }
 }

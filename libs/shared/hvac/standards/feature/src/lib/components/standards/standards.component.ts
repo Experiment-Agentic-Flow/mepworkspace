@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { PressureClass, Shape, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -12,7 +12,7 @@ import {
   defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
-import { delay, map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
@@ -23,13 +23,14 @@ import { PressureClassesComponent } from '../pressure-classes/pressure-classes.c
 import { ActivatedRoute } from '@angular/router';
 import { ImportDialogHandler } from './import-dialog-handler';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-hvac-standards',
   templateUrl: './standards.component.html',
   styleUrls: ['./standards.component.scss'],
 })
-export class StandardsComponent implements OnInit, OnDestroy {
+export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
   @ViewChild('importDialog') importDialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
@@ -67,10 +68,17 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private readonly projectsFacade: ProjectsFacade,
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService,
+    private cdref: ChangeDetectorRef,
     private route: ActivatedRoute
   ) {
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
     this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
+  }
+
+  //This is required to check for binding changes in the tree-view DataSource
+  //If missing it will throw errors in development mode
+  ngAfterContentChecked() {
+    this.cdref.detectChanges();
   }
 
   ngOnInit(): void {
@@ -97,9 +105,12 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
-      .subscribe(([standards, selectedStandardId]) => {
+      .subscribe(([storeStandards, selectedStandardId]) => {
+        let standards = cloneDeep(storeStandards);
         if (standards && standards.length > 0) {
           standards.forEach((standard) => {
+            //Manually set the expanded field when the state is refreshed based on the expandedStandards list
+            standard['expanded'] = this.expandedStandards.includes(standard.id);
             if (standard.pressureClasses) {
               this.standardsDataSource?.map((dataSourceStandard) => {
                 // this only needs to happen if a pressure is added
@@ -429,7 +440,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       // Same item selected, nothing to do
       return;
     }
-
     this.mepTree.treeView.instance.expandItem(standardId);
     this.hvacStandardsFacade.loadPressureClasses(standardId);
     this.hvacStandardsFacade.setSelectedStandard(standardId);
@@ -490,13 +500,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   onItemExpanded(event): void {
+    if (!this.expandedStandards.includes(event.node.key)) {
+      this.expandedStandards.push(event.node.key);
+    } else {
+      return;
+    }
+
     // The pressure classes are not retrieved when the standards are loaded, so load them on demand
     // if the user expands a standard.
     this.hvacStandardsFacade.loadPressureClasses(event.node.key);
-
-    if (!this.expandedStandards.includes(event.node.key)) {
-      this.expandedStandards.push(event.node.key);
-    }
   }
 
   onBreadcrumbSelected(event) {
