@@ -1,5 +1,3 @@
-
-
 import { ConvertOptionsComponent } from "../../components/workspace/convert-options/convert-options.component";
 import { ConvertOptions } from "../../models/convert-options-info";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
