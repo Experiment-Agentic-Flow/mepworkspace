@@ -62,6 +62,42 @@ const contentListManagementReducer = createReducer(
       lists: updatedLists,
     };
   }),
+  on(ContentListManagementActions.listDeletedSuccess, (state, action) => {
+    const updatedLists = cloneDeep(state.lists) as ContentList[];
+
+    const listToDelete = updatedLists.find((list) => list.id === action.listId);
+
+    if (listToDelete.parentId) {
+      const parentOfDeletedList = updatedLists.find((list) => list.id === listToDelete.parentId);
+      const parentChildren = updatedLists.filter((list) => list.parentId === parentOfDeletedList.id);
+
+      if (parentOfDeletedList && parentChildren.length === 1) {
+        parentOfDeletedList.hasChildren = false;
+      }
+    }
+
+    const listIdsToDelete = [action.listId];
+
+    while (listIdsToDelete.length > 0) {
+      const listIdToDelete = listIdsToDelete.pop();
+
+      const indexToDelete = updatedLists.findIndex((list) => list.id === listIdToDelete);
+
+      if (indexToDelete !== -1) {
+        listIdsToDelete.push(
+          ...updatedLists.filter((childList) => childList.parentId === listIdToDelete).map((childList) => childList.id)
+        );
+
+        updatedLists.splice(indexToDelete, 1);
+      }
+    }
+
+    return {
+      ...state,
+      lists: updatedLists,
+      selectedList: undefined,
+    };
+  }),
   on(ContentListManagementActions.itemsLoadedSuccess, (state, action) => ({
     ...state,
     items: action.loadedItems,
