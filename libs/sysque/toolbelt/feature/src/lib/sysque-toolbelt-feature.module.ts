@@ -5,6 +5,7 @@ import {
   DxButtonModule,
   DxFileUploaderModule,
   DxListModule,
+  DxMenuModule,
   DxNumberBoxModule,
   DxPopupModule,
   DxSelectBoxModule,
@@ -42,6 +43,7 @@ import { ImportScheduleComponent } from './components/tools/import-schedule/impo
     FormsModule,
     DxSelectBoxModule,
     DxFileUploaderModule,
+    DxMenuModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
