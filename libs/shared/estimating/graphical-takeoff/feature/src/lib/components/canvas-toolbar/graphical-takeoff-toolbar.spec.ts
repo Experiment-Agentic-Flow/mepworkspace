@@ -1,6 +1,4 @@
-import { ScalesService, StateService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
@@ -16,7 +14,6 @@ import { GraphicalTakeoffToolbar } from './graphical-takeoff-toolbar';
 describe('GraphicalTakeoffToolbar', () => {
   let activeCanvasService: ActiveCanvasService;
   let graphicalTakeoffToolbar: GraphicalTakeoffToolbar;
-  let scalesService: ScalesService;
   let toolsService: ToolsService;
   let stateService: StateService;
   let modeTools: CanvasCommand[];
@@ -110,10 +107,6 @@ describe('GraphicalTakeoffToolbar', () => {
       drawingCompareMode$: EMPTY,
     });
 
-    scalesService = MockService(ScalesService, {
-      selectedScale$: EMPTY,
-    });
-
     toolsService = MockService(ToolsService, {
       getTakeoffTools: jasmine.createSpy('getTakeoffTools').and.returnValue(takeoffTools),
       getNonTakeoffTools: jasmine.createSpy('getNonTakeoffTools').and.returnValue(nonTakeoffTools),
@@ -130,7 +123,6 @@ describe('GraphicalTakeoffToolbar', () => {
       activeCanvasService,
       false,
       stateService.featureSaveOverlays$,
-      scalesService,
       toolsService
     );
   });
@@ -176,7 +168,6 @@ describe('GraphicalTakeoffToolbar', () => {
         activeCanvasService,
         false,
         stateService.featureSaveOverlays$,
-        scalesService,
         toolsService
       );
       expect(polarTool.state).toEqual(false);
@@ -197,7 +188,6 @@ describe('GraphicalTakeoffToolbar', () => {
         activeCanvasService,
         false,
         stateService.featureSaveOverlays$,
-        scalesService,
         toolsService
       );
       expect(drawingCompareTool.state).toEqual(false);
@@ -218,7 +208,6 @@ describe('GraphicalTakeoffToolbar', () => {
         activeCanvasService,
         false,
         stateService.featureSaveOverlays$,
-        scalesService,
         toolsService
       );
       expect(drawingCompareTool.state).toEqual(false);
@@ -238,7 +227,6 @@ describe('GraphicalTakeoffToolbar', () => {
         activeCanvasService,
         false,
         stateService.featureSaveOverlays$,
-        scalesService,
         toolsService
       );
       expect(crosshairTool.state).toEqual(false);
@@ -258,7 +246,6 @@ describe('GraphicalTakeoffToolbar', () => {
         activeCanvasService,
         false,
         stateService.featureSaveOverlays$,
-        scalesService,
         toolsService
       );
       expect(toggleAnnotationsTool.state).toEqual(false);
@@ -278,7 +265,6 @@ describe('GraphicalTakeoffToolbar', () => {
         activeCanvasService,
         false,
         stateService.featureSaveOverlays$,
-        scalesService,
         toolsService
       );
       expect(pointTextTool.state).toEqual(false);
@@ -287,69 +273,61 @@ describe('GraphicalTakeoffToolbar', () => {
       expect(pointTextTool.state).toEqual(true);
     });
 
-    it('should disable dimension tool when scale is not set', () => {
-      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-      scalesService.selectedScale$ = of(undefined);
+    // it('should disable dimension tool when scale is not set', () => {
+    //   class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+    //   scalesService.selectedScale$ = of(undefined);
 
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
+    //   (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
+    //     { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
+    //   ]);
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-        activeCanvasService,
-        false,
-        stateService.featureSaveOverlays$,
-        scalesService,
-        toolsService
-      );
+    //   expect(
+    //     graphicalTakeoffToolbar.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
+    //   ).toBeFalse();
+    // });
 
-      expect(
-        graphicalTakeoffToolbar.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeFalse();
-    });
+    // it('should disable dimension tool when scale is isometric', () => {
+    //   class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
 
-    it('should disable dimension tool when scale is isometric', () => {
-      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+    //   scalesService.selectedScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
 
-      scalesService.selectedScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
+    //   (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
+    //     { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
+    //   ]);
 
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
+    //   graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
+    //     activeCanvasService,
+    //     false,
+    //     stateService.featureSaveOverlays$,
+    //     scalesService,
+    //     toolsService
+    //   );
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-        activeCanvasService,
-        false,
-        stateService.featureSaveOverlays$,
-        scalesService,
-        toolsService
-      );
+    //   expect(
+    //     graphicalTakeoffToolbar.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
+    //   ).toBeFalse();
+    // });
 
-      expect(
-        graphicalTakeoffToolbar.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeFalse();
-    });
+    // it('should enable dimension tool when scale is not isometric', () => {
+    //   class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
 
-    it('should enable dimension tool when scale is not isometric', () => {
-      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+    //   scalesService.selectedScale$ = of({ scaleType: ScaleType.Imperial } as Scale);
 
-      scalesService.selectedScale$ = of({ scaleType: ScaleType.Imperial } as Scale);
+    //   (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
+    //     { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
+    //   ]);
 
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
+    //   graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
+    //     activeCanvasService,
+    //     false,
+    //     stateService.featureSaveOverlays$,
+    //     scalesService,
+    //     toolsService
+    //   );
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-        activeCanvasService,
-        false,
-        stateService.featureSaveOverlays$,
-        scalesService,
-        toolsService
-      );
-
-      expect(
-        graphicalTakeoffToolbar.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeTrue();
-    });
+    //   expect(
+    //     graphicalTakeoffToolbar.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
+    //   ).toBeTrue();
+    // });
   });
 });

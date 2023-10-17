@@ -1,6 +1,3 @@
-import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { combineLatest, Observable, Subject } from 'rxjs';
@@ -20,7 +17,6 @@ export abstract class GraphicalTakeoffToolbar {
     protected activeCanvasService: ActiveCanvasService,
     protected isDetached: boolean,
     protected featureSaveOverlays$: Observable<boolean>,
-    protected scalesService: ScalesService,
     protected toolsService: ToolsService
   ) {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
@@ -79,16 +75,6 @@ export abstract class GraphicalTakeoffToolbar {
       this.modeTools.forEach((tool) => {
         if (tool.command === COMMAND.togglePointText) {
           tool.state = value;
-        }
-      });
-    });
-
-    this.scalesService.selectedScale$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedScale) => {
-      const isScaleNotSetOrIso = selectedScale ? selectedScale.scaleType === ScaleType.NoScale : true;
-
-      this.nonTakeoffTools.forEach((tool) => {
-        if ([AnnotationGroupType.dimension as string].includes(tool?.tool?.name)) {
-          tool.enabled = !isScaleNotSetOrIso;
         }
       });
     });
