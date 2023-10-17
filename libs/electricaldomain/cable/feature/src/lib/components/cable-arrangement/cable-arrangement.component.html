@@ -1,0 +1,10 @@
+<div *ngIf="showCableArrangementComponent()">
+    <br>
+    <label>{{ getStringArrangement() }}</label>
+    &nbsp;
+    <select [(ngModel)]="groupingArrangement" (change)="onUpdateGroupingArrangement()">
+      <option *ngFor="let item of groupingArrangementOptions!.availableOptions" [ngValue]="item.value" [selected]="item.value == groupingArrangement">
+        {{item.displayValue}}
+      </option>    
+    </select>
+</div>

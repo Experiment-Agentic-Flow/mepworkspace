@@ -310,11 +310,12 @@ describe('OrdersFacade', () => {
     it('should capture sync order failure action', () => {
       const subject = TestBed.inject(OrdersFacade);
       const emits = [];
+      const reason = 'Sync order failed';
       subject.isSyncOrderFailure$.subscribe((failure) => emits.push(failure));
 
-      actions$.next(OrdersActions.syncOrderFailure());
+      actions$.next(OrdersActions.syncOrderFailure({ reason: reason }));
 
-      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure());
+      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure({ reason: reason }));
     });
   });
 

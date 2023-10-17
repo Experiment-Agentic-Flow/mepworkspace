@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Pages;
@@ -11,24 +10,22 @@ namespace MEP.automation.pricing.Helper
 {
   public class PricingHelper
   {
-    private static List<PricingFields> _pricingDataAll;
+    private static List<PricingFields> _pricingDataAll;  
     private PickSuppliersPage _pickSuppliersPage;
     private PricingFields _pricingFields;
     private PricingResultsPage _pricingResultsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
 
-    public PricingHelper(PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, Spinners spinner, WaitHelper waitHelper,
-                        WebDriverManager webDriverManager)
+    public PricingHelper(PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage,
+                         Spinners spinner, WaitHelper waitHelper)
     {
       _pickSuppliersPage = pickSuppliersPage;
       _pricingResultsPage = pricingResultsPage;
       _spinner = spinner;
-      _waitHelper = waitHelper;
+      _waitHelper = waitHelper;      
       _pricingDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
       _pricingFields = _pricingDataAll[0];
-      _webDriverManager = webDriverManager;
     }
 
     public void ApplyPickedSuppliers(string ordertype = "manual")
