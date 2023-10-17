@@ -32,7 +32,7 @@
           <div class="row">
             <mat-tab-group mat-align-tabs="left" [(selectedIndex)]="selectedTab" [ngClass]="{ hideComponent: !isProjectAddressVisible}">
               <mat-tab>
-                <ng-template *ngIf="isProjectAddressVisible" mat-tab-label>
+                <ng-template mat-tab-label>
                   {{t('projects.tab.projectDetails')}}
                 </ng-template>
                 <div class="project-details-container">
