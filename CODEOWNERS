@@ -12,7 +12,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com cosmin_rotariu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com matthew_dexter@trimble.com
 @@@Galaxy                 vasistan_shakkaravarthi@trimble.com dinesh_chandramohan@trimble.com
 @@@Analytics              rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
-@@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com daniel_weng@trimble.com  vasistan_shakkaravarthi@trimble.com
+@@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com vasistan_shakkaravarthi@trimble.com
 @@@Atom                   sergiu_solomon@trimble.com christopher_s_johnson@trimble.com rich_olson@trimble.com george_folea@trimble.com mariamagdalena_marin@trimble.com
 @@@Clams                  gabriel_dianu@trimble.com florin_minecuta@trimble.com ana_pantelemon@trimble.com mike_riley@trimble.com paul_walton@trimble.com kim_leach@trimble.com
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
@@ -78,7 +78,7 @@ libs/hcui/takeoff/estimate/	                                        @@Quantum @@
 libs/hcui/takeoff/hvac                                              @@Phoenix
 libs/hcui/takeoff/custom-items/	                                    @@Beethoven
 libs/hcui/estimates/	                                            @@Beethoven
-libs/hcui/takeoff/graphical/	                                    @@Phoenix
+libs/hcui/takeoff/graphical/	                                    @@Willow @@Quantum @@Phoenix
 libs/hcui/item-manager/	                                            @@Phoenix
 libs/hcui/legacy/	                                                @@EstimationGroup
 libs/hcui/mcaa/	                                                    @@EstimationGroup
@@ -136,3 +136,4 @@ libs/spdui/                                                         @@Atom
 libs/shared/legacy/	                                                @@EstimationGroup
 libs/shared/data-sharing/                                           @@Analytics
 libs/shared/estimating/custom-assemblies/	                          @@Beethoven
+libs/shared/platform/project-files/                                 @@PinkPanther @@BlackPanthers

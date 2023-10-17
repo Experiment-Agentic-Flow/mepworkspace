@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { FavoriteListsFeatureStateService } from './favorite-lists-feature-state.service';
 import { MockService } from 'ng-mocks';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('FavoriteListsFeatureStateService', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
@@ -18,6 +18,7 @@ describe('FavoriteListsFeatureStateService', () => {
       isCHLicenseFlag$: new BehaviorSubject(false),
       featureTopazDiscoveryUK$: new BehaviorSubject(false),
       featureDevTopazDiscoveryNAMech$: new BehaviorSubject(false),
+      featureHvacIndustry$: EMPTY,
     });
 
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
@@ -149,4 +150,18 @@ describe('FavoriteListsFeatureStateService', () => {
     expect(actualConfigs.length).toEqual(2);
     expect(actualConfigs).toEqual(expectedConfigs);
   });
+
+  describe('hvacFeatureEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureHvacIndustry$ = of(value);
+        const subject = TestBed.inject(FavoriteListsFeatureStateService);
+        const emits = [];
+        subject.hvacFeatureEnabled$.subscribe((e) => emits.push(e));
+        expect(emits[0]).toEqual(value);
+      })
+    );
+  });
+  
 });
