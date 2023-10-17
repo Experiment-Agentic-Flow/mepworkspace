@@ -3,9 +3,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
-import { UnitConversionService } from '../../../services/unit-conversion.service';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { Shape } from '@hcworkspace/shared/hvac/standards/model';
-import { delay } from 'rxjs/operators';
 import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 @Injectable()
@@ -103,7 +102,7 @@ export class DimensionsGridColumnDefinition {
       min: 0,
       showSpinButtons: false,
       onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
-      onPaste: (event) => this.properiesConfigurationService.pasteEvent(event)
+      onPaste: (event) => this.properiesConfigurationService.pasteEvent(event, MeasurementType.Length, /[^0-9]/g)
     };
   }
   getLookupEditorOptions() {
@@ -115,7 +114,7 @@ export class DimensionsGridColumnDefinition {
       onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
     };
   }
-  
+
   onDuplicateValidation(event: any): boolean {
     if (this.onDimensionColumnDuplicateValidation) {
       return this.onDimensionColumnDuplicateValidation(event);

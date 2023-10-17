@@ -1,25 +1,48 @@
+using System.Threading;
+using System;
 using System.IO;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class DrawingDownloadHelper
   {
-    public bool CheckFileDownloaded(string filename)
+    public bool IsFileDownloaded(string fileName)
     {
-      bool exist = false;
-      string Path = System.Environment.GetEnvironmentVariable("USERPROFILE") + "\\Downloads";
-      string[] filePaths = Directory.GetFiles(Path);
-      foreach (string downloadedFileName in filePaths)
+      string downloadpath = GetDownloadFolderPath();
+
+      // wait for file to be downloaded
+      Thread.Sleep(5000);
+      string filePath = Path.Combine(downloadpath, fileName);
+      bool isDownloaded = File.Exists(filePath);
+
+      if (isDownloaded)
       {
-        if (downloadedFileName.Contains(filename))
-        {
-          FileInfo thisFile = new FileInfo(downloadedFileName);
-          exist = true;
-          File.Delete(downloadedFileName);
-          break;
-        }
+        //delete the downloaded file
+        File.Delete(filePath);
       }
-      return exist;
+      return isDownloaded;
+    }
+
+    private static string GetDownloadFolderPath()
+    {
+      string os = Environment.OSVersion.Platform.ToString().ToLower();
+      string userProfilePath = Environment.GetEnvironmentVariable("USERPROFILE");
+
+      if (os.Contains("win") && userProfilePath != null)
+      {
+        // windows download folder path
+        return Path.Combine(userProfilePath, "Downloads");
+      }
+      else if (os.Contains("nix") || os.Contains("nux"))
+      {
+        // linux download folder path
+        return "/usr/local/bamboo-agent-home/xml-data/build-dir/MEPLCC-LCUI-E2EJOB/automation/apps/liveCount-e2e/liveCount-e2e/bin/Debug/net6.0/Download";
+      }
+      else
+      {
+        // returns a default value for unsupported opertating systems
+        return "non supported operating system";
+      }
     }
   }
 }

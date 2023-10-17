@@ -27,7 +27,7 @@ export const syncOrder = createAction(
 
 export const syncOrderSuccess = createAction('[Orders] Sync Order Success', props<{ order: OrderResponse }>());
 
-export const syncOrderFailure = createAction('[Orders] Sync Order Failure');
+export const syncOrderFailure = createAction('[Orders] Sync Order Failure', props<{ reason: string }>());
 
 export const deleteOrder = createAction('[Orders] Delete Order', props<{ id: string }>());
 
