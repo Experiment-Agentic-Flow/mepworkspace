@@ -9,7 +9,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 export class AssemblyMapperService {
   mapContentItemToAssembly = (assemblyContent: ContentItem) => {
     const assembly: Assembly = {
-      id: assemblyContent.id,
+      id: undefined, //doesn't have an id yet until it is taken off
       assemblyType: assemblyContent.assemblyType,
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
