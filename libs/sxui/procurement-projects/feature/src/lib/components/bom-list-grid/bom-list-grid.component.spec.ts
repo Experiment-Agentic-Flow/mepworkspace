@@ -196,14 +196,13 @@ describe('BomListGridComponent', () => {
 
   describe('Grid options', () => {
     it('should set the grid dataSource', () => {
-      const boms = <any>[{ name: 'Bom 1' }, { name: 'Bom 2' }];
       const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
       sxuiProjectsFacade.boms$ = of(mockBoms);
       sxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.dataSource).toEqual(boms);
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
     });
 
     it('should set the right columns for the grid and the editing mode to cell', () => {
