@@ -1,11 +1,25 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { DxTreeViewComponent } from 'devextreme-angular';
+import { DxTreeViewComponent, DxDropDownBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { Observable, of } from 'rxjs';
+import { AsyncPipe, UpperCasePipe } from '@angular/common';
+import { DxTemplateModule } from 'devextreme-angular/core';
+import { FormsModule } from '@angular/forms';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-import-dialog',
-  templateUrl: './import-dialog.component.html',
-  styleUrls: ['./import-dialog.component.scss'],
+    selector: 'mep-import-dialog',
+    templateUrl: './import-dialog.component.html',
+    styleUrls: ['./import-dialog.component.scss'],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        FormsModule,
+        DxDropDownBoxModule,
+        DxTemplateModule,
+        DxTreeViewModule,
+        AsyncPipe,
+        UpperCasePipe,
+    ],
 })
 export class ImportDialogComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;

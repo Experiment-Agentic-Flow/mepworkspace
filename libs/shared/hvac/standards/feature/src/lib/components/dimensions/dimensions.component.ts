@@ -10,12 +10,26 @@ import { MEPToolbarItem, defaultAddToolbarItem, defaultDeleteToolbarItem } from 
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { DimensionPanelComponent } from './dimension-panel/dimension-panel.component';
 import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
+import { SharedUserInterfaceMepGridModule } from '../../../../../../../user-interface/mep-grid/src/lib/shared-user-interface-mep-grid.module';
+import { NgClass, NgIf, AsyncPipe } from '@angular/common';
+import { SharedUserInterfaceMepSpinnerModule } from '../../../../../../../user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-hvac-standards-dimensions',
-  templateUrl: './dimensions.component.html',
-  styleUrls: ['./dimensions.component.scss'],
-  providers: [DimensionsGridConfig, DimensionsGridColumnDefinition],
+    selector: 'mep-hvac-standards-dimensions',
+    templateUrl: './dimensions.component.html',
+    styleUrls: ['./dimensions.component.scss'],
+    providers: [DimensionsGridConfig, DimensionsGridColumnDefinition],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        NgClass,
+        SharedUserInterfaceMepGridModule,
+        NgIf,
+        DimensionPanelComponent,
+        AsyncPipe,
+    ],
 })
 export class DimensionsComponent implements OnInit, OnDestroy {
   @ViewChild('mepGrid') dimensionsGrid: MEPGridComponent;

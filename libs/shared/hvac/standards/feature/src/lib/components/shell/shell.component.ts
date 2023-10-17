@@ -5,11 +5,22 @@ import { StateService } from '../../application-services/state.service';
 import { take, takeUntil } from 'rxjs/operators';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { AsyncPipe } from '@angular/common';
+import { SharedUserInterfaceMepCardModule } from '../../../../../../../user-interface/mep-card/src/lib/shared-user-interface-mep-card.module';
+import { SharedUserInterfaceMepSpinnerModule } from '../../../../../../../user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-hvac-standards-shell',
-  templateUrl: './shell.component.html',
-  styleUrls: ['./shell.component.scss'],
+    selector: 'mep-hvac-standards-shell',
+    templateUrl: './shell.component.html',
+    styleUrls: ['./shell.component.scss'],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        SharedUserInterfaceMepCardModule,
+        AsyncPipe,
+    ],
 })
 export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();

@@ -12,7 +12,10 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+    selector: '[mepSpinner]',
+    standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -31,14 +34,14 @@ describe('MaterialsComponent', () => {
     hvacFacade.materials$ = new Observable<Material[]>();
 
     TestBed.configureTestingModule({
-      providers: [
+    providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
-      ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule],
-      declarations: [MaterialsComponent, MepSpinnerDirectiveStub, DxPopupTestDoubleComponent],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
+    ],
+    imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule, MaterialsComponent, MepSpinnerDirectiveStub],
+    declarations: [DxPopupTestDoubleComponent],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+}).compileComponents();
   }));
 
   beforeEach(() => {

@@ -10,14 +10,14 @@ describe('DimensionCellTemplateComponent', () => {
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [DimensionCellTemplateComponent],
-      providers: [
+    imports: [DimensionCellTemplateComponent],
+    providers: [
         {
-          provide: UnitConversionService, 
-          useFactory: () => unitConversionServiceStub,
+            provide: UnitConversionService,
+            useFactory: () => unitConversionServiceStub,
         }
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
   }));
 
   it('should create', () => {

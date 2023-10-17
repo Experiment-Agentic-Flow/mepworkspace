@@ -10,13 +10,12 @@ describe('PressureClassesComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [PressureClassesComponent],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
-      providers: [
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [TranslocoTestingModule, TranslocoLocaleModule, PressureClassesComponent],
+    providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-    })
+    ],
+})
       .compileComponents();
   }));
 

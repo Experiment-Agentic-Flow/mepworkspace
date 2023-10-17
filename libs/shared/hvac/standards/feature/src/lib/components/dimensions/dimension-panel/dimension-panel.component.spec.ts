@@ -31,16 +31,15 @@ describe('DimensionPanelComponent', () => {
     hvacFacade.dimensions$ = new Observable<Dimension[]>();
 
     TestBed.configureTestingModule({
-      imports: [ FormsModule, TranslocoTestingModule ],
-      declarations: [DimensionPanelComponent],
-      providers: [
+    imports: [FormsModule, TranslocoTestingModule, DimensionPanelComponent],
+    providers: [
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: UnitConversionService, useFactory: () => unitConversionServiceStub},
+        { provide: UnitConversionService, useFactory: () => unitConversionServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    })
+    ],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
       .compileComponents();
   }));
 

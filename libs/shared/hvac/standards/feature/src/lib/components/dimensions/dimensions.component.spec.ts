@@ -10,7 +10,10 @@ import { Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { UnitConversionService } from '../../services/unit-conversion.service';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+    selector: '[mepSpinner]',
+    standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -35,22 +38,21 @@ describe('DimensionsComponent', () => {
     hvacFacade.dimensions$ = new Observable<Dimension[]>();
 
     TestBed.configureTestingModule({
-      providers: [
+    providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         {
-          provide: MepDialogService,
-          useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
+            provide: MepDialogService,
+            useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
         },
         {
-          provide: UnitConversionService, 
-          useFactory: () => unitConversionServiceStub,
+            provide: UnitConversionService,
+            useFactory: () => unitConversionServiceStub,
         }
-      ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
-      declarations: [DimensionsComponent, MepSpinnerDirectiveStub],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    })
+    ],
+    imports: [TranslocoTestingModule, TranslocoLocaleModule, DimensionsComponent, MepSpinnerDirectiveStub],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
       .compileComponents();
   }));
 

@@ -11,15 +11,13 @@ describe('ManageDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        FormsModule
-      ],
-      declarations: [
-        ManageDialogComponent,
-        UniqueItemNameDirective
-      ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }]
-    })
+    imports: [
+        FormsModule,
+        ManageDialogComponent
+    ],
+    declarations: [UniqueItemNameDirective],
+    providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+})
     .compileComponents();
   }));
 

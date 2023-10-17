@@ -9,12 +9,12 @@ describe('MeasurementUnitsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      providers: [
+    providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, ],
-      declarations: [MeasurementUnitsComponent],
-    }).compileComponents();
+    ],
+    imports: [TranslocoTestingModule, TranslocoLocaleModule,],
+    declarations: [MeasurementUnitsComponent],
+}).compileComponents();
   }));
 
   beforeEach(() => {

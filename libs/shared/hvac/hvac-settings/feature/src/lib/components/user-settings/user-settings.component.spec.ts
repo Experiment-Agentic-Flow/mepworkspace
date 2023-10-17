@@ -9,7 +9,10 @@ import { of } from "rxjs";
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from "@angular/core";
 import { MeasurementSystem } from "@hcworkspace/shared/estimating/estimates/model";
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+    selector: '[mepSpinner]',
+    standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -32,15 +35,15 @@ describe('UserSettingsComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [
+    providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: StateService, useFactory: () => mockStateService },
-      ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule,],
-      declarations: [UserSettingsComponent, MepSpinnerDirectiveStub],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
+    ],
+    imports: [TranslocoTestingModule, TranslocoLocaleModule, MepSpinnerDirectiveStub,],
+    declarations: [UserSettingsComponent],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+}).compileComponents();
   }));
 
   beforeEach(() => {

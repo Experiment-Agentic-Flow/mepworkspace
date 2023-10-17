@@ -10,16 +10,38 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, Observable, BehaviorSubject } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent } from 'devextreme-angular';
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 import cloneDeep from 'lodash/cloneDeep';
+import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component';
+import { DxTemplateModule } from 'devextreme-angular/core';
+import { MaterialDetailsComponent } from '../material-details/material-details.component';
+import { NgIf, AsyncPipe } from '@angular/common';
+import { SharedUserInterfaceMepTreeModule } from '../../../../../../../user-interface/mep-tree/src/lib/shared-user-interface-mep-tree.module';
+import { AngularSplitModule } from 'angular-split';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '../../../../../../../user-interface/mep-navigation-breadcrumbs/src/lib/shared-user-interface-mep-navigation-breadcrumbs.module';
+import { SharedUserInterfaceMepSpinnerModule } from '../../../../../../../user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
 
 @Component({
-  selector: 'mep-hvac-materials',
-  templateUrl: './materials.component.html',
-  styleUrls: ['./materials.component.scss'],
+    selector: 'mep-hvac-materials',
+    templateUrl: './materials.component.html',
+    styleUrls: ['./materials.component.scss'],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        SharedUserInterfaceMepNavigationBreadcrumbsModule,
+        AngularSplitModule,
+        SharedUserInterfaceMepTreeModule,
+        NgIf,
+        MaterialDetailsComponent,
+        DxPopupModule,
+        DxTemplateModule,
+        ManageDialogComponent,
+        AsyncPipe,
+    ],
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;

@@ -13,11 +13,20 @@ import { combineLatest } from 'rxjs/operators';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
+import { SharedPlatformProjectsFeatureModule } from '../../../../../../../platform/projects/feature/src/lib/shared-platform-projects-feature.module';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '../../../../../../../user-interface/mep-navigation-breadcrumbs/src/lib/shared-user-interface-mep-navigation-breadcrumbs.module';
 
 @Component({
-  selector: 'mep-csui-projects',
-  templateUrl: './hvac-projects.component.html',
-  styleUrls: ['./hvac-projects.component.scss'],
+    selector: 'mep-csui-projects',
+    templateUrl: './hvac-projects.component.html',
+    styleUrls: ['./hvac-projects.component.scss'],
+    standalone: true,
+    imports: [
+        SharedUserInterfaceMepNavigationBreadcrumbsModule,
+        SharedPlatformProjectsFeatureModule,
+        AdditionalProjectFieldsComponent,
+    ],
 })
 export class HvacProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
