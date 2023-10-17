@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { AddressResponse, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   CardModel,
   ProcurementProject,
@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { filter, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 
 @Component({
@@ -29,7 +29,6 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
   constructor(
     private projectsFacade: SxuiProjectsFacade,
-    private bomService: BomService,
     private transloco: TranslocoService,
     private stateService: StateService
   ) {}
@@ -56,19 +55,10 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     this.projectsFacade.selectedProject$
       .pipe(
         filter((selectedProject) => !!selectedProject),
-        tap((selectedProject) => {
-          this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
-        }),
-        switchMap((selectedProject: ProjectResponse) => {
-          return this.bomService.getBomsCount(selectedProject.id);
-        }),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((count) => {
-        this.bomsCardModel.totalsText =
-          count === 1
-            ? `${count} ${this.transloco.translate('procurementProjects.bom')}`
-            : `${count} ${this.transloco.translate('procurementProjects.boms')}`;
+      .subscribe((selectedProject) => {
+        this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
       });
 
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
@@ -77,6 +67,16 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
       this.stateService.address$.pipe(filter((address) => !!address), takeUntil(this.unsubscribe$)).subscribe((addressResponse) => {
         this.addressResponse = addressResponse;
+      });
+
+      this.projectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if(response?.totalItems === undefined){
+          this.bomsCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.boms')}`
+        } else {
+          this.bomsCardModel.totalsText = response?.totalItems === 1
+          ? `${response?.totalItems} ${this.transloco.translate('procurementProjects.bom')}`
+          : `${response?.totalItems} ${this.transloco.translate('procurementProjects.boms')}`;
+        }
       });
 
       this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
