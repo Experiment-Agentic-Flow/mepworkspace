@@ -30,7 +30,7 @@ export class NavigationStateService implements StateService {
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
-    this.headerText$ = of();
+    this.headerText$ = of('');
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
