@@ -6,7 +6,7 @@ import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { SharedApplicationNavigationFeatureModule } from '../../../../libs/shared/application/navigation/feature/src/lib/shared-application-navigation-feature.module';
+import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 
 @Component({
     selector: 'mep-root',

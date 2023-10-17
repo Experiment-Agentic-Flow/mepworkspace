@@ -8,7 +8,7 @@ import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgClass, NgIf } from '@angular/common';
-import { SharedUserInterfaceMepSliderPanelModule } from '../../../../../../../../user-interface/mep-slider-panel/src/lib/shared-user-interface-mep-slider-panel.module';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @Component({
   selector: 'mep-hvac-dimension-panel',

@@ -91,6 +91,7 @@ describe('ProjectsComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
+    
     TestBed.overrideComponent(HvacProjectsComponent, {
       set: {
         imports: [],
