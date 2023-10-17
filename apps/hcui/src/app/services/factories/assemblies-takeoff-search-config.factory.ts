@@ -36,7 +36,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
       this.licenseFacade.featureCraftTableAssembly$,
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.featureDevWorkbenchDrilldowns$,
       this.licenseFacade.featureDevUkAssemblies$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
@@ -46,7 +45,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
           isCraftTableAssembliesEnabled,
           isRootFoldersLoaded,
           selectedEstimate,
-          isWorkbenchDrilldownEnabled,
           isUkAssembliesEnabled,
         ]) => {
           return forkJoin(
@@ -55,7 +53,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
               isCraftTableAssembliesEnabled,
               isRootFoldersLoaded,
               selectedEstimate.industry,
-              isWorkbenchDrilldownEnabled,
               isUkAssembliesEnabled
             )
           );
@@ -70,7 +67,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     isCraftTableAssembliesEnabled: boolean,
     isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
-    isWorkbenchDrilldownEnabled: boolean,
     isUkAssembliesEnabled: boolean
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
@@ -94,8 +90,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
             .getSearchConfig(TopazAssembliesProvider.MechanicalUK)
             .pipe(map((config) => config))
         );
-      }
-      else if(estimateIndustry === DiscriminatorIndustry.Electrical) {
+      } else if (estimateIndustry === DiscriminatorIndustry.Electrical) {
         contentSearchProviderConfigs.push(
           this.topazAssembliesSearchConfigFactory
             .getSearchConfig(TopazAssembliesProvider.ElectricalUK)
@@ -113,17 +108,11 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     ) {
       if (estimateIndustry === DiscriminatorIndustry.Electrical) {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(
-            WorkbenchAssembliesProvider.Electrical,
-            isWorkbenchDrilldownEnabled
-          )
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical, true)
         );
       } else {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(
-            WorkbenchAssembliesProvider.Mechanical,
-            isWorkbenchDrilldownEnabled
-          )
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, true)
         );
       }
     }
