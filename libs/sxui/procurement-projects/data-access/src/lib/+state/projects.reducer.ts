@@ -55,8 +55,6 @@ const projectsReducer = createReducer(
     bom: action.bom,
   })),
 
-  on(SxuiProjectsActions.loadBoms, (state) => ({ ...state, boms: undefined })),
-
   on(SxuiProjectsActions.loadBomsSuccess, (state, action) => ({
     ...state,
     boms: action.response,

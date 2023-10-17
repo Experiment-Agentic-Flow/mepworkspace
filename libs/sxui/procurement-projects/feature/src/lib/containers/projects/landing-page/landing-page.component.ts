@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
+import { BomsService } from '../../../services/boms.service';
 
 @Component({
   selector: 'mep-landing-page',
@@ -30,7 +31,8 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   constructor(
     private projectsFacade: SxuiProjectsFacade,
     private transloco: TranslocoService,
-    private stateService: StateService
+    private stateService: StateService,
+    private bomsService: BomsService
   ) {}
 
   ngOnInit() {
@@ -62,6 +64,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       });
 
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+        this.bomsService.loadAllBoms(selectedProject.id)
         this.stateService.loadOrderSummariesByProjectId(selectedProject.id);
       });
 
