@@ -21,11 +21,12 @@ export class SysqueSystemOptionsComponent {
   @Output() close = new EventEmitter();
   systemName: string = '';
   isCreateButtonDisabled: boolean = true;
-  warningMessage: string;
-  warningType: string;
+  alertMessage: string;
+  alertType: string;
   alertHeight = 385;
   nonAlertHeight = 331;
   showOrNotShow = false;
+  showClose = false;
 
   onUserInputChanged() {
     this.validateCreateButton();
@@ -42,17 +43,23 @@ export class SysqueSystemOptionsComponent {
     }
   }
 
+  onDismissClick(){
+    this.hideAlert();
+  }
+
   showAlert() {   
     this.showOrNotShow = true;
-    this.warningType = 'info';
-    this.warningMessage = 'Name must start with alphabetic character.';
+    this.showClose = true;
+    this.alertType = 'warning';
+    this.alertMessage = 'Name must start with alphabetic character.';
     this.height = this.alertHeight;
   }
 
   hideAlert() {
     this.showOrNotShow = false;
-    this.warningType = '';
-    this.warningMessage = '';
+    this.showClose = false;
+    this.alertType = '';
+    this.alertMessage = '';
     this.height = this.nonAlertHeight;
   }
 
