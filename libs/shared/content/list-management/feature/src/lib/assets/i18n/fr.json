@@ -25,6 +25,7 @@
     "duplicateValueValidationMessage": "Un nom de liste unique est requis"
   },
   "contentListItemManagement": {
-    "addItemsToList": "Ajouter des éléments à la liste"
+    "addItemsToList": "Ajouter des éléments à la liste",
+    "library": "Bibliothèque"
   }
 }

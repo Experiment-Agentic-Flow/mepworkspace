@@ -25,6 +25,7 @@
     "duplicateValueValidationMessage": "Unique list name is required"
   },
   "contentListItemManagement": {
-    "addItemsToList": "[Add Items to List]"
+    "addItemsToList": "[Add Items to List]",
+    "library": "Bibliothek"
   }
 }

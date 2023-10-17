@@ -2,4 +2,4 @@
   [industries]="availableIndustries"
   (industryTabClicked)="industryTabChanged($event)"
 ></mep-industry-toolbar>
-<mep-content-list-container class="content-list-container" [categories]="categories"></mep-content-list-container>
+<mep-content-list-container class="content-list-container" [categories]="categories" [contentSearchProviderConfigs]="contentSearchProviderConfigs$ | async"></mep-content-list-container>

@@ -1,0 +1,45 @@
+<div *ngIf="isOpen" class="add-list-item-container" (click)="clickOnOutsideOfSliderPanel($event)">
+  <div *transloco="let t; read: 'listManagement.contentListItemManagement'">
+    <mep-slider-panel
+      id="addListItemSlider"
+      direction="bottom"
+      [canTrapFocus]="true"
+      [isOpen]="true"
+      (close)="onClose()"
+      [panelHeight]="'82.8%'"
+      [panelWidth]="'100%'"
+      [showCloseBtn]="true"
+      [isHeaderHidden]="false"
+      [showMepBusy]="false"
+      [mepBusySize]="'medium'"
+    >
+      <ng-template #headerTitleTemplate>
+        <h2 class="title">{{ t('addItemsToList') }}</h2>
+      </ng-template>
+
+      <ng-template #panelContent>
+        <div id="optionToolbar" class="industry-toolbar-container">
+          <dx-toolbar class="option-dx-toolbar">
+            <dxi-item location="before" *ngFor="let option of contentSources">
+              <a
+                [attr.id]="option + 'Btn'"
+                class="btn btn-light trimble-icon-anchor toolbar-button"
+                [class.active]="activeOptionTab === option"
+                (click)="onToolbarItemClick(option)"
+              >
+                <svg-icon
+                  [attr.id]="option + 'Icon'"
+                  class="svg-icon-toolbar toolbar-icon"
+                  [src]="getImageSource(option)"
+                ></svg-icon>
+                <span class="custom-item-icon-text toolbar-tab-text"> {{ t(option.toLowerCase()) }}</span>
+              </a>
+            </dxi-item>
+          </dx-toolbar>
+        </div>
+
+        <mep-content-search [options]="contentSearchOptions"></mep-content-search>
+      </ng-template>
+    </mep-slider-panel>
+  </div>
+</div>
