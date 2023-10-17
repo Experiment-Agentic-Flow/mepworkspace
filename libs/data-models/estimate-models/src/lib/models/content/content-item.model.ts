@@ -4,7 +4,7 @@ import { ContentItemSize } from './content-item-size.model';
 import { ItemMeasureType } from './item-measure-type.enum';
 
 export interface ContentItem {
-  id: string;
+  id?: string;
   assemblyType?: AssemblyType;
   catalog: string;
   catalogNumber: string;
