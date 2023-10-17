@@ -11,12 +11,11 @@ export class ContentListContainerComponent implements OnInit{
   @Input() contentSearchProviderConfigs: ContentSearchProviderConfig[];
 
   contentSearchOptions = new ContentSearchOptions();
+  openAddListItem = false;
 
   ngOnInit(): void {
     this.contentSearchOptions.providers = this.contentSearchProviderConfigs;
   }
-
-  openAddListItem = false;
 
   onOpenAddListItem() {
     this.openAddListItem = true;
