@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -72,33 +72,14 @@ describe('MyContentMenuService', () => {
   describe('Access CraftTable', () => {
     [
       {
-        featureFlag: true,
         feature: 'FEA-MEP-CRAFTTABLE',
         checkRegionWithIndustries: false,
       },
-      {
-        featureFlag: false,
-        feature: 'FEA-MEP-CRAFTTABLE',
-        checkRegionWithIndustries: true,
-      },
-      {
-        featureFlag: false,
-        feature: 'FEA-MEP-CRAFTTABLE',
-        checkRegionWithIndustries: false,
-      },
-      { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true },
-      { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false },
-      { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true },
-      {
-        featureFlag: false,
-        feature: 'FEA-MEP-OTHER',
-        checkRegionWithIndustries: false,
-      },
+      { feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true },
     ].forEach((testCase) =>
       it(`should NOT contain the assemblies sub-menu in myContentManagement when
-        feature flag is ${testCase.featureFlag},
         feature is ${testCase.feature} and
-        checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
+        checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, fakeAsync(() => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
@@ -111,7 +92,6 @@ describe('MyContentMenuService', () => {
           features: [testCase.feature],
         } as TrimbleLicense;
 
-        licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
         licenseFacade.license$ = of(trimbleLicense);
 
         (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
@@ -121,12 +101,11 @@ describe('MyContentMenuService', () => {
         const subject = TestBed.inject(MyContentMenuService);
         subject.myContentManagement$.subscribe((result) => {
           expect(result).toEqual(expectedResult);
-          done();
         });
-      })
+      }))
     );
 
-    it('should contain the assemblies sub-menu in myContentManagement when TruEst_AccessCraftTable feature flag is true, feature is FEA-MEP-CRAFTTABLE and checkIfSelectedRegionAndIndustriesAreSupported is true', (done) => {
+    it('should contain the assemblies sub-menu in myContentManagement when feature is FEA-MEP-CRAFTTABLE and checkIfSelectedRegionAndIndustriesAreSupported is true', fakeAsync(() => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
@@ -138,8 +117,6 @@ describe('MyContentMenuService', () => {
       const trimbleLicense = {
         features: ['FEA-MEP-CRAFTTABLE'],
       } as TrimbleLicense;
-
-      licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
       licenseFacade.license$ = of(trimbleLicense);
 
       (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
@@ -147,9 +124,8 @@ describe('MyContentMenuService', () => {
       const subject = TestBed.inject(MyContentMenuService);
       subject.myContentManagement$.subscribe((result) => {
         expect(result).toEqual(expectedResult);
-        done();
       });
-    });
+    }));
   });
 
   describe('Favorite List New UX', () => {
@@ -167,7 +143,6 @@ describe('MyContentMenuService', () => {
       } as TrimbleLicense;
 
       licenseFacade.featureFlagData$ = of({
-        TruEst_AccessCraftTable: true,
         TruEst_DEV_FavouritesNewUX: false,
       } as FeatureToggleData);
       licenseFacade.license$ = of(trimbleLicense);
@@ -195,7 +170,6 @@ describe('MyContentMenuService', () => {
       } as TrimbleLicense;
 
       licenseFacade.featureFlagData$ = of({
-        TruEst_AccessCraftTable: true,
         TruEst_DEV_FavouritesNewUX: true,
       } as FeatureToggleData);
       licenseFacade.license$ = of(trimbleLicense);
