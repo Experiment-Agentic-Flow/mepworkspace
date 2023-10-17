@@ -7,23 +7,38 @@
 </ng-template>
 
 <ng-template #viewSelector>
-  <div class="row" *transloco="let t read: 'quantityTakeoffFeature.views'">
+  <div id="viewSelector" class="row" *transloco="let t read: 'quantityTakeoffFeature.views'">
     <label class="col-2 view-label">{{ t('label') }}:</label>
     <div class="col-auto">
-      <ng-select [(ngModel)]="selectedView" [clearable]="false" [searchable]="false"
-        (change)="onViewSelectionChange($event)">
-        <ng-template ng-label-tmp let-item="item">
-          <span id="{{ item.id }}" class="view-name">{{item.name}}</span>
-            <span *ngIf="isGridEdited" id="editedTag" class="edited-tag">
-              {{t('edited') }}
-            </span>
+      <ng-select [(ngModel)]="selectedView" [clearable]="false" [searchable]="false" [items]="viewGroups" groupBy="source" 
+      (change)="onViewSelectionChange($event)">
+      <ng-template ng-label-tmp let-item="item">
+        <span id="{{ item.id }}" class="view-name">{{item.name}}</span>
+          <span *ngIf="isGridEdited" id="editedTag" class="edited-tag">
+            {{t('edited') }}
+          </span>
+      </ng-template>
+
+      <ng-template ng-optgroup-tmp let-item="item">
+        <div (click)="toggleViewGroup(item)">
+          <i *ngIf="!item.expanded" class="menu-toggle-arrow center ticons ticons-arrow_next"></i>
+          <i *ngIf="item.expanded" class="menu-toggle-arrow center ticons ticons-arrow_drop_down"></i>
+          
+          <span class="view-group-header"> {{ item.name }} </span>
+          <span class="grouped-views-count"> ({{ item.source.length }})</span>
+        </div>
         </ng-template>
-        <ng-option [value]="item" *ngFor="let item of views" >
-          <span id="{{ item.id }}" class="view-name">{{ item.name }}</span>
-            <span *ngIf="isGridEdited && selectedView.id == item.id" id="editedTag" class="edited-tag">
-              {{ t('edited') }}
+
+         <ng-template ng-option-tmp let-item="item" let-item$="item$">
+          <div *ngIf="item$.parent.value.expanded" class="option-div">
+            <span id="{{ item.id }}" class="view-name">{{ item.name }}
+              <span *ngIf="isGridEdited && selectedView.id == item.id" id="editedTag" class="edited-tag">
+                {{ t('edited') }}
+              </span>
             </span>
-        </ng-option>
+            <i *ngIf="selectedView.id == item.id" class="selected-check ticons ticons-check"></i>
+          </div>
+         </ng-template>
       </ng-select>
     </div>
   </div>
