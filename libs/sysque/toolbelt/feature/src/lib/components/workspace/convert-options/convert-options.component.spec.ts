@@ -50,4 +50,9 @@ describe('ConvertOptionsComponent', () => {
     expect(component.isIgnore).toBe(true);
   });
 
+  it('should save and close window', () => {
+    component.savedata({ event: true });
+    expect(component.visible).toBeFalsy();
+  });
+
 });

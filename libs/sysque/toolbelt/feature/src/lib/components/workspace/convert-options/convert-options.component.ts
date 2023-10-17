@@ -36,7 +36,7 @@ export class ConvertOptionsComponent {
 
   }
   savedata(event) {
-    console.log(event);
+    this.visible = false;
   }
   showAlert() {
 
