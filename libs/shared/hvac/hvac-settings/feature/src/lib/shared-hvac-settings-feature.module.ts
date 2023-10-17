@@ -15,8 +15,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     TranslocoLocaleModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepSpinnerModule,
+    UserSettingsComponent, MeasurementUnitsComponent
   ],
-  declarations: [UserSettingsComponent, MeasurementUnitsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
