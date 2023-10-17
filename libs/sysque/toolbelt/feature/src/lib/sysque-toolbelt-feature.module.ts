@@ -11,8 +11,7 @@ import {
   DxSelectBoxModule,
   DxSwitchModule,
   DxTemplateModule,
-  DxScrollViewModule
- 
+  DxScrollViewModule,
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -35,6 +34,7 @@ import { CategoryScopeComponent } from './components/category-scope/category-sco
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
+import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
 
 @NgModule({
   imports: [
@@ -73,7 +73,8 @@ import { ConfigurationLocationComponent } from './components/workspace/configura
     ApplyPanelDataComponent,
     SysqueSystemOptionsComponent,
     RemoveSystemComponent,
-    ConfigurationLocationComponent
+    ConfigurationLocationComponent,
+    ConvertOptionsComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -90,7 +91,9 @@ import { ConfigurationLocationComponent } from './components/workspace/configura
     CableTraySystemComponent,
     SysqueSystemOptionsComponent,
     RemoveSystemComponent,
-    ConfigurationLocationComponent
+    ConfigurationLocationComponent,
+    ConvertOptionsComponent
+
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
