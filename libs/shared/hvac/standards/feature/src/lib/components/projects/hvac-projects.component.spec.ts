@@ -4,6 +4,7 @@ import {
   ProjectsComponent,
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
+  StateService,
 } from '@hcworkspace/shared/platform/projects/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 
@@ -44,7 +45,7 @@ describe('ProjectsComponent', () => {
     selectedProjectId$: of('selectedProjectId'),
     allUserProjects$: of(['allUserProjects']),
   };
-  
+
   let hvacFacade: HvacStandardsFacade;
 
   beforeEach(async () => {
@@ -74,28 +75,28 @@ describe('ProjectsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-    imports: [HvacProjectsComponent,
+      imports: [HvacProjectsComponent,
         MockComponent(SharedProjectsComponent),
         MockComponent(SharedManageProjectComponent),
         MockComponent(AdditionalProjectFieldsComponent),],
-    providers: [
+      providers: [
         {
-            provide: ProjectsFacade,
-            useFactory: () => MockService(ProjectsFacade, projectsFacadeStub),
+          provide: ProjectsFacade,
+          useFactory: () => MockService(ProjectsFacade, projectsFacadeStub),
         },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
-    ],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-}).compileComponents();
-TestBed.overrideComponent(ProjectsComponent, {
-  set: {
-    imports: [],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
-  }
-});
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+    TestBed.overrideComponent(HvacProjectsComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   it('should create', () => {

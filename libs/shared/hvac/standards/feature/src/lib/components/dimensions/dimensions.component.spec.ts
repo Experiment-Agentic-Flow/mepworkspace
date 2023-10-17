@@ -11,8 +11,8 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { UnitConversionService } from '../../services/unit-conversion.service';
 
 @Directive({
-    selector: '[mepSpinner]',
-    standalone: true
+  selector: '[mepSpinner]',
+  standalone: true
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -26,7 +26,7 @@ describe('DimensionsComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
     convertToDisplay() { return 0.0 },
-    convertToSave() { return 0.0 },    
+    convertToSave() { return 0.0 },
     getDisplayMinLongSideDimension() { return 25 },
     getDisplayMaxLongSideDimension() { return 9982 },
   };
@@ -38,21 +38,21 @@ describe('DimensionsComponent', () => {
     hvacFacade.dimensions$ = new Observable<Dimension[]>();
 
     TestBed.configureTestingModule({
-    providers: [
+      providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         {
-            provide: MepDialogService,
-            useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
+          provide: MepDialogService,
+          useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
         },
         {
-            provide: UnitConversionService,
-            useFactory: () => unitConversionServiceStub,
+          provide: UnitConversionService,
+          useFactory: () => unitConversionServiceStub,
         }
-    ],
-    imports: [TranslocoTestingModule, TranslocoLocaleModule, DimensionsComponent, MepSpinnerDirectiveStub],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
+      ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, DimensionsComponent, MepSpinnerDirectiveStub],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    })
       .compileComponents();
   }));
 
@@ -459,13 +459,13 @@ describe('DimensionsComponent', () => {
 
   describe('onDimensionColumnDuplicateValidation', () => {
     [
-      {event: {value: '1', data: {id: '1', shape: Shape.Round}}, expectedReturn: true},
-      {event: {value: '1', data: {id: '2', shape: Shape.Rectangular}}, expectedReturn: true},
-      {event: {value: '2', data: {id: '2', shape: Shape.Round}}, expectedReturn: true},
-      {event: {value: 1, data: {id: '2', shape: Shape.Round}}, expectedReturn: false},
+      { event: { value: '1', data: { id: '1', shape: Shape.Round } }, expectedReturn: true },
+      { event: { value: '1', data: { id: '2', shape: Shape.Rectangular } }, expectedReturn: true },
+      { event: { value: '2', data: { id: '2', shape: Shape.Round } }, expectedReturn: true },
+      { event: { value: 1, data: { id: '2', shape: Shape.Round } }, expectedReturn: false },
     ].forEach((scenario) => {
       it('return value should be as expected', () => {
-        component.dimensions = [{id: '1', gaugeLabel: 1, shape: Shape.Round, longSideDimension: 1}];
+        component.dimensions = [{ id: '1', gaugeLabel: 1, shape: Shape.Round, longSideDimension: 1 }];
         const returnValue = component.onDimensionColumnDuplicateValidation(scenario.event);
 
         expect(returnValue).toBe(scenario.expectedReturn);

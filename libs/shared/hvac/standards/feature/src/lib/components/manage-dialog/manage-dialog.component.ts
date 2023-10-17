@@ -1,9 +1,9 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { SharedLegacyUiModule } from '../../../../../../../legacy/ui/src/lib/shared-legacy-ui.module';
 import { NgClass, NgIf, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@ngneat/transloco';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @Component({
     selector: 'mep-hvac-manage-dialog',

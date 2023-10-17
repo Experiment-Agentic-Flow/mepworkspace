@@ -4,8 +4,8 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 import { DxTemplateModule } from 'devextreme-angular/core';
 
 @Component({
-    selector: 'mep-dimension-cell-template',
-    template: `
+  selector: 'mep-dimension-cell-template',
+  template: `
     <div
       *dxTemplate="let cell of 'dimensionTemplate'"
       [attr.data-test-row]="cell.rowIndex"
@@ -15,8 +15,8 @@ import { DxTemplateModule } from 'devextreme-angular/core';
     {{ formatDimension(cell.data[cell.column.dataField]) }}
     </div>
   `,
-    standalone: true,
-    imports: [DxTemplateModule],
+  standalone: true,
+  imports: [DxTemplateModule],
 })
 export class DimensionCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

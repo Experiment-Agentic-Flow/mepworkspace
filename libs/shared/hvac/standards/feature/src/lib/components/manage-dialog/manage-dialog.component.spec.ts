@@ -12,14 +12,14 @@ describe('ManageDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-    imports: [
+      imports: [
         FormsModule,
         ManageDialogComponent
-    ],
-    declarations: [UniqueItemNameDirective],
-    providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-})
-    .compileComponents();
+      ],
+      declarations: [UniqueItemNameDirective],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+    })
+      .compileComponents();
 
     TestBed.overrideComponent(ManageDialogComponent, {
       set: {

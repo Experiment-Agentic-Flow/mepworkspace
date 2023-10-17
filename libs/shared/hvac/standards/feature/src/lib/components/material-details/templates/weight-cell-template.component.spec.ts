@@ -1,6 +1,7 @@
 import { waitForAsync, TestBed, tick } from '@angular/core/testing';
 import { WeightCellTemplateComponent } from './weight-cell-template.component';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('WeightCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
@@ -9,14 +10,23 @@ describe('WeightCellTemplateComponent', () => {
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-    imports: [WeightCellTemplateComponent],
-    providers: [
+      imports: [WeightCellTemplateComponent],
+      providers: [
         {
-            provide: UnitConversionService,
-            useFactory: () => unitConversionServiceStub,
+          provide: UnitConversionService,
+          useFactory: () => unitConversionServiceStub,
         }
-    ],
-}).compileComponents();
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    }).compileComponents();
+
+    TestBed.overrideComponent(WeightCellTemplateComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
+
   }));
 
   describe('formatWeight', () => {

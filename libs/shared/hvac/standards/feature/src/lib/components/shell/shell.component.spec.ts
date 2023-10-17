@@ -12,8 +12,8 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Directive({
-    selector: '[mepSpinner]',
-    standalone: true
+  selector: '[mepSpinner]',
+  standalone: true
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -40,13 +40,13 @@ describe('ShellComponent', () => {
     mockHvacStandardsFacade.selectedShopId$ = of('DummyShopIdInit'),
 
       TestBed.configureTestingModule({
-    providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: HvacStandardsFacade, useValue: mockHvacStandardsFacade },
-        { provide: StateService, useFactory: () => mockStateService },
-    ],
-    imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, ShellComponent, MepSpinnerDirectiveStub]
-})
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: HvacStandardsFacade, useValue: mockHvacStandardsFacade },
+          { provide: StateService, useFactory: () => mockStateService },
+        ],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, ShellComponent, MepSpinnerDirectiveStub]
+      })
         .compileComponents();
   }));
 

@@ -21,7 +21,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {
-      if(userSettings) {
+      if (userSettings) {
         this.measurementUnit = userSettings.measurementUnit;
       }
       this.isSpinnerVisible = false;
@@ -33,7 +33,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   }
 
   onUserSettingsFormSubmit(event: any) {
-    const measurementUnit = {measurementUnit: this.measurementUnit};
+    const measurementUnit = { measurementUnit: this.measurementUnit };
     this.stateService.saveUserSettings(measurementUnit);
     this.router.navigateByUrl('/home');
   }

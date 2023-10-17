@@ -17,8 +17,8 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Directive({
-    selector: '[mepSpinner]',
-    standalone: true
+  selector: '[mepSpinner]',
+  standalone: true
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -60,21 +60,21 @@ describe('StandardsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-    providers: [
+      providers: [
         { provide: ShopDcsService, useFactory: () => shopDcsService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         {
-            provide: MepDialogService,
-            useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
+          provide: MepDialogService,
+          useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
         },
-    ],
-    imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule, StandardsComponent, MepSpinnerDirectiveStub],
-    declarations: [DxPopupTestDoubleComponent],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-}).compileComponents();
+      ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule, StandardsComponent, MepSpinnerDirectiveStub],
+      declarations: [DxPopupTestDoubleComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
