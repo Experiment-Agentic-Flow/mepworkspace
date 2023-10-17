@@ -15,7 +15,11 @@ import { ManageContentListComponent } from './components/content-list-tree/manag
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ContentListItemContainerComponent } from './containers/content-list-item-container.component';
+import { AddListItemContainerComponent } from './containers/add-list-item-container.component';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { HttpClient } from '@angular/common/http';
 
 @NgModule({
   imports: [
@@ -29,13 +33,21 @@ import { ContentListItemContainerComponent } from './containers/content-list-ite
     DxPopupModule,
     DxTooltipModule,
     DxToolbarModule,
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepSliderPanelModule,
     AngularSplitModule,
+    SharedContentUnifiedSearchFeatureModule
   ],
-  declarations: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent, ContentListItemContainerComponent],
+  declarations: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent, AddListItemContainerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

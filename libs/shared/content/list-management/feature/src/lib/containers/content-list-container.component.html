@@ -9,8 +9,16 @@
     </as-split-area>
 
     <as-split-area [size]="75" [minSize]="25">
-      <mep-content-list-grid  (openAddListItem)="onOpenAddListItem()" id="contentListGrid" class="content-list-grid"></mep-content-list-grid>
+      <mep-content-list-grid
+        (openAddListItem)="onOpenAddListItem()"
+        id="contentListGrid"
+        class="content-list-grid"
+      ></mep-content-list-grid>
     </as-split-area>
   </as-split>
 </div>
-<mep-content-list-item-container [isOpen] = "openAddListItem" (isClosed) ="onCloseAddListItem()"></mep-content-list-item-container>
+<mep-add-list-item-container
+  [isOpen]="openAddListItem"
+  [contentSearchOptions]="contentSearchOptions"
+  (isClosed)="onCloseAddListItem()"
+></mep-add-list-item-container>

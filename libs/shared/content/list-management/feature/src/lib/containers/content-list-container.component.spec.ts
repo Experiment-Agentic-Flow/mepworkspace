@@ -4,6 +4,7 @@ import { MockComponent, MockDirective } from 'ng-mocks';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
 import { ContentListGridComponent } from '../components/content-list-grid/content-list-grid.component';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 
 describe('ContentListContainerComponent', () => {
   let component: ContentListContainerComponent;
@@ -33,6 +34,17 @@ describe('ContentListContainerComponent', () => {
     initComponent();
     expect(component).toBeTruthy();
   });
+
+  it('should set contentSearchOptions providers base on received contentSearchProviderConfigs', () => {
+    fixture = TestBed.createComponent(ContentListContainerComponent);
+    component = fixture.componentInstance;
+
+    const contentProviders = [{providerName: "providerName"} as ContentSearchProviderConfig ] ;
+    component.contentSearchProviderConfigs = contentProviders;
+    fixture.detectChanges();
+
+    expect(component.contentSearchOptions.providers).toEqual(contentProviders);
+  }); 
 
   it('should have openAddListItem set to false as default value', () => {
     initComponent();
