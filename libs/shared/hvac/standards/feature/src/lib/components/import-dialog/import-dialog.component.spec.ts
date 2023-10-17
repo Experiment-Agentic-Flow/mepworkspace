@@ -13,6 +13,7 @@ describe('ImportPopoverComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent]
     }).compileComponents();
+    
     TestBed.overrideComponent(ImportDialogComponent, {
       set: {
         imports: [],
