@@ -151,8 +151,8 @@
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
-    "internalProjectId": "Enter internal poject id",
-    "accountProjectId": "Enter account project id"
+    "internalProjectId": "Enter internal project ID",
+    "accountProjectId": "Enter account project ID"
   },
   "address": {
     "address1": "Address Line 1",
