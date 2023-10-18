@@ -1,15 +1,11 @@
 <input #importFilePicker id="importFilePicker" type="file" accept=".json" hidden (change)="onFilesSelected($event)" multiple>
 
 <div class="favorite-lists-view-container" fxFlexFill fxLayout="column" data-dismiss="selected" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
-  <mep-grid *ngIf="hasFavourites; else showNoItems"
+  <mep-grid
     id="favoriteListsGrid"
     [gridOptions]="gridOptions"
     (selectedRowEvent)="onFavouriteListSelected($event)"
   ></mep-grid>
-
-  <ng-template #showNoItems >
-    <mep-no-items *ngIf="!hasFavourites" [message]="'itemManagerFeature.favorites.noFavoritesMessage' | transloco"></mep-no-items>
-  </ng-template>
 </div>
 
 <dx-popup #ItemManagerModal [width]="295" [height]="modalHeight"
