@@ -35,7 +35,7 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
     private toastService: MepToastService
   ) {
     this.searchConfigFactory
-      .getSearchConfig(WorkbenchAssembliesProvider.Electrical, true)
+      .getSearchConfig(WorkbenchAssembliesProvider.Electrical)
       .subscribe((config) => {
         this.contentSearchConfig = config;
       });
