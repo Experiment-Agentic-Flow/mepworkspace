@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MeasurementType, UnitConversionService } from './unit-conversion.service';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Injectable({
   providedIn: 'root'
@@ -15,11 +16,12 @@ export class PropertiesConfigurationService {
 
     const input = event.event.originalEvent.target as HTMLInputElement;
     const currentPosition = input.selectionStart;
-    const currentValue = input.value.replace(',', '');
-    const newValue = currentValue.substring(0, currentPosition) + modifiedText + currentValue.substring(input.selectionEnd);
+    const newValue = input.value.substring(0, currentPosition) + modifiedText + input.value.substring(input.selectionEnd);
 
-    if (+newValue > 0) {
-      input.value = this.unitConversionService.convertToLocaleNumberFormat(newValue, measurementType).toString();
+    let parsedValue = this.unitConversionService.convertToLocaleNumberFormat(this.unitConversionService.convertToInvariantNumber(newValue), measurementType);
+
+    if (parsedValue) {
+      input.value = parsedValue.toString();
     }
 
     // Move the cursor to the end of the pasted text

@@ -59,8 +59,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadBom({ bomId }));
   }
 
-  loadBoms(projectId: string) {
-    this.store.dispatch(SxuiProjectsActions.loadBoms(projectId));
+  loadBoms(projectId = '', pageNumber = 1, pageSize = 100) {
+    this.store.dispatch(SxuiProjectsActions.loadBoms({ projectId, pageNumber, pageSize }));
   }
 
   getProject(projectId: string) {

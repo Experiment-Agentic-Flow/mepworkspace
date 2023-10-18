@@ -14,12 +14,13 @@ import { SysqueAlertComponent } from '../../../../../../../shared/ui/src/lib/com
 export class ConfigurationLocationComponent implements AfterViewInit{
   @Input() data: ConfigurationLocationInfo
   @Input() visible: boolean;
+  @Input() applicationTitle: string;
+  @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   @ViewChild('input') public input;
   isDisabledButton: boolean = false;

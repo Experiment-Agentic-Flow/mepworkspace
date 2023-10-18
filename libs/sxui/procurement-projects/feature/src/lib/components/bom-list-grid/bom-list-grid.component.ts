@@ -98,8 +98,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((boms) => {
-      this.gridOptions.dataSource = boms;
+    this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      this.gridOptions.dataSource = response?.items;
     });
   }
 
