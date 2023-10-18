@@ -85,41 +85,22 @@ describe('AssembliesStateService', () => {
 
   [
     {
-      featureFlag: true,
       feature: 'FEA-MEP-CRAFTTABLE',
       checkRegionWithIndustries: true,
       accessCraftTableEnabled: true,
     },
     {
-      featureFlag: true,
       feature: 'FEA-MEP-CRAFTTABLE',
       checkRegionWithIndustries: false,
       accessCraftTableEnabled: false,
     },
-    {
-      featureFlag: false,
-      feature: 'FEA-MEP-CRAFTTABLE',
-      checkRegionWithIndustries: true,
-      accessCraftTableEnabled: false,
-    },
-    {
-      featureFlag: false,
-      feature: 'FEA-MEP-CRAFTTABLE',
-      checkRegionWithIndustries: false,
-      accessCraftTableEnabled: false,
-    },
-    { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
-    { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
-    { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
-    { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
+    { feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
+    { feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
   ].forEach((testCase) => {
     describe('accessCraftTableEnabled', () => {
       it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when
-          feature flag is ${testCase.featureFlag},
           feature is ${testCase.feature} and
           checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
-        licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
-
         const trimbleLicense = {
           features: [testCase.feature],
         } as TrimbleLicense;
