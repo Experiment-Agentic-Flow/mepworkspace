@@ -28,13 +28,13 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   isWindowItemType: boolean;
   takeoffQuantitiesExpanded = true;
   readonly takeoffQuantitiesForm = this.formBuilder.group({
-    count: new FormControl<number>(null),
-    width: new FormControl<number>(null),
-    height: new FormControl<number>(null),
-    perimeter: new FormControl<number>(null),
-    elementSurfaceArea: new FormControl<number>(null),
+    count: new FormControl<number>(undefined),
+    width: new FormControl<number>(undefined),
+    height: new FormControl<number>(undefined),
+    perimeter: new FormControl<number>(undefined),
+    elementSurfaceArea: new FormControl<number>(undefined),
   });
-  private withoutEmit = { emitEvent: true };
+  private withoutEmit = { emitEvent: false };
   readonly formControlName = 'takeoffItemQuantities';
   minCountValue = 0;
   currentAnnotationId: string = null;
@@ -48,11 +48,11 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
     private itemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
     private stateService: StateService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.takeoffItemForm.addControl(this.formControlName, this.takeoffQuantitiesForm, this.withoutEmit);
-    
+
     this.itemQuantitiesFacade.updateQuantityTakeoffCount$
       .pipe(
         filter(() => this.takeoffQuantitiesForm.controls.count.enabled),
@@ -63,7 +63,6 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
         this.hasAnnotation = true;
 
         this.currentQuantityTakeoffId = count.quantityTakeoffId;
-        console.log("updateQuantityTakeoffCount", this.currentQuantityTakeoffId, count);
         this.takeoffQuantitiesForm.controls.count.setValue(count.value);
         this.onQuantityValueChange(count, "count");
       });
@@ -76,7 +75,6 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       )
       .subscribe((width) => {
         this.hasAnnotation = true;
-    console.log("updateQuantityTakeoffWidth");
 
         this.currentQuantityTakeoffId = width.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.width.setValue(width.value);
@@ -92,7 +90,6 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       )
       .subscribe((height) => {
         this.hasAnnotation = true;
-    console.log("updateQuantityTakeoffHeight");
 
         this.currentQuantityTakeoffId = height.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.height.setValue(height.value);
@@ -107,7 +104,6 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       )
       .subscribe((perimeter) => {
         this.hasAnnotation = true;
-    console.log("takeoffItemQuantitiesPerimeter");
 
         this.currentQuantityTakeoffId = perimeter.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.perimeter.setValue(perimeter.value);
@@ -124,7 +120,6 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       )
       .subscribe((elementSurfaceArea) => {
         this.hasAnnotation = true;
-    console.log("takeoffItemQuantitiesElementSurfaceArea");
 
         this.currentQuantityTakeoffId = elementSurfaceArea.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.elementSurfaceArea.setValue(elementSurfaceArea.value);
@@ -206,8 +201,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
               quantityTakeoffId: this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString(),
               value: quantity.value,
             }
-          this.setQuantityFieldAsReadOnly(quantityName, false);
-            console.log("onQuantityValueChange - created id", quantityValue.quantityTakeoffId, quantity, this.currentQuantityTakeoffId);
+            this.setQuantityFieldAsReadOnly(quantityName, false);
           });
       }
       else {
@@ -215,7 +209,6 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
           quantityTakeoffId: this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString(),
           value: quantity.value,
         };
-        console.log("onQuantityValueChange - created id else", quantityValue.quantityTakeoffId, this.currentQuantityTakeoffId);
       }
     }
 
@@ -225,11 +218,10 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
         value: quantity.value,
         annotationId: quantity.annotationId
       };
-      if(quantityName === ColumnNames.count || quantityName === ColumnNames.width || quantityName === ColumnNames.height){
+      if (quantityName === ColumnNames.count || quantityName === ColumnNames.width || quantityName === ColumnNames.height) {
         quantityValue.annotationId = this.hasAnnotation && quantity.value ? this.currentAnnotationId : null;
       }
 
-      console.log("onQuantityValueChange - created id", quantity, this.currentQuantityTakeoffId);
       this.setQuantityFieldAsReadOnly(quantityName, true);
     }
     this.itemQuantitiesFacade.quantityValueUpdated(quantityName, quantityValue);
@@ -270,8 +262,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
 
   onValueCleared(quantity) {
     let quantityName = quantity.element.id;
-    console.log("onValueCleared", quantityName, this.currentQuantityTakeoffId);
-    if(this.currentQuantityTakeoffId){
+    if (this.currentQuantityTakeoffId) {
       this.setQuantityFieldAsReadOnly(quantityName, false);
       this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds([this.currentQuantityTakeoffId]);
     }

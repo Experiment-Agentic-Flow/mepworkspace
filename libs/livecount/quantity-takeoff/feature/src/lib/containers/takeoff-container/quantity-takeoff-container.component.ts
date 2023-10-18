@@ -98,8 +98,6 @@ export class TakeoffContainerComponent implements OnInit {
         this.activeQuantityChanged = true;
         this.activeQuantity = activeQuantity;
         this.activeQuantityTakeoffId = Guid.create().toString();
-        console.log("createRunOnQuantityFieldChanged - created id", this.activeQuantityTakeoffId);
-
         this.setTakeoffTool(takeoff.itemDescription);
       });
   }
@@ -154,7 +152,6 @@ export class TakeoffContainerComponent implements OnInit {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedCount,
           });
-          console.log("updateTakeoffCountOnAnnotationDrawn", this.activeQuantityTakeoffId);
         }
       });
   }
@@ -171,15 +168,11 @@ export class TakeoffContainerComponent implements OnInit {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedLength,
           });
-          console.log("updateTakeoffLengthOnAnnotationDrawn - width", this.activeQuantityTakeoffId);
-
         } else if (this.activeQuantity.name === ColumnNames.height) {
           this.quantityTakeoffFacade.updateQuantityTakeoffHeight({
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedLength,
           });
-          console.log("updateTakeoffLengthOnAnnotationDrawn - height", this.activeQuantityTakeoffId);
-
         }
       });
   }
