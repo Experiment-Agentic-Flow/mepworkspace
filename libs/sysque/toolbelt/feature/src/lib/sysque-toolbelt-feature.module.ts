@@ -34,6 +34,7 @@ import { CategoryScopeComponent } from './components/category-scope/category-sco
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
+import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
 import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
 import { CurateSearchComponent } from './components/add-fitting-tab/curate-search/curate-search.component';
 
@@ -77,6 +78,7 @@ import { CurateSearchComponent } from './components/add-fitting-tab/curate-searc
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
+    ConvertOptionsComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -96,6 +98,7 @@ import { CurateSearchComponent } from './components/add-fitting-tab/curate-searc
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
+    ConvertOptionsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

@@ -1,24 +1,46 @@
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
-import { DialogRef, DialogService } from '@ngneat/dialog';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { DialogService } from '@ngneat/dialog';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 
 import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateBomComponent } from '../create-bom/create-bom.component';
-import { ComponentRef } from '@angular/core';
+import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
   let fixture: ComponentFixture<BomListGridComponent>;
   let createBomToolbarItem: MEPToolbarItem;
+
+  const mockBom1 = {
+    id: '1',
+    name: 'test BOM',
+    description: 'Description of the test BOM',
+    applicationName: 'MEP',
+    createDate: new Date(),
+    createdBy: 'John',
+    lastUpdatedDate: new Date(),
+    projectId: 'id',
+  } as BomModel;
+
+  const mockBoms = {
+    itemCount: 1,
+    items: [
+      mockBom1
+  ] as BomModel[],
+    pageNumber: 1,
+    pageSize: 1,
+    totalItems: 1,
+    totalPages: 1
+  } as Paginated<BomModel>;
 
   beforeEach(async () => {
     const mockGridOptions = <MEPGridOptions>{
@@ -97,14 +119,13 @@ describe('BomListGridComponent', () => {
 
   describe('Grid options', () => {
     it('should set the grid dataSource', () => {
-      const boms = <any>[{ name: 'Bom 1' }, { name: 'Bom 2' }];
       const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
-      sxuiProjectsFacade.boms$ = of(boms);
+      sxuiProjectsFacade.boms$ = of(mockBoms);
       sxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.dataSource).toEqual(boms);
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
     });
 
     it('should set the right columns for the grid and the editing mode to cell', () => {

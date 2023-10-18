@@ -38,12 +38,17 @@ export class BomService {
     return this.httpClient.post<string>(`${this.config.contentProcurementManagerURI}/v2/bomdefinitions`, bomDefinition);
   }
 
-  getBoms(projectId: string) {
-    return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/bom/${projectId}`);
-  }
+  getBoms(projectId: string, pageNumber: number, pageSize: number): Observable<Paginated<BomModel>> {
+    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
 
-  getBomsCount(projectId: string) {
-    return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/bom/count/${projectId}`);
+    if(projectId) {
+      paramsObj.ProjectId = projectId;
+    }
+
+    const searchParams = new URLSearchParams(paramsObj);
+
+    const url = `${this.config.contentProcurementManagerURI}/v2/boms?${searchParams.toString()}`;
+    return this.httpClient.get<Paginated<BomModel>>(url);
   }
 
   getBomFileUploadUri(applicationName: string, source: JobContentsSource): Observable<UploadBomFileResponse> {

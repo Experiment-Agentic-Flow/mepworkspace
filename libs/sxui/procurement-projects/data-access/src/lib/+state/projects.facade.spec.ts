@@ -33,9 +33,45 @@ describe('ProjectsFacade', () => {
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
   let mockBomLine: BomLineResponse;
   let mockBomLines: Paginated<BomLineResponse>;
+  let mockBom1, mockBom2: BomModel;
+  let mockBoms: Paginated<BomModel>;
 
   beforeEach(() => {
     projectsService = MockService(ProjectsService);
+
+    mockBom1 = {
+      id: '1',
+      name: 'test BOM',
+      description: 'Description of the test BOM',
+      applicationName: 'MEP',
+      createDate: new Date(),
+      createdBy: 'John',
+      lastUpdatedDate: new Date(),
+      projectId: 'id',
+    } as BomModel;
+
+    mockBom2 = {
+      id: '2',
+      name: 'BOM 1234',
+      description: 'wonderful serenity',
+      applicationName: 'MEP',
+      createDate: new Date(),
+      createdBy: 'Caroline',
+      lastUpdatedDate: new Date(),
+      projectId: 'id',
+    } as BomModel;
+
+    mockBoms = {
+      itemCount: 2,
+      items: [
+        mockBom1,
+        mockBom2
+    ] as BomModel[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 2,
+      totalPages: 1
+    } as Paginated<BomModel>;
 
     mockErpProjectsResponse = {
       itemCount: 2,
@@ -186,49 +222,39 @@ describe('ProjectsFacade', () => {
   });
 
   describe('BOMs', () => {
-    it('should dispatch an action to load BOMs', () => {
+    it('should dispatch an action to load BOMs with default pageNumber and pageSize', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
 
       subject.loadBoms('id');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBoms('id'));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBoms({ projectId: 'id', pageNumber: 1, pageSize: 100 }));
+    });
+
+    it('should dispatch an action to load BOMs with custom pageNumber and pageSize', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+
+      subject.loadBoms(undefined, 2, 20);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBoms({ projectId: '', pageNumber: 2, pageSize: 20 }));
     });
 
     it('should return list of BOMs', () => {
-      const bomList: BomModel[] = [
-        {
-          name: 'test BOM',
-          description: 'Description of the test BOM',
-          applicationName: 'MEP',
-          createDate: new Date(),
-          createdBy: 'John',
-          lastUpdatedDate: new Date(),
-          projectId: null,
-        },
-        {
-          name: 'BOM 1234',
-          description: 'wonderful serenity',
-          applicationName: 'MEP',
-          createDate: new Date(),
-          createdBy: 'Caroline',
-          lastUpdatedDate: new Date(),
-          projectId: null,
-        },
-      ] as any[];
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === projectsQuery.getBoms) {
-          return of(bomList);
+          return of(mockBoms);
         }
         return EMPTY;
       });
       const facade = TestBed.inject(SxuiProjectsFacade);
-      let expectedBoms = [];
+      let expectedBoms = undefined;
 
       facade.boms$.subscribe((boms) => (expectedBoms = boms));
 
-      expect(expectedBoms).toEqual(bomList);
+      expect(expectedBoms).toEqual(mockBoms);
     });
   });
 
