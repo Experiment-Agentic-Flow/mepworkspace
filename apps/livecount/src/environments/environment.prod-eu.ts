@@ -35,7 +35,6 @@ export const environment: IEnvironment = {
   measurementReportURI: 'https://euservices.trimbleplatform.com/measurementreports',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
-  drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.co.uk/notifications',
     notificationsHubName: 'NotificationHub',
