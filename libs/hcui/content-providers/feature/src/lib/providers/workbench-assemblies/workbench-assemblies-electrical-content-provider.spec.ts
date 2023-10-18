@@ -78,7 +78,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(WorkbenchAssembliesProvider.Electrical, true)
+      .withArgs(WorkbenchAssembliesProvider.Electrical)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
