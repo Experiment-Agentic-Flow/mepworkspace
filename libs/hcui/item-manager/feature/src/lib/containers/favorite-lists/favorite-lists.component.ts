@@ -7,10 +7,10 @@ import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { DiscriminatorIndustry, Region, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  createToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
+  defaultSecondaryButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
@@ -47,14 +47,15 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   allIndustriesList = [];
   gridOptions: MEPGridOptions;
   isAlive = true;
-  hasFavourites = false;
   isDataLoaded = false;
   toolbarItems = [];
   companyRegion: Region;
   jsonFiles: FavoriteViewModel[];
   numberOfFiles = 0;
   filesLoadCompleted$ = new BehaviorSubject<FavoriteViewModel[]>([]);
+  selectedRows = new BehaviorSubject<FavoriteViewModel[]>([]);
   menuItemDisabled$ = new BehaviorSubject(true);
+  importFavouritesHidden$ = new BehaviorSubject(true);
   activeArea: ActiveArea;
   private selectedIndustries = [];
 
@@ -81,7 +82,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
     this.populateNavItems();
     this.configureGridOptions();
-    this.setToolbarItems();
+    this.stateService.importFavourites$.pipe(takeWhile(() => this.isAlive)).subscribe((importFavourites) => {
+      if (importFavourites) {
+        this.importFavouritesHidden$.next(false);
+      }
+    });
 
     this.filesLoadCompleted$.subscribe((files) => {
       if (files?.length > 0) {
@@ -107,56 +112,58 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.noDataInfoGraphic = {
+      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      message: this.translocoService.translate('itemManagerFeature.favorites.noFavoritesMessage'),
+    };
 
     this.gridOptions.onRowDblClick = this.onRowDblClick;
-  }
-
-  setToolbarItems() {
-    this.toolbarItems = [
-      createToolbarItem({
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'favoriteListsGridToolbar' };
+    this.gridOptions.toolbarOptions.items = [
+      {
         ...defaultDeleteToolbarItem,
         id: 'deleteFavoriteList',
-        tooltipText: this.getDeleteItemTooltip(),
         disableItem$: this.menuItemDisabled$,
-      }),
-      createToolbarItem({
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteItem();
+        },
+      },
+      {
         ...defaultEditToolbarItem,
-        tooltipText: this.getEditItemTooltip(),
+        id: 'editFavoriteList',
         disableItem$: this.menuItemDisabled$,
-      }),
-      createToolbarItem({
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editItem();
+        },
+      },
+      {
+        ...defaultSecondaryButtonToolbarItem,
+        id: 'importListButton',
+        disableItem$: of(false),
+        text: this.translocoService.translate('toolbarTemplates.importList'),
+        template: 'secondaryButtonAction',
+        hideItem$: this.importFavouritesHidden$,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.importFiles();
+        },
+      },
+      {
         ...defaultCreateToolbarItem,
         id: 'createFavoriteList',
         disableItem$: of(false),
         text: this.translocoService.translate('itemManagerFeature.favorites.createList'),
-      }),
-    ] as MEPToolbarItem[];
+        itemClicked: (action: MEPToolbarItem) => {
+          this.addItem('favoriteList');
+        },
+      },
+    ];
 
-    this.stateService.importFavourites$.pipe(takeWhile(() => this.isAlive)).subscribe((importFavourites) => {
-      if (importFavourites) {
-        this.toolbarItems.splice(2, 0, {
-          location: 'after',
-          template: 'secondaryButtonAction',
-          text: this.translocoService.translate('toolbarTemplates.importList'),
-          id: 'importListButton',
-          actionName: 'importList',
-        });
-      }
-    });
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
-  getEditItemTooltip(): string {
-    if (this.selectedFavoriteList?.isSeedData) {
-      return this.translocoService.translate('itemManagerFeature.favorites.seed.editItemTooltip');
-    }
-    return this.translocoService.translate('toolbarTemplates.editItemTooltip');
-  }
-
-  getDeleteItemTooltip(): string {
-    if (this.selectedFavoriteList?.isSeedData) {
-      return this.translocoService.translate('itemManagerFeature.favorites.seed.deleteItemTooltip');
-    }
-    return this.translocoService.translate('toolbarTemplates.deleteItemTooltip');
+  onSelectionChanged(e) {
+    this.selectedRows.next(e.selectedRowsData || []);
   }
 
   ngOnInit() {
@@ -189,8 +196,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     });
 
     this.favouriteLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
-      this.hasFavourites = list?.length > 0;
-
       // Set translated values for display in grid but do not modify original objects
       const i18nList = list
         ?.filter((item) => {

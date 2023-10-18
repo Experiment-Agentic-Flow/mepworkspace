@@ -45,7 +45,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.itemArrayStore = new ArrayStore({ key: 'itemId' });
+    this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
     this.gridOptions = createGridOptions({
       columns: [
@@ -92,7 +92,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         tooltipText$: this.tooltipText$,
         disableItem$: this.selectedRow$.pipe(map((row) => !row || (<any>this.mepGrid.dxGrid.dataSource).length < 2)),
         itemClicked: () => {
-          this.deleteSelectedAssemblyItem(this.selectedRow.value.itemId);
+          this.deleteSelectedAssemblyItem(this.selectedRow.value.assemblyItemId);
         },
       },
       {
@@ -127,26 +127,26 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     );
   }
 
-  onSaving(e: any) {
+  onSaving(e: { cancel: boolean; changes: { key: {assemblyItemId: string }; data: Partial<AssemblyItem>}[]}) {
     const change = e.changes[0];
 
     if (change) {
       e.cancel = true;
       if (Object.keys(change.data).includes(this.columnDefinitions.howOften.dataField)) {
-        this.assemblyItemsFacade.itemFrequencyChanged(change.key.itemId, change.data.frequency);
+        this.assemblyItemsFacade.itemFrequencyChanged(change.key.assemblyItemId, change.data.frequency);
       } else if (Object.keys(change.data).includes(this.columnDefinitions.howMany.dataField)) {
-        this.assemblyItemsFacade.itemCountChanged(change.key.itemId, change.data.quantity);
+        this.assemblyItemsFacade.itemCountChanged(change.key.assemblyItemId, change.data.quantity);
       } else if (change.data.measureType) {
-        this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.itemId, change.data.measureType);
+        this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType);
       }
     }
   }
 
-  deleteSelectedAssemblyItem(itemId: string) {
+  deleteSelectedAssemblyItem(assemblyItemId: string) {
     const deleteDialog = this.dialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.assemblyItemsFacade.itemDeleted(itemId);
+        this.assemblyItemsFacade.itemDeleted(assemblyItemId);
         this.selectedRow.next(undefined);
       }
     });

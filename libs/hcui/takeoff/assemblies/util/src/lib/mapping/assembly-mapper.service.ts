@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Guid } from "guid-typescript";
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +24,8 @@ export class AssemblyMapperService {
 
   mapContentItemToAssemblyItem = (assemblyItemContent: ContentItem) => {
     const item: AssemblyItem = {
-      id: undefined, //doesn't have an id yet until it is taken off
+      estimateLineItemId: '',
+      assemblyItemId: Guid.create().toString(),
       catalog: assemblyItemContent.catalog,
       catalogNumber: assemblyItemContent.catalogNumber,
       frequency: assemblyItemContent.assemblyItemFrequency,
@@ -46,8 +48,13 @@ export class AssemblyMapperService {
   };
 
   mapLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>) => {
+    // when choosing a custom item from the custom item tab, you get an array of ids for the possibly multiple
+    // custom items that get grouped in that view.  So if we get an array, take the first element as the id
+    let estimateLineItemId = Array.isArray(lineItem.id) ? lineItem.id[0] : lineItem.id;
+
     const assemblyItem: AssemblyItem = {
-      id: lineItem.id,
+      estimateLineItemId: estimateLineItemId,
+      assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
       frequency: 0,
       itemDescription: lineItem.itemDescription,
@@ -70,6 +77,7 @@ export class AssemblyMapperService {
 
   mapAssemblyItemToLineItem = (assemblyItem: AssemblyItem) => {
     const lineItem: Partial<EstimateLineItem> = {
+      id: assemblyItem.estimateLineItemId,
       assemblyItemFrequency: assemblyItem.frequency,
       assemblyItemQuantity: assemblyItem.quantity,
       catalog: assemblyItem.catalog as Catalog,
