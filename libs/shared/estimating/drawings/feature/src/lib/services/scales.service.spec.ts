@@ -39,7 +39,7 @@ describe('ScalesService', () => {
     } as EstimatesFacade;
 
     stateServiceStub = {
-      isMetric$: of(),
+      isMetric$: of({}),
       userId$: of('user-id'),
     } as StateService;
 
