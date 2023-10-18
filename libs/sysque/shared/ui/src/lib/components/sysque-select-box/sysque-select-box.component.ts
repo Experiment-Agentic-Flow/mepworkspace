@@ -9,7 +9,7 @@ export class SysqueSelectBoxComponent{
   @Input() data: any[];
   @Input() disabled: boolean;
   @Input() key:string | null;
-  @Input() showClearButton:boolean = false
+  @Input() showClearButton:boolean;
   @Input() placeholder:string
   @Input() width:string
   @Input() height:string
