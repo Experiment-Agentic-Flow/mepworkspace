@@ -296,7 +296,7 @@ const appRoutes: Routes = [
   {
     path: ROUTE_PATHS.ASSEMBLIES,
     component: AssembliesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureGuard],
     data: {
       breadcrumb: { skip: true },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
@@ -313,7 +313,6 @@ const appRoutes: Routes = [
       AccessGuard,
       AssembliesGuard,
       AssemblyBuilderGuard,
-      FeatureFlagGuard,
       FeatureGuard,
     ],
     canDeactivate: [CanDeactivateGuard],
