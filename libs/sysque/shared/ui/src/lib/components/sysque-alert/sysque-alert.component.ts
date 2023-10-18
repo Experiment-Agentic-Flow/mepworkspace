@@ -10,10 +10,12 @@ export class SysqueAlertComponent {
   @Input() isDissmisible: boolean;
   @Input() alertType: string;
   @Input() type: string;
+  @Input() isShow: boolean;
+
   imagePath: string;
   classList: string;
-  @Output() closeButtonClicked = new EventEmitter();
-
+  altText: string;
+  @Output() closeButtonClicked = new EventEmitter();    
 
   onCloseButtonClicked() {
     this.closeButtonClicked.emit();
@@ -21,28 +23,36 @@ export class SysqueAlertComponent {
 
   onDismissClick() {
     this.hideAlert();
+    this.closeButtonClicked.emit(true);
   }
 
   hideAlert() {
     this.message = '';
+    this.imagePath = '';
+    this.classList='';
+    this.alertType = '';
+    this.isShow = false;
+    this.isDissmisible = false;
   }
 
   getClassType() {
     if (this.alertType === 'success') {      
       this.imagePath = 'assets/img/Success.png';
+      this.altText = 'success';
       this.classList="sysque-alert-content success";
     } else if (this.alertType === 'error') {
       this.imagePath = 'assets/img/Error.png';
+      this.altText = 'error';
       this.classList="sysque-alert-content error";
     } else if (this.alertType === 'warning') {
       this.imagePath = 'assets/img/Warning.png';
+      this.altText = 'warning';
       this.classList="sysque-alert-content warning";
     } else if (this.alertType === 'info') {
       this.imagePath = 'assets/img/Information.png';
+      this.altText = 'info';
       this.classList="sysque-alert-content info";
-    }
-    console.log(this.classList);
+    }    
     return this.classList;
-
   }
 }

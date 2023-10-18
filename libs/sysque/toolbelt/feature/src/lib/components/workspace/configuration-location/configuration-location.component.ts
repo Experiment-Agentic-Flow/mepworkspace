@@ -16,6 +16,10 @@ export class ConfigurationLocationComponent implements AfterViewInit{
   @Input() visible: boolean;
   @Input() width: number;
   @Input() height: number;
+  @Input() dragEnabled: boolean;
+  @Input() hideOnOutsideClick: boolean;
+  @Input() showCloseButton: boolean;
+  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   @ViewChild('input') public input;
   isDisabledButton: boolean = false;
