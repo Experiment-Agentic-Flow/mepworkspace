@@ -35,7 +35,6 @@ export const environment: IEnvironment = {
   measurementReportURI: 'https://dev-services.trimbleplatform.ninja/measurementreports',
   trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
-  drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
