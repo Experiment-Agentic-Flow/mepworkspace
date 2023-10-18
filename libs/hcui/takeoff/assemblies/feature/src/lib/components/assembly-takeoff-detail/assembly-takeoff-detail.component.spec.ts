@@ -362,6 +362,15 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       expect(coreTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled();
     });
+
+    it('should set isFocused on true for takeoff measure component', () => {
+      const fixture = setupFixture();
+      const takeoffMeasureComponent = fixture.debugElement
+        .query(By.directive(TakeoffMeasureComponent))
+        .injector.get(TakeoffMeasureComponent);
+
+      expect(takeoffMeasureComponent.isFocused).toBeTrue();
+    });
   });
 
   describe('countChanged', () => {

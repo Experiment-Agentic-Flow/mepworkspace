@@ -23,12 +23,12 @@ export class GroupedCablesComponent implements OnInit{
   groupedCircuitLabel = "Grouping\n(with other circuits)"
 
   constructor(private readonly cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
-    this.cableGroupedCircuitsSettings$ = this.cableFacade.groupedCircuitsSettings$;
-    this.cableGroupedCircuitsOptions$ = this.cableFacade.groupedCircuitsOptions$;
+    this.cableGroupedCircuitsSettings$ = this.cableFacade.groupedCablesSettings$;
+    this.cableGroupedCircuitsOptions$ = this.cableFacade.groupedCablesSettingsOptions$;
   }
   ngOnInit(): void {
-    this.cableGroupedCircuitsSettings$ = this.cableFacade.groupedCircuitsSettings$;
-    this.cableGroupedCircuitsOptions$ = this.cableFacade.groupedCircuitsOptions$;
+    this.cableGroupedCircuitsSettings$ = this.cableFacade.groupedCablesSettings$;
+    this.cableGroupedCircuitsOptions$ = this.cableFacade.groupedCablesSettingsOptions$;
     //TODO: Check if the apply button should be enabled here when this approach is applied to other components.
     this.store.dispatch(setApplyEnabled({isApplyEnabled: true})); //Enable the apply button.
   }

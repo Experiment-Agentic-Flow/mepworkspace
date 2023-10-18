@@ -11,6 +11,8 @@ import { CreateSystemDialog } from "./dialogs/create-system-dialog";
 import { RenameSystemDialog } from "./dialogs/rename-system-dialog";
 import { RemoveSystemDialog } from "./dialogs/remove-system-dialog";
 import { ConfigurationLocationDialog } from "./dialogs/configuration-location-dialog";
+import { PlaceCouplingDialog } from "./dialogs/place-coupling-dialog";
+import { CovertSystemDialog } from "./dialogs/covert-system-dialog";
 
 export abstract class PopupDialogCreator {
   
@@ -65,5 +67,21 @@ export class ConfigurationLocationDialogCreator extends PopupDialogCreator {
     
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
        return new ConfigurationLocationDialog().create(sysquePopupConfig);
+    }
+}
+
+//Create an instance for PlacecouplingDialog
+export class PlaceCouplingDialogCreator extends PopupDialogCreator {
+    
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+       return new PlaceCouplingDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for Convert System Dialog
+export class ConvertSystemDialogCreator extends PopupDialogCreator {
+    
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+       return new CovertSystemDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
