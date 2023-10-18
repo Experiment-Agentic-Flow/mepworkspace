@@ -1,0 +1,75 @@
+.c-search-container {
+  display: flex;
+  flex-direction: column;
+  padding-right: 5px;
+  padding-left: 5px;
+  padding-top: 15px;
+  padding-bottom: 5px;
+
+  .add-5-padding {
+    padding: 5px;
+  }
+
+  .search-button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 1 0 0;
+    border-radius: 4px;
+    border: 1px solid var(--light-elevation-accent-control-border, rgba(255, 255, 255, 0.08));
+    background: #005FB8;
+    height: 40px;
+  }
+
+  .search-button ::content {
+    color: var(--light-fill-color-text-on-accent-primary, #FFF);
+    text-align: center;
+    font-feature-settings: 'rclt' off;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+  }
+
+  .disabled-search-button {
+    border-radius: 3px;
+    border: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
+    color: var(--light-fill-color-text-disabled, rgba(0, 0, 0, 0.36));
+    background: var(--light-fill-color-control-disabled, rgba(249, 249, 249, 0.30));
+  }
+
+  .search-container {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 5px;
+  }
+
+  ::ng-deep .dx-placeholder {
+    color: rgba(0, 0, 0, 0.90);
+    font-size: 14px;
+    font-family: Segoe UI Variable;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word
+  }
+
+  .dx-texteditor-input {
+    color: rgba(0, 0, 0, 0.90);
+    font-size: 14px;
+    font-family: Segoe UI Variable;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word
+  }
+
+  .modus-tabs {
+    color: rgba(0, 0, 0, 0.90);
+    font-size: 14px;
+    font-family: Segoe UI Variable;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word
+  }
+}
