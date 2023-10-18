@@ -1,0 +1,119 @@
+using MEP.automation.core;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.quantityTakeoff.Configs;
+using MEP.automation.quantityTakeoff.Models;
+using MEP.automation.quantityTakeoff.Pages;
+using MEP.automation.quantityTakeoff.TestData.Mappings;
+using Newtonsoft.Json;
+using OpenQA.Selenium;
+
+namespace MEP.automation.quantityTakeoff.Helper
+{
+  public class AddTakeoffItemSidePanelHelper
+  {
+    public string TakeoffItemDescription = "VicoNext " + id;
+    private static Guid id = Guid.NewGuid();
+    private ActionsHelper _actionsHelper;
+    private AnnotationTypeQuantitiesMapping _annotationTypeQuantitiesMapping = JsonConvert.DeserializeObject<AnnotationTypeQuantitiesMapping>(File.ReadAllText(@"../TestData/Mappings/AnnotationTypeQuantitiesMapping.json"));
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
+    private Spinners _spinners;
+    private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
+    private ItemTypeQuantitiesMapping itemTypeQuantitiesMapping = JsonConvert.DeserializeObject<ItemTypeQuantitiesMapping>(File.ReadAllText(@"../TestData/Mappings/ItemTypeQuantitiesMapping.json"));
+    public AddTakeoffItemSidePanelHelper(
+      WebDriverManager webDriverManager,
+      AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage,
+      TakeoffManagerTablePage takeoffManagerTablePage,
+      ActionsHelper actionsHelper,
+      CanvasAnnotationHelper canvasAnnotationHelper,
+      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+      Spinners spinners,
+      WaitHelper waitHelper)
+    {
+      _webDriverManager = webDriverManager;
+      _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
+      _takeoffManagerTablePage = takeoffManagerTablePage;
+      _actionsHelper = actionsHelper;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _spinners = spinners;
+      _waitHelper = waitHelper;
+    }
+
+    #region
+
+    public void AddNewTakeoffItemWithManuallyEnteredQuantityValues(TakeoffItemDto takeoffItemDetails)
+    {
+      _takeoffManagerTablePage.ClickAddTakeoffButton();
+      EnterDetailsForTheNewTakeoffItem(takeoffItemDetails);
+      ClickAddTakeoffButton();
+    }
+
+    // Clicks the Add Takeoff button on the side panel
+    public void ClickAddTakeoffButton()
+    {
+      _addTakeoffItemSidePanelPage.ClickAddTakeoffButton();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    // Clicks into the quantity field provided as its argument
+    public void ClickIntoQuantityField(Quantity quantityFieldName)
+    {
+      var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldName + "']");
+      _actionsHelper.Click(quantityField);
+    }
+
+    // Enters the provided details for the new takeoff item in the side panel
+    public void EnterDetailsForTheNewTakeoffItem(TakeoffItemDto takeoffItemDetails)
+    {
+      _addTakeoffItemSidePanelPage.EnterTakeoffItemDescription(takeoffItemDetails.Description);
+      _addTakeoffItemSidePanelPage.SelectItemType(takeoffItemDetails.ItemType);
+
+      if (!itemTypeQuantitiesMapping.ItemTypeToQuantities.ContainsKey(takeoffItemDetails.ItemType))
+      {
+        // To handle the case where the item type is not found in the mapping
+        throw new ArgumentException($"Item type '{takeoffItemDetails.ItemType}' not found in the mapping.");
+      }
+      else
+      {
+        foreach (var quantity in itemTypeQuantitiesMapping.ItemTypeToQuantities[takeoffItemDetails.ItemType])
+        {
+          ClickIntoQuantityField(quantity);
+          _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(takeoffItemDetails.Quantities[quantity].ToString());
+        }
+      }
+    }
+
+    // Returns the annotation type based on the quantity provided as its argument
+    public string GetAnnotationTypeBasedOnQuantity(Quantity quantity)
+    {
+      foreach (var mapping in _annotationTypeQuantitiesMapping.AnnotationTypeToQuantities)
+      {
+        if (mapping.Value.Contains(quantity.ToString()))
+        {
+          return mapping.Key;
+        }
+      }
+      throw new ArgumentException($"No annotation type found for the {quantity}");
+    }
+
+    // Links the quantity field in the side panel to the annotation on the drawing
+    // by clicking into the quantity field and then drawing an annotation on the canvas
+    // based on the provided XY coordinates
+    public void LinkQuantityToAnnotation(Quantity quantityFieldName, int[] canvasCoordinates)
+    {
+      ClickIntoQuantityField(quantityFieldName);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(canvasCoordinates);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    #endregion
+  }
+}
