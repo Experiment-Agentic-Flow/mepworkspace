@@ -203,7 +203,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       const nextPageResponse = await this.loadBomLinesByBomId(bomId, index);
       bomLines = bomLines.concat(nextPageResponse.bomLines);
     }
-    return bomLines || [];
+    return bomLines;
   }
 
   async loadBomLinesByBomId(
@@ -268,7 +268,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
+  onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
     this.bomDblClick.emit(e.data);
   }
 }
