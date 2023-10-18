@@ -3,7 +3,7 @@ import { StateService } from '../../application-services/state.service';
 import { DialogService } from '@ngneat/dialog';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
@@ -23,6 +23,8 @@ import {
   MepDialogService
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -163,7 +165,7 @@ describe('BomListGridComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [BomListGridComponent, MockComponent(MEPGridComponent)],
+      declarations: [BomListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
@@ -431,7 +433,7 @@ describe('BomListGridComponent', () => {
       expect(component.displayDialog).toHaveBeenCalled();
     }));
 
-    it('should handle delete bom click  and display delete dialog and delete dialog', fakeAsync(() => {
+    it('should handle delete bom click  and display delete dialog', fakeAsync(() => {
       deleteBomSpy = spyOn(projectsFacade, 'deleteBom')
       projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
@@ -477,6 +479,23 @@ describe('BomListGridComponent', () => {
       expect(component.loadBomLinesByBomId).toHaveBeenCalledTimes(2);
     }));
 
+    it('should call loadAllBomLines and empty array', fakeAsync(() => {
+      projectsFacade.bomLines$ = of(null);
+      const loadBomLinesSpy = spyOn(projectsFacade, 'loadBomLines')
+
+      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
+      spyOn(component, 'checkBomAssociationWithOrders');
+
+      spyOn(component, 'displayDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+
+      component.loadBomLinesByBomId(component.selectedBom.id);
+      tick()
+
+      expect(loadBomLinesSpy).toHaveBeenCalled()
+    }));
+
     it('should call  call loadBomLines on loadBomById and return empty array', fakeAsync(() => {
       projectsFacade.bomLines$ = of([]);
       const loadBomLinesSpy = spyOn(projectsFacade, 'loadBomLines')
@@ -510,5 +529,15 @@ describe('BomListGridComponent', () => {
 
       expect(loadBomLinesSpy).toHaveBeenCalled()
     }));
+  });
+
+  describe('onBomRowDblClick', () => {
+    it('should emit onBomRowDblClick output emitter ', () => {
+      const spy = spyOn(component.bomDblClick, 'emit');
+
+      component.onBomRowDblClick({data: mockedBom} as RowDblClickEvent<BomModel>);
+
+      expect(spy).toHaveBeenCalled();
+    });
   });
 });
