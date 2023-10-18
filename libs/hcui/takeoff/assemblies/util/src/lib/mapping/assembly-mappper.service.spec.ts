@@ -223,7 +223,8 @@ describe('AssemblyMapperService', () => {
       measureType: assembly.measureType,
       items: [
         {
-          id: assembly.id,
+          estimateLineItemId: assembly.id,
+          assemblyItemId: result.items[0].assemblyItemId,
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
           frequency: 1,
@@ -244,7 +245,8 @@ describe('AssemblyMapperService', () => {
           unitPrice: assembly.unitPrice
         } as AssemblyItem,
         {
-          id: assembly.id,
+          estimateLineItemId: assembly.id,
+          assemblyItemId: result.items[1].assemblyItemId,
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
           frequency: 1,
