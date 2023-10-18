@@ -1,5 +1,4 @@
 using liveCount_e2e.TestData;
-using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -12,46 +11,55 @@ using Xunit;
 namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.InsertPoint
 {
   [Binding]
-  class InsertPointUnlinkedLengthAnnotationFeatureSteps
+  internal class InsertPointUnlinkedLengthAnnotationFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
+    #region Private Variables
 
-    //Annotation Properties Data - Imperial
-    AnnotationProperties annotationPropertiesImperialInsertedPoint = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/InsertPoint/Imperial.json"))[0];
-
-    //Annotation Properties Data - Metric
-    AnnotationProperties annotationPropertiesMetricInsertedPoint = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/InsertPoint/Metric.json"))[0];
-
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-    private WaitHelper _waitHelper;
+
+    #endregion Private Variables
+
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private AnnotationProperties annotationPropertiesImperialInsertedPoint = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/InsertPoint/Imperial.json"))[0];
+    private AnnotationProperties annotationPropertiesMetricInsertedPoint = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/InsertPoint/Metric.json"))[0];
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+    private CanvasCoordinates xy500CanvasCoordinates = coordinates[14];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public InsertPointUnlinkedLengthAnnotationFeatureSteps
       (
       CanvasContextMenuHelper canvasContextMenuHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      WaitHelper waitHelper
+      CanvasAnnotationHelper canvasAnnotationHelper
       )
     {
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _waitHelper = waitHelper;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator inserts point to placed length run")]
     public void ThenTheEstimatorInsertsPointToPlacedLengthRun()
     {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
+      //coords to de-select existing annotation
+      int[] xyCoords = { xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord };
+
+      // coords to select annotation
+      int[] xyCoords1 = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addPoint");
-      //small nap to allow side panel to update before validation
-      _waitHelper.PowerNap();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
 
     [Then(@"the estimator validates the unlinked length with inserted point by the Annotation Properties Side Panel for (.*)")]

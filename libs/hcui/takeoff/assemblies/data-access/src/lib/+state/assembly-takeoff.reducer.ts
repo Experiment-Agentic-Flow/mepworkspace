@@ -81,7 +81,7 @@ export const assemblyTakeoffReducer = createReducer(
   })),
   on(AssemblyItemsAction.assemblyItemHowManyChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    const item = items.find((item) => item.itemId === action.itemId);
+    const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     if (!!item) {
       if (item.measureType == ItemMeasureType.Count) {
@@ -109,7 +109,7 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyItemHowOftenChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    const item = items.find((item) => item.itemId === action.itemId);
+    const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     if (!!item) {
       item.frequency = action.frequency;
@@ -138,7 +138,7 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyItemMeasureTypeChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    const item = items.find((item) => item.itemId === action.itemId);
+    const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     if (!!item) {
       let totalQuantity = 0;
@@ -236,7 +236,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyItemsAction.assemblyItemDeleted, (state, action) => {
-    const assemblyItems = state.assemblyItems.filter((assemblyItem) => assemblyItem.itemId !== action.itemId);
+    const assemblyItems = state.assemblyItems.filter((assemblyItem) => assemblyItem.assemblyItemId !== action.assemblyItemId);
 
     return {
       ...state,

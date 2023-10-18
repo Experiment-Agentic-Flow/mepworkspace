@@ -73,6 +73,8 @@ describe('AssemblyTakeoffEffects', () => {
 
   const mockAssemblyItem = () => {
     const assemblyItem: AssemblyItem = {
+      estimateLineItemId: 'id',
+      assemblyItemId: 'id1',
       frequency: 1,
       catalogNumber: 'cat-no',
       itemType: 'item-type',
@@ -286,17 +288,17 @@ describe('AssemblyTakeoffEffects', () => {
 
   describe('calculateAssemblyPriceLabor$', () => {
     const testCases = [
-      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ itemId: '1', frequency: 5 }) },
-      { action: AssemblyItemsAction.assemblyItemHowManyChanged({ itemId: '1', count: 5 }) },
+      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 5 }) },
+      { action: AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'id1', count: 5 }) },
       {
         action: AssemblyItemsAction.assemblyItemMeasureTypeChanged({
-          itemId: '1',
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Count,
         }),
       },
-      { action: AssemblyItemsAction.assemblyItemDeleted({ itemId: '1' }) },
+      { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
       { action: AssemblyAction.assemblyLengthChanged({ length: 1 }) },
-      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ itemId: '1', frequency: 1 })},
+      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 })},
       { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null}) },
       { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null}) },
       { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' }) },
@@ -311,7 +313,7 @@ describe('AssemblyTakeoffEffects', () => {
         );
 
         const assemblyState = {
-          assemblyItems: <any>[{ itemId: 123 }],
+          assemblyItems: <any>[{ itemId: '123' } as Partial<AssemblyItem>],
           assemblyCount: 5,
           assemblyLength: 10.56,
         } as AssemblyTakeoffState;
@@ -326,7 +328,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         // Assert
         expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56, 5, <any>[
-          { itemId: 123 },
+          { itemId: '123' } as Partial<AssemblyItem>,
         ]);
       }));
 
@@ -393,11 +395,11 @@ describe('AssemblyTakeoffEffects', () => {
       effect.calculateAssemblyPriceLabor$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ itemId: '1' }));
+      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }));
       tick(50);
-      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ itemId: '2' }));
+      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id2' }));
       tick(50);
-      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ itemId: '3' }));
+      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id3' }));
       tick(100);
 
       // Assert
