@@ -116,7 +116,7 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
     //return 'https://localhost:59445/copyjoborchestrators'
   },
-  get coyJobSagaHubConfig() {
+  get copyJobSagaHubConfig() {
     return {
       hubName: 'DuplicateHub',
       url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
@@ -160,7 +160,7 @@ export const environment: IEnvironment = {
   },
   get estimateDataURIV2() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
-    //return 'https://localhost:50013/estimatedata/v2/estimate/';
+    //return 'https://localhost:50013/estimatedata/v2/estimate';
   },
   get drawingCompareSettings() {
     return {

@@ -61,7 +61,7 @@ export const environment: IEnvironment = {
   contactsURI: 'https://dev-services.trimbleplatform.ninja/contacts/contact',
   contentPricingSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
-  coyJobSagaHubConfig: {
+  copyJobSagaHubConfig: {
     hubName: 'DuplicateHub',
     url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub'
 },

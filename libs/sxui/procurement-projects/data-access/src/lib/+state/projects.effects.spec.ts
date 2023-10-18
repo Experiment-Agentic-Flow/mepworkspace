@@ -58,6 +58,7 @@ describe('ProjectsEffects', () => {
   let mockBomLine: BomLineResponse;
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
   let mockBomLines: Paginated<BomLineResponse>;
+  let mockBoms: Paginated<BomModel>;
 
   beforeEach(() => {
     mockBom1 = {
@@ -136,6 +137,18 @@ describe('ProjectsEffects', () => {
       totalPages: 1
     } as Paginated<BomLineResponse>;
 
+    mockBoms = {
+      itemCount: 2,
+      items: [
+        mockBom1,
+        mockBom2
+    ] as BomModel[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 2,
+      totalPages: 1
+    } as Paginated<BomModel>;
+
     mockErpProjectsResponse = {
       itemCount: 2,
       items: [
@@ -203,15 +216,14 @@ describe('ProjectsEffects', () => {
     it('should fetch all BOMs and dispatch loadProjectsSuccess', () => {
       const service = TestBed.inject(BomService);
 
-      const expectedResult = [mockBom1, mockBom2];
-      service.getBoms = jasmine.createSpy('getBomList').and.returnValue(of([mockBom1, mockBom2]));
+      service.getBoms = jasmine.createSpy('getBomList').and.returnValue(of(mockBoms));
       let result;
       effects.loadBoms$.subscribe((action) => (result = action));
 
-      actions$.next(SxuiProjectsActions.loadBoms('id'));
+      actions$.next(SxuiProjectsActions.loadBoms({projectId: 'id', pageNumber: 1, pageSize: 1}));
 
       expect(service.getBoms).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SxuiProjectsActions.loadBomsSuccess({ boms: expectedResult }));
+      expect(result).toEqual(SxuiProjectsActions.loadBomsSuccess({ response: mockBoms }));
     });
 
     it('should dispatch loadBomsFailure action when error is thrown from getBomList() on the service ', () => {
@@ -221,7 +233,7 @@ describe('ProjectsEffects', () => {
       let result;
       effects.loadBoms$.subscribe((action) => (result = action));
 
-      actions$.next(SxuiProjectsActions.loadBoms(''));
+      actions$.next(SxuiProjectsActions.loadBoms({ projectId: '', pageNumber: 1, pageSize: 1 }));
 
       expect(service.getBoms).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.loadBomsFailure({ errorMessage: 'error' }));
