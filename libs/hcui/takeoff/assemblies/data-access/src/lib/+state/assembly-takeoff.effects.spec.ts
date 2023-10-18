@@ -316,7 +316,8 @@ describe('AssemblyTakeoffEffects', () => {
         description: undefined,
         itemId: undefined,
         items: [{
-          id: undefined,
+          estimateLineItemId: undefined,
+          assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
           catalog: undefined, 
           catalogNumber: undefined, 
           frequency: undefined, 

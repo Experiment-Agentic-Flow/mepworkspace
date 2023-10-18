@@ -136,7 +136,8 @@ export class AssemblyMapperService {
     }
 
     return {
-      id: item.id,
+      estimateLineItemId: item.id,
+      assemblyItemId: Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
       frequency: item.assemblyItemFrequency, //TODO: howOften
