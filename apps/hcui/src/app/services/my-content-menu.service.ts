@@ -28,7 +28,6 @@ export class MyContentMenuService {
       map(([featureData, license, applicationSettings]) => {
         const accessFavoriteNewUX = featureData.TruEst_DEV_FavouritesNewUX;
         const accessCraftTableEnabled =
-          featureData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
           this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,

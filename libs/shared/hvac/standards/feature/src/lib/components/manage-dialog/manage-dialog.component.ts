@@ -1,9 +1,16 @@
 import { Component, OnInit, Input } from '@angular/core';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { NgClass, NgIf, NgFor } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TranslocoModule } from '@ngneat/transloco';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @Component({
-  selector: 'mep-hvac-manage-dialog',
-  templateUrl: './manage-dialog.component.html',
-  styleUrls: ['./manage-dialog.component.scss']
+    selector: 'mep-hvac-manage-dialog',
+    templateUrl: './manage-dialog.component.html',
+    styleUrls: ['./manage-dialog.component.scss'],
+    standalone: true,
+    imports: [TranslocoModule, FormsModule, NgClass, SharedLegacyUiModule, NgIf, NgSelectModule, NgFor]
 })
 export class ManageDialogComponent implements OnInit {
   @Input() data: any;

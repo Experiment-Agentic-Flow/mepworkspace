@@ -33,7 +33,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
   getSearchConfigs() {
     this.assembliesContentSearchProvidersConfigs$ = combineLatest([
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
-      this.licenseFacade.featureCraftTableAssembly$,
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.licenseFacade.featureDevUkAssemblies$,
@@ -42,7 +41,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
       switchMap(
         ([
           customerRegion,
-          isCraftTableAssembliesEnabled,
           isRootFoldersLoaded,
           selectedEstimate,
           isUkAssembliesEnabled,
@@ -50,7 +48,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
           return forkJoin(
             this.getAssembliesContentSearchProviderConfigs(
               customerRegion,
-              isCraftTableAssembliesEnabled,
               isRootFoldersLoaded,
               selectedEstimate.industry,
               isUkAssembliesEnabled
@@ -64,7 +61,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
 
   private getAssembliesContentSearchProviderConfigs(
     customerRegion: string,
-    isCraftTableAssembliesEnabled: boolean,
     isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
     isUkAssembliesEnabled: boolean
@@ -100,7 +96,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     }
 
     if (
-      isCraftTableAssembliesEnabled &&
       isRootFoldersLoaded &&
       this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
         estimateIndustry,
