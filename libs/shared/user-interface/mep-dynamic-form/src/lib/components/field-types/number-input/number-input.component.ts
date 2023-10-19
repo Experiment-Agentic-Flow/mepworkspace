@@ -20,9 +20,6 @@ export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConf
   }
 
   onInput(e) {
-    if (e.component._formattedValue == '0' && e.component._lastKey == 'Backspace'){
-      e.component.reset();
-    }
     const inputValue = e.event.currentTarget.value;
     const maxIntegerDigits = this.props.maxIntegerDigits > 0 ? this.props.maxIntegerDigits : 0;
 
