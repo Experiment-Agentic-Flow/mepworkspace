@@ -48,11 +48,9 @@ export class AssembliesStateService extends StateService {
       })
     );
 
-    this.isAssembliesTakeoffEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-      withLatestFrom(this.applicationSettingsFacade.applicationSettings$),
-      map(([featureFlagData, applicationSettings]) => {
+    this.isAssembliesTakeoffEnabled$ = this.applicationSettingsFacade.applicationSettings$.pipe(
+      map((applicationSettings) => {
         return (
-          featureFlagData.TruEst_CraftTableAssemblyTakeoff &&
           this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
             applicationSettings.region,
