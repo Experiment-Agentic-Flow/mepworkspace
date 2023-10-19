@@ -120,18 +120,12 @@ describe('AssembliesStateService', () => {
   });
 
   [
-    { featureFlag: true, checkRegionWithIndustries: true, isAssembliesTakeoffEnabled: true },
-    { featureFlag: true, checkRegionWithIndustries: false, isAssembliesTakeoffEnabled: false },
-    { featureFlag: false, checkRegionWithIndustries: true, isAssembliesTakeoffEnabled: false },
-    { featureFlag: false, checkRegionWithIndustries: false, isAssembliesTakeoffEnabled: false },
+    { checkRegionWithIndustries: true, isAssembliesTakeoffEnabled: true },
+    { checkRegionWithIndustries: false, isAssembliesTakeoffEnabled: false },
   ].forEach((testCase) => {
     describe('isAssembliesTakeoffEnabled', () => {
-      it(`should provide value ${testCase.isAssembliesTakeoffEnabled} when CraftTableAssemblyTakeoff when
-          feature flag is ${testCase.featureFlag},
+      it(`should provide value ${testCase.isAssembliesTakeoffEnabled}
           checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
-        licenseFacade.featureFlagData$ = of({
-          TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag,
-        } as FeatureToggleData);
 
         (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
           testCase.checkRegionWithIndustries
