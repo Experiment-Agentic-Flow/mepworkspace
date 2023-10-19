@@ -33,7 +33,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
     };
     const licenseFacadeStub = {
       featureItemManager$: of(true),
-      featureCraftTableAssembly$: of(false),
       featureHvacIndustry$: of(false),
       featureTopazDiscoveryUK$: of(false),
       featureDevTopazDiscoveryNAMech$: of(false),
@@ -109,7 +108,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
-      licenseFacade.featureCraftTableAssembly$ = of(true);
       licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
       assembliesFacade.isRootFoldersLoaded$ = of(true);
 
@@ -146,7 +144,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
-      licenseFacade.featureCraftTableAssembly$ = of(true);
       assembliesFacade.isRootFoldersLoaded$ = of(true);
 
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
@@ -182,7 +179,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
-      licenseFacade.featureCraftTableAssembly$ = of(false);
       assembliesFacade.isRootFoldersLoaded$ = of(false);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
@@ -232,7 +228,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
-        licenseFacade.featureCraftTableAssembly$ = of(true);
         licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
         licenseFacade.featureDevUkAssemblies$ = of(true);
         assembliesFacade.isRootFoldersLoaded$ = of(true);
@@ -270,7 +265,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
-      licenseFacade.featureCraftTableAssembly$ = of(false);
       licenseFacade.featureDevUkAssemblies$ = of(true);
       assembliesFacade.isRootFoldersLoaded$ = of(false);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
