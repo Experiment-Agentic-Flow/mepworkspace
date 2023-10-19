@@ -7,17 +7,33 @@ import { BomListAllGridColumnDefinition } from './bom-list-all-grid-column-defin
  **/
 @Injectable()
 export class BomListAllGridConfig {
-  options: MEPGridOptions;
+  private allowedPageSizes: number[] = [25, 50, 100];
 
   constructor(private columnDefinitions: BomListAllGridColumnDefinition) {
-    this.options = createGridOptions({
-      columns: this.getGridColumns(),
-    });
   }
 
-  getGridOptions = (): MEPGridOptions => {
-    return this.options;
-  };
+  getGridOptions = (): MEPGridOptions =>
+    createGridOptions({
+      columns: this.getGridColumns(),
+      paging: this.getPagingConfig(),
+      pager: this.getPagerConfig(),
+    });
+
+  private getPagingConfig() {
+    return {
+      enabled: true,
+      pageIndex: 0,
+      pageSize: this.allowedPageSizes[0]
+    }
+  }
+
+  private getPagerConfig() {
+    return {
+      allowedPageSizes: this.allowedPageSizes,
+      showPageSizeSelector: true,
+      visible: true
+    }
+  }
 
   private getGridColumns() {
     return [
