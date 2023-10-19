@@ -6,6 +6,7 @@ import {
   DxDropDownBoxModule,
   DxFileUploaderModule,
   DxListModule,
+  DxMenuModule,
   DxNumberBoxModule,
   DxPopupModule,
   DxSelectBoxModule,
@@ -56,6 +57,7 @@ import { CurateSearchComponent } from './components/add-fitting-tab/curate-searc
     SysQueSharedUiModule,
     DxDropDownBoxModule,
     DxSelectBoxModule,
+    DxMenuModule
   ],
   declarations: [
     ShiftSegmentComponent,
