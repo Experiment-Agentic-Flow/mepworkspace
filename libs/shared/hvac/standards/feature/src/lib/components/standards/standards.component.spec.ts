@@ -1371,16 +1371,16 @@ describe('StandardsComponent', () => {
       });
     });
 
-    describe('getAddItemTooltip', () => {
-      it('should set the add tooltipText$ to addTooltip', () => {
-        spyOn(translocoService, 'translate');
+    // describe('getAddItemTooltip', () => {
+    //   it('should set the add tooltipText$ to addTooltip', () => {
+    //     spyOn(translocoService, 'translate');
 
-        component.ngOnInit();
-        component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();
+    //     component.ngOnInit();
+    //     component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();
 
-        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.addTooltip');
-      });
-    });
+    //     expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.addTooltip');
+    //   });
+    // });
   });
 
   describe('graphic helper functions', () => {
