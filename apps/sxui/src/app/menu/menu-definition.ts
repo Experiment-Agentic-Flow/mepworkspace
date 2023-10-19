@@ -34,7 +34,7 @@ export class MenuDefinition {
       id: 'menuMyBoms',
       text: this.translocoService.translate('leftNavigation.myBoms'),
       link: 'myboms',
-      icon: 'icon-shopping-cart.svg',
+      icon: 'icon-boms.svg',
       items: [],
     };
   }
