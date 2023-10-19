@@ -6,6 +6,7 @@
     "takeoffItem": "Ajouter un article",
     "cancel": "Annuler",
     "commit": "Valider",
+    "saveChanges": "Sauvegarder les modifications",
     "sizeRequired": "Veuillez entrer une dimension"
   },
   "takeoffPricingAndLabor": {
