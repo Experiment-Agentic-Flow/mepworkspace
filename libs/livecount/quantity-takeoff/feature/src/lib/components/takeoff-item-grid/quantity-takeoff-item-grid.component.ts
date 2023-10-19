@@ -555,11 +555,4 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: this.currentGridStateInfo, groupInfo: this.groupKeys });
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
-
-  compareAccounts = (item, selected) => {
-
-    console.log('compare item ', item)
-    console.log('compare selected ', selected)
-    return false
-  }
 }

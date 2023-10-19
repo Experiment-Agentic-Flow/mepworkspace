@@ -6,7 +6,7 @@
       [clearable]="false"
       [searchable]="false"
       [items]="viewGroups"
-      groupBy="sourceItems"
+      groupBy="childItems"
       (change)="viewSelectionChange($event)"
     >
       <ng-template ng-label-tmp let-item="item">
@@ -22,7 +22,7 @@
           <i *ngIf="item.expanded" class="menu-toggle-arrow center ticons ticons-arrow_drop_down"></i>
 
           <span class="view-group-header"> {{ item.headerName }} </span>
-          <span class="grouped-views-count"> ({{ item.sourceItems.length }})</span>
+          <span class="grouped-views-count"> ({{ item.childItems.length }})</span>
         </div>
       </ng-template>
 
