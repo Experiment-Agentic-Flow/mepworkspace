@@ -17,18 +17,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
-  public currentProjectId: string;
   loadBoms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBoms),
       switchMap((action) => {
-        return this.bomService.getBoms(action.projectId).pipe(
-          map((bomList) => {
-            this.currentProjectId = action.projectId;
-            return SxuiProjectsActions.loadBomsSuccess({ boms: bomList });
+        return this.bomService.getBoms(action.projectId, action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            return SxuiProjectsActions.loadBomsSuccess({ response: response });
           }),
           catchError((error) => {
-            console.error('Boms Load Error', error);
             return of(SxuiProjectsActions.loadBomsFailure({ errorMessage: error }));
           })
         );
@@ -148,7 +145,6 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
-
   loadBomLines$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBomLines),
@@ -221,6 +217,26 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           }),
           catchError((error) => {
             return of(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteBom$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.deleteBom),
+      switchMap((action) => {
+        return this.bomService.deleteBom(action.bomId).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return SxuiProjectsActions.deleteBomSuccess({ bomId: action.bomId });
+            } else  {
+              return SxuiProjectsActions.deleteBomFailure({ errorMessage: '' });
+            }
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.deleteBomFailure({ errorMessage: error }));
           })
         );
       })

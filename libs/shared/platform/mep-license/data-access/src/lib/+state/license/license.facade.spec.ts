@@ -540,22 +540,6 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureDeleteTakeoffSaga$ should return TruEst_Dev_DeleteTakeoff_Saga FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_Dev_DeleteTakeoff_Saga: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureDeleteTakeoffSaga$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
     it('featureDevWorkbenchDrilldowns$ should return TruEst_DEV_WorkbenchDrilldowns FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
@@ -646,6 +630,22 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featurePrimaryDrawingWindow$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureDevFavouritesNewUX$ should return TruEst_DEV_FavouritesNewUX FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_FavouritesNewUX: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevFavouritesNewUX$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });

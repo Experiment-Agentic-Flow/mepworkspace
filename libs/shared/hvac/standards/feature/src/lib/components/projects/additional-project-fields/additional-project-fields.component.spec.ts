@@ -11,27 +11,25 @@ describe('AdditionalProjectFieldsComponent', () => {
   beforeEach(async () => {
     const formBuilder:FormBuilder = new FormBuilder();
     await TestBed.configureTestingModule({
-      declarations: [AdditionalProjectFieldsComponent],
-      imports: [TranslocoTestingModule,ReactiveFormsModule, FormsModule],
-      providers: [
+    imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule, AdditionalProjectFieldsComponent],
+    providers: [
         {
-          provide: AdditionalProjectFieldsService,
-          useFactory: () =>
-            MockService(AdditionalProjectFieldsService, {
-              getProjectForm() {
-                return formBuilder.group({
-                  estimator: [],
-                  projectManager:[],
-                  internalProjectId:[],
-                  accountProjectId:[],
-                  erpJobCode:[]
-                });
-              },
+            provide: AdditionalProjectFieldsService,
+            useFactory: () => MockService(AdditionalProjectFieldsService, {
+                getProjectForm() {
+                    return formBuilder.group({
+                        estimator: [],
+                        projectManager: [],
+                        internalProjectId: [],
+                        accountProjectId: [],
+                        erpJobCode: []
+                    });
+                },
             }),
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
   });
 
   it('should create', () => {

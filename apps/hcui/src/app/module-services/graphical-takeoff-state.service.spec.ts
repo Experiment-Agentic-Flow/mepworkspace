@@ -73,9 +73,6 @@ describe('GraphicalTakeoffStateService', () => {
       isUkLicenseFlag$: of(false),
       featureAutomaticFittings$: of(),
       license$: of(),
-      get featureDeleteTakeoffSaga$() {
-        return EMPTY;
-      },
       featureDevAutomaticFittingsPreview$: of(),
     };
 
@@ -493,19 +490,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       const emit = [];
       subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set isDeleteTakeoffSagaEnabled$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(testcase));
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.isDeleteTakeoffSagaEnabled$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });

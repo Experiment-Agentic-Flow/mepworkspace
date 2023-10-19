@@ -6,15 +6,11 @@
   mepSpinnerPosition="centre"
 >
 
-  <mep-grid *ngIf="hasFavoriteItems; else showNoItems"
+  <mep-grid
     id="favoriteItemsGrid"
     [gridOptions]="gridOptions"
     (selectedRowEvent)="onFavoriteItemSelected($event)"
   ></mep-grid>
-
-  <ng-template #showNoItems>
-    <mep-no-items *ngIf="!hasFavoriteItems" [message]="'itemManagerFeature.favorites.noFavoriteItemsMessage' | transloco"></mep-no-items>
-  </ng-template>
 
   <mep-slider-panel
     id="favoriteItemsSearch"

@@ -121,15 +121,29 @@ describe('BomService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should get boms', () => {
+  ['', null, undefined].forEach((projectId) => {
+    it('should get boms', () => {
+      const service: BomService = TestBed.inject(BomService);
+      const configStub: BomConfig = TestBed.inject(BomConfig);
+      configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      service.getBoms(projectId, 1, 20).subscribe();
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms?PageNumber=1&PageSize=20');
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  it('should get boms by projectId', () => {
     const service: BomService = TestBed.inject(BomService);
     const configStub: BomConfig = TestBed.inject(BomConfig);
     configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
 
-    service.getBoms('id').subscribe();
+    service.getBoms('id', 1 , 100).subscribe();
 
     const httpTestingController = TestBed.inject(HttpTestingController);
-    const req = httpTestingController.expectOne('http://contentprocurementmanager/bom/id');
+    const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms?PageNumber=1&PageSize=100&ProjectId=id');
     expect(req.request.method).toEqual('GET');
   });
 
@@ -142,18 +156,6 @@ describe('BomService', () => {
 
     const httpTestingController = TestBed.inject(HttpTestingController);
     const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms/id');
-    expect(req.request.method).toEqual('GET');
-  });
-
-  it('should get boms count', () => {
-    const service: BomService = TestBed.inject(BomService);
-    const configStub: BomConfig = TestBed.inject(BomConfig);
-    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
-
-    service.getBomsCount('id').subscribe();
-
-    const httpTestingController = TestBed.inject(HttpTestingController);
-    const req = httpTestingController.expectOne('http://contentprocurementmanager/bom/count/id');
     expect(req.request.method).toEqual('GET');
   });
 
@@ -355,6 +357,29 @@ describe('BomService', () => {
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
       expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
+    });
+  });
+
+  describe('deleteBom', () => {
+    it('should delete bom', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      const bomId = 'bom-line-id-1';
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(BomService);
+
+
+      const results = [];
+
+      subject.deleteBom(bomId).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/boms/${bomId}`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/boms/${bomId}`);
     });
   });
 });

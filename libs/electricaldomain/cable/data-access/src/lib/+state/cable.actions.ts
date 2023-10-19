@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
-    CableConfig, ReducedNeutral, MaxDisconnectionTimeMode } from './cable.models';
+    CableConfig, ReducedNeutral, MaxDisconnectionTimeMode, GroupingArrangement } from './cable.models';
 import { ApplyResponse, Phase } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
@@ -67,6 +67,7 @@ export const setIsSpacedMoreThanTwo = createAction('[Set Is Spaced More Than Two
 
 export const setNoGroupedCircuits = createAction('[Set No. of Grouped Circuits]', props<{noGroupedCircuits: number}>());
 export const setLiableToSimOverload = createAction('[Set Liable to Simulated Overload]', props<{isLiableToSimOverload: boolean}>());
+export const setGroupingArrangement = createAction('[Set Grouping Arrangement]', props<{groupingArrangement: GroupingArrangement}>());
 
 export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
 export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());

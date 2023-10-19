@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { StateService } from '../application-services/state.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-favorite-lists-container',
@@ -11,7 +11,6 @@ import { StateService } from '../application-services/state.service';
   styleUrls: ['./favorite-lists-container.component.scss'],
 })
 export class FavoriteListsContainerComponent {
-  private unsubscribe$ = new Subject<void>();
   availableIndustries: DiscriminatorIndustry[] = [];
   private defaultCategory = 'Favorites';
   categories: string[];
@@ -19,10 +18,15 @@ export class FavoriteListsContainerComponent {
   ngOnInit(): void {}
 
   constructor(private favoriteListsFacade: FavoriteListsFacade, private stateService: StateService) {
-    this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      this.availableIndustries = settings.selectedIndustries;
-    });
-    this.favoriteListsFacade.activeIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeIndustry) => {
+    combineLatest([this.stateService.hvacFeatureEnabled$, this.stateService.applicationSettings$])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([hvacFeatureEnabled, settings]) => {
+        this.availableIndustries = hvacFeatureEnabled
+          ? settings.selectedIndustries
+          : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
+      });
+
+    this.favoriteListsFacade.activeIndustry$.pipe(takeUntilDestroyed()).subscribe((activeIndustry) => {
       this.categories = [this.defaultCategory, DiscriminatorIndustry[activeIndustry]];
     });
   }
@@ -32,7 +36,6 @@ export class FavoriteListsContainerComponent {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe$.next();
     this.favoriteListsFacade.clearState();
   }
 }
