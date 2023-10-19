@@ -29,6 +29,16 @@ export class MenuDefinition {
     };
   }
 
+  myBoms(): Menu {
+    return {
+      id: 'menuMyBoms',
+      text: this.translocoService.translate('leftNavigation.myBoms'),
+      link: 'myboms',
+      icon: 'icon-shopping-cart.svg',
+      items: [],
+    };
+  }
+
   search(): Menu {
     return {
       id: 'menuSearch',
