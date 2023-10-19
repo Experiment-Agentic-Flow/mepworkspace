@@ -1,6 +1,7 @@
 import { Component, OnInit, EventEmitter, Input, Output} from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
+import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'sysque-system-options',
@@ -62,14 +63,14 @@ export class SysqueSystemOptionsComponent {
 
   showAlertInput() {
     this.showClose = false;
-    this.alertType = 'info';
+    this.alertType = AlertType.Info;
     this.alertMessage =  "<strong>Hint</strong>" + "  " + "Name must start with alphabetic character";
   }
 
   showAlertSelection() {
     this.showAlert();    
     this.showClose = true;
-    this.alertType = 'warning';
+    this.alertType = AlertType.Warning;
     this.alertMessage = "<strong>Failure</strong>" + "  " + "Please select System Type";
   }
 
