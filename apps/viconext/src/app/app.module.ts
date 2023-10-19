@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   QuantityTakeoffDataAccessModule,
   StateService as QuantityTakeoffDataAccessStateServiceInterface,
@@ -167,7 +166,6 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    HcuiEstimatesDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),

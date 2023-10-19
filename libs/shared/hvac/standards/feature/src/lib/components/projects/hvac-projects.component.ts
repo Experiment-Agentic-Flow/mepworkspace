@@ -1,11 +1,10 @@
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { SharedPlatformProjectsFeatureModule, ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-    MEPToolbarItem,
-    defaultCreateToolbarItem,
-    defaultSelectToolbarItem,
+  MEPToolbarItem,
+  defaultSelectToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -13,11 +12,18 @@ import { combineLatest } from 'rxjs/operators';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
 
 @Component({
   selector: 'mep-csui-projects',
   templateUrl: './hvac-projects.component.html',
   styleUrls: ['./hvac-projects.component.scss'],
+  standalone: true,
+  imports: [
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SharedPlatformProjectsFeatureModule,
+    AdditionalProjectFieldsComponent,
+  ],
 })
 export class HvacProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
@@ -42,7 +48,7 @@ export class HvacProjectsComponent implements OnInit {
     private projectsFacade: ProjectsFacade,
     private translocoService: TranslocoService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.setProjectToolbarItems();

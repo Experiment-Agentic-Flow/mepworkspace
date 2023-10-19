@@ -888,19 +888,6 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set isDeleteTakeoffSagaEnabled$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(testcase));
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.isDeleteTakeoffSagaEnabled$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
     it('should set isDeleteTakeoffSuccessfully$', () => {
       const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
       spyOnProperty(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(testcase));

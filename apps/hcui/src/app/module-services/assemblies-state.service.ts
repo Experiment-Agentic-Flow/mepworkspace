@@ -33,13 +33,11 @@ export class AssembliesStateService extends StateService {
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_Access3DViewer));
-    const license$ = this.licenseFacade.license$;
     this.supportedRegionIndustries = environment.workbenchRegionsIndustries
-    this.accessCraftTableEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-      withLatestFrom(license$, this.applicationSettingsFacade.applicationSettings$),
-      map(([featureFlagData, license, applicationSettings]) => {
+    this.accessCraftTableEnabled$ = this.licenseFacade.license$.pipe(
+      withLatestFrom(this.applicationSettingsFacade.applicationSettings$),
+      map(([license, applicationSettings]) => {
         return (
-          featureFlagData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
           this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,

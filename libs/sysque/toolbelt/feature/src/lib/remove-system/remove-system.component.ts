@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
 
 @Component({
@@ -20,7 +20,6 @@ export class RemoveSystemComponent {
   isCreatretButtonDisabled: boolean = true;
   systemName: string = '';
   removeSystemName : RemoveSystem;
-  constructor() { }
 
   closeWindow() {
     this.visible = false;

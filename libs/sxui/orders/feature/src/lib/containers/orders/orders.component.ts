@@ -666,12 +666,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges$.next(false);
-      this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendSuccess`));
+      this.toastService.success(
+        this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendSuccess`),
+        this.isQuote ? 'sendQuoteToastSuccess' : 'sendOrderToastSuccess'
+      );
     });
 
     this.ordersFacade.isSendOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendFailure`));
+      this.toastService.error(
+        this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendFailure`),
+        this.isQuote ? 'sendQuoteToastError' : 'sendOrderToastError'
+      );
     });
   }
 

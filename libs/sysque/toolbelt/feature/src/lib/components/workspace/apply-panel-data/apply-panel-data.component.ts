@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { PanelDataService } from './panel-data.service';
 
 @Component({
@@ -63,7 +63,6 @@ export class ApplyPanelDataComponent {
     this.paneldata = this.paneldata.filter(x => x.project == projectName);
   }
 
-
   getCircuitData(projectName: string, panelName: string) {
     this.loadcircuitdata();
     this.circuitdata = this.circuitdata.filter(x => x.project == projectName
@@ -74,10 +73,12 @@ export class ApplyPanelDataComponent {
     return this.panelservice.getpaneldata().subscribe(panelList => this.paneldata = panelList)
 
   }
+
   loadcircuitdata() {
     return this.panelservice.getcircuitdata().subscribe(circuitList => this.circuitdata = circuitList)
   }
-  savedata(event) {
+  
+  savedata() {
     this.height = 550;
   }
 }

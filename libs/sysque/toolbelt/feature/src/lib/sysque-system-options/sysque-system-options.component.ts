@@ -8,7 +8,7 @@ import { SystemCategories } from '../models/system-categories';
   styleUrls: ['./sysque-system-options.component.scss'],
 })
 
-export class SysqueSystemOptionsComponent implements OnInit {
+export class SysqueSystemOptionsComponent {
   @Input() visible: boolean;
   @Input() button: string;
   @Input() width: number;
@@ -26,10 +26,6 @@ export class SysqueSystemOptionsComponent implements OnInit {
   alertHeight = 385;
   nonAlertHeight = 331;
   showOrNotShow = false;
-
-  constructor() { }
-
-  ngOnInit() { }
 
   onUserInputChanged() {
     this.validateCreateButton();

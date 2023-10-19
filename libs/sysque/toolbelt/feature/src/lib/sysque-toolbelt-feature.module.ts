@@ -10,10 +10,8 @@ import {
   DxPopupModule,
   DxSelectBoxModule,
   DxSwitchModule,
-  DxTemplateHost,
   DxTemplateModule,
-  DxScrollViewModule
- 
+  DxScrollViewModule,
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -33,9 +31,12 @@ import { CableTraySystemComponent } from './components/system-options/cable-tray
 import { SelectSystemComponent } from './components/select-system/select-system.component';
 import { PanelSystemComponent } from './components/system-options/panel-system/panel-system.component';
 import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
-import { SysqueCheckBoxContainerComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-check-box-container/sysque-check-box-container.component';
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
+import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
+import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
+import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
+import { CurateSearchComponent } from './components/add-fitting-tab/curate-search/curate-search.component';
 
 @NgModule({
   imports: [
@@ -71,11 +72,13 @@ import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data
     PanelSystemComponent,
     CategoryScopeComponent,
     RootPathSelectorComponent,
-    
     ApplyPanelDataComponent,
-
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent
+    RemoveSystemComponent,
+    ConfigurationLocationComponent,
+    AddFittingTabComponent,
+    CurateSearchComponent,
+    ConvertOptionsComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -91,7 +94,11 @@ import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data
     PanelSystemComponent,
     CableTraySystemComponent,
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent
+    RemoveSystemComponent,
+    ConfigurationLocationComponent,
+    AddFittingTabComponent,
+    CurateSearchComponent,
+    ConvertOptionsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

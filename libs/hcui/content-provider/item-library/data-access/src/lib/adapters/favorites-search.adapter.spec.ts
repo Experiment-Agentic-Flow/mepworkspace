@@ -6,22 +6,29 @@ import { MyContentDataAccessConfig } from '../config/my-content-access.config';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { StateService } from '../application-services/state.service';
+import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('FavoritesSearchAdapter', () => {
-  const config: MyContentDataAccessConfig = {
-    itemLibraryURI: 'http://Test-Favorites',
-    itemManagerFolderURI: 'http://Test-Favorites/folders',
-    favoriteURI: 'http://Test-Favorite',
-  };
-  const favoritesSearchServiceStub = <FavoritesSearchService>{
-    loadFavoriteLists() {},
-  };
+  beforeEach(async () => {
+    const config: MyContentDataAccessConfig = {
+      itemLibraryURI: 'http://Test-Favorites',
+      itemManagerFolderURI: 'http://Test-Favorites/folders',
+      favoriteURI: 'http://Test-Favorite',
+    };
+    const favoritesSearchServiceStub = <FavoritesSearchService>{
+      loadFavoriteLists() {},
+    };
+    const stateServiceStub = <any>{
+      selectedEstimate$: of(),
+    };
+    const contentListManagementServiceStub = <ContentListManagementService>{
+      loadLists([]) {},
+    };
+    const licenseFacade = <LicenseFacade>{
+      featureDevFavouritesNewUX$: of(false),
+    };
 
-  const stateServiceStub = <any>{
-    selectedEstimate$: of(),
-  };
-
-  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -29,6 +36,8 @@ describe('FavoritesSearchAdapter', () => {
         { provide: MyContentDataAccessConfig, useFactory: () => config },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: FavoritesSearchService, useFactory: () => favoritesSearchServiceStub },
+        { provide: ContentListManagementService, useFactory: () => contentListManagementServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
   });
@@ -329,6 +338,69 @@ describe('FavoritesSearchAdapter', () => {
     it('should be configured to not support results filtering', () => {
       const subject = TestBed.inject(FavoritesSearchAdapter);
       expect(subject.resultsFilteringSupported).toEqual(false);
+    });
+  });
+
+  describe('TruEst_DEV_FavouritesNewUX ON', () => {
+    describe('loadFilterCategories()', () => {
+      ['Electrical', 'Mechanical'].forEach((industry) => {
+        it('should return favorite lists that matches the industry of the selected estimate', () => {
+          const mockFavorite = <any>{ id: 'abc123', description: 'favetyfave', industry: industry };
+          const mockFavorite2 = <any>{ id: 'def456', description: 'flavetyflave', industry: industry };
+          const mockFavoriteList = [mockFavorite, mockFavorite2];
+          const mockSelectedEstimate = <any>{ industry: industry };
+
+          const contentListManagementServiceStub = TestBed.inject(ContentListManagementService);
+          const listsSpy = spyOn(contentListManagementServiceStub, 'loadLists').and.returnValue(of(mockFavoriteList));
+
+          const stateServiceStub = TestBed.inject(StateService);
+          stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
+
+          const licenseFacade = TestBed.inject(LicenseFacade);
+          licenseFacade.featureDevFavouritesNewUX$ = of(true);
+
+          const subject = TestBed.inject(FavoritesSearchAdapter);
+
+          let emits = [];
+
+          subject.loadFilterCategories().subscribe((results) => (emits = results));
+
+          expect(listsSpy).toHaveBeenCalled();
+          expect(emits.length).toEqual(2);
+          expect(emits[0].filterKey).toEqual('abc123');
+          expect(emits[1].filterKey).toEqual('def456');
+        });
+      });
+    });
+
+    describe('loadFilterSubCategories()', () => {
+      it('should return an empty list', () => {
+        const mockFavorite = <any>{
+          id: 'def456',
+          description: 'flavetyflave',
+          industry: 'Electrical',
+          parentId: 'abc123',
+        };
+        const mockSelectedEstimate = <any>{ industry: 'Electrical' };
+
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
+
+        const contentListManagementServiceStub = TestBed.inject(ContentListManagementService);
+        const listsSpy = spyOn(contentListManagementServiceStub, 'loadLists').and.returnValue(of([mockFavorite]));
+
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDevFavouritesNewUX$ = of(true);
+
+        const subject = TestBed.inject(FavoritesSearchAdapter);
+        let emits = [];
+
+        subject.loadFilterSubCategories('abc123', '').subscribe((results) => (emits = results));
+
+        expect(listsSpy).toHaveBeenCalled();
+        expect(emits.length).toEqual(1);
+        expect(emits[0].filterKey).toEqual('def456');
+      });
     });
   });
 });

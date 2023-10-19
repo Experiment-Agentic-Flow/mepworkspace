@@ -157,4 +157,10 @@ describe('ElectricalToolbelComponent', () => {
 
     expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
   });  
+
+  it('should not dispatch the ShowSysquePopupAction when dialog is null', () => {
+    jest.spyOn(component.store, 'dispatch');
+    component.showSysquePopup({ itemData: { itemName: 'Test Item' } });
+    expect(component.store.dispatch).not.toHaveBeenCalled();
+  });
 });
