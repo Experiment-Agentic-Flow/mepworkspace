@@ -359,4 +359,27 @@ describe('BomService', () => {
       expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
     });
   });
+
+  describe('deleteBom', () => {
+    it('should delete bom', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      const bomId = 'bom-line-id-1';
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(BomService);
+
+
+      const results = [];
+
+      subject.deleteBom(bomId).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/boms/${bomId}`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/boms/${bomId}`);
+    });
+  });
 });

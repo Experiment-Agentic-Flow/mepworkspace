@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -407,6 +408,42 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       component.ngOnInit();
 
       expect(component._selectedScaleId).toEqual('test-scale-2');
+    });
+
+    it('should disable dimension tool if drawing scale is isometric', () => {
+      scalesService.selectedScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
+
+      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
+      createComponent();
+      component.nonTakeoffTools.push(dimensionTool);
+
+      component.ngOnInit();
+
+      expect(dimensionTool.enabled).toBeFalse();
+    });
+
+    it('should disable dimension tool if drawing scale is not set', () => {
+      scalesService.selectedScale$ = of(undefined);
+
+      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
+      createComponent();
+      component.nonTakeoffTools.push(dimensionTool);
+
+      component.ngOnInit();
+
+      expect(dimensionTool.enabled).toBeFalse();
+    });
+
+    it('should enable dimension tool if drawing scale is not isometric', () => {
+      scalesService.selectedScale$ = of({ scaleType: ScaleType.Imperial } as Scale);
+
+      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
+      createComponent();
+      component.nonTakeoffTools.push(dimensionTool);
+
+      component.ngOnInit();
+
+      expect(dimensionTool.enabled).toBeTrue();
     });
   });
 

@@ -134,7 +134,6 @@ describe('ItemManagerListComponent', () => {
       loadItemListParts() {},
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) {},
-      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       onOpen() {},
       setClearForm(clearForm: boolean) {},
       updateCreateItemFormState(event) {},
@@ -821,35 +820,6 @@ describe('ItemManagerListComponent', () => {
       component.ngOnDestroy();
 
       expect(component.alive).toEqual(false);
-    });
-  });
-
-  describe('setToolbarItems', () => {
-    it('should call translate for create, edit, delete', () => {
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.setToolbarItems();
-
-      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.delete');
-      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.edit');
-      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.createItem');
-    });
-
-    it('should set 3 items on component.toolbarItems', () => {
-      component.setToolbarItems();
-
-      expect(component.toolbarItems.length).toEqual(3);
-    });
-
-    it('should set disableItem$ to the correct behaviour subject', () => {
-      component.setToolbarItems();
-
-      expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
-      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
-      component.toolbarItems[2].disableItem$.subscribe((value) => {
-        expect(value).toBe(false);
-      });
     });
   });
 });

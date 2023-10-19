@@ -27,7 +27,18 @@
       "createdBy": "Erstellt von",
       "lastUpdatedDate": "Zuletzt aktualisiert",
       "noData": "Keine Daten",
-      "dateFormat": "dd.MM.yyyy"
+      "dateFormat": "dd.MM.yyyy",
+      "deleteBom": "Delete BOM?",
+      "deleteBomTooltipText": "Delete BOM",
+      "cannotDeleteBOM": "BOM Cannot Be Deleted",
+      "deleteBomPermanently": "This will permanently delete this BOM",
+      "deleteBomWarning": "BOMs associated with a quote or order cannot be deleted",
+      "deleteBomSelectRow": "To delete a BOM, select a row first",
+      "deleteBOMSuccessMessage": "BOM was successfully deleted",
+      "deleteBOMFailed": "Error deleting BOM",
+      "cancel": "Cancel",
+      "yesDelete": "Yes, Delete",
+      "close": "Close"
     },
     "bomGrid": {
       "manufacturer": "Hersteller",
@@ -150,8 +161,8 @@
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
-    "internalProjectId": "Enter internal poject id",
-    "accountProjectId": "Enter account project id"
+    "internalProjectId": "Enter internal project ID",
+    "accountProjectId": "Enter account project ID"
   },
   "address": {
     "address1": "Address Line 1",

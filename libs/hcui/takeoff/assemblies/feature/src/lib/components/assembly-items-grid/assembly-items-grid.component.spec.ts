@@ -19,6 +19,8 @@ describe('AssemblyItemsGridComponent', () => {
 
   const assemblyItemsSubject = new BehaviorSubject<AssemblyItem[]>([
     {
+      estimateLineItemId: 'eliid1',
+      assemblyItemId: 'id1',
       itemId: 'item1',
       itemType: 'item-type' ,
       catalog: Catalog.Assemblies,
@@ -381,6 +383,8 @@ describe('AssemblyItemsGridComponent', () => {
 
     assemblyItemsSubject.next([
       {
+        estimateLineItemId: 'eliid1',
+        assemblyItemId: 'id1',
         itemId: 'item1',
         catalog: Catalog.Assemblies,
         itemDescription: 'test1',
@@ -401,6 +405,8 @@ describe('AssemblyItemsGridComponent', () => {
 
     expect(component.gridOptions.dataSource).toEqual([
       {
+        estimateLineItemId: 'eliid1',
+        assemblyItemId: 'id1',
         itemId: 'item1',
         itemType: 'item-type',
         catalog: Catalog.Assemblies,
@@ -553,10 +559,10 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = { changes: [{ data: { quantity: 5 }, key: { itemId: '1' } }] };
+      const event = { cancel: false, changes: [{ data: { quantity: 5 }, key: { assemblyItemId: 'id1' } }] };
       component.onSaving(event);
 
-      expect(assemblyItemsFacade.itemCountChanged).toHaveBeenCalledWith('1', 5);
+      expect(assemblyItemsFacade.itemCountChanged).toHaveBeenCalledWith('id1', 5);
     });
 
     it('should call itemsCountChanged if an items quantity is changed to zero', () => {
@@ -568,10 +574,10 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = { changes: [{ data: { quantity: 0 }, key: { itemId: '1' } }] };
+      const event = { cancel: false, changes: [{ data: { quantity: 0 }, key: { assemblyItemId: 'id1' } }] };
       component.onSaving(event);
 
-      expect(assemblyItemsFacade.itemCountChanged).toHaveBeenCalledWith('1', 0);
+      expect(assemblyItemsFacade.itemCountChanged).toHaveBeenCalledWith('id1', 0);
     });
 
     it('should call itemsFrequencyChange if an items frequency is changed', () => {
@@ -583,10 +589,10 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = { changes: [{ data: { frequency: 10 }, key: { itemId: '1' } }] };
+      const event = { cancel: false, changes: [{ data: { frequency: 10 }, key: { assemblyItemId: 'id1' } }] };
       component.onSaving(event);
 
-      expect(assemblyItemsFacade.itemFrequencyChanged).toHaveBeenCalledWith('1', 10);
+      expect(assemblyItemsFacade.itemFrequencyChanged).toHaveBeenCalledWith('id1', 10);
     });
 
     it('should call itemsFrequencyChange if an items frequency is changed to Zero', () => {
@@ -598,10 +604,10 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = { changes: [{ data: { frequency: 0 }, key: { itemId: '1' } }] };
+      const event = { cancel: false, changes: [{ data: { frequency: 0 }, key: { assemblyItemId: 'id1' } }] };
       component.onSaving(event);
 
-      expect(assemblyItemsFacade.itemFrequencyChanged).toHaveBeenCalledWith('1', 0);
+      expect(assemblyItemsFacade.itemFrequencyChanged).toHaveBeenCalledWith('id1', 0);
     });
 
     it('should call measureTypeChanged if an items measureType is changed', () => {
@@ -613,10 +619,10 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = { changes: [{ data: { measureType: ItemMeasureType.Count }, key: { itemId: '1' } }] };
+      const event = { cancel: false, changes: [{ data: { measureType: ItemMeasureType.Count }, key: { assemblyItemId: 'id1' } }] };
       component.onSaving(event);
 
-      expect(assemblyItemsFacade.itemMeasureTypeChanged).toHaveBeenCalledWith('1', ItemMeasureType.Count);
+      expect(assemblyItemsFacade.itemMeasureTypeChanged).toHaveBeenCalledWith('id1', ItemMeasureType.Count);
     });
   });
 });

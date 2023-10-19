@@ -4,19 +4,13 @@
   @include fx-flex-width(47%);
 }
 
-.border-radius-2 {
-  border-radius: 2px;
-}
-
-::ng-deep .dx-placeholder {
+:host ::ng-deep .dx-placeholder {
   font-style: oblique;
-
-  .theme-input.input-with-clear {
-    border-radius: 2px;
-  }
+  font-size: 12px !important;
+  color: #b7b9c3 !important;
 }
 
-::ng-deep .dx-selectbox {
+:host ::ng-deep .dx-selectbox {
   .dx-selectbox-container {
     height: 30px !important;
   }
@@ -39,4 +33,48 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.custom-input-theme {
+  font-size: 12px !important;
+  color: #464b52 !important;
+  border: 1px solid #e0e1e9 !important;
+
+  &::placeholder {
+    font-size: 12px !important;
+    color: #b7b9c3 !important;
+  }
+
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+:host ::ng-deep .dx-state-hover {
+  border: 1px solid #e0e1e9 !important;
+  border-radius: 0px !important;
+  border-bottom: 1px solid #6a6e79 !important;
+  border-radius: 0px !important;
+}
+
+::ng-deep .dx-texteditor-container {
+  font-size: 12px !important;
+  color: #464b52 !important;
+  border-radius: 0px !important;
+}
+
+:host ::ng-deep .dx-texteditor-input {
+  color: #464b52 !important;
+  border: 1px solid #e0e1e9 !important;
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+:host ::ng-deep .dx-state-focused {
+  border: 1px solid #e0e1e9 !important;
+  border-radius: 0px !important;
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+:host ::ng-deep .dx-editor-outlined {
+  border: 1px solid #e0e1e9 !important;
+  border-radius: 0px !important;
+  border-bottom: 1px solid #6a6e79 !important;
 }
