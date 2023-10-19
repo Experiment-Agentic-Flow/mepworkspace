@@ -74,6 +74,17 @@ const routes: Routes = [
     },
   },
   {
+    path: 'boms',
+    loadChildren: () =>
+      import('@hcworkspace/sxui/procurement-projects/feature').then((m) => m.SxuiProcurementProjectsFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: { ProjectsResolverService },
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['myBoms'],
+    },
+  },
+  {
     path: 'orders',
     canActivate: [MepAuthenticateGuard, AccessGuard],
     loadChildren: () => import('@hcworkspace/sxui/orders/feature').then((m) => m.SxuiOrdersFeatureModule),
