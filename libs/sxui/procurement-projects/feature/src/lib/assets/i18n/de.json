@@ -106,6 +106,13 @@
         "success": "Successfully deleted BOM item(s)",
         "failure": "Error deleting BOM item(s)"
       },
+      "deleteEntireBomDialog": {
+        "title": "Delete BOM?",
+        "message": "BOM will be deleted if all items are deleted, continue with delete?",
+        "delete": "Yes, Delete",
+        "success": "The BOM was successfully deleted",
+        "failure": "Error deleting BOM"
+      },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Bei der Erstellung der Bestellung(en) ist ein Fehler aufgetreten; bitte versuchen Sie es erneut.",
       "orderDialog": {
