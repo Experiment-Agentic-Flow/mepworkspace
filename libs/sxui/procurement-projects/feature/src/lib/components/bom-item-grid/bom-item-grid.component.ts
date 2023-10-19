@@ -22,7 +22,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, merge, Observable, of, Subject } from 'rxjs';
-import { filter, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, mapTo, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
@@ -576,7 +576,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.projectsFacade.isDeleteBomLinesSuccess$
       .pipe(
         take(1),
+        filter((isSuccess) => !!isSuccess),
         switchMap(() => this.projectsFacade.bomLines$),
+        take(1),
+        tap((bomLines) => {
+          !bomLines?.items.length && this.displayDeleteBomDialog();
+        }),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((bomLines) => {
@@ -599,6 +604,40 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private displayErrorMessage() {
     this.toastService.error(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteBomLinesMessage.failure`));
+  }
+
+  private displayDeleteBomDialog() {
+    const dialogKey = `${this.bomGridTranslationKey}.deleteEntireBomDialog`;
+    let title = this.translocoService.translate(`${dialogKey}.title`);
+    let message = this.translocoService.translate(`${dialogKey}.message`);
+    const icon = `assets/shared/images/delete-item-white.svg`;
+    let result: { afterClosed$: Observable<boolean> };
+    const primaryButtonText = this.translocoService.translate(`${dialogKey}.delete`);
+    result = this.displayDialog(title, message, icon, primaryButtonText);
+
+    result?.afterClosed$
+      .pipe(
+        filter((isSuccess) => !!isSuccess),
+        take(1)
+      )
+      .subscribe(() => this.deleteBom(this.selectedBom.id));
+  }
+
+  private deleteBom(selectedBomId: string) {
+    this.projectsFacade.deleteBom(selectedBomId);
+
+    this.projectsFacade.isDeleteBomSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.success(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteEntireBomDialog.success`));
+        this.router.navigate(['/bomlist'])
+      });
+
+    this.projectsFacade.isDeleteBomFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.error(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteEntireBomDialog.failure`))
+      });
   }
 
   onCloseEditDialogPopup() {
