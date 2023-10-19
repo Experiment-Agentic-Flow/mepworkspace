@@ -64,7 +64,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isGroupingApplied = false;
   show3DViewer = false;
   hasAnnotation: boolean;
-  views: View[] = [];
   selectedView: View;
   defaultView: View = {
     id: Guid.create().toString(),
@@ -76,8 +75,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isGridLoaded: boolean;
   currentGridStateInfo: any;
   groupKeys: string[];
-
-  viewGroups: { id: string; name: string; source: View[]; expanded: boolean }[] = [];
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -216,29 +213,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
-    this.stateService.views$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((views) => views.length > 0)
-      )
-      .subscribe((views) => {
-        this.views = views;
-
-        this.viewGroups = [
-          {
-            id: '1',
-            name: 'System Views',
-            source: this.views.filter((view) => view.isDefaultView),
-            expanded: true,
-          },
-          {
-            id: '2',
-            name: 'My Views',
-            source: this.views.filter((view) => !view.isDefaultView),
-            expanded: true,
-          },
-        ];
-      });
 
     this.stateService.selectedView$
       .pipe(
@@ -300,10 +274,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-  }
-
-  toggleViewGroup(item: { id: string; name: string; source: View[]; expanded: boolean }) {
-    item.expanded = !item.expanded;
   }
 
   loadCellLookupData = (cell) => {
@@ -459,11 +429,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       }
     }
   };
-
-  onViewSelectionChange(event: View) {
-    this.stateService.setSelectedView(event);
-    this.quantityTakeoffManagerFacade.setGridEdited(false);
-  }
 
   private getUniqueItemTypes(gridItems: any[]) {
     let uniqueItemTypes = [];
