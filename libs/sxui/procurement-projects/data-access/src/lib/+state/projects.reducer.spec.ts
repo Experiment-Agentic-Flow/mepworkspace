@@ -347,7 +347,7 @@ describe('Projects Reducer', () => {
   describe('delete bom lines', () => {
     const bomLineIds = ['id'];
 
-    it('should delete order line by order line id', () => {
+    it('should delete bom lines by bom line id', () => {
       const action = SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds });
 
       const result = reducer(
