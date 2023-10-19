@@ -134,7 +134,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
       this.setAvailableIndustries();
       this.loadPreviousIndustry();
-      this.setIsMechanicalNA(this.currentIndustry.type);
+      this.setIsMechanicalNA(this.currentIndustry?.type);
     });
 
     this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
