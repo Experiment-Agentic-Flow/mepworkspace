@@ -1,5 +1,11 @@
-<div class="container-fluid h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid.bomName'">
-   <div id="bomListContainer" class="mep-grid mep-grid-list">
-    <mep-grid id="bomListGrid" [gridOptions]="gridOptions"></mep-grid>
+<div
+  *transloco="let t; read: 'procurementProjects.projectDetails.bomListGrid.bomName'"
+  [mepSpinner]="isLoading"
+  class="container-fluid h-100"
+  mepSpinnerPosition="centre"
+  mepSpinnerSize="large"
+>
+  <div class="mep-grid mep-grid-list" id="bomListContainer">
+    <mep-grid (selectedRowEvent)="onRowSelect($event)" [gridOptions]="gridOptions" id="bomListGrid"></mep-grid>
   </div>
 </div>

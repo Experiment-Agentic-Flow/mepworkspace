@@ -5,12 +5,13 @@ import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
+import { LayoutComponent, SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('AppComponent', () => {
   const navigationFacadeStub = {
@@ -25,35 +26,38 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
-      declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: MepAuthenticateFacade,
-          useFactory: () =>
-            MockService(MepAuthenticateFacade, {
-              isLogRocketEnabled$: EMPTY,
-              sessionToken$: EMPTY,
-              logout: () => true,
-            }),
+          useFactory: () => MockService(MepAuthenticateFacade, {
+            isLogRocketEnabled$: EMPTY,
+            sessionToken$: EMPTY,
+            logout: () => true,
+          }),
         },
         {
           provide: LogRocketService,
-          useFactory: () =>
-            MockService(LogRocketService, {
-              initLogRocket: () => {},
-            }),
+          useFactory: () => MockService(LogRocketService, {
+            initLogRocket: () => { },
+          }),
         },
         {
           provide: AptrinsicService,
-          useFactory: () =>
-            MockService(AptrinsicService, {
-              initializeGainsight: () => {},
-            }),
+          useFactory: () => MockService(AptrinsicService, {
+            initializeGainsight: () => { },
+          }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
       ],
     }).compileComponents();
+
+    TestBed.overrideComponent(AppComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   beforeEach(() => {
@@ -83,7 +87,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => { });
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
@@ -92,7 +96,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });

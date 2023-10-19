@@ -125,4 +125,10 @@ export class BomService {
      { observe: 'response' }
     );
   }
+
+  deleteBom(bomId: string) {
+    return this.httpClient.delete(`${this.config.contentProcurementManagerURI}/v2/boms/${bomId}`, {
+      observe: 'response',
+    });
+  }
 }

@@ -1,4 +1,6 @@
 <div class="toolbelt-container">
+  <!-- <hcworkspace-add-fitting-tab> </hcworkspace-add-fitting-tab> -->
+
   <hcworkspace-switch-with-label-v [label]="'Processing Enabled'" [value]="'true'"
     >Process</hcworkspace-switch-with-label-v
   >
@@ -14,7 +16,6 @@
   <hcworkspace-shift-segment (emitShiftValue)="emitShiftValue"></hcworkspace-shift-segment>
 
   <hcworkspace-rotate-segment [emitRotationValue]="emitRotationValue"></hcworkspace-rotate-segment>
-
 
   <div class="list-container">
     <dx-accordion itemTemplate="item" itemTitleTemplate="title" [dataSource]="toolItems">
