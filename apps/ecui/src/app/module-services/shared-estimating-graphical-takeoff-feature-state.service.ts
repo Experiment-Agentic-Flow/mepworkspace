@@ -104,7 +104,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   getDrawingOverlays = (estimateId: string) => {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   };
-  loadAllScales = () => this.drawingsFacade.loadAllScales();
   replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
   updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>

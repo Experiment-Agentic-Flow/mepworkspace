@@ -29,7 +29,6 @@ import {
   GetDrawingOverlays,
   GetDrawingsWithAnnotations,
   LoadDrawings,
-  LoadDrawingScales,
   NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
@@ -463,18 +462,6 @@ describe('DrawingsFacade', () => {
       subject.editDrawingOrder('drawing-id', 2, 1);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingOrder('drawing-id', 2, 1));
-    });
-  });
-
-  describe('loadAllScales', () => {
-    it('should dispatch a LoadDrawingScales action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.loadAllScales();
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawingScales());
     });
   });
 

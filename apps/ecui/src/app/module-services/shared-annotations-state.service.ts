@@ -47,7 +47,6 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$ = of(false);
   currentAdderOrElevationValue$: Observable<any>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
