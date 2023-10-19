@@ -65,7 +65,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.itemDeleted('123456');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyItemDeleted({ itemId: '123456' }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: '123456' }));
     });
   });
 
@@ -78,7 +78,7 @@ describe('AssemblyFacade', () => {
       subject.itemCountChanged('123', 4);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyItemsAction.assemblyItemHowManyChanged({ itemId: '123', count: 4 })
+        AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: '123', count: 4 })
       );
     });
   });
@@ -92,7 +92,7 @@ describe('AssemblyFacade', () => {
       subject.itemFrequencyChanged('123', 4);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyItemsAction.assemblyItemHowOftenChanged({ itemId: '123', frequency: 4 })
+        AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: '123', frequency: 4 })
       );
     });
   });
@@ -106,7 +106,7 @@ describe('AssemblyFacade', () => {
       subject.itemMeasureTypeChanged('123', ItemMeasureType.Count);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyItemsAction.assemblyItemMeasureTypeChanged({ itemId: '123', measureType: ItemMeasureType.Count })
+        AssemblyItemsAction.assemblyItemMeasureTypeChanged({ assemblyItemId: '123', measureType: ItemMeasureType.Count })
       );
     });
   });

@@ -6,6 +6,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
   public class CanvasSnackbarPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+
     public CanvasSnackbarPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
@@ -17,15 +18,28 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _bySnackBarNextButton = By.Id("snackbarOkButton");
     private By _bySnackBarTextContent = By.ClassName("snackbar-content");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
-    public void ClickSnackbarCancelButton() => ActionsHelper.Click(_bySnackbarCancelButton);
+    public void ClickSnackbarCancelButton()
+    {
+      try
+      {
+        ActionsHelper.Click(_bySnackbarCancelButton);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_bySnackbarCancelButton);
+      }
+    }
+
     public void ClickSnackbarNextButton() => ActionsHelper.Click(_bySnackBarNextButton);
+
+    public void IsSnackbarCancelButtonVisible() => ActionsHelper.IsElementVisible(_bySnackbarCancelButton);
+
     public string ReturnTextSnackBarTextContent() => ActionsHelper.ReturnText(_bySnackBarTextContent);
 
-    #endregion
-
+    #endregion Methods
   }
 }

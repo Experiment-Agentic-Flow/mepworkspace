@@ -1,9 +1,13 @@
 import { Component, HostListener, Output, EventEmitter, Input } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
-  selector: 'create-popover-menu',
-  templateUrl: './create-popover-menu.component.html',
-  styleUrls: ['./create-popover-menu.component.scss']
+    selector: 'create-popover-menu',
+    templateUrl: './create-popover-menu.component.html',
+    styleUrls: ['./create-popover-menu.component.scss'],
+    standalone: true,
+    imports: [TranslocoModule, NgClass]
 })
 // This component is necessary to enable the hide menu fuctionality when the user clicks outside the menu area,
 // since clickInside and clickout are 'locked' to the component 'surface'

@@ -1,6 +1,7 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { FlatSheetPriceCellTemplateComponent } from './flat-sheet-price-cell-template.component';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('FlatSheetPriceCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
@@ -9,14 +10,21 @@ describe('FlatSheetPriceCellTemplateComponent', () => {
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [FlatSheetPriceCellTemplateComponent],
+      imports: [FlatSheetPriceCellTemplateComponent],
       providers: [
         {
-          provide: UnitConversionService, 
+          provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         }
       ],
     }).compileComponents();
+    
+    TestBed.overrideComponent(FlatSheetPriceCellTemplateComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   }));
 
   describe('formatFlatSheetPrice', () => {
