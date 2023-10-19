@@ -33,12 +33,12 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
         this.viewGroups = [
           {
             headerName: this.translocoService.translate('mepGridViewsFeature.viewSelector.systemViews'),
-            sourceItems: views.filter((view) => view.isDefaultView),
+            childItems: views.filter((view) => view.isDefaultView),
             expanded: true,
           },
           {
             headerName: this.translocoService.translate('mepGridViewsFeature.viewSelector.myViews'),
-            sourceItems: views.filter((view) => !view.isDefaultView),
+            childItems: views.filter((view) => !view.isDefaultView),
             expanded: true,
           },
         ];
