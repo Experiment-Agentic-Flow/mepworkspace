@@ -68,7 +68,6 @@ describe('DrawingsResolverService', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
-    actions$ = hot('(a)', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOn(drawingsFacade, 'loadAll');
@@ -87,7 +86,6 @@ describe('DrawingsResolverService', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([]);
-    actions$ = hot('(a)', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOn(drawingsFacade, 'loadAll');
@@ -103,7 +101,6 @@ describe('DrawingsResolverService', () => {
 
   it('should NOT perform any redirects when the router state is blank', () => {
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
-    actions$ = hot('(a)', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
@@ -123,7 +120,6 @@ describe('DrawingsResolverService', () => {
     });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
-    actions$ = hot('(ab)', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
@@ -155,7 +151,6 @@ describe('DrawingsResolverService', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
-    actions$ = hot('(a)', { a: drawingsLoaded }); // emit frame 0 of the stream
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOn(drawingsFacade, 'loadAll');
