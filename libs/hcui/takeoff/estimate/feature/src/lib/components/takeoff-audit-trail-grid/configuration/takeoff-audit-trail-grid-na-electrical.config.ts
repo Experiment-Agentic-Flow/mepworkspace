@@ -14,24 +14,16 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
 
-  CraftTableAssemblyTakeoff: boolean = false;
-
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private licenseFacade: LicenseFacade
   ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
-    });
-
-    //To be removed with TruEst_CraftTableAssemblyTakeoff FF
-    this.licenseFacade.featureCraftTableAssembly$.subscribe((FF) => {
-      this.CraftTableAssemblyTakeoff = FF;
     });
   }
 
@@ -82,18 +74,6 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
         translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
     ];
-
-    //Logic to be removed with TruEst_CraftTableAssemblyTakeoff FF
-    //Removes "Assembly Library" when FF is disabled
-    if (!this.CraftTableAssemblyTakeoff) {
-      var sourceFilterValuesFF: CatalogTranslated[];
-      sourceFilterValuesFF = sourceFilterValues.filter((element) => {
-        if (element.key !== Catalog.AssemblyLibrary) {
-          return element;
-        }
-      });
-      sourceFilterValues = sourceFilterValuesFF;
-    }
 
     return sourceFilterValues;
   }
