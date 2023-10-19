@@ -380,7 +380,7 @@ describe('TakeoffContainerComponent', () => {
     } as LegacyAnnotationGroup;
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
-    expect(quantityTakeoffItemQuantitiesFacade.perimeterUpdated).toHaveBeenCalledWith({
+    expect(quantityTakeoffFacade.updateQuantityTakeoffPerimeter).toHaveBeenCalledWith({
       quantityTakeoffId: 'new-guid-1',
       value: 12,
       annotationId: annotationGroup.id,
@@ -401,7 +401,7 @@ describe('TakeoffContainerComponent', () => {
     } as LegacyAnnotationGroup;
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
-    expect(quantityTakeoffItemQuantitiesFacade.elementSurfaceAreaUpdated).toHaveBeenCalledWith({
+    expect(quantityTakeoffFacade.updateQuantityTakeoffElementSurfaceArea).toHaveBeenCalledWith({
       quantityTakeoffId: 'new-guid-1',
       value: 33,
       annotationId: annotationGroup.id,

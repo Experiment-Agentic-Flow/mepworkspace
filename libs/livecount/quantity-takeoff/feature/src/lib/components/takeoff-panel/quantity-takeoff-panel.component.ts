@@ -7,7 +7,6 @@ import {
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-quantity-takeoff-panel',
@@ -34,8 +33,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   constructor(
     formBuilder: FormBuilder,
     private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade,
-    private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
-    private stateService: StateService
+    private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade
   ) {
     this.takeoffPanelForm = formBuilder.group({});
   }

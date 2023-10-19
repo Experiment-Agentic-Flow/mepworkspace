@@ -13,11 +13,6 @@ import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
  */
 @Injectable({ providedIn: 'any' })
 export class QuantityTakeoffItemQuantitiesFacade {
-  takeoffItemQuantitiesCount$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesCount);
-  takeoffItemQuantitiesWidth$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesWidth);
-  takeoffItemQuantitiesHeight$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesHeight);
-  takeoffItemQuantitiesPerimeter$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesPerimeter);
-  takeoffItemQuantitiesElementSurfaceArea$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesElementSurfaceArea);
   takeoffItemQuantitiesDetails$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getQuantityTakeoffItemQuantities);
 
   updateQuantityTakeoffCount$: Observable<{ quantity: QuantityValue }>;
@@ -42,26 +37,6 @@ export class QuantityTakeoffItemQuantitiesFacade {
     this.updateQuantityTakeoffPerimeter$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffPerimeter));
     this.updateQuantityTakeoffElementSurfaceArea$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffElementSurfaceArea));
    }
-
-  countUpdated(value: QuantityValue) {
-    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value }));
-  }
-
-  widthUpdated(value: QuantityValue) {
-    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value }));
-  }
-
-  heightUpdated(value: QuantityValue) {
-    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value }));
-  }
-
-  perimeterUpdated(value: QuantityValue) {
-    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value }));
-  }
-
-  elementSurfaceAreaUpdated(value: QuantityValue) {
-    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value }));
-  }
 
   quantityValueUpdated(quantity: string, value: QuantityValue){
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityValueUpdated({quantity, value}));

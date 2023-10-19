@@ -98,6 +98,7 @@ export class TakeoffContainerComponent implements OnInit {
         this.activeQuantityChanged = true;
         this.activeQuantity = activeQuantity;
         this.activeQuantityTakeoffId = Guid.create().toString();
+        
         this.setTakeoffTool(takeoff.itemDescription);
       });
   }
