@@ -19,22 +19,22 @@ export const assemblyLibraryItemAdded = createAction(
   
   export const assemblyItemDeleted = createAction(
     '[Assembly Takeoff] Assembly Item Deleted',
-    props<{ itemId: string }>()
+    props<{ assemblyItemId: string }>()
   );
 
   export const assemblyItemHowOftenChanged = createAction(
     '[Assembly Takeoff] Assembly Item How Often Changed',
-    props<{ itemId: string; frequency: number }>()
+    props<{ assemblyItemId: string; frequency: number }>()
   );
   
   export const assemblyItemHowManyChanged = createAction(
     '[Assembly Takeoff] Assembly Item How Many Changed',
-    props<{ itemId: string; count: number }>()
+    props<{ assemblyItemId: string; count: number }>()
   );
 
   export const assemblyItemMeasureTypeChanged = createAction(
     '[Assembly Takeoff] Assembly Item Measure Type Changed',
-    props<{ itemId: string; measureType: ItemMeasureType }>()
+    props<{ assemblyItemId: string; measureType: ItemMeasureType }>()
   );
 
   export const assemblyItemDetailsLoaded = createAction(

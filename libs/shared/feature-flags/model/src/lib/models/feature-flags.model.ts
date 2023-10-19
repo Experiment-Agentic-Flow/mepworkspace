@@ -24,7 +24,6 @@ export interface IFeatureToggle {
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
-  TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
@@ -39,7 +38,6 @@ export interface IFeatureToggle {
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  TruEst_AccessCraftTable: boolean;
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_DEV_Breadcrumbs: boolean;
@@ -100,7 +98,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
-  TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
@@ -116,7 +113,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_Alternates: boolean;
-  TruEst_AccessCraftTable: boolean;
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_DEV_Breadcrumbs: boolean;
@@ -182,7 +178,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_MultiPageRuns: false,
   TruEst_CX_Procurement: false,
   LC_DebugTools: false,
-  TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_ImproveFavorites: false,
   TruEst_HVAC: false,
   Twine_Estimate: false,
@@ -198,7 +193,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
   SX_DEV_Alternates: false,
-  TruEst_AccessCraftTable: false,
   CX_Distributor_Management_UK: false,
   TruEst_CX_Supplier_Pricing_UK: false,
   TruEst_DEV_Breadcrumbs: false,
