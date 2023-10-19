@@ -416,9 +416,10 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
     return undefined;
   }
 
-  getAddItemTooltip(): Observable<string> {
-    return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
-  }
+  //Temporary disabled
+  // getAddItemTooltip(): Observable<string> {
+  //   return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
+  // }
 
   getEditItemTooltip(): Observable<string> {
     return combineLatest([this.isEditDisabled$, this.isPressureClassSelected$]).pipe(map(([isEditDisabled, isPressureClassSelected]) => {
