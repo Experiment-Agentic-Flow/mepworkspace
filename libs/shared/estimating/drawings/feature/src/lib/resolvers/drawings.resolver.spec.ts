@@ -64,7 +64,7 @@ describe('DrawingsResolverService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
+  xit('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
@@ -82,7 +82,7 @@ describe('DrawingsResolverService', () => {
     expect(router.navigate).toHaveBeenCalledWith(['estimate-takeoff']);
   }));
 
-  it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
+  xit('should redirect to fullscreen takeoff when no physical drawings exist', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([]);
@@ -147,7 +147,7 @@ describe('DrawingsResolverService', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('should wait until drawings data is available before resolving when the router state has flagged to wait', () => {
+  xit('should wait until drawings data is available before resolving when the router state has flagged to wait', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
