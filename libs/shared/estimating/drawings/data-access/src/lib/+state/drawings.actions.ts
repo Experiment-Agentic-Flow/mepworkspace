@@ -73,9 +73,6 @@ export enum DrawingsActionTypes {
   SetCurrentDrawingsSelection = '[Drawing] Set Current Drawings Selection',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
-  LoadDrawingScales = '[Drawing Scales] Load Scales',
-  DrawingScalesLoaded = '[Drawing Scales] Scales Loaded',
-  DrawingScalesLoadError = '[Drawing Scales] Scales Load Error',
   SelectDrawingScale = '[Drawing Scales] Select Drawing Scale',
   SetCalibratedDrawingScale = '[Drawing Scales] Calibrated Drawing Scale Set',
   SaveCalibratedDrawingScale = '[Drawing Scales] Save Calibrated Drawing Scale',
@@ -429,21 +426,6 @@ export class EditMultipleDrawingsScaleError implements Action {
   constructor() {}
 }
 
-export class LoadDrawingScales implements Action {
-  readonly type = DrawingsActionTypes.LoadDrawingScales;
-  constructor() {}
-}
-
-export class DrawingScalesLoaded implements Action {
-  readonly type = DrawingsActionTypes.DrawingScalesLoaded;
-  constructor(public payload: Scale[]) {}
-}
-
-export class DrawingScalesLoadError implements Action {
-  readonly type = DrawingsActionTypes.DrawingScalesLoadError;
-  constructor(public payload: any) {}
-}
-
 export class SelectDrawingScale implements Action {
   readonly type = DrawingsActionTypes.SelectDrawingScale;
   constructor(public scaleId: string) {}
@@ -725,9 +707,6 @@ export type DrawingsAction =
   | EditMultipleDrawingsScale
   | EditMultipleDrawingsScaleSuccess
   | EditMultipleDrawingsScaleError
-  | LoadDrawingScales
-  | DrawingScalesLoaded
-  | DrawingScalesLoadError
   | SelectDrawingScale
   | UnitsOfMeasurementLoaded
   | SetCurrentDrawingsSelection
@@ -830,9 +809,6 @@ export const fromDrawingsActions = {
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleSuccess,
   EditMultipleDrawingsScaleError,
-  LoadDrawingScales,
-  DrawingScalesLoaded,
-  DrawingScalesLoadError,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
   SaveCalibratedDrawingScale,

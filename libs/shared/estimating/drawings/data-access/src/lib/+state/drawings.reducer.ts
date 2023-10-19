@@ -449,14 +449,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.DrawingScalesLoaded: {
-      state = {
-        ...state,
-        scales: action.payload,
-        scalesLoaded: true,
-      };
-      break;
-    }
     case DrawingsActionTypes.SelectDrawingScale: {
       state = {
         ...state,

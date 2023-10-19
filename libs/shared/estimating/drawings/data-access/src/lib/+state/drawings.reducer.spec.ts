@@ -11,7 +11,6 @@ import {
   DeleteDrawingOverlaySuccess,
   DeleteDrawingSuccess,
   DeleteDrawingsSuccess,
-  DrawingScalesLoaded,
   DrawingsLoaded,
   EditDrawingName,
   EditDrawingNameError,
@@ -790,15 +789,6 @@ describe('Drawings Reducer', () => {
           { id: 'drawing-3', order: 3 },
         ])
       );
-    });
-
-    it('DrawingScalesLoaded - should replace the scales and update scales loaded', () => {
-      const scales = <Scale[]>[{ id: 'abc' }, { id: 'def' }];
-      const action = new DrawingScalesLoaded(scales);
-      const result: DrawingsState = drawingsReducer(initialState, action);
-
-      expect(result.scales.length).toBe(2);
-      expect(result.scalesLoaded).toBe(true);
     });
 
     it('SelectDrawingScale - should set the selected drawing scale ID', () => {

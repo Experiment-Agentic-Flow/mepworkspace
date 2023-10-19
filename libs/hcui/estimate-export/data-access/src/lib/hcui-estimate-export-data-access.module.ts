@@ -6,7 +6,6 @@ import { CommonModule } from '@angular/common';
 import { EffectsModule } from '@ngrx/effects';
 import { OldEstimateExportService } from './services/old-estimate-export.service';
 import { FinalPricingWorksheet } from './services/excel-worksheets/final-pricing/final-pricing-worksheet';
-import { DrawingScalesLoaded } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingsWorksheet } from './services/excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './services/excel-worksheets/bom/bom-worksheet';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';

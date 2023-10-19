@@ -28,7 +28,6 @@ import {
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
   GetDrawingsWithAnnotations,
-  LoadDrawingScales,
   LoadDrawings,
   NextDrawing,
   PreviousDrawing,
@@ -167,10 +166,6 @@ export class DrawingsFacade {
 
   refreshDrawings(estimateId: string) {
     this.store.dispatch(new RefreshDrawings(estimateId));
-  }
-
-  loadAllScales() {
-    this.store.dispatch(new LoadDrawingScales());
   }
 
   /** Begin conversion via Trimble.Conversion */

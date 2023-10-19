@@ -40,7 +40,6 @@ export class DrawingsResolver  {
         take(1)
       )
       .subscribe((_) => {
-        this.drawingsFacade.loadAllScales();
         this.drawingsFacade.getDrawingsWithAnnotations(selectedEstimateId);
       });
 
@@ -51,7 +50,6 @@ export class DrawingsResolver  {
 
     const success$ = zip(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
-      this.actions$.pipe(ofType(DrawingsActionTypes.DrawingScalesLoaded))
     ).pipe(
       switchMapTo(combineLatest([this.drawingsFacade.loaded$, this.drawingsFacade.scalesLoaded$])),
       filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
@@ -68,7 +66,6 @@ export class DrawingsResolver  {
 
     const error$ = merge(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError)),
-      this.actions$.pipe(ofType(DrawingsActionTypes.DrawingScalesLoadError))
     ).pipe(switchMap((drawingsError, scaleError) => throwError(drawingsError ? drawingsError : scaleError)));
 
     return merge(success$, error$).pipe(take(1));

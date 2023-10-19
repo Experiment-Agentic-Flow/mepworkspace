@@ -35,7 +35,6 @@ export abstract class StateService {
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
-  abstract loadAllScales();
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract setSelectedSearchId(searchId: string);
