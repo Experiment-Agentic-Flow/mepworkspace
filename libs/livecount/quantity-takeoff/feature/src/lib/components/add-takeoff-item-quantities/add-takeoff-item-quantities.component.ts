@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import {
   QuantityTakeoffItemDetailsFacade,
@@ -28,11 +28,11 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   isWindowItemType: boolean;
   takeoffQuantitiesExpanded = true;
   readonly takeoffQuantitiesForm = this.formBuilder.group({
-    count: new FormControl<number>(undefined),
-    width: new FormControl<number>(undefined),
-    height: new FormControl<number>(undefined),
-    perimeter: new FormControl<number>(undefined),
-    elementSurfaceArea: new FormControl<number>(undefined),
+    count: new FormControl<number>(null),
+    width: new FormControl<number>(null),
+    height: new FormControl<number>(null),
+    perimeter: new FormControl<number>(null),
+    elementSurfaceArea: new FormControl<number>(null),
   });
   private withoutEmit = { emitEvent: false };
   readonly formControlName = 'takeoffItemQuantities';
@@ -61,10 +61,9 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       )
       .subscribe((count) => {
         this.hasAnnotation = true;
-
         this.currentQuantityTakeoffId = count.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.count.setValue(count.value);
-        this.onQuantityValueChange(count, "count");
+        this.onQuantityValueChange(count, ColumnNames.count);
       });
 
     this.itemQuantitiesFacade.updateQuantityTakeoffWidth$
@@ -75,10 +74,9 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       )
       .subscribe((width) => {
         this.hasAnnotation = true;
-
         this.currentQuantityTakeoffId = width.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.width.setValue(width.value);
-        this.onQuantityValueChange(width, "width");
+        this.onQuantityValueChange(width, ColumnNames.width);
 
       });
 
@@ -90,10 +88,9 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       )
       .subscribe((height) => {
         this.hasAnnotation = true;
-
         this.currentQuantityTakeoffId = height.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.height.setValue(height.value);
-        this.onQuantityValueChange(height, "height");
+        this.onQuantityValueChange(height, ColumnNames.height);
       });
 
     this.itemQuantitiesFacade.updateQuantityTakeoffPerimeter$
@@ -104,10 +101,9 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       )
       .subscribe((perimeter) => {
         this.hasAnnotation = true;
-
         this.currentQuantityTakeoffId = perimeter.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.perimeter.setValue(perimeter.value);
-        this.onQuantityValueChange(perimeter, "perimeter");
+        this.onQuantityValueChange(perimeter, ColumnNames.perimeter);
       });
 
     this.itemQuantitiesFacade.updateQuantityTakeoffElementSurfaceArea$
@@ -123,7 +119,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
 
         this.currentQuantityTakeoffId = elementSurfaceArea.quantityTakeoffId;
         this.takeoffQuantitiesForm.controls.elementSurfaceArea.setValue(elementSurfaceArea.value);
-        this.onQuantityValueChange(elementSurfaceArea, "elementSurfaceArea");
+        this.onQuantityValueChange(elementSurfaceArea, ColumnNames.elementSurfaceArea);
       });
 
     this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$
@@ -198,7 +194,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
           .subscribe((takeoffQuantities) => {
             this.currentQuantityTakeoffId = takeoffQuantities[quantityName]?.quantityTakeoffId;
             quantityValue = {
-              quantityTakeoffId: this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString(),
+              quantityTakeoffId: Guid.create().toString(),
               value: quantity.value,
             }
             this.setQuantityFieldAsReadOnly(quantityName, false);
@@ -206,7 +202,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       }
       else {
         quantityValue = {
-          quantityTakeoffId: this.hasAnnotation ? this.currentQuantityTakeoffId : Guid.create().toString(),
+          quantityTakeoffId: Guid.create().toString(),
           value: quantity.value,
         };
       }

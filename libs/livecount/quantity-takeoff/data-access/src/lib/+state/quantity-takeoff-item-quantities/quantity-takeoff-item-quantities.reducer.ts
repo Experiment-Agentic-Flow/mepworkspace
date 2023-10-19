@@ -24,46 +24,6 @@ export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
 
 export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeoffItemQuantitiesState>(
   initialQuantitiesState,
-  on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated, (state, action) => ({
-    ...state,
-    count: {
-      quantityTakeoffId: action.value.quantityTakeoffId,
-      value: action.value.value,
-      annotationId: action.value.annotationId,
-    },
-  })),
-  on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated, (state, action) => ({
-    ...state,
-    width: {
-      quantityTakeoffId: action.value.quantityTakeoffId,
-      value: action.value.value,
-      annotationId: action.value.annotationId,
-    },
-  })),
-  on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated, (state, action) => ({
-    ...state,
-    height: {
-      quantityTakeoffId: action.value.quantityTakeoffId,
-      value: action.value.value,
-      annotationId: action.value.annotationId,
-    },
-  })),
-  on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated, (state, action) => ({
-    ...state,
-    perimeter: {
-      quantityTakeoffId: action.value.quantityTakeoffId,
-      value: action.value.value,
-      annotationId: action.value.annotationId,
-    },
-  })),
-  on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated, (state, action) => ({
-    ...state,
-    elementSurfaceArea: {
-      quantityTakeoffId: action.value.quantityTakeoffId,
-      value: action.value.value,
-      annotationId: action.value.annotationId,
-    },
-  })),
   on(quantityTakeoffItemQuantitiesAction.clearState, () => ({
     ...initialQuantitiesState,
   })),
@@ -91,7 +51,6 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
         annotationId: action.value.annotationId,
       }
     }
-    console.log("quantityValueUpdated - reducer", clonedState);
     return { ...clonedState };
   }),
 );
