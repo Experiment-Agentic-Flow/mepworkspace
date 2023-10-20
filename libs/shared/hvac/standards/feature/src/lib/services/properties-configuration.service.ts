@@ -1,12 +1,10 @@
 import { Injectable } from '@angular/core';
 import { MeasurementType, UnitConversionService } from './unit-conversion.service';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PropertiesConfigurationService {
-
 
   constructor(private readonly unitConversionService: UnitConversionService) { }
 

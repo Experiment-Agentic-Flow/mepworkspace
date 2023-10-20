@@ -60,6 +60,7 @@ describe('DimensionsGridColumnDefinition', () => {
         format: 'fixedPoint',
         mode: 'number',
         min: 0,
+        valueChangeEvent: 'keyup',
         showSpinButtons: false,
         onKeyDown: jasmine.any(Function),
         onPaste: jasmine.any(Function)
