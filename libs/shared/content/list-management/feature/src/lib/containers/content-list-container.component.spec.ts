@@ -37,15 +37,15 @@ describe('ContentListContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set contentSearchOptions providers base on received contentSearchProviderConfigs', () => {
+  it('should set addItemSearchConfigs providers base on received addItemSearchConfigs', () => {
     fixture = TestBed.createComponent(ContentListContainerComponent);
     component = fixture.componentInstance;
 
     const contentProviders = [{providerName: "providerName"} as ContentSearchProviderConfig ] ;
-    component.contentSearchProviderConfigs = contentProviders;
+    component.addItemSearchConfigs = contentProviders;
     fixture.detectChanges();
 
-    expect(component.contentSearchOptions.providers).toEqual(contentProviders);
+    expect(component.searchOptions.providers).toEqual(contentProviders);
   }); 
 
   it('should have isAddListItemOpened set to false as default value', () => {

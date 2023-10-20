@@ -9,7 +9,7 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search
 export class AddListItemComponent {
   @Output() isClosed: EventEmitter<boolean> = new EventEmitter();
   @Input() isOpen = false;
-  @Input() contentSearchOptions: ContentSearchOptions;
+  @Input() searchOptions: ContentSearchOptions;
 
   contentSources = ['Library'];
 
