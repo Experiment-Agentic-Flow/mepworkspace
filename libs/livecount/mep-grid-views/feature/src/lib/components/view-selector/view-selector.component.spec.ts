@@ -58,12 +58,20 @@ describe('ViewSelectorComponent', () => {
     };
 
     const view1 = {
-      id: 'view1-id',
-      name: 'View 1',
+      id: 'd-view',
+      name: 'D View',
       isDefaultView: false,
       gridConfig: {},
     };
-    mepGridViewsFacade.views$ = of([defaultView, view1]);
+
+    const view2 = {
+      id: 'a-view',
+      name: 'A View',
+      isDefaultView: false,
+      gridConfig: {},
+    };
+
+    mepGridViewsFacade.views$ = of([defaultView, view1, view2]);
 
     createComponent();
 
@@ -75,7 +83,7 @@ describe('ViewSelectorComponent', () => {
       },
       {
         headerName: 'en.mepGridViewsFeature.viewSelector.myViews',
-        childItems: [view1],
+        childItems: [view2, view1],
         expanded: true,
       },
     ];

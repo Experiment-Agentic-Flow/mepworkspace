@@ -38,7 +38,7 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
           },
           {
             headerName: this.translocoService.translate('mepGridViewsFeature.viewSelector.myViews'),
-            childItems: views.filter((view) => !view.isDefaultView),
+            childItems: views.filter((view) => !view.isDefaultView).sort((a, b) => a.name.localeCompare(b.name)),
             expanded: true,
           },
         ];
