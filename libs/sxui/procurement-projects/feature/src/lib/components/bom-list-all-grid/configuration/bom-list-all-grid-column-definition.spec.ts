@@ -43,31 +43,22 @@ describe('BomListAllGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'createDate',
+        propertyName: 'projectName',
+        expected: {
+          allowResizing: false,
+          dataField: 'projectName',
+          cssClass: 'read-only-cell',
+        },
+      },
+      {
+        propertyName: 'dateCreated',
         expected: {
           allowResizing: false,
           dataField: 'createdDate',
           cssClass: 'read-only-cell',
           dataType: 'date',
         },
-      },
-      {
-        propertyName: 'createdBy',
-        expected: {
-          allowResizing: false,
-          dataField: 'createdByName',
-          cssClass: 'read-only-cell',
-        },
-      },
-      {
-        propertyName: 'lastUpdatedDate',
-        expected: {
-          allowResizing: false,
-          dataField: 'lastUpdatedDate',
-          cssClass: 'read-only-cell',
-          dataType: 'date',
-        },
-      },
+      }
     ];
 
     cases.forEach((testData) => {

@@ -16,21 +16,14 @@ describe('BomListAllGridConfig', () => {
   });
 
   it('should provide the right columns to BOM List grid', () => {
-    const dataFields = ['name', 'description', 'applicationName', 'createdDate', 'createdByName', 'lastUpdatedDate'];
+    const dataFields = ['name', 'description', 'applicationName', 'projectName', 'createdDate'];
     const config = TestBed.inject(BomListAllGridConfig);
 
-    expect(config.options.columns.length).toEqual(dataFields.length);
+    const gridOptions = config.getGridOptions()
+
+    expect(gridOptions.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
-    });
-  });
-
-  describe('getGridOptions', () => {
-    it('should  return the grid options', () => {
-      const gridConfig = TestBed.inject(BomListAllGridConfig);
-      const gridOptions = gridConfig.getGridOptions();
-
-      expect(gridOptions).toEqual(gridConfig.options);
+      expect(gridOptions.columns[index].dataField).toEqual(dataField);
     });
   });
 });
