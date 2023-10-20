@@ -41,7 +41,6 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     spyOnAllFunctions(quantityTakeoffItemQuantitiesFacade);
 
     quantityTakeoffItemDetailsFacade = MockService(QuantityTakeoffItemDetailsFacade, {
-      isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of('test'),
       takeoffItemTypeUpdated$: EMPTY,

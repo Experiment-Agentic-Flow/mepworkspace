@@ -7,9 +7,4 @@ export const quantityTakeoffItemTypeUpdated = createAction(
   props<{ value: string }>()
 );
 
-export const setIsItemDescriptionUniqueError = createAction(
-  '[Quantity Takeoff Item] Set Item Description Unique Error',
-  props<{ isError: boolean }>()
-);
-
 export const clearItemDetails = createAction('[Quantity Takeoff Item] Clear Item Details');
