@@ -105,17 +105,19 @@ describe('ContentListManagement Reducer', () => {
 
   describe('listDeletedSuccess', () => {
     it('should set selectedList to undefined if selectedList is deleted', () => {
-      const list = {
-        id: '1',
-        description: 'test1',
-        hasChildren: false,
-      } as ContentList;
-      const state = Object.freeze({ ...initialState, lists: [list], selectedList: list });
+      const lists = [
+        {
+          id: '1',
+          description: 'test1',
+          hasChildren: false,
+        },
+      ] as ContentList[];
+      const state = Object.freeze({ ...initialState, lists: lists, selectedList: lists[0] });
 
       const newState = reducer(
         state,
         ContentListManagementActions.listDeletedSuccess({
-          listId: list.id,
+          updatedLists: [],
         })
       );
       expect(newState).toEqual({
@@ -125,110 +127,34 @@ describe('ContentListManagement Reducer', () => {
       });
     });
 
-    it('should remove list from lists', () => {
-      const lists = [
+    it('should set lists with received value from action', () => {
+      const currentLists = [
         {
           id: '1',
           description: 'test1',
-          hasChildren: true,
+          hasChildren: false,
         },
+      ] as ContentList[];
+
+      const updatedLists = [
         {
           id: '2',
           description: 'test2',
           hasChildren: false,
         },
       ] as ContentList[];
-      const state = Object.freeze({ ...initialState, lists: lists });
+
+      const state = Object.freeze({ ...initialState, lists: currentLists });
 
       const newState = reducer(
         state,
         ContentListManagementActions.listDeletedSuccess({
-          listId: lists[1].id,
+          updatedLists: updatedLists,
         })
       );
       expect(newState).toEqual({
         ...state,
-        lists: [lists[0]],
-      });
-    });
-
-    it('should set hasChildren to false for parent list if he does not have other children', () => {
-      const lists = [
-        {
-          id: '1',
-          description: 'test1',
-          hasChildren: true,
-        },
-        {
-          id: '2',
-          description: 'test2',
-          parentId: '1',
-          hasChildren: false,
-        },
-      ] as ContentList[];
-      const state = Object.freeze({ ...initialState, lists: lists });
-
-      const newState = reducer(
-        state,
-        ContentListManagementActions.listDeletedSuccess({
-          listId: lists[1].id,
-        })
-      );
-      expect(newState).toEqual({
-        ...state,
-        lists: [{ ...lists[0], hasChildren: false }],
-      });
-    });
-
-    it('should remove all descendants of deleted list', () => {
-      const lists = [
-        {
-          id: '1',
-          description: 'Root',
-          hasChildren: true,
-        },
-        {
-          id: '2',
-          description: 'Child1',
-          parentId: '1',
-          hasChildren: true,
-        },
-        {
-          id: '3',
-          description: 'Child2',
-          parentId: '1',
-          hasChildren: false,
-        },
-        {
-          id: '4',
-          description: 'GrandChild1',
-          parentId: '2',
-          hasChildren: false,
-        },
-        {
-          id: '5',
-          description: 'GrandChild2',
-          parentId: '2',
-          hasChildren: false,
-        },
-        {
-          id: '6',
-          description: 'Root1',
-          hasChildren: false,
-        },
-      ] as ContentList[];
-
-      const state = Object.freeze({ ...initialState, lists: lists });
-
-      const newState = reducer(
-        state,
-        ContentListManagementActions.listDeletedSuccess({
-          listId: lists[0].id,
-        })
-      );
-      expect(newState).toEqual({
-        ...state,
-        lists: [{ ...lists[5] }],
+        lists: updatedLists,
       });
     });
   });
