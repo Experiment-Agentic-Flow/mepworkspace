@@ -69,6 +69,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.onTakeoffStarted();
     this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
+    this.resetOnQuantityCleared();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
   }
@@ -125,6 +126,21 @@ export class TakeoffContainerComponent implements OnInit {
       .subscribe((isPanelOpen: boolean) => {
         this.onPanelOpenStateChange(isPanelOpen);
       });
+  }
+
+  private resetOnQuantityCleared(){
+    this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
+    .pipe(
+      filter((quantity) => !!quantity),
+      withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe(([quantity, takeoff]) => {
+      if(this.activeQuantity.name === quantity.quantityName){
+        this.activeQuantityTakeoffId = Guid.create().toString();
+        this.setTakeoffTool(takeoff.itemDescription);
+      }
+    });
   }
 
   private deleteCancelledTakeoffItemAnnotations() {

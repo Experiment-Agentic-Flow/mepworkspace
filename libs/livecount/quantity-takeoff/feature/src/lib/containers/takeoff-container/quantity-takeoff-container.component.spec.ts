@@ -60,6 +60,7 @@ describe('TakeoffContainerComponent', () => {
     quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
       activeQuantityChanged$: EMPTY,
       takeoffItemQuantitiesDetails$: EMPTY,
+      quantityValueCleared$: EMPTY
     });
     spyOnAllFunctions(quantityTakeoffItemQuantitiesFacade);
 
@@ -299,6 +300,23 @@ describe('TakeoffContainerComponent', () => {
     expect(component.estimateLineItemId).toBeUndefined();
     expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
     expect(component.quantitiesResolvedWithAnnotation).toBeFalsy();
+  });
+
+  it('should reset current takeoff when quantity value is cleared', () => {
+    quantityTakeoffItemQuantitiesFacade.quantityValueCleared$ = of({quantityName: "count"  });
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: 'count',
+      annotationType: QuantityAnnotationType.count,
+    });
+    createComponent();
+    fixture.detectChanges();
+
+    const toolsProvider = TestBed.inject(ToolsProvider);
+    const expectedTakeoffTool = {
+      ...toolsProvider.manualCountTakeoffAnnotation,
+      tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'desc' },
+    };
+    expect(canvasManager.setTakeoffTool).toHaveBeenCalledTimes(2);
   });
 
   it('should reset current takeoff when quantity takeoff has committed', () => {

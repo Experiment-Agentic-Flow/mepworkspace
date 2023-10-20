@@ -13,6 +13,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { AddTakeoffItemQuantitiesComponent } from './add-takeoff-item-quantities.component';
+import { Guid } from 'guid-typescript';
 
 describe('AddTakeoffItemQuantitiesComponent', () => {
   let component: AddTakeoffItemQuantitiesComponent;
@@ -51,6 +52,9 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
       currentAnnotation$: EMPTY,
       deleteAnnotationGroupsByQuantityTakeoffIds: jasmine.createSpy(),
     });
+    
+    let guidIndex = 0;
+    spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` } as Guid));
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, DxNumberBoxModule],
@@ -390,7 +394,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     component.onQuantityValueChange({ value: null }, ColumnNames.height);
 
-    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalled();
+    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(ColumnNames.height, { quantityTakeoffId: "new-guid-1", value: null });
     expect(component.dxNumberBoxComponents[0].readOnly).toBeFalsy();
     expect(component.currentQuantityTakeoffId).toEqual('1');
     expect(component.currentAnnotationId).toEqual('121');
@@ -403,7 +407,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
 
-    component.onValueCleared({element: {id: "count"}});
+    component.onValueCleared({ element: { nativeElement: { id: ColumnNames.count } }, readOnly: true });
     expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).toHaveBeenCalledWith([component.currentQuantityTakeoffId]);
     expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.count, false);
   })

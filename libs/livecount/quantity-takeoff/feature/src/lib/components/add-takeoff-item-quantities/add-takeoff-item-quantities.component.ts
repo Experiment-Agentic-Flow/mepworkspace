@@ -187,26 +187,24 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
 
   onQuantityValueChange(quantity, quantityName) {
     let quantityValue: QuantityValue;
-    if (!this.hasAnnotation) {
-      if (quantity.value === null) {
-        this.itemQuantitiesFacade.takeoffItemQuantitiesDetails$
-          .pipe(take(1))
-          .subscribe((takeoffQuantities) => {
-            this.currentQuantityTakeoffId = takeoffQuantities[quantityName]?.quantityTakeoffId;
-            this.currentAnnotationId = takeoffQuantities[quantityName]?.annotationId;
-            quantityValue = {
-              quantityTakeoffId: Guid.create().toString(),
-              value: quantity.value,
-            }
-            this.setQuantityFieldAsReadOnly(quantityName, false);
-          });
-      }
-      else {
-        quantityValue = {
-          quantityTakeoffId: Guid.create().toString(),
-          value: quantity.value,
-        };
-      }
+    if (quantity.value === null) {
+      this.itemQuantitiesFacade.takeoffItemQuantitiesDetails$
+        .pipe(take(1))
+        .subscribe((takeoffQuantities) => {
+          this.currentQuantityTakeoffId = takeoffQuantities[quantityName]?.quantityTakeoffId;
+          this.currentAnnotationId = takeoffQuantities[quantityName]?.annotationId;
+          quantityValue = {
+            quantityTakeoffId: Guid.create().toString(),
+            value: quantity.value,
+          }
+          this.setQuantityFieldAsReadOnly(quantityName, false);
+        });
+    }
+    if (!this.hasAnnotation && quantity.value !== null) {
+      quantityValue = {
+        quantityTakeoffId: Guid.create().toString(),
+        value: quantity.value,
+      };
     }
 
     if (this.hasAnnotation && quantity.value !== null) {
@@ -257,10 +255,12 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
     }
   }
 
-  onValueCleared(quantity) {
-    let quantityName = quantity.element.id;
+  onValueCleared(quantity: any) {
+    let quantityName = quantity.element.nativeElement.id;
+    this.takeoffQuantitiesForm.controls[quantityName].reset();
     if (this.currentQuantityTakeoffId && this.currentAnnotationId) {
       this.setQuantityFieldAsReadOnly(quantityName, false);
+      this.itemQuantitiesFacade.quantityValueCleared(quantityName);
       this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds([this.currentQuantityTakeoffId]);
     }
   }

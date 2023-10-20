@@ -25,12 +25,15 @@ export class QuantityTakeoffItemQuantitiesFacade {
     quantityTakeoffItemQuantitiesQuery.getActiveQuantity
   );
 
+  quantityValueCleared$: Observable<{ quantityName: string }>;
+
   quantitiesResolved$: Observable<{ quantityName: string }>;
 
   getInActiveQuantityName$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getInActiveQuantityName);
 
   constructor(private store: Store<any>, actions$: Actions) {
     this.quantitiesResolved$ = actions$.pipe(ofType(QuantityTakeoffAction.quantityResolved));
+    this.quantityValueCleared$ = actions$.pipe(ofType(quantityTakeoffItemQuantitiesAction.quantityValueCleared))
     this.updateQuantityTakeoffCount$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffCount));
     this.updateQuantityTakeoffWidth$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffWidth));
     this.updateQuantityTakeoffHeight$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffHeight));
@@ -56,5 +59,9 @@ export class QuantityTakeoffItemQuantitiesFacade {
     this.store.dispatch(
       quantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId({ annotationId })
     );
+  }
+
+  quantityValueCleared(quantityName: string){
+    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityValueCleared({quantityName}));
   }
 }
