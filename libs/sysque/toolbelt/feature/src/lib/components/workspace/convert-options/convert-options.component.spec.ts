@@ -37,7 +37,7 @@ describe('ConvertOptionsComponent', () => {
 
   it('should show alert window', () => {
     component.showAlert();
-    expect(component.warningMessage).toBe('<div><b>Caution</b><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>')
+    expect(component.warningMessage).toBe('<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>')
   });
 
   it('should get update retain checkbox state', () => {
