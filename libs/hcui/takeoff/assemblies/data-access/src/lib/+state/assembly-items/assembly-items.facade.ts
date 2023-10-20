@@ -26,21 +26,21 @@ export class AssemblyItemsFacade {
     this.store.dispatch(AssemblyItemsAction.assemblyCustomItemAdded({ item: item }));
   }
 
-  itemFrequencyChanged(itemId: string, howOften: number) {
-    this.store.dispatch(AssemblyItemsAction.assemblyItemHowOftenChanged({ itemId: itemId, frequency: howOften }));
+  itemFrequencyChanged(assemblyItemId: string, howOften: number) {
+    this.store.dispatch(AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: assemblyItemId, frequency: howOften }));
   }
 
-  itemCountChanged(itemId: string, howMany: number) {
-    this.store.dispatch(AssemblyItemsAction.assemblyItemHowManyChanged({ itemId: itemId, count: howMany }));
+  itemCountChanged(assemblyItemId: string, howMany: number) {
+    this.store.dispatch(AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: assemblyItemId, count: howMany }));
   }
 
-  itemMeasureTypeChanged(itemId: string, measureType: ItemMeasureType) {
+  itemMeasureTypeChanged(assemblyItemId: string, measureType: ItemMeasureType) {
     this.store.dispatch(
-      AssemblyItemsAction.assemblyItemMeasureTypeChanged({ itemId: itemId, measureType: measureType })
+      AssemblyItemsAction.assemblyItemMeasureTypeChanged({ assemblyItemId: assemblyItemId, measureType: measureType })
     );
   }
 
-  itemDeleted(itemId) {
-    this.store.dispatch(AssemblyItemsAction.assemblyItemDeleted({ itemId: itemId }));
+  itemDeleted(assemblyItemId: string) {
+    this.store.dispatch(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: assemblyItemId }));
   }
 }

@@ -115,6 +115,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       };
     })
   );
+  isPrimaryDrawingWindowDetachable$ = of(false);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

@@ -32,6 +32,7 @@ export class EstimatesStateService extends StateService {
   selectedProject$ = this.projectsFacade.selectedProject$;
   selectedProjectId$ = this.projectsFacade.selectedProjectId$;
   allUserProjects$ = this.projectsFacade.allUserProjects$;
+  userId$: Observable<string>;
 
   constructor(
     licenseFacade: LicenseFacade,

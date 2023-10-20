@@ -1,20 +1,20 @@
 [
   {
-    "ItemLesserQuantity": "2295",
+    "ItemLesserQuantity": "78",
     "ItemGreaterQuantity": "2445",
     "Format": "Accubid Classic",
     "CostCode": "Sort Code 3",
     "Description": "This is a test BOM",
-    "Folder": "TestData",
+    "Folder": "TestData/BOM Import Files",
     "FileName": "Accubid_Classic_Nine_Items.csv"
   },
   {
-    "ItemLesserQuantity": "2295",
+    "ItemLesserQuantity": "78",
     "ItemGreaterQuantity": "2445",
     "Format": "Autobid",
     "CostCode": "none",
     "Description": "This is a test BOM",
-    "Folder": "TestData",
+    "Folder": "TestData/BOM Import Files",
     "FileName": "Autobid_Nine_Items.csv"
   }
 ]

@@ -3,7 +3,7 @@ import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributo
 import {
   initialState as sharedProjectsInitialState,
   ProjectsState,
-  reducer as sharedProjectsReducer,
+  reducer as sharedProjectsReducer
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SxuiProjectsActions from './projects.actions';
@@ -13,7 +13,7 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface SxuiProjectsState extends ProjectsState {
   myDistributors: MyDistributor[];
-  boms: BomModel[];
+  boms: Paginated<BomModel>;
   bom: BomModel;
   bomLines: Paginated<BomLineResponse>;
   selectedBom: BomModel;
@@ -29,7 +29,7 @@ export interface ProjectsPartialState {
 export const initialState: SxuiProjectsState = {
   ...sharedProjectsInitialState,
   myDistributors: [],
-  boms: [],
+  boms: undefined,
   bomLines: undefined,
   bom: undefined,
   selectedBom: undefined,
@@ -57,7 +57,7 @@ const projectsReducer = createReducer(
 
   on(SxuiProjectsActions.loadBomsSuccess, (state, action) => ({
     ...state,
-    boms: action.boms,
+    boms: action.response,
   })),
 
   on(SxuiProjectsActions.bomSelected, (state, action) => ({
@@ -98,7 +98,11 @@ const projectsReducer = createReducer(
       totalItems: state.bomLines.totalItems - action.bomLineIds.length,
       items: state.bomLines.items.filter((bomLine) => !action.bomLineIds.includes(bomLine.id))
     } as Paginated<BomLineResponse>
-  }))
+  })),
+  on(SxuiProjectsActions.deleteBomSuccess, (state, action) => ({
+    ...state,
+    boms: {...state.boms, items: state.boms.items.filter((bom) => bom.id !== action.bomId)}
+  })),
 );
 
 export const reducer = (state: SxuiProjectsState | undefined, action: Action) => {

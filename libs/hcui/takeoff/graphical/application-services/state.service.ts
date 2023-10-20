@@ -20,7 +20,6 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract userName$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
-  abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   abstract isLinkedSuccessfully$: Observable<boolean>;
   abstract linkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
