@@ -193,6 +193,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
           .pipe(take(1))
           .subscribe((takeoffQuantities) => {
             this.currentQuantityTakeoffId = takeoffQuantities[quantityName]?.quantityTakeoffId;
+            this.currentAnnotationId = takeoffQuantities[quantityName]?.annotationId;
             quantityValue = {
               quantityTakeoffId: Guid.create().toString(),
               value: quantity.value,
@@ -258,7 +259,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
 
   onValueCleared(quantity) {
     let quantityName = quantity.element.id;
-    if (this.currentQuantityTakeoffId) {
+    if (this.currentQuantityTakeoffId && this.currentAnnotationId) {
       this.setQuantityFieldAsReadOnly(quantityName, false);
       this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds([this.currentQuantityTakeoffId]);
     }
