@@ -86,9 +86,9 @@ export class ContentListManagementEffects {
       ofType(ContentListManagementActions.listDeleted),
       switchMap((action) =>
         this.contentListManagementService.deleteList(action.listId).pipe(
-          map(() => {
+          map((lists) => {
             return ContentListManagementActions.listDeletedSuccess({
-              listId: action.listId,
+              updatedLists: lists,
             });
           }),
           catchError(() => {

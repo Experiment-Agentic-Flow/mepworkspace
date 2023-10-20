@@ -40,14 +40,11 @@ export const itemsLoadedSuccess = createAction(
   props<{ loadedItems: ListItem[] }>()
 );
 
-export const listDeleted = createAction(
-  '[Content List Management] List Deleted',
-  props<{ listId: string }>()
-);
+export const listDeleted = createAction('[Content List Management] List Deleted', props<{ listId: string }>());
 
 export const listDeletedSuccess = createAction(
   '[Content List Management] List Deleted Success',
-  props<{ listId: string }>()
+  props<{ updatedLists: ContentList[] }>()
 );
 
 export const listDeletedFailure = createAction('[Content List Management] List Deleted Failure');

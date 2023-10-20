@@ -239,10 +239,12 @@ describe('ContentListManagementEffects', () => {
     it('should dispatch an action to listDeletedSuccess after success deleting content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
-      const listResponse = {
-        id: '1234',
-        description: 'test1',
-      } as ContentList;
+      const listResponse = [
+        {
+          id: '1',
+          description: 'test1',
+        },
+      ] as ContentList[];
 
       const contentListManagementServiceResponse = cold('a', { a: listResponse });
       const serviceSpy = spyOn(serviceStub, 'deleteList').and.returnValue(contentListManagementServiceResponse);
@@ -255,7 +257,7 @@ describe('ContentListManagementEffects', () => {
       expect(subject.listDeleted$).toBeObservable(
         hot('-a', {
           a: contentListManagementActions.listDeletedSuccess({
-            listId: '1234',
+            updatedLists: listResponse,
           }),
         })
       );
