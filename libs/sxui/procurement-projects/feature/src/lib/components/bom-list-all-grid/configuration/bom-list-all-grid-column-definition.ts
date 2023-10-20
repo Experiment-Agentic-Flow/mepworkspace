@@ -30,26 +30,17 @@ export class BomListAllGridColumnDefinition {
     cssClass: 'read-only-cell',
   });
 
-  createDate = createColumnOptions({
+  projectName = createColumnOptions({
     allowResizing: false,
-    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createDate'),
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.projectName'),
+    dataField: 'projectName',
+    cssClass: 'read-only-cell',
+  });
+
+  dateCreated = createColumnOptions({
+    allowResizing: false,
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.dateCreated'),
     dataField: 'createdDate',
-    cssClass: 'read-only-cell',
-    dataType: 'date',
-    format: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.dateFormat'),
-  });
-
-  createdBy = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createdBy'),
-    dataField: 'createdByName',
-    cssClass: 'read-only-cell',
-  });
-
-  lastUpdatedDate = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.lastUpdatedDate'),
-    dataField: 'lastUpdatedDate',
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.dateFormat'),

@@ -24,6 +24,7 @@
       "bomDescription": "BOM Description",
       "sourceType": "Source Type",
       "createDate": "Created On",
+      "dateCreated": "Date Created",
       "createdBy": "Created By",
       "lastUpdatedDate": "Last Updated",
       "noData": "No data",
@@ -38,7 +39,8 @@
       "deleteBOMFailed": "Error deleting BOM",
       "cancel": "Cancel",
       "yesDelete": "Yes, Delete",
-      "close": "Close"
+      "close": "Close",
+      "projectName": "Project Name"
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",

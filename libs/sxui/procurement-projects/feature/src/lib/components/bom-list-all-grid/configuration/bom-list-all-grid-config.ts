@@ -40,9 +40,8 @@ export class BomListAllGridConfig {
       this.columnDefinitions.bomName,
       this.columnDefinitions.bomDescription,
       this.columnDefinitions.applicationName,
-      this.columnDefinitions.createDate,
-      this.columnDefinitions.createdBy,
-      this.columnDefinitions.lastUpdatedDate,
+      this.columnDefinitions.projectName,
+      this.columnDefinitions.dateCreated,
     ];
   }
 }

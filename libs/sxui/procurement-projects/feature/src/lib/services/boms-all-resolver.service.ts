@@ -12,7 +12,7 @@ import { TranslocoService } from "@ngneat/transloco";
 @Injectable({
   providedIn: 'root',
 })
-export class BomsAllResolverService  {
+export class BomsAllResolverService {
 
   readonly translationBaseSelector = 'procurementProjects';
 
@@ -31,7 +31,6 @@ export class BomsAllResolverService  {
         if (!visible) { // todo
           this.projectsFacade.loadBoms();
         } else {
-
           this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.myBoms.licenseError.notAcceptable`));
           this.router.navigate(['projects']);
         }
