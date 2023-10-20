@@ -29,7 +29,6 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
 
   dataSource: DataSource;
   itemTypes: ItemType[];
-  isItemDescriptionUniqueError = false;
   descriptionRequiredError = false;
   itemTypeRequiredError = false;
 
@@ -60,11 +59,6 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
       }),
     });
     this.takeoffItemForm.addControl(this.formControlName, this.itemDetailsForm, this.withoutEmit);
-    this.quantityTakeoffItemDetailsFacade.isItemDescriptionUniqueError$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isError) => {
-        this.isItemDescriptionUniqueError = isError;
-      });
 
     // Clear previous item details
     this.quantityTakeoffItemDetailsFacade.clearItemDetails();

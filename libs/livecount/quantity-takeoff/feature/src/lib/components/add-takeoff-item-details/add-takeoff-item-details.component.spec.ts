@@ -18,7 +18,6 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
   beforeEach(async () => {
     const takeoffItemDetailFacade = MockService(QuantityTakeoffItemDetailsFacade, {
-      isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of('test'),
       takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.other),
