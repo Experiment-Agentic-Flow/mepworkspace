@@ -12,7 +12,10 @@ import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { UnitConversionService } from '../../services/unit-conversion.service';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -76,8 +79,7 @@ describe('MaterialDetailsComponent', () => {
         }
       );
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
-        declarations: [MaterialDetailsComponent, MepSpinnerDirectiveStub],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, MaterialDetailsComponent, MepSpinnerDirectiveStub],
         providers: [
           {
             provide: UnitConversionService,
@@ -205,7 +207,7 @@ describe('MaterialDetailsComponent', () => {
 
       spyOn(unitConversionServiceStub, 'convertToSave').and.returnValue(5);
 
-      const expectedRequest : UpdateGaugeRequest = {
+      const expectedRequest: UpdateGaugeRequest = {
         label: undefined,
         cost: 5,
         weight: 5,

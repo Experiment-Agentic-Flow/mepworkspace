@@ -13,22 +13,48 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent } from 'devextreme-angular';
-import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
+import { MepTreeComponent, SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 import { ManageDialogHandler } from './manage-dialog-handler';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
 import { ActivatedRoute } from '@angular/router';
 import { ImportDialogHandler } from './import-dialog-handler';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import cloneDeep from 'lodash/cloneDeep';
+import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component';
+import { ImportDialogComponent } from '../import-dialog/import-dialog.component';
+import { DxTemplateModule } from 'devextreme-angular/core';
+import { StandardPropertiesComponent } from '../standard-properties/standard-properties.component';
+import { CreatePopoverMenuComponent } from './create-popover-menu/create-popover-menu.component';
+import { NgIf, NgClass, AsyncPipe } from '@angular/common';
+import { AngularSplitModule } from 'angular-split';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
-  selector: 'mep-hvac-standards',
-  templateUrl: './standards.component.html',
-  styleUrls: ['./standards.component.scss'],
+    selector: 'mep-hvac-standards',
+    templateUrl: './standards.component.html',
+    styleUrls: ['./standards.component.scss'],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        SharedUserInterfaceMepNavigationBreadcrumbsModule,
+        AngularSplitModule,
+        NgIf,
+        CreatePopoverMenuComponent,
+        SharedUserInterfaceMepTreeModule,
+        PressureClassesComponent,
+        StandardPropertiesComponent,
+        NgClass,
+        DxPopupModule,
+        DxTemplateModule,
+        ImportDialogComponent,
+        ManageDialogComponent,
+        AsyncPipe,
+    ],
 })
 export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
@@ -275,7 +301,9 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
       }),
       createToolbarItem({
         ...defaultAddToolbarItem,
-        tooltipText$: this.getAddItemTooltip(),
+        //Temporary disable tooltip in order to unblock e2e development 
+        //The tooltip will block the Add button and will not dissapear after you click it
+        //tooltipText$: this.getAddItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
           // Show/Hide the add item popover menu
@@ -388,9 +416,10 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
     return undefined;
   }
 
-  getAddItemTooltip(): Observable<string> {
-    return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
-  }
+  //Temporary disabled
+  // getAddItemTooltip(): Observable<string> {
+  //   return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
+  // }
 
   getEditItemTooltip(): Observable<string> {
     return combineLatest([this.isEditDisabled$, this.isPressureClassSelected$]).pipe(map(([isEditDisabled, isPressureClassSelected]) => {

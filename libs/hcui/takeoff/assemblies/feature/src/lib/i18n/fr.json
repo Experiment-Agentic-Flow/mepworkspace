@@ -5,6 +5,9 @@
     "laborColumnCaption": "Main d'œuvre par unité",
     "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
   },
+  "editAssemblyPanel": {
+    "editAssembly": "Modifier un assemblage de métré"
+  },
   "assemblyItems": {
     "header": "Détails",
     "noItems": "Aucun article d'assemblage trouvé",

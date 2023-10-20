@@ -1,13 +1,12 @@
-using liveCount_e2e.TestData.LinkedLength.BasicDraw;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.LinkedLength.BasicDraw;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -16,47 +15,53 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Split
   [Binding]
   internal class SplitUnlinkedManualCountFeatureSteps
   {
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private WaitHelper _waitHelper;
 
-    //Annotation Properties Data - Imperial / Metric
+    #endregion Private Variables
+
+    #region Data
+
+    private static List<Imperial> commonData = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"));
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private static List<Imperial> splitGroups = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Split/ImperialMetric.json"));
     private AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
-
-    private Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
-
-    private Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
-
+    private Imperial imperialCommonTestValues = commonData[0];
+    private Imperial imperialDefaultLayerStyle = commonData[1];
     private Imperial manualCount5CommonData = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Common/Common.json"))[0];
+    private Imperial splitUnlinkedCountGroup1 = splitGroups[0];
+    private Imperial splitUnlinkedCountGroup2 = splitGroups[1];
+    private CanvasCoordinates xy105CanvasCoordinates = coordinates[12];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy80CanvasCoordinates = coordinates[10];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+    private CanvasCoordinates xy90CanvasCoordinates = coordinates[11];
 
-    private Imperial splitUnlinkedCountGroup1 = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Split/ImperialMetric.json"))[0];
+    #endregion Data
 
-    private Imperial splitUnlinkedCountGroup2 = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Split/ImperialMetric.json"))[1];
 
-    private CanvasCoordinates xy105CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[12];
 
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-
-    private CanvasCoordinates xy80CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[10];
-
-    //Coordinate Data
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-
-    private CanvasCoordinates xy90CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[11];
+    #region Constructor
 
     public SplitUnlinkedManualCountFeatureSteps
     (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      WaitHelper waitHelper
     )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator splits two points from the manual counted point group")]
     public void ThenTheEstimatorSplitsTwoPointsFromTheManualCountedPointGroup()
@@ -67,6 +72,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Split
       };
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
+      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator validates the first unlinked length created by split via Annotation Properties Side Panel")]
