@@ -47,7 +47,7 @@ export class MenuHomeConfig implements OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((visible: boolean) => {
-        if (!visible) { // todo
+        if (visible) {
           this.menuTopItems.push(this.menuDefinition.myBoms());
         }
       });

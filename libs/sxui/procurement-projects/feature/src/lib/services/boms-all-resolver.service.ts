@@ -28,7 +28,7 @@ export class BomsAllResolverService {
     this.licenseFacade.featureFlagData$
       .pipe(map((data) => data.SX_MyBomsGrid))
       .subscribe((visible: boolean) => {
-        if (!visible) { // todo
+        if (visible) {
           this.projectsFacade.loadBoms();
         } else {
           this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.myBoms.licenseError.notAcceptable`));
