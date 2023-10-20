@@ -36,6 +36,7 @@ describe('BomListAllGridComponent', () => {
       isDeleteBomFailure$: of(),
       isDeleteBomLinesSuccess$: EMPTY,
       boms$: EMPTY,
+      bomsAll$: EMPTY,
       loadBoms: () => {},
       deleteBom: () => {},
       loadBomLines: () => {},
@@ -88,20 +89,21 @@ describe('BomListAllGridComponent', () => {
         createdBy: 'John',
         lastUpdatedDate: new Date(),
         projectId: 'id',
-      } as BomModel;
+        projectName: 'test project'
+      };
 
       const mockBoms = {
         itemCount: 1,
         items: [
           mockBom
-        ] as BomModel[],
+        ],
         pageNumber: 1,
         pageSize: 1,
         totalItems: 1,
         totalPages: 1
-      } as Paginated<BomModel>;
+      };
 
-      sxuiProjectsFacade.boms$ = of(mockBoms);
+      sxuiProjectsFacade.bomsAll$ = of(mockBoms);
       const fixture = TestBed.createComponent(BomListAllGridComponent);
       (component as any).setupDatasource();
       fixture.detectChanges();
