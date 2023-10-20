@@ -6,8 +6,8 @@ import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ShowSysquePopupAction } from '../+state/toolbelt.actions';
-import { selectSysquePopup, selectSystemDef, selectToolBeltItems } from '../+state/tool-belt.selector';
+import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ShowSysquePopupAction, setAddFittingModeAction } from '../+state/toolbelt.actions';
+import { selectAddFittingMode, selectSysquePopup, selectSystemDef, selectToolBeltItems } from '../+state/tool-belt.selector';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/system-def';
 
@@ -19,7 +19,7 @@ import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/sy
 export class AppShellComponent implements OnInit {
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
   toolBeltItems$: Observable<ToolGroup[]>;
-
+  addFittingMode$:Observable<boolean>;
   sysDef$: Observable<SystemDef[]>;
   sysDef: SystemDef[] = [];
   sysDefSub: Subscription = new Subscription();
@@ -37,6 +37,7 @@ export class AppShellComponent implements OnInit {
     this.store.dispatch(InitializeHangerSpecifications());
     this.toolBeltItems$ = this.store.select(selectToolBeltItems);
     this.sysDef$ = this.store.select(selectSystemDef);
+    this.addFittingMode$ = this.store.select(selectAddFittingMode);
     this.store.select(selectSysquePopup).subscribe((comp) => this.resolvePopupVisibility(comp));
   }
 
@@ -61,5 +62,10 @@ export class AppShellComponent implements OnInit {
       });
     }
   }
+}
+
+onDoneClick() {
+  this.store.dispatch(setAddFittingModeAction({mode: false}))
+
 }
 }

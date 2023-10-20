@@ -12,4 +12,6 @@ export const selectHangerSpecifications = createSelector(selectElectricalToolBel
 
 export const selectSysquePopup= createSelector(selectElectricalToolBeltState, (state) => state.sysquePopupConfig);
 
+export const selectAddFittingMode= createSelector(selectElectricalToolBeltState, (state) => state.addFittingMode);
+
 

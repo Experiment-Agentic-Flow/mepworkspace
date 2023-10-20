@@ -1,9 +1,33 @@
 <div class="s-container">
   <div class="s-pannel-tools">
-    <hcworkspace-electrical-toolbelt [toolItems]="toolBeltItems$ | async"></hcworkspace-electrical-toolbelt>
+    <hcworkspace-electrical-toolbelt *ngIf="(addFittingMode$ | async)=== false" [toolItems]="toolBeltItems$ | async"></hcworkspace-electrical-toolbelt>
+    <hcworkspace-add-fitting-tab *ngIf="addFittingMode$ | async"> </hcworkspace-add-fitting-tab>
+
   </div>
-  <div class="s-content">
+
+
+  <div  [ngClass]="{
+    's-content':true ,
+    'c-pos-3': addFittingMode$ | async,
+    'c-pos-2': (addFittingMode$ | async) === false,
+  }" >
     <hcworkspace-system-panel-frame></hcworkspace-system-panel-frame>
-    <div adPopupDirective></div>
   </div>
 </div>
+<!-- <div *ngIf="addFittingMode$ | async" style="height: 50px;background-color: aqua; right: 0; left:0; column-fill: auto;"></div> -->
+
+
+<div *ngIf="addFittingMode$ | async"  style="width: 100%; height: 100%; padding: 24px; justify-content: space-between; align-items: center; display: inline-flex; background-color: #f3f3f3">
+  <div style="flex: 1 1 0; height: 32px; justify-content: flex-end; align-items: center; gap: 28px; display: flex">
+  <div style="height: 32px; justify-content: flex-end; align-items: center; gap: 28px; display: flex">
+  <div style="padding-top: 5px; padding-bottom: 7px; padding-left: 12px; padding-right: 12px; background: #005FB8; border-radius: 4px; border: 1px white solid; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
+  <div style="width: 96px; height: 0px"></div>
+  <!-- <div style="text-align: center; color: white; font-size: 14px; font-family: Segoe UI Variable; font-weight: 400; line-height: 20px; word-wrap: break-word">Done</div> -->
+<modus-button (buttonClick)="onDoneClick()">Done</modus-button>
+</div>
+  </div>
+  </div>
+  </div>
+
+
+<div adPopupDirective></div>
