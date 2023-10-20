@@ -30,4 +30,24 @@ describe('SysqueAlertComponent', () => {
     component.onDismissClick();
     expect(component.message).toBe('');
   });
+  it('should display the message passed in through the message input', () => {
+    const message = 'Test message';
+    component.message = message;
+    fixture.detectChanges();
+    const messageElement = fixture.nativeElement.querySelector('.message');
+    expect(messageElement.textContent).toContain(message);
+  });
+
+  it('should display the correct alert type based on the type input', () => {
+    component.alertType = 'success';
+    fixture.detectChanges();
+    const alertElement = fixture.nativeElement.querySelector('.alert');
+    expect(alertElement.classList.contains('alert-success')).toBe(true);
+  });
+
+  it('should display the default alert type if no type input is provided', () => {
+    fixture.detectChanges();
+    const alertElement = fixture.nativeElement.querySelector('.alert');
+    expect(alertElement.classList.contains('alert-info')).toBe(true);
+  });
 });
