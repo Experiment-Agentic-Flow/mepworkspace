@@ -1,6 +1,8 @@
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
+export const checkEstimatesWithoutProject = createAction('[Estimates] Check Estimates Without Project Id');
+
 export const deleteAllEstimatesForProject = createAction(
   '[Estimates] Delete All Estimates For Project',
   props<{ projectId: string }>()
@@ -16,11 +18,29 @@ export const deleteAllEstimatesForProjectFailure = createAction(
   props<{ error: any }>()
 );
 
+export const hasEstimatesWithoutProjectError = createAction('[Estimates] Check Estimates Without Project Id Failure', props<{ error: any }>());
+
+export const loadEstimatesByProjectId = createAction('[Estimates] Load Estimates By ProjectId', props<{ projectId: string }>());
+
 export const manageEstimateWithNewProject = createAction(
   '[Estimates] Manage Estimate With New Project',
   props<{ pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode }>()
 );
 
+export const setHasEstimatesWithoutProject = createAction('[Estimates] Set Has Estimates Without Project Id', props<{ hasEstimatesWithoutProject: boolean }>());
+
 export const failedProjectCreationFromManageEstimate = createAction(
   '[Estimates] Failed Project Creation From Manage Estimate'
 )
+
+export const duplicateEstimate = createAction('[Estimates] Duplicate Estimate', props<{ estimateId: string }>());
+export const duplicateEstimateSuccess = createAction(
+  '[Estimates] Duplicate Estimate Success',
+  props<{ estimateId: string }>()
+);
+export const duplicateEstimateFailed = createAction(
+  '[Estimates] Duplicate Estimate Failed',
+  props<{ errorMessage: string }>()
+);
+
+export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');

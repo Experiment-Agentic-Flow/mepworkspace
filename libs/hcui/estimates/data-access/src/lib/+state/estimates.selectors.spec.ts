@@ -1,4 +1,3 @@
-import { filter } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
@@ -107,6 +106,7 @@ describe('Hcui Estimates Selectors', () => {
         estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
         pendingEstimate: null,
         pendingEstimateMode: null,
+        hasEstimatesWithoutProject: false,
       },
     };
   });
@@ -119,20 +119,10 @@ describe('Hcui Estimates Selectors', () => {
     });
 
     describe('getHasEstimatesWithoutAProject()', () => {
-      it('should return an empty array if all estimates have a project id', () => {
+      it('should return the current status of hasEstimatesWithoutProject', () => {
         const result = hcuiEstimatesQuery.getHasEstimatesWithoutAProject(storeState);
 
-        expect(result).toEqual([]);
-      });
-
-      it('should return estimates without an project id', () => {
-        let expected = storeState.estimates.estimateList;
-        expected.forEach(element => {
-          element.projectId = ''
-        });
-        const result = hcuiEstimatesQuery.getHasEstimatesWithoutAProject(storeState);
-
-        expect(result).toEqual(storeState.estimates.estimateList);
+        expect(result).toBeFalse();
       });
     });
 
@@ -178,6 +168,14 @@ describe('Hcui Estimates Selectors', () => {
 
         expect(result).toEqual(PendingEstimateMode.Create);
       });
+    });
+
+    it('should return the duplicateEstimateInformation from state', () => {
+      const duplicateEstimateInformation = { success: true };
+      storeState.estimates.duplicateEstimateInformation = duplicateEstimateInformation;
+      const result = hcuiEstimatesQuery.getDuplicateEstimateInformation(storeState);
+
+      expect(result).toEqual(duplicateEstimateInformation);
     });
   });
 });

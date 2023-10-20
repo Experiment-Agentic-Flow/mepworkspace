@@ -1,4 +1,4 @@
-import { Gauge } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
@@ -12,7 +12,10 @@ import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { UnitConversionService } from '../../services/unit-conversion.service';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -45,7 +48,7 @@ describe('MaterialDetailsComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
     convertToDisplay() { return 0.0 },
-    convertToSave() { return 0.0 },
+    convertToSave() { return 4.0 },
   };
   beforeEach(
     waitForAsync(() => {
@@ -76,8 +79,7 @@ describe('MaterialDetailsComponent', () => {
         }
       );
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
-        declarations: [MaterialDetailsComponent, MepSpinnerDirectiveStub],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, MaterialDetailsComponent, MepSpinnerDirectiveStub],
         providers: [
           {
             provide: UnitConversionService,
@@ -197,30 +199,24 @@ describe('MaterialDetailsComponent', () => {
       expect(findSpy).not.toHaveBeenCalled();
     });
 
-    it('should update gauge.weight with the changes', () => {
-      const id = 'guageId';
-      const weight = 16.001;
+    it('should update gauge with the changes', () => {
+      const id = 'gaugeId';
 
-      const event = { changes: [{ data: { weight: weight, id } }] };
-      component.gauges = [{ id, weight: '10' }] as any;
+      const event = { changes: [{ data: { weight: 16.001, id, cost: 12.0013 } }] };
+      component.gauges = [{ id, weight: '10', cost: '12' }] as any;
 
-      component.onSaved(event);
+      spyOn(unitConversionServiceStub, 'convertToSave').and.returnValue(5);
 
-      expect(component.gauges[0].weight).toEqual(weight);
-    });
-
-    it('should update gauge.cost with the changes ', () => {
-      const id = 'guageId';
-      const cost = 1.001;
-
-      const event = { changes: [{ data: { cost: cost, id } }] };
-      component.gauges = [{ id, cost: '10' }] as any;
+      const expectedRequest: UpdateGaugeRequest = {
+        label: undefined,
+        cost: 5,
+        weight: 5,
+      };
 
       component.onSaved(event);
 
-      expect(component.gauges[0].cost).toEqual(cost);
+      expect(hvacFacade.editGauge).toHaveBeenCalledWith(id, expectedRequest);
     });
-
   });
 
 });

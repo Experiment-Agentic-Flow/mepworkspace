@@ -3,19 +3,39 @@ using liveCount_e2e.TestData.Dimension;
 using liveCount_e2e.TestData.LinkedArea;
 using liveCount_e2e.TestData.UnlinkedArea;
 using MEP.automation.graphicalTakeoff.Pages;
-using TechTalk.SpecFlow;
 using Xunit;
+using MEP.automation.drawingUpload.Helper;
 
 namespace liveCount_e2e.Helper
 {
   public class LC_AssertHelper
   {
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    #region Private Variables
 
-    public LC_AssertHelper(GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage, ScenarioContext scenarioContext)
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private DrawingsHelper _drawingsHelper;
+
+    #endregion Private Variables
+
+    #region Constructor
+
+    public LC_AssertHelper
+      (
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      DrawingsHelper drawingsHelper
+      )
     {
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _drawingsHelper = drawingsHelper;
     }
+
+    #endregion Constructor
 
     public void CircleAssertHelper(CircleAreaPerimeter scaleChangeData)
     {
@@ -97,5 +117,20 @@ namespace liveCount_e2e.Helper
         Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
       }
     }
-  }
+    public void AutoRenamedDrawingsDropdownDrawingListAssertHelper(string[] expectedDrawingsNames)
+    {
+      Assert.Equal(expectedDrawingsNames, _canvasDrawingDropdownPage.ReturnTextOfAllDropdownDrawingList());
+    }
+
+    public void AutoRenamedDrawingsCanvasDrawingListAssertHelper(string[] expectedDrawingsNames)
+    {
+      Assert.Equal(expectedDrawingsNames, _canvasLeftHandNavigationToolbarPage.ReturnTextOfAllCanvasDrawingListDrawingName());
+    }
+
+    public void AutoRenamedDrawingsFromDrawingsPageAssertHelper(string[] expectedDrawingsNames)
+    {
+      Assert.Equal(expectedDrawingsNames, _drawingsHelper.ReturnTextActualDrawingNames());
+    }
+  } 
 }
+

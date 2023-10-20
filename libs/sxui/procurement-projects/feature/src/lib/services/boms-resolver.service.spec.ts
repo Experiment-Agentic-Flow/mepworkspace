@@ -47,10 +47,10 @@ describe('BomsResolverService', () => {
     const emits = [];
     service.resolve().subscribe((result) => emits.push(result));
 
-    actions$.next(SxuiProjectsActions.loadBomsSuccess({ boms: [] }));
+    actions$.next(SxuiProjectsActions.loadBomsSuccess({ response: undefined }));
 
     expect(emits[0]).toEqual(true);
-    expect(loadBomsSpy).toHaveBeenCalledWith('id');
+    expect(loadBomsSpy).toHaveBeenCalledWith('id', 1, 100);
   });
 
   it('should provide false on action loadBomsFailure', () => {

@@ -304,6 +304,7 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedProject, (state, action) => ({
     ...state,
     selectedProjectId: action.projectId,
+    isSpinnerVisible:true,
   })),
   on(hvacStandardsActions.importShopStandards, (state, action) => ({
     ...state,

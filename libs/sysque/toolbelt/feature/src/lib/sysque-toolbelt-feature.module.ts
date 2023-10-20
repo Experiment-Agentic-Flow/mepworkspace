@@ -1,19 +1,113 @@
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxAccordionModule, DxButtonModule, DxListModule, DxNumberBoxModule, DxSwitchModule, NestedOptionHost } from 'devextreme-angular';
+import {
+  DxAccordionModule,
+  DxButtonModule,
+  DxDropDownBoxModule,
+  DxFileUploaderModule,
+  DxListModule,
+  DxMenuModule,
+  DxNumberBoxModule,
+  DxPopupModule,
+  DxSelectBoxModule,
+  DxSwitchModule,
+  DxTemplateModule,
+  DxScrollViewModule,
+  DxTreeViewModule,
+  DxTreeListModule,
+} from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
 import { DxoLabelModule } from 'devextreme-angular/ui/nested';
-import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { RotateSegmentComponent } from './rotate-segment/rotate-segment.component';
-import { AboutDialogComponent } from './about-dialog/about-dialog.component';
+import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-shared-ui.module';
+import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
+import { AppShellComponent } from './app-shell/app-shell.component';
+import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
+import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-system-options.component';
+import { RemoveSystemComponent } from './remove-system/remove-system.component';
+import { FormsModule } from '@angular/forms';
+import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
+import { ImportScheduleComponent } from './components/tools/import-schedule/import-schedule.component';
+import { SystemPanelFrameComponent } from './components/system-panel-frame/system-panel-frame.component';
+import { CableTraySystemComponent } from './components/system-options/cable-tray-system/cable-tray-system.component';
+import { SelectSystemComponent } from './components/select-system/select-system.component';
+import { PanelSystemComponent } from './components/system-options/panel-system/panel-system.component';
+import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
+import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
+import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
+import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
+import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
+import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
+import { CurateSearchComponent } from './components/add-fitting-tab/curate-search/curate-search.component';
+import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
 
 @NgModule({
-  imports: [CommonModule, DxButtonModule, DxoLabelModule, DxSwitchModule, 
-    DxListModule, DxAccordionModule, DxNumberBoxModule,
+  imports: [
+    CommonModule,
+    DxButtonModule,
+    DxoLabelModule,
+    DxSwitchModule,
+    DxListModule,
+    DxAccordionModule,
+    DxNumberBoxModule,
+    DxPopupModule,
+    DxTemplateModule,
+    FormsModule,
+    DxSelectBoxModule,
+    DxFileUploaderModule,
+    DxScrollViewModule,
+    SysQueSharedUiModule,
+    DxDropDownBoxModule,
+    DxSelectBoxModule,
+    DxMenuModule,
+    DxTreeViewModule
+    ],
+  declarations: [
+    ShiftSegmentComponent,
+    SwitchWithLabelVComponent,
+    ElectricalToolbeltComponent,
+    RotateSegmentComponent,
+    AboutDialogComponent,
+    AppShellComponent,
+    SelectSystemComponent,
+    SysquePopupAdDirective,
+    ImportScheduleComponent,
+    SystemPanelFrameComponent,
+    CableTraySystemComponent,
+    PanelSystemComponent,
+    CategoryScopeComponent,
+    RootPathSelectorComponent,
+    ApplyPanelDataComponent,
+    SysqueSystemOptionsComponent,
+    RemoveSystemComponent,
+    ConfigurationLocationComponent,
+    AddFittingTabComponent,
+    CurateSearchComponent,
+    ConvertOptionsComponent,
+    FittingTreeViewComponent
+  ],
+  exports: [
+    ShiftSegmentComponent,
+    SwitchWithLabelVComponent,
+    ElectricalToolbeltComponent,
+    RotateSegmentComponent,
+    AboutDialogComponent,
+    AppShellComponent,
+    SelectSystemComponent,
+    SysquePopupAdDirective,
+    ImportScheduleComponent,
+    CategoryScopeComponent,
+    PanelSystemComponent,
+    CableTraySystemComponent,
+    SysqueSystemOptionsComponent,
+    RemoveSystemComponent,
+    ConfigurationLocationComponent,
+    AddFittingTabComponent,
+    CurateSearchComponent,
+    ConvertOptionsComponent,
+    FittingTreeViewComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  declarations: [ShiftSegmentComponent, SwitchWithLabelVComponent, ElectricalToolbeltComponent, RotateSegmentComponent,AboutDialogComponent],
-  exports: [ShiftSegmentComponent, SwitchWithLabelVComponent, ElectricalToolbeltComponent,AboutDialogComponent],
 })
 export class SysqueToolbeltFeatureModule {}

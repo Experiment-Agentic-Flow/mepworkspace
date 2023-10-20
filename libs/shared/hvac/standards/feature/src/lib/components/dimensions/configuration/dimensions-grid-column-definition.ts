@@ -1,18 +1,21 @@
-import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
-import { UnitConversionService } from '../../../services/unit-conversion.service';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { Shape } from '@hcworkspace/shared/hvac/standards/model';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 @Injectable()
 export class DimensionsGridColumnDefinition {
 
-  constructor(private translocoService: TranslocoService, 
-     private unitConversionService: UnitConversionService) {}
+  constructor(private translocoService: TranslocoService,
+    private unitConversionService: UnitConversionService,
+    private readonly properiesConfigurationService: PropertiesConfigurationService) { }
 
   public shape: string;
+  public onDimensionColumnDuplicateValidation: (event: any) => boolean = undefined;
 
   get gauge() {
     return createColumnOptions({
@@ -41,10 +44,15 @@ export class DimensionsGridColumnDefinition {
       dataType: 'number',
       validationRules: [
         createRangeRule({
-          min: this.getMinLongSideDimension(),
-          max: this.getMaxLongSideDimension(),
-          message: this.getValidationErrorMessage(),
-        })
+          min: this.unitConversionService.getDisplayMinLongSideDimension(),
+          max: this.unitConversionService.getDisplayMaxLongSideDimension(),
+          message: this.getDimensionRangeValidationMessage(),
+        }),
+        createCustomRule({
+          type: 'custom',
+          message: this.getDimensionUnicityValidationMessage(),
+          validationCallback: this.onDuplicateValidation.bind(this),
+        }),
       ],
       editorOptions: this.getDimensionEditorOptions(),
       customCellTemplate: {
@@ -54,20 +62,18 @@ export class DimensionsGridColumnDefinition {
     })
   }
 
-  private getValidationErrorMessage(): string {
-    return this.shape === Shape[Shape.Rectangular] 
-      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`, 
-        { minValue: this.getMinLongSideDimension(), maxValue: this.getMaxLongSideDimension() })
-      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`, 
-      { minValue: this.getMinLongSideDimension(), maxValue: this.getMaxLongSideDimension() })
+  private getDimensionRangeValidationMessage(): string {
+    return this.shape === Shape[Shape.Rectangular]
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`,
+        { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`,
+        { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
   }
 
-  private getMinLongSideDimension() : number {
-    return Math.round(this.unitConversionService.isMetric ? UnitConversionService.minMetricDimensionLongSideValue : UnitConversionService.minImperialDimensionLongSideValue);
-  }
-
-  private getMaxLongSideDimension() : number {
-    return Math.round(this.unitConversionService.isMetric ? UnitConversionService.maxMetricDimensionLongSideValue : UnitConversionService.maxImperialDimensionLongSideValue);
+  private getDimensionUnicityValidationMessage(): string {
+    return this.shape === Shape[Shape.Rectangular]
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRectangular`)
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRound`);
   }
 
   private getGaugeCaption(): string {
@@ -92,37 +98,28 @@ export class DimensionsGridColumnDefinition {
       ...this.getDefaultEditorOptions(),
       format: 'fixedPoint',
       mode: 'number',
-      pattern: '[^-]+',
+      // this min is set for not allowing user to add negative values
+      min: 0,
       showSpinButtons: false,
-      onKeyDown: (event) => this.keyDownValidator(event)
+      onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
+      onPaste: (event) => this.properiesConfigurationService.pasteEvent(event, MeasurementType.Length, /[^0-9]/g)
     };
   }
-
   getLookupEditorOptions() {
     return {
       ...this.getDefaultEditorOptions(),
       showDataBeforeSearch: true,
       searchTimeout: 0,
       placeholder: '',
-      onKeyDown: (event) => this.keyDownValidator(event),
+      onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
     };
   }
 
-  keyDownValidator(event) {
-    // if the 'key' value is longer than 1 character, it is a system key descriptor and should be fine
-    if (event.event.key.length > 1) {
-      return;
+  onDuplicateValidation(event: any): boolean {
+    if (this.onDimensionColumnDuplicateValidation) {
+      return this.onDimensionColumnDuplicateValidation(event);
     }
 
-    // if the value has only one character but is not a number, do not allow the keypress to propagate
-    const numbers = /[0-9]/;
-    if (!numbers.test(event.event.key)) {
-      event.event.preventDefault();
-    }
-
-    // TODO - it looks like - can still be pressed
-    if (event.event.key === "-") {
-      event.event.preventDefault();
-    }
+    return true;
   }
 }

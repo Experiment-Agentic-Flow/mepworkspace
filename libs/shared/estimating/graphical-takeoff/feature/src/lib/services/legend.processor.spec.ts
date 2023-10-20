@@ -52,10 +52,6 @@ describe('LegendProcessor', () => {
     legendItemProcessor = MockService(LegendItemProcessor);
     spyOnAllFunctions(legendItemProcessor);
 
-    stateService = {
-      enableLegend$: of(true),
-    } as StateService;
-
     spyOn(console, 'error');
 
     spyOn(fabric, 'loadSVGFromString').and.callFake((svgString, callback) => {
@@ -1016,8 +1012,7 @@ describe('LegendProcessor', () => {
   });
 
   describe('isLegendActive', () => {
-    it('should return true if feature is enabled and given drawing has an active legend', () => {
-      stateService.enableLegend$ = of(true);
+    it('should return true if given drawing has an active legend', () => {
       activeDrawing.legend = { active: true } as Legend;
 
       const result = legendProcessor.isLegendActive(activeDrawing);
@@ -1025,17 +1020,7 @@ describe('LegendProcessor', () => {
       expect(result).toBe(true);
     });
 
-    it('should return false if feature is disabled', () => {
-      stateService.enableLegend$ = of(false);
-      activeDrawing.legend = { active: true } as Legend;
-
-      const result = legendProcessor.isLegendActive(activeDrawing);
-
-      expect(result).toBe(false);
-    });
-
     it('should return false if given drawing legend is not active', () => {
-      stateService.enableLegend$ = of(true);
       activeDrawing.legend = { active: false } as Legend;
 
       const result = legendProcessor.isLegendActive(activeDrawing);
@@ -1044,7 +1029,6 @@ describe('LegendProcessor', () => {
     });
 
     it('should return false if given drawing does not have a legend', () => {
-      stateService.enableLegend$ = of(true);
       delete activeDrawing.legend;
 
       const result = legendProcessor.isLegendActive(activeDrawing);
@@ -1053,8 +1037,6 @@ describe('LegendProcessor', () => {
     });
 
     it('should return false if given drawing is undefined', () => {
-      stateService.enableLegend$ = of(true);
-
       const result = legendProcessor.isLegendActive(undefined);
 
       expect(result).toBe(false);

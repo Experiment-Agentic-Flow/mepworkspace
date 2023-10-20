@@ -19,9 +19,10 @@
   "continueButton": "nl - Continue",
   "online": "nl - Active",
   "offline": "nl - Inactive",
-  "ok": "OK",
-  "yes": "nl - Yes",
-  "no": "nl - No",
+  "ok": "nl - OK",
+  "okButton": "nl - OK",
+  "yesButton": "nl - Yes",
+  "noButton": "nl - No",
   "move": "nl - Move",
   "duplicate": "Dupliceren",
   "default": "nl - Default",
@@ -42,6 +43,8 @@
   "previousButton": "nl - Previous",
   "true": "nl - True",
   "false": "nl - False",
+  "yes": "nl - Yes",
+  "no": "nl - No",
   "emptyArray": "nl - (None)",
   "copyOf": "nl - Copy of [[name]]",
   "copyCountOf": "nl - Copy [[count]] of [[name]]",
@@ -117,7 +120,7 @@
   },
   "labor": {
     "chooseCrew": "nl - Choose Crew",
-    "chooseLabEqLabor": "nl - Choose Labor Rate Table Fields",   
+    "chooseLabEqLabor": "nl - Choose Crew and Labor Rate Table Fields",   
     "onlyCrewAssignabledMessage": "nl - The below fields are not assigned to the Cost Library Item, but a Rate can be calculated.",
     "crew": "nl - Labor Crew",
     "database": "nl - Labor Database",
@@ -576,6 +579,7 @@
       "unitTypeMisMatchErrorMessage": "nl - The Cost Library Item \"{{CLItemDesc}}\" has a takeoff unit of \"{{CLItemUnit}}\" but the formula unit is \"{{newUnit}}\". You should update your formula to calculate a \"{{CLItemUnit}}\" value or a value with the same Unit Type as \"{{CLItemUnit}}\".",
       "generalTab": "nl - General",
       "formulaTab": "nl - Formula",
+      "formulaTestTab": "nl - Test Calculation",
       "dimensional": "nl - Dimensional",
       "emptyCard": {
         "noWbs1": "nl - No WBS Assigned",
@@ -903,8 +907,11 @@
     "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
     "placeholderToSelectWbs": "nl - Select a field to sort on",
     "groupBy": "nl - Group By",
-    "ascendingIcon": "nl - Ascending",
-    "descendingIcon": "nl - Descending",
+    "groupByTooltip": "nl - Show Group By Headings",
+    "separators": "nl - Separators",
+    "separatorsTooltip": "nl - Show this number of Separators between Headings",
+    "ascendingIconTooltip": "nl - Ascending",
+    "descendingIconTooltip": "nl - Descending",
     "chipPanelTitle": "nl - Grouping and Sorting:"
   },
   "filters": {
@@ -916,6 +923,13 @@
     "and": "nl - AND",
     "or": "nl - OR"
   },
+  "printOptions": {
+    "title": "nl - Print Options",
+    "showGridlines": "nl - Show gridlines",
+    "indentLevels": "nl - Indent levels",
+    "includeGrandTotal": "nl - Include Grand Total row",
+    "useSpreadsheetColors": "nl - Use spreadsheet colors"  
+  },  
   "adjustmentMethod": {
     "none": "nl - None",
     "multiply": "nl - Multiply",
@@ -1126,12 +1140,7 @@
         "para": "nl - The estimate you are looking for has been deleted."
       },
       "endAssembly": "nl - End Assembly",
-      "printOption": {
-        "title": "nl - Print Options",
-        "showGridlines": "nl - Show gridlines on print:",
-        "okButton": "OK",
-        "cancelButton": "nl - Cancel"
-      },
+
       "alternate": {
         "chooseWbs": "nl - Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "nl - Base Estimate",

@@ -1,5 +1,5 @@
 using ecui_e2e.Pages.Common;
-using ecui_e2e.Pages.NavigationMenu;
+using MEP.automation.navigation.Pages;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,30 +10,30 @@ namespace ecui_e2e.Helper.NavigationMenu
 {
   public class NavigationMenuHelper
   {
-    private NavigationMenuPage _navigationMenuPage;
+    private NavigationPanelPage _navigationPanelPage;
     private SpinnerContainerPage _spinnerContainerPage;
 
-    public NavigationMenuHelper(NavigationMenuPage navigationMenuPage, SpinnerContainerPage spinnerContainerPage)
+    public NavigationMenuHelper(NavigationPanelPage navigationPanelPage, SpinnerContainerPage spinnerContainerPage)
     {
-      _navigationMenuPage = navigationMenuPage;
+      _navigationPanelPage = navigationPanelPage;
       _spinnerContainerPage = spinnerContainerPage;
     }
 
     public void ClickCostLibrariesLink()
     {
-      _navigationMenuPage.ClickCostLibrariesLink();
+      _navigationPanelPage.ClickCostLibrariesLink();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }
 
     public void ClickEstimatesLink()
     {
-      _navigationMenuPage.ClickEstimatesLink();
+      _navigationPanelPage.ClickEstimatesLink();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }
 
     public void ClickProjectsLink()
     {
-      _navigationMenuPage.ClickProjectsLink();
+      _navigationPanelPage.ClickProjectsLink();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }
   }

@@ -1,10 +1,21 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
+import { TranslocoModule } from '@ngneat/transloco';
+import { MeasurementUnitsComponent } from '../measurement-units/measurement-units.component';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
+  standalone: true,
+  imports: [
+    SharedLegacyUiModule,
+    MeasurementUnitsComponent,
+    TranslocoModule,
+    SharedUserInterfaceMepSpinnerModule
+  ],
   selector: 'mep-csui-user-settings',
   templateUrl: './user-settings.component.html',
   styleUrls: ['./user-settings.component.scss'],
@@ -21,7 +32,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {
-      if(userSettings) {
+      if (userSettings) {
         this.measurementUnit = userSettings.measurementUnit;
       }
       this.isSpinnerVisible = false;
@@ -33,7 +44,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   }
 
   onUserSettingsFormSubmit(event: any) {
-    const measurementUnit = {measurementUnit: this.measurementUnit};
+    const measurementUnit = { measurementUnit: this.measurementUnit };
     this.stateService.saveUserSettings(measurementUnit);
     this.router.navigateByUrl('/home');
   }

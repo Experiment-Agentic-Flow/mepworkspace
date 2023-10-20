@@ -3,6 +3,7 @@ import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-sxui-order-selection',
@@ -12,15 +13,16 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 export class OrderSelectionComponent implements OnInit, OnDestroy {
   @Output() orderSelected = new EventEmitter<string>();
 
-  orderIds: string[];
-  selectedOrderIndex: number;
+  ids: string[];
+  selectedIndex: number;
   private unsubscribe$ = new Subject<void>();
+  isQuote = false;
 
   constructor(private ordersFacade: OrdersFacade) {}
 
   ngOnInit(): void {
     this.ordersFacade.orderIds$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderIds) => {
-      this.orderIds = orderIds;
+      this.ids = orderIds;
     });
     this.ordersFacade.order$
       .pipe(
@@ -28,12 +30,13 @@ export class OrderSelectionComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((order) => {
-        this.selectedOrderIndex = this.orderIds.indexOf(order.id);
+        this.isQuote = order.phaseType === PhaseTypeEnum.Quote
+        this.selectedIndex = this.ids.indexOf(order.id);
       });
   }
 
   onOrderSelected(index: number) {
-    this.orderSelected.emit(this.orderIds[index]);
+    this.orderSelected.emit(this.ids[index]);
   }
 
   ngOnDestroy(): void {

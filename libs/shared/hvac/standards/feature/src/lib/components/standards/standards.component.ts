@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { PressureClass, Shape, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -12,24 +12,51 @@ import {
   defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
-import { delay, map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent } from 'devextreme-angular';
-import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
+import { map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
+import { MepTreeComponent, SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 import { ManageDialogHandler } from './manage-dialog-handler';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
 import { ActivatedRoute } from '@angular/router';
 import { ImportDialogHandler } from './import-dialog-handler';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import cloneDeep from 'lodash/cloneDeep';
+import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component';
+import { ImportDialogComponent } from '../import-dialog/import-dialog.component';
+import { DxTemplateModule } from 'devextreme-angular/core';
+import { StandardPropertiesComponent } from '../standard-properties/standard-properties.component';
+import { CreatePopoverMenuComponent } from './create-popover-menu/create-popover-menu.component';
+import { NgIf, NgClass, AsyncPipe } from '@angular/common';
+import { AngularSplitModule } from 'angular-split';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
-  selector: 'mep-hvac-standards',
-  templateUrl: './standards.component.html',
-  styleUrls: ['./standards.component.scss'],
+    selector: 'mep-hvac-standards',
+    templateUrl: './standards.component.html',
+    styleUrls: ['./standards.component.scss'],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        SharedUserInterfaceMepNavigationBreadcrumbsModule,
+        AngularSplitModule,
+        NgIf,
+        CreatePopoverMenuComponent,
+        SharedUserInterfaceMepTreeModule,
+        PressureClassesComponent,
+        StandardPropertiesComponent,
+        NgClass,
+        DxPopupModule,
+        DxTemplateModule,
+        ImportDialogComponent,
+        ManageDialogComponent,
+        AsyncPipe,
+    ],
 })
-export class StandardsComponent implements OnInit, OnDestroy {
+export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
   @ViewChild('importDialog') importDialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
@@ -67,10 +94,17 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private readonly projectsFacade: ProjectsFacade,
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService,
+    private cdref: ChangeDetectorRef,
     private route: ActivatedRoute
   ) {
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
     this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
+  }
+
+  //This is required to check for binding changes in the tree-view DataSource
+  //If missing it will throw errors in development mode
+  ngAfterContentChecked() {
+    this.cdref.detectChanges();
   }
 
   ngOnInit(): void {
@@ -97,9 +131,12 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
-      .subscribe(([standards, selectedStandardId]) => {
-        if (standards) {
+      .subscribe(([storeStandards, selectedStandardId]) => {
+        let standards = cloneDeep(storeStandards);
+        if (standards && standards.length > 0) {
           standards.forEach((standard) => {
+            //Manually set the expanded field when the state is refreshed based on the expandedStandards list
+            standard['expanded'] = this.expandedStandards.includes(standard.id);
             if (standard.pressureClasses) {
               this.standardsDataSource?.map((dataSourceStandard) => {
                 // this only needs to happen if a pressure is added
@@ -120,7 +157,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
             this.selectedStandardItem = standards.find((standard) => standard.id === selectedStandardId);
             this.setStandardBreadcrumbs(selectedStandardId, this.selectedStandardItem.name);
             this.isPressureClassSelected$.next(false);
-            this.selectedPressureClassItem = null;
+            this.selectedPressureClassItem = undefined;
             // stops the refresh of TreeView from flashing
             this.mepTree.treeView.instance.beginUpdate();
             // TreeView doesn't show the existing selected record without this timeout
@@ -143,13 +180,20 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
           // used to check if the pressure class was edited
           if (this.selectedPressureClassItem) {
-            const pressureClass = this.getSelectedStandard().pressureClasses.find((pressureClass) =>
+            const pressureClass = this.getSelectedStandard()?.pressureClasses?.find((pressureClass) =>
               pressureClass.id === this.selectedPressureClassItem.id);
-            if (this.selectedPressureClassItem !== pressureClass) {
+
+            if (!pressureClass) {
+              this.selectedPressureClassItem = undefined;
+            } else if (this.selectedPressureClassItem !== pressureClass) {
 
               this.setSelectedPressureClass(pressureClass.id, true);
             }
           }
+        } else {
+          this.standardsDataSource = [];
+          this.selectedStandardItem = undefined;
+          this.selectedPressureClassItem = undefined;
         }
       });
 
@@ -168,14 +212,16 @@ export class StandardsComponent implements OnInit, OnDestroy {
       });
 
     // this delay is used to ensure the value is not in conflict with the store
-    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$), delay(5)).subscribe((isSpinnerVisible) => {
+    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSpinnerVisible) => {
       this.isSpinnerVisible = isSpinnerVisible;
     });
 
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedProject) => {
-        this.selectedProjectName = selectedProject.name;
+        if (selectedProject) {
+          this.selectedProjectName = selectedProject.name;
+        }
       });
 
     this.setupBreadcrumbs();
@@ -191,7 +237,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     if (this.selectedProjectId) {
       // If a project is selected, we need to add it to the breadcrumbs
       this.defaultBreadcrumbs = [
-        landingPageBreadcrumb, 
+        landingPageBreadcrumb,
         {
           id: this.selectedProjectId,
           name: this.selectedProjectName,
@@ -203,7 +249,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         }];
     } else {
       this.defaultBreadcrumbs = [
-        landingPageBreadcrumb, 
+        landingPageBreadcrumb,
         {
           id: 'standardsPageBreadcrumb',
           name: this.translocoService.translate('hvacStandards.navigation.standards'),
@@ -255,7 +301,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultAddToolbarItem,
-        tooltipText$: this.getAddItemTooltip(),
+        //Temporary disable tooltip in order to unblock e2e development 
+        //The tooltip will block the Add button and will not dissapear after you click it
+        //tooltipText$: this.getAddItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
           // Show/Hide the add item popover menu
@@ -368,9 +416,10 @@ export class StandardsComponent implements OnInit, OnDestroy {
     return undefined;
   }
 
-  getAddItemTooltip(): Observable<string> {
-    return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
-  }
+  //Temporary disabled
+  // getAddItemTooltip(): Observable<string> {
+  //   return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
+  // }
 
   getEditItemTooltip(): Observable<string> {
     return combineLatest([this.isEditDisabled$, this.isPressureClassSelected$]).pipe(map(([isEditDisabled, isPressureClassSelected]) => {
@@ -420,7 +469,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       // Same item selected, nothing to do
       return;
     }
-
     this.mepTree.treeView.instance.expandItem(standardId);
     this.hvacStandardsFacade.loadPressureClasses(standardId);
     this.hvacStandardsFacade.setSelectedStandard(standardId);
@@ -481,13 +529,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   onItemExpanded(event): void {
+    if (!this.expandedStandards.includes(event.node.key)) {
+      this.expandedStandards.push(event.node.key);
+    } else {
+      return;
+    }
+
     // The pressure classes are not retrieved when the standards are loaded, so load them on demand
     // if the user expands a standard.
     this.hvacStandardsFacade.loadPressureClasses(event.node.key);
-
-    if (!this.expandedStandards.includes(event.node.key)) {
-      this.expandedStandards.push(event.node.key);
-    }
   }
 
   onBreadcrumbSelected(event) {
@@ -512,8 +562,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.breadcrumbs = this.defaultBreadcrumbs;
         break;
       // standard selected
-      case 2:        
-        let selectedStandard : UiStandard = this.standardsDataSource.find(standard => standard.name === `${this.breadcrumbs[event].name}`);
+      case 2:
+        let selectedStandard: UiStandard = this.standardsDataSource.find(standard => standard.name === `${this.breadcrumbs[event].name}`);
 
         this.onItemClick({
           itemData: selectedStandard,

@@ -6,6 +6,7 @@ import { OrderListGridColumnDefinition } from './configuration/order-list-grid-c
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 
@@ -13,13 +14,9 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
   selector: 'mep-sxui-order-list-grid',
   templateUrl: './order-list-grid.component.html',
   styleUrls: ['./order-list-grid.component.scss'],
-  providers:[
-    OrderListGridConfig,
-    OrderListGridColumnDefinition
-  ]
+  providers: [OrderListGridConfig, OrderListGridColumnDefinition],
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
-
   @Input() orderSummaries: OrderSummaryResponse[];
   @Input() isProjectNameVisible = true;
   private unsubscribe$ = new Subject<void>();
@@ -28,17 +25,18 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   isDataLoaded = false;
   initialLoadDone = false;
   hasOrder: boolean;
+  dxGrid: DxDataGridComponent;
 
   constructor(
     private gridConfig: OrderListGridConfig,
     private translocoService: TranslocoService,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
-      this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-        this.setupGridOptions();
-        this.removeProjectNameColumn();
+    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
+      this.setupGridOptions();
+      this.removeProjectNameColumn();
     });
   }
 
@@ -53,8 +51,8 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.gridOptions.onContentReady = this.setLoadingDone;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.headerFilter = {
-      visible: true
-    }
+      visible: true,
+    };
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
   }
 
@@ -69,9 +67,10 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   };
 
   removeProjectNameColumn(): void {
-    if(!this.isProjectNameVisible) {
-      this.gridOptions.columns = this.gridOptions.columns
-        .filter(column => column.dataField !== this.gridConfig.columnDefinitions.projectName.dataField);
+    if (!this.isProjectNameVisible) {
+      this.gridOptions.columns = this.gridOptions.columns.filter(
+        (column) => column.dataField !== this.gridConfig.columnDefinitions.projectName.dataField
+      );
     }
   }
 

@@ -45,7 +45,13 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     { description: this.translocoService.translate(`${scopeName}.addDistributors.within5Miles`), distance: 8047 },
     { description: this.translocoService.translate(`${scopeName}.addDistributors.within10Miles`), distance: 16093 },
     { description: this.translocoService.translate(`${scopeName}.addDistributors.within15Miles`), distance: 24140 },
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.anyDistance`), distance: 804672 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within20Miles`), distance: 32187 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within50Miles`), distance: 80467 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within100Miles`), distance: 160934 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within150Miles`), distance: 241402 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within200Miles`), distance: 321869 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within350Miles`), distance: 563270 },
+    { description: this.translocoService.translate(`${scopeName}.addDistributors.within500Miles`), distance: 804672 },
   ];
 
   private countryCode: string;

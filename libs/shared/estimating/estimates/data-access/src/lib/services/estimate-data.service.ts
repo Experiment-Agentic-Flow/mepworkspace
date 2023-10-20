@@ -4,6 +4,7 @@ import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 import { EstimatesConfig } from '../config/estimates.config';
+import { Guid } from 'guid-typescript';
 
 @Injectable({
   providedIn: 'root',
@@ -18,6 +19,14 @@ export class EstimateDataService {
 
   getEstimates(): Observable<Estimate[]> {
     return this.httpClient.get<Estimate[]>(this.env.estimateDataURI + '/list', this.requestOptions);
+  }
+
+  getEstimatesByProjectId(projectId: string): Observable<Estimate[]> {
+    return this.httpClient.get<Estimate[]>(this.env.estimateDataURIV2 + '/list/' + projectId, this.requestOptions);
+  }
+
+  checkEstimatesWithoutAProject(): Observable<boolean> {
+    return this.httpClient.get<boolean>(this.env.estimateDataURIV2 + '/noProject', this.requestOptions);
   }
 
   getEstimate(id: string): Observable<Estimate> {
@@ -54,5 +63,14 @@ export class EstimateDataService {
 
   updateEstimate(estimate: Estimate): Observable<Estimate> {
     return this.httpClient.put<Estimate>(this.env.estimateDataURI, estimate, this.requestOptions);
+  }
+
+  duplicateEstimate(estimateId: string): Observable<any> {
+    const request = {
+      correlationId: Guid.create().toString(),
+      estimateId: estimateId,
+    };
+
+    return this.httpClient.post<any>(`${this.env.copyJobOrchestratorURI}/copyjob/duplicate`, request);
   }
 }

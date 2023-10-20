@@ -1,7 +1,7 @@
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { ToolsService } from '../../services/tools.service';
 
 export abstract class GraphicalTakeoffToolbar {
@@ -15,9 +15,9 @@ export abstract class GraphicalTakeoffToolbar {
 
   constructor(
     protected activeCanvasService: ActiveCanvasService,
-    protected toolsService: ToolsService,
     protected isDetached: boolean,
-    protected featureSaveOverlays$: Observable<boolean>
+    protected featureSaveOverlays$: Observable<boolean>,
+    protected toolsService: ToolsService
   ) {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
     this.nonTakeoffTools = toolsService.getNonTakeoffTools(isDetached);
@@ -29,17 +29,13 @@ export abstract class GraphicalTakeoffToolbar {
   }
 
   private startSubscribes() {
-    this.activeCanvasService.activeTool$
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((activeCanvasTool) => {
-        this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
-          if (tool.command === COMMAND.drawAnnotation) {
-            tool.state = activeCanvasTool?.name === tool.tool?.name;
-          }
-        });
+    this.activeCanvasService.activeTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
+      this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
+        if (tool.command === COMMAND.drawAnnotation) {
+          tool.state = activeCanvasTool?.name === tool.tool?.name;
+        }
       });
+    });
 
     this.activeCanvasService.polarMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
       this.modeTools.forEach((tool) => {

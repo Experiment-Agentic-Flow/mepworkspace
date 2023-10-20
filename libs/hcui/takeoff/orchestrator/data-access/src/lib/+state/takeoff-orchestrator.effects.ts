@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -6,39 +6,42 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
-  createReconnectEffect,
   HubAction,
-  SIGNALR_DISCONNECTED,
-  SIGNALR_HUB_UNSTARTED,
-  startSignalRHub,
   switchMapHubToAction,
+  signalrDisconnected,
+  signalrHubUnstarted,
+  startSignalRHub
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
   startSignalRHub,
-  createReconnectEffect,
 };
 
 @Injectable()
 export class TakeoffOrchestratorEffects {
+
   constructor(
     private actions$: Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>,
     private actionsHub$: Actions<HubAction>,
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private takeoffOrchestratorService: TakeoffOrchestratorService,
-    private annotationsFacade: AnnotationsFacade
-  ) {}
+    private annotationsFacade: AnnotationsFacade,
+    @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig
+    ) {
+  }
 
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(SIGNALR_HUB_UNSTARTED),
+      ofType(signalrHubUnstarted),
+      filter(action => action.hubName === this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
@@ -105,7 +108,7 @@ export class TakeoffOrchestratorEffects {
         );
 
         const onLinkAnnotationSuccess$ = hub
-          .on<{ success: boolean; estimateLineItemId: string; annotationGroupId: string }>(
+          .on<{ success: boolean; estimateLineItemId: string; annotationGroupId: string; itemDescription: string  }>(
             'LinkLineItemAnnotationCompleted'
           )
           .pipe(
@@ -323,12 +326,11 @@ export class TakeoffOrchestratorEffects {
 
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(SIGNALR_DISCONNECTED),
+      ofType(signalrDisconnected),
+      filter(action => action.hubName === this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName),
       map(() => {
         return TakeoffOrchestratorActions.takeoffOrchestratorDisconnected();
       })
     )
   );
-
-  whenDisconnected$ = ngrxSignalr.createReconnectEffect(this.actionsHub$);
 }

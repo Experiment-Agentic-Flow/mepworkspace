@@ -2,13 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
-import { Shape } from '@hcworkspace/shared/hvac/standards/model';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
+
 
 describe('DimensionsGridColumnDefinition', () => {
   let definitions: DimensionsGridColumnDefinition;
   const unitConversionServiceStub = <any>{
     isMetric: true,
     convertToDisplay() { return 0.0 },
+    getDisplayMinLongSideDimension() { return 25 },
+    getDisplayMaxLongSideDimension() { return 9982 },
   };
 
   beforeEach(() => {
@@ -16,8 +19,9 @@ describe('DimensionsGridColumnDefinition', () => {
       imports: [TranslocoTestingModule],
       providers: [
         DimensionsGridColumnDefinition,
+        PropertiesConfigurationService,
         {
-          provide: UnitConversionService, 
+          provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         }]
     });
@@ -28,17 +32,6 @@ describe('DimensionsGridColumnDefinition', () => {
   it('should create', () => {
     expect(definitions).toBeTruthy();
   });
-
-  describe('get dimension', () => {
-    it('should get the column options for the dimension column', () => {
-      // TODO - this is just for coverage ATM
-      unitConversionServiceStub.isMetric = false;
-      definitions.shape = Shape.Round;
-
-      let dim = definitions.dimension;
-    });
-  });
-
 
   describe('gaugeLabel', () => {
     it('should get the value from rowData.gauge', () => {
@@ -66,20 +59,33 @@ describe('DimensionsGridColumnDefinition', () => {
         inputAttr: { class: 'right-align' },
         format: 'fixedPoint',
         mode: 'number',
-        pattern: '[^-]+',
+        min: 0,
         showSpinButtons: false,
-        onKeyDown: jasmine.any(Function),        
+        onKeyDown: jasmine.any(Function),
+        onPaste: jasmine.any(Function)
       });
     });
 
     it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
-      spyOn(definitions, 'keyDownValidator');
+      const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+      spyOn(propertiesConfigS, 'keyDownValidator');
 
       const options = definitions.getDimensionEditorOptions();
       options.onKeyDown(event);
 
-      expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+      expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
+    });
+
+    it('should call pasteEvent when onPaste is triggered', () => {
+      const event = {};
+      const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+      spyOn(propertiesConfigS, 'pasteEvent');
+
+      const options = definitions.getDimensionEditorOptions();
+      options.onPaste(event);
+
+      expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event, MeasurementType.Length, /[^0-9]/g);
     });
   });
 
@@ -98,58 +104,29 @@ describe('DimensionsGridColumnDefinition', () => {
 
     it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
-      spyOn(definitions, 'keyDownValidator');
+      const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+      spyOn(propertiesConfigS, 'keyDownValidator');
 
       const options = definitions.getLookupEditorOptions();
       options.onKeyDown(event);
 
-      expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+      expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
     });
   });
 
-  describe('keyDownValidator', () => {
-    it('should prevent keypress propagation for non-numeric keys', () => {
-      const event = {
-        event: {
-          key: 'a',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).toHaveBeenCalled();
+
+  describe('onDuplicateValidation', () => {
+    it('should call the event if event is set', () => {
+      definitions.onDimensionColumnDuplicateValidation = (event) => event.returnValue;
+
+      const result = definitions.onDuplicateValidation({ returnValue: false });
+      expect(result).toBe(false);
     });
 
-    it('should prevent keypress propagation for - key', () => {
-      const event = {
-        event: {
-          key: '-',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).toHaveBeenCalled();
-    });
-
-    it('should not prevent keypress propagation for numeric keys', () => {
-      const event = {
-        event: {
-          key: '1',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).not.toHaveBeenCalled();
-    });
-
-    it('should not prevent keypress propagation for system keys', () => {
-      const event = {
-        event: {
-          key: 'Enter',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).not.toHaveBeenCalled();
+    it('should return true if the event is not set', () => {
+      const result = definitions.onDuplicateValidation({ returnValue: false });
+      expect(result).toBe(true);
     });
   });
+
 });

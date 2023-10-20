@@ -13,18 +13,16 @@ using Xunit;
 namespace liveCount_e2e.Steps.DrawingDownload.Canvas
 {
   [Binding]
-  public  class DrawingDownloadCanvasFeatureSteps
+  public class DrawingDownloadCanvasFeatureSteps
   {
-    // Toaster Message Text
-    CanvasToasterMessages downloadDrawing = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[4];
-
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasToasterPage _canvasToasterPage;
     private DrawingDownloadHelper _drawingDownloadHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private WaitHelper _waitHelper;
+
+    // Toaster Message Text
+    private CanvasToasterMessages downloadDrawing = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[4];
 
     public DrawingDownloadCanvasFeatureSteps
      (
@@ -32,9 +30,7 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
      CanvasSetupHelper canvasSetupHelper,
      CanvasToasterPage canvasToasterPage,
      DrawingDownloadHelper drawingDownloadHelper,
-     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
-     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-     WaitHelper waitHelper
+     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage
      )
     {
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
@@ -42,15 +38,6 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
       _canvasToasterPage = canvasToasterPage;
       _drawingDownloadHelper = drawingDownloadHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _waitHelper = waitHelper;
-    }
-
-    [When(@"the estimator downloads the active drawing from the canvas")]
-    public void WhenTheEstimatorDownloadsTheActiveDrawingFromTheCanvas()
-    {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _graphicalTakeoffAnnotationPage.ClickDrawingDownloadButton();
     }
 
     [Then(@"the estimator validates download toaster message")]
@@ -63,7 +50,14 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
     [Then(@"the estimator validates the file is saved at location")]
     public void ThenTheEstimatorValidatesTheFileIsSavedAtLocation()
     {
-      Assert.True(_drawingDownloadHelper.CheckFileDownloaded("SinglePage.pdf"));
+      Assert.True(_drawingDownloadHelper.IsFileDownloaded("SinglePage.pdf"));
+    }
+
+    [When(@"the estimator downloads the active drawing from the canvas")]
+    public void WhenTheEstimatorDownloadsTheActiveDrawingFromTheCanvas()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffAnnotationPage.ClickDrawingDownloadButton();
     }
   }
 }

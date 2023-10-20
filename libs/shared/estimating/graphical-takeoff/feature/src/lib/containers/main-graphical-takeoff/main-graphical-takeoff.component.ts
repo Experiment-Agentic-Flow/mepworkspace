@@ -30,11 +30,7 @@ import {
   UngroupedAnnotation,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationSerializer,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import {
   AutoCountSearchPopupComponent,
@@ -115,7 +111,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
   drawingChanged = false;
-  isActiveTakeoff: boolean;
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
@@ -228,7 +223,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() isCanvasToolbarDisabled: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
 
-  activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
   public takeoffIdsToDelete: string[] = [];
@@ -478,13 +472,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
-
-    this.annotationsFacade.takeoffActive$?.pipe(takeUntil(this.unsubscribe)).subscribe((isActive) => {
-      setTimeout(() => {
-        this.isActiveTakeoff = isActive;
-        this.setCanRotate();
-      });
-    });
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
@@ -789,7 +776,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
-  //Required on the template by the canvas toolbar.
   get isNoDrawing() {
     return !this.activeDrawing?.isDigitalDrawing;
   }
@@ -811,7 +797,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return this.isRenameDrawingActive && (this.showManualRenameDrawing || !this.isAutoRenameDrawingEnabled);
   }
 
-  //canvas toolbar code
   processCommand(command: CanvasCommand) {
     if (!command) {
       return;
@@ -863,7 +848,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.cancelSplit();
     }
 
-    if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView) {
+    if (command.tool?.name === AnnotationGroupType.linkedView) {
       this.linkedViewService.resetTemporaryLinkedViews();
     }
 
@@ -1154,19 +1139,26 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
         this.canvasCallback.emit(event);
+        this.annotationsFacade.resetCurrentAnnotationGroup();
         break;
-      case CANVAS_CALLBACK_NAME.getCurrentRunCallBack:
-        if (this.activeCommand) {
-          this.activeRun = event.data.currentRun;
-          const partialGroup = this.annotationSerializer.groupObjects(this.activeRun, this.selectedItemId);
-          //Dispatch an action to update the current 'Annotation' object
-          //Remove undefined properties
-          Object.keys(partialGroup).forEach((key) => (partialGroup[key] === undefined ? delete partialGroup[key] : {}));
-          this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
+      }
+      case CANVAS_CALLBACK_NAME.getCurrentRunCallBack: {
+        if (!event.data.currentRun?.length) {
+          // current run is empty when undoing last point, but not yet cancelling the run
+          this.annotationsFacade.resetCurrentAnnotationGroup();
+        } else {
+          const currentAnnotationGroup = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+            event.data.currentRun,
+            this.activeDrawing.id,
+            this.selectedEstimateId,
+            this.selectedSubJob?.id
+          );
+          this.annotationsFacade.setCurrentAnnotationGroup(currentAnnotationGroup);
         }
         break;
+      }
       case CANVAS_CALLBACK_NAME.objectsSelectedCallBack:
         let groupId = '';
         if (event.data?.targetObject?.groupId) {
@@ -1372,9 +1364,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
 
-    const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
-    partialGroup.totalIsoLength = quantity;
-    this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
+    const group = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+      this.quantityEventData.objects,
+      this.activeDrawing.id,
+      this.selectedEstimateId,
+      this.selectedSubJob?.id
+    );
+    group.totalIsoLength = quantity;
+    this.annotationsFacade.setCurrentAnnotationGroup(group);
     setTimeout(() => {
       // Delay to allow to update current annotation group.
       this.canvasCallbackHandler.saveAnnotationObjects(
@@ -1646,11 +1643,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   setCanRotate() {
-    this.canRotate =
-      !this.hasVisibleAnnotations &&
-      !this.annotationFiltersInUse &&
-      !this.isActiveTakeoff &&
-      !this.activeDrawing.transformMatrix;
+    this.canRotate = !this.hasVisibleAnnotations && !this.annotationFiltersInUse && !this.activeDrawing.transformMatrix;
   }
 
   //called when the dx-popup is shown
@@ -1837,7 +1830,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (event.display) {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
-        if (event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
+        if (event.object.groupType === AnnotationGroupType.linkedView) {
           if (!event.object.linkedView?.linkedViewPartnerDrawingId) {
             return;
           }

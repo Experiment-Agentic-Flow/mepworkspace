@@ -3,11 +3,20 @@ import { Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { skip, takeUntil } from 'rxjs/operators';
 import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { AsyncPipe } from '@angular/common';
+import { TranslocoModule } from '@ngneat/transloco';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
-  selector: 'hvac-standards-general-properties',
-  templateUrl: './general-properties.component.html',
-  styleUrls: ['./general-properties.component.scss'],
+    selector: 'hvac-standards-general-properties',
+    templateUrl: './general-properties.component.html',
+    styleUrls: ['./general-properties.component.scss'],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        AsyncPipe,
+    ],
 })
 export class GeneralPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

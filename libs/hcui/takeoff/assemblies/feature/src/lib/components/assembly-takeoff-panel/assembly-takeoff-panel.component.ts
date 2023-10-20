@@ -1,23 +1,23 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
-import { AssemblyTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Component({
   selector: 'mep-assembly-takeoff-panel',
   templateUrl: './assembly-takeoff-panel.component.html',
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
-  providers: [AssemblyTakeoffPanelFacade],
+  providers: [AssemblyFacade],
 })
 export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
   currency$: Observable<string>;
-
   isAssemblyItemSearchVisible = false;
+  assemblyTakeoffPanelStorageKey = 'assembly-takeoff-panel';
 
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
-    private assemblyTakeoffPanelFacade: AssemblyTakeoffPanelFacade
+    private assemblyFacade: AssemblyFacade
   ) { }
 
   ngOnInit() {
@@ -25,7 +25,7 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    this.assemblyTakeoffPanelFacade.takeoffCommitted();
+    this.assemblyFacade.takeoffCommitted();
   }
 
   onAddAssemblyItemClicked() {

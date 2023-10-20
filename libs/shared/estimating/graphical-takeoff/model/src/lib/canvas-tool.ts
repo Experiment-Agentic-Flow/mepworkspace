@@ -16,6 +16,7 @@ export interface CanvasTool {
   pointStyleSVG?: string;
   drawingCompare?: boolean;
   paused?: boolean;
+  itemDescription?: string;
   style?: Partial<ToolStyle>;
   step?: number;
   scalePage?: boolean;

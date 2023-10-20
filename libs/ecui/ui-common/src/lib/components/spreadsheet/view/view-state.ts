@@ -7,10 +7,10 @@ import { FormatValue } from "@hcworkspace/ecui/utils-common";
 import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo } from "./view-info";
 import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './view-rec'
-import {  CssStyleOverride, ViewRecManager } from "./view-rec-manager";
+import { CssStyleOverride, ViewRecManager } from "./view-rec-manager";
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
 import { Subject } from "rxjs";
-import { ViewRow, ViewGroupRow } from "./view-row"
+import { ViewRow, ViewGroupRow, ViewGroupEndRow, GridCellType } from "./view-row"
 import { ViewTableRowsChangedReason } from './view-table-rows-changed-reason';
 import { ViewSelection } from "./view-selection";
 import { ViewStateCellEdit } from './view-state-cell-edit';
@@ -25,6 +25,9 @@ import { FilterChangeTypes } from "../../filters/filter-conditions/filter-source
 // way to link a grid, viewInfo, and ViewTable
 @Injectable({ providedIn: "root" })
 export class ViewState {//extends SpreadsheetViewState {
+    public expandChar = String.fromCharCode(0x25B9); // "+"
+    public collapseChar = String.fromCharCode(0x25BF); // "-"
+  
     // TODO: Uncomment if needed
     //static get updateStatusEntries() { return "ViewState.updateStatusEntries"; }
 
@@ -788,6 +791,10 @@ export class ViewState {//extends SpreadsheetViewState {
             this._grid.updateFooterRow(new ViewRow(this._viewRecTotals));
     }
 
+    public getFooterRow(): ViewGroupRow {
+      return new ViewGroupRow(this._viewRecTotals);
+    }
+
     public getColumnAtIndex(index: number): ColumnInfo {
         let columnInfo: ColumnInfo;
 
@@ -1455,17 +1462,20 @@ export class ViewState {//extends SpreadsheetViewState {
     }
 
     public getRowHeaderText(row: ViewRow | ViewGroupRow/* | WjGroupRow | WjRow*/): string {
-        let text = "";
-        if (ViewRow.isDataItemRow(row)) {
-            // TEMP code, waiting for full spec for row header
-            if (row instanceof ViewGroupRow/* || row instanceof WjGroupRow*/)
-                text += row.isCollapsed ? "  +    " : "  -    ";
-            else
-                text += "       ";
+      let text = "";
+      if (ViewRow.isDataItemRow(row)) {
+          text += (row.index + 1) + "  ";
+      }
+      return text;
+    }
 
-            text += FormatParse.getFormattedNumberText(row.index + 1, '');
-        }
-        return text;
+    public getRowHeaderIcon(row: ViewRow | ViewGroupRow): string {
+      let text = "";
+      if (ViewRow.isDataItemRow(row)) {
+          if (row instanceof ViewGroupRow)
+              text = row.isCollapsed ? this.expandChar : this.collapseChar;
+      }
+      return text;
     }
 
     getDetailItemLevel(): number {
@@ -1489,6 +1499,89 @@ export class ViewState {//extends SpreadsheetViewState {
 
     private resetDetailItemLevel(): void {
       this._detailItemLevel = -1;
+    }
+
+    // this code used to live in the FlexGridUpdateableWrapper as itemStyler() 
+    updateCssStyleForCell(style: CSSStyleDeclaration, cellType: GridCellType, row: ViewRow, column: ColumnInfo): void {
+      if ( ! (column && row))
+          return;
+
+          // for now only hand cells, not rowheaders, column headers, etc
+      if (cellType !== GridCellType.Cell && cellType !== GridCellType.ColumnFooter)
+          return;
+
+      const viewState = this;
+      // make sure any property you change on the style in this method is part 
+      // of class CssStyleOverride and has an initial value return by CssStyleOverride.initialValues()
+      //
+      const overrideStyle = viewState.getFieldValueTextStyle(row, column.fieldName, column.dataType);
+
+      let detailItemLevel = viewState.getDetailItemLevel();
+      let level = detailItemLevel;
+
+      const parentRow = row.parentRow;
+      if (parentRow && !(row instanceof ViewGroupRow)) {
+          if (parentRow instanceof ViewGroupRow) {
+              const groupRow = parentRow as ViewGroupRow;
+
+              level = groupRow.level + 1;
+          }
+      } else if (viewState.itemsHaveLevels){
+        if (typeof row.dataItem.level == "number")
+          level = row.dataItem.level;
+      }
+
+      const isGroupRow = row instanceof ViewGroupRow || row instanceof ViewGroupEndRow;
+
+      // Use hierarchical indentation/color
+      if (row instanceof ViewGroupRow) {
+          const groupRow = row as ViewGroupRow;
+          level = groupRow.level;
+      }
+
+      let color = "black";
+      let weight = "normal";
+      let textIndent = "0px"
+      
+      if (column.fieldName === viewState.getDescriptionOrNameFieldName()) {
+          textIndent = "" + (level * 20) + "px";
+      }
+
+      // TODO:
+      // these numbers are just an idea for progressive lightening of color for each level.
+      // but you rapidly run out of lightness.  Finding numbers that
+      // work well for a three or four level grouping does not work so well for a 6 or 7 one.
+      // so we distribut the levels accross 30/100 of HSL lightness  
+      if (isGroupRow) {
+          const numberOfLevels = viewState.getDetailItemLevel();
+          const starting = 50
+          const increment = 30/numberOfLevels;
+              
+          const lightness = starting + (level * increment);
+          color = `hsl(240, 75%, ${lightness}%)`;
+          weight = "bold";
+      }
+          
+      style.color = color;
+      style.textIndent = textIndent;
+      style.fontWeight = weight;
+
+      if (overrideStyle) {
+          Object.keys(overrideStyle).forEach(key => {
+            if (overrideStyle[key] != undefined)
+                style[key] = overrideStyle[key];
+          });
+
+          if (overrideStyle.fontStyle === "italic" && column.align === "right") {
+              //if (cell.textContent && cell.textContent.trim()) {
+                  // TODO: someone who is good at CSS need sto figure out a way to fix clipping of right-justified italic text
+                  // https://stackoverflow.com/questions/26146549/chrome-cuts-off-parts-of-type-on-the-left-firefox-and-ie-display-fine-chrome-b/26147290#26147290
+                  // https://stackoverflow.com/questions/38723407/how-to-prevent-a-text-from-overflowing-and-from-being-clipped
+                  // https://stackoverflow.com/questions/21460772/right-aligned-italic-text-in-textbox-cut-off
+
+              //}
+          }
+      }
     }
 
     // Modify the passed-in CSS style if the column to the left or right of the indexed column is hidden.

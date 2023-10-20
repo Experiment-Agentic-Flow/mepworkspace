@@ -6,6 +6,7 @@
     "takeoffItem": "Takeoff Item",
     "cancel": "Cancel",
     "commit": "Commit",
+    "saveChanges": "Save Changes",
     "sizeRequired": "Please enter a size"
   },
   "takeoffPricingAndLabor": {
