@@ -6,6 +6,7 @@ import {
   DxDropDownBoxModule,
   DxFileUploaderModule,
   DxListModule,
+  DxMenuModule,
   DxNumberBoxModule,
   DxPopupModule,
   DxSelectBoxModule,
@@ -59,6 +60,7 @@ import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-t
     SysQueSharedUiModule,
     DxDropDownBoxModule,
     DxSelectBoxModule,
+    DxMenuModule,
     DxTreeViewModule
     ],
   declarations: [
