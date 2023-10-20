@@ -1,22 +1,22 @@
 import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
-import { AddListItemContainerComponent } from "./add-list-item-container.component";
+import { AddListItemComponent } from "./add-list-item.component";
 
-describe('AddListItemContainerComponent', () => {
-    let component: AddListItemContainerComponent;
-    let fixture: ComponentFixture<AddListItemContainerComponent>;
+describe('AddListItemComponent', () => {
+    let component: AddListItemComponent;
+    let fixture: ComponentFixture<AddListItemComponent>;
   
     beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [],
         declarations: [
-          AddListItemContainerComponent,
+          AddListItemComponent,
         ],
         providers: [],
       }).compileComponents();
     }));
   
     function initComponent() {
-      fixture = TestBed.createComponent(AddListItemContainerComponent);
+      fixture = TestBed.createComponent(AddListItemComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
     }
