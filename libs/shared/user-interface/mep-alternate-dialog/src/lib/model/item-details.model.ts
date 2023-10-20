@@ -1,4 +1,4 @@
-export class AlternateItem {
+export class ItemDetails {
   catalogNumber: string;
   itemDescription: string;
   size: string;
