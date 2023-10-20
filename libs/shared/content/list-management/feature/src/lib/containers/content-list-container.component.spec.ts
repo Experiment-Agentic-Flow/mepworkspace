@@ -48,24 +48,24 @@ describe('ContentListContainerComponent', () => {
     expect(component.contentSearchOptions.providers).toEqual(contentProviders);
   }); 
 
-  it('should have openAddListItem set to false as default value', () => {
+  it('should have isAddListItemOpened set to false as default value', () => {
     initComponent();
-    expect(component.openAddListItem).toBeFalse();
+    expect(component.isAddListItemOpened).toBeFalse();
   });
 
   describe('onOpenAddListItem', () => {
-    it('should set openAddListItem to true', () => {
+    it('should set isAddListItemOpened to true', () => {
       initComponent();
       component.onOpenAddListItem();
-      expect(component.openAddListItem).toBeTrue();
+      expect(component.isAddListItemOpened).toBeTrue();
     });
   });
 
   describe('onCloseAddListItem', () => {
-    it('should set openAddListItem to false', () => {
+    it('should set isAddListItemOpened to false', () => {
       initComponent();
       component.onCloseAddListItem();
-      expect(component.openAddListItem).toBeFalse();
+      expect(component.isAddListItemOpened).toBeFalse();
     });
   });
 });
