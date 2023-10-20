@@ -15,8 +15,8 @@ import { AddTakeoffItemDetailsComponent } from '../add-takeoff-item-details/add-
 import { AddTakeoffItemQuantitiesComponent } from '../add-takeoff-item-quantities/add-takeoff-item-quantities.component';
 
 describe('TakeoffPanelComponent', () => {
-  const commitTakeoffSubject = new Subject<any>();
-  const cancelTakeoffSubject = new Subject<any>();
+  const commitTakeoffSubject = new Subject<void>();
+  const cancelTakeoffSubject = new Subject<void>();
   const initialState = {  };
 
   beforeEach(waitForAsync(() => {
