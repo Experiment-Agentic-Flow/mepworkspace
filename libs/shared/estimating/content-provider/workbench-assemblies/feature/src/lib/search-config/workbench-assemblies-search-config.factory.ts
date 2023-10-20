@@ -26,17 +26,14 @@ export class WorkbenchAssembliesSearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(
-    provider: WorkbenchAssembliesProvider,
-    categorySearchEnabled: boolean
-  ): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(provider: WorkbenchAssembliesProvider): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.columnFactory.getColumns(),
     ]).pipe(
       map(([providerName, columns]) => {
         const config = {
-          searchAdapter: this.factory.createAdapter(this.getRootFolderPath(provider), categorySearchEnabled),
+          searchAdapter: this.factory.createAdapter(this.getRootFolderPath(provider)),
           providerName,
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           components: {

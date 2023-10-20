@@ -675,6 +675,99 @@ describe('BomGridComponent', () => {
     });
   });
 
+  describe('Delete BOM', () => {
+    let projectsFacade;
+    let toastService: ToastService;
+    let translocoService: TranslocoService;
+    let isDeleteBomSuccess: Subject<any>;
+    let isDeleteBomFailure: Subject<any>;
+    const bomLineIds = ['bom-line-id-1', 'bom-line-id-2'];
+
+    beforeEach(() => {
+      translocoService = TestBed.inject(TranslocoService);
+
+      isDeleteBomSuccess = new Subject();
+      isDeleteBomFailure = new Subject();
+
+      toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      spyOn(toastService, 'error');
+
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'deleteBom');
+
+      projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccess.asObservable();
+      projectsFacade.isDeleteBomFailure$ = isDeleteBomFailure.asObservable();
+      projectsFacade.isDeleteBomLinesSuccess$ = of(bomLineIds);
+      projectsFacade.bomLines$ = of({
+        ...mockBomLines,
+        items: []
+      });
+
+      component['deleteBom']('1');
+    });
+
+    it('should call displayDeleteBomDialog', () => {
+
+      spyOn((component as any), 'mapResponse');
+      spyOn((component as any), 'displaySuccessMessage');
+      spyOn((component as any), 'displayErrorMessage');
+      spyOn((component as any), 'displayDeleteBomDialog');
+      spyOn(projectsFacade, 'deleteBomLines');
+
+      (component as any).deleteBomLines(bomLineIds);
+
+      fixture.detectChanges();
+
+      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith(bomLineIds);
+      expect((component as any).mapResponse).toHaveBeenCalled();
+      expect((component as any).displaySuccessMessage).toHaveBeenCalled();
+      expect((component as any).displayDeleteBomDialog).toHaveBeenCalled();
+      expect((component as any).displayErrorMessage).not.toHaveBeenCalled();
+    });
+
+    it('should display delete BOM dialog', () => {
+
+      spyOn((component as any), 'mapResponse');
+      spyOn((component as any), 'displaySuccessMessage');
+      spyOn((component as any), 'displayErrorMessage');
+      spyOn((component as any), 'deleteBom');
+      spyOn(projectsFacade, 'deleteBomLines');
+
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      (component as any).deleteBomLines(bomLineIds);
+
+      fixture.detectChanges();
+
+      expect((component as any).deleteBom).toHaveBeenCalledWith('BomId');
+    });
+
+    it(`should display a success toast message when BOM was successfully deleted`, () => {
+      translocoService.translateObject = jasmine
+        .createSpy('translateObject')
+        .and.returnValue(<any>`The BOM was successfully deleted`);
+
+      isDeleteBomSuccess.next(true);
+
+      expect(toastService.success).toHaveBeenCalledWith('The BOM was successfully deleted');
+    });
+
+    it(`should display an error toast message when BOM was not successfully deleted`, () => {
+      translocoService.translateObject = jasmine
+        .createSpy('translateObject')
+        .and.returnValue(`Error deleting BOM`);
+
+      isDeleteBomFailure.next(true);
+
+      expect(toastService.error).toHaveBeenCalledWith('Error deleting BOM');
+    });
+  });
+
   describe('Get Supplier Prices', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;

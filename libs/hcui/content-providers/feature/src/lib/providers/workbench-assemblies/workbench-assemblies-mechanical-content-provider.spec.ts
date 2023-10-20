@@ -3,7 +3,7 @@ import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of, throwError } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
-import { WorkbenchAssembliesMechanicalContentProvider, WorkbenchAssembliesMechanicalContentProviderWithCategorySearch } from './workbench-assemblies-mechanical-content-provider';
+import { WorkbenchAssembliesMechanicalContentProvider } from './workbench-assemblies-mechanical-content-provider';
 
 import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
@@ -54,7 +54,6 @@ describe('WorkbenchAssembliesMechanicalContentProvider', () => {
       imports: [TranslocoTestingModule],
       providers: [
         WorkbenchAssembliesMechanicalContentProvider,
-        WorkbenchAssembliesMechanicalContentProviderWithCategorySearch,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
@@ -76,26 +75,14 @@ describe('WorkbenchAssembliesMechanicalContentProvider', () => {
     expect(subject.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
   });
 
-  it('should provide workbench assemblies Mech search configuration', () => {
-    const expectedConfig = { provider: 'na-mech' } as any;
-    const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-    spyOn(configFactory, 'getSearchConfig')
-      .withArgs(WorkbenchAssembliesProvider.Mechanical, false)
-      .and.returnValue(of(expectedConfig));
-
-    const subject = TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
-
-    expect(subject.contentSearchConfig).toEqual(expectedConfig);
-  });
-
   it('should provide workbench assemblies Mech with category search enabled search configuration', () => {
     const expectedConfig = { provider: 'na-mech' } as any;
     const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(WorkbenchAssembliesProvider.Mechanical, true)
+      .withArgs(WorkbenchAssembliesProvider.Mechanical)
       .and.returnValue(of(expectedConfig));
 
-    const subject = TestBed.inject(WorkbenchAssembliesMechanicalContentProviderWithCategorySearch);
+    const subject = TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
   });
