@@ -189,5 +189,6 @@
     "selectedItems": "items selected for bulk edit",
     "save":"Save",
     "cancel":"Cancel"
-  }
+  },
+  "dialogTitle": "Original Item"
 }

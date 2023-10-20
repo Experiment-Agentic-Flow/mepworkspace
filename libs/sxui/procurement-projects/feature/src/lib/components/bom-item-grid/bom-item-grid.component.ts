@@ -287,6 +287,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         supplierPrice: result.pricing.supplierPrice,
         unitPrice: result.pricing.unitPrice,
         costCode: result.workBreakdown.costCode,
+        isAlternate: result.isAlternate,
+        originalItem: {
+          ...result.originalItem,
+          itemDescription: result.originalItem?.description,
+          manufacturer: result.originalItem?.manufacturerName
+        }
       };
 
       bomLines.push(bomLine);
