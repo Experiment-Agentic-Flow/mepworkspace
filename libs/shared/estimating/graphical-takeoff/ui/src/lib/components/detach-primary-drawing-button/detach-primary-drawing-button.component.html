@@ -1,0 +1,25 @@
+<a
+  *ngIf="
+    (isPrimaryDrawingWindowDetachable$ | async) &&
+    allowDetachPrimaryDrawing &&
+    (isPrimaryDrawingWindowDetached$ | async) === false
+  "
+  (click)="detachPrimaryDrawingWindow()"
+  target="_blank"
+>
+  <i class="ticons ticons-launch_new" id="btn-detach-primary-dwg"> </i>
+  <dx-tooltip target="#btn-detach-primary-dwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+    <span>'Open canvas in separate window'</span>
+  </dx-tooltip>
+</a>
+
+<a
+  *ngIf="(isPrimaryDrawingWindowDetachable$ | async) && (isPrimaryDrawingWindowDetached$ | async)"
+  (click)="combinePrimaryDrawingWindow()"
+  target="_blank"
+>
+  <i class="ticons ticons-launch_collapse" id="btn-combine-primary-dwg"> </i>
+  <dx-tooltip target="#btn-combine-primary-dwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+    <span>'Combine with primary drawing window'</span>
+  </dx-tooltip>
+</a>
