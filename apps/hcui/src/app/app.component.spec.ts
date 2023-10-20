@@ -67,7 +67,6 @@ describe('AppComponent', () => {
     };
 
     const licenseFacadeStub = <LicenseFacade>{
-      isActiveDevBreadcrumbs$: of(false),
       featureFlagData$: of(),
       license$: of(),
     };
