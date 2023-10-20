@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueAlertComponent } from './sysque-alert.component';
-
+import { AlertType } from '../../enums/alert-types';
 describe('SysqueAlertComponent', () => {
   let component: SysqueAlertComponent;
   let fixture: ComponentFixture<SysqueAlertComponent>;
@@ -30,24 +30,44 @@ describe('SysqueAlertComponent', () => {
     component.onDismissClick();
     expect(component.message).toBe('');
   });
-  it('should display the message passed in through the message input', () => {
-    const message = 'Test message';
-    component.message = message;
-    fixture.detectChanges();
-    const messageElement = fixture.nativeElement.querySelector('.message');
-    expect(messageElement.textContent).toContain(message);
+  
+  it('should return the correct class for AlertType.Success', () => {
+    component.alertType = AlertType.Success;
+    expect(component.getClassType()).toBe('sysque-alert-content success msg-single');
   });
 
-  it('should display the correct alert type based on the type input', () => {
-    component.alertType = 'success';
-    fixture.detectChanges();
-    const alertElement = fixture.nativeElement.querySelector('.alert');
-    expect(alertElement.classList.contains('alert-success')).toBe(true);
+  it('should return the correct class for AlertType.Error', () => {
+    component.alertType = AlertType.Error;
+    expect(component.getClassType()).toBe('sysque-alert-content error msg-single');
   });
 
-  it('should display the default alert type if no type input is provided', () => {
-    fixture.detectChanges();
-    const alertElement = fixture.nativeElement.querySelector('.alert');
-    expect(alertElement.classList.contains('alert-info')).toBe(true);
+  it('should return the correct class for AlertType.Warning', () => {
+    component.alertType = AlertType.Warning;
+    expect(component.getClassType()).toBe('sysque-alert-content warning msg-single');
+  });
+
+  it('should return the correct class for AlertType.Info', () => {
+    component.alertType = AlertType.Info;
+    expect(component.getClassType()).toBe('sysque-alert-content info msg-single');
+  });
+
+  it('should return the correct class for AlertType.SuccessNextLine', () => {
+    component.alertType = AlertType.SuccessNextLine;
+    expect(component.getClassType()).toBe('sysque-alert-content success msg-multi');
+  });
+
+  it('should return the correct class for AlertType.ErrorNextLine', () => {
+    component.alertType = AlertType.ErrorNextLine;
+    expect(component.getClassType()).toBe('sysque-alert-content error msg-multi');
+  });
+
+  it('should return the correct class for AlertType.WarningNextLine', () => {
+    component.alertType = AlertType.WarningNextLine;
+    expect(component.getClassType()).toBe('sysque-alert-content warning msg-multi');
+  });
+
+  it('should return the correct class for AlertType.InfoNextLine', () => {
+    component.alertType = AlertType.InfoNextLine;
+    expect(component.getClassType()).toBe('sysque-alert-content info msg-multi');
   });
 });
