@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SelectionVm } from '../../../models/selection-vm';
 import {  DxButtonModule, DxSelectBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FittingTreeViewComponent } from './fitting-tree-view.component';
@@ -25,26 +24,26 @@ describe('CurateSearchComponent', () => {
   });
 
   
-  it.only('should emit a value when onItemSelectionChanged is called', () => {
+  it('should emit a value when onItemSelectionChanged is called', () => {
     const spy = jest.spyOn(component, 'onItemSelectionChanged');
     component.onItemSelectionChanged('test');
     expect(spy).toHaveBeenCalledWith('test');
   });
 
-  it.only('should emit a value when selectItem is called', () => {
+  it('should emit a value when selectItem is called', () => {
     const spy = jest.spyOn(component, 'selectItem');
     component.selectItem('test');
     expect(spy).toHaveBeenCalledWith('test');
   });
 
 
-  it.only('should generate a mock data', () => {
+  it('should generate a mock data', () => {
     component.items = [];
     component.ngOnInit();
     expect(component.items.length).toBe(20);
   });
 
-  it.only('should random  a parentId between 0 and 4 for the mock data', () => {
+  it('should random  a parentId between 0 and 4 for the mock data', () => {
     const scope = ['0', '1', '2', '3', '4'];
     const parentId = component.randomParentId();
     expect(scope.includes(parentId)).toBeTruthy();

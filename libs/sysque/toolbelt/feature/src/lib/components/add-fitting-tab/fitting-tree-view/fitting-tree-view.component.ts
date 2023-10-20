@@ -9,7 +9,6 @@ import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 export class FittingTreeViewComponent implements OnInit {
   items: FittingTreeView[] = [];
 
-  constructor() {}
   ngOnInit(): void {
 
     // Mock Data
