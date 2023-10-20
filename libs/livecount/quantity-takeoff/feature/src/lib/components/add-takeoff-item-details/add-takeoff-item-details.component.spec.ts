@@ -18,10 +18,9 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
   beforeEach(async () => {
     const takeoffItemDetailFacade = MockService(QuantityTakeoffItemDetailsFacade, {
-      isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of('test'),
-      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.manual),
+      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.other),
     });
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -72,11 +71,11 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let spy = spyOn(facade, 'itemTypeUpdated');
     let emitterSpy = spyOn(component.itemTypeChanged, 'emit');
 
-    component.itemDetailsForm.setValue({description: 'new', itemType: QuantityTakeoffItemType.manual})
-    component.onItemTypeChange(QuantityTakeoffItemType.manual);
-    expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.manual);
-    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.manual);
-    expect(component.itemType.value).toEqual(QuantityTakeoffItemType.manual);
+    component.itemDetailsForm.setValue({description: 'new', itemType: QuantityTakeoffItemType.other})
+    component.onItemTypeChange(QuantityTakeoffItemType.other);
+    expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.other);
+    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.other);
+    expect(component.itemType.value).toEqual(QuantityTakeoffItemType.other);
   });
 
   it('should clear item details', () => {

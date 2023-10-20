@@ -117,4 +117,55 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.pendingEstimate).toEqual(null);
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
   });
+
+  [
+    { initialState: false, currentState: true },
+    { initialState: true, currentState: false },
+  ].forEach((testCase) => {
+      it('should set hasEstimatesWithoutProject on setHasEstimatesWithoutProject', () => {
+      const state = {
+        hasEstimatesWithoutProject: testCase.initialState
+      };
+
+      const result = reducer(
+        <any>state,
+        HcuiEstimateActions.setHasEstimatesWithoutProject({
+          hasEstimatesWithoutProject: testCase.currentState
+        })
+      );
+
+      expect(result.hasEstimatesWithoutProject).toEqual(testCase.currentState);
+    });
+  });
+
+  it('should set duplicateEstimateInformation to undefined on duplicateEstimate', () => {
+    const initialState = {
+      duplicateEstimateInformation: { success: true },
+    };
+
+    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimate({ estimateId: '' }));
+
+    expect(result.duplicateEstimateInformation).toBeUndefined();
+  });
+
+  it('should set duplicateEstimateInformation with success on true and the estimate id on duplicateEstimateSuccess', () => {
+    const initialState = {
+      duplicateEstimateInformation: null,
+    };
+    const estimateId = '211';
+
+    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: estimateId }));
+
+    expect(result.duplicateEstimateInformation).toEqual({ success: true, estimateId: estimateId });
+  });
+
+  it('should set duplicateEstimateInformation with success on false and the error message on duplicateEstimateFailed', () => {
+    const initialState = {
+      duplicateEstimateInformation: null,
+    };
+
+    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: 'unknown' }));
+
+    expect(result.duplicateEstimateInformation).toEqual({ success: false, errorMessage: 'unknown' });
+  });
 });

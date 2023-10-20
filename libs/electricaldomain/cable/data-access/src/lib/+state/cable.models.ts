@@ -32,6 +32,7 @@ export interface ViewCable {
   cableNeutralSetting?: CableNeutral;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   parallelCablesSettings?: ParallelCablesSettings;
+  groupedCablesSettings? : GroupedCablesSettings;
 }
 
 export interface CableOptions {
@@ -49,6 +50,7 @@ export interface CableOptions {
   cableNeutralSetting?: NeutralSizeConductorOptions;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTimeOptions;
   parallelCablesSettings?: ParallelCablesSettingsOptions;
+  groupedCablesSettings?: GroupedCablesSettingsOptions;
 }
 
 export interface CableType {
@@ -78,32 +80,17 @@ export enum ConduitTrunkingMaterial {
 }
 
 export interface CableGrouping {
-  noInParallel: number;
-  isSpacedMoreThanTwo: boolean;
-  noInGroup: number;
-  isSimulatedOverload: boolean;
   deratingForXCables: number;
   spacing: number;
   noOfTrays: number;
   noOfCablesPerTray: number;
   inGroudDuctConfig: InGroudDuctConfig;
-  groupingArrangement: GroupingArrangement;
 }
 
 export interface InGroudDuctConfig {
   noOfDucts: number;
   noOfCircuitsPerDuct: number;
   depthOfLay: number;
-}
-
-export enum GroupingArrangement {
-  HorizontalSpaced,
-  HorizontalTouching,
-  VerticalSpaced,
-  VerticalTouching,
-  HorizontalTrefoilSpaced,
-  VerticalTrefoilSpaced,
-  SingleLayer
 }
 
 export interface CableLength {
@@ -246,6 +233,22 @@ export interface ParallelCablesSettings {
   isSpacedMoreThanTwo: boolean;
 }
 
+export interface GroupedCablesSettings {
+  noInGroup: number;
+  isSimultaneousOverload: boolean;
+  groupingArrangement?: GroupingArrangement;
+}
+
+export enum GroupingArrangement {
+  HorizontalSpaced,
+  HorizontalTouching,
+  VerticalSpaced,
+  VerticalTouching,
+  HorizontalTrefoilSpaced,
+  VerticalTrefoilSpaced,
+  SingleLayer
+}
+
 export interface CableTypeOptions {
   id: CableTypeSelectionOptions;
 }
@@ -366,6 +369,14 @@ export interface EarthFaultDisconnectionTimeOptions {
 export interface ParallelCablesSettingsOptions {
   noInParallel: NumberOptions;
   isSpacedMoreThanTwo: BooleanOptions;
+}
+
+export interface GroupedCablesSettingsOptions {
+  noInGroup: NumberOptions;
+  isSimultaneousOverload: BooleanOptions;
+  showThermoSettingCableWarning: boolean;
+  thermoSettingCableWarningToolTip: string;
+  groupingArrangement: SelectionOptions<GroupingArrangement>;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.

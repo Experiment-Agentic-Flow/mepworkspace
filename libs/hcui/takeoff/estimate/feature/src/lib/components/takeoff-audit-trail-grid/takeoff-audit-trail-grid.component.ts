@@ -37,6 +37,8 @@ import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-a
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { Assembly } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -67,7 +69,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
-  isDeleteTakeoffSagaEnabled: boolean = false;
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
@@ -96,6 +97,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -173,8 +175,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultEditToolbarItem,
         id: 'editAssembly',
-        disableItem$: of(true), //To be changed in a later story
-        itemClicked: (action: MEPToolbarItem) => { },
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => (rows.length == 0 || !rows[0].isAssembly))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+                (rows.length == 0 || !rows[0].isAssembly)
+                ? this.translocoService.translate('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.editAssemblyButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.assemblyTakeoffFacade.assemblySelectedForEdit(this.selectedRows.value[0]);
+        },
         visible: this.isEditAssemblyAfterTOEnabled,
       },
       {
@@ -381,14 +396,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$,
+    combineLatest([
                    this.stateService.isDeleteTakeoffSuccessfully$,
                    this.stateService.deleteErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([isDeleteTakeoffSagaEnabled, isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
-            isDeleteTakeoffSagaEnabled && (isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null)
+          ([ isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
+            isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null
         )
       )
       .subscribe(() => {
@@ -396,9 +411,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.onToggleSpinner(false);
       });
 
-    this.stateService.isDeleteTakeoffSagaEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isDeleteTakeoffSagaEnabled = enabled;
-    });
 
     combineLatest([this.stateService.unlinkErrorInformation$])
       .pipe(
@@ -466,27 +478,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
-
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
-    if (this.isDeleteTakeoffSagaEnabled && !estimateLineItem.isAutomaticFitting) {
-      this.stateService.startDeleteTakeoff({
-        estimateLineItemId: estimateLineItem.id,
-        annotationGroupId: estimateLineItem.annotationGroupId,
-        estimateId: estimateLineItem.estimateId,
-      });
-      this.onToggleSpinner(true);
-      return;
-    }
 
-    //Let Graphical takeoff handle deleting the row
-    if (selectedRowsData[0].annotationGroupId) {
+    if(estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
+      //let graphical takeoff handle deleting the row
       this.removeRow.emit(selectedRowsData[0]);
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
-    } else {
-      this.estimateTakeoffFacade.deleteLineItem(this.selectedRows.value[0].id);
-      this.deleteSuccess(selectedRowsData[0].itemDescription);
+      return;
     }
+
+    this.stateService.startDeleteTakeoff({
+      estimateLineItemId: estimateLineItem.id,
+      annotationGroupId: estimateLineItem.annotationGroupId,
+      estimateId: estimateLineItem.estimateId,
+    });
+    this.onToggleSpinner(true);
   }
 
   duplicateSelectedRow() {
@@ -637,20 +644,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
 
     return [quantityToDisplay, isReadOnlyCell, showAnnotation];
-  }
-
-  private deleteSuccess(itemDescription: string) {
-    this.estimateTakeoffFacade.isLineItemDeleted$
-      .pipe(
-        first((success) => success),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.toastService.createToast(
-          this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDelete', { itemDescription }),
-          'success'
-        );
-      });
   }
 
   onToggleSpinner(value: boolean) {

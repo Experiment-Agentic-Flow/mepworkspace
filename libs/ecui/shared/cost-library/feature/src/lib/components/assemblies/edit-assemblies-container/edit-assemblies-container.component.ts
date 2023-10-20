@@ -11,7 +11,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldUtils, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { VariableUtilities } from '../../variables/variable-utilities';
 import {
   ColumnInfo,
@@ -62,6 +62,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   attributeWbsTypeIds: string[] = [];
   showEditMemberPanel: boolean;
   showEditVariablePanel: boolean;
+  showCalculatorPanel = false;
   noAssembliesSelected = true;
 
   public memberTypeTextMap: ValueToText[];
@@ -94,6 +95,22 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   private ngUnSubscribe = new Subject<void>();
   private _flatWbsTypes: WbsHierarchy[] = [];
   private _hierWbsTypes: WbsHierarchy[] = [];
+  unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
+  formulaForCalculator: Formula;  
+  private testCalculationLabel = "";
+
+  getFormulaForCalculator() {
+    const formulaForCalculator = new Formula();
+    formulaForCalculator.id = this.assembly.id;
+    formulaForCalculator.formulaDefinition = this.assembly.formulaDefinition;
+    formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assembly.formulaMetaData);
+    formulaForCalculator.unit = this.assembly.unit;
+    formulaForCalculator.variables = this.assembly.variables ? [...this.assembly.variables] : [];
+    
+    formulaForCalculator.name = this.testCalculationLabel;
+    return formulaForCalculator;
+  }
+
 
   private createColumnInfo(
     fieldName: string,
@@ -212,6 +229,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         this.doAssemblyValidate(this.assembly);
       }
     }
+    
+    this.formulaForCalculator = this.getFormulaForCalculator();    
   }
 
   @Input() set removeWbsHierarchyIds(ids: string[]) {
@@ -255,6 +274,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   ) {
     this.unitRepository.getUnits().subscribe(units => {
       this.units = units;
+      this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
     });
 
     this.tableGetRowInfo = new TableGetRowInfo();
@@ -267,6 +287,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   }
 
   languageChanged() {
+    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
     this.createTypeTextMaps();
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
@@ -366,10 +387,21 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.selectMember(event.row);
   }
 
+  formulaDefinitionSelected() {
+    this.showCalculatorPanel = true;
+    this.showEditMemberPanel = false;
+    this.noAssembliesSelected = false;
+    this.showEditVariablePanel = false;
+    this.assemblyMember = undefined;
+    this.selectedMemberRow = undefined;
+    this.selectedVariableRow = undefined;
+  }
+
   selectMember(member: AssemblyMember) {
     this.showEditMemberPanel = true;
     this.noAssembliesSelected = false;
     this.showEditVariablePanel = false;
+    this.showCalculatorPanel = false;
     this.assemblyMember = member;
     this.selectedMemberRow = this.assemblyMember;
     this.selectedVariableRow = undefined;
@@ -382,6 +414,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
   selectVariable(variable: Variable) {
     this.showEditVariablePanel = true;
+    this.showCalculatorPanel = false;
     this.noAssembliesSelected = false;
     this.showEditMemberPanel = false;
     this.assemblyVariable = variable;
@@ -592,6 +625,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     //this.getUpdatedAssembly();
     //this.assembly.variables = [...this.variablesColumnHeadersLogic.rows];
       this.assembly.variables = [...this.assemblyVariables];
+      this.formulaForCalculator = this.getFormulaForCalculator();
+
       this.saveAssembly();
   }
 
@@ -1056,6 +1091,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   }
   
   disableRightPanel() {
+    this.showCalculatorPanel = false;
     this.showEditVariablePanel = false;
     this.showEditMemberPanel = false;
     this.noAssembliesSelected = true;

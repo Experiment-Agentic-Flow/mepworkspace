@@ -65,12 +65,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
   featureDevBreadcrumbs$: Observable<boolean>;
-  featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
-  isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
@@ -95,7 +93,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private assembliesFacade: AssembliesFacade
   ) {
     super();
-    const featureFlagData$ = licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
@@ -152,39 +149,43 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isAssembliesTakeoffEnabled$ = combineLatest([
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimateIndustry$,
-      featureFlagData$,
+      this.licenseFacade.featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
-        if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
+      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
+        if (isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
             applicationSettings.region,
             [estimateIndustry]
           );
         }
-        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+        return (
+          (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
+          (isUkLicense && featureData.TruEst_DEV_Assemblies_UK &&
+            (estimateIndustry === DiscriminatorIndustry.Electrical ||
+              estimateIndustry === DiscriminatorIndustry.Mechanical))
+        );
       })
     );
 
-    this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map(flags => flags.TruEst_DEV_EditAssemblyAfterTO));
+    this.featureEditAssemblyAfterTO$ = this.licenseFacade.featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO));
 
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
+    this.featureDevBreadcrumbs$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
 
-    this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
     this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
-    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;

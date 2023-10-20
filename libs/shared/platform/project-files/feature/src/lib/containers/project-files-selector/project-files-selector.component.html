@@ -1,0 +1,22 @@
+<div class="add-from-file-tab">
+  <div id="tree-view-container">
+    <mep-tree-view-folders
+      [filesOrFolders]="filesOrFolders$ | async"
+      [selectedFileIds]="selectedFileIds$ | async"
+      [rootFolderId]="rootFolderId"
+      (onFolderIdActivated)="activateFolder($event)"
+      (onFolderSelected)="onFolderSelectionChanged($event)"
+    ></mep-tree-view-folders>
+  </div>
+  <div id="file-list-container">
+    <mep-file-list
+      [fileName]="fileName"
+      [activeFiles]="activeFiles$ | async"
+      [allActiveFilesSelected]="allActiveFilesSelected$ | async"
+      [projectIsEmpty]="projectIsEmpty$ | async"
+      [documentManagerRouteLink]="documentManagerRouteLink"
+      (toggleActiveFilesSelection)="toggleAllActiveFilesSelection()"
+      (onFileSelectionChanged)="fileSelectionChanged($event)"
+    ></mep-file-list>
+  </div>
+</div>

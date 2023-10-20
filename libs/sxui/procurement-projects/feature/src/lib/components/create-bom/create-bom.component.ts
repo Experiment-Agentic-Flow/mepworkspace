@@ -111,7 +111,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       assignToProject: [null, Validators.required],
       bomFormat:  [null, Validators.required],
       costCode:  [{ value: null, disabled: !(this.costCodeRequired) }],
-      bomDescription:  [null, Validators.required],
+      bomDescription:  [null],
       bomFile: [null, Validators.required]
     });
   }

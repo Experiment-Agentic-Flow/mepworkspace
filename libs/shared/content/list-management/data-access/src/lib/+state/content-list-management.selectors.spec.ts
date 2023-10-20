@@ -20,7 +20,7 @@ describe('ContentListManagement Selectors', () => {
     expect(result).toEqual(expectedItem);
   });
 
-  it("getContentLists should return the 'contentLists'", () => {
+  it("getLists should return the 'lists'", () => {
     const expectedItem = [
       {
         id: '1234',
@@ -31,29 +31,29 @@ describe('ContentListManagement Selectors', () => {
         description: 'test2',
       },
     ] as ContentList[];
-    storeState.contentListManagement.contentLists = expectedItem;
+    storeState.contentListManagement.lists = expectedItem;
 
-    const result = contentListManagementQuery.getContentLists(storeState);
+    const result = contentListManagementQuery.getLists(storeState);
 
     expect(result).toEqual(expectedItem);
   });
 
-  it("getSelectedContentList should return the 'selectedContentList", () => {
+  it("getSelectedList should return the 'selectedList", () => {
     const expectedItem = {
       id: '1234',
       description: 'test1',
     } as ContentList;
-    storeState.contentListManagement.selectedContentList = expectedItem;
+    storeState.contentListManagement.selectedList = expectedItem;
 
-    const result = contentListManagementQuery.getSelectedContentList(storeState);
+    const result = contentListManagementQuery.getSelectedList(storeState);
 
     expect(result).toEqual(expectedItem);
   });
 
-  it("getContentListLoadedStatus should return the 'contentListLoadedStatus", () => {
-    storeState.contentListManagement.contentListsLoaded = true;
+  it("getListsLoadedStatus should return the 'ListsLoadedStatus", () => {
+    storeState.contentListManagement.listsLoaded = true;
 
-    const result = contentListManagementQuery.getContentListLoadedStatus(storeState);
+    const result = contentListManagementQuery.getListsLoadedStatus(storeState);
 
     expect(result).toBeTruthy();
   });

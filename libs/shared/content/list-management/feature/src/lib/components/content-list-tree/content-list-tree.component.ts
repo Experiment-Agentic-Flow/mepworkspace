@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
-import { ContentListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -19,6 +19,7 @@ import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
   selector: 'mep-content-list-tree',
   templateUrl: './content-list-tree.component.html',
   styleUrls: ['./content-list-tree.component.scss'],
+  providers: [ContentListTreeFacade],
 })
 export class ContentListTreeComponent implements OnChanges {
   @ViewChild('treeList') treeList: DxTreeListComponent;
@@ -26,53 +27,53 @@ export class ContentListTreeComponent implements OnChanges {
 
   contentListTreeDataSource: DataSource;
   noDataText: string;
-  selectedContentList: ContentList;
+  selectedList: ContentList;
   toolbarItems = [];
   isManageListPopUpVisible = false;
   expandedRowKeys: string[] = [];
-  private contentLists: ContentList[];
+  private lists: ContentList[];
 
   constructor(
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private contentListsFacade: ContentListsFacade
+    private contentListTreeFacade: ContentListTreeFacade
   ) {
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
 
-    this.contentListsFacade.contentLists$.pipe(takeUntilDestroyed()).subscribe((contentLists) => {
-      this.contentLists = contentLists;
+    this.contentListTreeFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
+      this.lists = lists;
       this.contentListTreeDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
-          data: contentLists,
+          data: lists,
         }),
       });
     });
 
-    this.contentListsFacade.selectedContentList$.pipe(takeUntilDestroyed()).subscribe((selectedContentList) => {
-      this.selectedContentList = selectedContentList;
+    this.contentListTreeFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
+      this.selectedList = selectedList;
     });
 
     this.setupToolbarItems();
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.contentListsFacade.categoriesUpdated(changes.categories.currentValue);
+    this.contentListTreeFacade.categoriesUpdated(changes.categories.currentValue);
     //Temporary set the expandedRowKeys empty to fix the issue of tree list having the rows expanded from previous category when switching between categories
     this.expandedRowKeys = [];
   }
 
   onSelectionChanged(e) {
     const selectedRowData: any[] = e.selectedRowsData;
-    if (selectedRowData.length === 1 && selectedRowData[0].id !== this.selectedContentList?.id) {
-      this.contentListsFacade.selectedContentListUpdated(selectedRowData[0]);
+    if (selectedRowData.length === 1 && selectedRowData[0].id !== this.selectedList?.id) {
+      this.contentListTreeFacade.listSelected(selectedRowData[0]);
       e.component.navigateToRow(e.selectedRowKeys[0]);
     }
   }
 
   onRowExpanded(e) {
-    if (!this.contentLists.some((list) => list.parentId === e.key)) {
-      this.contentListsFacade.contentSubListsLoaded(this.categories, e.key);
+    if (!this.lists.some((list) => list.parentId === e.key)) {
+      this.contentListTreeFacade.listsLoaded(this.categories, e.key);
     }
   }
 
@@ -85,8 +86,8 @@ export class ContentListTreeComponent implements OnChanges {
   }
 
   onListAdded(e: ContentList) {
-    this.contentListsFacade.contentListAdded(this.categories, e);
-    this.contentListsFacade.contentListAddedSuccess$.pipe(take(1)).subscribe(() => {
+    this.contentListTreeFacade.listAdded(this.categories, e);
+    this.contentListTreeFacade.listAddedSuccess$.pipe(take(1)).subscribe(() => {
       this.toastService.success(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listCreatedSuccess`)
       );

@@ -29,7 +29,7 @@ describe('AutomaticFittingsEffects', () => {
   beforeEach(() => {
     const annotationsFacadeStub = {
       currentAnnotations$: of(),
-      updateCurrentAnnotationGroup(annotation) {},
+      setCurrentAnnotationGroup(annotation) {},
     };
 
     const automaticFittingsFacadeStub = {
@@ -441,7 +441,7 @@ describe('AutomaticFittingsEffects', () => {
     stateServiceStub.userName$ = of(userName);
 
     annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
+    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'setCurrentAnnotationGroup');
 
     const automaticFittings = [
       <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '123' },
@@ -498,7 +498,7 @@ describe('AutomaticFittingsEffects', () => {
     stateServiceStub.userName$ = of(userName);
 
     annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
+    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'setCurrentAnnotationGroup');
 
     const automaticFittings = [
       <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '125' },

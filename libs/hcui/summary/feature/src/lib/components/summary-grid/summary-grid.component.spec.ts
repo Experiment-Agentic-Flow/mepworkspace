@@ -943,42 +943,6 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Alternate item Notifications', () => {
-    it('should show icon on item description when item is an alternate', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.itemDescription.dataField = 'itemDescription';
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.itemDescription.dataField },
-        data: {
-          replacedId: 'replaced-id-1',
-        },
-      });
-
-      expect(result.visible).toEqual(true);
-    });
-
-    it('should not show icon on item description when item is not an alternate', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.itemDescription.dataField = 'itemDescription';
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.itemDescription.dataField },
-        data: {},
-      });
-
-      expect(result.visible).toEqual(false);
-    });
-  });
-
   describe('Grid Loading / Filtering', () => {
     it('should load the grid data with the default filter when grid state is NOT loaded ', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);

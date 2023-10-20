@@ -59,7 +59,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAutoCountTool$ = of(true);
   enableAutomateTakeoffTool$ = of(false);
   enableDebugTool$ = of(true);
-  enableLegend$ = of(true);
   enableMergeSplitAnnotations$ = of(true);
   enableMultiPageRuns$ = of(true);
   enableOrganizeDrawings$ = of(true);
@@ -109,6 +108,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     ...this.canvasStyleMapper.mapToCanvasProperties(this.mockService.loadStyle()),
     layerId: 'default',
   });
+  isPrimaryDrawingWindowDetachable$ = of(false);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

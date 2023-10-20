@@ -35,26 +35,13 @@
     "horizontalMullions": "Horizontal Mullions (length)"
   },
   "itemTypes": {
-    "manual": "Manual",
-    "beamProfiled": "Beam Profiled",
-    "beamRectangular": "Beam Rectangular",
-    "cableTray": "Cable Tray",
-    "cableTrayFitting": "Cable Tray Fitting",
-    "columnProfiled": "Column Profiled",
-    "columnRectangular": "Column Rectangular",
+    "other": "Other",
+    "beam": "Beam",
+    "column": "Column",
     "curtainWall": "Curtain Wall",
-    "curtainWallFrame": "Curtain Wall Frame",
-    "curtainWallPanel": "Curtain Wall Panel",
     "door": "Door",
-    "ductFitting": "Duct Fitting",
-    "ductRectangular": "Duct Rectangular",
-    "ductRound": "Duct Round",
-    "equipment": "Equipment",
-    "lightFixture": "Light Fixture",
     "objectType": "Object",
     "opening": "Opening",
-    "pipeAndConduit": "Pipe and Conduit",
-    "pipeFitting": "Pipe Fitting",
     "railing": "Railing",
     "rebar": "Rebar",
     "roof": "Roof",
@@ -67,8 +54,7 @@
   },
   "validations": {
     "itemDescription": {
-      "isRequired": "Item Description is required",
-      "mustBeUnique": "Item Description must be unique"
+      "isRequired": "Item Description is required"
     },
     "itemType": {
       "isRequired": "Item Type is required"

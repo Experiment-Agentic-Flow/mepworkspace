@@ -56,6 +56,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   foregroundCanvasVisible: boolean;
   private canvasMaxZoomLevel: number;
+  private captureInterval = null;
 
   constructor(
     private annotationClipboard: AnnotationClipboard,
@@ -196,6 +197,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.stopCanvasCapture();
     this.canvasManager.teardown();
   }
 
@@ -214,9 +216,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   logrocketCanvasCapture() {
     this.captureCanvasElements();
-    setInterval(() => {
+    this.stopCanvasCapture();
+    this.captureInterval = setInterval(() => {
       this.captureCanvasElements();
     }, 1000);
+  }
+  
+  private stopCanvasCapture() {
+    if (this.captureInterval != null) {
+      clearInterval(this.captureInterval);
+      this.captureInterval = null;
+    }
   }
 
   private captureCanvasElements() {

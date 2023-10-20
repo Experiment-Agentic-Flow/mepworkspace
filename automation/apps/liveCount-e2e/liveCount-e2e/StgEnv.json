@@ -49,6 +49,14 @@
         "Password": "DEoeMvGqNKjquh17iQnaOB5ogJt9M7ds",
         "UserAccountType": "automation",
         "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "LcSeleniumProject",
+        "CompanyName": "LcSeleniumProject",
+        "UserName": "RyanKamp_Selenium@trimbleautomation.com",
+        "Password": "JH4GWbpS25H7W50CpgxrngsSF2vNuOyR",
+        "UserAccountType": "automation",
+        "IsDefault": false
       }
     ]
   }

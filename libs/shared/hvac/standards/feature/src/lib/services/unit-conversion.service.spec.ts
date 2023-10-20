@@ -159,6 +159,7 @@ describe('UnitConversionService', () => {
       });
     });
   });
+
   describe('convertToLocaleNumberFormat', () => {
     const cases = [
       {
@@ -197,6 +198,63 @@ describe('UnitConversionService', () => {
         } else {
           expect(translocoLocaleService.localizeNumber).not.toHaveBeenCalled();
         }
+      });
+    });
+  });
+
+  describe('convertToInvariantNumber', () => {
+
+    it('Should call convertToInvariantNumber', () => {
+      const unitConversionService = TestBed.inject(UnitConversionService);
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      spyOn(translocoLocaleService, 'localizeNumber').and.returnValue("1,222")
+
+      let actualValue = unitConversionService.convertToInvariantNumber("12");
+
+      expect(actualValue).toEqual(12)
+    });
+  });
+
+  describe('getDisplayMinLongSideDimension', () => {
+    const cases = [
+      {
+        isMetric: true,
+        expectedValue: 25,
+      },
+      {
+        isMetric: false,
+        expectedValue: 1,
+      },
+    ];
+    cases.forEach((testData) => {
+      it('should return the minimum value according to the unit system', () => {
+        const unitConversionService = TestBed.inject(UnitConversionService);
+        unitConversionService.isMetric = testData.isMetric;
+
+        const minValue = unitConversionService.getDisplayMinLongSideDimension();
+        expect(minValue).toBe(testData.expectedValue);
+      });
+    });
+  });
+
+  describe('getDisplayMaxLongSideDimension', () => {
+    const cases = [
+      {
+        isMetric: true,
+        expectedValue: 9982,
+      },
+      {
+        isMetric: false,
+        expectedValue: 393,
+      },
+    ];
+    cases.forEach((testData) => {
+      it('should return the minimum value according to the unit system', () => {
+        const unitConversionService = TestBed.inject(UnitConversionService);
+        unitConversionService.isMetric = testData.isMetric;
+
+        const maxValue = unitConversionService.getDisplayMaxLongSideDimension();
+        expect(maxValue).toBe(testData.expectedValue);
       });
     });
   });

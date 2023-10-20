@@ -4,4 +4,8 @@
 
 export * from './lib/sysque-shared-ui.module';
 
-export * from './lib/components/app-shell/app-shell.component';
+export * from './lib/components/sysque-popup/sysque-popup.component';
+export * from './lib/components/sysque-select-box/sysque-select-box.component';
+export * from './lib/models/check-box-config';
+
+export * from './lib/components/sysque-alert/sysque-alert.component';

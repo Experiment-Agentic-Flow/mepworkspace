@@ -28,6 +28,7 @@ describe('GraphicalTakeoffStateService', () => {
   };
 
   let assembliesFacade: AssembliesFacade;
+  let annotationsFacade: AnnotationsFacade;
 
   beforeEach(() => {
     const estimatesFacadeStub = {
@@ -49,24 +50,14 @@ describe('GraphicalTakeoffStateService', () => {
       selectedEstimateIndustry$: EMPTY,
     };
 
-    const annotationsFacade = {
-      currentAnnotation$: of(),
-      deleteAnnotationGroupByEstimateLineItemId(item) {},
-      get flattenedAnnotations$() {
-        return of({ objects: [{ id: '1234' }] });
-      },
+    annotationsFacade = MockService(AnnotationsFacade, {
+      currentAnnotation$: of() as any,
       get annotationGroups$() {
-        return of({ objects: [{ id: '1234' }] });
+        return of({ objects: [{ id: '1234' }] } as any);
       },
-      persistAnnotation(item) {},
-      updateAnnotationGroup(annotationGroup: any) {},
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
-      deleteAnnotationGroupById() {},
-      cancelTakeoff() {},
-      clearActiveCanvasCommand() {},
-      createAnnotationGroup(payload: any) {},
-    };
+    });
 
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
@@ -78,12 +69,10 @@ describe('GraphicalTakeoffStateService', () => {
 
     const licenseFacadeStub = <any>{
       featureFlagData$: of(),
-      isNALicenseFlag: of(false),
+      isNALicenseFlag$: of(false),
+      isUkLicenseFlag$: of(false),
       featureAutomaticFittings$: of(),
       license$: of(),
-      get featureDeleteTakeoffSaga$() {
-        return EMPTY;
-      },
       featureDevAutomaticFittingsPreview$: of(),
     };
 
@@ -97,7 +86,7 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const applicationSettingsStub = <any>{
-      applicationSettings$: of(),
+      applicationSettings$: of({}),
     };
 
     const regionsIndustriesHelperMock = {
@@ -147,7 +136,10 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsStub },
-        { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
+        {
+          provide: RegionsIndustriesHelper,
+          useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
+        },
         { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
         { provide: AutoRenameFacade, useFactory: () => autoRenameFacadeStub },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
@@ -159,26 +151,6 @@ describe('GraphicalTakeoffStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(GraphicalTakeoffStateService);
     expect(subject).toBeTruthy();
-  });
-
-  it('should cancel current takeoff', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    spyOn(annotationsFacade, 'cancelTakeoff');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    service.cancelCurrentTakeoff();
-
-    expect(annotationsFacade.cancelTakeoff).toHaveBeenCalled();
-  });
-
-  it('should create annotation group', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    spyOn(annotationsFacade, 'createAnnotationGroup');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    service.createAnnotationGroup({ groupId: '1' });
-
-    expect(annotationsFacade.createAnnotationGroup).toHaveBeenCalledWith({ groupId: '1' });
   });
 
   it('should clear selected line item', () => {
@@ -204,228 +176,156 @@ describe('GraphicalTakeoffStateService', () => {
   describe('isAssembliesTakeoffEnabled$', () => {
     [
       {
-        featureFlag: true,
         isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
       {
-        featureFlag: true,
-        isRootFoldersLoaded: false,
-        region: Discriminator.UK,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: false,
-      },
-      {
-        featureFlag: false,
-        isRootFoldersLoaded: false,
-        region: Discriminator.UK,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: false,
-      },
-      {
-        featureFlag: true,
-        isRootFoldersLoaded: false,
-        region: Discriminator.UK,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: false,
-      },
-      {
-        featureFlag: false,
-        isRootFoldersLoaded: false,
-        region: Discriminator.UK,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: false,
-      },
-      {
-        featureFlag: true,
         isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
-        expected: false,
-      },
-      {
-        featureFlag: true,
-        isRootFoldersLoaded: true,
-        region: Discriminator.UK,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        featureFlag: false,
-        isRootFoldersLoaded: true,
-        region: Discriminator.UK,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: false,
-      },
-      {
-        featureFlag: true,
-        isRootFoldersLoaded: true,
-        region: Discriminator.UK,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        featureFlag: false,
-        isRootFoldersLoaded: true,
-        region: Discriminator.UK,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: false,
-        assemblyHelperResult: true,
         expected: false,
       },
     ].forEach((testCase) => {
       it(`should emit ${testCase.expected} based on
-        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag},
         load rooted folders is ${testCase.isRootFoldersLoaded},
         region ${testCase.region},
         estimate industry ${testCase.estimateIndustry}
-        and isNaLicenseFlag ${testCase.isNaLicenseFlag}`, () => {
+        and isNaLicenseFlag ${testCase.isNaLicenseFlag}
+        and isUkLicenseFlag ${testCase.isUkLicenseFlag}`, () => {
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
@@ -434,10 +334,11 @@ describe('GraphicalTakeoffStateService', () => {
         assembliesFacade.isRootFoldersLoaded$ = of(testCase.isRootFoldersLoaded);
         estimatesFacade.selectedEstimateIndustry$ = of(testCase.estimateIndustry);
         licenseFacade.featureFlagData$ = of({
-          TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag,
+          TruEst_DEV_Assemblies_UK: false,
         } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         licenseFacade.isNALicenseFlag$ = of(testCase.isNaLicenseFlag);
+        licenseFacade.isUkLicenseFlag$ = of(testCase.isUkLicenseFlag);
         spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
           testCase.assemblyHelperResult
         );
@@ -448,6 +349,47 @@ describe('GraphicalTakeoffStateService', () => {
         service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
 
         expect(result[0]).toEqual(testCase.expected);
+      });
+    });
+
+    [true, false].forEach((isUKAssembliesEnabled) => {
+      it(`should ${
+        isUKAssembliesEnabled ? '' : 'not'
+      } enable UK Electrical Assemblies when TruEst_DEV_Assemblies_UK is ${isUKAssembliesEnabled}`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(true);
+        licenseFacade.featureFlagData$ = of({
+          TruEst_DEV_Assemblies_UK: isUKAssembliesEnabled,
+        } as FeatureToggleData);
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);
+        assembliesFacade.isRootFoldersLoaded$ = of(false);
+        const service = TestBed.inject(GraphicalTakeoffStateService);
+        const result = [];
+
+        service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
+
+        expect(result[0]).toEqual(isUKAssembliesEnabled);
+      });
+    });
+
+    [true, false].forEach((isUKAssembliesEnabled) => {
+      it(`should ${
+        isUKAssembliesEnabled ? '' : 'not'
+      } enable UK Mechanical Assemblies when TruEst_DEV_Assemblies_UK is ${isUKAssembliesEnabled}`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(true);
+        licenseFacade.featureFlagData$ = of({
+          TruEst_DEV_Assemblies_UK: isUKAssembliesEnabled,
+        } as FeatureToggleData);
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Mechanical);
+        const service = TestBed.inject(GraphicalTakeoffStateService);
+        const result = [];
+
+        service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
+
+        expect(result[0]).toEqual(isUKAssembliesEnabled);
       });
     });
   });
@@ -553,19 +495,6 @@ describe('GraphicalTakeoffStateService', () => {
     });
   });
 
-  [true, false].forEach((testcase) => {
-    it('should set isDeleteTakeoffSagaEnabled$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(testcase));
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.isDeleteTakeoffSagaEnabled$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
   it('should call startDeleteTakeoff on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     spyOn(takeoffOrchestratorFacade, 'startDeleteTakeoff');
@@ -627,6 +556,7 @@ describe('GraphicalTakeoffStateService', () => {
       annotationGroupId: 'annotationGroupId1',
       count: 3,
       length: 0,
+      itemDescription: "itemDescription",
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);

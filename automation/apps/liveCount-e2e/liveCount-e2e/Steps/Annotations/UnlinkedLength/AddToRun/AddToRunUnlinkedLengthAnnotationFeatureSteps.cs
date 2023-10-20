@@ -110,7 +110,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
         xy85CanvasCoordinates.yCoord,
       };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _waitHelper.PowerNap("medium");
       _canvasKeyboardShortcutsHelper.AddToRunDefaultKeyboardShortcut();
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _waitHelper.PowerNap("medium");

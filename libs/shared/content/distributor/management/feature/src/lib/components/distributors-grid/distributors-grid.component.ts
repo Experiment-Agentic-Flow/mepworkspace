@@ -1,15 +1,15 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { delay, finalize, map, takeUntil, catchError } from 'rxjs/operators';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { map, takeUntil, catchError } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import {
   DistributorManagementFacade,
   DistributorManagementService,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, ErpVendorResponse, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -28,6 +28,7 @@ export class DistributorsGridComponent implements OnInit {
   private selectedRows = new BehaviorSubject<MyDistributor[]>([]);
   private unsubscribe = new Subject<void>();
   showBusy = false;
+  erpVendors: ErpVendorResponse[] = [];
 
   constructor(
     private router: Router,
@@ -88,13 +89,18 @@ export class DistributorsGridComponent implements OnInit {
       },
     ];
 
-    this.stateService.isVendorCodeVisible$.subscribe((isVisible: boolean) => {
-      options.editing.allowUpdating = isVisible;
+    combineLatest([this.stateService.isVendorCodeVisible$, this.stateService.isSendToERPEnabled$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([isVisible, isSendEnabled]) => {
+        options.editing.allowUpdating = isVisible && isSendEnabled;
 
-      if(!isVisible) {
-        options.columns = options.columns
-          .filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
-      }
+        if(isVisible && isSendEnabled) {
+          this.loadAllErpVendors().then((erpVendors) => {
+            this.erpVendors = erpVendors;
+          });
+        } else {
+          options.columns = options.columns.filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
+        }
     });
     options.scrolling.showScrollbar = 'onHover';
 
@@ -108,8 +114,72 @@ export class DistributorsGridComponent implements OnInit {
     options.scrolling.rowRenderingMode = 'virtual';
     options.scrolling.mode = 'virtual';
     options.paging.pageSize = 100;
-
+    options.onEditorPreparing = this.onEditorPreparing.bind(this);
     return options;
+  }
+
+  onEditorPreparing = (e) => {
+    if (e.dataField === "vendorCode") {
+      const editorConfig = {
+        dataSource: this.erpVendors,
+        valueExpr: 'name',
+        displayExpr: 'erpVendorCode',
+        placeholder: this.translocoService.translateObject('distributorManagement.erpVendrCodePlaceholder'),
+        searchEnabled: true,
+        acceptCustomValue: true,
+        onCustomItemCreating: function(data) {
+          data.customItem = { erpVendorCode: data.text } as ErpVendorResponse;
+        },
+        itemTemplate: (itemData, _, itemElement) => {
+          const template = this.renderTemplate(itemData);
+          itemElement.appendChild(template);
+      }
+      };
+
+      e.editorName = 'dxSelectBox';
+      e.editorOptions = editorConfig;
+    }
+  }
+
+  renderTemplate(itemData) {
+    const container = document.createElement('div');
+
+    const boldElement = document.createElement('b');
+    boldElement.innerText = itemData.erpVendorCode;
+    container.appendChild(boldElement);
+
+    const divElement = document.createElement('div');
+    divElement.className = "erp-vendor-name";
+    divElement.title = itemData.name;
+    divElement.innerText = itemData.name;
+    container.appendChild(divElement);
+
+    return container;
+  }
+
+  async loadAllErpVendors(): Promise<ErpVendorResponse[]> {
+    let erpVendors: ErpVendorResponse[] = [];
+
+    const response = await this.loadErpVendorsByPage();
+    erpVendors = [...response.erpVendors];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.loadErpVendorsByPage(index);
+      erpVendors = erpVendors.concat(nextPageResponse.erpVendors);
+    }
+
+    return erpVendors;
+  }
+
+  async loadErpVendorsByPage(pageNumber = 1, pageSize = 100): Promise<{ erpVendors: ErpVendorResponse[]; totalPages: number }> {
+    return new Promise((resolve) => {
+      this.distributorManagementFacade.loadErpVendors(pageNumber, pageSize);
+      this.distributorManagementFacade.erpVendors$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+        if (response && response.items) {
+          resolve({ erpVendors: response.items, totalPages: response.totalPages });
+        }
+      });
+    });
   }
 
   private setupDatasource() {
@@ -141,15 +211,19 @@ export class DistributorsGridComponent implements OnInit {
   private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;
     this.distributorManagementService.deleteDistributor(relationshipId).pipe(
-      finalize(()=>{ this.showBusy = false; })
-    ).subscribe(
+      takeUntil(this.unsubscribe)).subscribe(
       (_) => {
         this.distributorManagementFacade.distributorDeleted(relationshipId);
-        this.toastService.success(
-          this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
-        );
+
+        this.mepGrid.dxGrid.instance.getDataSource().reload().then(() => {
+          this.showBusy = false;
+          this.toastService.success(
+            this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
+          );
+        });
       },
       (_) => {
+        this.showBusy = false;
         this.mepGrid.dxGrid?.instance.clearSelection();
         this.toastService.error(
           this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')

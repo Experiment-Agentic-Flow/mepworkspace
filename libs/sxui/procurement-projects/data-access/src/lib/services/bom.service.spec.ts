@@ -9,17 +9,19 @@ import * as $ from 'jquery';
 import CustomStore from 'devextreme/data/custom_store';
 import { JobContentsConfig } from '../config/job-contents.config';
 import {
+  AddNewBomModel,
   BomLineResponse,
   CrossReference,
+  JobContentsSource,
   OrderLineModel,
   Pricing,
   Product,
   Supplier,
   WorkBreakDown,
-  JobContentsSource
- } from '@hcworkspace/sxui/procurement-projects/model';
+  UpdateBomLineRequest
+} from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
-import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
+import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 describe('BomService', () => {
   const getStore = (options: any) => {
@@ -119,15 +121,29 @@ describe('BomService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should get boms', () => {
+  ['', null, undefined].forEach((projectId) => {
+    it('should get boms', () => {
+      const service: BomService = TestBed.inject(BomService);
+      const configStub: BomConfig = TestBed.inject(BomConfig);
+      configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      service.getBoms(projectId, 1, 20).subscribe();
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms?PageNumber=1&PageSize=20');
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  it('should get boms by projectId', () => {
     const service: BomService = TestBed.inject(BomService);
     const configStub: BomConfig = TestBed.inject(BomConfig);
     configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
 
-    service.getBoms('id').subscribe();
+    service.getBoms('id', 1 , 100).subscribe();
 
     const httpTestingController = TestBed.inject(HttpTestingController);
-    const req = httpTestingController.expectOne('http://contentprocurementmanager/bom/id');
+    const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms?PageNumber=1&PageSize=100&ProjectId=id');
     expect(req.request.method).toEqual('GET');
   });
 
@@ -140,18 +156,6 @@ describe('BomService', () => {
 
     const httpTestingController = TestBed.inject(HttpTestingController);
     const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms/id');
-    expect(req.request.method).toEqual('GET');
-  });
-
-  it('should get boms count', () => {
-    const service: BomService = TestBed.inject(BomService);
-    const configStub: BomConfig = TestBed.inject(BomConfig);
-    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
-
-    service.getBomsCount('id').subscribe();
-
-    const httpTestingController = TestBed.inject(HttpTestingController);
-    const req = httpTestingController.expectOne('http://contentprocurementmanager/bom/count/id');
     expect(req.request.method).toEqual('GET');
   });
 
@@ -184,7 +188,6 @@ describe('BomService', () => {
 
     ['file.csv','file.xls','file.xlsx', 'file.txt', 'file.json'].forEach((testCase) => {
       it('should call endpoint to upload bom', () => {
-
         const bomService = TestBed.inject(BomService);
 
         bomService.uploadBomFile('url', {
@@ -212,7 +215,17 @@ describe('BomService', () => {
 
       const bomService = TestBed.inject(BomService);
 
-      bomService.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''}).subscribe();
+      bomService
+        .createBomDefinition({
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
+          name: '',
+          costCode: '',
+        })
+        .subscribe();
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/bomdefinitions');
@@ -254,7 +267,8 @@ describe('BomService', () => {
         const results = [];
         mockBomLines.items[0].workBreakdown.costCode = newCostCode;
 
-        subject.updateBomLine(bomLineId, 'add', '/costCode', newCostCode).subscribe((result) => results.push(result));
+        const operations = [{op: 'add', path: '/costCode', value: newCostCode }] as UpdateBomLineRequest[]
+        subject.updateBomLine(bomLineId, operations).subscribe((result) => results.push(result));
 
         const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
         request.flush(true);
@@ -299,6 +313,73 @@ describe('BomService', () => {
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('POST');
       expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomId}`);
+    });
+  });
+
+  describe('addNewBom', () => {
+    it('should call endpoint to add new bom', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const bomService = TestBed.inject(BomService);
+      const mockedBom: AddNewBomModel = {
+        applicationName: 'testNamwe',
+        projectId: 'testId',
+        name: 'testName',
+        description: '',
+      };
+
+      bomService.addNewBom(mockedBom).subscribe();
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms');
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('deleteBomLine', () => {
+    it('should delete bom lines', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      const bomLineId = 'bom-line-id-1';
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(BomService);
+
+
+      const results = [];
+
+      subject.deleteBomLine('bom-line-id-1').subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
+    });
+  });
+
+  describe('deleteBom', () => {
+    it('should delete bom', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      const bomId = 'bom-line-id-1';
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(BomService);
+
+
+      const results = [];
+
+      subject.deleteBom(bomId).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/boms/${bomId}`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/boms/${bomId}`);
     });
   });
 });

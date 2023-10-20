@@ -1,14 +1,9 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnDestroy,
-  OnInit,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
-import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffItemDetailsFacade,
+  QuantityTakeoffPanelFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
@@ -29,13 +24,17 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   isOpen: boolean;
 
-  isPanelBusy$: Observable<boolean>
+  isPanelBusy$: Observable<boolean>;
   takeoffPanelForm: FormGroup;
   description: string;
   isFormSubmitted = false;
   showTakeoffQuantitiesSection = false;
 
-  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade, private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade) {
+  constructor(
+    formBuilder: FormBuilder,
+    private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade,
+    private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade
+  ) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 
@@ -49,15 +48,17 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       this.handlePanelCancelled();
     });
 
-    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
-      this.onItemTypeChange(itemType);
-    });
+    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((itemType) => {
+        this.onItemTypeChange(itemType);
+      });
   }
 
-  onItemTypeChange(itemType: string){
-      if(QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window || QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.pipeFitting){
-        this.showTakeoffQuantitiesSection = true;
-        return;
+  onItemTypeChange(itemType: string) {
+    if (QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window) {
+      this.showTakeoffQuantitiesSection = true;
+      return;
     }
     this.showTakeoffQuantitiesSection = false;
   }

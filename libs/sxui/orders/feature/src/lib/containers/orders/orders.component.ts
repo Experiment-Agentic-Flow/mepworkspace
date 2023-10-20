@@ -33,6 +33,7 @@ import { OrderItemsComponent } from '../../components/order-items/order-items.co
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
+import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-orders',
@@ -106,7 +107,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.route.queryParams
       .pipe(
         switchMap((params) => {
-          let orderIds = params['orderIds'];
+          let orderIds = params['ids'];
           if (!Array.isArray(orderIds)) {
             orderIds = !!orderIds ? [orderIds] : [];
           }
@@ -448,12 +449,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       }
       else {
       orderLines.forEach((orderLine) =>{
-        this.stateService.updateBomLine(
-          orderLine.bomLineId,
-          'add',
-          '/supplierPrice',
-          orderLine.responsePricing.totalPrice.toString()
-        );
+        let operations = [{ op:'add', path:'/supplierPrice', value: orderLine.responsePricing.totalPrice.toString() }] as UpdateBomLineRequest[];
+        this.stateService.updateBomLine(orderLine.bomLineId, operations);
       });
      }
     });
@@ -669,12 +666,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges$.next(false);
-      this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendSuccess`));
+      this.toastService.success(
+        this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendSuccess`),
+        this.isQuote ? 'sendQuoteToastSuccess' : 'sendOrderToastSuccess'
+      );
     });
 
     this.ordersFacade.isSendOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendFailure`));
+      this.toastService.error(
+        this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendFailure`),
+        this.isQuote ? 'sendQuoteToastError' : 'sendOrderToastError'
+      );
     });
   }
 

@@ -1,18 +1,27 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { GaugesGridColumnDefinition } from './configuration/gauges-grid-column-definition';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
+import { NgIf, AsyncPipe } from '@angular/common';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
   selector: 'hvac-standards-material-details',
   templateUrl: './material-details.component.html',
   styleUrls: ['./material-details.component.scss'],
   providers: [GaugesGridConfig, GaugesGridColumnDefinition],
+  standalone: true,
+  imports: [
+    SharedUserInterfaceMepSpinnerModule,
+    NgIf,
+    SharedUserInterfaceMepGridModule,
+    AsyncPipe,
+  ],
 })
 export class MaterialDetailsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -67,13 +76,6 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     const data = event?.changes?.[0]?.data;
     if (data) {
       const gauge = this.gauges.find(gauge => gauge.id === data.id);
-
-      if (data.weight) {
-        gauge.weight = data.weight;
-      }
-      if (data.cost) {
-        gauge.cost = data.cost;
-      }
 
       const updateGaugeRequest: UpdateGaugeRequest = {
         label: gauge.label,

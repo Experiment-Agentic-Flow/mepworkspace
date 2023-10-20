@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { StateService } from '../../application-services/state.service';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-view-options',
@@ -19,6 +20,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   menuItemsShown = false;
   private unsubscribe$ = new Subject<void>();
   currentView: View;
+  viewSettingsGroupKey: string;
 
   @Output() discardViewChanges = new EventEmitter();
   @Output() saveViewChanges = new EventEmitter();
@@ -27,6 +29,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
     private mepGridViewsFacade: MepGridViewsFacade,
     private dialogService: MepDialogService,
     private translocoService: TranslocoService,
+    private toastService: MepToastService,
     ) {}
 
   ngOnInit(): void {
@@ -41,6 +44,29 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
       )
       .subscribe((selectedView) => {
         this.currentView = selectedView;
+      });
+
+      this.stateService.viewSettingsGroupKey$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((viewSettingsGroupKey) => !!viewSettingsGroupKey)
+      )
+      .subscribe((viewSettingsGroupKey) => {
+        this.viewSettingsGroupKey = viewSettingsGroupKey;
+      });
+
+      this.mepGridViewsFacade.deletedView$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((deletedView) => !!deletedView)
+      )
+      .subscribe((deletedView) => {
+        this.stateService.setGridEdited(false);
+
+        const message = this.translocoService.translate('mepGridViewsFeature.deleteDialog.viewDeleted', {
+          viewName: deletedView.name,
+        });
+        this.toastService.success(message);
       });
   }
 
@@ -57,6 +83,8 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
     }
     else if(event.itemData.id === this.optionsIds.saveChanges){
       this.saveViewChanges.emit();
+    } else if (event.itemData.id === this.optionsIds.deleteView) {
+      this.showDeleteViewConfirmationPopup();
     }
   }
 
@@ -92,4 +120,24 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
     });
   }
 
+  showDeleteViewConfirmationPopup() {
+    const confirmDialog = this.dialogService.customDialog({
+      isCloseDisabled: true,
+      dialogHeight: '174px',
+      dialogMinHeight: '120px',
+      dialogWidth: '420px',
+      title: this.translocoService.translate('mepGridViewsFeature.deleteDialog.deleteView'),
+      message: this.translocoService.translate('mepGridViewsFeature.deleteDialog.alertMessage', {
+        viewName: this.currentView.name,
+      }),
+      primaryButtonText: this.translocoService.translate(`mepGridViewsFeature.deleteDialog.deleteView`),
+      secondaryButtonText: this.translocoService.translate(`mepGridViewsFeature.deleteDialog.cancel`),
+    });
+
+    confirmDialog.afterClosed$.subscribe((confirmed) => {
+      if (confirmed) {
+        this.mepGridViewsFacade.deleteMepGridView(this.viewSettingsGroupKey, this.currentView.id);
+      }
+    });
+  }
 }
