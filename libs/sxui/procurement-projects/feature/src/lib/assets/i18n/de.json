@@ -24,6 +24,7 @@
       "bomDescription": "Stücklistenbezeichnung",
       "sourceType": "Quellentyp",
       "createDate": "Erstellt am",
+      "dateCreated": "Date Created",
       "createdBy": "Erstellt von",
       "lastUpdatedDate": "Zuletzt aktualisiert",
       "noData": "Keine Daten",
@@ -38,7 +39,8 @@
       "deleteBOMFailed": "Error deleting BOM",
       "cancel": "Cancel",
       "yesDelete": "Yes, Delete",
-      "close": "Close"
+      "close": "Close",
+      "projectName": "Project Name"
     },
     "bomGrid": {
       "manufacturer": "Hersteller",

@@ -42,7 +42,10 @@ export class MenuHomeConfig implements OnDestroy {
     this.menuTopItems.push(this.menuDefinition.projects());
     this.menuTopItems.push(this.menuDefinition.myQuotesAndOrders());
     this.licenseFacade.featureFlagData$
-      .pipe(map((data) => data.SX_MyBomsGrid))
+      .pipe(
+        map((data) => data.SX_MyBomsGrid),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe((visible: boolean) => {
         if (!visible) { // todo
           this.menuTopItems.push(this.menuDefinition.myBoms());

@@ -46,7 +46,7 @@ export class BomListAllGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.projectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((boms) => {
+    this.projectsFacade.bomsAll$.pipe(takeUntil(this.unsubscribe$)).subscribe((boms) => {
       if (boms && boms.items.length) {
         this.gridOptions.dataSource = boms.items;
       }
