@@ -12,12 +12,12 @@ describe('ConfigurationLocationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ConfigurationLocationComponent, SysqueAlertComponent],
+      declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule, SysQueSharedUiModule]
     })
-    .compileComponents();
+      .compileComponents();
   });
-  
+
   beforeEach(() => {
     fixture = TestBed.createComponent(ConfigurationLocationComponent);
     component = fixture.componentInstance;
@@ -31,7 +31,7 @@ describe('ConfigurationLocationComponent', () => {
 
   it('should show the alert message when showAlert is called', () => {
     component.showAlert();
-    expect(component.warningMessage).toBe("<strong>Failure</strong>  Specified path doesn't contain Configuration files. Please select another path.");
+    expect(component.warningMessage).toBe("<div><strong>Failure</strong><br/><div><Span>Specified path doesn't contain Configuration files. Please select another path.</Span>");
     expect(component.height).toBe(350);
     expect(component.width).toBe(539);
   });
@@ -54,6 +54,7 @@ describe('ConfigurationLocationComponent', () => {
     const file = new File([''], 'valid-file.xml', { type: 'text/xml' });
     Object.defineProperty(file, 'webkitRelativePath', { value: 'path/to/valid-file.xml' });
     const event = { target: { files: [file] } };
+    component.isDisabledPath = true;
     component.onFileSelected(event);
     expect(component.input.nativeElement.value).toBe(component.defaultLocation);
   });
@@ -61,8 +62,67 @@ describe('ConfigurationLocationComponent', () => {
   it('should show an alert and disable the button when an invalid file is selected', () => {
     const file = new File([''], 'invalid-file.txt', { type: 'text/plain' });
     const event = { target: { files: [file] } };
+    component.isDisabledPath = true;
     component.onFileSelected(event);
     expect(component.warningMessage).toBeTruthy();
     expect(component.isDisabledButton).toBe(true);
+  }); 
+
+  it('should set visible to false and emit close event when closeWindow is called', () => {
+    const fixture = TestBed.createComponent(ConfigurationLocationComponent);
+    const component = fixture.componentInstance;
+    jest.spyOn(component.close, 'emit');
+    component.closeWindow();
+    expect(component.visible).toBe(false);
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  describe('ConfigurationLocationComponent', () => {
+    // existing tests
+    describe('onDismissClick', () => {
+      it('should set height to 298 when event is truthy', () => {
+        // Arrange
+        const component = new ConfigurationLocationComponent();
+        component.height = 350;
+        const event = true;
+
+        // Act
+        component.onDismissClick(event);
+
+        // Assert
+        expect(component.height).toBe(298);
+      });
+
+      describe('ConfigurationLocationComponent', () => {
+        // existing tests
+        it('should not change height when event is falsy', () => {
+          // Arrange
+          const component = new ConfigurationLocationComponent();
+          component.height = 350;
+          const event = false;
+
+          // Act
+          component.onDismissClick(event);
+
+          // Assert
+          expect(component.height).toBe(350);
+        });
+      });
+    });
+
+    describe('onFileSelected', () => {
+      it('should show an alert and disable the button when no file ends with xml and includes ElectricalSpecification in its name', () => {
+        // Arrange
+        const component = new ConfigurationLocationComponent();
+        const event = { target: { files: [{ name: 'invalid-file.txt', webkitRelativePath: 'path/to/invalid-file.txt' }] } };
+
+        // Act
+        component.onFileSelected(event);
+
+        // Assert
+        expect(component.warningMessage).toBeTruthy();
+        expect(component.isDisabledButton).toBe(true);
+      });
+    });
   });
 });
