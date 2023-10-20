@@ -39,4 +39,18 @@ describe('AssemblyTakeoffFacade', () => {
       );
     });
   });
+
+  describe('assemblySelectedForEdit', () => {
+    it('should dispatch the AssemblyTakeoffAction.assemblySelectedForEdit action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      subject.assemblySelectedForEdit({} as any);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyTakeoffAction.assemblySelectedForEdit({assembly: {}} as any)
+      );
+    });
+  });
 });

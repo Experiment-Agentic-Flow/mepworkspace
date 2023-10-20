@@ -23,6 +23,7 @@ export abstract class StateService {
   abstract selectedProjectId$: Observable<string>;
   abstract allUserProjects$: Observable<any>;
   abstract selectedProject$: Observable<ProjectResponse>;
+  abstract userId$: Observable<string>;
   abstract setProjectId(projectId: string);
   abstract resetUsedWorkBreakdowns();
 }

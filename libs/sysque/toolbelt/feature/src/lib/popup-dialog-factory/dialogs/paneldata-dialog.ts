@@ -3,7 +3,7 @@
  */
 
 import { ApplyPanelDataComponent } from "../../components/workspace/apply-panel-data/apply-panel-data.component";
-import { projectlist, panellist, circuitlist } from "../../models/paneldata-info";
+import { ProjectList } from "../../models/paneldata-info";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { PopupDialog } from "../popup-dialog.interface";
 
@@ -11,8 +11,8 @@ export class PanelDialog implements PopupDialog {
 
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = ApplyPanelDataComponent;
-    sysquePopupConfig.data = new projectlist();
-    (sysquePopupConfig.data as projectlist[]) = [{ project: "project1", id: 1 }, { project: "project2", id: 2 }, { project: "project3", id: 3 }];
+    sysquePopupConfig.data = new ProjectList();
+    (sysquePopupConfig.data as ProjectList[]) = [{ project: "project1", id: 1 }, { project: "project2", id: 2 }, { project: "project3", id: 3 }];
     sysquePopupConfig.component.data = sysquePopupConfig.data
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;

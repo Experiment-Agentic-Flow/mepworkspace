@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'hcworkspace-sysque-select-box',
@@ -9,18 +9,14 @@ export class SysqueSelectBoxComponent{
   @Input() data: any[];
   @Input() disabled: boolean;
   @Input() key:string | null;
-  @Input() showClearButton:boolean = false
+  @Input() showClearButton:boolean;
   @Input() placeholder:string
   @Input() width:string
   @Input() height:string
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
   value: string;
-  constructor() {
-  }
-
- onValueChanged($event){
+  
+  onValueChanged($event: any){
   this.valueChanged.emit($event);
  }
-
-
 }

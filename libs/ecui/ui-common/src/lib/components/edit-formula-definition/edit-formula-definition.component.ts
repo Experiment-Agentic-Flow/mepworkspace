@@ -4,8 +4,6 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from 'libs/ecui/shared/units/data-access/src/lib/services/unit-repository';
 import { SuggestionSelection, UnitSearchProvider } from '../autoComplete/search-providers';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
-import { AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { FormatParse } from '@hcworkspace/ecui/utils-common';
 
 @Component({
     selector: 'twineworkspace-edit-formula-definition',
@@ -81,6 +79,12 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
             this.variables = variables.map(v => Variable.clone(v));
     }
 
+    definitionRowCount = "5";
+    @Input('definitionRowCount') set set_definitionRowCount(value: number) {
+      if (value)
+          this.definitionRowCount = value.toString();
+    }
+        
     @Input() warningMessage: string;
 
     constructor(
@@ -245,7 +249,11 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
         this.onChanges.emit(changes);
     }
 
-    onFocus() {
+    onFocusUnit() {
+      //this.onSelect.emit("unit");
+    }
+
+    onFocusDefinition() {
         this.unitSearchProvider.reloadSuggestions();
         this.onSelect.emit();
     }

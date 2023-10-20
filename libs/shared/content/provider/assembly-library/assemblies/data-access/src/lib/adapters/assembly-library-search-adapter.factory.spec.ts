@@ -38,21 +38,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const adapter = subject.createAdapter(rootFolderPath);
 
     expect(adapter).toEqual(
-      new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath, false)
-    );
-  });
-
-  it('should provide a search adapter with category search enabled', () => {
-    const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
-    const searchService = TestBed.inject(AssemblyLibrarySearchService);
-    const toastService = TestBed.inject(MepToastService);
-    const translocoService = TestBed.inject(TranslocoService);
-
-    const rootFolderPath = 'Electrical';
-    const adapter = subject.createAdapter(rootFolderPath, true);
-
-    expect(adapter).toEqual(
-      new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath, true)
+      new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath)
     );
   });
 });

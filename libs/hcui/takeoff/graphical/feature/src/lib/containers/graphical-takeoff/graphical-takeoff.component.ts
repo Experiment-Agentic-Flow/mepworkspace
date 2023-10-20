@@ -80,7 +80,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   userId: string;
   username: string;
   unsubscribe$ = new Subject();
-  isDeleteTakeoffSagaEnabled = false;
   selectedLineItemId: string;
   itemDescription: string;
   selectedAnnotationGroup: AnnotationGroup = null;
@@ -220,10 +219,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.username = username;
       });
 
-    this.stateService.isDeleteTakeoffSagaEnabled$
-      .pipe(take(1))
-      .subscribe((result) => (this.isDeleteTakeoffSagaEnabled = result));
-
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {
@@ -246,16 +241,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectedAnnotationGroup = selectedAnnotationGroup;
       });
 
-    combineLatest([
-      this.stateService.isDeleteTakeoffSagaEnabled$,
-      this.stateService.isDeleteTakeoffSuccessfully$,
-      this.stateService.deleteErrorInformation$,
-    ])
+    combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([isDeleteTakeoffSagaEnabled, isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
-            isDeleteTakeoffSagaEnabled && (isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null)
+          ([isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
+            isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null
         )
       )
       .subscribe(() => {
@@ -543,21 +534,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
-    if (this.isDeleteTakeoffSagaEnabled) {
-      this.stateService.startDeleteTakeoff({
-        estimateLineItemId: itemId,
-        annotationGroupId: annotationGroupIdToDelete,
-        estimateId: this.selectedEstimateId,
-      });
-      this.onToggleSpinner(true);
-      return;
-    }
-
-    if (this.isAutomaticFittings) {
-      this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, itemId);
-    } else {
-      this.deleteTakeoff(itemId, itemDescription || null);
-    }
+    this.stateService.startDeleteTakeoff({
+      estimateLineItemId: itemId,
+      annotationGroupId: annotationGroupIdToDelete,
+      estimateId: this.selectedEstimateId,
+    });
+    this.onToggleSpinner(true);
   }
 
   onScaleChanged = (scaleData) =>

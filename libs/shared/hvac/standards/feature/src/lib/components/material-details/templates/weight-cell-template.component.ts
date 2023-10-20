@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { DxTemplateModule } from 'devextreme-angular/core';
 
 @Component({
   selector: 'mep-weight-cell-template',
@@ -13,6 +14,8 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
     {{ formatWeight(cell.data[cell.column.dataField]) }}
     </div>
   `,
+  standalone: true,
+  imports: [DxTemplateModule],
 })
 export class WeightCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

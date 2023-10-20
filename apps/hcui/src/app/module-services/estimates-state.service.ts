@@ -40,6 +40,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
   selectedProject$: Observable<ProjectResponse>;
+  userId$: Observable<string>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -81,6 +82,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
         return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
       })
     );
+    this.userId$ = mepAuthenticateFacade.userId$;
   }
 
   setProjectId(projectId: string) {

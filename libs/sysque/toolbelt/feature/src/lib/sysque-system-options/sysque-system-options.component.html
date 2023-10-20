@@ -9,15 +9,16 @@
 
     </div>
     <dx-select-box class="input-selectbox" [items]="categories" displayExpr="text" [showClearButton]="true"
-      [placeholder]="'System Type'">
+      [placeholder]="'System Type'" (onValueChanged)="getSelectedVal($event)">
       <div *dxTemplate="let data of 'item'">
         {{ data.text }}
       </div>
     </dx-select-box>
 
-    <div style="margin-top: 20px;">
-      <modus-toast type={{warningType}} class="modus-alert" *ngIf="showOrNotShow">{{warningMessage}}</modus-toast>
-    </div>
+    <div style="margin-top: 20px; width: 100%;">
+      <sysque-alert [alertType]="alertType" [message]="alertMessage" [isDissmisible]="showClose"
+        *ngIf="showOrNotShow" (closeButtonClicked)="onDismissClick($event)"></sysque-alert>
+   </div>
   </div>
 
   <div class="bottom-container">
