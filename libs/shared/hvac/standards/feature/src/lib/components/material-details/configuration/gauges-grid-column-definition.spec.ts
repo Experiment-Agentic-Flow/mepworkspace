@@ -110,9 +110,9 @@ describe('GaugesGridColumnDefinition', () => {
 
       it('should call keyDownValidator when onKeyDown is triggered', () => {
         const event = {};
-
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+        
         spyOn(propertiesConfigS, 'keyDownValidator');
 
         const options = definitions.weight.editorOptions;
@@ -122,9 +122,10 @@ describe('GaugesGridColumnDefinition', () => {
       });
 
       it('should call pasteEvent when onPaste is triggered', () => {
-        const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const event = {};
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+
         spyOn(propertiesConfigS, 'pasteEvent');
 
         const options = definitions.weight.editorOptions;
