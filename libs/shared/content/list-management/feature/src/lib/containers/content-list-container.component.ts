@@ -11,18 +11,18 @@ export class ContentListContainerComponent implements OnInit{
   @Input() contentSearchProviderConfigs: ContentSearchProviderConfig[];
 
   contentSearchOptions = new ContentSearchOptions();
-  openAddListItem = false;
+  isAddListItemOpened = false;
 
   ngOnInit(): void {
     this.contentSearchOptions.providers = this.contentSearchProviderConfigs;
   }
 
   onOpenAddListItem() {
-    this.openAddListItem = true;
+    this.isAddListItemOpened = true;
   }
 
   onCloseAddListItem() {
-    this.openAddListItem = false;
+    this.isAddListItemOpened = false;
   }
   
 }
