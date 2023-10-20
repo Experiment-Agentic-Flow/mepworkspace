@@ -26,7 +26,7 @@ describe('MepDynamicFormComponent', () => {
                 min: 1,
                 max: 10000,
                 maxIntegerDigits: 5,
-                numberFormat: '#,###.##',
+                numberFormat: '#,##0.##',
               },
             },
             {
@@ -40,7 +40,7 @@ describe('MepDynamicFormComponent', () => {
                 min: 1,
                 max: 10000,
                 maxIntegerDigits: 5,
-                numberFormat: '#,###.##',
+                numberFormat: '#,##0.##',
               },
             },
           ],
@@ -107,7 +107,7 @@ describe('MepDynamicFormComponent', () => {
               id: field.key,
               label: field.key.toString().toUpperCase(),
               maxIntegerDigits: 5,
-              numberFormat: '#,###.##'
+              numberFormat: '#,##0.##'
           });
         });
       });
