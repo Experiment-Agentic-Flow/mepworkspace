@@ -2,6 +2,7 @@ import { AssemblyType, ItemMeasureType } from "@hcworkspace/data-models/estimate
 import { AssemblyItem } from "./assembly-item.model";
 
 export interface Assembly {
+  id?: string;
   assemblyType: AssemblyType;
   catalog: string;
   description: string;

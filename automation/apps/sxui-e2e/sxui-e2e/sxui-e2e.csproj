@@ -46,31 +46,37 @@
     <None Update="appsettings.stg.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Accubid_Classic_Nine_Items.csv">
+    <None Update="TestData\BOM Import Files\Accubid_Classic_Nine_Items.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\BOMFieldsData.json">
+    <None Update="TestData\BOM Import Files\Autobid_Nine_Items.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\JobAnalysisData.json">
+    <None Update="TestData\BOM Data\BOMResults.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\ManageContractorsData.json">
+    <None Update="TestData\BOM Data\BOMCreation.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\MySuppliersData.json">
+    <None Update="TestData\Job Analysis Data\JobAnalysisData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\PriceFileProcessingData.json">
+    <None Update="TestData\Manage Contractors Data\ManageContractorsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\QuotesOrdersData.json">
+    <None Update="TestData\My Suppliers Data\MySuppliersData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\SettingsData.json">
+    <None Update="TestData\Price File Processing Data\PriceFileProcessingData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\SearchData.json">
+    <None Update="TestData\Quotes Orders Data\QuotesOrdersData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Settings Data\SettingsData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Search Data\SearchData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\MyQuoteOrderSummaryData.json">

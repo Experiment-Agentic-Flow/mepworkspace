@@ -145,10 +145,19 @@ describe('SxuiProjects Selectors', () => {
       },
     ] as BomModel[];
 
-    storeState.projects.boms = dummyBoms;
+    const mockBoms = {
+      itemCount: 1,
+      items: dummyBoms,
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 1,
+      totalPages: 1,
+    } as Paginated<BomModel>;
+
+    storeState.projects.boms = mockBoms;
     const result = projectsQuery.getBoms(storeState);
 
-    expect(result).toEqual(dummyBoms);
+    expect(result).toEqual(mockBoms);
   });
 
   it('getBom() should return a bom object', () => {
@@ -197,7 +206,7 @@ describe('SxuiProjects Selectors', () => {
 
     expect(result).toEqual(storeState.projects.searchOpenedFromBomPage);
   });
-  
+
   it('getSelectedBomLines () should return the selectedBomLines', () => {
     storeState.projects.selectedBomLines = ['id-1', 'id-2'];
     const result = projectsQuery.getSelectedBomLines(storeState);

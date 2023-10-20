@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
-import { UnitConversionService } from '../../../services/unit-conversion.service';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 
@@ -67,7 +67,7 @@ describe('DimensionsGridColumnDefinition', () => {
     });
 
     it('should call keyDownValidator when onKeyDown is triggered', () => {
-      const event = {}; 
+      const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
       spyOn(propertiesConfigS, 'keyDownValidator');
 
@@ -85,7 +85,7 @@ describe('DimensionsGridColumnDefinition', () => {
       const options = definitions.getDimensionEditorOptions();
       options.onPaste(event);
 
-      expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event);
+      expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event, MeasurementType.Length, /[^0-9]/g);
     });
   });
 
