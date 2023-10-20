@@ -447,7 +447,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         title: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.title`),
         message: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.message`),
         primaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.continue`),
-        secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.cancel`),
+        secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.cancel`)
       });
 
       const result = this.dialogService.customDialog(dialogOptions);
@@ -460,15 +460,17 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         .subscribe(() => {
           this.ordersFacade.syncOrder(this.order, this.orderLines);
 
-          this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+          this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((_) => {
             this.setupInProgressChip();
           });
 
-          this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+          this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((response) => {
             const orderNumber = this.order.number;
 
             this.toastService.error(
-              this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
+              this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber, reason: response.reason }),
+              null,
+              3000
             );
           });
         });

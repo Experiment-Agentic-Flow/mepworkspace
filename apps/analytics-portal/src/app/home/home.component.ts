@@ -47,7 +47,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
     this.showDefaultHome = this.customerRole !== CustomerRole.manufacturer;
-    this.showManufacturerHome = (this.customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() !== CustomerFeatureType.advertiser);
+    this.showManufacturerHome = (this.customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() !== CustomerFeatureType.advertisement);
     //reload after claims set if needed
     this.subscriptions.push(this.stateService.settingClaims.subscribe(
       s => {

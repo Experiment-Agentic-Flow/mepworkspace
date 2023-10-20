@@ -13,13 +13,12 @@ export class AssemblyLibrarySearchAdapterFactory {
     private translocoService: TranslocoService
   ) {}
 
-  createAdapter(rootFolderPath: string, categorySearchEnabled = false) {
+  createAdapter(rootFolderPath: string) {
     const adapter = new AssemblyLibrarySearchAdapter(
       this.assemblyLibrarySearchService,
       this.toastService,
       this.translocoService,
-      rootFolderPath,
-      categorySearchEnabled
+      rootFolderPath
     );
     return adapter;
   }

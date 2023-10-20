@@ -1,0 +1,6 @@
+<modus-tabs [tabs]="tabs"  size="small" (tabChange)="onTabChange($event)"></modus-tabs>
+<hcworkspace-curate-search *ngIf="activeTab === 'Curate Search'">
+</hcworkspace-curate-search>
+
+<hcworkspace-fitting-tree-view *ngIf="activeTab === 'Tree View'">
+</hcworkspace-fitting-tree-view>

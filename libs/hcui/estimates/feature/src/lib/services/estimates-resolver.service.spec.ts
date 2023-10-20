@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -28,6 +29,12 @@ describe('EstimatesResolverService', () => {
     const drawingsFacadeStub = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacadeStub);
 
+    const activatedRouteMock = <any>{
+      paramMap: {
+        get() {},
+      },
+    };
+
     TestBed.configureTestingModule({
       providers: [
         EstimatesResolverService,
@@ -35,6 +42,7 @@ describe('EstimatesResolverService', () => {
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: ActivatedRouteSnapshot, useValue: activatedRouteMock },
         provideMockActions(() => actions$),
       ],
     });
@@ -42,8 +50,13 @@ describe('EstimatesResolverService', () => {
     subject = TestBed.inject(EstimatesResolverService);
   });
 
-  it('should load the list of estimates', () => {
+  it('should load the list of estimates by project id', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
+    activatedRouteSub.paramMap.get = () => {
+        return 'projectId';
+    };
 
     const estimatesLoaded = EstimateActions.loadEstimatesSuccess({ estimates: [] });
     actions$ = hot('a', { a: estimatesLoaded });
@@ -53,12 +66,16 @@ describe('EstimatesResolverService', () => {
 
     const expected$ = hot('--(d|))', { d: true });
 
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(estimatesFacade.loadAll).toHaveBeenCalled();
+    expect(subject.resolve(activatedRouteSub, <any>{})).toBeObservable(expected$);
+    expect(estimatesFacade.loadByProjectId).toHaveBeenCalled();
   });
 
   it('should emit an error if there is an error loading estimates', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
+    activatedRouteSub.paramMap.get = () => {
+        return 'projectId';
+    };
 
     const estimatesLoadError = EstimateActions.loadEstimatesFailure({ error: Error('error') });
     actions$ = hot('a', { a: estimatesLoadError });
@@ -68,31 +85,47 @@ describe('EstimatesResolverService', () => {
 
     const expected$ = hot('#', null, estimatesLoadError);
 
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(estimatesFacade.loadAll).toHaveBeenCalled();
+    expect(subject.resolve(activatedRouteSub, <any>{})).toBeObservable(expected$);
+    expect(estimatesFacade.loadByProjectId).toHaveBeenCalled();
   });
 
   it('should reset the selected style to default', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    subject.resolve(<any>{}, <any>{});
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
+    activatedRouteSub.paramMap.get = () => {
+        return 'projectId';
+    };
+    subject.resolve(activatedRouteSub, <any>{});
     expect(stylesFacade.resetActiveStyle).toHaveBeenCalled();
   });
 
   it('should clear the job styles', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    subject.resolve(<any>{}, <any>{});
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
+    activatedRouteSub.paramMap.get = () => {
+        return 'projectId';
+    };
+    subject.resolve(activatedRouteSub, <any>{});
     expect(stylesFacade.clearJobStyles).toHaveBeenCalled();
   });
 
   it('should call sort drawings to reset activeSort to name and asc', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    subject.resolve(<any>{}, <any>{});
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
+    activatedRouteSub.paramMap.get = () => {
+        return 'projectId';
+    };
+    subject.resolve(activatedRouteSub, <any>{});
     expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
   });
 
   it('should reset the selected layer to default', () => {
     const layersFacade = TestBed.inject(LayersFacade);
-    subject.resolve(<any>{}, <any>{});
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
+    activatedRouteSub.paramMap.get = () => {
+        return 'projectId';
+    };
+    subject.resolve(activatedRouteSub, <any>{});
     expect(layersFacade.resetActiveLayer).toHaveBeenCalled();
   });
 });

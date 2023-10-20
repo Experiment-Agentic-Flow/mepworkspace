@@ -1920,7 +1920,7 @@ describe('OrdersComponent', () => {
           sendSuccessSubject.next(true);
           fixture.detectChanges();
 
-          expect(toastService.success).toHaveBeenCalledWith(`Send ${phaseType} Success`);
+          expect(toastService.success).toHaveBeenCalledWith(`Send ${phaseType} Success`, `send${phaseType}ToastSuccess`);
         });
 
         it(`should show toast message when click on confirm ${phaseType.toLowerCase}`, () => {
@@ -1934,6 +1934,7 @@ describe('OrdersComponent', () => {
           component.onOrderDetailsValidationChanged({ isValid: true });
           component.onOrderLineEditingChanged(false);
           component.isChangePending = true;
+          component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
 
           const sendToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendButton');
           sendToolbarItem.itemClicked({});
@@ -1942,7 +1943,7 @@ describe('OrdersComponent', () => {
           sendSuccessSubject.next(true);
           fixture.detectChanges();
 
-          expect(toastService.success).toHaveBeenCalledWith(`${phaseType} successfully confirmed`);
+          expect(toastService.success).toHaveBeenCalledWith(`${phaseType} successfully confirmed`, `send${phaseType}ToastSuccess`);
         });
 
         it('should call generate template', () => {
@@ -2030,7 +2031,7 @@ describe('OrdersComponent', () => {
           sendFailureSubject.next(true);
           fixture.detectChanges();
 
-          expect(toastService.error).toHaveBeenCalledWith(`Send ${phaseType} Failure`);
+          expect(toastService.error).toHaveBeenCalledWith(`Send ${phaseType} Failure`, `send${phaseType}ToastError`);
         });
       });
     });

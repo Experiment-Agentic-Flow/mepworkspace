@@ -27,6 +27,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
+  @Input() inEditMode: boolean = false;
 
   @Output() committed = new EventEmitter<void>();
 

@@ -1,0 +1,54 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AddFittingTabComponent } from './add-fitting-tab.component';
+import { CurateSearchComponent } from './curate-search/curate-search.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DxSelectBoxModule } from 'devextreme-angular';
+
+describe('AddFittingTabComponent', () => {
+  let component: AddFittingTabComponent;
+  let fixture: ComponentFixture<AddFittingTabComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [AddFittingTabComponent, CurateSearchComponent],
+      imports: [DxSelectBoxModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(AddFittingTabComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  
+  it('should start with Curate-Search tab', () => {
+    expect(component.activeTab).toBe('Curate Search');
+    
+  });
+
+  it('should change to Tree-View tab', () => {
+    component.onTabChange({detail: 'Tree View'});
+    expect(component.activeTab).toBe('Tree View');
+    
+  });
+
+
+  it('should containt curate search component', () => {
+    const compiled = fixture.nativeElement;
+    expect(compiled.querySelector('hcworkspace-curate-search')).toBeTruthy();
+    
+  });
+
+  it('should not containt curate search component', () => {
+    component.onTabChange({detail: 'Tree View'});
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement;
+    expect(compiled.querySelector('hcworkspace-fitting-tree-view')).toBeTruthy();
+    
+  });
+ 
+});
