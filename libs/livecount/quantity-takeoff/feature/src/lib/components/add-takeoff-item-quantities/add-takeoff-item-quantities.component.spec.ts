@@ -385,19 +385,22 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.currentAnnotationId = '1';
     component.currentQuantityTakeoffId = '123';
     const event = { element: { nativeElement: { id: ColumnNames.height } }, readOnly: false };
-    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({count: undefined, height: {quantityTakeoffId: '1', value: 12}, elementSurfaceArea: undefined, perimeter: undefined, width: undefined})
+    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({count: undefined, height: {quantityTakeoffId: '1', value: 12, annotationId: '121'}, elementSurfaceArea: undefined, perimeter: undefined, width: undefined})
     component.dxNumberBoxComponents = <any>[event];
 
     component.onQuantityValueChange({ value: null }, ColumnNames.height);
 
     expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalled();
     expect(component.dxNumberBoxComponents[0].readOnly).toBeFalsy();
-    expect(component.currentQuantityTakeoffId).toEqual('1')
+    expect(component.currentQuantityTakeoffId).toEqual('1');
+    expect(component.currentAnnotationId).toEqual('121');
   });
 
   it("should delete annotation on clearing quantity value",()=>{
     createComponent();
     component.currentQuantityTakeoffId = '1';
+    component.currentAnnotationId = '1';
+
     const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
 
     component.onValueCleared({element: {id: "count"}});

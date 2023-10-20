@@ -74,6 +74,19 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
         this.itemDetailsForm.controls.itemType.disable();
       }
     });
+
+    this.quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((takeoffQuantities) => {
+      const quantitiesWithAnnotation = Object.values(takeoffQuantities).filter(
+        (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+      );
+      if (quantitiesWithAnnotation.length === 0) {
+        if (this.itemDetailsForm.controls.itemType.disabled) {
+          this.itemDetailsForm.controls.itemType.enable();
+        }
+      }
+    });
   }
 
   ngOnDestroy() {
