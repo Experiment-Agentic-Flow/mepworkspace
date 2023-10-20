@@ -4,7 +4,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
-import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
 import { BomSupplierGroupingTemplateComponent } from '../templates/bom-supplier-grouping-template.component';
 import { QuoteAndOrderNotificationCellTemplateComponent } from '../templates/quote-and-order-notification-cell-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
