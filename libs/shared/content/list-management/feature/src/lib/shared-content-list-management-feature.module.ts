@@ -15,7 +15,7 @@ import { ManageContentListComponent } from './components/content-list-tree/manag
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { AddListItemContainerComponent } from './containers/add-list-item-container.component';
+import { AddListItemComponent } from './components/add-list-item/add-list-item.component';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
@@ -47,7 +47,7 @@ import { HttpClient } from '@angular/common/http';
     AngularSplitModule,
     SharedContentUnifiedSearchFeatureModule
   ],
-  declarations: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent, AddListItemContainerComponent],
+  declarations: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent, AddListItemComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

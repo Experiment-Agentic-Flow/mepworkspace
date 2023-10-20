@@ -5,7 +5,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
 import { ContentListGridComponent } from '../components/content-list-grid/content-list-grid.component';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AddListItemContainerComponent } from './add-list-item-container.component';
+import { AddListItemComponent } from '../components/add-list-item/add-list-item.component';
 
 describe('ContentListContainerComponent', () => {
   let component: ContentListContainerComponent;
@@ -16,7 +16,7 @@ describe('ContentListContainerComponent', () => {
       imports: [],
       declarations: [
         ContentListContainerComponent,
-        MockComponent(AddListItemContainerComponent),
+        MockComponent(AddListItemComponent),
         MockComponent(SplitComponent),
         MockComponent(ContentListTreeComponent),
         MockComponent(ContentListGridComponent),
