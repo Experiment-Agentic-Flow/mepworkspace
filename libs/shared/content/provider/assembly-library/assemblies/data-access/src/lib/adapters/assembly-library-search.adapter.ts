@@ -1,4 +1,3 @@
-import { Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import {
   ContentSearchAdapter,
@@ -17,7 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
   paginationMode: 'client' | 'server' = 'server';
-  filterCategoriesSupported = false;
+  filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
   categorySearchLevel: 'leaf' | 'all' = 'all';
@@ -26,11 +25,8 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private rootFolderPath: string,
-    private categorySearchEnabled: boolean
-  ) {
-    this.filterCategoriesSupported = this.categorySearchEnabled;
-  }
+    private rootFolderPath: string
+  ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     let result: Observable<AssemblyLibrarySearchResponse>;

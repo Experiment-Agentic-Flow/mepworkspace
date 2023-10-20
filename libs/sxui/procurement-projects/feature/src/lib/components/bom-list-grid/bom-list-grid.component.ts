@@ -102,12 +102,16 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       this.toastService.success(
         this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
       );
+
+      this.isLoading = false;
     });
 
     this.projectsFacade.isDeleteBomFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.toastService.error(
         this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMFailed`)
       );
+
+      this.isLoading = false;
     });
   }
 
