@@ -8,13 +8,13 @@ import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/
 })
 export class ContentListContainerComponent implements OnInit{
   @Input() categories: string[];
-  @Input() contentSearchProviderConfigs: ContentSearchProviderConfig[];
+  @Input() addItemSearchConfigs: ContentSearchProviderConfig[];
 
-  contentSearchOptions = new ContentSearchOptions();
+  searchOptions = new ContentSearchOptions();
   isAddListItemOpened = false;
 
   ngOnInit(): void {
-    this.contentSearchOptions.providers = this.contentSearchProviderConfigs;
+    this.searchOptions.providers = this.addItemSearchConfigs;
   }
 
   onOpenAddListItem() {
