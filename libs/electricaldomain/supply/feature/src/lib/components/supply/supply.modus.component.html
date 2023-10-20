@@ -7,77 +7,20 @@
   </div>
 
   <div class="common-contentarea" style="width:100%">
-    <!-- <mat-sidenav-container autosize >
-    <mat-sidenav opened="true" mode="side" class="common-side-nav" position="start">
-      <mat-nav-list class="common-side-nav">
-        <nav-list-item>
-          <button>Overview</button>
-        </nav-list-item>
-        <nav-list-item>
-          <button>Overview</button>
-        </nav-list-item>
-        <nav-list-item>
-          <button>Overview</button>
-        </nav-list-item>
-        <nav-list-item>
-          <button>Overview</button>
-        </nav-list-item>
-      </mat-nav-list>
-    </mat-sidenav>
-  
-    <mat-sidenav-content>Main</mat-sidenav-content>
-  </mat-sidenav-container> -->
-    <!-- <mat-drawer-container autosize>
-    <mat-drawer #drawer opened="true" mode="side" position="start" class="common-side-nav">
-    <mat-nav-list>
-        <mat-list-item class="common-nav-list-item">
-          <a mat-list-item routerLink="/supply/overview" class="common-nav-list-item-text">Overview</a>
-        </mat-list-item>
-        <mat-list-item class="common-nav-list-item">
-            <button routerLink="" class="common-nav-list-item-header">
-              <label class="common-nav-list-item-text">Home</label>
-            </button>
-        </mat-list-item>
-        <mat-list-item class="common-nav-list-item">
-            <button routerLink="slider" class="common-nav-list-item-header">Slider</button>
-        </mat-list-item>
-        <mat-list-item class="common-nav-list-item">
-            <button routerLink="table" mat-button><mat-icon>table</mat-icon> Table</button>
-        </mat-list-item>
-        <mat-list-item class="common-nav-list-item">
-            <button mat-button><mat-icon>settings</mat-icon> Settings</button>
-        </mat-list-item>
-        <mat-list-item class="common-nav-list-item">
-            <button mat-button><mat-icon>help</mat-icon> Help</button>
-        </mat-list-item>
-        <mat-list-item class="common-nav-list-item">
-            <button mat-button><mat-icon>analytics</mat-icon> analytics</button>
-        </mat-list-item>
-    </mat-nav-list>
-    </mat-drawer>
-    <mat-drawer-content>
-        <div style="text-align: center;min-height: 600px;">
-  
-            <router-outlet></router-outlet>
-            </div>
-    </mat-drawer-content>
-  </mat-drawer-container> -->
     <mat-sidenav-container class="common-side-nav"  >
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
-          <mat-list-item class="common-nav-list-item">
-            <a routerLink="overview" routerLinkActive="active" class="common-nav-list-item-text"
-              [routerLinkActiveOptions]={exact:true}>Overview</a>
+          <mat-list-item routerLink="overview" class="common-nav-list-item" [routerLinkActive]="['is-active']">            
+            Overview
           </mat-list-item>
-          <mat-list-item class="common-nav-list-item">
-            <a routerLink="connectionvoltage" class="common-nav-list-item-text">Connection & Voltage</a>
+          <mat-list-item routerLink="connectionvoltage" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+            Connection & Voltage          
           </mat-list-item>
-          <mat-list-item class="common-nav-list-item">
-            <a routerLink="faultconditions" class="common-nav-list-item-text" routerLinkActive="active">Fault
-              Conditions</a>
+          <mat-list-item routerLink="faultconditions" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+            Fault Conditions
           </mat-list-item>
-          <mat-list-item class="common-nav-list-item">
-            <a routerLink="protection" class="common-nav-list-item-text">Protection</a>
+          <mat-list-item routerLink="protection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+            Protection
           </mat-list-item>
         </mat-nav-list>
       </mat-sidenav>
