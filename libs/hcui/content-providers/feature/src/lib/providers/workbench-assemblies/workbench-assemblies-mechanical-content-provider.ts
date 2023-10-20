@@ -36,14 +36,10 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
     private toastService: MepToastService
   ) {
     this.searchConfigFactory
-      .getSearchConfig(WorkbenchAssembliesProvider.Mechanical, this.getCategorySearchEnabled())
+      .getSearchConfig(WorkbenchAssembliesProvider.Mechanical)
       .subscribe((config) => {
         this.contentSearchConfig = config;
       });
-  }
-
-  getCategorySearchEnabled() {
-    return false;
   }
 
   getContentDetails(assemblyId: string) {
@@ -169,21 +165,5 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
   private setMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
-  }
-}
-
-@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
-export class WorkbenchAssembliesMechanicalContentProviderWithCategorySearch extends WorkbenchAssembliesMechanicalContentProvider {
-  constructor(
-    searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
-    assemblyLibrarySearchService: AssemblyLibrarySearchService,
-    translocoService: TranslocoService,
-    toastService: MepToastService
-  ) {
-    super(searchConfigFactory, assemblyLibrarySearchService, translocoService, toastService);
-  }
-
-  getCategorySearchEnabled() {
-    return true;
   }
 }

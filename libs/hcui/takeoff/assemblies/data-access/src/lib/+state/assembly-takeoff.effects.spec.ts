@@ -22,10 +22,14 @@ import {
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
+import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/takeoff/estimate/data-access';
+import { AssemblyTakeoffAction } from '../..';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
+  let mockEstimateLineItemService;
 
   beforeEach(() => {
     actions$ = new Subject();
@@ -41,12 +45,19 @@ describe('AssemblyTakeoffEffects', () => {
 
     let initialState = {} as any;
 
+    mockEstimateLineItemService = MockService(EstimateLineItemService, {
+      getAssemblyContents: (estimateId, assemblyLineItemId) => {
+        return of([{}] as EstimateLineItem[]);
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         AssemblyTakeoffEffects,
         { provide: AssemblyTakeoffDataAccessStateServiceInterface, useFactory: () => mockStateService },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
+        { provide: EstimateLineItemService, useFactory: () => mockEstimateLineItemService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
@@ -60,6 +71,7 @@ describe('AssemblyTakeoffEffects', () => {
 
   const mockAssembly = () => {
     const assembly: Assembly = {
+      id: undefined,
       assemblyType: AssemblyType.Length,
       catalog: 'test-catalog',
       itemId: 'item-id',
@@ -284,6 +296,82 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
     });
+  });
+
+  describe('loadAssemblyForEdit$', () => {
+    it('should dispatch AssemblyAction.assemblyLoaded action', fakeAsync(() => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.loadAssemblyForEdit$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "abc", id: "123" } as any }));
+      tick(100);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(AssemblyAction.assemblyLoaded({ assembly: {
+        id: "123",
+        assemblyType: undefined,
+        catalog: undefined,
+        description: undefined,
+        itemId: undefined,
+        items: [{
+          estimateLineItemId: undefined,
+          assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
+          catalog: undefined, 
+          catalogNumber: undefined, 
+          frequency: undefined, 
+          frequencyManuallyChanged: false, 
+          itemDescription: undefined, 
+          itemId: undefined, 
+          itemType: undefined, 
+          laborHours: undefined, 
+          laborQuantity: undefined, 
+          manufacturer: undefined, 
+          material: undefined, 
+          measureType: undefined, 
+          priceQuantity: undefined, 
+          quantity: undefined, 
+          quantityManuallyChanged: false, 
+          size: undefined, 
+          totalQuantity: 0, 
+          unitPrice: undefined 
+        }],
+        measureType: undefined
+      } } as any)));
+    }));
+
+    it('should return an error when getAssemblyContents fails', fakeAsync(() => {
+      spyOn(mockEstimateLineItemService, 'getAssemblyContents').and.returnValue(
+        throwError('an error happened')
+      );
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.loadAssemblyForEdit$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "throw", id: "123" } as any }));
+      tick(100);
+
+      // Assert
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: "an error happened" }));
+    }));
+  });
+  
+  describe('assemblyLoadingForEdit$', () => {
+    it('should dispatch CoreTakeoffAction.contentLoadingForEdit action', fakeAsync(() => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.assemblyLoadingForEdit$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "abc", id: "123" } as any }));
+      tick(100);
+
+      // Assert
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForEdit());
+    }));
   });
 
   describe('calculateAssemblyPriceLabor$', () => {

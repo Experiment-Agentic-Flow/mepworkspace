@@ -47,7 +47,7 @@ describe('AddFittingTabComponent', () => {
     component.onTabChange({detail: 'Tree View'});
     fixture.detectChanges();
     const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('hcworkspace-curate-search')).toBeFalsy();
+    expect(compiled.querySelector('hcworkspace-fitting-tree-view')).toBeTruthy();
     
   });
  
