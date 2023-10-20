@@ -11,8 +11,8 @@ import {
   Pricing,
   Product,
   Supplier,
-  WorkBreakDown,
-  UpdateBomLineRequest
+  UpdateBomLineRequest,
+  WorkBreakDown
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
@@ -654,6 +654,31 @@ describe('ProjectsFacade', () => {
       actions$.next(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'error' }));
 
       expect(emits[0]).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('isDeleteBomSuccess$', () => {
+
+    it('should capture delete BOM success action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isDeleteBomSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(SxuiProjectsActions.deleteBomSuccess({bomId: 'testId'}));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.deleteBomSuccess({bomId: 'testId'}));
+    });
+  });
+
+  describe('deleteBom', () => {
+    it('should dispatch an action to deleteBom', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+
+      subject.deleteBom('bom-line-id-1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBom({bomId: 'bom-line-id-1'}));
     });
   });
 });

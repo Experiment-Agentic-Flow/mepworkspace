@@ -301,7 +301,9 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
       }),
       createToolbarItem({
         ...defaultAddToolbarItem,
-        tooltipText$: this.getAddItemTooltip(),
+        //Temporary disable tooltip in order to unblock e2e development 
+        //The tooltip will block the Add button and will not dissapear after you click it
+        //tooltipText$: this.getAddItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
           // Show/Hide the add item popover menu
@@ -414,9 +416,10 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
     return undefined;
   }
 
-  getAddItemTooltip(): Observable<string> {
-    return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
-  }
+  //Temporary disabled
+  // getAddItemTooltip(): Observable<string> {
+  //   return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
+  // }
 
   getEditItemTooltip(): Observable<string> {
     return combineLatest([this.isEditDisabled$, this.isPressureClassSelected$]).pipe(map(([isEditDisabled, isPressureClassSelected]) => {
