@@ -80,4 +80,20 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       );
     });
   });
+
+  describe('quantityValueCleared', () => {
+    it('should update on quantity Value Cleared', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+      subject.quantityValueCleared("count");
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffItemQuantitiesAction.quantityValueCleared({
+          quantityName : "count"
+        })
+      );
+    });
+  });
 });

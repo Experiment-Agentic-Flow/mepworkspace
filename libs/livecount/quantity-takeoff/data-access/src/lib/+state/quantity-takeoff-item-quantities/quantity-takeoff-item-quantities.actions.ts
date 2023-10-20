@@ -12,3 +12,5 @@ export const setActiveQuantity = createAction(
     props<{ annotationId: string }>()
   )
   export const quantityValueUpdated = createAction('[Quantity Takeoff Item Quantities] Quantity Updated', props<{ quantity: string, value: QuantityValue }>());
+
+  export const quantityValueCleared = createAction('[Quantity Takeoff Item Quantities] Quantity Cleared', props<{ quantityName: string }>());
