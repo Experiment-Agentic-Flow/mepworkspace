@@ -5,9 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import {map, mapTo, take} from 'rxjs/operators';
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
-import { ToastService } from "@hcworkspace/shared/legacy/utils-common";
 import { Router } from "@angular/router";
-import { TranslocoService } from "@ngneat/transloco";
 
 @Injectable({
   providedIn: 'root',
@@ -20,8 +18,6 @@ export class BomsAllResolverService {
     private actions$: Actions,
     private projectsFacade: SxuiProjectsFacade,
     private licenseFacade: LicenseFacade,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
     private router: Router) {}
 
   resolve() {
@@ -31,7 +27,6 @@ export class BomsAllResolverService {
         if (visible) {
           this.projectsFacade.loadBoms();
         } else {
-          this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.myBoms.licenseError.notAcceptable`));
           this.router.navigate(['projects']);
         }
       });

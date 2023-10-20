@@ -160,11 +160,6 @@
     "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
-  "myBoms": {
-    "licenseError": {
-      "notAcceptable": "License - Access Denied! You don't have permission to access this page."
-    }
-  },
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
