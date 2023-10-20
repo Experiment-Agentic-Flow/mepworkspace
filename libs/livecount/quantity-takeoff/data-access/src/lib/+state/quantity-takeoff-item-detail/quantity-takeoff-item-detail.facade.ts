@@ -15,7 +15,6 @@ export class QuantityTakeoffItemDetailsFacade {
   quantityTakeoffItemDetails$ = this.store.select(quantityTakeoffItemDetailQuery.getQuantityTakeoffItemDetails);
   takeoffItemDescription$ = this.store.select(quantityTakeoffItemDetailQuery.getItemDescription);
   takeoffItemTypeUpdated$ = this.store.select(quantityTakeoffItemDetailQuery.getItemType);
-  isItemDescriptionUniqueError$ = this.store.select(quantityTakeoffItemDetailQuery.getIsItemDescriptionUniqueError);
 
   constructor(private store: Store<any>, actions$: Actions) { }
 
@@ -25,10 +24,6 @@ export class QuantityTakeoffItemDetailsFacade {
 
   itemTypeUpdated(value: string) {
     this.store.dispatch(quantityTakeoffItemDetailsAction.quantityTakeoffItemTypeUpdated({ value }));
-  }
-
-  setIsItemDescriptionUniqueError(isError: boolean) {
-    this.store.dispatch(quantityTakeoffItemDetailsAction.setIsItemDescriptionUniqueError({ isError }));
   }
   
   clearItemDetails() {

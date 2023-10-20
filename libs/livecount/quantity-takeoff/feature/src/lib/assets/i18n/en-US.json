@@ -54,8 +54,7 @@
   },
   "validations": {
     "itemDescription": {
-      "isRequired": "Item Description is required",
-      "mustBeUnique": "Item Description must be unique"
+      "isRequired": "Item Description is required"
     },
     "itemType":{
       "isRequired": "Item Type is required"
