@@ -73,8 +73,6 @@ export enum DrawingsActionTypes {
   SetCurrentDrawingsSelection = '[Drawing] Set Current Drawings Selection',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
-  SelectDrawingScale = '[Drawing Scales] Select Drawing Scale',
-  SetCalibratedDrawingScale = '[Drawing Scales] Calibrated Drawing Scale Set',
   SaveCalibratedDrawingScale = '[Drawing Scales] Save Calibrated Drawing Scale',
   CalibratedScaleSaved = '[Drawing Scales] Calibrated Scale Saved',
   SaveCalibratedDrawingScaleError = '[Drawing Scales] Revert Calibrated Drawing Scale Error',
@@ -426,16 +424,6 @@ export class EditMultipleDrawingsScaleError implements Action {
   constructor() {}
 }
 
-export class SelectDrawingScale implements Action {
-  readonly type = DrawingsActionTypes.SelectDrawingScale;
-  constructor(public scaleId: string) {}
-}
-
-export class SetCalibratedDrawingScale implements Action {
-  readonly type = DrawingsActionTypes.SetCalibratedDrawingScale;
-  constructor(public calibratedScale: Scale) {}
-}
-
 export class SaveCalibratedDrawingScale implements Action {
   readonly type = DrawingsActionTypes.SaveCalibratedDrawingScale;
   constructor(public calibratedScale: Scale) {}
@@ -707,7 +695,6 @@ export type DrawingsAction =
   | EditMultipleDrawingsScale
   | EditMultipleDrawingsScaleSuccess
   | EditMultipleDrawingsScaleError
-  | SelectDrawingScale
   | UnitsOfMeasurementLoaded
   | SetCurrentDrawingsSelection
   // Conversion Serverless
@@ -724,7 +711,6 @@ export type DrawingsAction =
   | QueryUploadedDrawings
   | QueryUploadedDrawingsError
   | QueryUploadedDrawingsSuccess
-  | SetCalibratedDrawingScale
   | SaveCalibratedDrawingScale
   | CalibratedScaleSaved
   | SaveCalibratedDrawingScaleError
@@ -809,8 +795,6 @@ export const fromDrawingsActions = {
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleSuccess,
   EditMultipleDrawingsScaleError,
-  SelectDrawingScale,
-  SetCalibratedDrawingScale,
   SaveCalibratedDrawingScale,
   CalibratedScaleSaved,
   SaveCalibratedDrawingScaleError,

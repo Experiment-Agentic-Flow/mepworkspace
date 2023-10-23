@@ -44,10 +44,8 @@ import {
   SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
-  SelectDrawingScale,
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
-  SetCalibratedDrawingScale,
   SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
@@ -789,24 +787,6 @@ describe('Drawings Reducer', () => {
           { id: 'drawing-3', order: 3 },
         ])
       );
-    });
-
-    it('SelectDrawingScale - should set the selected drawing scale ID', () => {
-      const expected = 'def';
-      const state = { selectedDrawingScaleId: 'abc' };
-      const action = new SelectDrawingScale(expected);
-      const result: DrawingsState = drawingsReducer(<any>state, action);
-
-      expect(result.selectedDrawingScaleId).toEqual(expected);
-    });
-
-    it('SetCalibratedDrawingScale - should set the calibrated scale', () => {
-      const expected = 'def';
-      const state = { calibratedDrawingScale: { id: 'abc' } };
-      const action = new SetCalibratedDrawingScale(<Scale>{ id: expected });
-      const result: DrawingsState = drawingsReducer(<any>state, action);
-
-      expect(result.calibratedDrawingScale.id).toEqual(expected);
     });
 
     it('CalibratedScaleSaved - should add the scale to the list of scales', () => {
