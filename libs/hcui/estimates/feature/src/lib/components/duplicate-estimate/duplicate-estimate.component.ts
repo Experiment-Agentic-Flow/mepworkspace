@@ -16,7 +16,7 @@ export class DuplicateEstimateComponent implements OnInit {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
   duplicateEstimateForm: FormGroup;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   constructor(private formBuilder: FormBuilder, private estimateFacade: HcuiEstimatesFacade) {}
 
