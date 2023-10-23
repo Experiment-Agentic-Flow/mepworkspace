@@ -47,7 +47,6 @@ export class SearchComponent implements OnInit, OnDestroy {
       .selectTranslate('search.addButton', {}, this.translationScope)
       .pipe(take(1))
       .subscribe((translation) => {
-        console.log(translation);
         this.contentSearchOptions.actions.addSearchItem.text = translation;
 
       });
