@@ -16,6 +16,8 @@ export class ToolbeltActionsNames {
 
   static ShowSysquePopupAction = (): string => '[Toolbelt] ShowSysquePopupAction Success';
 
-  static setAddFittingModeAction = (): string => '[Toolbelt] Set Add Fitting Mode ';
+  static setAddFittingModeAction = (): string => '[Toolbelt] show Add Fitting Panel';
+  
+  static showAddFittingResultPanelAction = (): string => '[Toolbelt] Set Add Fitting Panel';
 
 }

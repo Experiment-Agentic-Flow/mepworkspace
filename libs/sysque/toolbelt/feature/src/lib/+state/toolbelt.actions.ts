@@ -33,3 +33,10 @@ export const setAddFittingModeAction = createAction(
   ToolbeltActionsNames.setAddFittingModeAction(),
   props<{ mode: boolean }>()
 );
+
+export const showAddFittingResultPanelAction = createAction(
+  ToolbeltActionsNames.showAddFittingResultPanelAction(),
+  props<{ mode: boolean }>()
+);
+
+
