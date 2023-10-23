@@ -20,11 +20,6 @@
   }
 }
 
-.view-label {
-  padding-right: 0;
-  padding-top: 7px;
-}
-
 :host ::ng-deep .ng-select.ng-select-single .ng-select-container {
   height: 30px;
   min-height: 26px;
@@ -50,19 +45,4 @@
   .ng-value {
     width: 100px;
   }
-}
-
-.edited-tag{
-  padding: 1px 4px;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  border-radius: 2px;
-  background-color: #CBCDD6;
-  color: #252A2E;
-  font-weight: bold;
-}
-
-.view-name {
-  padding-right: 14px;
 }

@@ -1,7 +1,10 @@
 <!--Note:  props are additional properties added to a fieldGroup made available because this component extends FieldWrapper -->
 <div class="custom-wrapper-container col">
-  <label class="theme-input-label dimension-label inline" [class.input-required-asterisk]="props['isRequired']">{{ props.label }}</label>
+  <label class="theme-input-label dimension-label inline" [class.theme-input-required-asterisk]="props.required">{{ props.label }}</label>
   <div class="inline">
     <ng-container #fieldComponent></ng-container>
   </div>
+</div>
+<div class="theme-input-error-message validation-message" [style.display]="'block'">
+  <formly-validation-message id="{{ id }}-formly-validation-error" [field]="field"></formly-validation-message>
 </div>
