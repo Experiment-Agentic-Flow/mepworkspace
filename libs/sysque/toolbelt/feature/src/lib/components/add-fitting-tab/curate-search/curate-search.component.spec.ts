@@ -3,18 +3,35 @@ import { CurateSearchComponent } from './curate-search.component';
 import { SelectionVm } from '../../../models/selection-vm';
 import {  DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { ToolBeltState } from '../../../+state/tool-belt.reducer';
+import { toolGroupsData } from '../../../../../../data-access/src/lib/domain/data/tool-items.data';
+import { showAddFittingResultPanelAction } from '../../../+state/toolbelt.actions';
 
+const initialState = {
+  toolItemGroups: toolGroupsData,
+};
 describe('CurateSearchComponent', () => {
   let component: CurateSearchComponent;
   let fixture: ComponentFixture<CurateSearchComponent>;
+  let store: Store<ToolBeltState>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CurateSearchComponent],
       imports: [DxSelectBoxModule, DxButtonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideMockStore({
+          initialState,
+        }),
+      ]
 
     }).compileComponents();
+  });
 
+  beforeEach(() => {
+    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(CurateSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -55,6 +72,12 @@ describe('CurateSearchComponent', () => {
     component.onSearchClick();
     expect(component.curateSearchVm.searchValue).toBe('test');
     expect(component.curateSearchVm.selectionsVm.filter(s=>s.selectedItem !== null).length).toBe(0);
+  });
+
+  it('should dispatch showAddFittingResultPanelAction', () => {
+    jest.spyOn(store, 'dispatch');
+    component.onSearchClick();
+    expect(store.dispatch).toHaveBeenCalledWith(showAddFittingResultPanelAction({mode: true}));
   });
   
 });
