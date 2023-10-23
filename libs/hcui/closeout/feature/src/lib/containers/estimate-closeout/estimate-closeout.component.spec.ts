@@ -353,4 +353,13 @@ describe('EstimateCloseoutComponent', () => {
     expect(resetSpy).toHaveBeenCalled();
     expect(component.alive).toEqual(false);
   });
+
+  it('closeout-wrapper should have hasBreadcrumbs class if featureDevBreadcrumbs is true', () => {
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    fixture.detectChanges();
+
+    const container = fixture.debugElement.query(By.css('.hasBreadcrumbs')).nativeElement as HTMLDivElement;
+
+    expect(container).toBeDefined();
+  });
 });

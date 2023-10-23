@@ -106,6 +106,17 @@ describe('SummaryComponent', () => {
     });
   });
 
+  describe('breadcrumbs', () => {
+    it('summary-container should have hasBreadcrumbs class if featureDevBreadcrumbs is true', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      const container = fixture.debugElement.query(By.css('.hasBreadcrumbs')).nativeElement as HTMLDivElement;
+
+      expect(container).toBeDefined();
+    });
+  });
+
   describe('notifications', () => {
     it('should load summary notifications on load', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
