@@ -30,3 +30,17 @@
 .margin-top-15 {
   margin-top: 15px;
 }
+
+:host ::ng-deep {
+  .dx-datagrid-header-panel {
+    border: none !important;
+  }
+
+  .dx-toolbar-before {
+    padding: 0 !important;
+  }
+
+  .dx-toolbar-label {
+    font-weight: bold !important;
+  }
+}

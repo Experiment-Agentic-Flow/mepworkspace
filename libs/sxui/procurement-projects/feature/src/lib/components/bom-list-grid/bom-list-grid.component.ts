@@ -1,6 +1,6 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import { MEPToolbarItem, defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output, ComponentRef } from '@angular/core';
+import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output, ComponentRef, Input } from '@angular/core';
 import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -24,6 +24,7 @@ import { Router } from '@angular/router';
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() displayTitle = false;
   @Output() bomDblClick = new EventEmitter<BomModel>();
 
   private readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
@@ -31,11 +32,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   private isCreateBomEnabled: boolean;
-  private gridTitle: MEPToolbarItem = {
-    text: 'BOMs',
-    location: 'before',
-    cssClass: 'gridTitle'
-  }
 
   constructor(
     private gridConfig: BomListGridConfig,
@@ -97,7 +93,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.noDataText = `${this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.noData')}`
+    this.gridOptions.noDataText = `${this.translocoService.translate(`${this.bomListGridTranslationKey}.noData`)}`
 
     this.gridOptions.onRowDblClick = (e) => this.onBomRowDblClick(e);
   }
@@ -120,7 +116,12 @@ export class BomListGridComponent implements OnInit, OnDestroy {
           this.onCreateNewBomClicked();
         }
       },
-      this.gridTitle
+      {
+        text: this.translocoService.translate('procurementProjects.boms'),
+        location: 'before',
+        cssClass: 'gridTitle',
+        visible: this.displayTitle
+      }
     ]
   }
 

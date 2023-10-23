@@ -206,7 +206,8 @@
     "status": "Status",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "MM/dd/yyyy",
-    "noData": "No data"
+    "noData": "No data",
+    "title": "Quotes & Orders"
   },
   "projects": "Projects",
   "orders": "Orders",
