@@ -1,6 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-#order-list-container {
+#orderGridContainer {
   box-sizing: border-box;
   background-color: white;
   height: 100%;
@@ -8,17 +8,17 @@
   flex-direction: column;
 }
 
-#order-list-grid-applied-result-filter {
+#orderGridApplayFilter {
   flex: 0 0 auto;
 }
 
-#order-list-grid {
+#orderGrid {
   flex-grow: 1;
   padding-top: 1px;
   overflow-y: auto;
 }
 
-:host ::ng-deep #order-list-container mep-grid .dx-column-indicators {
+:host ::ng-deep #orderGridContainer mep-grid .dx-column-indicators {
   padding: 10px 15px 0px 0px !important;
   .dx-sort {
     color: $col_neutral_gray_8;
@@ -53,7 +53,7 @@
   display: none !important;
 }
 
-:host ::ng-deep #order-list-grid {
+:host ::ng-deep #orderGrid {
   .dx-template-wrapper {
     font-size: $font-size-14;
   }
