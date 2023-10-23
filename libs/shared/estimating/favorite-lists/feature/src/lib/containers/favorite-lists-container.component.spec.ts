@@ -98,15 +98,15 @@ describe('FavoriteListsContainerComponent', () => {
     const applicationSettings = new ApplicationSettings();
     applicationSettings.selectedIndustries = industries;
     stateService.applicationSettings$ = of(applicationSettings);
-    const expectedContentSearchConfigs = of([{ providerName: 'providerName' } as ContentSearchProviderConfig]);
+    const expectedContentSearchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
 
-    spyOn(stateService, 'getProviders').and.returnValue(expectedContentSearchConfigs);
+    spyOn(stateService, 'getProviders').and.returnValue(of(expectedContentSearchConfigs));
 
     const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
     favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
     initComponent();
 
-    expect(component.contentSearchProviderConfigs$).toEqual(expectedContentSearchConfigs);
+    expect(component.contentSearchProviderConfigs).toEqual(expectedContentSearchConfigs);
   });
 
   it('should  update the activeIndustry with the selected industry', () => {
