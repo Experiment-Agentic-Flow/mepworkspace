@@ -17,6 +17,7 @@ import * as AssemblyAction from './assembly/assembly.actions';
 import { AssemblyTakeoffAction } from '../..';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import * as TakeoffMeasureAction from '../../../../../core/data-access/src/lib/+state/takeoff-measure/takeoff-measure.actions';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -92,6 +93,24 @@ export class AssemblyTakeoffEffects {
     )
   );
 
+  setAssemblyCount$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
+      map((action) => {
+        return TakeoffMeasureAction.countUpdated({ count: action.assembly.assemblyCount });
+      })
+    )
+  );
+
+  setAssemblyLength$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
+      map((action) => {
+        return TakeoffMeasureAction.lengthUpdated({ length: action.assembly.assemblyLength });
+      })
+    )
+  );
+
   loadAssemblyForEdit$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
@@ -113,6 +132,30 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
       map((action) => CoreTakeoffAction.contentLoadingForEdit())
+    )
+  );
+
+  handleAssemblyCountChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.assemblyLoaded),
+      withLatestFrom(
+        this.store.select(CoreTakeoffQuery.getTakeoff),
+      ),
+      map(([_, takeoff]) => {
+        return AssemblyAction.assemblyCountChanged({ count: takeoff.count });
+      })
+    )
+  );
+
+  handleAssemblyLengthChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.assemblyLoaded),
+      withLatestFrom(
+        this.store.select(CoreTakeoffQuery.getTakeoff),
+      ),
+      map(([_, takeoff]) => {
+        return AssemblyAction.assemblyLengthChanged({ length: takeoff.length });
+      })
     )
   );
 
