@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';

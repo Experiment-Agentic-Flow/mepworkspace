@@ -1,18 +1,9 @@
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  ViewChild
-} from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
 import { Observable } from 'rxjs';
 import { PrimaryDrawingButtonStateService } from '../../application-services/state.service';
-
 
 @Component({
   selector: 'mep-detach-primary-drawing-button',
@@ -31,11 +22,10 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
   isPrimaryDrawingWindowDetached$: Observable<boolean>;
   private isPrimaryDrawingWindowDetached: boolean;
 
-
   constructor(
     public stateService: PrimaryDrawingButtonStateService,
     private router: Router,
-    private detachedWindowService: DetachedWindowService,
+    private detachedWindowService: DetachedWindowService
   ) {
     this.isPrimaryDrawingWindowDetached$ = this.detachedWindowService.isPrimaryDrawingWindowDetached$;
   }
@@ -47,7 +37,6 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
   }
 
   detachPrimaryDrawingWindow() {
-    let see = this.detachedWindowService.getIsPrimaryDrawingWindowDetached();
     if (this.isPrimaryDrawingWindowDetached) {
       return;
     }
@@ -56,7 +45,7 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
     if (!drawingId) {
       return;
     }
-    //this.isPrimaryDrawingWindowDetached = true;
+
     const url = this.router.serializeUrl(
       this.router.createUrlTree(['primary-drawing'], {
         queryParams: {
