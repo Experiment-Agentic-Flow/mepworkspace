@@ -88,6 +88,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   automaticFittingsEnabled = false;
   //measure type used for AF code
   measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
+  isCanvasVisible = true;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -137,6 +138,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.resetOnTakeoffFinished();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+    this.onTakeOffToolbarAuditTrail();
 
     this.stateService.userId$
       .pipe(
@@ -664,6 +666,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  private hideCanvas() {
+    if (this.splitArea && this.splitComponent) {
+      this.isCanvasVisible = false;
+      this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+    }
+  }
+
+  private restoreCanvas() {
+    if (this.splitArea && this.splitComponent) {
+      this.isCanvasVisible = true;
+    }
+  }
+
   private applyLatestSplitSize() {
     const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);
     this.canvasSplitSize = previousSplitSize ? 100 - previousSplitSize : this.defaultCanvasSplit;
@@ -713,6 +728,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible.next(value);
+  }
+
+  onPrimaryDrawingDetached() {
+    this.hideCanvas();
+  }
+
+  onPrimaryDrawingCombined() {
+    this.restoreCanvas();
   }
 
   private getLineItemType(lineItem: EstimateLineItem) {
