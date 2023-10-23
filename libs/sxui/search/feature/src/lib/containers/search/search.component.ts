@@ -77,9 +77,6 @@ export class SearchComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.projectFacade.openSearchPageFromBomItem(false);
-  }
-
-  ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 
