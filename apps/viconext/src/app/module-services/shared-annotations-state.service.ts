@@ -49,9 +49,6 @@ export class SharedAnnotationStateService extends StateService {
   selectDrawing(drawingId: any) {
     throw new Error('Method not implemented.');
   }
-  loadAllScales() {
-    throw new Error('Method not implemented.');
-  }
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     throw new Error('Method not implemented.');
   }

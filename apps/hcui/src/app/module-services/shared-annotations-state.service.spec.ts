@@ -52,7 +52,6 @@ describe('SharedAnnotationStateService', () => {
     conversionResults$: of(),
     drawingsListFilterText$: of(),
     loadAll() {},
-    loadAllScales() {},
     selectDrawing() {},
     clearSelectedDrawing() {},
     editDrawingOrder() {},
