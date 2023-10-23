@@ -284,7 +284,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((enableAutomaticFittings) => {
         if (enableAutomaticFittings) {
-          this.automaticFittingsFacade.clearSolutionsFromState();
+         // this.automaticFittingsFacade.clearSolutionsFromState();
           this.updateConnectorsOnAnnotationDrawn();
           this.updateConnectorsOnAnnotationUndo();
           this.automaticFittingsEnabled = true;
@@ -350,6 +350,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
       if (this.automaticFittingsEnabled && this.isAutomaticFittings) {
         this.unsubscribeAutomaticFittings$.next();
+        this.automaticFittingsFacade.clearSolutionsFromState();
       }
     });
   }
@@ -509,6 +510,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
         if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
           this.coreTakeoffFacade.cancelTakeoff();
+          //this.automaticFittingsFacade.clearSolutionsFromState();
         }
         break;
     }
