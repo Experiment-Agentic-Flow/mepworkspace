@@ -1,6 +1,4 @@
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -24,7 +22,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectIdGuard, ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
 
-const routes: Routes = [
+export const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -216,10 +214,3 @@ const routes: Routes = [
   },
 ];
 
-@NgModule({
-  providers: [RedirectGuard],
-  declarations: [RedirectGuard],
-  imports: [BrowserModule, RouterModule.forRoot(routes, {})],
-  exports: [RouterModule],
-})
-export class AppRoutingModule { }
