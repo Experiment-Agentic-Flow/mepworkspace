@@ -263,6 +263,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
+  @Output() primaryDrawingDetached = new EventEmitter<void>();
+
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
   }
@@ -1885,6 +1887,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCancelCurrentTakeoff() {
     this.cancelCurrentTakeoff.emit();
+  }
+
+  onPrimaryDrawingDetached() {
+    this.primaryDrawingDetached.emit();
   }
 
   private buildMeasurementReportRequestObject() {
