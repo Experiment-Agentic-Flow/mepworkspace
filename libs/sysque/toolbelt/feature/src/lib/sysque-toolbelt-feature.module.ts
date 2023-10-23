@@ -38,6 +38,7 @@ import { ConfigurationLocationComponent } from './components/workspace/configura
 import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
 import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
 import { CurateSearchComponent } from './components/add-fitting-tab/curate-search/curate-search.component';
+import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.component';
 
 @NgModule({
   imports: [
@@ -80,7 +81,8 @@ import { CurateSearchComponent } from './components/add-fitting-tab/curate-searc
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
-    ConvertOptionsComponent
+    ConvertOptionsComponent,
+    ApplyIdComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -100,7 +102,8 @@ import { CurateSearchComponent } from './components/add-fitting-tab/curate-searc
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
-    ConvertOptionsComponent
+    ConvertOptionsComponent,
+    ApplyIdComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
