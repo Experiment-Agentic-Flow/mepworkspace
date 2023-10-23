@@ -1,18 +1,18 @@
 import {
-    ChangeDetectorRef,
-    Component,
-    ElementRef,
-    EventEmitter,
-    Input,
-    OnInit,
-    Output,
-    ViewChild,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
-import { StateService } from '../../../../../feature/src/lib/application-services/state.service';
+import { PrimaryDrawingButtonStateService } from '../../application-services/state.service';
+
 
 @Component({
   selector: 'mep-detach-primary-drawing-button',
@@ -33,10 +33,9 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
 
 
   constructor(
-    public stateService: StateService,
+    public stateService: PrimaryDrawingButtonStateService,
     private router: Router,
     private detachedWindowService: DetachedWindowService,
-    private changeDetectorRef: ChangeDetectorRef
   ) {
     this.isPrimaryDrawingWindowDetached$ = this.detachedWindowService.isPrimaryDrawingWindowDetached$;
   }
@@ -48,6 +47,7 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
   }
 
   detachPrimaryDrawingWindow() {
+    let see = this.detachedWindowService.getIsPrimaryDrawingWindowDetached();
     if (this.isPrimaryDrawingWindowDetached) {
       return;
     }
@@ -67,24 +67,12 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
     this.primaryDrawingDetached.emit();
     this.detachedWindowService.setIsPrimaryDrawingWindowDetached(true);
 
-    // const detachedWindow = window.open(url, '_blank');
-    // detachedWindow['stateOptions'] = { activeDrawingId: drawingId, isPrimaryDrawingDetached: true };
-
-    //this.refreshDetachedWindowStatus();
-    //this.detachedWindowService.getIsPrimaryDrawingWindowDetached();
-    //this.changeDetectorRef.detectChanges();
-  }
-
-  async refreshDetachedWindowStatus() {
-    await new Promise(() =>
-      setTimeout(() => {
-        this.detachedWindowService.getIsPrimaryDrawingWindowDetached();
-      }, 10000)
-    );
+    const detachedWindow = window.open(url, '_blank');
+    detachedWindow['stateOptions'] = { activeDrawingId: drawingId, isPrimaryDrawingDetached: true };
   }
 
   combinePrimaryDrawingWindow() {
-    //should close the primary drawing detached window
+    //should also close here the primary drawing detached window
     this.detachedWindowService.setIsPrimaryDrawingWindowDetached(false);
     this.primaryDrawingCombined.emit();
   }
