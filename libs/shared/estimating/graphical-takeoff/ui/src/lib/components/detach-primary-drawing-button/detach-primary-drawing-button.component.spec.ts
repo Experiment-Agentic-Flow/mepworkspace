@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { PrimaryDrawingButtonStateService } from '../../application-services/state.service';
 import { DetachPrimaryDrawingButtonComponent } from './detach-primary-drawing-button.component';
 
 describe('DetachPrimaryDrawingButtonComponent', () => {
   let component: DetachPrimaryDrawingButtonComponent;
   let fixture: ComponentFixture<DetachPrimaryDrawingButtonComponent>;
-  let stateService: StateService;
+  let stateService: PrimaryDrawingButtonStateService;
   let router: Router;
   let detachedWindowService: DetachedWindowService;
 
   beforeEach(() => {
-    stateService = MockService(StateService, {
+    stateService = MockService(PrimaryDrawingButtonStateService, {
       isPrimaryDrawingWindowDetachable$: of(false),
     });
 
@@ -28,7 +28,7 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
     TestBed.configureTestingModule({
       declarations: [DetachPrimaryDrawingButtonComponent],
       providers: [
-        { provide: StateService, useFactory: () => stateService },
+        { provide: PrimaryDrawingButtonStateService, useFactory: () => stateService },
         { provide: Router, useValue: router },
         { provide: DetachedWindowService, useValue: detachedWindowService },
       ],

@@ -1,0 +1,37 @@
+{
+  "name": "shared-estimating-utilities-detach-window",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/utilities/detach-window/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/utilities/detach-window/**/*.ts",
+          "libs/shared/estimating/utilities/detach-window/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/utilities/detach-window/src/test.ts",
+        "tsConfig": "libs/shared/estimating/utilities/detach-window/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/utilities/detach-window/karma.conf.js",
+        "codeCoverageExclude": ["**/debug-tools-panel/**"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-utilities-detach-window"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}
