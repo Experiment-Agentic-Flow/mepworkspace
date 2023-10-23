@@ -68,16 +68,17 @@ describe('ImportScheduleComponent', () => {
     expect(consoleSpy).toHaveBeenCalledWith('importSchedule');
   });
 
-  // it('should call the importSchedule method when the import button is clicked', () => {
-  //   const importButton = fixture.debugElement.nativeElement.querySelector('#import-button');
-  //   importButton.nativeElement.disabled = false;
-  //   const importScheduleSpy = jest.spyOn(component, 'importSchedule');
-  //   if (importButton) {
-  //     importButton.click();
-  //     expect(importScheduleSpy).toHaveBeenCalled();
-  //   } else {
-  //     throw new Error('Import button not found');
-  //   }
-  // });
+  it('should emit the close event and set the visible property to false', () => {
+    jest.spyOn(component.close, 'emit');
+    component.visible = true;
+    component.closeWindow();
+    expect(component.visible).toBe(false);
+    expect(component.close.emit).toHaveBeenCalled();
+  });
 
+  it('should call the validateImportButton method', () => {
+    jest.spyOn(component, 'validateImportButton');
+    component.onUserInputChanged();
+    expect(component.validateImportButton).toHaveBeenCalled();
+  });
 });

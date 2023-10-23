@@ -10,14 +10,12 @@ describe('CreatePopoverMenuComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }],
-      imports: [
+    providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    imports: [
         TranslocoTestingModule, TranslocoLocaleModule,
-      ],
-      declarations: [
-        CreatePopoverMenuComponent
-      ],
-    })
+        CreatePopoverMenuComponent,
+    ],
+})
     .compileComponents();
  
     fixture = TestBed.createComponent(CreatePopoverMenuComponent);

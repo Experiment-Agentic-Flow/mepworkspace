@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
+  ProjectsComponent,
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
+  StateService,
 } from '@hcworkspace/shared/platform/projects/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 
@@ -43,7 +45,7 @@ describe('ProjectsComponent', () => {
     selectedProjectId$: of('selectedProjectId'),
     allUserProjects$: of(['allUserProjects']),
   };
-  
+
   let hvacFacade: HvacStandardsFacade;
 
   beforeEach(async () => {
@@ -73,12 +75,10 @@ describe('ProjectsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        HvacProjectsComponent,
+      imports: [HvacProjectsComponent,
         MockComponent(SharedProjectsComponent),
         MockComponent(SharedManageProjectComponent),
-        MockComponent(AdditionalProjectFieldsComponent),
-      ],
+        MockComponent(AdditionalProjectFieldsComponent),],
       providers: [
         {
           provide: ProjectsFacade,
@@ -91,6 +91,13 @@ describe('ProjectsComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
+    
+    TestBed.overrideComponent(HvacProjectsComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   it('should create', () => {

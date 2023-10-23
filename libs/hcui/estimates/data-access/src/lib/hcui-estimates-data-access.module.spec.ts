@@ -5,12 +5,18 @@ describe('HcuiEstimatesDataAccessModule', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [HcuiEstimatesDataAccessModule],
+        imports: [HcuiEstimatesDataAccessModule.forRoot(<any>{})],
       }).compileComponents();
     })
   );
 
   it('should create', () => {
+    const copyJobSagaHubConfig = {
+      url: 'test_url',
+      hubName: 'duplicateEstimateTest',
+    };
+
     expect(HcuiEstimatesDataAccessModule).toBeDefined();
+    expect(HcuiEstimatesDataAccessModule.forRoot({copyJobSagaHubConfig: copyJobSagaHubConfig, copyJobOrchestratorURI: "copyJobOrchestratorUri" })).toBeDefined();
   });
 });
