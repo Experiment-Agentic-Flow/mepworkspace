@@ -20,7 +20,6 @@ import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule, DxScrollViewM
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
 import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
-import { CardComponent } from './components/card/card.component';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
@@ -42,6 +41,7 @@ import { BomSupplierGroupingTemplateComponent } from './components/bom-item-grid
 import { CreateBomComponent } from './components/create-bom/create-bom.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EditBomLineDialogComponent } from './components/edit-bom-line-dialog/edit-bom-line-dialog.component';
+import { SxuiOrdersFeatureModule } from '@hcworkspace/sxui/orders/feature';
 
 export const projectRoutes: Route[] = [
   {
@@ -104,13 +104,13 @@ export const projectRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
+    SxuiOrdersFeatureModule
   ],
   declarations: [
     ProjectsComponent,
     ProjectDetailsComponent,
     LandingPageComponent,
     ProjectDistributorsGridComponent,
-    CardComponent,
     BomListGridComponent,
     BomListComponent,
     BomComponent,
