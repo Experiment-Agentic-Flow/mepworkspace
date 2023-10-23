@@ -1,17 +1,32 @@
 @import 'trimbleThemes/theme.scss';
 .cards-container {
-  padding: 41px 102px 41px 102px;
+  padding: 30px;
+}
+
+.card {
+  * {
+    background-color: $col_white;
+  }
+
+  width: 100%;
+  max-width: 100% !important;
+  height: 300px;
+
+  border: 1px solid $col_gray_light;
+  box-shadow: 4px 4px 12px 0px rgba(54, 53, 69, 0.5);
+  margin-bottom: 15px;
 }
 
 #projectDetails {
   width: 418px;
 }
 
-.fx-layout-gap-margin-41{
-  @include fx-layout-gap-margin(-41px);
+.fx-layout-column-wrap {
+  display: flex;
+  flex-flow: column wrap;
+  box-sizing: border-box;
 }
 
-.fx-layout-gap-padding-41
-{
-  @include fx-layout-gap-padding(41px);
+.margin-top-15 {
+  margin-top: 15px;
 }

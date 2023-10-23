@@ -1,5 +1,5 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
-import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MEPToolbarItem, defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output, ComponentRef } from '@angular/core';
 import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -31,6 +31,11 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   private isCreateBomEnabled: boolean;
+  private gridTitle: MEPToolbarItem = {
+    text: 'BOMs',
+    location: 'before',
+    cssClass: 'gridTitle'
+  }
 
   constructor(
     private gridConfig: BomListGridConfig,
@@ -114,7 +119,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         itemClicked: () => {
           this.onCreateNewBomClicked();
         }
-      }
+      },
+      this.gridTitle
     ]
   }
 
