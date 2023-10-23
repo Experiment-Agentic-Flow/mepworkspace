@@ -34,7 +34,6 @@ describe('DrawingRotationComponent', () => {
     editDrawingScale() {},
     selectedScale$: of({}),
     suggestedScale$: of({}),
-    loadAllScales() {},
     editDrawingRotation() {},
     saveCalibratedDrawingScale() {},
   };
