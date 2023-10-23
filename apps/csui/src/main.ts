@@ -1,5 +1,4 @@
 import { enableProdMode, importProvidersFrom } from '@angular/core';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
 
 import { environment } from './environments/environment';
@@ -30,7 +29,6 @@ import { LoginOrchestrationEffects } from './app/+state/login-orchestration/logi
 import { EffectsModule } from '@ngrx/effects';
 import { reducers, metaReducers } from './app/+state/app.reducer';
 import { StoreModule } from '@ngrx/store';
-import { AppRoutingModule } from './app/app-routing.module';
 import { hvacStandardsConfig } from './app/module-configs/hvacStandards.config';
 import { CommonModule } from '@angular/common';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
@@ -65,14 +63,17 @@ import { ApplicationSettingsStateService } from './app/module-services/applicati
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { HttpInterceptService, MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HTTP_INTERCEPTORS, withInterceptorsFromDi, provideHttpClient } from '@angular/common/http';
+import { RouterModule } from '@angular/router';
+import { routes } from './app/routes';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
 if (environment.production) {
-  enableProdMode();
+    enableProdMode();
 }
 
 bootstrapApplication(AppComponent, {
-    providers: [
-        importProvidersFrom(BrowserModule, CommonModule, SharedHvacStandardsFeatureModule, SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig), AppRoutingModule, StoreModule.forRoot(reducers, {
+    providers: [RedirectGuard,
+        importProvidersFrom(BrowserModule, CommonModule, SharedHvacStandardsFeatureModule, SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig), RouterModule.forRoot(routes, {}), StoreModule.forRoot(reducers, {
             metaReducers,
             runtimeChecks: {
                 strictStateImmutability: true,
@@ -121,4 +122,4 @@ bootstrapApplication(AppComponent, {
         provideHttpClient(withInterceptorsFromDi()),
     ]
 })
-  .catch((err) => console.error(err));
+    .catch((err) => console.error(err));

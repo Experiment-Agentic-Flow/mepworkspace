@@ -64,7 +64,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isGroupingApplied = false;
   show3DViewer = false;
   hasAnnotation: boolean;
-  views: View[] = [];
   selectedView: View;
   defaultView: View = {
     id: Guid.create().toString(),
@@ -214,14 +213,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
-    this.stateService.views$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((views) => views.length > 0)
-      )
-      .subscribe((views) => {
-        this.views = views;
-      });
 
     this.stateService.selectedView$
       .pipe(
@@ -438,11 +429,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       }
     }
   };
-
-  onViewSelectionChange(event: View) {
-    this.stateService.setSelectedView(event);
-    this.quantityTakeoffManagerFacade.setGridEdited(false);
-  }
 
   private getUniqueItemTypes(gridItems: any[]) {
     let uniqueItemTypes = [];

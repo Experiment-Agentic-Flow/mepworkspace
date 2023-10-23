@@ -3,10 +3,11 @@ import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworks
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
-import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
 import { BomSupplierGroupingTemplateComponent } from '../templates/bom-supplier-grouping-template.component';
 import { QuoteAndOrderNotificationCellTemplateComponent } from '../templates/quote-and-order-notification-cell-template.component';
 import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
+import { ItemDescriptionCellTemplateComponent } from '../templates/item-description-cell-template.component';
 
 @Injectable()
 export class BomGridColumnDefinition {
@@ -45,6 +46,10 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.itemDescription'),
     dataField: 'description',
     name: 'description',
+    customCellTemplate: {
+      templateName: 'itemDescriptionCellTemplate',
+      component: ItemDescriptionCellTemplateComponent,
+    }
   });
 
   commodity = createColumnOptions({

@@ -24,7 +24,6 @@ export interface IFeatureToggle {
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
-  TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
@@ -56,7 +55,6 @@ export interface IFeatureToggle {
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
-  TruEst_DEV_WorkbenchDrilldowns: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
@@ -99,7 +97,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
-  TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
@@ -136,7 +133,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_OpenFromProjectSight: boolean;
-  TruEst_DEV_WorkbenchDrilldowns: boolean;
   LiveCount_Models: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
@@ -180,7 +176,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_MultiPageRuns: false,
   TruEst_CX_Procurement: false,
   LC_DebugTools: false,
-  TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_ImproveFavorites: false,
   TruEst_HVAC: false,
   Twine_Estimate: false,
@@ -217,7 +212,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ImproveFinalPricing: false,
   TruEst_OverlaySettings: false,
   TruEst_OpenFromProjectSight: false,
-  TruEst_DEV_WorkbenchDrilldowns: false,
   LiveCount_Models: false,
   TruEst_DEV_Alternates: false,
   TruEst_DEV_FavouritesNewUX: false,
