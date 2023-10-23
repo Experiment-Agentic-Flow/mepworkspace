@@ -1,7 +1,10 @@
 {
   "search": {
-    "addButton": "Add",
-    "addBomLineFailed": "Adding Bom Items Failed"
+    "addButton": "Add items(s)",
+    "addBomLineFailed": "Adding Bom Items Failed",
+    "addBomLineSuccess": "Successfully added item(s) to the BOM",
+    "addTooltipDisabledText": "Select item(s) to add to BOM",
+    "addTooltipEnabledText": "Add item(s) to BOM"
   },
   "resultFilters": {
     "componentName": "Size",
