@@ -6,6 +6,7 @@ import { StateService } from '../application-services/state.service';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { combineLatest } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-favorite-lists-container',
@@ -14,7 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class FavoriteListsContainerComponent {
   availableIndustries: DiscriminatorIndustry[] = [];
-  contentSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  contentSearchProviderConfigs: ContentSearchProviderConfig[];
 
   private defaultCategory = 'Favorites';
   categories: string[];
@@ -30,10 +31,19 @@ export class FavoriteListsContainerComponent {
           : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
       });
 
-    this.favoriteListsFacade.activeIndustry$.pipe(takeUntilDestroyed()).subscribe((activeIndustry) => {
-      this.categories = [this.defaultCategory, DiscriminatorIndustry[activeIndustry]];
-      this.contentSearchProviderConfigs$ = this.stateService.getProviders(activeIndustry);
-    });
+    combineLatest([favoriteListsFacade.activeIndustry$]);
+
+    this.favoriteListsFacade.activeIndustry$
+      .pipe(
+        takeUntilDestroyed(),
+        switchMap((activeIndustry) => {
+          this.categories = [this.defaultCategory, DiscriminatorIndustry[activeIndustry]];
+          return this.stateService.getProviders(activeIndustry);
+        })
+      )
+      .subscribe((contentSearchProviderConfigs) => {
+        this.contentSearchProviderConfigs = contentSearchProviderConfigs;
+      });
   }
 
   industryTabChanged(selectedIndustry: DiscriminatorIndustry) {
