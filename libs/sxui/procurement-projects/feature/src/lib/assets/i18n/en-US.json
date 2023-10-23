@@ -28,7 +28,18 @@
       "lastUpdatedDate": "Last Updated",
       "noData": "No data",
       "dateFormat": "MM/dd/yyyy",
-      "createNewBom": "Create New BOM"
+      "createNewBom": "Create New BOM",
+      "deleteBom": "Delete BOM?",
+      "deleteBomTooltipText": "Delete BOM",
+      "cannotDeleteBOM": "BOM Cannot Be Deleted",
+      "deleteBomPermanently": "This will permanently delete this BOM",
+      "deleteBomWarning": "BOMs associated with a quote or order cannot be deleted",
+      "deleteBomSelectRow": "To delete a BOM, select a row first",
+      "deleteBOMSuccessMessage": "BOM was successfully deleted",
+      "deleteBOMFailed": "Error deleting BOM",
+      "cancel": "Cancel",
+      "yesDelete": "Yes, Delete",
+      "close": "Close"
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",
@@ -96,6 +107,13 @@
         "success": "Successfully deleted BOM item(s)",
         "failure": "Error deleting BOM item(s)"
       },
+      "deleteEntireBomDialog": {
+        "title": "Delete BOM?",
+        "message": "BOM will be deleted if all items are deleted, continue with delete?",
+        "delete": "Yes, Delete",
+        "success": "The BOM was successfully deleted",
+        "failure": "Error deleting BOM"
+      },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "An error occurred creating the order(s), please try again",
       "orderDialog": {
@@ -129,10 +147,10 @@
   "accountProjectId": "Account Project ID",
   "erpJobCode": "ERP Job Code",
   "editProjectTooltip": "Edit Project",
-  "orders":"Orders",
-  "order":"Order",
-  "quotesAndOrders":"Quotes & Orders",
-  "quoteAndOrder":"Quote / Order",
+  "orders": "Orders",
+  "order": "Order",
+  "quotesAndOrders": "Quotes & Orders",
+  "quoteAndOrder": "Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
@@ -151,8 +169,8 @@
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
-    "internalProjectId": "Enter internal poject id",
-    "accountProjectId": "Enter account project id"
+    "internalProjectId": "Enter internal project ID",
+    "accountProjectId": "Enter account project ID"
   },
   "address": {
     "address1": "Address Line 1",
@@ -179,5 +197,6 @@
     "selectedItems": "items selected for bulk edit",
     "save":"Save",
     "cancel":"Cancel"
-  }
+  },
+  "dialogTitle": "Original Item"
 }

@@ -41,7 +41,6 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevBreadcrumbs$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
-  isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
@@ -82,7 +81,7 @@ export class GraphicalTakeoffStateService extends StateService {
     ]).pipe(
       takeWhile(() => this.alive),
       map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
-        if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
+        if (isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
             applicationSettings.region,
@@ -106,7 +105,6 @@ export class GraphicalTakeoffStateService extends StateService {
     );
 
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
-    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;

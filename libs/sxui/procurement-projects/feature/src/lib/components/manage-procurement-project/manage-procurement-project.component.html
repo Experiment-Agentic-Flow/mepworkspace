@@ -6,7 +6,7 @@
       formControlName="estimator"
       id="estimator"
       name="estimator"
-      class="theme-input"
+      class="theme-input custom-input-theme"
       mepClearButton
       [placeholder]="t('placeholder.estimator')"
     />
@@ -19,7 +19,7 @@
       formControlName="projectManager"
       id="projectManager"
       name="projectManager"
-      class="theme-input"
+      class="theme-input custom-input-theme"
       mepClearButton
       [placeholder]="t('placeholder.projectManager')"
     />
@@ -35,7 +35,7 @@
             formControlName="internalProjectId"
             id="internalProjectId"
             name="internalProjectId"
-            class="theme-input"
+            class="theme-input custom-input-theme"
             mepClearButton
             [placeholder]="t('placeholder.internalProjectId')"
           />
@@ -50,7 +50,7 @@
             formControlName="accountProjectId"
             id="accountProjectId"
             name="accountProjectId"
-            class="theme-input"
+            class="theme-input custom-input-theme"
             mepClearButton
             [placeholder]="t('placeholder.accountProjectId')"
           />
@@ -65,6 +65,7 @@
       displayExpr="erpJobCode"
       valueExpr="erpJobCode"
       formControlName="erpJobCode"
+      id="erpJobCode"
       [elementAttr]="{id: 'dropDownErpJobCode'}"
       [inputAttr]="{id: 'inputErpJobCode'}"
       [dataSource] = "erpProjects"

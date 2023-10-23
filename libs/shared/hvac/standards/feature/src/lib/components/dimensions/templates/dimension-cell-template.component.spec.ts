@@ -1,6 +1,7 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { DimensionCellTemplateComponent } from './dimension-cell-template.component';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('DimensionCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
@@ -10,14 +11,21 @@ describe('DimensionCellTemplateComponent', () => {
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [DimensionCellTemplateComponent],
+      imports: [DimensionCellTemplateComponent],
       providers: [
         {
-          provide: UnitConversionService, 
+          provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         }
       ],
     }).compileComponents();
+    
+    TestBed.overrideComponent(DimensionCellTemplateComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   }));
 
   it('should create', () => {

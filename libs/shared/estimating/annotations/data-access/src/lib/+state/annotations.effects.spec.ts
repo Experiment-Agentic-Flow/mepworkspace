@@ -2654,7 +2654,7 @@ describe('AnnotationEffects', () => {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
 
-      jasmine.clock().mockDate(new Date('2022-01-01'));
+      jasmine.clock().mockDate(new Date('2022-01-01 08:00:00')); // some jasmine clock issue?
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
       actions$ = hot('a', {
@@ -2688,7 +2688,7 @@ describe('AnnotationEffects', () => {
         layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
       };
 
-      jasmine.clock().mockDate(new Date('2022-01-01'));
+      jasmine.clock().mockDate(new Date('2022-01-01 08:00:00')); // jasmine clock issue?
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
       actions$ = hot('a', {

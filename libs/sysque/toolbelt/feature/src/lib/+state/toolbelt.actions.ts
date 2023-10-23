@@ -25,7 +25,18 @@ export const InitializeHangerSpecificationsSuccess = createAction(
 );
 
 export const ShowSysquePopupAction = createAction(
-                                                  ToolbeltActionsNames.ShowSysquePopupAction(), 
-                                                  props<{sysquePopupConfig: SysquePopupConfig}>()
-                                                  );
+  ToolbeltActionsNames.ShowSysquePopupAction(),
+  props<{ sysquePopupConfig: SysquePopupConfig }>()
+);
+
+export const setAddFittingModeAction = createAction(
+  ToolbeltActionsNames.setAddFittingModeAction(),
+  props<{ mode: boolean }>()
+);
+
+export const showAddFittingResultPanelAction = createAction(
+  ToolbeltActionsNames.showAddFittingResultPanelAction(),
+  props<{ mode: boolean }>()
+);
+
 
