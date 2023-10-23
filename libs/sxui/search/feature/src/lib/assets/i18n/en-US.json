@@ -1,7 +1,7 @@
 {
   "search": {
     "addButton": "Add items(s)",
-    "addBomLineFailed": "Adding Bom Items Failed",
+    "addBomLineFailed": "Adding BOM Items Failed",
     "addBomLineSuccess": "Successfully added item(s) to the BOM",
     "addTooltipDisabledText": "Select item(s) to add to BOM",
     "addTooltipEnabledText": "Add item(s) to BOM"
