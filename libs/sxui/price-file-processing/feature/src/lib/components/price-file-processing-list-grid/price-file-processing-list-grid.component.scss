@@ -1,8 +1,19 @@
 @import 'trimbleThemes/theme.scss';
+
+.price-file-processing-container{
+  height:100%;
+  background-color: $col-white;
+}
+
+#price-file-list-grid-applied-result-filter {
+  flex: 0 0 auto;
+  padding: 5px;
+}
+
 :host ::ng-deep .price-file-processing-wrapper {
    padding: 16px;
    background-color: $col-white;
-   height: calc(100vh - 40px);
+   height: calc(100vh - 180px);
   .header {
     font-family: $sans-serif;
     font-style: normal;
@@ -40,6 +51,11 @@
     border-left: 1px solid $col_gray_11;
     border-right: 1px solid $col_gray_11;
   }
+}
+
+ :host ::ng-deep .dx-toolbar-items-container{
+  border: 1px solid $col_gray_11;
+  
 }
 
 ::ng-deep .custom-column-chooser-btn {
@@ -196,6 +212,16 @@
   margin-right: 8px;
   color: #464b52;
 }
+
+:host ::ng-deep .dx-toolbar-label{
+  font-size:14px;
+  border-left: 1px solid #cbcdd6;
+}
+
+:host ::ng-deep .dx-toolbar .dx-toolbar-item:last-child{
+  padding: 15px;
+}
+
 
 .dx-datagrid-text-content {
   font-family: $sans-serif;
