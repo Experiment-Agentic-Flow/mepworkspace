@@ -2,7 +2,6 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';
-import { isNumberValid, numberValidationError, checkNumericInput } from "../../../../../../common/data-access/src/lib/common.functions";
 import { Observable } from 'rxjs';
 
 const SINGLE_SUPPLY_MODE = "Single Supply";
