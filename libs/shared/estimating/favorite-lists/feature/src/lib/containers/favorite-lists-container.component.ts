@@ -31,8 +31,6 @@ export class FavoriteListsContainerComponent {
           : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
       });
 
-    combineLatest([favoriteListsFacade.activeIndustry$]);
-
     this.favoriteListsFacade.activeIndustry$
       .pipe(
         takeUntilDestroyed(),
