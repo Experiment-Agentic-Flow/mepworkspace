@@ -11,6 +11,7 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngn
 import { By } from '@angular/platform-browser';
 import {
   CreateBomSignalRReceiverService,
+  SxuiProjectsActions,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
@@ -361,7 +362,7 @@ describe('BomListGridComponent', () => {
       const toastService = TestBed.inject(MepToastService);
           toastService.success = jasmine.createSpy('success');
       component.ngOnInit();
-      isDeleteBomSuccessSubject.next()
+      isDeleteBomSuccessSubject.next(SxuiProjectsActions.deleteBomSuccess);
       tick()
       expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
     }));
@@ -376,7 +377,7 @@ describe('BomListGridComponent', () => {
       const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
       component.ngOnInit();
-      isDeleteBomFailureSubject.next()
+      isDeleteBomFailureSubject.next(SxuiProjectsActions.deleteBomFailure);
       tick()
       expect(toastService.error).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMFailed`);
     }));
