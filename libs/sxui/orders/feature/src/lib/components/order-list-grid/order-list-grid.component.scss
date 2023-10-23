@@ -49,7 +49,8 @@
 :host ::ng-deep.dx-datagrid-search-panel {
   margin: 0;
 }
-:host ::ng-deep #bomListContainer mep-grid .dx-sort {
+
+:host ::ng-deep #orderGridContainer mep-grid .dx-sort {
   display: none !important;
 }
 

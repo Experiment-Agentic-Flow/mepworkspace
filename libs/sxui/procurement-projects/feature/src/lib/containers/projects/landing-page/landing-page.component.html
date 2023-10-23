@@ -9,15 +9,15 @@
     </div>
 
     <div id="featureCards" class="cards-container fx-flex fx-layout-column-wrap">
-      <div id="bomCard" class="card">
+      <div id="quotesAndOrdersCard" class="card">
         <div class="margin-top-15">
-          <mep-sxui-bom-list-grid></mep-sxui-bom-list-grid>
+          <mep-sxui-order-list-grid [defaultConfiguration]="false"></mep-sxui-order-list-grid>
         </div>
       </div>
 
-      <div id="quotesAndOrdersCard" class="card">
+      <div id="bomCard" class="card">
         <div class="margin-top-15">
-          <mep-sxui-order-list-grid></mep-sxui-order-list-grid>
+          <mep-sxui-bom-list-grid [displayTitle]="true"></mep-sxui-bom-list-grid>
         </div>
       </div>
 

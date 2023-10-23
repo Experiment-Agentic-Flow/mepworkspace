@@ -5,7 +5,7 @@ import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
-import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultMEPGridOptions, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -18,7 +18,8 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() orderSummaries: OrderSummaryResponse[];
-  @Input() isProjectNameVisible = true;
+  @Input() defaultConfiguration = true;
+
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
@@ -51,8 +52,22 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.gridOptions.onContentReady = this.setLoadingDone;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.headerFilter = {
-      visible: true,
+      visible: this.defaultConfiguration,
     };
+    this.gridOptions.pager.visible = this.defaultConfiguration;
+    this.gridOptions.paging.enabled = this.defaultConfiguration;
+    this.gridOptions.searchPanel.visible = this.defaultConfiguration;
+    this.gridOptions.toolbarOptions = {
+      visible: true,
+      items: [
+        {
+          text: this.translocoService.translate('orders.orderListGrid.title'),
+          location: 'before',
+          cssClass: 'gridTitle',
+          visible: !this.defaultConfiguration
+        }
+      ]
+    } as MEPToolbarOptions,
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
   }
 
@@ -67,7 +82,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   };
 
   removeProjectNameColumn(): void {
-    if (!this.isProjectNameVisible) {
+    if (!this.defaultConfiguration) {
       this.gridOptions.columns = this.gridOptions.columns.filter(
         (column) => column.dataField !== this.gridConfig.columnDefinitions.projectName.dataField
       );
