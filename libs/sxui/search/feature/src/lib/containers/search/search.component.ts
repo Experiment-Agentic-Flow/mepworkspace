@@ -48,7 +48,6 @@ export class SearchComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((translation) => {
         this.contentSearchOptions.actions.addSearchItem.text = translation;
-
       });
 
     this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
