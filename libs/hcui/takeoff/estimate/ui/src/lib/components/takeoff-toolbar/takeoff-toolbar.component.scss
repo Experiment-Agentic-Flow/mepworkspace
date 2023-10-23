@@ -17,6 +17,9 @@
       vertical-align: middle;
       width: fit-content;
     }
+    ::ng-deep i#btn-combine-primary-dwg {
+      position: relative !important;
+    }
   }
 
   .dx-toolbar-after,

@@ -21,6 +21,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
 import { TakeoffAuditTrailAttachmentsComponent } from './components/takeoff-audit-trail-attachments/takeoff-audit-trail-attachments.component';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { SharedEstimatingGraphicalTakeoffUiModule } from '@hcworkspace/shared/estimating/graphical-takeoff/ui';
 
 @NgModule({
   imports: [
@@ -42,6 +43,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
     FormsModule,
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule,
+    SharedEstimatingGraphicalTakeoffUiModule,
   ],
   declarations: [
     TakeoffToolbarComponent,
