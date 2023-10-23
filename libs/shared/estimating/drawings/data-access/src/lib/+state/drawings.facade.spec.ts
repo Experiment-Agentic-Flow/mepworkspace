@@ -43,10 +43,8 @@ import {
   SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
-  SelectDrawingScale,
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
-  SetCalibratedDrawingScale,
   SetCurrentDrawingsSelection,
   SetDrawingsListFilterText,
   SortDrawings,
@@ -543,18 +541,6 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('selectDrawingScale', () => {
-    it('should dispatch a SelectDrawingScale action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.selectDrawingScale('scale-id');
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawingScale('scale-id'));
-    });
-  });
-
   describe('swapDrawings', () => {
     it('should dispatch a swapDrawings action', () => {
       const mockStore = TestBed.inject(Store);
@@ -566,18 +552,6 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         new SwapDrawings('orig_1234', 'rev_5647', 'orig_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
       );
-    });
-  });
-
-  describe('setCalibratedDrawingScale', () => {
-    it('should dispatch a SetCalibratedDrawingScale action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.setCalibratedDrawingScale(<Scale>{ id: 'scale-id' });
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCalibratedDrawingScale(<Scale>{ id: 'scale-id' }));
     });
   });
 

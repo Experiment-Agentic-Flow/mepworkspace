@@ -58,8 +58,6 @@ describe('SharedAnnotationStateService', () => {
     editDrawingOrder() {},
     editDrawingRotation() {},
     editDrawingScale() {},
-    selectDrawingScale() {},
-    setCalibratedDrawingScale() {},
     saveCalibratedDrawingScale() {},
     uploadDrawingBatch() {},
     queryDrawings() {},
@@ -156,18 +154,6 @@ describe('SharedAnnotationStateService', () => {
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
-  });
-
-  it('should call loadAllScales on the drawingsFacade', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.loadAllScales = () => {};
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.loadAllScales();
-
-    expect(facadeSpy).toHaveBeenCalled();
   });
 
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {

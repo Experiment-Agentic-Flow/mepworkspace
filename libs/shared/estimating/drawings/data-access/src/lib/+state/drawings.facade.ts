@@ -43,10 +43,8 @@ import {
   SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
-  SelectDrawingScale,
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
-  SetCalibratedDrawingScale,
   SetCurrentDrawingsSelection,
   SetDrawingsListFilterText,
   SortDrawings,
@@ -233,14 +231,6 @@ export class DrawingsFacade {
     this.store.dispatch(
       new SwapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix)
     );
-  }
-
-  selectDrawingScale(scaleId: string) {
-    this.store.dispatch(new SelectDrawingScale(scaleId));
-  }
-
-  setCalibratedDrawingScale(calibratedScale: Scale) {
-    this.store.dispatch(new SetCalibratedDrawingScale(calibratedScale));
   }
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {

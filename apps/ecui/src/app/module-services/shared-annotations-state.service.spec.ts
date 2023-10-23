@@ -56,8 +56,6 @@ describe('SharedAnnotationStateService', () => {
     editDrawingOrder() {},
     editDrawingRotation() {},
     editDrawingScale() {},
-    selectDrawingScale() {},
-    setCalibratedDrawingScale() {},
     saveCalibratedDrawingScale() {},
     uploadDrawingBatch() {},
     queryDrawings() {},
