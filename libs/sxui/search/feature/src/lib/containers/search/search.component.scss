@@ -4,6 +4,27 @@
   background: white;
   padding-right: 16px;
 
+  //Secondary button styling
+  #add-search-item {
+    background-color: $col_gray_16;
+    border-color: $col_gray_16;
+    color: $col_white;
+
+    &:hover{
+      background-color: #838793;
+      border-color: #838793;
+    }
+
+    &:active {
+      background-color: #5e626b;
+      border-color: #5e626b;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+    }
+  }
+
 
   #header-container {
     border-left: 1px solid $col_gray_2;
