@@ -327,12 +327,6 @@ describe('Drawings Selectors', () => {
     });
   });
 
-  it("getScalesLoaded() should return the current 'scalesLoaded' status", () => {
-    const result = drawingsQuery.getScalesLoaded(storeState);
-
-    expect(result).toEqual(true);
-  });
-
   it('getSelectedScaleId() should return the selected drawing scale ID', () => {
     const result = drawingsQuery.getSelectedScaleId(storeState);
 

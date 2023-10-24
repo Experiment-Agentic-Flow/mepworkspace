@@ -225,7 +225,6 @@ const getCurrentDrawings = createSelector(
 
 export const drawingsQuery = {
   getDrawingsLoaded,
-  getScalesLoaded,
   getError,
   getAllDrawings,
   getConvertingDrawings,
