@@ -229,7 +229,7 @@
     "ItemType": "Duct Spacers",
     "CatalogNumber": "S288LLN",
     "ItemDescription": "Base Spacers - EB / DB Duct",
-    "Size":"3\" x 3\" Spacing",
+    "Size": "3\" x 3\" Spacing",
     "Manufacturer": "ABB Carlon",
     "Supplier": "",
     "QuoteRequest": "",
@@ -456,5 +456,27 @@
     "TotalPrice": "254.70",
     "TotalLabor": "50.000",
     "TotalPriceInFooter": "$254.70"
+  },
+  // Summary Group by Drawing - Count only assembly item under No drawing grouping
+  {
+    "DrawingName": "No drawing",
+    "TotalPrice": "5,199.10",
+    "TotalLabor": "15.400",
+    "TotalPriceInFooter": "$5,199.10",
+    "TotalLaborInFooter": "15.400"
+  },
+  // Summary Group by Drawing - Count only assembly item under Multi page drawing grouping
+  {
+    "DrawingName": "MultiPageDrawing1",
+    "TotalPrice": "1,039.82",
+    "TotalLabor": "3.080",
+    "TotalPriceInFooter": "$6,238.92",
+    "TotalLaborInFooter": "18.480"
+  },
+  // Summary Group by Drawing - Count only assembly item under Single page drawing grouping
+  {
+    "DrawingName": "SinglePage",
+    "TotalPrice": "1,039.82",
+    "TotalLabor": "3.080"
   }
 ]

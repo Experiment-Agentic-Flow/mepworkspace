@@ -1,0 +1,71 @@
+using hcui_e2e.Helpers.Summary;
+using hcui_e2e.Pages.Summary;
+using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+
+namespace hcui_e2e.Steps.SummarySteps
+{
+  [Binding]
+  public class SummaryGroupingSteps
+  {
+    private readonly SummaryHelper _summaryHelper;
+    private SummaryPage _summaryPage;
+    private WaitHelper _waitHelper;
+
+    private List<EstimateLineItemData> summaryDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"));
+
+    public SummaryGroupingSteps(
+      SummaryHelper summaryHelper,
+      SummaryPage summaryPage, WaitHelper waitHelper
+      )
+    {
+      _summaryHelper = summaryHelper;
+      _summaryHelper = summaryHelper;
+      _summaryPage = summaryPage;
+      _waitHelper = waitHelper;
+    }
+
+    [Then(@"the summary grid is displayed with all the Drawings")]
+    public void ThenTheSummaryGridIsDisplayedWithAllTheDrawings()
+    {
+      var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[25], summaryDataList[24], summaryDataList[23] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithGrouping(_countBasedAssemblyItem);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[25].TotalLaborInFooter, summaryDataList[25].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid is displayed with Drawing")]
+    public void ThenTheSummaryGridIsDisplayedWithDrawing()
+    {
+      var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[24] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithGrouping(_countBasedAssemblyItem);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[24].TotalLaborInFooter, summaryDataList[24].TotalPriceInFooter, false);
+    }
+
+    [When(@"the estimator clear the applied group by Drawing")]
+    public void WhenTheEstimatorClearTheAppliedGroupByDrawing()
+    {
+      WhenTheEstimatorGroupByDrawing();
+      _summaryPage.ClickColumnGrouping();
+      _summaryPage.IsIconTrashEnabled();
+      _waitHelper.PowerNap("large");
+      _summaryPage.ClickIconTrash();
+      _waitHelper.PowerNap("large");
+      _summaryPage.ClickColumnGrouping();
+    }
+
+    [When(@"the estimator group by Drawing")]
+    public void WhenTheEstimatorGroupByDrawing()
+    {
+      _summaryPage.ClickColumnGrouping();
+      _summaryPage.ClickGroupItemSelectorDropdown();
+      _summaryPage.SelectDrawingFromGroupItemSelectorDropdown("Drawing");
+      _waitHelper.PowerNap("large");
+      _summaryPage.ClickColumnGrouping();
+      _waitHelper.PowerNap("large");
+    }
+  }
+}

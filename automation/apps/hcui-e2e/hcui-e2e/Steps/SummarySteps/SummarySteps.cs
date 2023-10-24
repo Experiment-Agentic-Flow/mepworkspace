@@ -200,6 +200,13 @@ namespace hcui_e2e.Steps.SummarySteps
       _navigationMenuPage.ClickSummaryLink();
     }
 
+    [Given(@"the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorNavigateToSummaryPageAfterTakeoffACountBasedAssemblyItemInFullscreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen();
+      _navigationMenuPage.ClickSummaryLink();
+    }
+
     [When(@"the estimator edits net price for the content search item")]
     public void WhenTheEstimatorEditsNetPriceForTheContentSearchItem()
     {
