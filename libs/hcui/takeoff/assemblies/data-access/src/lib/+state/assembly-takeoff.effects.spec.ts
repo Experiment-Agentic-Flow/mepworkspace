@@ -22,12 +22,10 @@ import {
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { AssemblyTakeoffAction } from '../..';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as TakeoffMeasureAction from '../../../../../core/data-access/src/lib/+state/takeoff-measure/takeoff-measure.actions';
-import { CORE_TAKEOFF_FEATURE_KEY, CoreTakeoffState } from 'libs/hcui/takeoff/core/data-access/src/lib/+state/core-takeoff.reducer';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
@@ -414,15 +412,6 @@ describe('AssemblyTakeoffEffects', () => {
         providers: [
           provideMockStore({
             selectors: [
-              // {
-              //   selector: CoreTakeoffQuery.getCoreTakeoffState,
-              //   value: {
-              //     measure: {
-              //       count: 5,
-              //       length: 10.56
-              //     }
-              //   }
-              // },
               {
                 selector: CoreTakeoffQuery.getTakeoff,
                 value: {
@@ -440,31 +429,6 @@ describe('AssemblyTakeoffEffects', () => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.handleAssemblyCountChanged$.subscribe((action) => emits.push(action));
-
-      // overrideSelector DOESN'T WORK
-      // const takeoff = {
-      //   measure: {
-      //     count: 5,
-      //     length: 10.56
-      //   }
-      // } as CoreTakeoffState;
-      // const storeMock = TestBed.inject(Store) as MockStore;
-      // storeMock.overrideSelector(CoreTakeoffQuery.getCoreTakeoffState, takeoff);
-      // storeMock.refreshState();
-
-      // NONE OF THIS WORKS
-      //const storeMock = TestBed.inject(MockStore);
-      //storeMock.setState( {measure: { count: 5, length: 10.56 }} as any);
-      //storeMock.setState({CORE_TAKEOFF_FEATURE_KEY: {measure: { count: 5, length: 10.56 }}} as any);
-
-      //storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {count: 5, length: 10.56} as any);
-      //storeMock.refreshState();
-
-      //spyOn(CoreTakeoffQuery, "getTakeoff").and.returnValue({ count: 5, length: 10.56 } as any);
-
-      // Prep
-      // actions$.next(TakeoffMeasureAction.countUpdated({ count: 5} as any }));
-      // tick(100);
 
       // Act
       actions$.next(AssemblyAction.assemblyLoaded({ assembly: { estimateId: "abc", id: "123" } as any }));
