@@ -79,7 +79,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   isCountedUpdated$ = of(false);
   isDrawingsLoaded$ = of(true);
   isDownloadDrawingOverlayInProgress$ = of(false);
-  loadAllScales = () => this.loadAllScales();
   replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
   updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
