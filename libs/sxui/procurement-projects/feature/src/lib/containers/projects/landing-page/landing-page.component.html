@@ -10,19 +10,12 @@
 
     <div id="featureCards" class="cards-container fx-flex fx-layout-column-wrap">
       <div id="quotesAndOrdersCard" class="card">
-        <div class="margin-top-15">
-          <mep-sxui-order-list-grid [defaultConfiguration]="false"></mep-sxui-order-list-grid>
-        </div>
+        <mep-sxui-order-list-grid [defaultConfiguration]="false"></mep-sxui-order-list-grid>
       </div>
 
       <div id="bomCard" class="card">
-        <div class="margin-top-15">
-          <mep-sxui-bom-list-grid [displayTitle]="true"></mep-sxui-bom-list-grid>
-        </div>
+        <mep-sxui-bom-list-grid [defaultConfiguration]="false"></mep-sxui-bom-list-grid>
       </div>
-
-        <!-- <mep-card class="fx-layout-gap-padding-41" [cardModel]="bomsCardModel" [route]="'/bomlist'"></mep-card>
-        <mep-card class="fx-layout-gap-padding-41" [cardModel]="quotesAndOrdersCardModel" [route]="'orders/quoteandorderlist'"></mep-card> -->
     </div>
   </div>
 

@@ -27,10 +27,6 @@
   box-sizing: border-box;
 }
 
-.margin-top-15 {
-  margin-top: 15px;
-}
-
 :host ::ng-deep {
   .dx-datagrid-header-panel {
     border: none !important;
@@ -41,6 +37,8 @@
   }
 
   .dx-toolbar-label {
-    font-weight: bold !important;
+    font-weight: 600;
+    font-size: 16px;
+    font-family: 'Open Sans';
   }
 }
