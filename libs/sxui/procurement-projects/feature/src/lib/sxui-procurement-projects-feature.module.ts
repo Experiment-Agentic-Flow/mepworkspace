@@ -44,8 +44,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { EditBomLineDialogComponent } from './components/edit-bom-line-dialog/edit-bom-line-dialog.component';
 import { ItemDescriptionCellTemplateComponent } from './components/bom-item-grid/templates/item-description-cell-template.component';
 import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
-import { BomListAllGridComponent } from "./components/bom-list-all-grid/bom-list-all-grid.component";
-import { BomListAllComponent } from "./containers/bom-list-all/bom-list-all.component";
+import { MyBomsComponent } from "./containers/my-boms/my-boms.component";
 import { BomsAllResolverService } from "./services/boms-all-resolver.service";
 
 export const projectRoutes: Route[] = [
@@ -68,7 +67,7 @@ export const projectRoutes: Route[] = [
   {
     path: 'myboms',
     pathMatch: 'full',
-    component: BomListAllComponent,
+    component: MyBomsComponent,
     data: {
       menuType: 'Home',
       menuItemIds: ['menuMyBoms'],
@@ -128,9 +127,8 @@ export const projectRoutes: Route[] = [
     ProjectDistributorsGridComponent,
     CardComponent,
     BomListGridComponent,
-    BomListAllGridComponent,
     BomListComponent,
-    BomListAllComponent,
+    MyBomsComponent,
     BomComponent,
     BomItemGridComponent,
     ManageProcurementProjectComponent,

@@ -122,7 +122,8 @@ describe('BomListGridComponent', () => {
       isDeleteBomFailure$: of(),
       isDeleteBomLinesSuccess$: EMPTY,
       boms$: EMPTY,
-      loadBoms: EMPTY,
+      bomsAll$: EMPTY,
+      loadBoms: () => {},
       deleteBom: () => {},
       loadBomLines: () => {}
     };
@@ -204,6 +205,39 @@ describe('BomListGridComponent', () => {
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
+    });
+
+    it('should set the grid dataSource on My Boms Page', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const mockBom = {
+        id: '1',
+        name: 'test BOM',
+        description: 'Description of the test BOM',
+        applicationName: 'MEP',
+        createDate: new Date(),
+        createdBy: 'John',
+        lastUpdatedDate: new Date(),
+        projectId: 'id',
+        projectName: 'test project'
+      };
+
+      const mockBoms = {
+        itemCount: 1,
+        items: [
+          mockBom
+        ],
+        pageNumber: 1,
+        pageSize: 1,
+        totalItems: 1,
+        totalPages: 1
+      };
+
+      sxuiProjectsFacade.bomsAll$ = of(mockBoms);
+      (component as any).isMyBomsPage = true;
+      (component as any).setupDatasource();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      fixture.detectChanges();
       expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
     });
 

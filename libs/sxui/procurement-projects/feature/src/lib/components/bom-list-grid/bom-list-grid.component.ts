@@ -3,7 +3,7 @@ import {
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Component, ComponentRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
   CreateBomSignalRReceiverService,
   SxuiProjectsFacade
@@ -32,6 +32,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Output() bomDblClick = new EventEmitter<BomModel>();
+  @Input() isMyBomsPage: boolean = false;
   gridOptions: MEPGridOptions;
   public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
@@ -116,7 +117,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   setupGridOptions(): void {
-    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions = this.gridConfig.getGridOptions(this.isMyBomsPage);
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.width = '100%';
@@ -130,9 +131,15 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      this.gridOptions.dataSource = response?.items;
-    });
+    if (this.isMyBomsPage) {
+      this.sxuiProjectsFacade.bomsAll$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        this.gridOptions.dataSource = response?.items;
+      });
+    } else {
+      this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        this.gridOptions.dataSource = response?.items;
+      });
+    }
   }
 
   setupToolbarOptions(): void {
