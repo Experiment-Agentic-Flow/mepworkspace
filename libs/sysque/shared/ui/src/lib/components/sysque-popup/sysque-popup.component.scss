@@ -9,7 +9,7 @@
 }
 
 ::ng-deep #sysque-popup {
-    ::ng-deep .dx-popup-title.dx-toolbar .dx-toolbar-items-container {
+     .dx-popup-title.dx-toolbar .dx-toolbar-items-container {
         height: 32px;
         overflow: visible;
         display: flex;
@@ -19,14 +19,14 @@
         align-self: stretch;
     }
 
-    ::ng-deep .dx-popup-title.dx-toolbar {
+     .dx-popup-title.dx-toolbar {
         padding: 2px 20px;
         overflow: visible;
         background: var(--light-background-fill-color-layer-alt, #FFF);
 
     }
 
-    ::ng-deep .dx-button-has-icon .dx-button-content {
+     .dx-button-has-icon .dx-button-content {
         padding: 8px 15px;
     }
 }
