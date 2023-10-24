@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
 import { DxToolbarModule } from 'devextreme-angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -7,11 +7,22 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { By } from '@angular/platform-browser';
 import { ToolbarOptions } from '../models/toolbar-options';
+import {
+  DetachPrimaryDrawingButtonComponent,
+  PrimaryDrawingButtonStateService,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/ui';
+import { MockService } from 'ng-mocks';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
+import { EMPTY } from 'rxjs';
 
 describe('TakeoffToolbarComponent', () => {
+  const primaryDrawingButtonStateServiceStub = MockService(PrimaryDrawingButtonStateService, {});
+  const detachedWindowServiceStub = MockService(DetachedWindowService, {
+    isPrimaryDrawingWindowDetached$: EMPTY,
+  });
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [TakeoffToolbarComponent],
+      declarations: [TakeoffToolbarComponent, DetachPrimaryDrawingButtonComponent],
       imports: [
         TranslocoTestingModule,
         DxToolbarModule,
@@ -19,7 +30,11 @@ describe('TakeoffToolbarComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: PrimaryDrawingButtonStateService, useFactory: () => primaryDrawingButtonStateServiceStub },
+        { provide: DetachedWindowService, useFactory: () => detachedWindowServiceStub },
+      ],
     }).compileComponents();
   }));
 
@@ -111,6 +126,26 @@ describe('TakeoffToolbarComponent', () => {
         const nextButton = fixture.debugElement.query(By.css('#nextButton')).nativeElement;
 
         expect(nextButton).toBeDefined();
+      });
+
+      it('should not show detach primary drawing button if allowCombinePrimaryDrawing is false', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.allowCombinePrimaryDrawing = false;
+        fixture.detectChanges();
+
+        const detachPrimaryDrawingButton = fixture.debugElement.query(By.css('#detachPrimaryDrawingButton'));
+
+        expect(detachPrimaryDrawingButton).toBeNull();
+      });
+
+      it('should show detach primary drawing button if allowCombinePrimaryDrawing is true', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.allowCombinePrimaryDrawing = true;
+        fixture.detectChanges();
+
+        const detachPrimaryDrawingButton = fixture.debugElement.query(By.css('#detachPrimaryDrawingButton'));
+
+        expect(detachPrimaryDrawingButton).toBeDefined();
       });
     });
   });
@@ -317,6 +352,29 @@ describe('TakeoffToolbarComponent', () => {
 
       expect(fixture.componentInstance.hvacTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.HVAC);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.HVAC);
+    });
+  });
+
+  describe('onPrimaryDrawingCombined', () => {
+    it('should emit primaryDrawingCombined when onPrimaryDrawingCombined is called', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.detectChanges();
+      const spy =spyOn(fixture.componentInstance.primaryDrawingCombined, 'emit');
+
+      fixture.componentInstance.onPrimaryDrawingCombined();
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should emit primaryDrawingCombined when onPrimaryDrawingCombined is called', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.allowCombinePrimaryDrawing = true;
+      fixture.detectChanges();
+      const spy =spyOn(fixture.componentInstance.primaryDrawingCombined, 'emit');
+
+      fixture.componentInstance.onPrimaryDrawingCombined();
+
+      expect(spy).toHaveBeenCalled();
     });
   });
 });
