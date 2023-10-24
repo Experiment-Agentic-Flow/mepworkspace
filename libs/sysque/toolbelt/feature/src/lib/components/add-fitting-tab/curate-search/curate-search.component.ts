@@ -1,6 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { CurateSearchVm } from '../../../models/curate-search-vm';
 import { SelectionVm } from '../../../models/selection-vm';
+import { showAddFittingResultPanelAction } from '../../../+state/toolbelt.actions';
+import { Store } from '@ngrx/store';
 
 @Component({
   selector: 'hcworkspace-curate-search',
@@ -13,7 +15,7 @@ export class CurateSearchComponent {
   isSearchButtonDisabled: boolean = true;
   showClearButton = true;
 
-  constructor() {
+  constructor(private store: Store) {
    this.curateSearchVm = new CurateSearchVm();
   }
 
@@ -31,6 +33,7 @@ export class CurateSearchComponent {
 
   onSearchClick() {
     console.log(this.curateSearchVm);
+    this.store.dispatch(showAddFittingResultPanelAction({mode: true}))
   }
 
   setSearchButtonVisibility() {
