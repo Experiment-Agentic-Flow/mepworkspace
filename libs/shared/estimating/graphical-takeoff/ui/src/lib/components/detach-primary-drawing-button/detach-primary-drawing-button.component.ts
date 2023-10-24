@@ -1,6 +1,5 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
 import { Observable } from 'rxjs';
 import { PrimaryDrawingButtonStateService } from '../../application-services/state.service';
@@ -11,9 +10,8 @@ import { PrimaryDrawingButtonStateService } from '../../application-services/sta
   styleUrls: ['./detach-primary-drawing-button.component.scss'],
 })
 export class DetachPrimaryDrawingButtonComponent implements OnInit {
-  @Input() activeDrawing: Drawing;
+  @Input() activeDrawingId: string;
   @Input() allowDetachPrimaryDrawing: boolean = false;
-  @ViewChild('detachButton', { static: true }) detachButton: ElementRef<HTMLAnchorElement>;
 
   @Output() primaryDrawingDetached = new EventEmitter<void>();
   @Output() primaryDrawingCombined = new EventEmitter<void>();
@@ -40,24 +38,21 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
     if (this.isPrimaryDrawingWindowDetached) {
       return;
     }
-
-    const drawingId = this.activeDrawing?.id;
-    if (!drawingId) {
+    if (!this.activeDrawingId) {
       return;
     }
-
     const url = this.router.serializeUrl(
       this.router.createUrlTree(['primary-drawing'], {
         queryParams: {
-          drawingId,
+          activeDrawingId: this.activeDrawingId,
         },
       })
     );
-    this.primaryDrawingDetached.emit();
     this.detachedWindowService.setIsPrimaryDrawingWindowDetached(true);
+    this.primaryDrawingDetached.emit();
 
     const detachedWindow = window.open(url, '_blank');
-    detachedWindow['stateOptions'] = { activeDrawingId: drawingId, isPrimaryDrawingDetached: true };
+    detachedWindow['stateOptions'] = { activeDrawingId: this.activeDrawingId, isPrimaryDrawingDetached: true };
   }
 
   combinePrimaryDrawingWindow() {
