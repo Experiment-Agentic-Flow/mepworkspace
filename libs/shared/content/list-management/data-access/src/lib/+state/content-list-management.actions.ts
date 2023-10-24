@@ -42,12 +42,16 @@ export const itemsLoadedSuccess = createAction(
 
 export const listDeleted = createAction('[Content List Management] List Deleted', props<{ listId: string }>());
 
-export const listDeletedSuccess = createAction(
-  '[Content List Management] List Deleted Success',
-  props<{ updatedLists: ContentList[] }>()
-);
+export const listDeletedSuccess = createAction('[Content List Management] List Deleted Success');
 
 export const listDeletedFailure = createAction('[Content List Management] List Deleted Failure');
+
+export const listsReloadedSuccess = createAction(
+  '[Content List Management] Lists Reloaded Success',
+  props<{ loadedLists: ContentList[] }>()
+);
+
+export const listsReloadedFailure = createAction('[Content List Management] Lists Reloaded Failure');
 
 export const itemsLoadedFailure = createAction('[Content List Management] Items Loaded Failure');
 

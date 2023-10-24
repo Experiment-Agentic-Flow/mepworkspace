@@ -1,13 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import * as ContentListSelectors from './content-list-management.selectors';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
+import { Store } from '@ngrx/store';
 
 @Injectable()
 export class ContentListManagementEffects {
-  constructor(private readonly actions$: Actions, private contentListManagementService: ContentListManagementService) {}
+  constructor(
+    private readonly actions$: Actions,
+    private store: Store,
+    private contentListManagementService: ContentListManagementService
+  ) {}
 
   categoriesUpdated$ = createEffect(() =>
     this.actions$.pipe(
@@ -86,13 +92,30 @@ export class ContentListManagementEffects {
       ofType(ContentListManagementActions.listDeleted),
       switchMap((action) =>
         this.contentListManagementService.deleteList(action.listId).pipe(
-          map((lists) => {
-            return ContentListManagementActions.listDeletedSuccess({
-              updatedLists: lists,
-            });
+          map(() => {
+            return ContentListManagementActions.listDeletedSuccess();
           }),
           catchError(() => {
             return of(ContentListManagementActions.listDeletedFailure());
+          })
+        )
+      )
+    )
+  );
+
+  listsReloaded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.listDeletedSuccess),
+      withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
+      switchMap(([_, categories]) =>
+        this.contentListManagementService.loadLists(categories).pipe(
+          map((lists) => {
+            return ContentListManagementActions.listsReloadedSuccess({
+              loadedLists: lists,
+            });
+          }),
+          catchError(() => {
+            return of(ContentListManagementActions.listsReloadedFailure());
           })
         )
       )
