@@ -13,6 +13,8 @@ import { RemoveSystemDialog } from "./dialogs/remove-system-dialog";
 import { ConfigurationLocationDialog } from "./dialogs/configuration-location-dialog";
 import { PlaceCouplingDialog } from "./dialogs/place-coupling-dialog";
 import { CovertSystemDialog } from "./dialogs/covert-system-dialog";
+import { ApplyConduitIdDialog } from "./dialogs/apply-conduit-id-dialog";
+import { ApplyEquipmentIdDialog } from "./dialogs/apply-equipment-id-dialog";
 
 export abstract class PopupDialogCreator {
   
@@ -83,5 +85,21 @@ export class ConvertSystemDialogCreator extends PopupDialogCreator {
     
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
        return new CovertSystemDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for Apply Conduit Id Dialog
+export class ApplyConduitIdDialogCreator extends PopupDialogCreator {
+    
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+       return new ApplyConduitIdDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for Apply Equipment Id Dialog
+export class ApplyEquipmentIdDialogCreator extends PopupDialogCreator {
+    
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+       return new ApplyEquipmentIdDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
