@@ -1,5 +1,5 @@
 import { Component, Input } from "@angular/core";
-import { AlternateItem } from "../../model/alternate-item.model";
+import { ItemDetails } from "../../model/item-details.model";
 
 @Component({
   selector: 'mep-alternate-dialog',
@@ -7,15 +7,12 @@ import { AlternateItem } from "../../model/alternate-item.model";
   styleUrls: ['./alternate-dialog.component.scss'],
 })
 export class AlternateDialogComponent {
-
-  @Input() isDialogVisible: boolean;
-  @Input() alternateItem: AlternateItem;
+  @Input() title: string;
+  @Input() itemDetails: ItemDetails;
 
   readonly translationBaseSelector = 'alternateDialog';
 
-  constructor() { }
-
   displayValue(value: string) {
-    return value !== undefined ? value : '-';
+    return (value !== undefined && value !== null) ? value : '-';
   }
  }

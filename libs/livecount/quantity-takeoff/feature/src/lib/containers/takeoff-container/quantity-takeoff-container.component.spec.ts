@@ -60,6 +60,7 @@ describe('TakeoffContainerComponent', () => {
     quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
       activeQuantityChanged$: EMPTY,
       takeoffItemQuantitiesDetails$: EMPTY,
+      quantityValueCleared$: EMPTY
     });
     spyOnAllFunctions(quantityTakeoffItemQuantitiesFacade);
 
@@ -301,6 +302,23 @@ describe('TakeoffContainerComponent', () => {
     expect(component.quantitiesResolvedWithAnnotation).toBeFalsy();
   });
 
+  it('should reset current takeoff when quantity value is cleared', () => {
+    quantityTakeoffItemQuantitiesFacade.quantityValueCleared$ = of({quantityName: "count"  });
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: 'count',
+      annotationType: QuantityAnnotationType.count,
+    });
+    createComponent();
+    fixture.detectChanges();
+
+    const toolsProvider = TestBed.inject(ToolsProvider);
+    const expectedTakeoffTool = {
+      ...toolsProvider.manualCountTakeoffAnnotation,
+      tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'desc' },
+    };
+    expect(canvasManager.setTakeoffTool).toHaveBeenCalledTimes(2);
+  });
+
   it('should reset current takeoff when quantity takeoff has committed', () => {
     quantityTakeoffFacade.quantityTakeoffCommitted$ = of(<any>{ id: '1' });
 
@@ -380,7 +398,7 @@ describe('TakeoffContainerComponent', () => {
     } as LegacyAnnotationGroup;
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
-    expect(quantityTakeoffItemQuantitiesFacade.perimeterUpdated).toHaveBeenCalledWith({
+    expect(quantityTakeoffFacade.updateQuantityTakeoffPerimeter).toHaveBeenCalledWith({
       quantityTakeoffId: 'new-guid-1',
       value: 12,
       annotationId: annotationGroup.id,
@@ -401,7 +419,7 @@ describe('TakeoffContainerComponent', () => {
     } as LegacyAnnotationGroup;
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
-    expect(quantityTakeoffItemQuantitiesFacade.elementSurfaceAreaUpdated).toHaveBeenCalledWith({
+    expect(quantityTakeoffFacade.updateQuantityTakeoffElementSurfaceArea).toHaveBeenCalledWith({
       quantityTakeoffId: 'new-guid-1',
       value: 33,
       annotationId: annotationGroup.id,
