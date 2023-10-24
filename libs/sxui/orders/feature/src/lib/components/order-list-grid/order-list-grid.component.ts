@@ -9,8 +9,7 @@ import { defaultMEPGridOptions, MEPGridOptions, MEPToolbarOptions } from '@hcwor
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Router } from '@angular/router';
+import { defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -33,8 +32,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   constructor(
     private gridConfig: OrderListGridConfig,
     private translocoService: TranslocoService,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-    private router: Router
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService
   ) {}
 
   ngOnInit(): void {
@@ -64,21 +62,20 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
       visible: true,
       items: [
         {
+          ...defaultLabelToolbarItem,
           id: 'quotesAndOrdersCardTitle',
           text: this.translocoService.translate('orders.orderListGrid.title'),
           location: 'before',
           visible: !this.defaultConfiguration
         },
         {
-          ...defaultCustomButtonToolbarItem,
+          ...defaultLinkWithImageToolbarItem,
           id: 'showAllQuotesAndOrders',
-          templateCssClass: 'theme-button-primary',
           location: 'after',
+          imageSrc: 'assets/icons/show-all.svg',
           text: this.translocoService.translate('orders.orderListGrid.showAll'),
           visible: !this.defaultConfiguration,
-          itemClicked: () => {
-            this.router.navigate(['orders/quoteandorderlist']);
-          }
+          url: '/orders/quoteandorderlist'
         }
       ]
     } as MEPToolbarOptions,
