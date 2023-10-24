@@ -24,10 +24,6 @@ export class EditAssemblyPanelComponent  {
     this.currency$ = this.stateService.currency$;
   }
 
-  // onTakeoffCommitted() {
-  //   //TODO: Implement
-  // }
-
   onAddAssemblyItemClicked() {
     this.isAssemblyItemSearchVisible = true;
   }

@@ -101,6 +101,7 @@ export class DimensionsGridColumnDefinition {
       // this min is set for not allowing user to add negative values
       min: 0,
       showSpinButtons: false,
+      valueChangeEvent: 'keyup',
       onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
       onPaste: (event) => this.properiesConfigurationService.pasteEvent(event, MeasurementType.Length, /[^0-9]/g)
     };
