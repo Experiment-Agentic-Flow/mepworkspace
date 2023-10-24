@@ -2,7 +2,7 @@
     <br>
     <label>{{ getStringSupports() }}</label>
 
-    <label class="marginLeft60px">{{ getStringNumberOfSupports() }}</label>
+    <label style="margin-left:60px;">{{ getStringNumberOfSupports() }}</label>
     &nbsp;
     <select [(ngModel)]="noOfSupports" (change)="onUpdateNoOfSupports()">
       <option *ngFor="let item of noOfSupportsOptions!.availableOptions" [ngValue]="item.value" [selected]="item.value == noOfSupports">
@@ -13,5 +13,6 @@
     &nbsp;&nbsp;&nbsp;&nbsp;
     <label>{{ getStringNumberOfCircuitsPerSupport() }}</label>
     &nbsp;
-    <input class="width70" type="text" [(ngModel)]="numberOfCircuitsPerSupport" name="NumberOfCircuitsPerSupport" [disabled]="true" />
+    <input type="text" [(ngModel)]="numberOfCircuitsPerSupport" name="NumberOfCircuitsPerSupport" [disabled]="true"
+      style="width:70px;"/>
 </div>
