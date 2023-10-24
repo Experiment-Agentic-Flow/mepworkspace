@@ -34,7 +34,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byMissingLaborButton = By.Id("missingLaborViewBtn");
     private By _byMissingPriceButton = By.Id("missingPriceViewBtn");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
-    private By _byNoDrawing = By.CssSelector("[data-test-group-header='drawingId']");
+    private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
     private By _byNotificationIcon = By.Id("summary-notifications-toolbar-item");
     private By _byPriceQuantity = By.CssSelector("[data-test-field='priceQuantity']");
     private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
@@ -117,9 +117,11 @@ namespace hcui_e2e.Pages.Summary
 
     public string ReturnTextForDrawingFilter(int i)
     {
-      string text = ActionsHelper.ReturnText(_byNoDrawing, index: i);
+      string text = ActionsHelper.ReturnText(_byDrawingGroupHeader, index: i);
       return text;
     }
+
+    public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
 
     public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
 
