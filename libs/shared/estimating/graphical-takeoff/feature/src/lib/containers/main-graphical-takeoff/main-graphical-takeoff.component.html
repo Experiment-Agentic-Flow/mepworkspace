@@ -8,7 +8,7 @@
   >
   </mep-drawing-tab>
   <mep-detach-primary-drawing-button
-    [activeDrawing]="activeDrawing"
+    [activeDrawingId]="activeDrawing?.id"
     [allowDetachPrimaryDrawing]="true"
     (primaryDrawingDetached)="onPrimaryDrawingDetached()"
   ></mep-detach-primary-drawing-button>
