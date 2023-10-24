@@ -1,4 +1,3 @@
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -11,6 +10,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const setCurrentAnnotationGroup = createAction(
@@ -133,9 +133,6 @@ export const annotationWorkspaceDetailScaleChanged = createAction(
   (detailScale: Scale) => ({ detailScale })
 );
 export const annotationNoteTextChanged = createAction('[Annotations] Note text Changed', (text: string) => ({ text }));
-export const annotationPointTextChanged = createAction('[Annotations] Point text Changed', (pointText: string) => ({
-  pointText,
-}));
 
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
@@ -277,7 +274,11 @@ export const linkAnnotationGroup = createAction(
 
 export const linkAnnotationSuccess = createAction(
   '[Annotations] Link Annotation Success',
-  ( estimateLineItemId: string, annotationGroupId: string, itemDescription: string ) => ({estimateLineItemId, annotationGroupId, itemDescription})
+  (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
+    estimateLineItemId,
+    annotationGroupId,
+    itemDescription,
+  })
 );
 
 export const unlinkTakeoffs = createAction(
@@ -406,7 +407,8 @@ export const deleteAnnotationGroupsByItemIdsSuccess = createAction(
 );
 
 export const deleteAnnotationGroupsByItemIdsError = createAction(
-  '[Annotations] Delete Annotation Groups By Item ids Error');
+  '[Annotations] Delete Annotation Groups By Item ids Error'
+);
 
 const allAnnotationActions = union({
   setCurrentAnnotationGroup,
@@ -438,7 +440,6 @@ const allAnnotationActions = union({
   includeInCount,
   includeInLength,
   annotationNoteTextChanged,
-  annotationPointTextChanged,
   annotationWorkspaceLabelChanged,
   annotationWorkspaceDetailScaleChanged,
   saveAnnotationGroups,
