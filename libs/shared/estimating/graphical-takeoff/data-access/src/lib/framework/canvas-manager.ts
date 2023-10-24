@@ -1253,7 +1253,11 @@ export class CanvasManager {
       ['pointText'].includes(propKey)
     ) {
       // can't update pointText only if the style is changed and circle is uncounted
-      return properties.styleId ? (initialObj.styleId === properties.styleId ? true : initialObj.counted) : true;
+      return properties.styleId
+        ? initialObj.styleId === properties.styleId
+          ? true
+          : initialObj.counted || !properties.pointText
+        : true;
     }
 
     return true;
