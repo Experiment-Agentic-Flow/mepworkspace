@@ -74,8 +74,8 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
         translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
       {
-        key: Catalog.Upc,
-        translation: this.translocoService.translate(`source.${Catalog.Upc}`),
+        key: Catalog.UpcCode,
+        translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
       },
     ];
 
