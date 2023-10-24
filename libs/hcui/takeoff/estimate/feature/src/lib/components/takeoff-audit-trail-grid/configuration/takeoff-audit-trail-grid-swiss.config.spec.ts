@@ -108,8 +108,8 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
         translation: translocoService.translate(`source.${Catalog.LuckinsIGH}`),
       },
       {
-        key: Catalog.Upc,
-        translation: translocoService.translate(`source.${Catalog.Upc}`),
+        key: Catalog.UpcCode,
+        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
       },
     ];
 

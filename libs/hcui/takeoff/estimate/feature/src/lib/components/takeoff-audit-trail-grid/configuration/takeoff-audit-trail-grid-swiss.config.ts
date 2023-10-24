@@ -60,8 +60,8 @@ export class TakeoffAuditTrailGridSwissConfig {
         translation: this.translocoService.translate(`source.${Catalog.LuckinsIGH}`),
       },
       {
-        key: Catalog.Upc,
-        translation: this.translocoService.translate(`source.${Catalog.Upc}`),
+        key: Catalog.UpcCode,
+        translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
       },
     ];
     return sourceFilterValues;

@@ -61,8 +61,8 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
         translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        key: Catalog.Upc,
-        translation: this.translocoService.translate(`source.${Catalog.Upc}`),
+        key: Catalog.UpcCode,
+        translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
       },
     ];
     return sourceFilterValues;
