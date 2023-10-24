@@ -1,0 +1,42 @@
+<div id="viewSelector" class="row" *transloco="let t; read: 'mepGridViewsFeature.viewSelector'">
+  <label class="col-2 view-label">{{ t('label') }}:</label>
+  <div class="col-auto">
+    <ng-select
+      [(ngModel)]="selectedView"
+      [clearable]="false"
+      [searchable]="false"
+      [items]="viewGroups"
+      groupBy="childItems"
+      (change)="viewSelectionChange($event)"
+    >
+      <ng-template ng-label-tmp let-item="item">
+        <span id="{{ item.id }}" class="view-name">{{ item.name }}</span>
+        <span *ngIf="isGridEdited$ | async" id="editedTag" class="edited-tag">
+          {{ t('edited') }}
+        </span>
+      </ng-template>
+
+      <ng-template ng-optgroup-tmp let-item="item">
+        <div (click)="toggleViewGroup(item)">
+          <i *ngIf="!item.expanded" class="menu-toggle-arrow center ticons ticons-arrow_next"></i>
+          <i *ngIf="item.expanded" class="menu-toggle-arrow center ticons ticons-arrow_drop_down"></i>
+
+          <span class="view-group-header"> {{ item.headerName }} </span>
+          <span class="grouped-views-count"> ({{ item.childItems.length }})</span>
+        </div>
+      </ng-template>
+
+      <ng-template ng-option-tmp let-item="item" let-item$="item$">
+        <div *ngIf="item$.parent.value.expanded" class="option-div">
+          <span id="{{ item.id }}" class="view-name"
+            >{{ item.name }}
+            <span *ngIf="(isGridEdited$ | async) && selectedView.id == item.id" id="editedTag" class="edited-tag">
+              {{ t('edited') }}
+            </span>
+          </span>
+          <i *ngIf="selectedView.id == item.id" class="selected-check ticons ticons-check"></i>
+        </div>
+      </ng-template>
+    </ng-select>
+  </div>
+</div>

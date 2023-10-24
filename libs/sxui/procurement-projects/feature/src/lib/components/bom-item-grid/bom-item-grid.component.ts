@@ -287,6 +287,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         supplierPrice: result.pricing.supplierPrice,
         unitPrice: result.pricing.unitPrice,
         costCode: result.workBreakdown.costCode,
+        isAlternate: result.isAlternate,
+        originalItem: {
+          ...result.originalItem,
+          itemDescription: result.originalItem?.description,
+          manufacturer: result.originalItem?.manufacturerName
+        }
       };
 
       bomLines.push(bomLine);
@@ -337,7 +343,15 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         id: 'bom-delete-item',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomLinesButton.text`),
         imageSrc: 'assets/shared/images/delete-item.svg',
-        itemClicked: () => this.onDeleteBomLineClicked(),
+        itemClicked: () => {
+          if (this.canDeleteBomLines === BomItemDeleteModalEnum.Allowed
+            && this.selectedRows$.value.length === (this.gridOptions.dataSource as any).length
+          ) {
+            this.displayDeleteBomDialog();
+          } else {
+            this.onDeleteBomLineClicked();
+          }
+        },
         tooltipText$: this.selectedRows$
           .asObservable()
           .pipe(
@@ -576,7 +590,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.projectsFacade.isDeleteBomLinesSuccess$
       .pipe(
         take(1),
+        filter((isSuccess) => !!isSuccess),
         switchMap(() => this.projectsFacade.bomLines$),
+        take(1),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((bomLines) => {
@@ -599,6 +615,44 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private displayErrorMessage() {
     this.toastService.error(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteBomLinesMessage.failure`));
+  }
+
+  private displayDeleteBomDialog() {
+    const dialogKey = `${this.bomGridTranslationKey}.deleteEntireBomDialog`;
+    let title = this.translocoService.translate(`${dialogKey}.title`);
+    let message = this.translocoService.translate(`${dialogKey}.message`);
+    const icon = `assets/shared/images/delete-item-white.svg`;
+    let result: { afterClosed$: Observable<boolean> };
+    const primaryButtonText = this.translocoService.translate(`${dialogKey}.delete`);
+    result = this.displayDialog(title, message, icon, primaryButtonText);
+
+    result?.afterClosed$
+      .pipe(
+        filter((isSuccess) => !!isSuccess),
+        take(1)
+      )
+      .subscribe(() => {
+        const bomLineIds = this.selectedRows$.getValue().map((row) => row.id);
+        this.deleteBomLines(bomLineIds);
+        this.deleteBom(this.selectedBom.id);
+      });
+  }
+
+  private deleteBom(selectedBomId: string) {
+    this.projectsFacade.deleteBom(selectedBomId);
+
+    this.projectsFacade.isDeleteBomSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.success(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteEntireBomDialog.success`));
+        this.router.navigate(['/bomlist'])
+      });
+
+    this.projectsFacade.isDeleteBomFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.error(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteEntireBomDialog.failure`))
+      });
   }
 
   onCloseEditDialogPopup() {
