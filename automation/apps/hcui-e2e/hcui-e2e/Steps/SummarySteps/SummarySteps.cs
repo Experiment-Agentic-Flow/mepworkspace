@@ -16,6 +16,7 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using System.Collections;
 using System.Linq;
+using System;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
@@ -114,6 +115,15 @@ namespace hcui_e2e.Steps.SummarySteps
     public void ThenTheCountOnlyAssemblyItemIsDisplayedInSummaryGrid()
     {
       var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[8], summaryDataList[9], summaryDataList[10] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
+    }
+
+    [Then(@"the summary grid is displayed with no grouping header")]
+    public void ThenTheSummaryGridIsDisplayedWithNoGroupingHeader()
+    {
+      Assert.True(_summaryPage.IsDrawingFilterInvisible());
+      Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+      var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
     }
 

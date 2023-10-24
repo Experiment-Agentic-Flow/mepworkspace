@@ -29,16 +29,16 @@ namespace hcui_e2e.Steps.SummarySteps
       _waitHelper = waitHelper;
     }
 
-    [Then(@"the summary grid is displayed with all the Drawings")]
-    public void ThenTheSummaryGridIsDisplayedWithAllTheDrawings()
+    [Then(@"the summary grid grouping is displayed with all the Drawings")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithAllTheDrawings()
     {
       var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[25], summaryDataList[24], summaryDataList[23] };
       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithGrouping(_countBasedAssemblyItem);
       _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[25].TotalLaborInFooter, summaryDataList[25].TotalPriceInFooter, false);
     }
 
-    [Then(@"the summary grid is displayed with Drawing")]
-    public void ThenTheSummaryGridIsDisplayedWithDrawing()
+    [Then(@"the summary grid grouping is displayed with No Drawing")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithNoDrawing()
     {
       var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[24] };
       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithGrouping(_countBasedAssemblyItem);
