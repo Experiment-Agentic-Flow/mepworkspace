@@ -2,13 +2,12 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, ItemMeasureType, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyTakeoffDetailFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
@@ -20,7 +19,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
-    const assemblyTakeoffDetailFacade = MockService(AssemblyTakeoffDetailFacade, {
+    const assemblyFacade = MockService(AssemblyFacade, {
       assemblyType$: assemblyTypeSubject,
       assemblyCatalog$: assemblyCatalogSubject,
     });
@@ -34,7 +33,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
       declarations: [
         AssemblyTakeoffDetailComponent,
         MockComponent(ItemDescriptionComponent),
@@ -44,11 +43,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useValue: stateServiceSpy },
-        Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
-    TestBed.overrideProvider(AssemblyTakeoffDetailFacade, { useFactory: () => assemblyTakeoffDetailFacade });
+    TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
   }));
 
   const setupFixture = () => {
@@ -175,7 +173,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       it('should validate when the assembly is customized regardless of the description having been edited', () => {
         const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
-        const assemblyFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
         assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
 
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
@@ -364,33 +362,42 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       expect(coreTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled();
     });
+
+    it('should set isFocused on true for takeoff measure component', () => {
+      const fixture = setupFixture();
+      const takeoffMeasureComponent = fixture.debugElement
+        .query(By.directive(TakeoffMeasureComponent))
+        .injector.get(TakeoffMeasureComponent);
+
+      expect(takeoffMeasureComponent.isFocused).toBeTrue();
+    });
   });
 
   describe('countChanged', () => {
-    it('should emit count changed to assemblyTakeoffDetailFacade and update count', () => {
-      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
-      spyOn(assemblyTakeoffDetailFacade, 'countChanged');
+    it('should emit count changed to AssemblyFacade and update count', () => {
+      const assemblyFacade = TestBed.inject(AssemblyFacade);
+      spyOn(assemblyFacade, 'countChanged');
 
       const fixture = setupFixture();
       const component = fixture.componentInstance;
 
       component.countChanged(4);
 
-      expect(assemblyTakeoffDetailFacade.countChanged).toHaveBeenCalledWith(4);
+      expect(assemblyFacade.countChanged).toHaveBeenCalledWith(4);
     });
   });
 
   describe('lengthChanged', () => {
-    it('should emit length changed to assemblyTakeoffDetailFacade and update length', () => {
-      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
-      spyOn(assemblyTakeoffDetailFacade, 'lengthChanged');
+    it('should emit length changed to AssemblyFacade and update length', () => {
+      const assemblyFacade = TestBed.inject(AssemblyFacade);
+      spyOn(assemblyFacade, 'lengthChanged');
 
       const fixture = setupFixture();
       const component = fixture.componentInstance;
 
       component.lengthChanged(7.77);
 
-      expect(assemblyTakeoffDetailFacade.lengthChanged).toHaveBeenCalledWith(7.77);
+      expect(assemblyFacade.lengthChanged).toHaveBeenCalledWith(7.77);
     });
   });
 

@@ -1,17 +1,22 @@
 import { Component, Input } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { ControlValueAccessor, FormGroup, Validator } from '@angular/forms';
 import { FormlyFieldConfig, FormlyFormOptions } from '@ngx-formly/core';
 import { CustomNumberInput } from '../../models/custom-number-input';
+import { FieldsService } from '../../services/fields.service';
 
 @Component({
   selector: 'mep-dynamic-form',
   templateUrl: './mep-dynamic-form.component.html',
   styleUrls: ['./mep-dynamic-form.component.scss'],
+  providers: [FieldsService],
 })
-export class MepDynamicFormComponent{
+export class MepDynamicFormComponent {
   @Input() form : FormGroup;
+  fields: FormlyFieldConfig[] = [];
+  model: any = {};
 
-  constructor() {
+  constructor(private fieldsService: FieldsService) {
+    this.fields = this.fieldsService.getFields();
   }
 
   formModel = {};
@@ -20,39 +25,4 @@ export class MepDynamicFormComponent{
       customState: false,
     },
   };
-
-  //See the Readme file for more details on how the following json object is configured
-  //This will be provided by an input or service in later stories
-  fields: FormlyFieldConfig[] = [
-    {
-      fieldGroupClassName: 'field-group',
-      fieldGroup: [
-        {
-          key: 'w1',
-          type: 'customNumberInput', //custom input type uses the custom wrapper, this is configured in the SharedUserInterfaceMepDynamicFormModule
-          props: {
-            id: 'w1',
-            label: 'W1',
-            defaultValue: 10,
-            numberFormat: '#,###.##',
-            maxIntegerDigits: 5,            
-          } as CustomNumberInput,
-        },
-        {
-          key: 'h1',
-          type: 'customNumberInput',
-          props: {
-            id: 'h1',
-            label: 'H1',
-            maxIntegerDigits: 4,        
-            defaultValue: 20,
-            numberFormat: {
-              type: "fixedPoint",
-              precision: 2 //Will always show 2 decimal places
-            } 
-          } as CustomNumberInput,
-        },
-      ],
-    },
-  ];
 }

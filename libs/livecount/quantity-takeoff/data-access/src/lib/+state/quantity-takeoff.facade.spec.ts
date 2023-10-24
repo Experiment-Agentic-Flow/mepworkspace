@@ -24,7 +24,7 @@ describe('QuantityTakeoffFacade', () => {
 
   describe('quantityTakeoffItem$', () => {
     it('should provide the quantity takeoff item in state', () => {
-      const expectedItemDetails = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.manual, estimateId: '1' };
+      const expectedItemDetails = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.other, estimateId: '1' };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffQuery.getQuantityTakeoff, expectedItemDetails);
 
@@ -62,7 +62,7 @@ describe('QuantityTakeoffFacade', () => {
   });
 
   describe('onAddQuantityTakeoffButtonClick', () => {
-    it('should dispatch action to set item decsription unique error', () => {
+    it('should dispatch action to activate quantity takeoff panel', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
@@ -74,8 +74,8 @@ describe('QuantityTakeoffFacade', () => {
   });
 
   describe('commitSuccess', () => {
-    it('should dispatch action to set item decsription unique error', () => {
-      const itemDetails = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.manual, estimateId: '1' };
+    it('should dispatch quantity takeoff commit success action', () => {
+      const itemDetails = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.other, estimateId: '1' };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffQuery.getQuantityTakeoff, itemDetails);
       const dispatchSpy = spyOn(storeMock, 'dispatch');

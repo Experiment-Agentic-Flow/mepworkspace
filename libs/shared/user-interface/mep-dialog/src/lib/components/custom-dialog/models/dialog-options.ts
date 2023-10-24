@@ -3,6 +3,7 @@ import cloneDeep from 'lodash/cloneDeep';
 export interface MEPDialogOptions {
   title?: string;
   message?: string;
+  icon?: string;
   primaryButtonText?: string;
   secondaryButtonText?: string;
   isCloseDisabled?: boolean;

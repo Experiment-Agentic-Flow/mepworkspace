@@ -140,7 +140,7 @@
             [variables]="variables" 
             [formulaMetaData]="formulaMetaData" 
             (onChanges)="onFormulaChanged($event)"
-            (onSelect)="formulaDefinitionSelected($event)"
+            (onSelect)="formulaDefinitionSelected()"
             [isDisable]="nameLogic.hasError" 
           ></twineworkspace-edit-formula-definition>
          </div>
@@ -152,7 +152,7 @@
     <div class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 250px);">
       <div class="card h-100 mw-100">
 
-        <div *ngIf="showEditVariablePanel" class="scroll-box">
+        <div *ngIf="showEditVariablePanel" class="container">
           <edit-variable
             [id]="editVariableId"
             [variableToEdit]="selectedVariable"
@@ -164,7 +164,7 @@
           ></edit-variable>
         </div>
 
-        <div *ngIf="showCalculatorPanel" class="scroll-box">
+        <div *ngIf="showCalculatorPanel" class="container">
           <twineworkspace-takeoff-calculator  
             #takeoffCalculator                    
             [isActive]="true"

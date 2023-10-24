@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output} from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AboutInfo } from '../../../models/about-info';
 
 @Component({
@@ -8,7 +8,7 @@ import { AboutInfo } from '../../../models/about-info';
 })
 
 export class AboutDialogComponent {
-  @Input() data: AboutInfo ;
+  @Input() data: AboutInfo;
   @Input() visible: boolean;
   @Input() title: string;
   @Input() width: number;
@@ -20,8 +20,8 @@ export class AboutDialogComponent {
 
   closeWindow() {
     this.visible = false;
-    this.close.emit();    
+    this.close.emit();
   }
 
-  
+
 }

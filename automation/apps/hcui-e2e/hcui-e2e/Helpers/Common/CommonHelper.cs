@@ -47,7 +47,6 @@ namespace hcui_e2e.Helpers.Common
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
     private DrawingsHelper _lcuiDrawingHelper;
     private EstimateHelper _estimateHelper;
-    private EstimateHelper _estimateSetUp;
     private EstimatesPage _estimatesPage;
     private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private FavoritesListsHelper _favoritesListsHelper;
@@ -67,8 +66,6 @@ namespace hcui_e2e.Helpers.Common
     private TakeoffOptionsPage _takeoffOptionsPage;
     private WaitHelper _waitHelper;
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
-    public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public CommonHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
@@ -88,7 +85,6 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper = contentSearchHelper;
       _customItemHelper = customItemHelper;
       _estimateHelper = estimateHelper;
-      _estimateSetUp = estimateHelper;
       _estimatesPage = estimatesPage;
       _favoritesListsHelper = favoritesListsHelper;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
@@ -109,9 +105,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"],
-      _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"],
-      _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
 
@@ -120,9 +114,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"],
-      _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"],
-      _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
@@ -147,7 +139,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithoutDrawings();
@@ -211,7 +203,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _lengthBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithoutDrawings();
@@ -409,7 +401,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithDrawings();
@@ -422,7 +414,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _lengthBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithDrawings();

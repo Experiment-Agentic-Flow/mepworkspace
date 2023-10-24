@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
+import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
 describe('AssemblyItemsGridDefinition', () => {
@@ -83,7 +83,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           allowReordering: false,
-          dataField: 'assemblyItemFrequency',
+          dataField: 'frequency',
           calculateDisplayValue: '',
           width: '15%',
           editorOptions: { format: '#0.00', step: 0 },
@@ -129,9 +129,9 @@ describe('AssemblyItemsGridDefinition', () => {
     it('should check the cellTemplate definition for howMany column', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
 
-      expect(assemblyGridDefinition.howMany.customCellTemplate.templateName).toEqual('assemblyquantitycelltemplate');
+      expect(assemblyGridDefinition.howMany.customCellTemplate.templateName).toEqual('itemQuantityCellTemplate');
       expect(typeof assemblyGridDefinition.howMany.customCellTemplate.component).toEqual(
-        typeof AssemblyQuantityCellTemplateComponent
+        typeof AssemblyItemQuantityCellTemplateComponent
       );
     });
 
@@ -139,7 +139,7 @@ describe('AssemblyItemsGridDefinition', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
 
       expect(assemblyGridDefinition.howOften.customCellTemplate.templateName).toEqual(
-        'assemblyitemfrequencycelltemplate'
+        'itemFrequencyCellTemplate'
       );
       expect(typeof assemblyGridDefinition.howOften.customCellTemplate.component).toEqual(
         typeof AssemblyItemFrequencyCellTemplateComponent

@@ -22,7 +22,7 @@ namespace sxui_e2e.Pages
     private By _byBillingState = By.CssSelector(".state-item");
     private By _byBillingStateDropDownArrow = By.Id("dropDownBillingState");
     private By _byBillingStateEntry = By.Id("inputBillingState");
-    private By _byBreadcrumbBom = By.Id("bomName");
+    private By _byBreadcrumbBom = By.CssSelector("a#bomName");
     private By _byConfirmationButton = By.Id("modalSubmit");
     private By _byConfirmationPopUp = By.Id("modalContainer");
     private By _byContactEmail = By.CssSelector("[data-test-field='inputContactEmail']");
@@ -48,10 +48,14 @@ namespace sxui_e2e.Pages
     private By _byRequiredDateInput = By.Id("inputRequiredByDate");
     private By _byRowSelected = By.CssSelector(".dx-selection");
     private By _bySameAddressAsBilling = By.Id("sameAddressCheckbox");
-    private By _bySaveButton = By.Id("saveOrderButton");
-    private By _bySendOrderButton = By.Id("sendOrderButton");
+    private By _bySaveButton = By.Id("saveButton");
+    private By _bySendButton = By.Id("sendButton");
     private By _byTotalOrderCost = By.Id("totalCostValue");
     private By _byTotalOrderQuantity = By.Id("totalQuantityValue");
+    private By _bySendQuoteToastSuccess = By.Id("sendQuoteToastSuccess");
+    private By _bySendQuoteToastError = By.Id("sendQuoteToastError");
+    private By _bySendOrderToastSuccess = By.Id("sendOrderToastSuccess");
+    private By _bySendOrderToastError = By.Id("sendOrderToastError");
 
     #endregion By Locators
 
@@ -79,7 +83,7 @@ namespace sxui_e2e.Pages
 
     public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
 
-    public void ClickSendOrderButton() => ActionsHelper.Click(_bySendOrderButton);
+    public void ClickSendOrderButton() => ActionsHelper.Click(_bySendButton);
 
     public void EnterBillingAddress1(string address1)
     {
@@ -175,6 +179,11 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_byTotalOrderCost);
 
+    public void WaitUntilSendQuoteToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendQuoteToastSuccess);
+
+    public void WaitUntilSendOrderToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendOrderToastSuccess);
+
+    
     #endregion Methods
   }
 }

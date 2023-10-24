@@ -33,6 +33,14 @@
   font-weight: 400;
 }
 
+.container {
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-width: 100%;
+  display: inline-block;
+  padding: 0px 0px 0px 0px;
+}
+
 ::placeholder {
   /* Chrome, Firefox, Opera, Safari 10.1+ */
   font-style: italic;

@@ -197,10 +197,9 @@ export class LoginOrchestrationEffects {
         ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
         ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
       ),
-      withLatestFrom(this.licenseFacade.featureFlagData$, this.licenseFacade.license$),
-      mergeMap(([action, featureFlagData, license]) => {
+      withLatestFrom(this.licenseFacade.license$),
+      mergeMap(([action, license]) => {
         if (
-          featureFlagData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
           this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,

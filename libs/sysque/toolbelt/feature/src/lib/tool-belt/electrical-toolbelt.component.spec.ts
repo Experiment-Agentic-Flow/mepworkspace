@@ -21,6 +21,10 @@ import { AboutInfo } from '../models/about-info';
 import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { AboutDialogComponent } from '../components/workspace/about-dialog/about-dialog.component';
+import { SystemOptions } from '../models/system-options';
+import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
+import { RemoveSystem } from '../models/remove-system';
+import { RemoveSystemComponent } from '../remove-system/remove-system.component';
 
 const initialState = {
   toolItemGroups: [],
@@ -84,13 +88,79 @@ describe('ElectricalToolbelComponent', () => {
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 700;
-    sysquePopupConfig.height = 700;
-    sysquePopupConfig.componentTitle = 'SysQue Electrical';
+    sysquePopupConfig.height = 570;
+    sysquePopupConfig.componentTitle = '';
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
     jest.spyOn(store, 'dispatch');
     component.showSysquePopup(event);
 
     expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  });
+  
+  it('show Popup should dispatch ShowSysquePopupAction', () => {
+    const event = { itemData: { itemName: "Apply Equipment Details" } }; //Create System
+    const sysquePopupConfig = new SysquePopupConfig();
+    const systemOptions = new SystemOptions();
+    systemOptions.buttonLabel = 'Create';
+    sysquePopupConfig.component = SysqueSystemOptionsComponent;
+    sysquePopupConfig.data = systemOptions;
+    sysquePopupConfig.dragEnabled = true;
+    sysquePopupConfig.visible = true;
+    sysquePopupConfig.width = 493;
+    sysquePopupConfig.height = 331;
+    sysquePopupConfig.componentTitle = "Create System";
+    sysquePopupConfig.hideOnOutsideClick = false;
+    sysquePopupConfig.showCloseButton = true;
+    jest.spyOn(store, 'dispatch');
+    component.showSysquePopup(event);
+
+    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));    
+  });
+
+  it('show Popup should dispatch ShowSysquePopupAction', () => {
+    const event = { itemData: { itemName: "Code Checking" } }; //Rename System
+    const sysquePopupConfig = new SysquePopupConfig();
+    const systemOptions = new SystemOptions();
+    systemOptions.buttonLabel = 'Apply';
+    sysquePopupConfig.component = SysqueSystemOptionsComponent;
+    sysquePopupConfig.data = systemOptions;
+    sysquePopupConfig.dragEnabled = true;
+    sysquePopupConfig.visible = true;
+    sysquePopupConfig.width = 493;
+    sysquePopupConfig.height = 331;
+    sysquePopupConfig.componentTitle = "Rename System";
+    sysquePopupConfig.hideOnOutsideClick = false;
+    sysquePopupConfig.showCloseButton = true;
+    jest.spyOn(store, 'dispatch');
+    component.showSysquePopup(event);
+
+    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  });
+  
+  it('show Popup should dispatch ShowSysquePopupAction', () => {
+    const event = { itemData: { itemName: "Go To System" } }; //Remove System
+    const sysquePopupConfig = new SysquePopupConfig();
+    const removeSystem = new RemoveSystem();
+    removeSystem.msgSystemName = 'XYZ';
+    sysquePopupConfig.component = RemoveSystemComponent;
+    sysquePopupConfig.data = removeSystem;
+    sysquePopupConfig.dragEnabled = true;
+    sysquePopupConfig.visible = true;
+    sysquePopupConfig.width = 493;
+    sysquePopupConfig.height = 267;
+    sysquePopupConfig.componentTitle = 'Remove System';
+    sysquePopupConfig.hideOnOutsideClick = true;
+    sysquePopupConfig.showCloseButton = false;
+    jest.spyOn(store, 'dispatch');
+    component.showSysquePopup(event);
+
+    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  });  
+
+  it('should not dispatch the ShowSysquePopupAction when dialog is null', () => {
+    jest.spyOn(component.store, 'dispatch');
+    component.showSysquePopup({ itemData: { itemName: 'Test Item' } });
+    expect(component.store.dispatch).not.toHaveBeenCalled();
   });
 });

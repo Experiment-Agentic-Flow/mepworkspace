@@ -15,10 +15,10 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule } from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule, DxScrollViewModule, DxPopupModule } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
-import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
@@ -41,6 +41,9 @@ import { BomOrderCalculationService } from './services/bom-order-calculation.ser
 import { BomSupplierGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-supplier-grouping-template.component';
 import { CreateBomComponent } from './components/create-bom/create-bom.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EditBomLineDialogComponent } from './components/edit-bom-line-dialog/edit-bom-line-dialog.component';
+import { ItemDescriptionCellTemplateComponent } from './components/bom-item-grid/templates/item-description-cell-template.component';
+import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 
 export const projectRoutes: Route[] = [
   {
@@ -94,13 +97,16 @@ export const projectRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
     DxTooltipModule,
+    DxScrollViewModule,
     DxSelectBoxModule,
+    DxPopupModule,
     DxFileUploaderModule,
     SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepAlternateDialogModule
   ],
   declarations: [
     ProjectsComponent,
@@ -118,6 +124,8 @@ export const projectRoutes: Route[] = [
     QuoteAndOrderNotificationCellTemplateComponent,
     BomSupplierGroupingTemplateComponent,
     CreateBomComponent,
+    EditBomLineDialogComponent,
+    ItemDescriptionCellTemplateComponent
   ],
   providers: [
     {

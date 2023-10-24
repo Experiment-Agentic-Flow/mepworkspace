@@ -10,14 +10,13 @@ import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component'
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { toolGroupsData } from '../../../../../toolbelt/data-access/src/lib/domain/data/tool-items.data';
-import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ShowSysquePopupAction } from '../+state/toolbelt.actions';
+import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ShowSysquePopupAction, setAddFittingModeAction, showAddFittingResultPanelAction } from '../+state/toolbelt.actions';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-
+import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
-
 };
 
 describe('AppShellComponent', () => {
@@ -35,7 +34,8 @@ describe('AppShellComponent', () => {
         RotateSegmentComponent,
         DxAccordionComponent,
         DxTemplateDirective,
-        SysquePopupAdDirective
+        SysquePopupAdDirective,
+        SysqueAlertComponent
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
 
@@ -62,9 +62,6 @@ describe('AppShellComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
-
-
   it('should dispatch InitializeToolbeltAccordionGroups, InitializeSystemDef, and InitializeHangerSpecifications on init', () => {
     jest.spyOn(store, 'dispatch');
     component.ngOnInit();
@@ -83,7 +80,7 @@ describe('AppShellComponent', () => {
   });
 
 
-  it.only('OnInit should not resolve resolvePopupVisibility', () => {
+  it('OnInit should not resolve resolvePopupVisibility', () => {
     component.adPopupDirective = <SysquePopupAdDirective>{};
     component.adPopupDirective.viewContainerRef = <ViewContainerRef>{};
     component.adPopupDirective.viewContainerRef.clear = jest.fn();
@@ -94,5 +91,14 @@ describe('AppShellComponent', () => {
     expect(component.config).toBeTruthy();
     
   });
+
+
+  it('should dispatch setAddFittingModeAction and showAddFittingResultPanelAction', () => {
+    jest.spyOn(store, 'dispatch');
+    component.onDoneClick();
+    expect(store.dispatch).toHaveBeenCalledWith(setAddFittingModeAction({mode: false}));
+    expect(store.dispatch).toHaveBeenCalledWith(showAddFittingResultPanelAction({mode: false}));
+  });
+  
 })
 
