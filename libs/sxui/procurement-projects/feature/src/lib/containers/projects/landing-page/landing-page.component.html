@@ -10,11 +10,18 @@
 
     <div id="featureCards" class="cards-container fx-flex fx-layout-column-wrap">
       <div id="quotesAndOrdersCard" class="card">
-        <mep-sxui-order-list-grid [defaultConfiguration]="false"></mep-sxui-order-list-grid>
+        <div class="quotes-orders-container">
+          <mep-sxui-order-list-grid
+            [defaultConfiguration]="false"
+            [orderSummaries]="orderSummaries$ | async">
+          </mep-sxui-order-list-grid>
+        </div>
       </div>
 
       <div id="bomCard" class="card">
-        <mep-sxui-bom-list-grid [defaultConfiguration]="false"></mep-sxui-bom-list-grid>
+        <div class="boms-container">
+          <mep-sxui-bom-list-grid [defaultConfiguration]="false"></mep-sxui-bom-list-grid>
+        </div>
       </div>
     </div>
   </div>

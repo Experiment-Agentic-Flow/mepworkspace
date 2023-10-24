@@ -16,7 +16,7 @@ export class OrderListGridColumnDefinition {
 
   get type() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.type`),
       dataField: 'phaseType',
       name: 'type',
@@ -28,7 +28,7 @@ export class OrderListGridColumnDefinition {
 
   get po() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.po#`),
       dataField: 'number',
       name: 'number',
@@ -46,7 +46,7 @@ export class OrderListGridColumnDefinition {
 
   get supplier() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
       dataField: 'supplier',
       name: 'supplier',
@@ -58,7 +58,7 @@ export class OrderListGridColumnDefinition {
 
   get projectName() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.projectName`),
       dataField: 'projectName',
       name: 'projectName',
@@ -74,7 +74,7 @@ export class OrderListGridColumnDefinition {
 
   get bomName() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.bomName`),
       dataField: 'bomName',
       name: 'bomName',
@@ -90,7 +90,7 @@ export class OrderListGridColumnDefinition {
 
   get needByDate() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.needByDate`),
       dataField: 'requiredByDate',
       name: 'needByDate',
@@ -102,7 +102,7 @@ export class OrderListGridColumnDefinition {
 
   get lastModified() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.lastModified`),
       dataField: 'lastModifiedDate',
       name: 'lastModifiedDate',
@@ -114,7 +114,7 @@ export class OrderListGridColumnDefinition {
 
   get totalOrderAmount() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOrderAmount`),
       dataField: 'totalCost',
       alignment: 'right',
@@ -128,7 +128,7 @@ export class OrderListGridColumnDefinition {
 
   get totalOfItems() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOfItems`),
       dataField: 'totalQuantity',
       alignment: 'right',
@@ -142,7 +142,7 @@ export class OrderListGridColumnDefinition {
 
   get erpSyncStatus() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.erpSyncStatus`),
       dataField: 'erpSyncStatus.value',
       name: 'erpSyncStatus',
@@ -158,7 +158,7 @@ export class OrderListGridColumnDefinition {
 
   get status() {
     return createColumnOptions({
-      allowResizing: true,
+      allowResizing: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
       dataField: 'status',
       name: 'status',

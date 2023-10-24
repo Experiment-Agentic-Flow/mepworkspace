@@ -20,6 +20,7 @@ import { defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcwor
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() orderSummaries: OrderSummaryResponse[];
   @Input() defaultConfiguration = true;
+  @Input() hiddenProjectColumn = true;
 
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
@@ -93,7 +94,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   };
 
   removeProjectNameColumn(): void {
-    if (!this.defaultConfiguration) {
+    if (this.hiddenProjectColumn) {
       this.gridOptions.columns = this.gridOptions.columns.filter(
         (column) => column.dataField !== this.gridConfig.columnDefinitions.projectName.dataField
       );
