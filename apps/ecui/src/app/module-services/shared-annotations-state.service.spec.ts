@@ -37,7 +37,6 @@ describe('SharedAnnotationStateService', () => {
     activeDrawingScale$: of(),
     allCalibratedDrawingScales$: of(),
     selectedId$: of(),
-    scalesLoaded$: of(),
     allDrawingScales$: of(),
     selectedScaleId$: of(),
     selectedScale$: of(),

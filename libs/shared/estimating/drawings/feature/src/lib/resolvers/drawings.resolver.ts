@@ -51,8 +51,8 @@ export class DrawingsResolver  {
     const success$ = zip(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
     ).pipe(
-      switchMapTo(combineLatest([this.drawingsFacade.loaded$, this.drawingsFacade.scalesLoaded$])),
-      filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
+      switchMapTo(combineLatest([this.drawingsFacade.loaded$])),
+      filter(([drawingsLoaded]) => drawingsLoaded),
       switchMapTo(this.drawingsFacade.allDrawings$),
       map((drawings) => {
         if (drawings.filter((x) => x.isDigitalDrawing).length > 0) {
@@ -66,7 +66,7 @@ export class DrawingsResolver  {
 
     const error$ = merge(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError)),
-    ).pipe(switchMap((drawingsError, scaleError) => throwError(drawingsError ? drawingsError : scaleError)));
+    ).pipe(switchMap((drawingsError) => throwError(drawingsError)));
 
     return merge(success$, error$).pipe(take(1));
   }
