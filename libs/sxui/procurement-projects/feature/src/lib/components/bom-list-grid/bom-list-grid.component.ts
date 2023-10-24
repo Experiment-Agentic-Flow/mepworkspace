@@ -1,6 +1,5 @@
-import { imageUrl } from './../../../../../../../teklamep/shared/content-service/src/lib/services/content-service-attributes';
 import { CreateBomComponent } from './../create-bom/create-bom.component';
-import { defaultCustomButtonToolbarItem, defaultCustomHtmlToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCustomButtonToolbarItem, defaultDeleteToolbarItem, defaultLabelToolbarItem, defaultLinkToolbarItem, defaultLinkWithImageToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output, ComponentRef, Input } from '@angular/core';
 import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -153,21 +152,20 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         },
       },
       {
+        ...defaultLabelToolbarItem,
         id: 'bomCardTitle',
         text: this.translocoService.translate('procurementProjects.boms'),
         location: 'before',
         visible: !this.defaultConfiguration
       },
       {
-        ...defaultCustomButtonToolbarItem,
+        ...defaultLinkWithImageToolbarItem,
         id: 'showAllBoms',
         location: 'after',
-        templateCssClass: 'theme-button-primary',
+        imageSrc: 'assets/icons/show-all.svg',
         text: this.translocoService.translate(`${this.bomListGridTranslationKey}.showAll`),
         visible: !this.defaultConfiguration,
-        itemClicked: () => {
-          this.router.navigate(['bomlist']);
-        }
+        url: '/bomlist'
       } as MEPToolbarItem
     ];
   }
