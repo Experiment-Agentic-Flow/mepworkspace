@@ -246,7 +246,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         pngPath: 'mock-png-path',
       } as Drawing) as Observable<Drawing>,
       selectDrawing(drawingId: string) {},
-      loadAllScales() {},
       canDeleteLinkedAnnotations() {},
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing') as any,
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
@@ -4110,7 +4109,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         scaleId: null,
       };
       spyOn(stateService, 'selectDrawing');
-      spyOn(stateService, 'loadAllScales');
 
       createComponent();
       spyOn(component.mainToolbar, 'openScaleSelector');
@@ -4119,7 +4117,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       flush();
 
       expect(stateService.selectDrawing).toHaveBeenCalled();
-      expect(stateService.loadAllScales).toHaveBeenCalled();
     }));
 
     it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
