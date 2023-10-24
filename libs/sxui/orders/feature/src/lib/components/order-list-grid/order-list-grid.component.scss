@@ -38,14 +38,6 @@
   align-items: center;
 }
 
-:host ::ng-deep.dx-toolbar .dx-toolbar-after {
-  display: flex;
-  align-items: center;
-  justify-content: left;
-  right: auto;
-  padding: 0 6px !important;
-}
-
 :host ::ng-deep.dx-datagrid-search-panel {
   margin: 0;
 }

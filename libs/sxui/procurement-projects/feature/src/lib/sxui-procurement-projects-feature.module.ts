@@ -106,7 +106,7 @@ export const projectRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepAlternateDialogModule
+    SharedUserInterfaceMepAlternateDialogModule,
     SxuiOrdersFeatureModule
   ],
   declarations: [
