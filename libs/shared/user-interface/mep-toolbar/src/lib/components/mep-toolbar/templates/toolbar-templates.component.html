@@ -213,7 +213,7 @@
 <div *dxTemplate="let action of 'linkWithImageAction'">
   <div class="link-container" *ngIf="action.visible">
     <div class="row">
-      <a class="link label" id="{{ action.id }}" routerLink="{{ action.url }}" (click)="onItemClicked(action.id, action)"> {{ action.text }}</a>
+      <a class="link-text" id="{{ action.id }}" routerLink="{{ action.url }}" (click)="onItemClicked(action.id, action)"> {{ action.text }}</a>
       <img class="margin-left-5" src="{{ action.imageSrc }}" />
     </div>
   </div>
