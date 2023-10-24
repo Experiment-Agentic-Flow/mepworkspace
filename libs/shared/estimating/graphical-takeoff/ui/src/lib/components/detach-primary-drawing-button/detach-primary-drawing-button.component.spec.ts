@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { PrimaryDrawingButtonStateService } from '../../application-services/state.service';
 import { DetachPrimaryDrawingButtonComponent } from './detach-primary-drawing-button.component';
 
@@ -22,7 +22,7 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
     spyOnAllFunctions(router);
 
     detachedWindowService = MockService(DetachedWindowService, {
-      isPrimaryDrawingWindowDetached$: new BehaviorSubject(false),
+      isPrimaryDrawingWindowDetached$: of(false),
     });
     spyOnAllFunctions(detachedWindowService);
 
@@ -52,10 +52,10 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
       initComponent();
       fixture = TestBed.createComponent(DetachPrimaryDrawingButtonComponent);
       component = fixture.componentInstance;
-      detachedWindowService.setIsPrimaryDrawingWindowDetached(true);
+      detachedWindowService.isPrimaryDrawingWindowDetached$ = of(true);
       fixture.detectChanges();
-      //should uncomment and fix this test
-      // component.activeDrawingId = 'activeDrawingId';
+
+      component.activeDrawingId = 'activeDrawingId';
       const windowOpenSpy = spyOn(window, 'open');
 
       component.detachPrimaryDrawingWindow();
@@ -66,7 +66,8 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
     [undefined, null].forEach((testData) => {
       it(`should exit function when activeDrawingId is null or undefined`, () => {
         initComponent();
-        //  component.isPrimaryDrawingWindowDetached = false;
+        detachedWindowService.isPrimaryDrawingWindowDetached$ = of(false);
+        fixture.detectChanges();
         component.activeDrawingId = testData;
         const windowOpenSpy = spyOn(window, 'open');
 
@@ -79,7 +80,8 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
 
     it('should detach primary drawing window', () => {
       initComponent();
-      // component.isPrimaryDrawingWindowDetached = false;
+      detachedWindowService.isPrimaryDrawingWindowDetached$ = of(false);
+      fixture.detectChanges();
       component.activeDrawingId = 'activeDrawingId';
       const detachedWindow = {} as Window;
       const windowOpenSpy = spyOn(window, 'open').and.returnValue(detachedWindow);

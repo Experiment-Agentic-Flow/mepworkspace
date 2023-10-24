@@ -6,8 +6,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class DetachedWindowService {
   private isPrimaryDrawingWindowDetached = new BehaviorSubject<boolean>(false);
-  public readonly isPrimaryDrawingWindowDetached$: Observable<boolean> =
-    this.isPrimaryDrawingWindowDetached.asObservable();
+  public isPrimaryDrawingWindowDetached$: Observable<boolean> = this.isPrimaryDrawingWindowDetached.asObservable();
 
   constructor() {
     this.getIsPrimaryDrawingWindowDetached();
