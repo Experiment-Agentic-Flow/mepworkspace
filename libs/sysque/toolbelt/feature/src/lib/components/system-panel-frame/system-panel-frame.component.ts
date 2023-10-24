@@ -9,7 +9,7 @@ import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check
 export class SystemPanelFrameComponent {
   isPanelSystem = true;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
-
+ showAddFittingBtn = false;
   //as sample data
   checkBoxConfigs: CheckBoxConfig[] = [
     CheckBoxConfig.create('11', true),
@@ -41,5 +41,6 @@ export class SystemPanelFrameComponent {
 
   onValueChanged(e: any) {
     this.isPanelSystem = !this.isPanelSystem;
+    this.showAddFittingBtn = true;
   }
 }
