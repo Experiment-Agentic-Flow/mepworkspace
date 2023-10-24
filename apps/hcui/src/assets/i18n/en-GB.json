@@ -614,7 +614,8 @@
     "TopazNaElectrical": "Trade Service",
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Custom Assembly",
-    "AssemblyLibrary": "Assembly Library"
+    "AssemblyLibrary": "Assembly Library",
+    "Upc": "Supplier Priced"
   },
   "takeoff": {
     "countBased": "Count Based",

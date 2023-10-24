@@ -615,7 +615,8 @@
     "TopazNaElectrical": "Trade Service",
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Benutzerdefinierte Baugruppe",
-    "AssemblyLibrary": "Baugruppenbibliothek"
+    "AssemblyLibrary": "Baugruppenbibliothek",
+    "Upc": "Supplier Priced"
   },
   "takeoff": {
     "countBased": "Anzahl",
