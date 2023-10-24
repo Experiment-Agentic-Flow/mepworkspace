@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BomListGridConfig } from './bom-list-grid-config';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BomListGridColumnDefinition } from './bom-list-grid-column-definition';
+import {createGridOptions} from "@hcworkspace/shared/user-interface/mep-grid";
 
 describe('BomListGridConfig', () => {
   beforeEach(() => {
@@ -19,18 +20,31 @@ describe('BomListGridConfig', () => {
     const dataFields = ['name', 'description', 'applicationName', 'createdDate', 'createdByName', 'lastUpdatedDate'];
     const config = TestBed.inject(BomListGridConfig);
 
-    expect(config.options.columns.length).toEqual(dataFields.length);
+    expect(config.getGridOptions().columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
+      expect(config.getGridOptions().columns[index].dataField).toEqual(dataField);
     });
   });
 
   describe('getGridOptions', () => {
-    it('should  return the grid options', () => {
+    it('should return default grid options', () => {
       const gridConfig = TestBed.inject(BomListGridConfig);
       const gridOptions = gridConfig.getGridOptions();
 
-      expect(gridOptions).toEqual(gridConfig.options);
+      expect(gridOptions).toEqual(createGridOptions({
+        columns: (gridConfig as any).getDefaultGridColumns(),
+      }));
+    });
+
+    it('should return the grid options for My Bombs page', () => {
+      const gridConfig = TestBed.inject(BomListGridConfig);
+      const gridOptions = gridConfig.getGridOptions(true);
+
+      expect(gridOptions).toEqual(createGridOptions({
+        columns: (gridConfig as any).getMyBomsGridColumns(),
+        paging: (gridConfig as any).getPagingConfig(),
+        pager: (gridConfig as any).getPagerConfig(),
+      }));
     });
   });
 });
