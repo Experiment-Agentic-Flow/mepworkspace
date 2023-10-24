@@ -1068,7 +1068,7 @@ describe('BomGridComponent', () => {
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
-        item: { componentId: 'upcCode-001', bomId: '123', catalog: Catalog.UpcCode, priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'upcCode-001', bomId: '123', catalog: Catalog.Upc, priceLaborUnitDisplayValue: '' },
         expected: { identifier: 'upcCode-001', source: IdentifierSource.UPCCODE },
       },
       {

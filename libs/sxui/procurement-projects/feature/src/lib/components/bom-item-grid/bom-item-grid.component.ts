@@ -831,7 +831,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       case Catalog.BuildingData.toLowerCase():
         pricingItem.source = IdentifierSource.BUILDINGDATA;
         break;
-      case Catalog.UpcCode.toLowerCase():
+      case Catalog.Upc.toLowerCase():
         pricingItem.source = IdentifierSource.UPCCODE;
         break;
       default:

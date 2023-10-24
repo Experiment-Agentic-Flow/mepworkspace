@@ -11,5 +11,5 @@ export enum Catalog {
   ItemLibrary = 'ItemLibrary',
   CustomAssembly = 'CustomAssembly',
   AssemblyLibrary = 'AssemblyLibrary',
-  UpcCode = 'UPCCODE'
+  Upc = 'Upc'
 }
