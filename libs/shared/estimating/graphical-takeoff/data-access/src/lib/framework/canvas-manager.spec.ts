@@ -2067,7 +2067,6 @@ describe('CanvasManager', () => {
 
   describe('updateObjectNoteText', () => {
     it('should save objects with updated label value', () => {
-      const options = { isNew: false, unCount: false, notify: true, context: null };
       let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string };
       groupObj1 = {
         groupId: 'gid1',
@@ -2808,7 +2807,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectStyle', () => {
+  describe('updateAnnotationProperties()', () => {
     it('should update styles with given opacity', () => {
       const groupObj1 = {
         groupId: 'gid1',
@@ -3143,6 +3142,36 @@ describe('CanvasManager', () => {
         type: AnnotationType.circle,
         pointText: 'new-point-text',
         styleId: 'old-style-id',
+        dirty: true,
+        counted: false,
+      });
+    });
+
+    it('should remove point text if style is changed with no point text and circle is uncounted', () => {
+      const circleObj = {
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'text',
+        styleId: 'old-style-id',
+        dirty: false,
+        counted: false,
+      };
+      spyResults.Selector.getObjectGroup = [circleObj];
+
+      const properties = {
+        groupId: 'test-group-id',
+        styleId: 'new-style-id',
+        pointText: undefined,
+      };
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circleObj).toEqual({
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: undefined,
+        styleId: 'new-style-id',
         dirty: true,
         counted: false,
       });
