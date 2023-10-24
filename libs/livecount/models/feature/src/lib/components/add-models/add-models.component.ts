@@ -24,7 +24,6 @@ export class AddModelsComponent {
 
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
-  readonly uploadTabId = 'uploadModelId';
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
@@ -33,13 +32,6 @@ export class AddModelsComponent {
   selectedProjectId: string;
   selectedCustomerId: string;
   isDropZoneActive = false;
-  uploadInProgress = false;
-  uploadMoreEnabled = false;
-  filesToUpload: {
-    name: string;
-    uploadInProgress: boolean;
-    uploadSuccessIcon: boolean;
-  }[] = [];
   rootFolderId: string;
   fileName: string;
 
@@ -122,12 +114,6 @@ export class AddModelsComponent {
     if (e.dropZoneElement.id === 'dropzone-external') {
       this.isDropZoneActive = false;
     }
-  }
-
-  addMoreModels() {
-    this.uploadInProgress = false;
-    this.uploadMoreEnabled = false;
-    this.filesToUpload = [];
   }
 
   addModels() {
