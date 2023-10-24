@@ -35,8 +35,8 @@
   "send": "Senden",
   "projectOwnership": "Projektverantwortlicher",
   "tab": {
-    "projectDetails": "Project Details",
-    "projectAddress": "Project Address",
+    "projectDetails": "PROJECT DETAILS",
+    "projectAddress": "PROJECT ADDRESS",
     "projectTeam": "Project Team"
   },
   "createProjectFailed": "The project was not successfully created"

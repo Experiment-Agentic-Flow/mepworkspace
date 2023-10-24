@@ -6,7 +6,6 @@ import { take, takeWhile } from 'rxjs/operators';
 import { ActiveArea, AreaType, FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  createToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   MEPToolbarItem,
@@ -47,6 +46,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   showAssemblies$ = new BehaviorSubject(false);
   activeToolbarOption: FavoriteToolbarOptions;
   unsubscribe = new Subject();
+  selectedRows = new BehaviorSubject<FavoriteViewModel[]>([]);
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -79,8 +79,6 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       }
       this.isDataLoaded = true;
     });
-
-    this.setToolbarItems();
   }
 
   ngOnInit(): void {
@@ -119,31 +117,38 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
-  }
-
-  setToolbarItems() {
-    this.toolbarItems = [
-      createToolbarItem({
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'favoriteItemsGridToolbar' };
+    this.gridOptions.noDataInfoGraphic = {
+      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      message: this.translocoService.translate('itemManagerFeature.favorites.noFavoriteItemsMessage')
+    };
+    this.gridOptions.toolbarOptions.items = [
+      {
         ...defaultDeleteToolbarItem,
         id: 'deleteFavoriteItem',
-        tooltipText: this.getRemoveItemTooltip(),
         disableItem$: this.menuItemDisabled$,
-      }),
-      createToolbarItem({
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteItem();
+        },
+      },
+      {
         ...defaultCreateToolbarItem,
         id: 'createFavoriteItem',
         text: this.translocoService.translate('itemManagerFeature.favorites.addItemsButton'),
         tooltipText: this.getCreateItemTooltip(),
         disableItem$: this.addItemsDisabled$,
-      }),
-    ] as MEPToolbarItem[];
+        itemClicked: (action: MEPToolbarItem) => {
+          this.addItem();
+        },
+      },
+    ];
+
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
-  getRemoveItemTooltip(): string {
-    if (this.selectedFavorite?.isSeedData) {
-      return this.translocoService.translate('itemManagerFeature.favorites.seed.disabledButton');
-    }
-    return this.translocoService.translate('toolbarTemplates.removeItemTooltip');
+  onSelectionChanged(e) {
+    this.selectedRows.next(e.selectedRowsData || []);
   }
 
   getCreateItemTooltip(): string {

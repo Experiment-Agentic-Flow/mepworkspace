@@ -1,0 +1,45 @@
+<mep-takeoff-panel
+  id="assemblyTakeoffPanel"
+  data-test="assemblyTakeoffPanel"
+  [title]="'assembliesTakeoffFeature.editAssemblyPanel.editAssembly' | transloco"
+  [inEditMode]="true"
+  (committed)="onTakeoffCommitted()"
+  [panelWidth]="574"
+>
+  <div *mepFormTemplate="let form of 'details'">
+    <mep-assembly-takeoff-detail [takeoffForm]="form"></mep-assembly-takeoff-detail>
+
+    <div id="assemblyItemsSection">
+      <mep-accordion
+        id="assemblyItemsAccordion"
+        [heading]="'assembliesTakeoffFeature.assemblyItems.header' | transloco"
+        [storageKey]="editAssemblyPanelStorageKey"
+      >
+        <ng-template #sectionContents>
+          <div class="assembly-items-container">
+            <mep-assembly-items (addItemClicked)="onAddAssemblyItemClicked()"></mep-assembly-items>
+          </div>
+        </ng-template>
+      </mep-accordion>
+    </div>
+
+    <div class="panel-bottom-spacing"></div>
+    <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
+    
+    
+    <div class="panel-bottom-spacing"></div>
+    <mep-takeoff-pricing-and-labor
+      [currency]="currency$ | async"
+      [showPriceQuantity]="false"
+      [showLaborQuantity]="false"
+      [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
+      [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
+    ></mep-takeoff-pricing-and-labor>
+    <div class="panel-bottom-spacing"></div>
+  </div>
+</mep-takeoff-panel>
+
+<mep-assembly-item-search
+  *ngIf="isAssemblyItemSearchVisible"
+  (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+></mep-assembly-item-search>

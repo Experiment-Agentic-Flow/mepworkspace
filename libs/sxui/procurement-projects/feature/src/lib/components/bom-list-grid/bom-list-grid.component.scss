@@ -11,6 +11,10 @@
 :host ::ng-deep #bomGrid {
   .dx-template-wrapper {
     font-size: $font-size-14;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 175px;
   }
 
   .dx-header-row td {

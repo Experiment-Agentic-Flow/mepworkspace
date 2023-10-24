@@ -57,7 +57,7 @@
 
   .add-items-to-bom-wrapper {
     .dx-popup-title.dx-toolbar {
-      padding: 0 45px 0 20px;
+      padding: 0 16px 0 16px;
     }
 
     .dx-widget input {
@@ -67,7 +67,7 @@
     .dx-overlay-content {
       .dx-popup-content {
         height: initial !important;
-        padding: 0 20px 20px;
+        padding: 0 16px 16px;
       }
 
       .dx-item-content {
@@ -85,6 +85,10 @@
       .dx-toolbar-after {
         padding-left: 0;
       }
+    }
+
+    .dx-popup-bottom.dx-toolbar {
+      padding: 16px 16px 0;
     }
 
     label {
