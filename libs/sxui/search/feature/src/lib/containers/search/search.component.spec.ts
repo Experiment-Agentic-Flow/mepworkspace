@@ -1,5 +1,5 @@
 /* tslint:disable:no-unused-variable */
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { StateService } from '../../application-services/state.service';
 import { of, Subject } from 'rxjs';
@@ -15,6 +15,7 @@ import { BomLineInterface } from './bom-line.interface';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -28,9 +29,7 @@ describe('SearchComponent', () => {
       });
     },
 
-    get isAddNewBomLinesSuccess$() {
-      return of(true);
-    },
+    isAddNewBomLinesSuccess$: of(true),
 
     get isAddNewBomLinesFailure$() {
       return of(false);
@@ -59,6 +58,11 @@ describe('SearchComponent', () => {
     },
   };
 
+  const toastServiceStub = MockService(MepToastService, {
+    success: () => {},
+    error: () => {}
+  });
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
@@ -68,7 +72,7 @@ describe('SearchComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
         { provide: Router, useFactory: () => routerStub },
-
+        { provide: MepToastService, useFactory: () => toastServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -317,6 +321,21 @@ describe('SearchComponent', () => {
     });
   });
 
+  describe('isAddNewBomLinesSuccess$ subscription', () => {
+    it('should show success toaster', fakeAsync(() => {
+      let isAddNewBomLinesSuccess$: Subject<any> = new Subject<any>;
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+      projectsFacade.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      component.ngOnInit();
+      isAddNewBomLinesSuccess$.next()
+      tick()
+      expect(toastServiceStub.success).toHaveBeenCalledWith(`en.${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
+    }));
+  });
+
   describe('openAddItemsPopup', () => {
     it('should set isAddBomLinesPopupVisible to true', () => {
       component.openAddItemsPopup();
@@ -349,6 +368,18 @@ describe('SearchComponent', () => {
       component.closeAddBomPopup();
 
       expect(component.isAddBomPopupVisible).toBe(false);
+    });
+  });
+
+  describe('setupAddSearchItemTooltip', () => {
+    it('should set tooltip visibility to true and add wordings', () => {
+      component.setupAddSearchItemTooltip();
+
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.isTooltipVisible).toBeTruthy()
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipDisabledText)
+        .toEqual(`en.${component.translationScopeSelector}.search.addTooltipDisabledText`)
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipEnabledText)
+        .toEqual(`en.${component.translationScopeSelector}.search.addTooltipEnabledText`)
     });
   });
 });
