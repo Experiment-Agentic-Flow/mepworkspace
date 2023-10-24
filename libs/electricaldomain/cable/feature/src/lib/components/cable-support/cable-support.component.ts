@@ -57,8 +57,12 @@ export class CableSupportComponent implements OnInit {
     this.store.dispatch(setNoOfSupports({ noOfSupports: this.noOfSupports! }));
   }
 
-  get numberOfCircuitsPerSupport(): number {
-    return Math.ceil(this.noInGroup!/this.noOfSupports!);
+  get numberOfCircuitsPerSupport(): string {
+    if (this.noInGroup == undefined || this.noOfSupports == undefined || this.noOfSupports == 0) {
+      return "";
+    }
+
+    return Math.ceil(this.noInGroup/this.noOfSupports).toString();
   }
   set numberOfCircuitsPerSupport(value: number) {
     // set for numberOfCircuitsPerSupport is not used,
