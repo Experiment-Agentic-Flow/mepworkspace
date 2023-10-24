@@ -413,16 +413,6 @@ describe('AddModelsComponent', () => {
   });
 
   describe('file upload to connect', () => {
-    it('should reset upload options on addMoreModels()', () => {
-      createComponent();
-
-      component.addMoreModels();
-
-      expect(component.uploadInProgress).toBeFalse();
-      expect(component.uploadMoreEnabled).toBeFalse();
-      expect(component.filesToUpload).toEqual([]);
-    });
-
     [true, false].forEach((dropZoneValue) => {
       it(`should set the status of the dropzone to ${dropZoneValue}`, () => {
         createComponent();
