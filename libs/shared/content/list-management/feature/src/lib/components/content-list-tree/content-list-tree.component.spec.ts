@@ -439,7 +439,7 @@ describe('ContentListTreeComponent', () => {
       expect(contentListTreeFacade.listDeleted).toHaveBeenCalledWith('1234');
     });
 
-    it('should show success toast when a list has been deleted with success', () => {
+    it('should show success toast when a list has been deleted with success and reset the expanded node keys', () => {
       const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
       contentListTreeFacade.listDeletedSuccess$ = of({} as any);
       contentListTreeFacade.selectedList$ = of({
@@ -464,6 +464,7 @@ describe('ContentListTreeComponent', () => {
       component.toolbarItems[0].itemClicked();
 
       expect(toastService.success).toHaveBeenCalledWith('success');
+      expect(component.expandedRowKeys).toEqual([]);
     });
 
     it('should show error toast when a list has not been deleted', () => {

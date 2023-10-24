@@ -114,47 +114,37 @@ describe('ContentListManagement Reducer', () => {
       ] as ContentList[];
       const state = Object.freeze({ ...initialState, lists: lists, selectedList: lists[0] });
 
-      const newState = reducer(
-        state,
-        ContentListManagementActions.listDeletedSuccess({
-          updatedLists: [],
-        })
-      );
+      const newState = reducer(state, ContentListManagementActions.listDeletedSuccess());
       expect(newState).toEqual({
         ...state,
         selectedList: undefined,
-        lists: [],
       });
     });
+  });
 
+  describe('listsReloadedSuccess', () => {
     it('should set lists with received value from action', () => {
-      const currentLists = [
+      const listsResponse = [
         {
-          id: '1',
+          id: '1234',
           description: 'test1',
-          hasChildren: false,
         },
-      ] as ContentList[];
-
-      const updatedLists = [
         {
-          id: '2',
+          id: '2345',
           description: 'test2',
-          hasChildren: false,
         },
       ] as ContentList[];
-
-      const state = Object.freeze({ ...initialState, lists: currentLists });
+      const state = Object.freeze({ ...initialState });
 
       const newState = reducer(
         state,
-        ContentListManagementActions.listDeletedSuccess({
-          updatedLists: updatedLists,
+        ContentListManagementActions.listsReloadedSuccess({
+          loadedLists: listsResponse,
         })
       );
       expect(newState).toEqual({
         ...state,
-        lists: updatedLists,
+        lists: listsResponse,
       });
     });
   });

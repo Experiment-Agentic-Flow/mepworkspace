@@ -144,6 +144,7 @@ export class ContentListTreeComponent implements OnChanges {
     });
 
     this.contentListTreeFacade.listDeletedSuccess$.pipe(take(1)).subscribe(() => {
+      this.expandedRowKeys = [];
       this.toastService.success(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listDeletedSuccess`)
       );

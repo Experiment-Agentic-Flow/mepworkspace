@@ -64,8 +64,11 @@ const contentListManagementReducer = createReducer(
   }),
   on(ContentListManagementActions.listDeletedSuccess, (state, action) => ({
     ...state,
-    lists: action.updatedLists,
     selectedList: undefined,
+  })),
+  on(ContentListManagementActions.listsReloadedSuccess, (state, action) => ({
+    ...state,
+    lists: action.loadedLists,
   })),
   on(ContentListManagementActions.itemsLoadedSuccess, (state, action) => ({
     ...state,
