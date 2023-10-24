@@ -82,6 +82,7 @@ import {
   RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { DetachPrimaryDrawingButtonComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
@@ -122,7 +123,6 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { DetachPrimaryDrawingButtonComponent } from '../../components/detach-primary-drawing-button/detach-primary-drawing-button.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -5540,6 +5540,41 @@ describe('MainGraphicalTakeoffComponent', () => {
           .injector.get(RenameDrawingComponent);
         expect(manualDrawingRename).not.toBeNull();
       });
+    });
+  });
+
+  describe('DetachPrimaryDrawingButtonComponent initialization', () => {
+    it('should send activeDrawingId', () => {
+      createComponent();
+      component.activeDrawing = { id: 'activeDrawingId' } as Drawing;
+      fixture.detectChanges();
+
+      const control = fixture.debugElement
+        .query(By.directive(DetachPrimaryDrawingButtonComponent))
+        .injector.get(DetachPrimaryDrawingButtonComponent);
+
+      expect(control.activeDrawingId).toEqual('activeDrawingId');
+    });
+
+    it('should send allowDetachPrimaryDrawing with true', () => {
+      createComponent();
+
+      const control = fixture.debugElement
+        .query(By.directive(DetachPrimaryDrawingButtonComponent))
+        .injector.get(DetachPrimaryDrawingButtonComponent);
+
+      expect(control.allowDetachPrimaryDrawing).toBeTrue();
+    });
+  });
+
+  describe('onPrimaryDrawingDetached', () => {
+    it('should emit primaryDrawingDetached', () => {
+      createComponent();
+      spyOn(component.primaryDrawingDetached, 'emit');
+
+      component.onPrimaryDrawingDetached();
+
+      expect(component.primaryDrawingDetached.emit).toHaveBeenCalled();
     });
   });
 });
