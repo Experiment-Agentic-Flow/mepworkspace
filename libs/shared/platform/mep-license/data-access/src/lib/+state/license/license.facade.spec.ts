@@ -419,23 +419,6 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-  [true, false].forEach((testcase) => {
-    it('featureDevBreadcrumbs$ should return whether the current user has the TruEst_DEV_Breadcrumbs feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_DEV_Breadcrumbs: testcase });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureDevBreadcrumbs$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testcase]);
-    });
-  });
-
   describe('isEUContent$', () => {
     it('should return isEUContent$ as true whether the current user has the UK License', () => {
       const mockStore = TestBed.inject(Store);
