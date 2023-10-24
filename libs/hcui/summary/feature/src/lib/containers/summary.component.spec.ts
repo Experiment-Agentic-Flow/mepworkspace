@@ -107,7 +107,7 @@ describe('SummaryComponent', () => {
   });
 
   describe('breadcrumbs', () => {
-    it('summary-container should have hasBreadcrumbs class if featureDevBreadcrumbs is true', () => {
+    it('summary-container should have hasBreadcrumbs class', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 

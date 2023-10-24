@@ -354,7 +354,7 @@ describe('EstimateCloseoutComponent', () => {
     expect(component.alive).toEqual(false);
   });
 
-  it('closeout-wrapper should have hasBreadcrumbs class if featureDevBreadcrumbs is true', () => {
+  it('closeout-wrapper should have hasBreadcrumbs class', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     fixture.detectChanges();
 
