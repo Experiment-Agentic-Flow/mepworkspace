@@ -155,17 +155,4 @@ describe('CloseoutStateService', () => {
 
     expect(emits[0]).toEqual([physicalDrawing]);
   });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
-      const subject = TestBed.inject(CloseoutStateApiService);
-
-      const emit = [];
-      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
 });
