@@ -14,4 +14,6 @@ export class GlobalConstants {
     public static CONFIGURATION_LOCATION_NAME_DIALOG: string = 'Configuration Location';
     public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
     public static CONVERT_SYSTEM_DIALOG: string = 'Convert System';
+    public static APPLY_CONDUIT_ID_DIALOG: string = "Apply Conduit ID";
+    public static APPLY_EQUIPMENT_ID_DIALOG: string = "Apply Equipment/Device ID";
 }
