@@ -13,6 +13,7 @@ import {
   PSetRequest,
 } from 'trimble-connect-sdk';
 import * as TC from 'trimble-connect-sdk';
+import { switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -46,7 +47,13 @@ export class ModelsService {
       this.psetToCreate(model3D)
     );
   }
-  
+
+  deleteModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
+    return this.httpClient.delete<TC.ServiceResponse<PSetResponse>>(
+      `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`
+    );
+  }
+
   private psetLibrary(id: string, accountId: string): CreateLibraryRequest {
     let payload: CreateLibraryRequest = {
       id: id,
@@ -104,6 +111,9 @@ export class ModelsService {
           customerId: {
             type: 'string',
           },
+          connectFileId: {
+            type: 'string',
+          },
         },
       },
     };
@@ -120,8 +130,22 @@ export class ModelsService {
       createdDate: model3D.createdDate,
       estimateId: model3D.estimateId,
       projectId: model3D.projectId,
-      customerId: model3D.customerId
+      customerId: model3D.customerId,
+      connectFileId: model3D.connectFileId,
     };
     return modelToAdd;
+  }
+
+  loadConnectFileThumbnail(fileId: string): Promise<Blob> {
+    return this.httpClient
+      .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
+        `${this.models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`
+      )
+      .pipe(
+        switchMap((file) => {
+          return fetch(file.thumbnailUrl[0]).then((response) => response.blob());
+        })
+      )
+      .toPromise();
   }
 }

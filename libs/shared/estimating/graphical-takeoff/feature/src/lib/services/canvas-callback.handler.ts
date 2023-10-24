@@ -1,20 +1,17 @@
 import { Injectable } from '@angular/core';
-import { CanvasCallback, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { DeletePreventedCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationsConstants,
-  AnnotationSerializer,
-} from '@hcworkspace/shared/estimating/annotations/util';
-import { combineLatest, Subject } from 'rxjs';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { DeletePreventedCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CANVAS_CALLBACK_NAME, CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
@@ -102,7 +99,7 @@ export class CanvasCallbackHandler {
       case 'save': {
         if (
           event.data.options.isNew &&
-          event.data.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine &&
+          event.data.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
           event.data.objects[1]?.isIsometric
         ) {
           dataHandlerOptions.saveNewIsometricCallback(event.data);
@@ -118,6 +115,8 @@ export class CanvasCallbackHandler {
             viewport
           );
         }
+
+        this.annotationsFacade.resetCurrentAnnotationGroup();
         break;
       }
       case 'saveGroups': {
@@ -145,6 +144,8 @@ export class CanvasCallbackHandler {
         } else if (annotationGroupSaveObjects.length > 0) {
           this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroupSaveObjects);
         }
+
+        this.annotationsFacade.resetCurrentAnnotationGroup();
         break;
       }
     }

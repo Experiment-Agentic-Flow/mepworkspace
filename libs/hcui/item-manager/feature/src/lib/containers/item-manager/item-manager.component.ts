@@ -47,30 +47,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     this.browserLang = getBrowserCultureLang();
   }
 
-  onActionItemClicked(action: string) {
-    switch (action) {
-      case 'create': {
-        this.addNewClicked();
-        break;
-      }
-      case 'edit': {
-        this.editButtonClick();
-        break;
-      }
-      case 'delete': {
-        this.deleteButtonClick();
-        break;
-      }
-      case 'importList': {
-        this.activeComponent.importFiles();
-        break;
-      }
-      default: {
-        break;
-      }
-    }
-  }
-
   onActivate(componentReference: ItemManagerChildComponent) {
     // This runs after contentInit but before viewInit, and we can't set these values in onInit.
     // The component and view have not finished updating, so use setTimeout to avoid expression changed error
@@ -87,18 +63,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
-  }
-
-  editButtonClick() {
-    this.activeComponent.editItem();
-  }
-
-  addNewClicked(addOption?: string) {
-    this.activeComponent.addItem(addOption);
-  }
-
-  deleteButtonClick() {
-    this.activeComponent.deleteItem();
   }
 
   @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])

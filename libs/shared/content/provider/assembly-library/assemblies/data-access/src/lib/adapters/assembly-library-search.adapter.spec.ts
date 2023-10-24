@@ -10,10 +10,8 @@ import { TranslocoService } from '@ngneat/transloco';
 
 describe('AssemblyLibrarySearchAdapter', () => {
   let rootFolderPath;
-  let categorySearchEnabled;
   beforeEach(() => {
     rootFolderPath = 'Electrical';
-    categorySearchEnabled = true;
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const mepToastServiceStub = MockService(MepToastService);
     const translocoServiceStub = MockService(TranslocoService);
@@ -27,8 +25,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
               assemblyLibrarySearchServiceStub,
               mepToastServiceStub,
               translocoServiceStub,
-              rootFolderPath,
-              categorySearchEnabled
+              rootFolderPath
             ),
         },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
@@ -49,12 +46,6 @@ describe('AssemblyLibrarySearchAdapter', () => {
   it('should be configured as supporting category search', () => {
     const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
     expect(subject.filterCategoriesSupported).toEqual(true);
-  });
-
-  it('should be configured as NOT supporting category search', () => {
-    categorySearchEnabled = false;
-    const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-    expect(subject.filterCategoriesSupported).toEqual(false);
   });
 
   it('should be configured to support server side paging', () => {

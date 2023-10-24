@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProcurementProject, CardModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { ProcurementProject, CardModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService, MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -18,13 +18,36 @@ import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
   let fixture: ComponentFixture<LandingPageComponent>;
-  let bomServiceStub: BomService;
   let currentProject: any;
   let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
   let mockOrderSummaries: Paginated<OrderSummaryResponse>;
+  let mockBom1: BomModel;
+  let mockBoms: Paginated<BomModel>;
 
   beforeEach(
     waitForAsync(() => {
+      mockBom1 = {
+        id: '1',
+        name: 'test BOM',
+        description: 'Description of the test BOM',
+        applicationName: 'MEP',
+        createDate: new Date(),
+        createdBy: 'John',
+        lastUpdatedDate: new Date(),
+        projectId: 'id',
+      } as BomModel;
+
+      mockBoms = {
+        itemCount: 1,
+        items: [
+          mockBom1
+      ] as BomModel[],
+        pageNumber: 1,
+        pageSize: 1,
+        totalItems: 1,
+        totalPages: 1
+      } as Paginated<BomModel>;
+
       currentProject = {
         id: 'test123',
         name: 'test project',
@@ -88,13 +111,10 @@ describe('LandingPageComponent', () => {
         get selectedProject$() {
           return <any>of();
         },
+        boms$: EMPTY,
         selectProject() {},
       });
-      bomServiceStub = <any>{
-        getBomsCount() {
-          return of();
-        },
-      };
+
       const translocoServiceStub: TranslocoService = <any>{
         translate() {},
         config: {
@@ -121,7 +141,6 @@ describe('LandingPageComponent', () => {
             provide: SxuiProjectsFacade,
             useFactory: () => projectsFacadeStub,
           },
-          { provide: BomService, useFactory: () => bomServiceStub },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: StateService, useFactory: () => stateServiceStub }
         ],
@@ -201,12 +220,13 @@ describe('LandingPageComponent', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const testCases = [{ count: 0 }, { count: 6 }];
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
-      const service = TestBed.inject(BomService);
+
       spyOn(projectsFacadeSub, 'selectProject');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
       spyOn(translocoServiceStub, 'translate').and.returnValue('BOMS');
       testCases.forEach((test) => {
-        service.getBomsCount = jasmine.createSpy('getBomsCount').and.returnValue(of(test.count));
+        mockBoms.totalItems = test.count;
+        projectsFacadeSub.boms$ = of(mockBoms);
 
         fixture = TestBed.createComponent(LandingPageComponent);
         component = fixture.componentInstance;
@@ -220,12 +240,12 @@ describe('LandingPageComponent', () => {
 
     it('should set totalsText in BOM card for 1 BOM', () => {
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
-      const service = TestBed.inject(BomService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
       spyOn(projectsFacadeSub, 'selectProject');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
       spyOn(translocoServiceStub, 'translate').and.returnValue('BOM');
-      service.getBomsCount = jasmine.createSpy('getBomsCount').and.returnValue(of(1));
+
+      projectsFacadeSub.boms$ = of(mockBoms);
 
       fixture = TestBed.createComponent(LandingPageComponent);
       component = fixture.componentInstance;

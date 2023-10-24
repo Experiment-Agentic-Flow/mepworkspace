@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
@@ -10,6 +10,9 @@ import {
   ApplyPricingUpdateforEstimateLineItems,
   ApplyPricingUpdateforEstimateLineItemsSuccess,
   ApplyPricingUpdateforEstimateLineItemsError,
+  AlternateItemSelected,
+  GetReplacedItemDetailSuccess,
+  GetReplacedItemDetailError,
 } from './summary.actions';
 
 // !! Dev Note: Dependencies on other data-access libs should be avoided where possible as this usually points to an unwanted coupling.
@@ -19,6 +22,9 @@ import { EstimateLineItemSummaryService } from '../services/estimate-line-item-s
 import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryFacade } from './summary.facade';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
+import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { summaryQuery } from './summary.selectors';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -26,7 +32,7 @@ describe('SummaryEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
-    const estimateLineItemSummaryService: EstimateLineItemSummaryService = <any>{
+    const estimateLineItemSummaryService = MockService(EstimateLineItemSummaryService, {
       getNotifications() {
         return of();
       },
@@ -36,7 +42,10 @@ describe('SummaryEffects', () => {
       applyEstimateLineItemsForPriceUpdate() {
         return of();
       },
-    };
+      getReplacedItemDetail() {
+        return EMPTY;
+      },
+    });
 
     const estimatesFacade = {
       selectedEstimate$: EMPTY,
@@ -52,11 +61,16 @@ describe('SummaryEffects', () => {
       providers: [
         SummaryEffects,
         provideMockActions(() => actions$),
+        provideMockStore({}),
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
       ],
     });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('loadSummaryNotifications$', () => {
@@ -190,6 +204,69 @@ describe('SummaryEffects', () => {
 
       // Assert
       expect(emits).toEqual([new ApplyPricingUpdateforEstimateLineItemsError('error')]);
+    });
+  });
+
+  describe('getReplacedItemDetail$', () => {
+    it('should dispatch a GetReplacedItemDetailSuccess action when replaced item detail got success on alternate item selected', () => {
+      const replacedId = '1';
+      const replacedItemDetail = {} as ReplacedItemDetail;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
+      const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(lineItemSummaryService, 'getReplacedItemDetail')
+        .withArgs(replacedId)
+        .and.returnValue(of(replacedItemDetail));
+
+      const subject = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.getReplacedItemDetail$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new AlternateItemSelected(replacedId));
+
+      // Assert
+      expect(emits[0]).toEqual(new GetReplacedItemDetailSuccess(replacedItemDetail, true));
+    });
+
+    it('should dispatch a GetReplacedItemDetailSuccess action when previous selected alternate item is selected', () => {
+      const replacedId = '1';
+      const replacedItemDetail = { id: replacedId } as ReplacedItemDetail;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, [replacedItemDetail]);
+
+      const subject = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.getReplacedItemDetail$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new AlternateItemSelected(replacedId));
+
+      // Assert
+      expect(emits[0]).toEqual(new GetReplacedItemDetailSuccess(replacedItemDetail));
+    });
+
+    it('should dispatch a GetReplacedItemDetailError action when replaced item detail got failure on alternate item selected', () => {
+      const replacedId = '1';
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
+      const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(lineItemSummaryService, 'getReplacedItemDetail')
+        .withArgs(replacedId)
+        .and.returnValue(throwError('error'));
+
+      const subject = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.getReplacedItemDetail$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new AlternateItemSelected(replacedId));
+
+      // Assert
+      expect(emits[0]).toEqual(new GetReplacedItemDetailError());
     });
   });
 });

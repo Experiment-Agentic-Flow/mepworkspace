@@ -1,10 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import {
-  Annotation,
-  AnnotationGroupType,
-  AnnotationType,
-  LengthTakeoffAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -69,8 +64,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.arrowAnnotation);
     tools.push(this.toolsProvider.lineHighlighterAnnotation);
     tools.push(this.toolsProvider.freehandHighlighterAnnotation);
-
-    !detached && tools.push(this.toolsProvider.dimensionAnnotation);
+    tools.push(this.toolsProvider.dimensionAnnotation);
 
     !detached && tools.push(this.toolsProvider.linkedViewAnnotation);
 
@@ -149,7 +143,7 @@ export class ToolsService implements OnDestroy {
   getModeTools(detached = false): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
 
-   !detached && tools.push(this.toolsProvider.legend);
+    !detached && tools.push(this.toolsProvider.legend);
     tools.push(this.toolsProvider.toggleAnnotations);
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);

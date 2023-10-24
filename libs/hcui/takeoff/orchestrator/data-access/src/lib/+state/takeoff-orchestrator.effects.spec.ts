@@ -14,6 +14,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -31,6 +32,8 @@ describe('TakeoffOrchestratorEffects', () => {
       },
     });
 
+    const configStub = {};
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -41,6 +44,7 @@ describe('TakeoffOrchestratorEffects', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub }
       ],
     });
   });
@@ -348,11 +352,7 @@ describe('TakeoffOrchestratorEffects', () => {
         .withArgs('estimateTakeoffFeature.linkAnnotation.successLink')
         .and.returnValue(message);
 
-      const linkResult = {
-        success: true,
-        estimateLineItemId: 'lineItem_id1',
-        annotationGroupId: 'annotationGroup_id1',
-      };
+      const  linkResult = { success: true,  estimateLineItemId: 'lineItem_id1', annotationGroupId: 'annotationGroup_id1', itemDescription: 'itemDescription'};
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'LinkLineItemAnnotationCompleted') {
@@ -485,8 +485,14 @@ describe('TakeoffOrchestratorEffects', () => {
 
   it('should return takeoffOrchestratorDisconnected on SIGNALR_DISCONNECTED', () => {
     actions$ = hot('a|', {
-      a: signalrDisconnected,
+      a: signalrDisconnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service' }),
     });
+
+    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
+    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
+      hubName:'TakeoffHub',
+      url: 'http://takeoffOrchestrator.service'
+    }
 
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -776,6 +782,7 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
+        itemDescription: 'itemDescription'
       };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item }),
@@ -797,6 +804,7 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
+        itemDescription: 'itemDescription'
       };
 
       actions$ = hot('a', {
