@@ -37,7 +37,7 @@ describe('ShiftSegmentComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it.only('should emit', () => {
+  it('should emit', () => {
     const spy = jest.spyOn(component.emitShiftValue, "emit")
     const shift =  {toLeft: true ,toRight: false,toLeftEnd: false, toRightEnd: false}
     component.emitShiftCommand(shift)

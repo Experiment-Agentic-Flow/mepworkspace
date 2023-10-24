@@ -1,0 +1,59 @@
+#fitting-treeview {
+  background-color: white;
+
+  ::ng-deep .dx-treeview-toggle-item-visibility {
+    left: unset !important;
+    right: 20px !important;
+  }
+
+  .fitTreeView {
+    background-color: white;
+  }
+
+  ::ng-deep .dx-checkbox-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 16px;
+    border: 1px solid #ddd;
+    background-color: #fff;
+  }
+
+  ::ng-deep .dx-treeview-item {
+    color: rgba(0, 0, 0, 0.90);
+    font-size: 16px;
+    font-family: "Segoe Fluent Icons";
+    font-weight: 400;
+    line-height: 16px;
+    word-wrap: break-word
+  }
+
+  ::ng-deep .dx-treeview-toggle-item-visibility.dx-treeview-toggle-item-visibility-opened::before {
+    content: "\f014";
+    position: absolute;
+    display: block;
+    top: 50%;
+    margin-top: -11px;
+    left: 50%;
+    margin-left: -11px;
+    color: rgba(0, 0, 0, 0.61);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 12px;
+    word-wrap: break-word
+  }
+
+  ::ng-deep .dx-treeview-toggle-item-visibility::before {
+    content: "\f016";
+    position: absolute;
+    display: block;
+    top: 50%;
+    margin-top: -11px;
+    left: 50%;
+    margin-left: -11px;
+    color: rgba(0, 0, 0, 0.61);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 12px;
+    word-wrap: break-word
+  }
+}

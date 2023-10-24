@@ -109,6 +109,13 @@
         "success": "Successfully deleted BOM item(s)",
         "failure": "Error deleting BOM item(s)"
       },
+      "deleteEntireBomDialog": {
+        "title": "Delete BOM?",
+        "message": "BOM will be deleted if all items are deleted, continue with delete?",
+        "delete": "Yes, Delete",
+        "success": "The BOM was successfully deleted",
+        "failure": "Error deleting BOM"
+      },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "An error occurred creating the order(s), please try again",
       "orderDialog": {
@@ -192,5 +199,6 @@
     "selectedItems": "items selected for bulk edit",
     "save":"Save",
     "cancel":"Cancel"
-  }
+  },
+  "dialogTitle": "Original Item"
 }

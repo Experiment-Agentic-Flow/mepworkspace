@@ -18,7 +18,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule, DxScrollViewModule, DxPopupModule } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
-import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
@@ -42,6 +42,8 @@ import { BomSupplierGroupingTemplateComponent } from './components/bom-item-grid
 import { CreateBomComponent } from './components/create-bom/create-bom.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EditBomLineDialogComponent } from './components/edit-bom-line-dialog/edit-bom-line-dialog.component';
+import { ItemDescriptionCellTemplateComponent } from './components/bom-item-grid/templates/item-description-cell-template.component';
+import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 import { BomListAllGridComponent } from "./components/bom-list-all-grid/bom-list-all-grid.component";
 import { BomListAllComponent } from "./containers/bom-list-all/bom-list-all.component";
 import { BomsAllResolverService } from "./services/boms-all-resolver.service";
@@ -117,6 +119,7 @@ export const projectRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepAlternateDialogModule
   ],
   declarations: [
     ProjectsComponent,
@@ -136,7 +139,8 @@ export const projectRoutes: Route[] = [
     QuoteAndOrderNotificationCellTemplateComponent,
     BomSupplierGroupingTemplateComponent,
     CreateBomComponent,
-    EditBomLineDialogComponent
+    EditBomLineDialogComponent,
+    ItemDescriptionCellTemplateComponent
   ],
   providers: [
     {

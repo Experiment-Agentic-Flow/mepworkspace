@@ -11,9 +11,7 @@ import {
   AssembliesUKMechanicalContentProvider,
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
-  WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
   WorkbenchAssembliesMechanicalContentProvider,
-  WorkbenchAssembliesMechanicalContentProviderWithCategorySearch,
   BuildingDataContentProvider,
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
@@ -50,7 +48,6 @@ describe('ContentProviderFactory ', () => {
       featureTopazDiscoveryUK$: of(false),
       featureDevTopazDiscoveryNAMech$: of(false),
       license$: of(),
-      featureDevWorkbenchDrilldowns$: of(false),
       featureDevUkAssemblies$: of(false),
     };
     const appSettingsFacadeStub = {
@@ -70,9 +67,7 @@ describe('ContentProviderFactory ', () => {
     const assembliesUkElectricalContentProvider = {};
     const assembliesUkMechanicalContentProvider = {};
     const workbenchAssembliesElectricalContentProvider = {};
-    const workbenchAssembliesElectricalContentProviderWithCategorySearch = {};
     const workbenchAssembliesMechanicalContentProvider = {};
-    const workbenchAssembliesMechanicalContentProviderWithCategorySearch = {};
     const estimateFacade = {
       selectedEstimate$: of(<any>{}),
     };
@@ -119,14 +114,6 @@ describe('ContentProviderFactory ', () => {
         {
           provide: WorkbenchAssembliesMechanicalContentProvider,
           useFactory: () => workbenchAssembliesMechanicalContentProvider,
-        },
-        {
-          provide: WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
-          useFactory: () => workbenchAssembliesElectricalContentProviderWithCategorySearch,
-        },
-        {
-          provide: WorkbenchAssembliesMechanicalContentProviderWithCategorySearch,
-          useFactory: () => workbenchAssembliesMechanicalContentProviderWithCategorySearch,
         },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
@@ -186,7 +173,6 @@ describe('ContentProviderFactory ', () => {
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
@@ -206,10 +192,10 @@ describe('ContentProviderFactory ', () => {
     it('should return both of the assemblies content providers if customer has root folders loaded with category search and NA Electrical with drilldown', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const workbenchAssembliesElectricalContentProviderWithCategorySearch = TestBed.inject(
-        WorkbenchAssembliesElectricalContentProviderWithCategorySearch
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(
+        WorkbenchAssembliesElectricalContentProvider
       );
-      workbenchAssembliesElectricalContentProviderWithCategorySearch.providerKey = Catalog.AssemblyLibrary;
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -219,7 +205,6 @@ describe('ContentProviderFactory ', () => {
       applicationSettings.applicationSettings$ = of({ region: Discriminator.CA } as ApplicationSettings);
 
       assembliesFacade.isRootFoldersLoaded$ = of(true);
-      licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
@@ -230,14 +215,16 @@ describe('ContentProviderFactory ', () => {
 
       expect(assembliesProviders).toEqual([
         assembliesContentProvider,
-        workbenchAssembliesElectricalContentProviderWithCategorySearch,
+        workbenchAssembliesElectricalContentProvider,
       ]);
     });
 
-    it('should return workbench assemblies content providers if customer has root folders loaded with category search and NA Mechanical', () => {
+    it('should return workbench assemblies content providers if customer has root folders loaded with category search and NA Mechanical with drilldown', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const workbenchAssembliesMechanicalContentProvider = TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
+      const workbenchAssembliesMechanicalContentProvider = TestBed.inject(
+        WorkbenchAssembliesMechanicalContentProvider
+      );
       workbenchAssembliesMechanicalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
@@ -248,7 +235,6 @@ describe('ContentProviderFactory ', () => {
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
 
       assembliesFacade.isRootFoldersLoaded$ = of(true);
-      licenseFacade.featureDevWorkbenchDrilldowns$ = of(false);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
       spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
@@ -258,34 +244,6 @@ describe('ContentProviderFactory ', () => {
       subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
       expect(assembliesProviders).toEqual([workbenchAssembliesMechanicalContentProvider]);
-    });
-
-    it('should return workbench assemblies content providers if customer has root folders loaded with category search and NA Mechanical with drilldown', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
-      assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const workbenchAssembliesMechanicalContentProviderWithCategorySearch = TestBed.inject(
-        WorkbenchAssembliesMechanicalContentProviderWithCategorySearch
-      );
-      workbenchAssembliesMechanicalContentProviderWithCategorySearch.providerKey = Catalog.AssemblyLibrary;
-
-      const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-
-      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
-
-      assembliesFacade.isRootFoldersLoaded$ = of(true);
-      licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
-      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let assembliesProviders;
-      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-      expect(assembliesProviders).toEqual([workbenchAssembliesMechanicalContentProviderWithCategorySearch]);
     });
 
     it('should return none of the assemblies content providers if customer has root folders loaded and NA Mechanical', () => {
