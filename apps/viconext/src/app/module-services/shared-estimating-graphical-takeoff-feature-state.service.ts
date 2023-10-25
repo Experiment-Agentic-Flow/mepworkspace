@@ -96,13 +96,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   downloadDrawingOverlay = (overlay: DrawingOverlay) => {};
   downloadMultipleDrawingOverlays = (overlays: DrawingOverlay[]) => {};
   getDrawingOverlays = (estimateId: string) => {};
-  loadAllScales = () => this.mockService.loadScales();
-  replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
-  updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
-  saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
-  saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
-    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
-  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(this.mockService.loadDrawings()[0].id);
   setSelectedSearchId = (searchId: string) => {};
   swapDrawings = () => {};
   updateCounts = () => {};
