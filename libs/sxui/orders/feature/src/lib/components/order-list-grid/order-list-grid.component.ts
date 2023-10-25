@@ -1,12 +1,11 @@
-import { OnChanges } from '@angular/core';
+import { OnChanges, ViewChild } from '@angular/core';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
-import { defaultMEPGridOptions, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -18,17 +17,13 @@ import { defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcwor
   providers: [OrderListGridConfig, OrderListGridColumnDefinition],
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() orderSummaries: OrderSummaryResponse[];
   @Input() defaultConfiguration = true;
   @Input() hiddenProjectColumn = true;
 
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
-
-  isDataLoaded = false;
-  initialLoadDone = false;
-  hasOrder: boolean;
-  dxGrid: DxDataGridComponent;
 
   constructor(
     private gridConfig: OrderListGridConfig,
@@ -51,7 +46,6 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.onContentReady = this.setLoadingDone;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.headerFilter = {
       visible: this.defaultConfiguration,
@@ -82,16 +76,6 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
   }
 
-  setLoadingDone = () => {
-    if (!this.initialLoadDone) {
-      this.isDataLoaded = true;
-    } else {
-      this.isDataLoaded = false;
-    }
-
-    this.initialLoadDone = true;
-  };
-
   removeProjectNameColumn(): void {
     if (this.hiddenProjectColumn) {
       this.gridOptions.columns = this.gridOptions.columns.filter(
@@ -101,12 +85,8 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnChanges(): void {
-    this.hasOrder = this.orderSummaries?.length > 0;
-    if (!this.hasOrder) {
-      this.setLoadingDone();
-    }
-
     this.gridOptions.dataSource = this.orderSummaries;
+    this.mepGrid?.dxGrid.instance.clearFilter();
   }
 
   ngOnDestroy(): void {
