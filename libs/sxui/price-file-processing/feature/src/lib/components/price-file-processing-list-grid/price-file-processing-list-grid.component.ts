@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import mockData from './../../assets/json/mockdata.json';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { PriceFileProcessingListGridColumnDefinition } from './configuration/price-file-processing-list-grid-column-definition';
 import { PriceFileProcessingListGridConfig } from './configuration/price-file-processing-list-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { PriceFileProcessingTranslocoLoadService } from '../../price-file-processing-transloco-load.service';
 
@@ -18,15 +18,16 @@ import { PriceFileProcessingTranslocoLoadService } from '../../price-file-proces
   styleUrls: ['./price-file-processing-list-grid.component.scss'],
   providers: [PriceFileProcessingListGridConfig, PriceFileProcessingListGridColumnDefinition],
 })
-export class PriceFileProcessingListGridComponent implements OnInit {
+export class PriceFileProcessingListGridComponent implements OnInit, AfterViewInit {
   priceFileProcessingListDataSource: DataSource;
   priceFileProcessingList:PriceFileProcessing[] = mockData.priceFileProcessingMockData;
   isPriceFileUploadPopupVisible$: Observable<boolean>;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
-  private gridTitle: MEPToolbarItem = {
-    text: 'Count',
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  private countPriceFile: MEPToolbarItem = {
+    text: 'Price File',
     location: 'before',
-    cssClass: 'gridTitle',
+    cssClass: 'countPriceFile',
   };
 
   constructor(
@@ -45,18 +46,11 @@ export class PriceFileProcessingListGridComponent implements OnInit {
           data: this.priceFileProcessingList,
         }),
       });
-  
       this.gridOptions.dataSource = this.priceFileProcessingListDataSource;
-      // this.gridOptions.onContentReady = (e) => {
-      //    this.gridTitle.text = `${e.component.getDataSource().items().length} Price File`;
-      //    this.gridOptions.toolbarOptions.items = [this.gridTitle];
-      //    this.gridOptions.repaintChangesOnly = true;
-      // };
       this.setupGridOptions();
     });
-
   }
-  
+
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.wordWrapEnabled = true;
@@ -75,7 +69,6 @@ export class PriceFileProcessingListGridComponent implements OnInit {
     this.gridOptions.paging.enabled = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
-    this.gridOptions.toolbarOptions.items = [this.gridTitle];
     this.gridOptions.headerFilter = {
       visible: true,
       texts: { ok: `${this.translocoService.translate('priceFileProcessing.priceFileProcessingListGrid.apply')}` },
@@ -83,6 +76,15 @@ export class PriceFileProcessingListGridComponent implements OnInit {
     this.gridOptions.noDataText = `${this.translocoService.translate(
       'priceFileProcessing.priceFileProcessingListGrid.noData'
     )}`;
+    this.gridOptions.onContentReady = (e) => {
+       this.countPriceFile.text = `${e.component.getDataSource().items().length} Price File`;
+       this.gridOptions.toolbarOptions.items = [this.countPriceFile];
+
+    };
+  }
+
+  ngAfterViewInit() {
+    this.mepGrid?.dxGrid.instance?.clearFilter();
   }
 
   onUploadClick() {
@@ -92,4 +94,3 @@ export class PriceFileProcessingListGridComponent implements OnInit {
     this.priceFileProcessingFacade.openPriceFileUploadPopUp(priceFileUploadPopupRequest);
   }
 }
-

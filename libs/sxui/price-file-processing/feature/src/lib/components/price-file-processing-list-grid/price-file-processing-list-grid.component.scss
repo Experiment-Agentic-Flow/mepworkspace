@@ -5,11 +5,6 @@
   background-color: $col-white;
 }
 
-#price-file-list-grid-applied-result-filter {
-  flex: 0 0 auto;
-  padding: 5px;
-}
-
 :host ::ng-deep .price-file-processing-wrapper {
    padding: 16px;
    background-color: $col-white;
@@ -213,13 +208,8 @@
   color: #464b52;
 }
 
-:host ::ng-deep .dx-toolbar-label{
-  font-size:14px;
-  border-left: 1px solid #cbcdd6;
-}
-
-:host ::ng-deep .dx-toolbar .dx-toolbar-item:last-child{
-  padding: 15px;
+.countPriceFile {
+  padding: 8px 0px 8px 0px;
 }
 
 
