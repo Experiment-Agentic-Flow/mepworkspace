@@ -39,4 +39,13 @@ export const showAddFittingResultPanelAction = createAction(
   props<{ mode: boolean }>()
 );
 
+export const sendPopupRoutingAction = createAction(
+  ToolbeltActionsNames.sendPopupRoutingAction(),
+  props<{ route: string }>()
+);
+
+export const sendPopupRoutingActionSuccess = createAction(
+  ToolbeltActionsNames.sendPopupRoutingActionSuccess(),
+  props<{ response: string }>()
+);
 

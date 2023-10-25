@@ -21,7 +21,6 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = ToolbarOptions.AuditTrail;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
-  hasBreadcrumbs$: Observable<boolean>;
 
   constructor(
     private router: Router,
@@ -40,8 +39,6 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
         return hvacIndustryEnabled && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
       })
     );
-
-    this.hasBreadcrumbs$ = this.stateService.featureDevBreadcrumbs$;
 
     this.showAssembliesTakeoff$ = combineLatest([
       this.stateService.isAssembliesTakeoffEnabled$,

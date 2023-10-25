@@ -190,7 +190,7 @@ describe('BomListGridComponent', () => {
     );
     deleteBomToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
       (i) => i.id === "deleteBom"
-    )
+    );
   });
 
   it('should create', () => {
@@ -263,6 +263,54 @@ describe('BomListGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.onCreateNewBomClicked).toHaveBeenCalled();
+    });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
+      it('should show/not show the title of grid', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const gridTitle = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'bomGridTitle'
+        );
+
+        expect(gridTitle).toBeTruthy();
+        expect(gridTitle.id).toEqual('bomGridTitle');
+        expect(gridTitle.location).toEqual('before');
+        expect(gridTitle.template).toEqual('labelToolbarItem');
+        expect(gridTitle.visible).toEqual(testCase.exepected);
+      });
+    });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
+      it('should dispaly/not display the showAll button', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const showAll = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'showAllBoms'
+        );
+
+        expect(showAll).toBeTruthy();
+        expect(showAll.id).toEqual('showAllBoms');
+        expect(showAll.location).toEqual('after');
+        expect(showAll.template).toEqual('linkWithImageAction');
+        expect(showAll.imageSrc).toEqual('assets/icons/show-all.svg');
+        expect(showAll.url).toEqual('/bomlist')
+        expect(showAll.visible).toEqual(testCase.exepected);
+      });
     })
   });
 

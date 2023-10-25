@@ -42,6 +42,7 @@ import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting
 import { CurateSearchComponent } from './components/add-fitting-tab/curate-search/curate-search.component';
 import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
 import { AddFittingBtnComponent } from './components/add-fitting-btn/add-fitting-btn.component';
+import { PopupRoutingComponent } from './popup-routing/popup-routing.component';
 import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.component';
 
 @NgModule({
@@ -89,6 +90,7 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
     ConvertOptionsComponent,
     FittingTreeViewComponent,
     AddFittingBtnComponent,
+    PopupRoutingComponent,
     ApplyIdComponent
   ],
   exports: [
@@ -112,6 +114,7 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
     ConvertOptionsComponent,
     FittingTreeViewComponent,
     AddFittingBtnComponent,
+    PopupRoutingComponent,
     ApplyIdComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

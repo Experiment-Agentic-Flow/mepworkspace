@@ -58,7 +58,6 @@ describe('EstimatesComponent', () => {
         TruEst_OpenFromProjectSight: true,
         TruEst_DEV_DuplicateEstimate: false
       }),
-      featureDevBreadcrumbs$: EMPTY,
       userId$: EMPTY,
       setProjectId() {},
     };
@@ -224,19 +223,6 @@ describe('EstimatesComponent', () => {
     expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
   });
 
-  [true, false].forEach((testCase) => {
-    it('should set featureDevBreadcrumbs with stateService.featureDevBreadcrumbs$', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureDevBreadcrumbs$ = of(testCase);
-
-      const fixture = TestBed.createComponent(EstimatesComponent);
-      const subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.featureDevBreadcrumbs).toEqual(testCase);
-    });
-  });
-
   it('should call duplicateEstimateHubConnection and set userId with stateService.userId$ when TruEst_DEV_DuplicateEstimate is true', () => {
     const stateService = TestBed.inject(StateService);
     const userId = 'UserId';
@@ -271,7 +257,6 @@ describe('EstimatesComponent', () => {
 
     expect(duplicateHubConnectionSpy).not.toHaveBeenCalled();
   });
-
 
   it('should call disconnectDuplicateEstimateHub with the userId when TruEst_DEV_DuplicateEstimate is true', () => {
     const stateService: StateService = TestBed.inject(StateService);

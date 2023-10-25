@@ -23,6 +23,8 @@ export class BomListGridConfig {
     }
     return createGridOptions({
       columns: this.getDefaultGridColumns(),
+      paging: this.getPagingConfig(),
+      pager: this.getPagerConfig(),
     });
   }
 

@@ -110,6 +110,7 @@ export const ordersFeatureRoutes: Route[] = [
     OrderErpSyncStatusCellTemplateComponent,
     OrderTotalCostCellTemplateComponent
   ],
+  exports: [OrderListGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
