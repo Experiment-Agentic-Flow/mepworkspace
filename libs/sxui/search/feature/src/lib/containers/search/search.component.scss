@@ -4,6 +4,10 @@
   background: white;
   padding-right: 16px;
 
+  #add-search-item {
+    @extend .theme-button-secondary;
+  }
+
 
   #header-container {
     border-left: 1px solid $col_gray_2;

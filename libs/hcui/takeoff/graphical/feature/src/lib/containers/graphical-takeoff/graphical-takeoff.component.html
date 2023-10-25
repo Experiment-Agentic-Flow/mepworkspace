@@ -7,7 +7,7 @@
   [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
-  [ngClass]="{ hasBreadcrumbs: featureDevBreadcrumbs }"
+  class="hasBreadcrumbs"
 >
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">

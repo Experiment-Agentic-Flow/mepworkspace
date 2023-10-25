@@ -19,7 +19,6 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Store } from '@ngrx/store';
-import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
 import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
@@ -250,9 +249,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
   }
 
-  selectedAnnotationPointTextChanged(pointText: string) {
-    this.store.dispatch(AnnotationActions.annotationPointTextChanged(pointText));
-  }
   selectedAnnotationWorkspaceLabelChanged(label: string) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));
   }

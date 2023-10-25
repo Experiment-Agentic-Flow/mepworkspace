@@ -21,7 +21,8 @@
   </ng-template>
 
   <ng-template #noItems>
-    <div *ngIf="listsLoaded$ | async" id="noItemsContainer">
+    <mep-toolbar id="contentListItemActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+    <div *ngIf="listsLoaded$ | async" id="noItemsContainer"> 
       <div id="noItemsCard" *transloco="let t; read: 'listManagement.contentListsGrid'">
         <div class="no-items-content">
           <div id="noItemsMessage">
