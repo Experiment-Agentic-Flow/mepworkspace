@@ -1,13 +1,7 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
-import {
-  defaultCustomButtonToolbarItem,
-  defaultDeleteToolbarItem
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Component, ComponentRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import {
-  CreateBomSignalRReceiverService,
-  SxuiProjectsFacade
-} from '@hcworkspace/sxui/procurement-projects/data-access';
+import { defaultCustomButtonToolbarItem, defaultDeleteToolbarItem, defaultLabelToolbarItem, defaultLinkToolbarItem, defaultLinkWithImageToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output, ComponentRef, Input } from '@angular/core';
+import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -31,6 +25,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() defaultConfiguration = true;
   @Output() bomDblClick = new EventEmitter<BomModel>();
   gridOptions: MEPGridOptions;
   public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
@@ -122,9 +117,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.noDataText = `${this.translocoService.translate(
-      'procurementProjects.projectDetails.bomListGrid.noData'
-    )}`;
+    this.gridOptions.noDataText = `${this.translocoService.translate(`${this.bomListGridTranslationKey}.noData`)}`;
+    this.gridOptions.pager.visible = this.defaultConfiguration;
 
     this.gridOptions.onRowDblClick = (e) => this.onBomRowDblClick(e);
   }
@@ -144,7 +138,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteBom',
-        hideItem$: of(false),
+        visible: this.defaultConfiguration,
         disableItem$: this.toolbarDeleteItemDisabled$,
         itemClicked: () => this.checkBomAssociationWithOrders(),
         tooltipText$: this.deleteTooltipText$,
@@ -158,6 +152,22 @@ export class BomListGridComponent implements OnInit, OnDestroy {
           this.onCreateNewBomClicked();
         },
       },
+      {
+        ...defaultLabelToolbarItem,
+        id: 'bomGridTitle',
+        text: this.translocoService.translate('procurementProjects.boms'),
+        location: 'before',
+        visible: !this.defaultConfiguration
+      },
+      {
+        ...defaultLinkWithImageToolbarItem,
+        id: 'showAllBoms',
+        location: 'after',
+        imageSrc: 'assets/icons/show-all.svg',
+        text: this.translocoService.translate(`${this.bomListGridTranslationKey}.showAll`),
+        visible: !this.defaultConfiguration,
+        url: '/bomlist'
+      } as MEPToolbarItem
     ];
   }
 
