@@ -14,6 +14,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { delay, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsResolver } from './drawings.resolver';
+import { Drawing } from "@hcworkspace/shared/estimating/drawings/model";
 
 describe('DrawingsResolverService', () => {
   let subject: DrawingsResolver;
@@ -64,15 +65,14 @@ describe('DrawingsResolverService', () => {
     expect(subject).toBeTruthy();
   });
 
-  xit('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
+  it('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
-
-    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    const drawing1 = { name: "drawing1", isDigitalDrawing: true} as Drawing;
+    const drawingsLoaded = new DrawingsLoaded([drawing1]);
+    actions$ = hot('a', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll');
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isDigitalDrawing: true }] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
 
@@ -82,15 +82,14 @@ describe('DrawingsResolverService', () => {
     expect(router.navigate).toHaveBeenCalledWith(['estimate-takeoff']);
   }));
 
-  xit('should redirect to fullscreen takeoff when no physical drawings exist', () => {
+  it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
-
-    const drawingsLoaded = new DrawingsLoaded([]);
+    const drawing1 = { name: "drawing1", isDigitalDrawing: false} as Drawing;
+    const drawingsLoaded = new DrawingsLoaded([drawing1]);
+    actions$ = hot('a', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll');
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isDigitalDrawing: false }] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('(a|)', { a: true });
@@ -100,11 +99,12 @@ describe('DrawingsResolverService', () => {
   });
 
   it('should NOT perform any redirects when the router state is blank', () => {
-    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    const drawing1 = { name: "drawing1", isDigitalDrawing: true} as Drawing;
+    const drawingsLoaded = new DrawingsLoaded([drawing1]);
+    actions$ = hot('a', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isDigitalDrawing: true }] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
 
@@ -120,10 +120,10 @@ describe('DrawingsResolverService', () => {
     });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    actions$ = hot('a', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
 
@@ -137,34 +137,12 @@ describe('DrawingsResolverService', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll');
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [] }));
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('#', null, drawingsError);
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
     expect(router.navigate).not.toHaveBeenCalled();
-  });
-
-  xit('should wait until drawings data is available before resolving when the router state has flagged to wait', () => {
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
-
-    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
-
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll');
-
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('--a--b', { a: false, b: true })); // emit frame 20 and 50
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.callFake(() => {
-      return hot('------d', { d: ['drawing'] }); // emit frame 60
-    });
-
-    const route: ActivatedRouteSnapshot = <any>{};
-
-    const expected$ = hot('------(e|)', { e: true }); // only output should be true at frame 60 based on the composition of the stream (emits at the same time as drawings)
-
-    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
   });
 
   it('should redirect to set project page if current estimate does NOT have project linked and have redirect route set for application and have projects feature available', fakeAsync(() => {
