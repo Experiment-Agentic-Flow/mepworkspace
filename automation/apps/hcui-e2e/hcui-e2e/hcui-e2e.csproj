@@ -30,6 +30,7 @@
   <ItemGroup>
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\DeleteAnItemFromGraphicalTakeoff - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\GraphicalTakeOff_ContentSearch - Copy.feature.cs" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\Summary\EditItemDetails - Copy.feature.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -148,6 +149,10 @@
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
+    <SpecFlowFeatureFiles Update="Features\Summary\SummaryGrouping.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\Summary\EditItemDetails.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
@@ -166,6 +171,9 @@
       <DependentUpon>ItemLibraryStageTesting.feature</DependentUpon>
       <DesignTime>true</DesignTime>
       <AutoGen>true</AutoGen>
+    </Compile>
+    <Compile Update="Features\Summary\SummaryGrouping.feature.cs">
+      <DependentUpon>SummaryGrouping.feature</DependentUpon>
     </Compile>
     <Compile Update="Features\Summary\EditItemDetails.feature.cs">
       <Visible>true</Visible>
