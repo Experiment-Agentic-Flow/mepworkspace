@@ -24,10 +24,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       isAutomaticFittingsEnabled$: of(true),
     };
 
-    const licenseFacadeStub = <any>{
-      featureCraftTableAssembly$: of(true),
-    };
-
     const columnDefinitionsStub = {
       catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
@@ -58,8 +54,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         TakeoffAuditTrailGridNaElectricalConfig,
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ],
     });
   });
@@ -127,41 +122,13 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         key: Catalog.AssemblyLibrary,
         translation: translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
-    ];
-
-    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
-    const result = config.getSourceFilterValues();
-
-    expect(result).toEqual(expectedSourceFilterValues);
-  });
-
-  //To be removed with TruEst_CraftTableAssemblyTakeoff FF
-  it('should remove Assembly Library from source filter values when TruEst_CraftTableAssemblyTakeoff is not enabled', () => {
-    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
-    config.CraftTableAssemblyTakeoff = false;
-
-    spyOn(translocoService, 'translate');
-    const expectedSourceFilterValues: CatalogTranslated[] = [
       {
-        key: Catalog.Assemblies,
-        translation: translocoService.translate(`source.${Catalog.Assemblies}`),
-      },
-      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
-      {
-        key: Catalog.ItemLibrary,
-        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
-      },
-      {
-        key: Catalog.TopazNaElectrical,
-        translation: translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
-      },
-      {
-        key: Catalog.CustomAssembly,
-        translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
+        key: Catalog.UpcCode,
+        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
       },
     ];
 
+    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
     const result = config.getSourceFilterValues();
 
     expect(result).toEqual(expectedSourceFilterValues);

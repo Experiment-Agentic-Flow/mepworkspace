@@ -6,13 +6,15 @@ import {
   DxDropDownBoxModule,
   DxFileUploaderModule,
   DxListModule,
+  DxMenuModule,
   DxNumberBoxModule,
   DxPopupModule,
   DxSelectBoxModule,
   DxSwitchModule,
   DxTemplateModule,
-  DxScrollViewModule
- 
+  DxScrollViewModule,
+  DxTreeViewModule,
+  DxTreeListModule,
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -35,6 +37,13 @@ import { CategoryScopeComponent } from './components/category-scope/category-sco
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
+import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
+import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
+import { CurateSearchComponent } from './components/add-fitting-tab/curate-search/curate-search.component';
+import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
+import { AddFittingBtnComponent } from './components/add-fitting-btn/add-fitting-btn.component';
+import { PopupRoutingComponent } from './popup-routing/popup-routing.component';
+import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.component';
 
 @NgModule({
   imports: [
@@ -54,7 +63,9 @@ import { ConfigurationLocationComponent } from './components/workspace/configura
     SysQueSharedUiModule,
     DxDropDownBoxModule,
     DxSelectBoxModule,
-  ],
+    DxMenuModule,
+    DxTreeViewModule
+    ],
   declarations: [
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
@@ -73,7 +84,14 @@ import { ConfigurationLocationComponent } from './components/workspace/configura
     ApplyPanelDataComponent,
     SysqueSystemOptionsComponent,
     RemoveSystemComponent,
-    ConfigurationLocationComponent
+    ConfigurationLocationComponent,
+    AddFittingTabComponent,
+    CurateSearchComponent,
+    ConvertOptionsComponent,
+    FittingTreeViewComponent,
+    AddFittingBtnComponent,
+    PopupRoutingComponent,
+    ApplyIdComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -90,7 +108,14 @@ import { ConfigurationLocationComponent } from './components/workspace/configura
     CableTraySystemComponent,
     SysqueSystemOptionsComponent,
     RemoveSystemComponent,
-    ConfigurationLocationComponent
+    ConfigurationLocationComponent,
+    AddFittingTabComponent,
+    CurateSearchComponent,
+    ConvertOptionsComponent,
+    FittingTreeViewComponent,
+    AddFittingBtnComponent,
+    PopupRoutingComponent,
+    ApplyIdComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

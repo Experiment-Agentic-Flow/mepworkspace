@@ -8,13 +8,15 @@ import {
   InitializeSystemDefSuccess,
   InitializeToolbeltAccordionGroups,
   InitializeToolbeltAccordionGroupsSuccess,
+  sendPopupRoutingAction,
+  sendPopupRoutingActionSuccess,
 } from './toolbelt.actions';
 
-import { DataInitializerService } from '../../../../utils/src';
+import { BackendService, DataInitializerService } from '../../../../utils/src';
 
 @Injectable()
 export class ToolbeltEffects {
-  constructor(private readonly actions$: Actions, private dataInitializerService: DataInitializerService) {}
+  constructor(private readonly actions$: Actions, private dataInitializerService: DataInitializerService, private backendService: BackendService) {}
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -48,4 +50,15 @@ export class ToolbeltEffects {
       )
     );
   });
+
+  SendPopupRoutingAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(sendPopupRoutingAction),
+      concatMap((action) =>
+        this.backendService
+          .sendPopupRouting(action.route)
+          .pipe(map((data) => data && sendPopupRoutingActionSuccess({response: data})))
+          )
+        );
+      });
 }

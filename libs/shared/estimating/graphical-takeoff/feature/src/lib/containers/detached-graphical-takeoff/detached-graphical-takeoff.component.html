@@ -10,6 +10,7 @@
 
   <mep-detached-graphical-takeoff-toolbar
     [disableScaledTools]="isScaleNotSetOrIso"
+    [selectedDrawing]="activeDrawing"
     (toolSelected)="onToolSelected($event)"
   >
   </mep-detached-graphical-takeoff-toolbar>

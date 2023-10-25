@@ -1,14 +1,15 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { EstimateDataService, EstimatesEffects, EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, map, mapTo, switchMap } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, switchMap } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { HubAction, signalrDisconnected, signalrHubUnstarted, startSignalRHub, switchMapHubToAction } from 'ngrx-signalr-core';
+import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -88,6 +89,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   listenToDuplicateEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
+      filter(action => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDuplicateEstimateSuccess$ = hub
           .on<{ success: boolean; estimateId: string }>('DuplicateEstimateCompleted')
@@ -109,6 +111,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrDisconnected),
+      filter(action => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
       map(() => {
         return HcuiEstimateActions.copyjobOrchestratorDisconnected();
       })
@@ -123,6 +126,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected actions$: Actions,
     protected aptrinsicService: AptrinsicService,
     protected actionsHub$: Actions<HubAction>,
+    @Inject(CopyJobOrchestratorConfig) private copyJobOrchestratorConfig: CopyJobOrchestratorConfig
   ) {
     super(estimateDataService, estimatesFacade, toastService, translocoService, actions$, aptrinsicService);
   }

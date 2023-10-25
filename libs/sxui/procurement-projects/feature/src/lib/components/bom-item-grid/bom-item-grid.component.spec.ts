@@ -458,7 +458,18 @@ describe('BomGridComponent', () => {
     });
 
     it(`should show Delete confirmation modal (when items selected can all be deleted) - ${BomItemDeleteModalEnum.Allowed}`, () => {
+      const allowedItems = [
+        {
+          id: 'bom-line-id-1',
+          orders: []
+        },
+        {
+          id: 'bom-line-id-2',
+          orders: []
+        },
+      ];
       (component as any).canDeleteBomLines = BomItemDeleteModalEnum.Allowed;
+      fixture.componentInstance.selectedRows$.next(allowedItems);
 
       const title = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Allowed}.title`;
       const message = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Allowed}.message`;
@@ -672,6 +683,147 @@ describe('BomGridComponent', () => {
       expect((component as any).mapResponse).toHaveBeenCalled();
       expect((component as any).displaySuccessMessage).toHaveBeenCalled();
       expect((component as any).displayErrorMessage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Delete BOM', () => {
+    let projectsFacade;
+    let toastService: ToastService;
+    let translocoService: TranslocoService;
+    let isDeleteBomSuccess: Subject<any>;
+    let isDeleteBomFailure: Subject<any>;
+    const bomLineIds = ['bom-line-id-1', 'bom-line-id-2'];
+
+    beforeEach(() => {
+      translocoService = TestBed.inject(TranslocoService);
+
+      isDeleteBomSuccess = new Subject();
+      isDeleteBomFailure = new Subject();
+
+      toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      spyOn(toastService, 'error');
+
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'deleteBom');
+
+      projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccess.asObservable();
+      projectsFacade.isDeleteBomFailure$ = isDeleteBomFailure.asObservable();
+      projectsFacade.isDeleteBomLinesSuccess$ = of(bomLineIds);
+      projectsFacade.bomLines$ = of({
+        ...mockBomLines,
+        items: []
+      });
+
+      component['deleteBom']('1');
+    });
+
+    it('should call displaySuccessMessage', () => {
+
+      spyOn((component as any), 'mapResponse');
+      spyOn((component as any), 'displaySuccessMessage');
+      spyOn((component as any), 'displayErrorMessage');
+      spyOn(projectsFacade, 'deleteBomLines');
+
+      (component as any).deleteBomLines(bomLineIds);
+
+      fixture.detectChanges();
+
+      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith(bomLineIds);
+      expect((component as any).mapResponse).toHaveBeenCalled();
+      expect((component as any).displaySuccessMessage).toHaveBeenCalled();
+      expect((component as any).displayErrorMessage).not.toHaveBeenCalled();
+    });
+
+    it('should display delete BOM dialog', () => {
+      const deleteBomLine = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bom-delete-item'
+      );
+      spyOn((component as any), 'mapResponse');
+      spyOn((component as any), 'displaySuccessMessage');
+      spyOn((component as any), 'displayErrorMessage');
+      spyOn((component as any), 'deleteBom');
+      spyOn((component as any), 'displayDeleteBomDialog');
+      spyOn(projectsFacade, 'deleteBomLines');
+
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      (component as any).canDeleteBomLines = BomItemDeleteModalEnum.Allowed;
+      deleteBomLine.itemClicked({});
+
+      fixture.detectChanges();
+      expect((component as any).displayDeleteBomDialog).toHaveBeenCalled();
+    });
+
+    it('should delete BOM and delete BOM lines', () => {
+      spyOn((component as any), 'deleteBomLines');
+      spyOn((component as any), 'deleteBom');
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+      const allowedItems = [
+        {
+          id: 'bom-line-id-1',
+          orders: []
+        },
+        {
+          id: 'bom-line-id-2',
+          orders: []
+        },
+      ];
+      fixture.componentInstance.selectedRows$.next(allowedItems);
+      (component as any).displayDeleteBomDialog();
+
+      fixture.detectChanges();
+      expect((component as any).deleteBomLines).toHaveBeenCalledWith(['bom-line-id-1', 'bom-line-id-2']);
+      expect((component as any).deleteBom).toHaveBeenCalledWith('BomId');
+    });
+
+    it(`should display a success toast message when BOM was successfully deleted`, () => {
+      translocoService.translateObject = jasmine
+        .createSpy('translateObject')
+        .and.returnValue(<any>`The BOM was successfully deleted`);
+
+      isDeleteBomSuccess.next(true);
+
+      expect(toastService.success).toHaveBeenCalledWith('The BOM was successfully deleted');
+    });
+
+    it(`should display an error toast message when BOM was not successfully deleted`, () => {
+      translocoService.translateObject = jasmine
+        .createSpy('translateObject')
+        .and.returnValue(`Error deleting BOM`);
+
+      isDeleteBomFailure.next(true);
+
+      expect(toastService.error).toHaveBeenCalledWith('Error deleting BOM');
+    });
+
+    it(`should display an error toast message when BOM line was not successfully deleted`, () => {
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'deleteBomLines');
+      spyOn((component as any), 'displayErrorMessage');
+      spyOn(projectsFacade.isDeleteBomLinesFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
+
+      (component as any).deleteBomLines(['bom-line-id-1', 'bom-line-id-2']);
+      fixture.detectChanges();
+
+      expect((component as any).displayErrorMessage).toHaveBeenCalled();
+    });
+
+    it(`should display an error toast message when BOM line was not successfully deleted`, () => {
+      translocoService.translateObject = jasmine
+        .createSpy('translateObject')
+        .and.returnValue('Error deleting BOM item(s)');
+
+      (component as any).displayErrorMessage();
+
+      expect(toastService.error).toHaveBeenCalledWith('Error deleting BOM item(s)');
     });
   });
 
