@@ -194,7 +194,7 @@
     "continue": "Proceed"
   },
   "orderListGrid": {
-    "po#": "Quote/Order #",
+    "id": "ID",
     "type": "Type",
     "supplier": "Fournisseur",
     "projectName": "Nom du projet",
@@ -206,7 +206,9 @@
     "status": "Statut",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd/MM/yyyy",
-    "noData": "Pas de données"
+    "noData": "Pas de données",
+    "title": "Quotes & Orders",
+    "showAll": "Show all"
   },
   "projects": "Projets",
   "orders": "Commandes",
