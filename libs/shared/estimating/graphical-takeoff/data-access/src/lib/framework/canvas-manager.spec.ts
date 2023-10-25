@@ -817,7 +817,7 @@ describe('CanvasManager', () => {
 
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(ActiveTool.tool.itemDescription).toBeUndefined();
-    })
+    });
 
     it('should NOT change tool properties if NOT given a style', () => {
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
@@ -2368,7 +2368,7 @@ describe('CanvasManager', () => {
       expect(Decoration.drawText).not.toHaveBeenCalled();
     });
 
-    it('should draw pointText on top-right when no adder exists', () => {
+    it('should draw pointText with default fill and background on top-right when no adder exists', () => {
       const annotationObject = <any>{
         objects: {
           type: 'circle',
@@ -2382,7 +2382,34 @@ describe('CanvasManager', () => {
       canvasManager.bindObjectDecorations(annotationObject);
 
       expect(decoration.attach).toHaveBeenCalled();
-      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ position: 'top-right' });
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'top-right',
+        backgroundColor: '#ffffff',
+        fill: '#000000',
+      });
+    });
+
+    it('should draw pointText with provided fill and background colors', () => {
+      const annotationObject = <any>{
+        objects: {
+          type: 'circle',
+          id: 6,
+          pointText: 'sample text',
+          pointTextBackground: '#fff000',
+          pointTextColor: '#000fff',
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        },
+      };
+
+      canvasManager.bindObjectDecorations(annotationObject);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'top-right',
+        backgroundColor: '#fff000',
+        fill: '#000fff',
+      });
     });
 
     it('should draw pointText on bottom-right when adder exists', () => {
@@ -2400,7 +2427,11 @@ describe('CanvasManager', () => {
       canvasManager.bindObjectDecorations(annotationObject);
 
       expect(decoration.attach).toHaveBeenCalled();
-      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ position: 'bottom-right' });
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'bottom-right',
+        backgroundColor: '#ffffff',
+        fill: '#000000',
+      });
     });
 
     describe('bindDecoration', () => {
@@ -2457,7 +2488,11 @@ describe('CanvasManager', () => {
         canvasManager.init({ ...initOptions, showPointText: true });
         canvasManager.bindObjectDecorations(annotationObject);
 
-        expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ position: 'bottom-right' });
+        expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <Partial<FabricDecoration<fabric.Text>>>{
+          position: 'bottom-right',
+          backgroundColor: '#ffffff',
+          fill: '#000000',
+        });
         expect(decoration.attach).toHaveBeenCalled();
         expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
         expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);

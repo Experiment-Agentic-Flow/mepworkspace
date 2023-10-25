@@ -631,6 +631,8 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       opacity: lastCircle.opacity,
       ordinal: lastCircle.ordinal + 1,
       pointText: lastCircle.pointText || '',
+      pointTextBackground: lastCircle.pointTextBackground,
+      pointTextColor: lastCircle.pointTextColor,
       radius: lastCircle.radius,
       stroke: lastLine.baseStroke,
       strokeDashArray: lastLine.baseStrokeDashArray || null,
