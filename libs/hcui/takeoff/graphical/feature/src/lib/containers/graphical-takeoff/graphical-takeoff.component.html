@@ -12,6 +12,7 @@
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
       <as-split-area
+        id="takeoffCanvasSplitArea"
         *ngIf="isCanvasVisible"
         [size]="canvasSplitSize"
         [maxSize]="defaultCanvasSplit"
