@@ -25,6 +25,7 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
+import { Navigation, NavigationExtras, Router } from '@angular/router';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -277,7 +278,26 @@ describe('BomListGridComponent', () => {
         expect(showAll.url).toEqual('/bomlist')
         expect(showAll.visible).toEqual(testCase.exepected);
       });
-    })
+    });
+
+    it('should set the previous route when the show all is clicked', () => {
+      const showAllBtn = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === "showAllBoms"
+      );
+      const router = TestBed.inject(Router);
+
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/bom/1',
+        },
+      });
+
+      showAllBtn.itemClicked({});
+
+      let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
+
+      expect(previousRoute.route).toEqual("/bom/1");
+    });
   });
 
   describe('SignalR events', () => {
