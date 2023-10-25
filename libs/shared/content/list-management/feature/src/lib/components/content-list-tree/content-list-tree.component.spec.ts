@@ -12,11 +12,16 @@ import { featureScopeName } from '../../transloco.scope';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import {
+  MEPDialogOptions,
+  MepDialogService,
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
   let fixture: ComponentFixture<ContentListTreeComponent>;
   let contentListTreeFacade: ContentListTreeFacade;
+  let mepDialogService: MepDialogService;
 
   beforeEach(waitForAsync(() => {
     contentListTreeFacade = MockService(ContentListTreeFacade);
@@ -25,6 +30,12 @@ describe('ContentListTreeComponent', () => {
     contentListTreeFacade.lists$ = new Subject<ContentList[]>();
     contentListTreeFacade.selectedList$ = new Subject<ContentList>();
     contentListTreeFacade.listAddedSuccess$ = EMPTY;
+    contentListTreeFacade.listDeletedSuccess$ = EMPTY;
+    contentListTreeFacade.listDeletedFailure$ = EMPTY;
+
+    mepDialogService = MockService(MepDialogService, {
+      customDialog: () => ({ afterClosed$: EMPTY }),
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
@@ -42,18 +53,24 @@ describe('ContentListTreeComponent', () => {
           provide: MepToastService,
           useValue: MockService(MepToastService),
         },
+        {
+          provide: MepDialogService,
+          useValue: mepDialogService,
+        },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).overrideComponent(ContentListTreeComponent, {
-      set: {
-        providers: [
-          {
-            provide: ContentListTreeFacade,
-            useFactory: () => contentListTreeFacade,
-          },
-        ],
-      },
-    }).compileComponents();
+    })
+      .overrideComponent(ContentListTreeComponent, {
+        set: {
+          providers: [
+            {
+              provide: ContentListTreeFacade,
+              useFactory: () => contentListTreeFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   }));
 
   function initComponent() {
@@ -111,8 +128,14 @@ describe('ContentListTreeComponent', () => {
       it('should set toolbarItems', () => {
         initComponent();
 
-        expect(component.toolbarItems.length).toBe(1);
+        expect(component.toolbarItems.length).toBe(2);
         expect(component.toolbarItems[0]).toEqual(
+          jasmine.objectContaining({
+            template: 'deleteAction',
+            location: 'after',
+          })
+        );
+        expect(component.toolbarItems[1]).toEqual(
           jasmine.objectContaining({
             template: 'addAction',
             location: 'after',
@@ -131,9 +154,59 @@ describe('ContentListTreeComponent', () => {
       it('should set isManageListPopUpVisible to true when create item clicked', () => {
         initComponent();
 
-        component.toolbarItems[0].itemClicked();
+        component.toolbarItems[1].itemClicked();
 
         expect(component.isManageListPopUpVisible).toBeTruthy();
+      });
+
+      it('should call translate for disabled delete tooltip text when no list is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of(null);
+        initComponent();
+
+        component.toolbarItems[0].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(
+          `${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`
+        );
+      });
+
+      it('should call translate for enabled delete tooltip text when a list is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+        initComponent();
+
+        component.toolbarItems[0].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltip`);
+      });
+
+      it('should be disabled the delete button when no list is selected', () => {
+        contentListTreeFacade.selectedList$ = of(null);
+        initComponent();
+
+        let result: boolean;
+        component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeTruthy();
+      });
+
+      it('should be enabled the delete button when a list is selected', () => {
+        contentListTreeFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+        initComponent();
+
+        let result: boolean;
+        component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeFalsy();
       });
     });
   });
@@ -316,6 +389,109 @@ describe('ContentListTreeComponent', () => {
 
       expect(result).toBeTruthy();
       expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('deleteList', () => {
+    it('should correctly configure the delete dialog', () => {
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(mepDialogService.customDialog).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          title: `en.${featureScopeName}.contentListsTree.deleteListDialogTitle`,
+          message: `en.${featureScopeName}.contentListsTree.deleteListDialogDescription`,
+        } as MEPDialogOptions)
+      );
+    });
+
+    it('should open delete dialog', () => {
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+      const confirmationDialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+        afterClosed$: of(false),
+      });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(confirmationDialogSpy).toHaveBeenCalled();
+    });
+
+    it('should call contentListTreeFacade deleteList if confirmation is true', () => {
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(contentListTreeFacade.listDeleted).toHaveBeenCalledWith('1234');
+    });
+
+    it('should show success toast when a list has been deleted with success and reset the expanded node keys', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.listDeletedSuccess$ = of({} as any);
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listDeletedSuccess`) {
+          return 'success';
+        }
+
+        return '' as any;
+      });
+
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(toastService.success).toHaveBeenCalledWith('success');
+      expect(component.expandedRowKeys).toEqual([]);
+    });
+
+    it('should show error toast when a list has not been deleted', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.listDeletedFailure$ = of({} as any);
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listDeletedFailure`) {
+          return 'error';
+        }
+
+        return '' as any;
+      });
+
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(toastService.error).toHaveBeenCalledWith('error');
     });
   });
 });

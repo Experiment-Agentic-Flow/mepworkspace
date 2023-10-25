@@ -25,7 +25,7 @@ import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
   styleUrls: ['./layout.component.scss'],
 })
 export class LayoutComponent implements OnInit, OnDestroy {
-  @Input() featureDevBreadcrumbs = false;
+  @Input() isActiveDevBreadcrumbs = false;
   private readonly unsubscribe$ = new Subject<void>();
 
   showBusy$: Observable<boolean>;

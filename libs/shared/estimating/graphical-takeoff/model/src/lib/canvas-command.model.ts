@@ -77,7 +77,6 @@ export enum COMMAND {
   endCurrentPageRun = 'endCurrentPageRun',
   cancelRun = 'cancelRun',
   updateObjectNoteText = 'updateObjectNoteText',
-  updateObjectPointText = 'updateObjectPointText',
   updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
   updateObjectText = 'updateObjectText',
   updateObjectLabel = 'updateObjectLabel',

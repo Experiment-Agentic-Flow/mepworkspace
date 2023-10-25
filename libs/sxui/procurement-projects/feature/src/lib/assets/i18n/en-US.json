@@ -39,7 +39,8 @@
       "deleteBOMFailed": "Error deleting BOM",
       "cancel": "Cancel",
       "yesDelete": "Yes, Delete",
-      "close": "Close"
+      "close": "Close",
+      "showAll": "Show all"
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",

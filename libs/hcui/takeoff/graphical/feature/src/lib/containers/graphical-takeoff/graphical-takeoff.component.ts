@@ -79,7 +79,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
-  featureDevBreadcrumbs: boolean;
   unsubscribe$ = new Subject();
   selectedLineItemId: string;
   itemDescription: string;
@@ -219,10 +218,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.userId = userId;
         this.username = username;
       });
-
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(take(1))
-      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
       .pipe(take(1))
