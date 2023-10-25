@@ -37,7 +37,6 @@ describe('TakeoffOrchestratorEffects', () => {
       clearSolutionsFromState() {}
     });
 
-
     const configStub = {};
 
     TestBed.configureTestingModule({
@@ -126,7 +125,6 @@ describe('TakeoffOrchestratorEffects', () => {
 
         const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
         const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
-
 
         const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
           estimateLineItems: [mainLineItem, fittingSolution],
