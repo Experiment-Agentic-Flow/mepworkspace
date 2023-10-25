@@ -648,20 +648,20 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
         this.procurementService
           .publishItemsForContentProcurement(dialogResult.projectId, this.estimate.id, this.estimate.name)
-          .subscribe(
-            (res) => {
+          .subscribe({
+            next: () => {
               this.toastService.success(
                 this.translocoService.translate('newSummary.contentProcurement.publishItemsSuccessMessage')
               );
               this.toggleBusySpinner(false);
             },
-            (err) => {
+            error: () => {
               this.toastService.error(
                 this.translocoService.translate('newSummary.contentProcurement.publishItemsFailedMessage')
               );
               this.toggleBusySpinner(false);
             }
-          );
+        });
       }
     });
   }
@@ -792,15 +792,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         }),
         concatMap((quoteCreateRequest) => this.estimateLineItemSummaryService.createAndSendQuote(quoteCreateRequest))
       )
-      .subscribe(
-        (_) => {
+      .subscribe({
+        next: () => {
           this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
           this.reloadGridData();
         },
-        (_) => {
+        error: () => {
           this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
         }
-      );
+    });
 
     this.toggleQuotePanelVisible(false);
   }
