@@ -1,16 +1,5 @@
 <div id="addModelsContainer" *transloco="let t; read: 'modelsFeature'">
-  <div id="tabsContainer">
-    <div
-      id="addModelsTab"
-      [ngClass]="{ 'active-tab': activeTabId === addFromFileTabId }"
-      (click)="activeTabId = addFromFileTabId"
-    >
-      {{ t('newModelList.addFromFile') }}
-    </div>
-  </div>
-
-  <div id="tabs-container">
-    <ng-container *ngIf="activeTabId === addFromFileTabId">
+    <ng-container>
       <div id="addModelsDescription">
         {{ t('newModelList.addModelsTo') }} <b>{{ selectedEstimateName }}</b
         >{{ t('newModelList.canSelectMoreFiles') }}
@@ -42,5 +31,4 @@
         </button>
       </div>
     </ng-container>
-  </div>
 </div>
