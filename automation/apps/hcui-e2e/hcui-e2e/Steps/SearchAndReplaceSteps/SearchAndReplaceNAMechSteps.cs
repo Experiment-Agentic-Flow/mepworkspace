@@ -18,6 +18,8 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private List<EstimateLineItemData> searchReplaceMultipleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/SearchReplaceAssertion/SearchReplaceMultipleInstance.json"));
     private EstimateLineItemData naMechCountBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[24];
     private EstimateLineItemData naMechLengthBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[25];
+    private EstimateLineItemData _naMechSameItemWithDifferentSize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[27];
+
     public SearchAndReplaceNAMechSteps(ScenarioContext scenarioContext, SearchReplaceHelper searchReplaceHelper)
     {
       _scenarioContext = scenarioContext;
@@ -36,6 +38,12 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceNAMechTradeServiceItemWithLengthBasedTradeServiceItem()
     {
       _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naMechLengthBasedTradeServiceItem1, true);
+    }
+
+    [When(@"the estimator choose to replace multiple instance Trade service item with same Trade Service item of different size")]
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithSameTradeServiceItemOfDifferentSize()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, _naMechSameItemWithDifferentSize, true);
     }
 
     // Then steps to verify multiple instance of trade service item replaced with another trade service item
@@ -65,6 +73,37 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     {
       var _lbTradeServiceItemsReplacedAsLBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[31], searchReplaceMultipleInstanceItemsList[31] };
       _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbTradeServiceItemsReplacedAsLBTradeServiceItemList);
+    }
+
+    [Then(@"the multiple instance Trade service item should replace with the same Trade service item of different size in the Audit Trail")]
+    public void ThenTheMultipleInstanceTradeServiceItemShouldReplaceWithTheSameTradeServiceItemOfDifferentSizeInTheAuditTrail()
+    {
+      var _lbTradeServiceItemsReplacedAsLBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[32], searchReplaceMultipleInstanceItemsList[32] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbTradeServiceItemsReplacedAsLBTradeServiceItemList);
+    }
+
+    // When steps to replace multiple instance empty size custom items and item library items with trade service item of different size
+
+    [When(@"the estimator choose to replace empty size Custom item with Trade service item of multiple size")]
+    [When(@"the estimator choose to replace empty size Item Library item with Trade service item of multiple size")]
+    public void WhenTheEstimatorChooseToReplaceEmptySizeCustomItemWithTradeServiceItemOfMultipleSize()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naMechLengthBasedTradeServiceItem1, true);
+    }
+
+    // Then steps to verify multiple instance of empty size custom items and item library items replaced with trade service item of different size
+    [Then(@"the empty size Custom item should replace with the Trade service item of multiple size in the Audit Trail")]
+    public void ThenTheEmptySizeCustomItemShouldReplaceWithTheTradeServiceItemOfMultipleSizeInTheAuditTrail()
+    {
+      var _emptySizeCustomItemsReplacedAsTradeServiceItem = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[33], searchReplaceMultipleInstanceItemsList[33] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _emptySizeCustomItemsReplacedAsTradeServiceItem);
+    }
+
+    [Then(@"the empty size Item Library item should replace with the Trade service item of multiple size in the Audit Trail")]
+    public void ThenTheEmptySizeItemLibraryItemShouldReplaceWithTheTradeServiceItemOfMultipleSizeInTheAuditTrail()
+    {
+      var _emptySizeItemLibraryItemsReplacedAsTradeServiceItem = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[34], searchReplaceMultipleInstanceItemsList[34] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _emptySizeItemLibraryItemsReplacedAsTradeServiceItem);
     }
   }
 }

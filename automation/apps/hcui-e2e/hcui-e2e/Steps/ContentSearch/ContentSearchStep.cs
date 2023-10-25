@@ -606,7 +606,6 @@ namespace hcui_e2e.Steps.ContentSearch
       {
         _contentSearchHelper.SearchForContent(_naMechLengthBasedTradeServiceItem.Source, _naMechLengthBasedTradeServiceItem.SearchString);
         _contentSearchHelper.TakeoffContent(_naMechLengthBasedTradeServiceItem, _naMechLengthBasedTradeServiceItem.Quantity, true);
-
       }
     }
   }
