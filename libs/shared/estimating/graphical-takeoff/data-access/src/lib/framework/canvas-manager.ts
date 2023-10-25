@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import {
   ActionType,
   AnnotationGroup,
+  AnnotationGroupType,
   AnnotationPropertiesToUpdate,
+  AnnotationType,
   CalibrationKnownLength,
   CountTakeoffAnnotation,
   CrudOperation,
@@ -27,12 +29,11 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  CanvasCommand,
-  CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
   COMMAND,
+  CanvasCommand,
+  CanvasTool,
   ConnectableLine,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
@@ -42,12 +43,12 @@ import {
   ObjectConnection,
   ToolStyle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -1199,10 +1200,12 @@ export class CanvasManager {
 
   updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
     const group = Selector.getObjectGroup(properties.groupId) as FabricAnnotation[];
-    group.forEach((obj) => {
+    group.forEach((obj: FabricAnnotation) => {
       if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds.includes(obj.id as string)) {
         return;
       }
+
+      const initialObj: FabricAnnotation = { ...obj } as FabricAnnotation;
 
       const objectsToUpdate = [obj];
       if (properties.selectedAnnotationIds?.length > 1 && 'connections' in obj) {
@@ -1215,7 +1218,7 @@ export class CanvasManager {
 
       objectsToUpdate.forEach((objToUpdate) => {
         Object.keys(properties).forEach((propKey) => {
-          if (this.canUpdateProperty(objToUpdate, propKey)) {
+          if (this.canUpdateProperty(initialObj, propKey, properties)) {
             objToUpdate[propKey] = properties[propKey];
           }
         });
@@ -1231,18 +1234,36 @@ export class CanvasManager {
     this.bindObjectDecorations();
   }
 
-  private canUpdateProperty(obj, propKey: string) {
-    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote) {
+  private canUpdateProperty(initialObj, propKey: string, properties: AnnotationPropertiesToUpdate) {
+    if (initialObj.groupType === AnnotationGroupType.note) {
       return !['baseStroke', 'strokeWidth'].includes(propKey);
     }
 
-    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.circle) {
+    if (initialObj.groupType === AnnotationGroupType.circle) {
       return !['circleStyle', 'radius', 'pointText'].includes(propKey);
     }
 
-    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.highlighterLine && obj.type === CANVAS_OBJECT_TYPE.circle) {
+    if (initialObj.groupType === AnnotationGroupType.lineHighlighter && initialObj.type === AnnotationType.circle) {
       return false;
     }
+
+    if (
+      [
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.autoCountTakeoff,
+        AnnotationGroupType.manualCountTakeoff,
+      ].includes(initialObj.groupType) &&
+      initialObj.type === AnnotationType.circle &&
+      ['pointText'].includes(propKey)
+    ) {
+      // can't update pointText only if the style is changed and circle is uncounted
+      return properties.styleId
+        ? initialObj.styleId === properties.styleId
+          ? true
+          : initialObj.counted || !properties.pointText
+        : true;
+    }
+
     return true;
   }
 
@@ -1317,30 +1338,6 @@ export class CanvasManager {
     });
     objectsToSave = objectGroup;
 
-    ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
-    this.bindObjectDecorations();
-  }
-
-  updateObjectPointText(properties: any) {
-    let objectGroup: any[];
-    let objectsToSave = [];
-
-    if (!properties.groupId && !properties.selectedAnnotationIds) {
-      return;
-    }
-
-    objectGroup = Selector.getObjectGroup(properties.groupId);
-
-    objectGroup.forEach((obj: any) => {
-      if (properties.selectedAnnotationIds?.includes(obj?.id)) {
-        obj.pointText = properties.pointText;
-        this.utilities.setObjectSpecialStyle(obj);
-        obj.dirty = true;
-      }
-    });
-
-    objectsToSave = objectGroup;
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();

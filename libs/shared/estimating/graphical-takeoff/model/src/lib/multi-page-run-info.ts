@@ -29,7 +29,7 @@ export interface MultiPageRunInfo {
     layerId: Annotation['layerId'];
     linePattern: AnnotationWith<'linePattern'>['linePattern'];
     opacity: Annotation['opacity'];
-    ordinal: AnnotationWith<'elevation'>['ordinal'];
+    ordinal: AnnotationWith<'ordinal'>['ordinal'];
     pointText: AnnotationWith<'pointText'>['pointText'];
     pointTextBackground: AnnotationWith<'pointTextBackground'>['pointTextBackground'];
     pointTextColor: AnnotationWith<'pointTextColor'>['pointTextColor'];

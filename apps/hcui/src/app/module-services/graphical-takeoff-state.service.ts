@@ -38,7 +38,6 @@ export class GraphicalTakeoffStateService extends StateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
-  featureDevBreadcrumbs$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   isLinkedSuccessfully$: Observable<boolean>;
@@ -81,7 +80,7 @@ export class GraphicalTakeoffStateService extends StateService {
     ]).pipe(
       takeWhile(() => this.alive),
       map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
-        if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
+        if (isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
             applicationSettings.region,
@@ -100,9 +99,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
 
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;

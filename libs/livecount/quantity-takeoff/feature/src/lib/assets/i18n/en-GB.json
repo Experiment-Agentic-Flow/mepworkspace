@@ -54,8 +54,7 @@
   },
   "validations": {
     "itemDescription": {
-      "isRequired": "Item Description is required",
-      "mustBeUnique": "Item Description must be unique"
+      "isRequired": "Item Description is required"
     },
     "itemType": {
       "isRequired": "Item Type is required"
@@ -91,9 +90,7 @@
   },
   "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
   "views": {
-    "label": "Views",
     "defaultView": "Default",
-    "edited":"Edited",
     "viewSavedSuccessfully": "Your view \"{{viewName}}\" has been saved.",
     "viewUpdatedSuccessfully": "Changes have been saved to \"{{viewName}}\" view."
   }

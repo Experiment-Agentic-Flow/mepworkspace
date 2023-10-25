@@ -4,7 +4,7 @@
 
 import { MockStore } from '@ngrx/store/testing';
 import { ToolBeltState, toolbeltReducer, initialState  } from './tool-belt.reducer';
-import { InitializeHangerSpecificationsSuccess, InitializeSystemDefSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction } from './toolbelt.actions';
+import { InitializeHangerSpecificationsSuccess, InitializeSystemDefSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction, showAddFittingResultPanelAction } from './toolbelt.actions';
 import { SystemDef } from '../../../../data-access/src/lib/domain/system-def';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -95,6 +95,12 @@ describe('ToolBelt Reducer', () => {
     const result = toolbeltReducer(state, action);
 
     expect(result.sysquePopupConfig).toEqual(null);
+  });
+
+  it('should show a fitting result panel', () => {
+    const action = showAddFittingResultPanelAction({ mode:true });
+    const result = toolbeltReducer(state, action);
+    expect(result.showAddFittingResultPanel).toEqual(true);
   });
 
 });

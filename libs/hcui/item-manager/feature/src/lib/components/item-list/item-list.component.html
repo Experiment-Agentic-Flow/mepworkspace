@@ -26,12 +26,11 @@
 >
 
   <mep-item-list-grid
-    *ngIf="isDataLoaded && (itemListParts$ | async).length > 0; else showNoItems"
     [deselectRow]="deselectRow$"
-    (selectedItems)="onRowSelection($event)">
+    (selectedItems)="onRowSelection($event)"
+    (deleteItem) ="deleteItem()"
+    (editItem) ="editItem()"
+    (addItem) ="addItem()">>
   </mep-item-list-grid>
 
 </div>
-<ng-template #showNoItems>
-  <mep-no-items *ngIf="isDataLoaded" [message]="'itemManagerFeature.itemList.noItemsMessage' | transloco"></mep-no-items>
-</ng-template>
