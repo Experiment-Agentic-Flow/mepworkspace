@@ -2,9 +2,15 @@
   "contentListsTree": {
     "noData": "No data",
     "toolbar": {
-      "addListTooltip": "Add a list"
+      "addListTooltip": "Add a list",
+      "deleteListTooltip": "Delete List",
+      "deleteListTooltipDisabled": "Select a list to be deleted"
     },
-    "listCreatedSuccess": "New list was successfully created"
+    "deleteListDialogTitle": "Delete List?",
+    "deleteListDialogDescription": "This will permanently delete this list and any child lists.",
+    "listCreatedSuccess": "New list was successfully created",
+    "listDeletedSuccess": "The list was successfully deleted",
+    "listDeletedFailure": "Failed to delete the list"
   },
   "contentListsGrid": {
     "noItems": "Selected Folder has no items",
