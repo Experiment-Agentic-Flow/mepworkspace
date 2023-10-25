@@ -9,6 +9,7 @@ import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions, MEPToolbarOpti
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -28,7 +29,8 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   constructor(
     private gridConfig: OrderListGridConfig,
     private translocoService: TranslocoService,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -69,7 +71,13 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
           imageSrc: 'assets/icons/show-all.svg',
           text: this.translocoService.translate('orders.orderListGrid.showAll'),
           visible: !this.defaultConfiguration,
-          url: '/orders/quoteandorderlist'
+          url: '/orders/quoteandorderlist',
+          itemClicked: () => {
+            let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+            let previousRoute = { route: route };
+
+            sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
+          }
         }
       ]
     } as MEPToolbarOptions,

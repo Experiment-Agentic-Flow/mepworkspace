@@ -13,6 +13,7 @@ import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {MEPAppliedResultFilterComponent } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { Navigation, NavigationExtras, Router } from '@angular/router';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
@@ -200,6 +201,25 @@ describe('OrderListGridComponent', () => {
         expect(showAll.url).toEqual('/orders/quoteandorderlist')
         expect(showAll.visible).toEqual(testCase.exepected);
       });
+    });
+
+    it('should set the previous route when the show all is clicked', () => {
+      const showAllBtn = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === "showAllQuotesAndOrders"
+      );
+      const router = TestBed.inject(Router);
+
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/order/1',
+        },
+      });
+
+      showAllBtn.itemClicked({});
+
+      let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
+
+      expect(previousRoute.route).toEqual("/order/1");
     });
   });
 
