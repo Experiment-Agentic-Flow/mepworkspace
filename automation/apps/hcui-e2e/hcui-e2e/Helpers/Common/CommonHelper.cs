@@ -8,6 +8,7 @@ using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.Canvas;
 using MEP.automation.core.Helpers;
@@ -15,6 +16,7 @@ using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -30,6 +32,9 @@ namespace hcui_e2e.Helpers.Common
   public class CommonHelper
   {
     private AuditTrailPage _auditTrailPage;
+
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
@@ -68,19 +73,21 @@ namespace hcui_e2e.Helpers.Common
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
 
     public CommonHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
       CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
       ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
-      DrawingsHelper lcuiDrawingsHelper,
-      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
       EstimateHelper estimateHelper, EstimatesPage estimatesPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
       ItemHelper itemHelper, FavoritesListsHelper favoritesListsHelper, ScenarioContext scenarioContext,
       ItemLibraryHelper itemLibraryHelper,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper)
     {
       _auditTrailPage = auditTrailPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasSetupHelper = canvasSetupHelper;
       _contentSearchHelper = contentSearchHelper;
       _customItemHelper = customItemHelper;
@@ -92,12 +99,13 @@ namespace hcui_e2e.Helpers.Common
       _itemHelper = itemHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _lcuiDrawingHelper = lcuiDrawingsHelper;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
       _projectHelper = projectHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
       _waitHelper = waitHelper;
-      _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
     }
 
     public void CommonStepsTillTakeOffWithDrawings()
@@ -161,6 +169,36 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.TakeoffContent(_lengthBasedTradeService, quantity, true);
     }
 
+    public void CommonStepsToTakeoffCountOnlyAssemblyItemsWithMultipleDrawingsAndNoDrawingInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+
+      CommonStepsToUploadAMultiPageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+      _auditTrailPage.ClickAuditTrailLink();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(0);
+      _contentSearchHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _contentSearchHelper.CommonStepsToEnterDataInTakeoffPanel(_countBasedAssembly, quantity, true);
+      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+    }
+
     public void CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
@@ -215,6 +253,13 @@ namespace hcui_e2e.Helpers.Common
     {
       _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.singlePageDrawing, FileExtension.Png);
       _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.singlePageDrawing);
+      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
+    }
+
+    public void CommonStepsToUploadAMultiPageDrawingAndSetScale()
+    {
+      _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.multiPageDrawing1, FileExtension.Png);
+      _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.multiPageDrawing1);
       _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
     }
 

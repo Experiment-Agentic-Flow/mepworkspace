@@ -14,11 +14,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   isAlive = true;
   cannotDeactivate = false;
-  showBreadcrumbs$: Observable<boolean>;
 
-  constructor(private summaryFacade: SummaryFacade, stateService: StateService, private dialogService: MepDialogService) {
-   this.showBreadcrumbs$ = stateService.featureDevBreadcrumbs$;
-  }
+  constructor(private summaryFacade: SummaryFacade, stateService: StateService, private dialogService: MepDialogService) {}
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
     switch (property) {

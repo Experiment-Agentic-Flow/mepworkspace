@@ -12,7 +12,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import {MEPAppliedResultFilterComponent } from '@hcworkspace/shared/user-interface/mep-applied-result-filter'; 
+import {MEPAppliedResultFilterComponent } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { Navigation, NavigationExtras, Router } from '@angular/router';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
@@ -31,8 +32,8 @@ describe('OrderListGridComponent', () => {
     });
 
     const gridColumnDefinitionStub = MockService(OrderListGridColumnDefinition, {
-      po: {
-        dataField: 'po',
+      id: {
+        dataField: 'id',
       },
       supplier: {
         dataField: 'supplier',
@@ -129,7 +130,7 @@ describe('OrderListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const component = fixture.componentInstance;
 
-      component.isProjectNameVisible = false;
+      component.hiddenProjectColumn = true;
       fixture.detectChanges();
 
       expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
@@ -151,21 +152,92 @@ describe('OrderListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
     });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
+      it('should show/not show the title of grid', () => {
+        const fixture = TestBed.createComponent(OrderListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const gridTitle = mepGrid.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'quotesAndOrdersGridTitle'
+        );
+
+        expect(gridTitle).toBeTruthy();
+        expect(gridTitle.id).toEqual('quotesAndOrdersGridTitle');
+        expect(gridTitle.location).toEqual('before');
+        expect(gridTitle.template).toEqual('labelToolbarItem');
+        expect(gridTitle.visible).toEqual(testCase.exepected);
+      });
+    });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
+      it('should dispaly/not display the showAll button', () => {
+        const fixture = TestBed.createComponent(OrderListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const showAll = mepGrid.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'showAllQuotesAndOrders'
+        );
+
+        expect(showAll).toBeTruthy();
+        expect(showAll.id).toEqual('showAllQuotesAndOrders');
+        expect(showAll.location).toEqual('after');
+        expect(showAll.template).toEqual('linkWithImageAction');
+        expect(showAll.imageSrc).toEqual('assets/icons/show-all.svg');
+        expect(showAll.url).toEqual('/orders/quoteandorderlist')
+        expect(showAll.visible).toEqual(testCase.exepected);
+      });
+    });
+
+    it('should set the previous route when the show all is clicked', () => {
+      const showAllBtn = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === "showAllQuotesAndOrders"
+      );
+      const router = TestBed.inject(Router);
+
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/order/1',
+        },
+      });
+
+      showAllBtn.itemClicked({});
+
+      let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
+
+      expect(previousRoute.route).toEqual("/order/1");
+    });
   });
 
   describe('ngOnChanges', () => {
-    it('should set isDataLoaded to false when initialLoadDone = true', () => {
-      component.initialLoadDone = true;
+    it('should clear filter', () => {
+      fixture = TestBed.createComponent(OrderListGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = {
+        instance: {
+          clearFilter: jasmine.createSpy('clearFilter'),
+        },
+      } as any;
+
       component.ngOnChanges();
 
-      expect(component.isDataLoaded).toBe(false);
-    });
-
-    it('should set isDataLoaded to true when initialLoadDone = false', () => {
-      component.initialLoadDone = false;
-      component.ngOnChanges();
-
-      expect(component.isDataLoaded).toBe(true);
+      expect(component.mepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
     });
   });
 });

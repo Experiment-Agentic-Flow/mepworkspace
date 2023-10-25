@@ -76,3 +76,11 @@ export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({
 export const defaultLinkToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'linkAction',
 });
+
+export const defaultLinkWithImageToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'linkWithImageAction',
+});
+
+export const defaultLabelToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'labelToolbarItem',
+});

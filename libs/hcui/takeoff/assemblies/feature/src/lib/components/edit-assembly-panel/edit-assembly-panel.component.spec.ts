@@ -1,7 +1,11 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { TakeoffPanelComponent, MEPFormTemplateDirective, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import {
+  TakeoffPanelComponent,
+  MEPFormTemplateDirective,
+  TakeoffPricingAndLaborComponent,
+} from '@hcworkspace/hcui/takeoff/core/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
@@ -15,7 +19,7 @@ import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 describe('EditAssemblyPanelComponent', () => {
-  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { takeoffAssembly: () => { } });
+  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { takeoffAssembly: () => {} });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -28,7 +32,7 @@ describe('EditAssemblyPanelComponent', () => {
         MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
         MockComponent(AssemblyTakeoffDetailComponent),
-        MockComponent(AccordionComponent)
+        MockComponent(AccordionComponent),
       ],
       providers: [
         Store,
@@ -67,6 +71,18 @@ describe('EditAssemblyPanelComponent', () => {
   //   expect(assemblyFacade.saveChanges).toHaveBeenCalled();
   // });
 
+  //TEMP: we can remove once actual implementation is done
+  it('should call method when commit button called', () => {
+    const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+    const component = fixture.componentInstance;
+    spyOn(console, 'log');
+
+    const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
+    panel.committed.emit();
+
+    expect(console.log).toHaveBeenCalledWith('Not Implemented Yet');
+  });
+
   describe('onAddAssemblyItemClicked', () => {
     it('should set isAssemblyItemSearchVisible to true', () => {
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
@@ -97,9 +113,7 @@ describe('EditAssemblyPanelComponent', () => {
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
 
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
       const wbsComponent = fixture.debugElement
@@ -117,11 +131,9 @@ describe('EditAssemblyPanelComponent', () => {
       stateService.currency$ = of(expectedCurrency);
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       fixture.detectChanges();
-      const expectedForm = new FormGroup({});  
+      const expectedForm = new FormGroup({});
 
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
       let pricingAndLaborComponent = fixture.debugElement
@@ -130,10 +142,41 @@ describe('EditAssemblyPanelComponent', () => {
 
       expect(pricingAndLaborComponent.currency).toBe('USD');
       expect(pricingAndLaborComponent.showLaborQuantity).toBe(false);
-      expect(pricingAndLaborComponent.showPriceQuantity).toBe(false);      
-      expect(pricingAndLaborComponent.priceColumnCaption).toBe('en.assembliesTakeoffFeature.takeoffPanel.priceColumnCaption');
-      expect(pricingAndLaborComponent.laborColumnCaption).toBe('en.assembliesTakeoffFeature.takeoffPanel.laborColumnCaption');
+      expect(pricingAndLaborComponent.showPriceQuantity).toBe(false);
+      expect(pricingAndLaborComponent.priceColumnCaption).toBe(
+        'en.assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
+      );
+      expect(pricingAndLaborComponent.laborColumnCaption).toBe(
+        'en.assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
+      );
     });
   });
 
+  describe('TakeoffPricingAndLaborComponent', () => {
+    it('should not show the price and labor quantity and set the currency and the price and labor captions', () => {
+      const expectedCurrency = 'USD';
+      let stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+      stateService.currency$ = of(expectedCurrency);
+      const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      fixture.detectChanges();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      let pricingAndLaborComponent = fixture.debugElement
+        .query(By.directive(TakeoffPricingAndLaborComponent))
+        .injector.get(TakeoffPricingAndLaborComponent);
+
+      expect(pricingAndLaborComponent.currency).toBe('USD');
+      expect(pricingAndLaborComponent.showLaborQuantity).toBe(false);
+      expect(pricingAndLaborComponent.showPriceQuantity).toBe(false);
+      expect(pricingAndLaborComponent.priceColumnCaption).toBe(
+        'en.assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
+      );
+      expect(pricingAndLaborComponent.laborColumnCaption).toBe(
+        'en.assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
+      );
+    });
+  });
 });
