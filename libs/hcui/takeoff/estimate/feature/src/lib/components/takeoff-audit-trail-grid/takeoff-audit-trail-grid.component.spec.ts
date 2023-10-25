@@ -17,6 +17,7 @@ import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.compo
 import { Directive, Input } from '@angular/core';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -111,6 +112,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     };
 
+    const assemblyTakeoffFacadeStub = {};
+
     const toastServiceStub = MockService(ToastService);
 
     const gridConfigFactoryStub = {
@@ -145,6 +148,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },

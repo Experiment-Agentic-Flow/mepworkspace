@@ -45,8 +45,8 @@ describe('AddItemToBomDialogComponent', () => {
     selectProject: (projectId) => {
       return of(projectId);
     },
-    loadBoms: (projectId) => {
-      return of(projectId);
+    loadBoms: (projectId, pageNumber, pageSize) => {
+      return of(projectId, pageNumber, pageSize);
     },
     bomSelected: (bom: BomModel) => {
       return of(bom);
@@ -85,6 +85,8 @@ describe('AddItemToBomDialogComponent', () => {
   it('should update showSpinner to false and bomDisplayList after subscribing to boms$', (done) => {
     spyOn(component.boms$, 'subscribe').and.callThrough();
     component.boms$ = facadeStub.boms$;
+
+    component.ngOnInit();
 
     component.boms$.subscribe(() => {
       expect(component.showSpinner).toBe(false);
@@ -182,7 +184,7 @@ describe('AddItemToBomDialogComponent', () => {
 
       expect(component.showSpinner).toBeTruthy();
       expect(selectProjectSpy).toHaveBeenCalled();
-      expect(loadBomsSpy).toHaveBeenCalledWith(component.assignedProjectId);
+      expect(loadBomsSpy).toHaveBeenCalledWith(component.assignedProjectId, 1, 100);
     });
   });
 

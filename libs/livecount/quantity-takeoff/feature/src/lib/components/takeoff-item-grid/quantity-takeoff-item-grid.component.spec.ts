@@ -80,13 +80,11 @@ describe('TakeoffItemGridComponent', () => {
     isAnnotationGroupDeleted$: EMPTY,
     isAnnotationGroupDeletionFailed$: EMPTY,
     isApplicationSettingsGroupExists$: EMPTY,
-    views$: EMPTY,
     selectedView$: EMPTY,
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
 
     deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
-    setSelectedView(view: View) {},
     getAllMepGridViews: () => {},
     saveMepGridView: () => {},
     updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
@@ -526,7 +524,6 @@ describe('TakeoffItemGridComponent', () => {
     createComponent();
     fixture.detectChanges();
     component.selectedView = { id: 'default', name: 'Default' };
-    component.views = [{ id: 'default', name: 'Default' }];
 
     let setUpColumnsByRowsItemTypeSpy = spyOn(component, 'setUpColumnsByRowsItemType');
     component.ngOnInit();
@@ -799,16 +796,6 @@ describe('TakeoffItemGridComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should return list of views from state service', () => {
-    createComponent();
-    const gridViews = [{ id: 'view-id', name: 'view-name', gridConfig: { columns: [] } }];
-    stateService.views$ = of(gridViews);
-
-    component.ngOnInit();
-
-    expect(component.views).toEqual([gridViews[0]]);
-  });
-
   it('should assign selected view from state service and set current grid state', () => {
     createComponent();
     const groupInfo = ['itemType'];
@@ -868,21 +855,6 @@ describe('TakeoffItemGridComponent', () => {
       data: { count: { annotationId: '1234', quantityTakeoffId: '1' } },
     } as any);
     expect(emitterSpy).toHaveBeenCalledWith('1');
-  });
-
-  it('On View Selection Change', () => {
-    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
-    const stateService: StateService = TestBed.inject(StateService);
-    const setSelectedViewSpy = spyOn(stateService, 'setSelectedView');
-
-    createComponent();
-
-    let view = { id: 'default', name: 'Default' } as View;
-    component.onViewSelectionChange(view);
-
-    expect(setSelectedViewSpy).toHaveBeenCalledWith(view);
-    expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
 
   it('should get Application Settings Group if exists', () => {

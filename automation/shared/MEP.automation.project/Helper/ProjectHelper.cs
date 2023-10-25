@@ -3,6 +3,10 @@ using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace MEP.automation.project.Helper
 {
@@ -152,6 +156,24 @@ namespace MEP.automation.project.Helper
       _projectsPage.EnterCity(projectFields.City, edit);
       _projectsPage.EnterState(projectFields.State, edit);
       _projectsPage.EnterPostalCode(projectFields.PostalCode, edit);
+    }
+
+    public void ExtendedProjectPopUpPage(ProjectFields projectFields)
+    {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectsPage.ClickCreateProjectButton();
+      _waitHelper.PowerNap();
+      _projectsPage.EnterProjectName(projectFields.Name);
+      _projectsPage.EnterDescription(projectFields.Description);
+      _projectsPage.EnterStartDate(projectFields.StartDate = DateTime.Today.ToString("MM/dd/yyyy"));
+      _projectsPage.EnterEndDate(projectFields.EndDate = DateTime.Today.ToString("MM/dd/yyyy"));
+      _projectsPage.EnterInviteEmail(projectFields.InviteEmail);
+      _projectsPage.WaitUntilPopUpCreateButtonVisible();
+      _projectsPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectsPage.IsCreateProjectPopUpNotDisplayed();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;

@@ -1,22 +1,62 @@
 @import 'trimbleThemes/theme.scss';
 
 .sysque-alert-content {
-  border-radius: 3px;
-  border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
-  background: var(--light-fill-color-system-caution-background, #FFF4CE);
-  
+  border-radius: 5px;
+  display: flex;
+  padding: 5px;
+  width: 100%;
+}
+
+.sysque-alert-text {
   display: flex;
   align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-left: 10px;
+}
 
-  .sysque-alert-text {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+.ticons {
+  display: flex;
+  padding-left: 5px;
+  padding-top: 3px;
+  height: 17px;
+  width: 18px;
+  align-items: flex-start;
+}
 
-  .ticons {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-  }
+.ticonsX {
+  display: flex;
+  padding-left: 5px;
+  padding-top: 3px;
+  align-items: flex-start;
+}
+
+.warning {
+  background: var(--light-fill-color-system-caution-background, #FFF4CE);
+  border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
+}
+
+.success {
+  background: var(--light-fill-color-system-success-background, #E6F4EA);
+  border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
+}
+
+.error {
+  background: var(--light-fill-color-system-error-background, #FDECEC);
+  border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
+}
+
+.info {
+  background: var(--light-stroke-color-control-stroke-default, #F6F6F680); 
+  border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
+}
+
+.msg-single{
+  height: 50px;
+  align-items: center;
+}
+
+.msg-multi{
+  height: 70px;
+  align-items: flex-start;
 }

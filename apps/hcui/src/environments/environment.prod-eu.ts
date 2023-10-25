@@ -31,7 +31,7 @@ export const environment: IEnvironment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
@@ -59,7 +59,7 @@ export const environment: IEnvironment = {
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
   contentPricingSignalrURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://euservices.trimbleplatform.com/copyjoborchestrators',
-  coyJobSagaHubConfig: {
+  copyJobSagaHubConfig: {
     hubName: 'DuplicateHub',
     url: 'https://euservices.trimbleplatform.com/copyjoborchestrators/duplicatehub'
   },
