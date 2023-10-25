@@ -277,7 +277,9 @@ describe('AssemblyTakeoffEffects', () => {
             description: assembly.description,
             measureType: assembly.measureType,
           } as any,
-        })
+          length: undefined,
+          count: undefined,
+      })
       );
     });
   });
@@ -338,7 +340,9 @@ describe('AssemblyTakeoffEffects', () => {
           totalQuantity: 0, 
           unitPrice: undefined 
         }],
-        measureType: undefined
+        measureType: undefined,
+        length: undefined,
+        count: undefined,
       } } as any)));
     }));
 
@@ -372,83 +376,6 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForEdit());
-    }));
-  });
-  
-  describe('setAssemblyCount$', () => {
-    it('should dispatch TakeoffMeasureAction.countUpdated action', fakeAsync(() => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.setAssemblyCount$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "abc", id: "123" } as any }));
-      tick(100);
-
-      // Assert
-      expect(emits[0]).toEqual(TakeoffMeasureAction.countUpdated({ count: undefined }));
-    }));
-  });
-  
-  describe('setAssemblyLength$', () => {
-    it('should dispatch TakeoffMeasureAction.lengthUpdated action', fakeAsync(() => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.setAssemblyLength$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "abc", id: "123" } as any }));
-      tick(100);
-
-      // Assert
-      expect(emits[0]).toEqual(TakeoffMeasureAction.lengthUpdated({ length: undefined }));
-    }));
-  });
-  
-  describe('handleAssemblyCountChanged$', () => {
-
-    beforeEach(() => {
-      TestBed.configureTestingModule({
-        providers: [
-          provideMockStore({
-            selectors: [
-              {
-                selector: CoreTakeoffQuery.getTakeoff,
-                value: {
-                  count: 5,
-                  length: 10.56
-                }
-              }
-            ]
-          })
-        ]
-      });
-    });
-  
-    it('should dispatch AssemblyAction.assemblyCountChanged action', fakeAsync(() => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.handleAssemblyCountChanged$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyAction.assemblyLoaded({ assembly: { estimateId: "abc", id: "123" } as any }));
-      tick(100);
-
-      // Assert
-      expect(emits[0]).toEqual(AssemblyAction.assemblyCountChanged({ count: 5 }));
-    }));
-  
-    it('should dispatch AssemblyAction.assemblyLengthChanged action', fakeAsync(() => {
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.handleAssemblyLengthChanged$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyAction.assemblyLoaded({ assembly: { estimateId: "abc", id: "123" } as any }));
-      tick(100);
-
-      // Assert
-      expect(emits[0]).toEqual(AssemblyAction.assemblyLengthChanged({ length: 10.56 }));
     }));
   });
 
