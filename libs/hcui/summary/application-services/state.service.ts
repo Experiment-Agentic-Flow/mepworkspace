@@ -32,7 +32,6 @@ export abstract class StateService {
   abstract isProcurementEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
-  abstract featureDevBreadcrumbs$:Observable<boolean>;
 
   abstract closeContactsPanel();
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
