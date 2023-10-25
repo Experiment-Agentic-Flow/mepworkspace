@@ -82,4 +82,15 @@ describe('ContentListTreeFacade', () => {
       })
     );
   });
+
+  it('listDeleted should dispatch listDeleted action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ContentListTreeFacade);
+    const listId = '1';
+
+    subject.listDeleted(listId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListManagementActions.listDeleted({ listId: listId }));
+  });
 });

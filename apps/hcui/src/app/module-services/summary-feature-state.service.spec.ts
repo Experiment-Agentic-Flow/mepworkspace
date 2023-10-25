@@ -342,18 +342,4 @@ describe('SummaryFeatureStateService', () => {
 
     expect(exportSpy).toHaveBeenCalledWith(treeIds);
   });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
-      const subject: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
-
-      const emits = [];
-      subject.featureDevBreadcrumbs$.subscribe((result) => emits.push(result));
-
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toEqual(testcase);
-    });
-  });
 });

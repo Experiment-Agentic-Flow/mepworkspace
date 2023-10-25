@@ -20,4 +20,11 @@ export class ToolbeltActionsNames {
   
   static showAddFittingResultPanelAction = (): string => '[Toolbelt] Set Add Fitting Panel';
 
+  static sendPopupRoutingAction = (): string => '[Toolbelt] Send popup routing action';
+
+  static sendPopupRoutingActionSuccess = (): string => '[Toolbelt] Send popup routing action success';
+
+
+  
+
 }
