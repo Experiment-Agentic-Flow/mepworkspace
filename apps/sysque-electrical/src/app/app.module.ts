@@ -24,6 +24,8 @@ import { DxTemplateModule } from 'devextreme-angular';
 }}),
       EffectsModule.forRoot([]),
       StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
+      StoreModule.forFeature(ApplyPanelDataKey, ApplyPanelDataReducer),
+      
       EffectsModule.forFeature([ToolbeltEffects,ApplyPanelDataEffects]),
       StoreDevtoolsModule.instrument({ maxAge: 25 }),
       
