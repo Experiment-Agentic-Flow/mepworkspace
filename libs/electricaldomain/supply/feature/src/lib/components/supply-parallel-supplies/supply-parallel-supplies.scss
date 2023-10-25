@@ -49,7 +49,7 @@ border-bottom-color: var(--modus-input-bottom-line-color, #6a6e79);
 }
 
 .parallel-supplies-input-section-container.error{
-    border-bottom-color: #da212c;
+    border-bottom-color: #da212c !important;
     border-bottom-width: 0.125rem
 }
 
