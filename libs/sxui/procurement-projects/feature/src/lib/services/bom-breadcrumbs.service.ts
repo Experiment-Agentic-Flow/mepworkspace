@@ -68,7 +68,7 @@ export class BomBreadcrumbsService {
         },
         {
           id: 'orderList',
-          name: this.translocoService.translateObject('procurementProjects.orders'),
+          name: this.translocoService.translateObject('procurementProjects.quotesAndOrders'),
           path: '/orders/quoteandorderlist',
         },
         {

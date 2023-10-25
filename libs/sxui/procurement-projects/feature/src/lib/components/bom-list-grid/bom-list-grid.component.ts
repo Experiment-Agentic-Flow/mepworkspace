@@ -57,9 +57,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.setupDatasource();
     this.stateService.isCreateBomEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
       this.isCreateBomEnabled = enabled;
-    });
-    if (this.isCreateBomEnabled) {
-      this.setupToolbarOptions();
       this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
         if (val) {
           this.signalRService.createBomRequest.next(undefined);
@@ -87,7 +84,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
           );
         }
       });
-    }
+    });
+
+    this.setupToolbarOptions();
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       this.selectedProjectId = selectedProjectId;
@@ -148,6 +147,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         id: 'createNewBom',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translate(`${this.bomListGridTranslationKey}.createNewBom`),
+        visible: this.isCreateBomEnabled,
         itemClicked: () => {
           this.onCreateNewBomClicked();
         },
@@ -166,7 +166,13 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         imageSrc: 'assets/icons/show-all.svg',
         text: this.translocoService.translate(`${this.bomListGridTranslationKey}.showAll`),
         visible: !this.defaultConfiguration,
-        url: '/bomlist'
+        url: '/bomlist',
+        itemClicked: () => {
+          let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+          let previousRoute = { route: route };
+
+          sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
+        }
       } as MEPToolbarItem
     ];
   }

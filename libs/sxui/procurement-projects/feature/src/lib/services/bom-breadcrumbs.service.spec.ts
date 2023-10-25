@@ -105,7 +105,7 @@ describe('BomBreadcrumbsService', () => {
       spyOn(translocoService, 'translateObject').and.callFake((key) => {
         if (key === 'procurementProjects.projects') {
           return 'Projects';
-        } else if (key === 'procurementProjects.orders') {
+        } else if (key === 'procurementProjects.quotesAndOrders') {
           return 'Orders';
         }
 
