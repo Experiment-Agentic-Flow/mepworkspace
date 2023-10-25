@@ -8,6 +8,8 @@ import {
   defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
+  defaultLinkWithImageToolbarItem,
+  defaultLabelToolbarItem,
 } from './toolbar-item';
 
 describe('MEPToolbarItem', () => {
@@ -71,5 +73,17 @@ describe('MEPToolbarItem', () => {
     const item = defaultLinkToolbarItem;
 
     expect(item.template).toEqual('linkAction');
+  });
+
+  it('should provide default configuration for linkWithImage toolbar item', () => {
+    const item = defaultLinkWithImageToolbarItem;
+
+    expect(item.template).toEqual('linkWithImageAction');
+  });
+
+  it('should provide default configuration for label toolbar item', () => {
+    const item = defaultLabelToolbarItem;
+
+    expect(item.template).toEqual('labelToolbarItem');
   });
 });
