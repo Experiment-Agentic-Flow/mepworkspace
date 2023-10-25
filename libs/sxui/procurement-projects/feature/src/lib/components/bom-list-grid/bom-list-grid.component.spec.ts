@@ -401,17 +401,19 @@ describe('BomListGridComponent', () => {
   });
 
   describe('isDeleteBomSuccess$ subscription', () => {
-    it('should show success toaster', fakeAsync(() => {
+    it('should show success toaster and set delete button to disabled state', fakeAsync(() => {
       let isDeleteBomSuccessSubject: Subject<any> = new Subject<any>;
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
       projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccessSubject.asObservable();
       const toastService = TestBed.inject(MepToastService);
           toastService.success = jasmine.createSpy('success');
+      const toolBarDeleteButtonDisabledSpy = spyOn(component.toolbarDeleteItemDisabled$, 'next')
       component.ngOnInit();
       isDeleteBomSuccessSubject.next()
       tick()
       expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
+      expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(true);
     }));
   });
 
