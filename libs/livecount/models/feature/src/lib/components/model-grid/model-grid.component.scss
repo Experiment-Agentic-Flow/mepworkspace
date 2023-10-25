@@ -44,3 +44,13 @@
     }
   }
 }
+
+::ng-deep .add-model-dialog {
+  .dx-popup-content {
+    padding: 0px 20px 10px 20px;
+
+    &.dx-popup-content-scrollable {
+      overflow: hidden;
+    }
+  }
+}

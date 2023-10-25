@@ -12,8 +12,12 @@ export class BomListGridConfig {
   constructor(private columnDefinitions: BomListGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
+      paging: this.getPagingConfig(),
+      pager: this.getPagerConfig(),
     });
   }
+
+  private allowedPageSizes: number[] = [25, 50, 100];
 
   getGridOptions = (): MEPGridOptions => {
     return this.options;
@@ -28,5 +32,21 @@ export class BomListGridConfig {
       this.columnDefinitions.createdBy,
       this.columnDefinitions.lastUpdatedDate,
     ];
+  }
+
+  private getPagingConfig() {
+    return {
+      enabled: true,
+      pageIndex: 0,
+      pageSize: this.allowedPageSizes[0]
+    }
+  }
+
+  private getPagerConfig() {
+    return {
+      allowedPageSizes: this.allowedPageSizes,
+      showPageSizeSelector: true,
+      visible: true
+    }
   }
 }

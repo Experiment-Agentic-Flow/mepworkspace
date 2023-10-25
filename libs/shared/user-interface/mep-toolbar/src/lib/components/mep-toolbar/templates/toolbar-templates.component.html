@@ -210,6 +210,19 @@
   </div>
 </div>
 
+<div *dxTemplate="let action of 'linkWithImageAction'">
+  <div class="link-container" *ngIf="action.visible">
+    <div class="row">
+      <a class="link-text" id="{{ action.id }}" routerLink="{{ action.url }}" (click)="onItemClicked(action.id, action)"> {{ action.text }}</a>
+      <img class="margin-left-5" src="{{ action.imageSrc }}" />
+    </div>
+  </div>
+</div>
+
+<div *dxTemplate="let action of 'labelToolbarItem'">
+  <span class="label" id="{{ action.id }}" *ngIf="action.visible">{{ action.text }}</span>
+</div>
+
 <!-- HON-12952: Update all actions to use template -->
 <ng-template #tooltipContent let-tooltipTarget="target" let-action="action">
   <dx-tooltip

@@ -6,11 +6,14 @@ import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 
 @Component({
-  selector: 'mep-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
+    selector: 'mep-root',
+    templateUrl: './app.component.html',
+    styleUrls: ['./app.component.scss'],
+    standalone: true,
+    imports: [SharedApplicationNavigationFeatureModule],
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'CSUI';

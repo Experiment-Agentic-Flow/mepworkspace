@@ -9,33 +9,37 @@ using TechTalk.SpecFlow;
 using Xunit;
 using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.UnlinkedLength.BasicDraw;
+using MEP.automation.core.Helpers;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
 {
   [Binding]
   internal class SplitLinkedLengthFeatureSteps
   {
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-
     private CanvasSnackbarPage _canvasSnackbarPage;
-
     private CanvasToasterPage _canvasToasterPage;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private WaitHelper _waitHelper;
 
-    //Toaster Data
+    #endregion Private Variables
+
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private CanvasToasterMessages splitToasterMessaging = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[5];
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy500CanvasCoordinates = coordinates[13];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
-    private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
+    #endregion Data
 
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-
-    //Coordinate Data
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    #region Constructor
 
     public SplitLinkedLengthFeatureSteps
       (
@@ -43,7 +47,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasSnackbarPage canvasSnackbarPage,
       CanvasToasterPage canvasToasterPage,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      WaitHelper waitHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -51,29 +56,21 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       _canvasSnackbarPage = canvasSnackbarPage;
       _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator splits the linked run on interior point")]
     public void ThenTheEstimatorSplitsTheLinkedRunOnInteriorPoint()
     {
-      int[] xyCoords = {
-        xy250CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      SplitAnnotationAtLocation(xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
     }
 
     [Then(@"the estimator splits the linked run on segment")]
     public void ThenTheEstimatorSplitsTheLinkedRunOnSegment()
     {
-      int[] xyCoords = {
-        xy250CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      SplitAnnotationAtLocation(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
     }
 
     [Then(@"the estimator validates the linked length created by split on interior point via Annotation Properties Side Panel for (.*)")]
@@ -83,6 +80,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
         xy250CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
       var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
@@ -177,9 +175,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
         xy85CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
-      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricUnlinkedLength();
       var expectedDefaultSplitData = SplitLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
@@ -227,7 +226,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       Assert.Equal(splitToasterMessaging.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
-      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricUnlinkedLength();
       var expectedDefaultSplitData = SplitLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
@@ -268,7 +267,19 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
     public void WhenTheEstimatorLaunchesSplitModeAndCancelsSplitMode()
     {
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
+      _canvasSnackbarPage.IsSnackbarCancelButtonVisible();
       _canvasSnackbarPage.ClickSnackbarCancelButton();
+    }
+
+    private void SplitAnnotationAtLocation(int xCoord, int yCoord)
+    {
+      int[] xyCoords1 = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords2 = { xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord };
+
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, "split");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      _waitHelper.PowerNap("medium");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
     }
   }
 }

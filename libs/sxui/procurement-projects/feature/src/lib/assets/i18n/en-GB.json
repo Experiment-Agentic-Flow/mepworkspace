@@ -27,7 +27,19 @@
       "createdBy": "Created By",
       "lastUpdatedDate": "Last Updated",
       "noData": "No data",
-      "dateFormat": "dd/MM/yyyy"
+      "dateFormat": "dd/MM/yyyy",
+      "deleteBom": "Delete BOM?",
+      "deleteBomTooltipText": "Delete BOM",
+      "cannotDeleteBOM": "BOM Cannot Be Deleted",
+      "deleteBomPermanently": "This will permanently delete this BOM",
+      "deleteBomWarning": "BOMs associated with a quote or order cannot be deleted",
+      "deleteBomSelectRow": "To delete a BOM, select a row first",
+      "deleteBOMSuccessMessage": "BOM was successfully deleted",
+      "deleteBOMFailed": "Error deleting BOM",
+      "cancel": "Cancel",
+      "yesDelete": "Yes, Delete",
+      "close": "Close",
+      "showAll": "Show all"
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",
@@ -94,6 +106,13 @@
       "deleteBomLinesMessage": {
         "success": "Successfully deleted BOM item(s)",
         "failure": "Error deleting BOM item(s)"
+      },
+      "deleteEntireBomDialog": {
+        "title": "Delete BOM?",
+        "message": "BOM will be deleted if all items are deleted, continue with delete?",
+        "delete": "Yes, Delete",
+        "success": "The BOM was successfully deleted",
+        "failure": "Error deleting BOM"
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "An error occurred creating the order(s), please try again",
@@ -178,5 +197,6 @@
     "selectedItems": "items selected for bulk edit",
     "save":"Save",
     "cancel":"Cancel"
-  }
+  },
+  "dialogTitle": "Original Item"
 }

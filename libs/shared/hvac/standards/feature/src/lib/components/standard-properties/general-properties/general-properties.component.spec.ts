@@ -9,7 +9,10 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -28,8 +31,7 @@ describe('GeneralPropertiesComponent', () => {
       hvacFacade.standards$ = new Observable<UiStandard[]>();
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
-        declarations: [GeneralPropertiesComponent, MepSpinnerDirectiveStub],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, GeneralPropertiesComponent, MepSpinnerDirectiveStub],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
@@ -51,8 +53,8 @@ describe('GeneralPropertiesComponent', () => {
     it(`should set the component's standards if standards are valid`, () => {
       const standardId = 'Standard Id';
       const standardName = 'Standard Name';
-      const pressureClasses = [{name: 'pressureClass', id: 'pressureClassId'}];
-      const standards: UiStandard[] = [{ id: standardId, name: standardName, pressureClasses: pressureClasses}];
+      const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
+      const standards: UiStandard[] = [{ id: standardId, name: standardName, pressureClasses: pressureClasses }];
       const standardsSubject$ = new BehaviorSubject(null);
       hvacFacade.selectedStandardId$ = of(standardId);
       hvacFacade.standards$ = standardsSubject$;
