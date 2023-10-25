@@ -67,7 +67,6 @@ describe('AppComponent', () => {
     };
 
     const licenseFacadeStub = <LicenseFacade>{
-      featureDevBreadcrumbs$: of(false),
       featureFlagData$: of(),
       license$: of(),
     };
@@ -288,19 +287,6 @@ describe('AppComponent', () => {
       const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
-    });
-
-    [true, false].forEach((testcase) => {
-      it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
-        const fixture = TestBed.createComponent(AppComponent);
-        const subject = fixture.componentInstance;
-
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevBreadcrumbs$ = of(testcase);
-        fixture.detectChanges();
-
-        expect(subject.featureDevBreadcrumbs).toEqual(testcase);
-      });
     });
   });
 });

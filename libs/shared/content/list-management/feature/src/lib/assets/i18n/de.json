@@ -10,7 +10,8 @@
     "noItems": "Selected Folder has no items",
     "noItemsDescription": "Select another folder to see your items",
     "selectContentList": "Select a Folder",
-    "selectContentListDescription": "Select a folder on the left to see your items"
+    "selectContentListDescription": "Select a folder on the left to see your items",
+    "addItem": "[Add Item]"
   },
   "contentListManagement": {
     "createNewList": "Create New list",
@@ -22,5 +23,9 @@
     "createButton": "Create",
     "noValueValidationMessage": "List name is required",
     "duplicateValueValidationMessage": "Unique list name is required"
+  },
+  "contentListItemManagement": {
+    "addItemsToList": "[Add Items to List]",
+    "library": "Bibliothek"
   }
 }
