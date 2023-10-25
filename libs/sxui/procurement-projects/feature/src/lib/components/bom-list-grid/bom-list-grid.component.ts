@@ -1,10 +1,19 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
-import { defaultCustomButtonToolbarItem, defaultDeleteToolbarItem, defaultLabelToolbarItem, defaultLinkToolbarItem, defaultLinkWithImageToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output, ComponentRef, Input } from '@angular/core';
-import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultDeleteToolbarItem,
+  defaultLabelToolbarItem,
+  defaultLinkWithImageToolbarItem,
+  MEPToolbarItem
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  CreateBomSignalRReceiverService,
+  SxuiProjectsFacade
+} from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
@@ -99,6 +108,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       );
 
       this.isLoading = false;
+      
+      this.toolbarDeleteItemDisabled$.next(true);
     });
 
     this.projectsFacade.isDeleteBomFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
