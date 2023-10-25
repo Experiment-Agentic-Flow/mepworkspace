@@ -16,6 +16,7 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using System.Collections;
 using System.Linq;
+using System;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
@@ -117,6 +118,15 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
     }
 
+    [Then(@"the summary grid is displayed with no grouping header")]
+    public void ThenTheSummaryGridIsDisplayedWithNoGroupingHeader()
+    {
+      Assert.True(_summaryPage.IsDrawingFilterInvisible());
+      Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+      var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
+    }
+
     [Then(@"the length and count Assembly item is displayed in Summary grid")]
     public void ThenTheLengthAndCountAssemblyItemIsDisplayedInSummaryGrid()
     {
@@ -197,6 +207,13 @@ namespace hcui_e2e.Steps.SummarySteps
     public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffACountBasedTradeServiceItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
+      _navigationMenuPage.ClickSummaryLink();
+    }
+
+    [Given(@"the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorNavigateToSummaryPageAfterTakeoffACountBasedAssemblyItemInFullscreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen();
       _navigationMenuPage.ClickSummaryLink();
     }
 

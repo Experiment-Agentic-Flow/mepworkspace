@@ -1,11 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxNumberBoxComponent } from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
 import { CustomFieldWrapperComponent } from './custom-wrapper.component';
 import { By } from '@angular/platform-browser';
-import { FieldWrapper, FormlyFormOptions } from '@ngx-formly/core';
 
-describe('MepDynamicFormComponent', () => {
+describe('CustomFieldWrapperComponent', () => {
   let component: CustomFieldWrapperComponent;
   let fixture: ComponentFixture<CustomFieldWrapperComponent>;
 
@@ -28,7 +25,7 @@ describe('MepDynamicFormComponent', () => {
   });
 
   describe('Custom Wrapper Label', () => {    
-    it('should set the label text to the value in the props label fiels on the base class', () => {    
+    it('should set the label text to the value in the props label fields on the base class', () => {    
       spyOnProperty(component, "props").and.returnValue({
         label: "test label"
       });

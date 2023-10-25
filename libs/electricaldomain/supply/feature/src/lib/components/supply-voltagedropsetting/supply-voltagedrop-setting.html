@@ -65,9 +65,8 @@
                             </div>
                             <label
                                 *ngIf="showLimitPercentValidationError(voltageDropSettings.sup!.voltageDropSettings!.limitsPercent,voltageDropSettings.voltDropSettingsOpts!.limitsPercent)"
-                                class="sub-text error">Please
-                                enter a valid
-                                value!</label>
+                                class="sub-text error">Please enter a number with max. {{voltageDropSettings.voltDropSettingsOpts!.limitsPercent.decimalPlaces}} decimal places, between 
+                                {{voltageDropSettings.voltDropSettingsOpts!.limitsPercent.minValue}} and {{voltageDropSettings.voltDropSettingsOpts!.limitsPercent.maxValue}}, limits included.  </label>
                         </div>
                     </div>
                     <div
@@ -87,9 +86,8 @@
                                 </div>
                                 
                             </div>
-                            <label *ngIf="showLimitVoltageValidationError(false)" class="sub-text error">Please
-                                enter a valid
-                                value!</label>
+                            <label *ngIf="showLimitVoltageValidationError(false)" class="sub-text error">Please enter a number with max. {{voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.decimalPlaces}} decimal places, between 
+                                {{voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.minValue}} and {{voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.maxValue | number: '3.0-2'}}, limits included.</label>
                         </div>
                     </div>
                 </div>
@@ -111,9 +109,8 @@
                             </div>
                             
                         </div>
-                        <label *ngIf="showLimitVoltageValidationError(true)" class="sub-text error">Please
-                            enter a valid
-                            value!</label>
+                        <label *ngIf="showLimitVoltageValidationError(true)" class="sub-text error">Please enter a number with max. {{voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.decimalPlaces}} decimal places, between 
+                            {{voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.minValue}} and {{voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.maxValue | number: '3.0-2'}}, limits included.</label>
                     </div>
                 </div>
             </div>

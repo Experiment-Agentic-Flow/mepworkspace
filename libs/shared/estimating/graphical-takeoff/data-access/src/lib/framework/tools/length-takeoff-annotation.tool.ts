@@ -192,6 +192,8 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       circle.pointText = ActiveTool.properties.pointText;
     }
 
+    circle.pointText = circle.counted ? circle.pointText : undefined;
+
     if (circle.pointText) {
       const pointText = Decoration.drawText(circle.pointText, <any>{
         position: ActiveCanvas.isInAdderMode || ActiveCanvas.isElevationMode ? 'bottom-right' : 'top-right',

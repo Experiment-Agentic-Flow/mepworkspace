@@ -165,9 +165,12 @@
                   [variables]="assemblyVariables"
                   [formulaMetaData]="assembly?.formulaMetaData"
                   (onChanges)="onFormulaChanged($event)"
-                  (onSelect)="disableRightPanel($event)"
+                  (onSelect)="formulaDefinitionSelected()"
+                  [definitionRowCount]="10"
                   [isDisable]="isDisableButton"
                 ></twineworkspace-edit-formula-definition>
+                <!-- (onSelect)="disableRightPanel($event)" -->
+
               </div>
             </div>
           </div>
@@ -204,6 +207,18 @@
           (tabSelectionReset)="selectedVariableIsNew = $event"
         ></edit-variable>
       </div>
+
+      <div *ngIf="showCalculatorPanel" class="container">
+        <twineworkspace-takeoff-calculator  
+          #takeoffCalculator                    
+          [isActive]="true"
+          [showAddSubButtons]="false"
+          [showPassControls]="false"
+          [unitByCodeRepository]="unitByCodeRepository"
+          [formula]="formulaForCalculator"
+        ></twineworkspace-takeoff-calculator>
+
+      </div>      
 
       <div
         *ngIf="noAssembliesSelected || !toggle.assemblyMember || !toggle.variable"

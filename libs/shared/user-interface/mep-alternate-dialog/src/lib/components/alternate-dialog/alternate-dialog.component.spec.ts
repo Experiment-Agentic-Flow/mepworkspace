@@ -20,7 +20,8 @@ describe('AlternatesDialogComponent', () => {
 
     [
       { value: 'value1', expectedValue: 'value1' },
-      { value: undefined, expectedValue: '-' }
+      { value: undefined, expectedValue: '-' },
+      { value: null, expectedValue: '-' }
     ].forEach((testCase) => {
       it('should display the correct value', () => {
         const result = component.displayValue(testCase.value);

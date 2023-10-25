@@ -43,6 +43,10 @@ export class ContentListManagementService {
     );
   }
 
+  deleteList(listId: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`);
+  }
+
   loadItems(contentListId: string): Observable<ListItem[]> {
     return of([] as ListItem[]);
   }

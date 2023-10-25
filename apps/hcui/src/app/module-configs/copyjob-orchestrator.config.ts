@@ -2,6 +2,6 @@ import { CopyJobOrchestratorConfig } from '@hcworkspace/hcui/estimates/data-acce
 import { environment } from '../../environments/environment';
 
 export const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = {
-    coyJobSagaHubConfig: environment.coyJobSagaHubConfig,
+    copyJobSagaHubConfig: environment.copyJobSagaHubConfig,
     copyJobOrchestratorURI: environment.copyJobOrchestratorURI,
 };
