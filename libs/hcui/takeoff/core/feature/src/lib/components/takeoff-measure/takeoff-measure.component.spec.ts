@@ -28,7 +28,7 @@ describe('TakeoffMeasureComponent', () => {
       takeoffMeasure$: EMPTY,
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
-      isTakeoffMeasureTypeReadOnly$: of(false),
+      isTakeoffMeasureReadOnly$: of(false),
       measureTypeSelected: (x) => {},
       updateTakeoffCount$: updateTakeoffCountSubject$.asObservable(),
       updateTakeoffLength$: updateTakeoffLengthSubject$.asObservable(),
@@ -153,18 +153,18 @@ describe('TakeoffMeasureComponent', () => {
         { initialReadOnlyState: true, updatedReadOnlyState: false },
       ].forEach((testCase) => {
         it('should update the measure type control read only state as the measure readonly flag is updated ', () => {
-          const isTakeoffMeasureTypeReadOnly = new Subject<boolean>();
+          const isTakeoffMeasureReadOnly = new Subject<boolean>();
           const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-          mockTakeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$ = isTakeoffMeasureTypeReadOnly.asObservable();
+          mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = isTakeoffMeasureReadOnly.asObservable();
 
           const fixture = setupFixture().fixture;
           fixture.detectChanges();
 
-          isTakeoffMeasureTypeReadOnly.next(testCase.initialReadOnlyState);
+          isTakeoffMeasureReadOnly.next(testCase.initialReadOnlyState);
           fixture.detectChanges();
 
           // Act
-          isTakeoffMeasureTypeReadOnly.next(testCase.updatedReadOnlyState);
+          isTakeoffMeasureReadOnly.next(testCase.updatedReadOnlyState);
           fixture.detectChanges();
 
           // Assert
@@ -175,9 +175,9 @@ describe('TakeoffMeasureComponent', () => {
         });
       });
 
-      it('should set the measure type control to read only if the isMeasureTypeReadOnly input is true and isTakeoffMeasureTypeReadOnly$ is false', () => {
+      it('should set the measure type control to read only if the isMeasureTypeReadOnly input is true and isTakeoffMeasureReadOnly$ is false', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        mockTakeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$ = of(false);
+        mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = of(false);
 
         const fixture = setupFixture().fixture;
         fixture.componentInstance.isMeasureTypeReadOnly = true;
@@ -190,9 +190,9 @@ describe('TakeoffMeasureComponent', () => {
         expect(measureTypeSelect.readonly).toBe(true);
       });
 
-      it('should set the measure type control to writable if the isMeasureTypeReadOnly input is false and isTakeoffMeasureTypeReadOnly$ is false', () => {
+      it('should set the measure type control to writable if the isMeasureTypeReadOnly input is false and isTakeoffMeasureReadOnly$ is false', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        mockTakeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$ = of(false);
+        mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = of(false);
 
         const fixture = setupFixture().fixture;
         fixture.detectChanges();
@@ -456,18 +456,18 @@ describe('TakeoffMeasureComponent', () => {
         { initialReadOnlyState: true, updatedReadOnlyState: false },
       ].forEach((testCase) => {
         it('should make the count control read only when the measure is marked as as readonly from state', () => {
-          const isTakeoffMeasureTypeReadOnly = new Subject<boolean>();
+          const isTakeoffMeasureReadOnly = new Subject<boolean>();
           const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-          mockTakeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$ = isTakeoffMeasureTypeReadOnly.asObservable();
+          mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = isTakeoffMeasureReadOnly.asObservable();
 
           const fixture = setupFixture().fixture;
           fixture.detectChanges();
 
-          isTakeoffMeasureTypeReadOnly.next(testCase.initialReadOnlyState);
+          isTakeoffMeasureReadOnly.next(testCase.initialReadOnlyState);
           fixture.detectChanges();
 
           // Act
-          isTakeoffMeasureTypeReadOnly.next(testCase.updatedReadOnlyState);
+          isTakeoffMeasureReadOnly.next(testCase.updatedReadOnlyState);
           fixture.detectChanges();
 
           // Assert
@@ -703,19 +703,19 @@ describe('TakeoffMeasureComponent', () => {
         { initialReadOnlyState: true, updatedReadOnlyState: false },
       ].forEach((testCase) => {
         it('should be read only when the measure is marked as as readonly i.e. locked for user input from state', () => {
-          const isTakeoffMeasureTypeReadOnly = new Subject<boolean>();
+          const isTakeoffMeasureReadOnly = new Subject<boolean>();
           const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-          mockTakeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$ = isTakeoffMeasureTypeReadOnly.asObservable();
+          mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = isTakeoffMeasureReadOnly.asObservable();
 
           const fixture = setupFixture().fixture;
           fixture.componentInstance.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
           fixture.detectChanges();
 
-          isTakeoffMeasureTypeReadOnly.next(testCase.initialReadOnlyState);
+          isTakeoffMeasureReadOnly.next(testCase.initialReadOnlyState);
           fixture.detectChanges();
 
           // Act
-          isTakeoffMeasureTypeReadOnly.next(testCase.updatedReadOnlyState);
+          isTakeoffMeasureReadOnly.next(testCase.updatedReadOnlyState);
           fixture.detectChanges();
 
           // Assert
