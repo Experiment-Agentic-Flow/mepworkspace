@@ -65,6 +65,7 @@
       "confirmation":"Confirmation",
       "confirmAllPricesPopupMessage":"Are you sure you want to confirm all prices?",
       "yesConfirm": "Yes, Confirm",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "noData":"No data"
   }
 }

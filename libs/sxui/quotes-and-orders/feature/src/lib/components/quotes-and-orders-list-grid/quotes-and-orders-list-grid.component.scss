@@ -1,9 +1,11 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep .orders-quotes-outer-wrapper {
-  padding: 16px;
+:host ::ng-deep .orders-quotes-container {
+  height: 100%;
   background-color: $col-white;
-  height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+
   .header {
     font-family: $sans-serif;
     font-style: normal;
@@ -27,8 +29,34 @@
   }
 }
 
+// #quotes-and-orders-list-grid-applied-result-filter {
+//   padding: 5px;
+//   flex: 0 0 auto;
+// }
+
+:host ::ng-deep .mep-grid mep-grid-list {
+  height: 100%;
+}
+
+#quotesAndOrdersListGrid {
+  flex-grow: 1;
+}
+
+.orders-quotes-list-grid-container {
+  height: calc(100vh - 184px);
+  padding: 16px;
+}
+
+:host ::ng-deep .dx-toolbar-items-container {
+  border: 1px solid $col_gray_11;
+}
+
+.countOrders {
+  padding: 8px 0px 8px 0px;
+}
+
 :host ::ng-deep #quotesAndOrdersListGrid {
-  .dx-datagrid-header-panel{
+  .dx-datagrid-header-panel {
     border-left: 1px solid $col_gray_11;
     border-right: 1px solid $col_gray_11;
   }
@@ -182,9 +210,9 @@
 }
 
 :host ::ng-deep .quotes-orders-pending .colored-chip {
-  color: #0063A3 !important;
-  background-color: #DCEDF9 !important;
-  border-color: #DCEDF9 !important;
+  color: #0063a3 !important;
+  background-color: #dcedf9 !important;
+  border-color: #dcedf9 !important;
 }
 
 :host ::ng-deep .quotes-orders-declined,
