@@ -615,7 +615,7 @@
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Custom Assembly",
     "AssemblyLibrary": "Assembly Library",
-    "Upc": "Supplier Priced"
+    "UPCCODE": "Supplier Priced"
   },
   "takeoff": {
     "countBased": "Count Based",
