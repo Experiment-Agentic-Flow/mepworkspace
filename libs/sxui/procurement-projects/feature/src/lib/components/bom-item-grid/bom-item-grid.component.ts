@@ -22,7 +22,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, merge, Observable, of, Subject } from 'rxjs';
-import { filter, map, mapTo, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { filter, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
@@ -343,7 +343,15 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         id: 'bom-delete-item',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomLinesButton.text`),
         imageSrc: 'assets/shared/images/delete-item.svg',
-        itemClicked: () => this.onDeleteBomLineClicked(),
+        itemClicked: () => {
+          if (this.canDeleteBomLines === BomItemDeleteModalEnum.Allowed
+            && this.selectedRows$.value.length === (this.gridOptions.dataSource as any).length
+          ) {
+            this.displayDeleteBomDialog();
+          } else {
+            this.onDeleteBomLineClicked();
+          }
+        },
         tooltipText$: this.selectedRows$
           .asObservable()
           .pipe(
@@ -585,9 +593,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         filter((isSuccess) => !!isSuccess),
         switchMap(() => this.projectsFacade.bomLines$),
         take(1),
-        tap((bomLines) => {
-          !bomLines?.items.length && this.displayDeleteBomDialog();
-        }),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((bomLines) => {
@@ -626,7 +631,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         filter((isSuccess) => !!isSuccess),
         take(1)
       )
-      .subscribe(() => this.deleteBom(this.selectedBom.id));
+      .subscribe(() => {
+        const bomLineIds = this.selectedRows$.getValue().map((row) => row.id);
+        this.deleteBomLines(bomLineIds);
+        this.deleteBom(this.selectedBom.id);
+      });
   }
 
   private deleteBom(selectedBomId: string) {

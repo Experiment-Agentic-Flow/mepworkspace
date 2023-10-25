@@ -1,9 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 
 #projectDetailsPanel {
-  height: calc(100vh - 40px);
+  height: calc(100vh - 60px);
   background-color: $col_white;
-  padding: 20px;
+  padding: 20px 20px 0 20px;
   font-family: $primary-font;
   font-size: $font-size-small;
 

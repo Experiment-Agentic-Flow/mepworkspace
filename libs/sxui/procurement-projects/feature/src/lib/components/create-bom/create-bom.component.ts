@@ -90,12 +90,12 @@ export class CreateBomComponent implements OnInit, OnDestroy {
         this.costCodeRequired = val === 'Accubid Classic';
         if (this.costCodeRequired) {
           this.costCodes = CreateBomConstants.costCodes;
-          this.createBomForm.controls['costCode'].setValidators([Validators.required]);
+          this.createBomForm.controls['costCode'].enable();
         } else {
           this.costCodes = [];
-          this.createBomForm.controls['costCode'].clearValidators();
+          this.createBomForm.controls['costCode'].setValue(null);
+          this.createBomForm.controls['costCode'].disable();
         }
-        this.createBomForm.controls['costCode'].updateValueAndValidity();
       });
 
     this.mepAuthFacade.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
@@ -110,7 +110,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       bomName: [null, Validators.required],
       assignToProject: [null, Validators.required],
       bomFormat:  [null, Validators.required],
-      costCode:  [{ value: null, disabled: !(this.costCodeRequired) }],
+      costCode:  [{ value: null, disabled: !(this.costCodeRequired) },Validators.required],
       bomDescription:  [null],
       bomFile: [null, Validators.required]
     });

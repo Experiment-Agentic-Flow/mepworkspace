@@ -152,6 +152,12 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _customItemHelper.RetakeoffCustomItem(index, _reTakeoffLengthBasedCustomItemAsLengthBased.ItemDescription, _reTakeoffLengthBasedCustomItemAsLengthBased.MeasureType, _reTakeoffLengthBasedCustomItemAsLengthBased.Quantity);
     }
 
+    [Given(@"the estimator retakeoff empty size custom item at index (.*)")]
+    public void GivenTheEstimatorRetakeoffEmptySizeCustomItemAtIndex(int index)
+    {
+      _customItemHelper.RetakeoffCustomItem(index, _customItemWithEmptySize.ItemDescription, _customItemWithEmptySize.MeasureType, _customItemWithEmptySize.Quantity);
+    }
+
     [Given(@"the estimator selects to Create and Takeoff Custom Item slider")]
     public void GivenTheEstimatorSelectsToCreateAndTakeoffCustomItemSlider()
     {
