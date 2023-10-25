@@ -3,6 +3,9 @@ using hcui_e2e.TestData;
 using hcui_e2e.Pages.Summary;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
 
 namespace hcui_e2e.Helpers.AssertHelper
 {
@@ -74,6 +77,17 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(summaryGridData.LaborUnit, _summaryPage.ReturnTextForLaborQuantity(lineItemRowindex));
       Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPrice(lineItemRowindex));
       Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLabor(lineItemRowindex));
+    }
+
+    public void AssertSummaryGridWithGrouping(EstimateLineItemData summaryGridData, int index)
+    {
+      Assert.Equal(summaryGridData.DrawingName, _summaryPage.ReturnTextForDrawingFilter(index));
+
+      int totalPriceIndex = index + index;
+      int laborIndex = totalPriceIndex + 1;
+
+      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
     }
   }
 }

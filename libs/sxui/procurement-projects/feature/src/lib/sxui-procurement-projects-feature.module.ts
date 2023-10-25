@@ -20,7 +20,6 @@ import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule, DxScrollViewM
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
 import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
-import { CardComponent } from './components/card/card.component';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
@@ -44,6 +43,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { EditBomLineDialogComponent } from './components/edit-bom-line-dialog/edit-bom-line-dialog.component';
 import { ItemDescriptionCellTemplateComponent } from './components/bom-item-grid/templates/item-description-cell-template.component';
 import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
+import { SxuiOrdersFeatureModule } from '@hcworkspace/sxui/orders/feature';
 import { MyBomsComponent } from "./containers/my-boms/my-boms.component";
 import { BomsAllResolverService } from "./services/boms-all-resolver.service";
 
@@ -118,14 +118,14 @@ export const projectRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepAlternateDialogModule
+    SharedUserInterfaceMepAlternateDialogModule,
+    SxuiOrdersFeatureModule
   ],
   declarations: [
     ProjectsComponent,
     ProjectDetailsComponent,
     LandingPageComponent,
     ProjectDistributorsGridComponent,
-    CardComponent,
     BomListGridComponent,
     BomListComponent,
     MyBomsComponent,
