@@ -12,7 +12,6 @@ namespace MEP.automation.project.Helper
 {
   public class ProjectHelper : BasePageModel
   {
-    private ProjectFields _createProjectData = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
     private DeleteProjectPopUpPage _deleteProjectPopUpPage;
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
@@ -169,12 +168,10 @@ namespace MEP.automation.project.Helper
       _projectsPage.EnterStartDate(projectFields.StartDate = DateTime.Today.ToString("MM/dd/yyyy"));
       _projectsPage.EnterEndDate(projectFields.EndDate = DateTime.Today.ToString("MM/dd/yyyy"));
       _projectsPage.EnterInviteEmail(projectFields.InviteEmail);
-      _waitHelper.PowerNap();
       _projectsPage.WaitUntilPopUpCreateButtonVisible();
       _projectsPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap();
       _projectsPage.IsCreateProjectPopUpNotDisplayed();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }

@@ -1,7 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System;
 
 namespace MEP.automation.project.Pages
 {
@@ -90,8 +89,6 @@ namespace MEP.automation.project.Pages
     public void ClickProjectsLink() => ActionsHelper.Click(_byProjectsLink);
 
     public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
-
-    public void DoubleClickFirstProject() => ActionsHelper.DoubleClick(_byProjectName, index: 0);
 
     public void DoubleClickOnProjectName(string projectName) => ActionsHelper.DoubleClick(By.CssSelector("div[title='" + projectName + "']"));
 
