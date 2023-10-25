@@ -64,7 +64,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
       items: [
         {
           ...defaultLabelToolbarItem,
-          id: 'quotesAndOrdersCardTitle',
+          id: 'quotesAndOrdersGridTitle',
           text: this.translocoService.translate('orders.orderListGrid.title'),
           location: 'before',
           visible: !this.defaultConfiguration

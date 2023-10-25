@@ -153,7 +153,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultLabelToolbarItem,
-        id: 'bomCardTitle',
+        id: 'bomGridTitle',
         text: this.translocoService.translate('procurementProjects.boms'),
         location: 'before',
         visible: !this.defaultConfiguration
