@@ -204,18 +204,20 @@ describe('OrderListGridComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    it('should set isDataLoaded to false when initialLoadDone = true', () => {
-      component.initialLoadDone = true;
+    it('should clear filter', () => {
+      fixture = TestBed.createComponent(OrderListGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = {
+        instance: {
+          clearFilter: jasmine.createSpy('clearFilter'),
+        },
+      } as any;
+
       component.ngOnChanges();
 
-      expect(component.isDataLoaded).toBe(false);
-    });
-
-    it('should set isDataLoaded to true when initialLoadDone = false', () => {
-      component.initialLoadDone = false;
-      component.ngOnChanges();
-
-      expect(component.isDataLoaded).toBe(true);
+      expect(component.mepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
     });
   });
 });
