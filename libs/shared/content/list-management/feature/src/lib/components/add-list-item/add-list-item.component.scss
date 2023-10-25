@@ -1,0 +1,133 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep .add-list-item {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  height: 100%;
+  z-index: 1600;
+  background-color: rgba($col_neutral_gray_8, 0.6);
+  & #addListItemSlider {
+    .takeoff-toolbar-container .takeoff-dx-toolbar {
+      padding-left: 0px;
+    }
+
+    #sidePanel {
+      width: 100% !important;
+      border-radius: 10px 10px 0 0;
+      bottom: 0px;
+
+      .header {
+        padding: 0 0 0 10px;
+        height: 42px;
+        border-radius: 10px 10px 0 0;
+        background-color: $col_neutral_gray_light;
+      }
+
+      #closePanel {
+        padding: 5px 5px 0 0;
+        font-size: 24px;
+        border-radius: 10px 10px 0 0;
+        background-color: $col_neutral_gray_light;
+      }
+
+      .title {
+        font-size: 18px;
+        color: $col_neutral_gray_8;
+        padding: 8px;
+        margin: 4px 0 0 0;
+      }
+    }
+  }
+}
+
+mep-content-search {
+  #sidePanel {
+    #searchPanelView,
+    #action-panel-view {
+      padding: 8px;
+    }
+  }
+}
+
+#optionToolbar {
+  height: 40px;
+  background: $col_gray_half;
+  border: 1px solid $col_neutral_gray_2;
+
+  .dx-toolbar {
+    background: $col_gray_half;
+    ::ng-deep .dx-toolbar-items-container {
+      height: 38px;
+    }
+  }
+
+  .dx-toolbar-item-content {
+    a {
+      width: fit-content;
+      padding: 11px 8px 8px 8px;
+      line-height: 21px;
+      height: 38px;
+      background: inherit;
+    }
+  }
+
+  .toolbar-tab-text {
+    margin-left: 4px;
+    font-size: 14px;
+  }
+
+  .trimble-icon-anchor {
+    @include trimble-icon-wrapper;
+    background: $col_gray_half;
+  }
+
+  .toolbar-icon {
+    line-height: 0;
+  }
+
+  .toolbar-button {
+    cursor: pointer;
+    margin-bottom: -1px;
+    background-color: inherit;
+    border-bottom: transparent 2px solid;
+    border-radius: 0;
+    transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
+
+    ::ng-deep path {
+      fill: $col_neutral_gray_8 !important;
+      transition: ease-in-out 0.3s;
+    }
+
+    &.active {
+      background-color: unset;
+      color: $col_blue;
+      border-bottom-color: $col_blue;
+
+      ::ng-deep path {
+        fill: $col_blue !important;
+      }
+    }
+
+    &:not(.active):hover {
+      background-color: unset !important;
+      border-bottom-color: $col_neutral_gray_2;
+      color: $col_gray_10;
+
+      .toolbar-icon {
+        &::before {
+          color: inherit !important;
+        }
+        ::ng-deep path {
+          fill: $col_gray_10 !important;
+        }
+      }
+    }
+  }
+  .horizontal {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
