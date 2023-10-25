@@ -28,6 +28,7 @@
     "ict": "ICT",
     "industryRequired": "Industry is required",
     "pointStyle": "Point Style",
+    "pointBackground": "Background",
     "selectPointStyle": "Select Point Style",
     "circle": "Circle",
     "circleOutline": "Circle Outline",

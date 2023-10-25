@@ -28,6 +28,7 @@
     "ict": "TIC",
     "industryRequired": "Le secteur est requis",
     "pointStyle": "Style de puce",
+    "pointBackground": "Arrière-plan",
     "selectPointStyle": "Sélectionner un style de puce",
     "circle": "Cercle",
     "circleOutline": "Cercle vide",

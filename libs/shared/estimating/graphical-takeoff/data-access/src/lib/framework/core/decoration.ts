@@ -36,7 +36,7 @@ export default class Decoration {
     return options;
   }
 
-  static drawText(text: string, options: any) {
+  static drawText(text: string, options: Partial<FabricDecoration<fabric.Text>>) {
     const properties: Partial<FabricDecoration> = $.extend({}, Decoration.getDefaultOptions(), options);
 
     properties.specialType = DecorationSpecialTypes.textDecoration;

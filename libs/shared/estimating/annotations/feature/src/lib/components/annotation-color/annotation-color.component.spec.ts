@@ -55,6 +55,26 @@ describe('AnnotationColorComponent', () => {
       });
     });
 
+    it('color-picker should display AlphaChannel input if enabled', async () => {
+      createComponent();
+
+      component.alphaChannel = 'enabled';
+      component.ngOnInit();
+
+      fixture.detectChanges();
+
+      fixture.whenStable().then(() => {
+        const debugElement: DebugElement = fixture.debugElement.query(By.css('.colorPicker.color-picker-box'));
+        const attributes = debugElement.attributes;
+
+        const alphaChannelAttributeName = Object.keys(attributes).find((attr) => attr.includes('cp-alpha-channel'));
+        expect(alphaChannelAttributeName).toBeTruthy();
+
+        const alphaChannelAttributeValue = attributes[alphaChannelAttributeName];
+        expect(alphaChannelAttributeValue).toEqual('enabled');
+      });
+    });
+
     it('should have default value for color if are not selected annotations', () => {
       annotationsFacade.selectedAnnotationGroup$ = of(null as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of([]);
@@ -65,7 +85,6 @@ describe('AnnotationColorComponent', () => {
       component.ngOnInit();
 
       expect(component.annotationColor).toEqual('#009AD9');
-      expect(component.newColor).toEqual('#009AD9');
     });
 
     it('should have default value for color if the selected annotation has undefined the color property', () => {
@@ -85,8 +104,21 @@ describe('AnnotationColorComponent', () => {
       component.ngOnInit();
 
       expect(component.annotationColor).toEqual('#009AD9');
-      expect(component.newColor).toEqual('#009AD9');
     });
+
+    it('should set default value for color if externally provided', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of(null as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of([]);
+
+      createComponent();
+
+      component.annotationProperty = 'baseFill';
+      component.defaultColor = '#000000'
+      component.ngOnInit();
+
+      expect(component.annotationColor).toEqual('#000000');
+    });
+
 
     ['baseFill', 'baseStroke', 'baseVertexStroke'].forEach(
       (annotationProperty: 'baseFill' | 'baseStroke' | 'baseVertexStroke') => {
@@ -118,7 +150,6 @@ describe('AnnotationColorComponent', () => {
           component.ngOnInit();
 
           expect(component.annotationColor).toEqual(color);
-          expect(component.newColor).toEqual(color);
         });
 
         it(`should read '${annotationProperty}' annotation property for first selected segment of ${CANVAS_OBJECT_GROUP_TYPE.highlighterLine} when we have multiple selection`, () => {
@@ -153,7 +184,40 @@ describe('AnnotationColorComponent', () => {
           component.ngOnInit();
 
           expect(component.annotationColor).toEqual(color + 1);
-          expect(component.newColor).toEqual(color + 1);
+        });
+      }
+    );
+
+    ['pointTextColor', 'pointTextBackground'].forEach(
+      (annotationProperty: 'pointTextColor' | 'pointTextBackground') => {
+        it(`should read '${annotationProperty}' annotation property for first selected annotation`, () => {
+          const color = 'test-color';
+          const annotations = [
+            {
+              id: 'id_1',
+              type: AnnotationType.circle,
+            },
+            {
+              id: 'id_2',
+              type: AnnotationType.line,
+            },
+            {
+              id: 'id_3',
+              type: AnnotationType.circle,
+            },
+          ];
+
+          createComponent();
+
+          annotations.forEach((a) => (a[annotationProperty] = color));
+          component.annotationProperty = annotationProperty;
+
+          annotationsFacade.selectedAnnotationGroup$ = of({ annotations } as AnnotationGroup);
+          annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_3']);
+
+          component.ngOnInit();
+
+          expect(component.annotationColor).toEqual(color);
         });
       }
     );
@@ -217,7 +281,6 @@ describe('AnnotationColorComponent', () => {
       tick(1000);
       flush();
 
-      expect(component.newColor).toEqual('test-color');
       expect(component.colorPickerOpen).toEqual(false);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
