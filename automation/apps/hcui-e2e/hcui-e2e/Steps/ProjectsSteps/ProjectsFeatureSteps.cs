@@ -2,7 +2,10 @@ using hcui_e2e.Pages.Estimates;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
+using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -11,21 +14,21 @@ namespace hcui_e2e.Steps.ProjectsSteps
   [Binding]
   public class ProjectsFeatureSteps
   {
-    private ProjectHelper _projectHelper;
-    private ProjectsPage _projectsPage;
-    private EstimatesPage _estimatesPage;
-    private Spinners _spinner;
-
-    public string CreateProjectName = "CreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelCreateProjectName = "CancelCreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string OpenProjectName = "OpenProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string EditProjectName1 = "EditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string EditProjectName2 = "NewEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string CancelDeleteProjectName = "CancelDeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelEditProjectName1 = "CancelEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelEditProjectName2 = "NewCancelEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string CreateProjectName = "CreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string DeleteProjectName = "DeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string CancelDeleteProjectName = "CancelDeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    int NoOfProjectsBeforeDeletion,NoOfProjectsAfterDeletion;
+    public string EditProjectName1 = "EditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string EditProjectName2 = "NewEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string OpenProjectName = "OpenProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    private EstimatesPage _estimatesPage;
+    private ProjectHelper _projectHelper;
+    private ProjectsPage _projectsPage;
+    private Spinners _spinner;
+    private int NoOfProjectsBeforeDeletion, NoOfProjectsAfterDeletion;
+    private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
 
     public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, EstimatesPage estimatesPage, Spinners spinner)
     {
@@ -35,26 +38,21 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _spinner = spinner;
     }
 
-    [When(@"the estimator clicks on Create Project button and enters Project Name and clicks on Create button")]
-    public void WhenTheEstimatorClicksOnCreateProjectButtonAndEntersProjectNameAndClicksOnCreateButton()
-    {
-      _projectHelper.CreateProject(CreateProjectName);
-    }
-
     [Then(@"Project is created and displayed in project overview page grid")]
     public void ThenProjectIsCreatedAndDisplayedInProjectOverviewPageGrid()
     {
       _estimatesPage.IsEstimatesPageVisible();
       _projectHelper.NavigateToProjects();
-      bool value = _projectsPage.IsProjectDisplayedInGrid(CreateProjectName);
+      bool value = _projectsPage.IsProjectDisplayedInGrid(projectFields.Name);
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"the estimator clicks on Create Project button and enters Project Name and clicks on Cancel button")]
-    public void WhenTheEstimatorClicksOnCreateProjectButtonAndEntersProjectNameAndClicksOnCancelButton()
+    [Then(@"Project is deleted and project details are not displayed in project overview page grid")]
+    public void ThenProjectIsDeletedAndProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
     {
-      _projectHelper.CancelCreateProject(CancelCreateProjectName);
+      NoOfProjectsAfterDeletion = _projectsPage.ReturnNumberOfProjects();
+      Assert.Equal(NoOfProjectsAfterDeletion, NoOfProjectsBeforeDeletion - 1);
     }
 
     [Then(@"Project is not created")]
@@ -66,13 +64,12 @@ namespace hcui_e2e.Steps.ProjectsSteps
       Assert.True(value);
     }
 
-    [When(@"the estimator double click on the project in the grid")]
-    public void WhenTheEstimatorDoubleClickOnTheProjectInTheGrid()
+    [Then(@"Project is not deleted and project details are displayed in project overview page grid")]
+    public void ThenProjectIsNotDeletedAndProjectDetailsAreDisplayedInProjectOverviewPageGrid()
     {
-      _projectHelper.CreateProject(OpenProjectName);
-      _estimatesPage.IsEstimatesPageVisible();
-      _projectHelper.NavigateToProjects();
-      _projectsPage.OpenProject(OpenProjectName);
+      bool value = _projectsPage.IsProjectDisplayedInGrid(CancelDeleteProjectName);
+      Assert.True(value);
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"Project is opened and estimate overview page is displayed for the project")]
@@ -85,15 +82,6 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on save button")]
-    public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
-    {
-      _projectHelper.CreateProject(EditProjectName1);
-      _estimatesPage.IsEstimatesPageVisible();
-      _projectHelper.NavigateToProjects();
-      _projectHelper.EditProject(EditProjectName1, EditProjectName2);
-    }
-
     [Then(@"Updated project details are displayed in project overview page grid")]
     public void ThenUpdatedProjectDetailsAreDisplayedInProjectOverviewPageGrid()
     {
@@ -102,15 +90,6 @@ namespace hcui_e2e.Steps.ProjectsSteps
       bool value = _projectsPage.IsProjectDisplayedInGrid(EditProjectName2);
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
-    }
-
-    [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on cancel button")]
-    public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnCancelButton()
-    {
-      _projectHelper.CreateProject(CancelEditProjectName1);
-      _estimatesPage.IsEstimatesPageVisible();
-      _projectHelper.NavigateToProjects();
-      _projectHelper.CancelEditProject(CancelEditProjectName1, CancelEditProjectName2);
     }
 
     [Then(@"Updated project details are not displayed in project overview page grid")]
@@ -123,6 +102,15 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [When(@"the estimator click on the project and click on delete icon and click Cancel button in the prompt")]
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
+    {
+      _projectHelper.CreateProject(CancelDeleteProjectName);
+      _estimatesPage.IsEstimatesPageVisible();
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CancelDeleteProject(CancelDeleteProjectName);
+    }
+
     [When(@"the estimator click on the project and click on delete icon and click Yes,Delete button in the prompt")]
     public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickYesDeleteButtonInThePrompt()
     {
@@ -133,29 +121,43 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.DeleteProject(DeleteProjectName);
     }
 
-    [Then(@"Project is deleted and project details are not displayed in project overview page grid")]
-    public void ThenProjectIsDeletedAndProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
+    [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on cancel button")]
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnCancelButton()
     {
-      NoOfProjectsAfterDeletion = _projectsPage.ReturnNumberOfProjects();
-      Assert.Equal(NoOfProjectsAfterDeletion, NoOfProjectsBeforeDeletion - 1);
-    }
-
-    [When(@"the estimator click on the project and click on delete icon and click Cancel button in the prompt")]
-    public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
-    {
-      _projectHelper.CreateProject(CancelDeleteProjectName);
+      _projectHelper.CreateProject(CancelEditProjectName1);
       _estimatesPage.IsEstimatesPageVisible();
       _projectHelper.NavigateToProjects();
-      _projectHelper.CancelDeleteProject(CancelDeleteProjectName);
+      _projectHelper.CancelEditProject(CancelEditProjectName1, CancelEditProjectName2);
     }
 
-    [Then(@"Project is not deleted and project details are displayed in project overview page grid")]
-    public void ThenProjectIsNotDeletedAndProjectDetailsAreDisplayedInProjectOverviewPageGrid()
+    [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on save button")]
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
     {
-      bool value = _projectsPage.IsProjectDisplayedInGrid(CancelDeleteProjectName);
-      Assert.True(value);
-      _projectHelper.DeleteAllProjects();
+      _projectHelper.CreateProject(EditProjectName1);
+      _estimatesPage.IsEstimatesPageVisible();
+      _projectHelper.NavigateToProjects();
+      _projectHelper.EditProject(EditProjectName1, EditProjectName2);
     }
 
+    [When(@"the estimator clicks on Create Project button and enters Project Name and clicks on Cancel button")]
+    public void WhenTheEstimatorClicksOnCreateProjectButtonAndEntersProjectNameAndClicksOnCancelButton()
+    {
+      _projectHelper.CancelCreateProject(CancelCreateProjectName);
+    }
+
+    [When(@"estimator clicks on Create Project button and inputs data in all fields and clicks on Create button")]
+    public void WhenTheEstimatorClicksOnCreateProjectButtonAndInputsDataInAllFieldsAndClicksOnCreateButton()
+    {
+      _projectHelper.ExtendedProjectPopUpPage(projectFields);
+    }
+
+    [When(@"the estimator double click on the project in the grid")]
+    public void WhenTheEstimatorDoubleClickOnTheProjectInTheGrid()
+    {
+      _projectHelper.CreateProject(OpenProjectName);
+      _estimatesPage.IsEstimatesPageVisible();
+      _projectHelper.NavigateToProjects();
+      _projectsPage.OpenProject(OpenProjectName);
+    }
   }
 }
