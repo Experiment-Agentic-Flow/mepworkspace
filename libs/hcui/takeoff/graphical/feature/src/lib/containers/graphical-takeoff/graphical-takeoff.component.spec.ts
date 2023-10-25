@@ -573,12 +573,13 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+
       component.takeoffBottomPanel.auditTrail = <any>{
         refreshAuditTrail() {},
       };
       const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
       fixture.componentInstance.ngOnInit();
+      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
       updatedSubject.next(true);
 
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
@@ -593,12 +594,13 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+
       component.takeoffBottomPanel.auditTrail = <any>{
         refreshAuditTrail() {},
       };
       const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
       fixture.componentInstance.ngOnInit();
+      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
       updatedSubject.next(true);
 
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
@@ -667,12 +669,13 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.activeBottomPanel = TakeoffBottomPanelType.Library;
+
       component.takeoffBottomPanel.auditTrail = <any>{
         refreshAuditTrail() {},
       };
       const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
       fixture.componentInstance.ngOnInit();
+      component.activeBottomPanel = TakeoffBottomPanelType.Library;
       updatedSubject.next(true);
 
       expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
@@ -687,12 +690,14 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
+
       component.takeoffBottomPanel.auditTrail = <any>{
         refreshAuditTrail() {},
       };
       const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
       fixture.componentInstance.ngOnInit();
+      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
+
       updatedSubject.next(true);
 
       expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
