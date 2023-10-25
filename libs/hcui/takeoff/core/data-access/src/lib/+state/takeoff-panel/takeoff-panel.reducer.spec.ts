@@ -51,6 +51,15 @@ describe('TakeoffPanelReducer', () => {
     });
   });
 
+  describe('assemblyLoadingForEdit reducer', () => {
+    it('should show the edit assembly panel', () => {
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoadingForEdit());
+
+      expect(result.isTakeoffPanelBusy).toBeFalse();
+      expect(result.isTakeoffPanelOpen).toBeTrue();
+    });
+  });
+
   describe('takeoffCommitFailure', () => {
     it('should unbusy the panel', () => {
       state.isTakeoffPanelBusy = true;

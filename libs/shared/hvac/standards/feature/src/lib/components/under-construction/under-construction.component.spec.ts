@@ -9,12 +9,11 @@ describe('UnderConstructionComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [
+    providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
-      declarations: [ UnderConstructionComponent ]
-    })
+    ],
+    imports: [TranslocoTestingModule, TranslocoLocaleModule, UnderConstructionComponent]
+})
     .compileComponents();
   }));
 

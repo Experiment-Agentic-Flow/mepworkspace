@@ -7,7 +7,7 @@ import {
   Pricing,
   Product,
   Supplier,
-  WorkBreakDown,
+  WorkBreakDown
 } from '@hcworkspace/sxui/procurement-projects/model';
 import * as SxuiProjectsActions from './projects.actions';
 import { reducer, SxuiProjectsState } from './projects.reducer';
@@ -88,6 +88,7 @@ describe('Projects Reducer', () => {
     totalPages: 1
   } as Paginated<BomLineResponse>;
 
+
   const mockBom1 = {
     id: '1',
     name: 'test BOM',
@@ -109,6 +110,31 @@ describe('Projects Reducer', () => {
     totalItems: 1,
     totalPages: 1
   } as Paginated<BomModel>;
+
+  const emptyBoms = {...mockBoms, items: []}
+
+  const mockedBomList = [
+    {
+      id: 'testID1',
+      projectId: 'project123',
+      name: 'Dummy Name',
+      description: 'Dummy Description',
+      applicationName: 'Dummy App',
+      createDate: new Date(),
+      createdBy: 'Dummy User',
+      lastUpdatedDate: new Date(),
+    },
+    {
+      id: 'testID2',
+      projectId: 'project123',
+      name: 'Dummy Name',
+      description: 'Dummy Description',
+      applicationName: 'Dummy App',
+      createDate: new Date(),
+      createdBy: 'Dummy User',
+      lastUpdatedDate: new Date(),
+    }
+  ];
 
   describe('loadProjectMyDistributors ', () => {
     it('Should set myDistributors', () => {
@@ -321,7 +347,7 @@ describe('Projects Reducer', () => {
   describe('delete bom lines', () => {
     const bomLineIds = ['id'];
 
-    it('should delete order line by order line id', () => {
+    it('should delete bom lines by bom line id', () => {
       const action = SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds });
 
       const result = reducer(
@@ -344,6 +370,22 @@ describe('Projects Reducer', () => {
       const result = reducer(initialState as any, action);
 
       expect(result.searchOpenedFromBomPage).toEqual(true);
+    });
+  });
+
+  describe('delete bom', () => {
+    const bomId = '1'
+
+    it('should return bom list without deleted BOM item', () => {
+      const action = SxuiProjectsActions.deleteBomSuccess( {bomId});
+
+      const result = reducer(
+        <SxuiProjectsState>{
+          boms: mockBoms
+        },
+        action
+      );
+      expect(result.boms).toEqual(emptyBoms);
     });
   });
 });

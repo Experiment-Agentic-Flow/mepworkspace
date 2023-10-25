@@ -109,6 +109,10 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
         key: Catalog.Luckins,
         translation: translocoService.translate(`source.${Catalog.Luckins}`),
       },
+      {
+        key: Catalog.UpcCode,
+        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
+      },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);

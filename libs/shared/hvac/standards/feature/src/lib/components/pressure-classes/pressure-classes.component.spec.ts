@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { PressureClassesComponent } from './pressure-classes.component';
-import { CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 
@@ -10,9 +10,8 @@ describe('PressureClassesComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [PressureClassesComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, PressureClassesComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],

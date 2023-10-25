@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,7 +18,7 @@ import { Store } from '@ngrx/store';
 import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { CanvasCommandBuilder } from '../services/canvas-command.builder';
@@ -362,23 +362,6 @@ export class AnnotationsEffects {
           text: action.text,
         };
         const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectNoteText, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  annotationPointTextChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.annotationPointTextChanged),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
-      concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
-        const commandArgs = {
-          groupId: selectedAnnotation?.id,
-          pointText: action.pointText,
-          selectedAnnotationIds,
-        };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectPointText, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -796,7 +779,7 @@ export class AnnotationsEffects {
       })
     )
   );
-  
+
   deleteAnnotationGroupsByItemIds$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.deleteAnnotationGroupsByItemIds),

@@ -2,7 +2,6 @@ using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
 using hcui_e2e.TestData;
-using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using Newtonsoft.Json;
@@ -14,24 +13,20 @@ namespace hcui_e2e.Helpers.Content
   public class ContentSearchHelper
   {
     private AddAssemblyPage _addAssemblyPage;
-
     private ContentSearchPage _contentSearchPage;
-
     private Spinners _spinner;
-
     private WaitHelper _waitHelper;
-
-    private WebDriverManager _webDriverManager;
     private WBSHelper _wbsHelper;
 
-    public ContentSearchHelper(AddAssemblyPage addAssemblyPage, ContentSearchPage contentSearchPage, Spinners spinner,
-      WebDriverManager webDriverManager, WaitHelper waitHelper, WBSHelper wbsHelper)
+    public ContentSearchHelper(
+      AddAssemblyPage addAssemblyPage, ContentSearchPage contentSearchPage, Spinners spinner,
+      WaitHelper waitHelper, WBSHelper wbsHelper
+      )
     {
       _addAssemblyPage = addAssemblyPage;
       _contentSearchPage = contentSearchPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
-      _webDriverManager = webDriverManager;
       _wbsHelper = wbsHelper;
     }
 
@@ -52,7 +47,6 @@ namespace hcui_e2e.Helpers.Content
 
     public void SearchForAssembly(string contentSource, string searchString)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
       CommonStepsToSearchForAssemblies(contentSource, searchString);
     }
 
@@ -391,7 +385,6 @@ namespace hcui_e2e.Helpers.Content
     public void CommonStepsToSearchForAssemblies(string contentSource, string searchString)
     {
       _contentSearchPage.ClickAssembliesLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
       _contentSearchPage.ClickAssemblySourcesDropdownArrow();
       _contentSearchPage.SelectAssemblySource(contentSource);
       _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);

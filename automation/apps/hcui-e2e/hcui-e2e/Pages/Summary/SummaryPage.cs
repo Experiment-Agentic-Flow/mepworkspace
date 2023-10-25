@@ -18,9 +18,13 @@ namespace hcui_e2e.Pages.Summary
 
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byClearEmptyItem = By.Id("clearFilteredNotification");
+    private By _byColumnGrouping = By.Id("columnGrouping");
     private By _byDiscountMuliplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byFooterData = By.CssSelector("[class='dx-datagrid-summary-item dx-datagrid-text-content overall-total']");
     private By _byGenericInputGridCell = By.CssSelector("[class='dx-texteditor-input']");
+    private By _byGroupItemSelector = By.CssSelector("div[aria-label='Items'] div:nth-child(1) div:nth-child(1)");
+    private By _byGroupItemSelectorDropdown = By.CssSelector(".dx-dropdowneditor-icon");
+    private By _byIconTrash = By.Id("iconTrash");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byItemType = By.CssSelector("[data-test-field='itemType']");
     private By _byLabor = By.CssSelector("[data-test-field='labor']");
@@ -30,6 +34,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byMissingLaborButton = By.Id("missingLaborViewBtn");
     private By _byMissingPriceButton = By.Id("missingPriceViewBtn");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
+    private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
     private By _byNotificationIcon = By.Id("summary-notifications-toolbar-item");
     private By _byPriceQuantity = By.CssSelector("[data-test-field='priceQuantity']");
     private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
@@ -39,8 +44,8 @@ namespace hcui_e2e.Pages.Summary
     private By _bySizeString = By.CssSelector("[data-test-field='sizeString']");
     private By _bySummaryNotificationText = By.CssSelector(".notifications-filter-applied");
     private By _bySupplier = By.CssSelector("[data-test-field='supplier']");
-    private By _byTotalLaborColumnHeader = By.CssSelector("[data-test-header='laborTotal']");
     private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
+    private By _byTotalPriceWithGrouping = By.CssSelector(".dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content");
     private By _byUnitPrice = By.CssSelector("[data-test-field='unitPrice']");
 
     #endregion By locators
@@ -54,7 +59,13 @@ namespace hcui_e2e.Pages.Summary
       _waitHelper.WaitUntilElementIsInvisible(_byClearEmptyItem);
     }
 
+    public void ClickColumnGrouping() => ActionsHelper.Click(_byColumnGrouping);
+
     public void ClickDiscountMultiplierTextbox(int index) => ActionsHelper.Click(_byDiscountMuliplier, index: index);
+
+    public void ClickGroupItemSelectorDropdown() => ActionsHelper.Click(_byGroupItemSelectorDropdown);
+
+    public void ClickIconTrash() => ActionsHelper.Click(_byIconTrash);
 
     public void ClickLaborTextbox(int index) => ActionsHelper.Click(_byLabor, index: index);
 
@@ -92,17 +103,25 @@ namespace hcui_e2e.Pages.Summary
 
     public void EnterDataInNetPriceTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
 
+    public void IsIconTrashEnabled() => ActionsHelper.IsElementEnabled(_byIconTrash);
+
     public bool IsScrollBarDisplayed() => ActionsHelper.IsElementDisplayed(_byScrollbar);
 
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
-
-    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
 
     public int ReturnNoOfRowsInSummaryGrid() => ActionsHelper.ReturnCount(_byCatalogNumber);
 
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
 
     public string ReturnTextForDiscountMultiplier(int index) => ActionsHelper.ReturnText(_byDiscountMuliplier, index: index);
+
+    public string ReturnTextForDrawingFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byDrawingGroupHeader, index: i);
+      return text;
+    }
+
+    public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
 
     public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
 
@@ -123,19 +142,34 @@ namespace hcui_e2e.Pages.Summary
     public string ReturnTextForQuotes(int index) => ActionsHelper.ReturnText(_byQuotes, index: index);
 
     public string ReturnTextForSizeString(int index) => ActionsHelper.ReturnText(_bySizeString, index: index);
+
     public string ReturnTextForSummaryNotificationText() => ActionsHelper.ReturnText(_bySummaryNotificationText);
 
     public string ReturnTextForSupplier(int index) => ActionsHelper.ReturnText(_bySupplier, index: index);
 
     public string ReturnTextForTotalLabor(int index) => ActionsHelper.ReturnText(_byLaborTotal, index: index);
 
+    public string ReturnTextForTotalLaboreWithGrouping(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byTotalPriceWithGrouping, index: i);
+      return text;
+    }
+
     public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
+
+    public string ReturnTextForTotalPriceWithGrouping(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byTotalPriceWithGrouping, index: i);
+      return text;
+    }
 
     public string ReturnTextForUnitPrice(int index) => ActionsHelper.ReturnText(_byUnitPrice, index: index);
 
     public string ReturnTotalLaborInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 1);
 
     public string ReturnTotalPriceInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 0);
+
+    public void SelectDrawingFromGroupItemSelectorDropdown(string drawing) => ActionsHelper.ClickOnEqualText(_byGroupItemSelector, drawing);
 
     public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
 

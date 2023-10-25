@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ConvertOptions } from '../../../models/convert-options-info';
-import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
-
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'hcworkspace-convert-options',
@@ -21,7 +20,9 @@ export class ConvertOptionsComponent {
   @Output() close = new EventEmitter();
   isRetain: boolean = false;
   isIgnore: boolean = false;
-
+  alertType: string;
+  showOrNotShow = false;
+  showClose = false;
 
   itemList: any[] = ["Service Type Name and Color", "Conduit ID, Conduit Number, and Conduit Filter",
     "Values of shared project parameters"]
@@ -39,21 +40,16 @@ export class ConvertOptionsComponent {
     this.visible = false;
   }
   showAlert() {
-
-    this.warningMessage = "<div><b>Caution</b><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>";
-    let alertComponent = new SysqueAlertComponent();
-    alertComponent.message = this.warningMessage;
-    alertComponent.isDissmisible = true;
-    alertComponent.type = "warning";
-
+    this.warningMessage =  "<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>";
+    this.alertType = AlertType.WarningNextLine;
+    this.showOrNotShow = true;
+    this.showClose = false;  
   }
 
   onRetainValueChanged(event: any) {
     this.isRetain = event.detail;
-
   }
   onIgonreValueChanged(event: any) {
     this.isIgnore = event.detail;
-
   }
 }

@@ -176,7 +176,6 @@ describe('GraphicalTakeoffStateService', () => {
   describe('isAssembliesTakeoffEnabled$', () => {
     [
       {
-        featureFlag: true,
         isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
@@ -186,7 +185,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: true,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
@@ -196,7 +194,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: true,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
@@ -206,7 +203,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: false,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
@@ -216,7 +212,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: false,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
@@ -226,7 +221,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: true,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
@@ -236,7 +230,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: true,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
@@ -246,7 +239,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: false,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
@@ -256,7 +248,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: false,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
@@ -266,7 +257,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: true,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
@@ -276,7 +266,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: true,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
@@ -286,7 +275,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: false,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
@@ -296,7 +284,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: false,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
@@ -306,7 +293,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: true,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
@@ -316,7 +302,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: true,
       },
       {
-        featureFlag: true,
         isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
@@ -326,7 +311,6 @@ describe('GraphicalTakeoffStateService', () => {
         expected: false,
       },
       {
-        featureFlag: false,
         isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
@@ -337,7 +321,6 @@ describe('GraphicalTakeoffStateService', () => {
       },
     ].forEach((testCase) => {
       it(`should emit ${testCase.expected} based on
-        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag},
         load rooted folders is ${testCase.isRootFoldersLoaded},
         region ${testCase.region},
         estimate industry ${testCase.estimateIndustry}
@@ -351,7 +334,6 @@ describe('GraphicalTakeoffStateService', () => {
         assembliesFacade.isRootFoldersLoaded$ = of(testCase.isRootFoldersLoaded);
         estimatesFacade.selectedEstimateIndustry$ = of(testCase.estimateIndustry);
         licenseFacade.featureFlagData$ = of({
-          TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag,
           TruEst_DEV_Assemblies_UK: false,
         } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
@@ -377,7 +359,6 @@ describe('GraphicalTakeoffStateService', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.isUkLicenseFlag$ = of(true);
         licenseFacade.featureFlagData$ = of({
-          TruEst_CraftTableAssemblyTakeoff: false,
           TruEst_DEV_Assemblies_UK: isUKAssembliesEnabled,
         } as FeatureToggleData);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -399,7 +380,6 @@ describe('GraphicalTakeoffStateService', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.isUkLicenseFlag$ = of(true);
         licenseFacade.featureFlagData$ = of({
-          TruEst_CraftTableAssemblyTakeoff: false,
           TruEst_DEV_Assemblies_UK: isUKAssembliesEnabled,
         } as FeatureToggleData);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -500,19 +480,6 @@ describe('GraphicalTakeoffStateService', () => {
     subject.hvacIndustryEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   it('should call startDeleteTakeoff on the TakeoffOrchestratorFacade', () => {

@@ -67,20 +67,6 @@ describe('SharedContentPricingStateService', () => {
     expect(emits[0]).toEqual({ id: 'bom', name: 'Bom', path: '/bom/1' });
   });
 
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
-      const subject = TestBed.inject(SharedContentPricingStateService);
-
-      const emits = [];
-      subject.featureDevBreadcrumbs$.subscribe((featureDevBreadcrumbs) => emits.push(featureDevBreadcrumbs));
-
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toEqual(testcase);
-    });
-  });
-
   describe('isAlternatesVisible$', () => {
     [true, false].forEach((testcase) =>
       it(`should provide value (${testcase}) based on feature flag`, () => {

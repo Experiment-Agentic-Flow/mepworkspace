@@ -2,15 +2,15 @@ import { Component, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
-  CardModel,
   ProcurementProject,
   ProcurementProjectResponse,
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { Observable, Subject, of } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import { BomsService } from '../../../services/boms.service';
+import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-landing-page',
@@ -22,11 +22,10 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  bomsCardModel: CardModel;
-  quotesAndOrdersCardModel: CardModel;
   projectDetails: ProcurementProject;
   isManageProjectPopUpVisible: boolean;
   addressResponse = new AddressResponse();
+  orderSummaries$: Observable<OrderSummaryResponse[]> = of([]);
 
   constructor(
     private projectsFacade: SxuiProjectsFacade,
@@ -36,24 +35,6 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.bomsCardModel = {
-      id: 'bomCard',
-      titleId: 'bomCardTitle',
-      title: 'procurementProjects.boms',
-      imageId: 'bomCardImage',
-      image: 'bom',
-      totalId: 'bomTotal',
-      totalsText: '',
-    };
-    this.quotesAndOrdersCardModel = {
-      id: 'quotesAndOrdersCard',
-      titleId: 'orderCardTitle',
-      title: 'procurementProjects.quotesAndOrders',
-      imageId: 'orderCardImage',
-      image: 'orders',
-      totalId: 'orderTotal',
-      totalsText: '',
-    };
     this.projectsFacade.selectedProject$
       .pipe(
         filter((selectedProject) => !!selectedProject),
@@ -64,32 +45,18 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       });
 
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-        this.bomsService.loadAllBoms(selectedProject.id)
-        this.stateService.loadOrderSummariesByProjectId(selectedProject.id);
+        this.bomsService.loadBomsByProjectId(selectedProject.id, 1, 25);
+        this.stateService.loadOrderSummariesByProjectId(selectedProject.id, 1, 25);
+
+        this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+          if(result) {
+            this.orderSummaries$ = of(result.items);
+          }
+        });
       });
 
       this.stateService.address$.pipe(filter((address) => !!address), takeUntil(this.unsubscribe$)).subscribe((addressResponse) => {
         this.addressResponse = addressResponse;
-      });
-
-      this.projectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-        if(response?.totalItems === undefined){
-          this.bomsCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.boms')}`
-        } else {
-          this.bomsCardModel.totalsText = response?.totalItems === 1
-          ? `${response?.totalItems} ${this.transloco.translate('procurementProjects.bom')}`
-          : `${response?.totalItems} ${this.transloco.translate('procurementProjects.boms')}`;
-        }
-      });
-
-      this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
-        if(orderSummaries?.totalItems === undefined){
-          this.quotesAndOrdersCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.quotesAndOrders')}`
-        } else {
-          this.quotesAndOrdersCardModel.totalsText = orderSummaries?.totalItems === 1
-          ? `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.quoteAndOrder')}`
-          : `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.quotesAndOrders')}`;
-        }
       });
   }
 
@@ -100,7 +67,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       description: currentProjectDetails.description,
       startDate: currentProjectDetails.startDate,
       endDate: currentProjectDetails.endDate,
-      licenseId: currentProjectDetails.license.id,
+      licenseId: currentProjectDetails.license?.id,
       completionDate: currentProjectDetails.endDate,
       createdOn: currentProjectDetails.createdOn,
       createdBy: `${currentProjectDetails.createdBy?.firstName} ${currentProjectDetails.createdBy?.lastName}`,
