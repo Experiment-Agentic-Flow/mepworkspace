@@ -49,6 +49,8 @@ namespace hcui_e2e.Steps.ContentSearch
     private string quantity = "  10  ";
     private EstimateLineItemData ukContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
     private EstimateLineItemData _naElecNoSize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[22];
+    private EstimateLineItemData _naMechCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[23];
+    private EstimateLineItemData _naMechLengthBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[26];
 
     public ContenteSearchStep(AuditTrailPage auditTrailPage,
       CommonHelper commonHelper, ContentSearchPage contentSearchPage,
@@ -600,5 +602,27 @@ namespace hcui_e2e.Steps.ContentSearch
 
       Assert.Equal(contentIndustry.Source, _auditTrailPage.ReturnTextForSource(index));
     }
+
+    [Given(@"the estimator takeoff multiple instance NA Mech count based trade service item")]
+    public void GivenTheEstimatorTakeoffMultipleInstanceNAMechCountBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForContent(_naMechCountBasedTradeServiceItem.Source, _naMechCountBasedTradeServiceItem.SearchString);
+        _contentSearchHelper.TakeoffContent(_naMechCountBasedTradeServiceItem, _naMechCountBasedTradeServiceItem.Quantity, true);
+      }
+    }
+    [Given(@"the estimator takeoff multiple instance NA Mech length based trade service item")]
+    public void GivenTheEstimatorTakeoffMultipleInstanceNAMechLengthBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForContent(_naMechLengthBasedTradeServiceItem.Source, _naMechLengthBasedTradeServiceItem.SearchString);
+        _contentSearchHelper.TakeoffContent(_naMechLengthBasedTradeServiceItem, _naMechLengthBasedTradeServiceItem.Quantity, true);
+      }
+    }
   }
 }
+
