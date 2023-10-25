@@ -45,7 +45,7 @@ export const takeoffCommitFailure = createAction('[Core Takeoff] Takeoff Commit 
 
 export const detailsLoaded = createAction(
   '[Core Takeoff] Details Loaded',
-  props<{ details: TakeoffDetail & { measureType: ItemMeasureType } }>()
+  props<{ count?: number, length?: number, details: TakeoffDetail & { measureType: ItemMeasureType } }>()
 );
 
 export const pricingLoaded = createAction(

@@ -1,4 +1,5 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { Observable, Subject } from 'rxjs';
 
@@ -6,7 +7,6 @@ import { Observable, Subject } from 'rxjs';
   selector: 'mep-edit-assembly-panel',
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
-  //providers: [AssemblyTakeoffPanelFacade],
 })
 export class EditAssemblyPanelComponent  {
   isDestroyed$ = new Subject<void>();
