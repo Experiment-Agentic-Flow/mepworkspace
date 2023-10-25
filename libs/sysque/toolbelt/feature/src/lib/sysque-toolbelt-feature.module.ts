@@ -13,6 +13,8 @@ import {
   DxSwitchModule,
   DxTemplateModule,
   DxScrollViewModule,
+  DxTreeViewModule,
+  DxTreeListModule,
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -38,6 +40,10 @@ import { ConfigurationLocationComponent } from './components/workspace/configura
 import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
 import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
 import { CurateSearchComponent } from './components/add-fitting-tab/curate-search/curate-search.component';
+import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
+import { AddFittingBtnComponent } from './components/add-fitting-btn/add-fitting-btn.component';
+import { PopupRoutingComponent } from './popup-routing/popup-routing.component';
+import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.component';
 
 @NgModule({
   imports: [
@@ -57,8 +63,9 @@ import { CurateSearchComponent } from './components/add-fitting-tab/curate-searc
     SysQueSharedUiModule,
     DxDropDownBoxModule,
     DxSelectBoxModule,
-    DxMenuModule
-  ],
+    DxMenuModule,
+    DxTreeViewModule
+    ],
   declarations: [
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
@@ -80,7 +87,11 @@ import { CurateSearchComponent } from './components/add-fitting-tab/curate-searc
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
-    ConvertOptionsComponent
+    ConvertOptionsComponent,
+    FittingTreeViewComponent,
+    AddFittingBtnComponent,
+    PopupRoutingComponent,
+    ApplyIdComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -100,7 +111,11 @@ import { CurateSearchComponent } from './components/add-fitting-tab/curate-searc
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
-    ConvertOptionsComponent
+    ConvertOptionsComponent,
+    FittingTreeViewComponent,
+    AddFittingBtnComponent,
+    PopupRoutingComponent,
+    ApplyIdComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

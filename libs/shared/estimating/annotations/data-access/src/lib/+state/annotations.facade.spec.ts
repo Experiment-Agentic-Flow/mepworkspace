@@ -13,7 +13,6 @@ import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  Quantities,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MemoizedSelector, Store } from '@ngrx/store';
@@ -803,18 +802,6 @@ describe('AnnotationsFacade', () => {
 
       facade.selectedAnnotationNoteTextChanged(text);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
-    });
-  });
-
-  describe('selectedAnnotationPointTextChanged', () => {
-    it('should dispatch a selectedAnnotationPointTextChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-      const text = 'test';
-
-      facade.selectedAnnotationPointTextChanged(text);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationPointTextChanged(text));
     });
   });
 
