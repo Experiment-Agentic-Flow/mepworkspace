@@ -1,8 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep .orders-quotes-container {
-  height: 100%;
-  background-color: $col-white;
+
+  background-color: $col_white;
+  height: calc(100vh - 58px);
+  padding: 16px 16px 0;
+  box-sizing: border-box;
+  background-color: white;
+
   display: flex;
   flex-direction: column;
 
@@ -29,22 +34,14 @@
   }
 }
 
-// #quotes-and-orders-list-grid-applied-result-filter {
-//   padding: 5px;
-//   flex: 0 0 auto;
-// }
-
 :host ::ng-deep .mep-grid mep-grid-list {
   height: 100%;
 }
 
 #quotesAndOrdersListGrid {
   flex-grow: 1;
-}
-
-.orders-quotes-list-grid-container {
-  height: calc(100vh - 184px);
-  padding: 16px;
+  padding-top: 1px;
+  overflow-y: auto;
 }
 
 :host ::ng-deep .dx-toolbar-items-container {
