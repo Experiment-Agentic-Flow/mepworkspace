@@ -1,6 +1,5 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { Observable, Subject } from 'rxjs';
 
 @Component({
@@ -8,7 +7,7 @@ import { Observable, Subject } from 'rxjs';
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
 })
-export class EditAssemblyPanelComponent  {
+export class EditAssemblyPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
   currency$: Observable<string>;
   @Input() title: string;
@@ -24,9 +23,9 @@ export class EditAssemblyPanelComponent  {
     this.currency$ = this.stateService.currency$;
   }
 
-  // onTakeoffCommitted() {
-  //   //TODO: Implement
-  // }
+  onTakeoffCommitted() {
+    console.log('Not Implemented Yet');
+  }
 
   onAddAssemblyItemClicked() {
     this.isAssemblyItemSearchVisible = true;

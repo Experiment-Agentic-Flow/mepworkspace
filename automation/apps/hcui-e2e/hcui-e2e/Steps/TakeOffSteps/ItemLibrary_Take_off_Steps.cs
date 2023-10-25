@@ -36,6 +36,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateLineItemData naElecFavTradeItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
     private EstimateLineItemData naElecItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private EstimateLineItemData naElecItem_EmptySize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[10];
 
     public ItemLibrary_Take_off_Steps(
       AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper,
@@ -219,6 +220,17 @@ namespace hcui_e2e.Steps.TakeOffSteps
       }
     }
 
+    [Given(@"the estimator takeoff multiple instance empty size item library item")]
+    public void GivenTheEstimatorTakeoffMultipleInstanceEmptySizeItemLibraryItem()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForItemLibrary(naElecItem_EmptySize.Source);
+        _itemHelper.TakeoffItem(naElecItem_EmptySize, quantity);
+        _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      }
+    }
 
     #region private method #1
 
