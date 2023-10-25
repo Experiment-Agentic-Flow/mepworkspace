@@ -32,7 +32,7 @@ describe('SysQuePopupComponent', () => {
     expect(component.visible).toBe(false);
     expect(component.dragEnabled).toBe(true);
     expect(component.hideOnOutsideClick).toBe(false);
-    expect(component.showCloseButton).toBe(true);
+    expect(component.showCloseButton).toBe(false);
   });
 
   it('should emit onHiding event when component is hidden', () => {
