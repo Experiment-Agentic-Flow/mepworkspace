@@ -57,7 +57,6 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
       visible: this.defaultConfiguration,
     };
     this.gridOptions.pager.visible = this.defaultConfiguration;
-    this.gridOptions.paging.enabled = this.defaultConfiguration;
     this.gridOptions.searchPanel.visible = this.defaultConfiguration;
     this.gridOptions.toolbarOptions = {
       visible: true,
