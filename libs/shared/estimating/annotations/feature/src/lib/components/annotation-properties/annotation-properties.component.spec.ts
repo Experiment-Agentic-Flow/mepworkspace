@@ -5,7 +5,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -13,7 +13,6 @@ import { EMPTY, of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
-import { AnnotationPointTextComponent } from '../annotation-point-text/annotation-point-text.component';
 import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
@@ -35,7 +34,6 @@ describe('AnnotationPropertiesComponent', () => {
         SliderPanelTestDoubleComponent,
         MockComponent(AnnotationStyleComponent),
         MockComponent(AnnotationColorComponent),
-        MockComponent(AnnotationPointTextComponent),
         MockComponent(AnnotationLayerComponent),
         MockComponent(AnnotationDetailsComponent),
         MockComponent(AnnotationAdderElevationComponent),

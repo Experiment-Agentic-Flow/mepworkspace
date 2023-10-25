@@ -126,9 +126,7 @@
 
                                         </div>
                                     </div>
-                                    <label *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="sub-text error">Please
-                                        enter a valid
-                                        value!</label>
+                                    <label *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="sub-text error">Line Fault current must be a number with a maximum of 3 decimal places, such that 0.01 kA &le; Line Fault &ge; 200 kA.</label>
                                 </div>
 
                                 <!--Ze-->
@@ -137,7 +135,7 @@
                                         <label>Ze</label>
                                     </div>
                                     <div class="input-container medium"
-                                        [ngClass]="{'error' : isValidPhaseFaultLevelFaultCurrent === false }">
+                                        [ngClass]="{'error' : isValidPhaseFaultLevelZe === false }">
                                         <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
                                         name="zelinefault"
                                             [(ngModel)]="phaseFaultLevelZe" (change)="onUpdatePhaseFaultLevelZe()" />
@@ -145,9 +143,7 @@
                                             <span class="unit-text" matsuffix>Ω</span>
                                         </div>
                                     </div>
-                                    <label *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="sub-text error">Please
-                                        enter a valid
-                                        value!</label>
+                                    <label *ngIf="!isValidPhaseFaultLevelZe" class="sub-text error">Line Fault Ze must be a number with a maximum of {{phaseFaultLevelsOptions!.ze.decimalPlaces}} decimal places, such that {{phaseFaultLevelsOptions!.ze.minValue | number: '1.0-4'}} Ω &le;; Line Fault Ze &ge; {{phaseFaultLevelsOptions!.ze.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
 
                                 <!--PF-->
@@ -162,7 +158,7 @@
                                             (change)="onUpdatePhaseFaultLevelPowerFactor()" />
                                     </div>
                                     <label *ngIf="isValidPhaseFaultLevelPowerFactor === false"
-                                        class="sub-text error">Please enter a valid value!</label>
+                                        class="sub-text error">Power Factor must be a number with a maximum of 2 decimal places, such that 0.01 &le;; Power factor &ge; 1.</label>
                                 </div>
 
                                 <!--Xe-->
@@ -179,9 +175,7 @@
                                             <span class="unit-text" matsuffix>Ω</span>
                                         </div>
                                     </div>
-                                    <label *ngIf="!isValidPhaseFaultLevelXe" class="sub-text error">Please
-                                        enter a valid
-                                        value!</label>
+                                        <label *ngIf="!isValidPhaseFaultLevelXe" class="sub-text error">Line Fault Xe must be a number with a maximum of {{phaseFaultLevelsOptions!.xe.decimalPlaces}} decimal places, such that {{phaseFaultLevelsOptions!.xe.minValue | number: '1.0-4'}} Ω &le;; Line Fault Xe &ge; {{phaseFaultLevelsOptions!.xe.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
 
                                 <!--Re-->
@@ -198,12 +192,8 @@
                                             <span class="unit-text" matsuffix>Ω</span>
                                         </div>
                                     </div>
-                                    <label *ngIf="!isValidPhaseFaultLevelRe" class="sub-text error">Please
-                                        enter a valid
-                                        value!</label>
+                                    <label *ngIf="!isValidPhaseFaultLevelRe" class="sub-text error">Line Fault Re must be a number with a maximum of {{phaseFaultLevelsOptions!.re.decimalPlaces}} decimal places, such that {{phaseFaultLevelsOptions!.re.minValue | number: '1.0-4'}} Ω &le;; Line Fault Re &ge; {{phaseFaultLevelsOptions!.re.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
-
-
 
                             </div>
 
@@ -229,10 +219,7 @@
 
                                         </div>
                                     </div>
-                                    <label *ngIf="!isValidEarthFaultLevelFaultCurrent" class="sub-text error">Please
-                                        enter a
-                                        valid
-                                        value!</label>
+                                    <label *ngIf="!isValidEarthFaultLevelFaultCurrent" class="sub-text error">Earth Fault current must be a number with a maximum of 3 decimal places, such that 0.01 kA &le;; Earth Fault current &ge; 200 kA.</label>    
                                 </div>
 
                                 <!--Ze-->
@@ -249,9 +236,7 @@
                                             <span class="unit-text" matsuffix>Ω</span>
                                         </div>
                                     </div>
-                                    <label *ngIf="!isValidEarthFaultLevelZe" class="sub-text error">Please
-                                        enter a valid
-                                        value!</label>
+                                    <label *ngIf="!isValidEarthFaultLevelZe" class="sub-text error">Earth Fault Ze must be a number with a maximum of {{earthFaultLevelsOptions!.ze.decimalPlaces}} decimal places, such that {{earthFaultLevelsOptions!.ze.minValue | number: '1.0-4'}} Ω &le;; Earth Fault Ze &ge; {{earthFaultLevelsOptions!.ze.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
 
                                 <!--PF-->
@@ -265,9 +250,7 @@
                                             [(ngModel)]="earthFaultLevelPowerFactor"
                                             (change)="onUpdateEarthFaultLevelPowerFactor()" />
                                     </div>
-                                    <label *ngIf="!isValidEarthFaultLevelPowerFactor" class="sub-text error">Please
-                                        enter a valid
-                                        value!</label>
+                                    <label *ngIf="!isValidEarthFaultLevelPowerFactor" class="sub-text error">Power Factor must be a number with a maximum of 2 decimal places, such that 0.01 &le;; Power factor &ge; 1.</label>
                                 </div>
 
                                 <!--Xe-->
@@ -283,9 +266,7 @@
                                             <span class="unit-text" matsuffix>Ω</span>
                                         </div>
                                     </div>
-                                    <label *ngIf="!isValidEarthFaultLevelXe" class="sub-text error">Please
-                                        enter a valid
-                                        value!</label>
+                                    <label *ngIf="!isValidEarthFaultLevelXe" class="sub-text error">Earth Fault Xe must be a number with a maximum of {{earthFaultLevelsOptions!.xe.decimalPlaces}} decimal places, such that {{earthFaultLevelsOptions!.xe.minValue | number: '1.0-4'}} Ω &le;; Earth Fault Xe &ge; {{earthFaultLevelsOptions!.xe.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
 
                                 <!--Re-->
@@ -302,9 +283,7 @@
                                             <span class="unit-text" matsuffix>Ω</span>
                                         </div>
                                     </div>
-                                    <label *ngIf="!isValidEarthFaultLevelRe" class="sub-text error">Please
-                                        enter a valid
-                                        value!</label>
+                                    <label *ngIf="!isValidEarthFaultLevelRe" class="sub-text error">Earth Fault Re must be a number with a maximum of {{earthFaultLevelsOptions!.re.decimalPlaces}} decimal places, such that {{earthFaultLevelsOptions!.re.minValue | number: '1.0-4'}} Ω &le;; Earth Fault Re &ge; {{earthFaultLevelsOptions!.re.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
                             </div>
 
