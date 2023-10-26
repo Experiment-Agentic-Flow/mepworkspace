@@ -38,7 +38,8 @@
       "deleteBOMFailed": "Error deleting BOM",
       "cancel": "Cancel",
       "yesDelete": "Yes, Delete",
-      "close": "Close"
+      "close": "Close",
+      "showAll": "Show all"
     },
     "bomGrid": {
       "manufacturer": "Hersteller",
@@ -58,7 +59,7 @@
       "ordersTooltip": "Number of orders",
       "quotesTooltip": "Number of quotes",
       "orderButton": {
-        "tooltipForNoItemSelected": "Um eine Bestellung zu erstellen, wählen Sie zuerst einen oder mehrere Artikel",
+        "tooltipForNoItemSelected": "To create an order, select item(s) first",
         "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Bestellung"
       },
@@ -66,23 +67,23 @@
         "text": "Neue Artikel hinzufügen"
       },
       "quoteButton": {
-        "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
+        "tooltipForNoItemSelected": "To create a quote, select item(s) first",
         "text": "Quote"
       },
       "editButton": {
-        "tooltip": "To edit a bom line, select an item(s) first",
+        "tooltip": "To edit a BOM line, select item(s) first",
         "text": "Edit"
       },
       "pricing": {
         "getPrice": "Preise erhalten",
-        "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+        "selectToGetPrice": "To get prices, select item(s) first",
         "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
       },
       "deleteBomLinesButton": {
-        "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
+        "tooltipForNoItemSelected": "To remove a BOM line, select item(s) first",
         "text": "Remove item(s) from BOM"
       },
       "deleteBomLinesDialogForbidden": {
@@ -196,5 +197,6 @@
     "selectedItems": "items selected for bulk edit",
     "save":"Save",
     "cancel":"Cancel"
-  }
+  },
+  "dialogTitle": "Original Item"
 }

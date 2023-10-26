@@ -20,7 +20,6 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
-  featureDevBreadcrumbs$: Observable<boolean>;
 
   //using v2 licensing + application settings for hcui, should provided v3 for sxui or other new apps
   constructor(
@@ -58,9 +57,6 @@ export class NavigationStateService implements StateService {
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
     this.headerText$ = of('');
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
   }
 
   logout() {

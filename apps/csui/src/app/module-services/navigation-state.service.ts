@@ -20,7 +20,6 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
-  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -46,9 +45,6 @@ export class NavigationStateService implements StateService {
     this.myTrimbleAccountURI$ = of(environment.ampURI);
 
     this.headerText$ = of('');
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
   }
 
   logout() {

@@ -40,5 +40,6 @@
     "updatingPricingMessage": "Mise à jour du fournisseur et du prix de l'article à partir de votre sélection"
   },
   "priceResults": "Résultats de tarification",
-  "notAlternate": "Items without alternates"
+  "notAlternate": "Items without alternates",
+  "dialogTitle": "Alternative Item Option"
 }

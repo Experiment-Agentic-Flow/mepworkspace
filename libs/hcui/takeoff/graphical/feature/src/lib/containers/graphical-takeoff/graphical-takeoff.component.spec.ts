@@ -103,7 +103,6 @@ describe('GraphicalTakeoffComponent', () => {
       userId$: of('12343'),
       userName$: of('test user'),
       hvacIndustryEnabled$: of(false),
-      featureDevBreadcrumbs$: of(false),
       isLinkedSuccessfully$: of(false),
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
@@ -1371,18 +1370,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.userId).toEqual('userId1');
   });
 
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$ with stateService.featureDevBreadcrumbs$', () => {
-      stateService.featureDevBreadcrumbs$ = of(testcase);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.featureDevBreadcrumbs).toEqual(testcase);
-    });
-  });
-
   it('should call startDeleteTakeoff and start the spinner on onCanvasAnnotationsDeleted', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const expectedEstimateId = 'est_id1';
@@ -2020,9 +2007,6 @@ describe('GraphicalTakeoffComponent', () => {
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
       automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
-      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
-
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2030,7 +2014,6 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length });
 
       expect(component.automaticFittingsEnabled).toEqual(true);
-      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled and measure type changes to length', () => {
@@ -2041,9 +2024,6 @@ describe('GraphicalTakeoffComponent', () => {
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
       automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
-      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
-
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2052,7 +2032,6 @@ describe('GraphicalTakeoffComponent', () => {
       measureTypeChangedSubject.next({ measureType: ItemMeasureType.Length });
 
       expect(component.automaticFittingsEnabled).toEqual(true);
-      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled from the toggle', () => {

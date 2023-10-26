@@ -12,7 +12,6 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 export class SharedContentPricingStateService extends StateService {
   startingBreadcrumb$: Observable<Breadcrumb[]>;
   sessionToken$: Observable<SessionToken>;
-  featureDevBreadcrumbs$: Observable<boolean>;
   isDistributorStockVisible$: Observable<boolean>;
   isCurrencySymbolVisible$: Observable<boolean>;
   isAlternatesVisible$: Observable<boolean>;
@@ -42,9 +41,6 @@ export class SharedContentPricingStateService extends StateService {
       })
     );
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
     this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
 
