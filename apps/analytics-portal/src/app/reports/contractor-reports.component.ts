@@ -97,6 +97,8 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         return environment.reportIds.contractor.sysque;
       case('fabshop'):
         return environment.reportIds.contractor.fabShop;
+      case('accubid'):
+        return environment.reportIds.contractor.accubid;
       default:
         this.displayError('Unrecognized report');
         return null;
@@ -113,6 +115,8 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         return 'SysQue';
       case('fabshop'):
         return 'Fabshop';
+      case('accubid'):
+        return 'Accubid';
       default:
         this.displayError('Unrecognized report');
         return null;
