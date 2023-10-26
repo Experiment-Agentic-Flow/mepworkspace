@@ -185,13 +185,19 @@
   top: 23%;
 }
 
-#disabledGraphicalTakeoffOverlay {
-  position: absolute;    
-  width:100%;
-  height: calc(100% - 89px);
-  background-color: gray;
-  top: 89px;
-  padding: 10px;
-  opacity: .8;
+:host.disabled {
+  position: relative;
+}
+
+:host.disabled:after {
+  content: " ";
+  pointer-events: none;
   z-index: 1000;
+  display: block;
+  position: absolute;
+  height: 100%;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(128, 128, 128, 0.8);
 }
