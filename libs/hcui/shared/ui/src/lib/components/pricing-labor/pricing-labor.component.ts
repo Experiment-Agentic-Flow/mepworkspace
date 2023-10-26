@@ -130,11 +130,6 @@ export class PricingLaborComponent implements OnInit {
     const laborValue = this.priceLaborQuantity.labor.labor || 0;
     const laborUnitValue = this.priceLaborQuantity.laborUnit || 0;
     this.laborDataSource = [{ labor: laborValue, laborUnit: laborUnitValue }];
-
-    if (!this.editable) {
-      this.priceDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
-      this.laborDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
-    }
   }
 
   private initDefaultPriceLabor() {
@@ -150,7 +145,6 @@ export class PricingLaborComponent implements OnInit {
       quantity: 0,
       priceUnit: 0,
       laborUnit: 0,
-      priceLaborUnitDisplayValue: '',
     };
   }
 }
