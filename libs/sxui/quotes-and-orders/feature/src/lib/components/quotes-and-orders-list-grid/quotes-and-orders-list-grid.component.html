@@ -1,17 +1,15 @@
 <div *transloco="let t; read: 'quotesAndOrders.quotesAndOrdersListGrid'" class="orders-quotes-container">
-  <div class="orders-quotes-list-grid-container">
-    <div class="fx-layout-row header-row">
-      <div class="fx-flex-50 fx-layout-align-start">
-        <div id="quotesAndOrdersHeaderTitle" class="header">{{ t('quotes&Orders') }}</div>
-      </div>
-    </div>
-    <div class="h-100">
-      <div class="countOrders">{{ countOrders.text }}</div>
-      <mep-applied-result-filter
-        id="quotes-and-orders-list-grid-applied-result-filter"
-        [gridOptions]="gridOptions"
-      ></mep-applied-result-filter>
-      <mep-grid id="quotesAndOrdersListGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
+  <div class="fx-layout-row header-row">
+    <div class="fx-flex-50 fx-layout-align-start">
+      <div id="quotesAndOrdersHeaderTitle" class="header">{{ t('quotes&Orders') }}</div>
     </div>
   </div>
+
+  <div class="countOrders">{{ countOrders.text }}</div>
+
+  <mep-applied-result-filter
+    id="quotes-and-orders-list-grid-applied-result-filter"
+    [gridOptions]="gridOptions"
+  ></mep-applied-result-filter>
+  <mep-grid id="quotesAndOrdersListGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
 </div>
