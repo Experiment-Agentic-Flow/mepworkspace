@@ -64,6 +64,7 @@ export class SearchComponent implements OnInit, OnDestroy {
 
     this.projectFacade.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.router.navigate([`/bom/${this.bomId}`]);
+      this.toastService.success(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineSuccess`), 'addBomLineSuccessToast');
     });
 
     this.projectFacade.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -73,11 +74,19 @@ export class SearchComponent implements OnInit, OnDestroy {
     this.projectFacade.searchOpenedFromBomPage$.pipe(takeUntil(this.unsubscribe$)).subscribe((opened) => {
       this.searchOpenedFromBomPage = opened;
     });
+
+    this.setupAddSearchItemTooltip()
   }
 
   ngOnDestroy() {
     this.projectFacade.openSearchPageFromBomItem(false);
     this.unsubscribe$.next();
+  }
+
+  setupAddSearchItemTooltip(): void {
+    this.contentSearchOptions.actions.addSearchItem.isTooltipVisible = true
+    this.contentSearchOptions.actions.addSearchItem.tooltipEnabledText = this.translocoService.translate(`${this.translationScopeSelector}.search.addTooltipEnabledText`);
+    this.contentSearchOptions.actions.addSearchItem.tooltipDisabledText = this.translocoService.translate(`${this.translationScopeSelector}.search.addTooltipDisabledText`);
   }
 
   onContentSearchReady(options: ContentSearchOptions) {

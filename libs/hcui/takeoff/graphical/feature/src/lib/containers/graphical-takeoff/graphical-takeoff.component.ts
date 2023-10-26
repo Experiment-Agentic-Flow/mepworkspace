@@ -79,7 +79,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
-  featureDevBreadcrumbs: boolean;
   unsubscribe$ = new Subject<void>();
   selectedLineItemId: string;
   itemDescription: string;
@@ -220,10 +219,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.username = username;
       });
 
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(take(1))
-      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
-
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {
@@ -284,7 +279,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((enableAutomaticFittings) => {
         if (enableAutomaticFittings) {
-          this.automaticFittingsFacade.clearSolutionsFromState();
           this.updateConnectorsOnAnnotationDrawn();
           this.updateConnectorsOnAnnotationUndo();
           this.automaticFittingsEnabled = true;
@@ -350,6 +344,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
       if (this.automaticFittingsEnabled && this.isAutomaticFittings) {
         this.unsubscribeAutomaticFittings$.next();
+        this.automaticFittingsFacade.clearSolutionsFromState();
       }
     });
   }

@@ -1,4 +1,3 @@
-export * from './lib/components/card/card.component';
 export * from './lib/components/project-distributors-grid/project-distributors-grid.component';
 export * from './lib/components/project-details/project-details.component';
 export * from './lib/containers/projects/landing-page/landing-page.component';

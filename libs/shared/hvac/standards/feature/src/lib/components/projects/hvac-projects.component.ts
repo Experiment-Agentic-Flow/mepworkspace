@@ -4,6 +4,7 @@ import { SharedPlatformProjectsFeatureModule, ProjectsComponent as SharedProject
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
+  SharedUserInterfaceMepToolbarModule,
   defaultSelectToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -13,6 +14,9 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
+import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'mep-csui-projects',
@@ -20,9 +24,13 @@ import { AdditionalProjectFieldsComponent } from './additional-project-fields/ad
   styleUrls: ['./hvac-projects.component.scss'],
   standalone: true,
   imports: [
-    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedPlatformProjectsFeatureModule,
+    SharedPlatformProjectsModelModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedPlatformProjectsDataAccessModule,
+    SharedUserInterfaceMepToolbarModule,
     AdditionalProjectFieldsComponent,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule
   ],
 })
 export class HvacProjectsComponent implements OnInit {

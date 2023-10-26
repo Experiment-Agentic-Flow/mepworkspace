@@ -69,6 +69,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.onTakeoffStarted();
     this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
+    this.resetOnQuantityCleared();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
   }
@@ -98,7 +99,7 @@ export class TakeoffContainerComponent implements OnInit {
         this.activeQuantityChanged = true;
         this.activeQuantity = activeQuantity;
         this.activeQuantityTakeoffId = Guid.create().toString();
-
+        
         this.setTakeoffTool(takeoff.itemDescription);
       });
   }
@@ -125,6 +126,21 @@ export class TakeoffContainerComponent implements OnInit {
       .subscribe((isPanelOpen: boolean) => {
         this.onPanelOpenStateChange(isPanelOpen);
       });
+  }
+
+  private resetOnQuantityCleared(){
+    this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
+    .pipe(
+      filter((quantity) => !!quantity),
+      withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe(([quantity, takeoff]) => {
+      if(this.activeQuantity.name === quantity.quantityName){
+        this.activeQuantityTakeoffId = Guid.create().toString();
+        this.setTakeoffTool(takeoff.itemDescription);
+      }
+    });
   }
 
   private deleteCancelledTakeoffItemAnnotations() {
@@ -245,13 +261,13 @@ export class TakeoffContainerComponent implements OnInit {
   updateTakeoffWithAreaAnnotation(annotationGroup: LegacyAnnotationGroup) {
     if (this.activeQuantity.annotationType === 'area') {
       if (this.activeQuantity.name === ColumnNames.perimeter) {
-        this.quantityTakeoffItemQuantitiesFacade.perimeterUpdated({
+        this.quantityTakeoffFacade.updateQuantityTakeoffPerimeter({
           quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].length,
           annotationId: annotationGroup.id,
         });
       } else if (this.activeQuantity.name === ColumnNames.elementSurfaceArea) {
-        this.quantityTakeoffItemQuantitiesFacade.elementSurfaceAreaUpdated({
+        this.quantityTakeoffFacade.updateQuantityTakeoffElementSurfaceArea({
           quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].area,
           annotationId: annotationGroup.id,
