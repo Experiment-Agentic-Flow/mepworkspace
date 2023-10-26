@@ -3,7 +3,7 @@
    (onHiding)="closeWindow()">
    <div class="content">
 
-      <dx-select-box class="chevrondownmed1" [items]="projdata" displayExpr="project" valueExpr="project"
+      <dx-select-box class="chevrondownmed1" [items]="project$ |async" displayExpr="project" valueExpr="project"
          (onValueChanged)="onProjectValueChanged($event)" placeholder="Please select...">
          <div *dxTemplate="let data of 'dropDownButton'">
             <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />

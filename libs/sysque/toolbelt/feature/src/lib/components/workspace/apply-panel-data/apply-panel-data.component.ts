@@ -3,7 +3,12 @@
  */
 
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { PanelDataService } from './panel-data.service';
+import { Store } from '@ngrx/store';
+import { PanelDataService } from 'libs/sysque/toolbelt/utils/src/lib/panel-data.service';
+import { selectProjectList } from '../../../+state/panel-data-selector';
+
+
+
 
 @Component({
   selector: 'hcworkspace-apply-panel-data',
@@ -33,10 +38,13 @@ export class ApplyPanelDataComponent {
   isSuccess: boolean = false;
   isWarning: boolean = false;
   isError: boolean = false;
+  project$: any;
 
-  constructor(paneldataservice: PanelDataService) {
+  constructor(paneldataservice: PanelDataService,public store: Store) {
     this.panelservice = paneldataservice;
-    this.panelservice.getprojectdata().subscribe(projList => this.projdata = projList);
+    debugger;
+   this.project$= this.store.select(selectProjectList)
+    //this.panelservice.getprojectdata().subscribe(projList => this.projdata = projList);
   }
 
   closeWindow() {
