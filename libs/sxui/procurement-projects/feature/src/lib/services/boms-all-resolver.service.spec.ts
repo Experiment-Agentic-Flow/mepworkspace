@@ -49,7 +49,6 @@ describe('BomsAllResolverService', () => {
 
 
   it('should be created', () => {
-    const service: BomsAllResolverService = TestBed.inject(BomsAllResolverService);
     expect(service).toBeTruthy();
   });
 
