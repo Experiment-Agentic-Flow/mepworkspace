@@ -43,6 +43,8 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _bySelectRow3Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='3']");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("add-search-item");
+    private By _bySelectSizeDropdown = By.CssSelector("[data-test-select='itemSize']");
+    private By _bySelectSizeDropdownOptions = By.CssSelector(".ng-dropdown-panel-items.scroll-host .ng-option-label");
 
     #endregion By locators
 
@@ -87,6 +89,8 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickRow3Drilldown() => ActionsHelper.Click(_bySelectRow3Drilldown);
 
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
+    public void ClickSelectSizeDropdown() => ActionsHelper.Click(_bySelectSizeDropdown);
+    public bool IsSelectSizeDropDownDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropdown);
 
     public void ClickTakeoffButton()
     {
@@ -122,6 +126,7 @@ namespace hcui_e2e.Pages.ContentSearch
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);
 
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.FIVE_SECONDS);
+    public void SelectSize(string size) => ActionsHelper.ClickOnEqualText(_bySelectSizeDropdownOptions, size);
 
     #endregion methods
   }
