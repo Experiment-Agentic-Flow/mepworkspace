@@ -26,13 +26,13 @@ describe('BomListGridConfig', () => {
       expect(config.getGridOptions().columns[index].dataField).toEqual(dataField);
     });
 
-    expect(config.options.paging.enabled).toEqual(true);
-    expect(config.options.paging.pageIndex).toEqual(0);
-    expect(config.options.paging.pageSize).toEqual(allowedPageSizes[0]);
+    expect(config.getGridOptions().paging.enabled).toEqual(true);
+    expect(config.getGridOptions().paging.pageIndex).toEqual(0);
+    expect(config.getGridOptions().paging.pageSize).toEqual(allowedPageSizes[0]);
 
-    expect(config.options.pager.allowedPageSizes).toEqual(allowedPageSizes);
-    expect(config.options.pager.showPageSizeSelector).toEqual(true);
-    expect(config.options.pager.visible).toEqual(true);
+    expect(config.getGridOptions().pager.allowedPageSizes).toEqual(allowedPageSizes);
+    expect(config.getGridOptions().pager.showPageSizeSelector).toEqual(true);
+    expect(config.getGridOptions().pager.visible).toEqual(true);
   });
 
   describe('getGridOptions', () => {
@@ -42,6 +42,8 @@ describe('BomListGridConfig', () => {
 
       expect(gridOptions).toEqual(createGridOptions({
         columns: (gridConfig as any).getDefaultGridColumns(),
+        paging: (gridConfig as any).getPagingConfig(),
+        pager: (gridConfig as any).getPagerConfig(),
       }));
     });
 
