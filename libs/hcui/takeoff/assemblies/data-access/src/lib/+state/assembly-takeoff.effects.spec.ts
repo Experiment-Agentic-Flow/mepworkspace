@@ -258,7 +258,7 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('coreTakeoffDetails$', () => {
-    it('should map assembly loaded action into core details loaded action', () => {
+    it('should map assembly loaded action into core details loaded action without length or count', () => {
       const assembly = mockAssembly();
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
@@ -279,6 +279,33 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
           length: undefined,
           count: undefined,
+      })
+      );
+    });
+
+    it('should map assembly loaded action into core details loaded action with length or count', () => {
+      const assembly = {...mockAssembly()};
+      assembly.length = 5;
+      assembly.count = 2;
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.coreTakeoffDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.assemblyLoaded({ assembly }));
+      
+      // Assert
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.detailsLoaded({
+          details: {
+            catalog: assembly.catalog,
+            itemId: assembly.itemId,
+            description: assembly.description,
+            measureType: assembly.measureType,
+          } as any,
+          length: 5,
+          count: 2,
       })
       );
     });

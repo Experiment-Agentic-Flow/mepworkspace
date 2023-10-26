@@ -171,12 +171,25 @@ describe('TakeoffMeasureReducer', () => {
   });
 
   describe('takeoffDetailsLoaded', () => {
-    it('should update the measure type', () => {
+    it('should update the measure type without length and count', () => {
       const result = takeoffMeasureReducer(
         state,
         CoreTakeoffAction.detailsLoaded({ details: { measureType: ItemMeasureType.Length } } as any)
       );
 
+      expect(result.length).toBeFalsy();
+      expect(result.count).toBeFalsy();
+      expect(result.measureType).toEqual(ItemMeasureType.Length);
+    });
+
+    it('should update the measure type with length and count', () => {
+      const result = takeoffMeasureReducer(
+        state,
+        CoreTakeoffAction.detailsLoaded({ length: 20, count: 5, details: { measureType: ItemMeasureType.Length } } as any)
+      );
+
+      expect(result.length).toBe(20);
+      expect(result.count).toBe(5);
       expect(result.measureType).toEqual(ItemMeasureType.Length);
     });
   });
