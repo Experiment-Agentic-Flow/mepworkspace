@@ -229,16 +229,18 @@ export class TakeoffCalculatorState {
         }
 
         try {
-          if (values)
-            values.forEach(valueSrc => {
-                const valueDst = this.values.firstOrDefault(v => v.name === valueSrc.name);
-                if (valueDst)
-                    valueDst.value = valueSrc.value;
-            });
+            if (values) {
+                values.forEach(valueSrc => {
+                    const valueDst = this.values.firstOrDefault(v => v.name === valueSrc.name);
+                    if (valueDst)
+                        valueDst.value = valueSrc.value;
+                });
+            }
 
             this.status = TakeoffCalculatorStatus.Calculating;
             if (memberResults)
-              memberResults.forEach(member => member.value = 0);
+                memberResults.forEach(member => member.value = 0);
+
             this._primaryErrorMessage = "";
             this._memberErrorMessages = [];
             this.assemblyHeaderError = '';
@@ -251,7 +253,8 @@ export class TakeoffCalculatorState {
                     this.result = new FormulaResult(formulas[0].id, formulas[0].name, result?.resultVariableValue?.value ?? 0,  /* result?.resultVariableValue?.unit ?? "" */ (result?.resultVariableValue?.unit && result?.resultVariableValue?.unit === "") ? result?.resultVariableValue?.unit : formulas[0].unit); // TODO fix: Formula service returning null for resultVariableValue unit
 
                     if (result?.errors?.length) {
-                      this._primaryErrorMessage = this.appendToMessage(this._primaryErrorMessage, result.errors.map(e => e.message).join(this.messageSeparator));
+                        this._primaryErrorMessage = this.appendToMessage(this._primaryErrorMessage, result.errors.map(e => e.message).join(this.messageSeparator));
+                    }
 
                     if (result.userErrorMessages?.length) {
                         this._primaryWarningMessage = this.appendToMessage(this._primaryWarningMessage, result.userErrorMessages.join(this.messageSeparator));
@@ -268,22 +271,22 @@ export class TakeoffCalculatorState {
                             this._memberErrorMessages = [];
                             let message = "";
                             if (result?.errors?.length) {
-                              message = result.errors.map(e => e.message).join(this.messageSeparator);
+                                message = result.errors.map(e => e.message).join(this.messageSeparator);
                             }
                             
                             if (result?.userErrorMessages) {
-                              message = this.appendToMessage(message, result.userErrorMessages.join(this.messageSeparator));
+                                message = this.appendToMessage(message, result.userErrorMessages.join(this.messageSeparator));
                             }
 
                             this._memberErrorMessages.push({id: memberResult.id, label: memberName, message: message});
                         }  
 
                         if (result?.userWarningMessages?.length) {
-                          const memberName = memberResult.name;
-                          this._memberWarningMessages = [];
-                          let message = result.userErrorMessages.join(this.messageSeparator);
+                            const memberName = memberResult.name;
+                            this._memberWarningMessages = [];
+                            let message = result.userErrorMessages.join(this.messageSeparator);
 
-                          this._memberErrorMessages.push({id: memberResult.id, label: memberName, message: message});
+                            this._memberErrorMessages.push({id: memberResult.id, label: memberName, message: message});
                         }  
 
                         memberResult.value = result?.resultVariableValue?.value ?? 0;
@@ -291,9 +294,6 @@ export class TakeoffCalculatorState {
                     }
 
                     this.formulaCalculationCompleteSubject.next({formulaId: formulas[0].id});
-
-                    //this.errorMessage = errorMessage;
-                  }
                 }
             },
             error => {
@@ -335,15 +335,16 @@ export class TakeoffCalculatorState {
                 this.formulaEngineManager.evaluateFormula(formula, values, getUnitByKey).subscribe(result => {
                     this.status = TakeoffCalculatorStatus.None;
                     if (result) {
-                        if (result.errors?.length && !this._primaryErrorMessage.includes(result.errors.map(e => e.message).join(this.messageSeparator)))
-                        this._primaryErrorMessage = this.appendToMessage(this._primaryErrorMessage, result.errors.map(e => e.message).join(this.messageSeparator));
+                        if (result.errors?.length && !this._primaryErrorMessage.includes(result.errors.map(e => e.message).join(this.messageSeparator))) {
+                            this._primaryErrorMessage = this.appendToMessage(this._primaryErrorMessage, result.errors.map(e => e.message).join(this.messageSeparator));
+                        }
 
                         if (result.userErrorMessages?.length) {
-                          this._primaryErrorMessage = this.appendToMessage(this._primaryErrorMessage, result.userErrorMessages.join(this.messageSeparator));
+                            this._primaryErrorMessage = this.appendToMessage(this._primaryErrorMessage, result.userErrorMessages.join(this.messageSeparator));
                         }
 
                         if (result.userWarningMessages?.length) {
-                          this._primaryWarningMessage = this.appendToMessage(this._primaryWarningMessage, result.userWarningMessages.join(this.messageSeparator));
+                            this._primaryWarningMessage = this.appendToMessage(this._primaryWarningMessage, result.userWarningMessages.join(this.messageSeparator));
                         }  
 
                         this.result = new FormulaResult(formula.id, formula.name, result.resultVariableValue?.value ?? 0, result.resultVariableValue?.unit ?? /* "" */ formula.unit); // TODO fix: Formula service returning null for resultVariableValue unit
