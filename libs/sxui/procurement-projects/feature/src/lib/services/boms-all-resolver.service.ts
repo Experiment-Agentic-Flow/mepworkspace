@@ -3,10 +3,10 @@ import { Injectable } from '@angular/core';
 import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
-import {map, mapTo, take} from 'rxjs/operators';
+import { map, mapTo, take } from 'rxjs/operators';
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { Router } from "@angular/router";
-import { BomsService } from "@hcworkspace/sxui/procurement-projects/feature";
+import { BomsService } from './boms.service';
 
 @Injectable({
   providedIn: 'root',
