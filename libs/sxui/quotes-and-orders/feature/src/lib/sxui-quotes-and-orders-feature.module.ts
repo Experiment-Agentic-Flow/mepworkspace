@@ -5,7 +5,7 @@ import { Route, RouterModule } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule, DxDataGridModule, DxDrawerModule, DxDropDownButtonModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule, DxPopupModule, DxNumberBoxModule } from 'devextreme-angular';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { QuotesAndOrdersStatusCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-status-cell-template.component';
 import { QuotesAndOrdersActionsCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-actions-cell-template.component';
@@ -66,7 +66,7 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

@@ -11,7 +11,7 @@ import { OrderDetailsComponent } from './components/order-details/order-details.
 import { OrderItemsComponent } from './components/order-items/order-items.component';
 import { OrderItemsCellTemplateComponent } from './components/order-items/templates/order-items-cell-template.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { OrderSelectionComponent } from './components/order-selection/order-selection.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
@@ -114,7 +114,7 @@ export const ordersFeatureRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

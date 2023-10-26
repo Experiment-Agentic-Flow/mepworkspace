@@ -3,7 +3,7 @@ import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { LuckinsContentProvider } from './luckins-content-provider';
 
 describe('LuckinsContentProvider', () => {
@@ -12,7 +12,7 @@ describe('LuckinsContentProvider', () => {
     const searchAdapter = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
       translate(item) {
         return item;
       },
