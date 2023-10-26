@@ -248,11 +248,11 @@ export class TakeoffCalculatorState {
             this.formulaEngineManager.evaluateFormulas(formulas, variables, values, getUnitByKey).subscribe(results => {
                 this.status = TakeoffCalculatorStatus.None;
 
-                if (results && results.length) {
+                if (results && results.length && results[0]) {
                     let result = results[0];
-                    this.result = new FormulaResult(formulas[0].id, formulas[0].name, result?.resultVariableValue?.value ?? 0,  /* result?.resultVariableValue?.unit ?? "" */ (result?.resultVariableValue?.unit && result?.resultVariableValue?.unit === "") ? result?.resultVariableValue?.unit : formulas[0].unit); // TODO fix: Formula service returning null for resultVariableValue unit
+                    this.result = new FormulaResult(formulas[0].id, formulas[0].name, result.resultVariableValue?.value ?? 0,  /* result?.resultVariableValue?.unit ?? "" */ (result?.resultVariableValue?.unit && result?.resultVariableValue?.unit === "") ? result?.resultVariableValue?.unit : formulas[0].unit); // TODO fix: Formula service returning null for resultVariableValue unit
 
-                    if (result?.errors?.length) {
+                    if (result.errors?.length) {
                         this._primaryErrorMessage = this.appendToMessage(this._primaryErrorMessage, result.errors.map(e => e.message).join(this.messageSeparator));
                     }
 
