@@ -19,6 +19,8 @@ import { QuotesAndOrdersDetailsCustomCellTemplateComponent } from './components/
 import { QuotesAndOrdersDetailsHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-header-custom-cell-template';
 import { QuotesAndOrdersDetailsDateCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-date-cell-template.component';
 import { QuotesAndOrdersDetailsGroupHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-group-header-cell-template.component';
+import { SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export const QuoteAndOrdersFeatureRoute: Route[] = [
   {
@@ -48,7 +50,9 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     DxTextBoxModule,
     DxPopupModule,
     DxNumberBoxModule,
-    FormsModule
+    FormsModule,
+    SharedUserInterfaceMepAppliedResultFilterModule,
+    SharedUserInterfaceMepGridModule
   ],
   declarations: [
     QuotesAndOrdersListGridComponent,
