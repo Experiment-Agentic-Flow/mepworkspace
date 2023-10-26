@@ -7,7 +7,7 @@ export const getCoreTakeoffState = createFeatureSelector<CoreTakeoffState>(CORE_
 export const getTakeoffIdState = createSelector(getCoreTakeoffState, (state: CoreTakeoffState) => state.id.value);
 
 export const getTakeoff = createSelector(getCoreTakeoffState, (state: CoreTakeoffState) => {
-  const { isTakeoffMeasureReadOnly: isTakeoffMeasureTypeReadOnly, ...measureDetail } = state.measure;
+  const { isTakeoffMeasureReadOnly: isTakeoffMeasureReadOnly, ...measureDetail } = state.measure;
   return {
     id: state.id.value,
     ...state.detail,

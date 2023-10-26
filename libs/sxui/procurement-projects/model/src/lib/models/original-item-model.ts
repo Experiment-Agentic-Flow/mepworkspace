@@ -4,6 +4,5 @@ export class OriginalItem {
   catalog: string;
   componentId: string;
   componentName: string;
-  description: string;
   size: string;
 }

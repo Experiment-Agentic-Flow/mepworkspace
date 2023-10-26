@@ -2,9 +2,15 @@
   "contentListsTree": {
     "noData": "Pas de données",
     "toolbar": {
-      "addListTooltip": "Ajouter une liste"
+      "addListTooltip": "Ajouter une liste",
+      "deleteListTooltip": "Supprimer la liste",
+      "deleteListTooltipDisabled": "Sélectionnez une liste à supprimer"
     },
-    "listCreatedSuccess": "La nouvelle liste a été créée avec succès"
+    "deleteListDialogTitle": "Supprimer la liste?",
+    "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
+    "listCreatedSuccess": "La nouvelle liste a été créée avec succès",
+    "listDeletedSuccess": "La liste a été supprimée avec succès",
+    "listDeletedFailure": "Échec de la suppression de la liste"
   },
   "contentListsGrid": {
     "noItems": "Le dossier sélectionné ne contient aucun élément",
