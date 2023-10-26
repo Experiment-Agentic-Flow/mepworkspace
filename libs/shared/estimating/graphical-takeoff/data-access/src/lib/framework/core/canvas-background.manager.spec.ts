@@ -6,8 +6,8 @@ import { BehaviorSubject, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import { PdfLoader, RenderViewport } from '../utils/pdf-renderer';
-import { PdfManager } from '../utils/pdf-loader';
+import { PdfLoader, RenderViewport } from '../pdf/pdf-renderer';
+import { PdfManager } from '../pdf/pdf-loader';
 import { CanvasBackgroundManager } from './canvas-background.manager';
 import { RequestUtils } from '../utils/request-utils';
 
