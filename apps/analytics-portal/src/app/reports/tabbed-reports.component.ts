@@ -370,15 +370,6 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         tooltip: 'Click to go to FabShop Data',
         dormant: null,
       },
-      {
-        title: 'Accubid',
-        name: 'accubid',
-        disabled: null,
-        report: null,
-        element: null,
-        tooltip: 'Click to go to Accubid Data',
-        dormant: null,
-      },
     ];
   }
 
