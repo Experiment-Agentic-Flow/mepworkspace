@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import Config from '../config/config';
-import { libs, PdfLoader, RenderViewport } from './pdf-loader';
+import { libs, PdfLoader, RenderViewport } from './pdf-renderer';
 
 describe('PdfLoader', () => {
   let pdfLoader: PdfLoader;

@@ -5,7 +5,7 @@ import { Observable, Subject, combineLatest, of } from 'rxjs';
 import { debounceTime, take, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
-import { PdfLoader, RenderViewport } from '../utils/pdf-loader';
+import { PdfLoader, RenderViewport } from '../utils/pdf-renderer';
 import { PdfManager } from '../utils/pdf-manager';
 import { RequestUtils } from '../utils/request-utils';
 import isEqual from 'lodash/isEqual';
