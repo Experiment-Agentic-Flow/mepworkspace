@@ -23,6 +23,7 @@ import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import { AssemblyTakeoffAction } from '../..';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
@@ -38,6 +39,9 @@ describe('AssemblyTakeoffEffects', () => {
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
+      getAssemblyContents: (estimateId, assemblyLineItemId) => {
+        return of([{}] as EstimateLineItem[]);
+      },
     });
 
     let initialState = {} as any;

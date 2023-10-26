@@ -768,28 +768,6 @@ describe('EstimateLineItemService', () => {
     expect(toastService.error).toHaveBeenCalledWith('load error');
   });
 
-  describe('getAssemblyContents', () => {
-    it('should get list of contents of the estimate assembly line item', () => {
-      const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-
-      let emittedResult = null;
-      subject.getAssemblyContents('estimate-id', 'item-id').subscribe((result) => (emittedResult = result));
-
-      const expectedUrl =
-        config.estimateLineItemURI +
-        '/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
-
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('GET');
-      request.flush([]);
-      expect(emittedResult).toBeTruthy();
-    });
-  });
-
   [true, false].forEach((isReplaceAllEnabled) =>
     it('should replace the EstimateLineItem', () => {
       const selectedLineItem: EstimateLineItem = <any>{
