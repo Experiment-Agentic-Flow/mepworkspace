@@ -23,6 +23,16 @@ describe('Takeoff Panel Selectors', () => {
     });
   });
 
+  describe('getIsTakeoffPanelOpenForEdit', () => {
+    it('should return the current state value', () => {
+      panelState.isTakeoffPanelOpenForEdit = true;
+
+      const result = TakeoffPanelQuery.getIsTakeoffPanelOpenForEdit(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
+
   describe('getIsTakeoffPanelBusy', () => {
     it('should return the current state value', () => {
       panelState.isTakeoffPanelBusy = true;
