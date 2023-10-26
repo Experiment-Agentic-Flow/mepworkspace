@@ -20,7 +20,7 @@ export class GlobalConstants {
 
     // map between routing and the dialog name
     // for allowing a call like: http://localhost:4200/dialog/about-dialog
-    // this call will calles from backend to get the specific dialog
+    // this will be called from backend to get the specific dialog
     // and show it in wpf
 export const dialogMap = new Map<string, string>([
 
