@@ -23,7 +23,7 @@ import { AutocountResultMatchesComponent } from './components/autocount-result-m
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
@@ -64,10 +64,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

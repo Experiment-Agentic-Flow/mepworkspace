@@ -1,4 +1,4 @@
-import { inlineTranslocoLoader, scopeLoader } from './inline-transloco.loader';
+import { inlineTranslocoLoader, scopeLoader, translocoScopeFactoryProvider } from './inline-transloco.loader';
 
 describe('Inline Transloco Loader', () => {
   const importer = (lang, root) => {
@@ -81,6 +81,26 @@ describe('Inline Transloco Loader', () => {
         expect(loadedLanguageTranslations.keyA).toEqual(featureTranslationOverrides[lang].keyA);
         expect(loadedLanguageTranslations.keyB).toEqual(featureTranslations[lang].keyB);
       });
+    });
+  });
+
+  describe('translocoScopeFactoryProvider', () => {
+    it('should provide the feature scope factory containing scope name and loader', async () => {
+      const lang = 'de';
+      const featureTranslations = {
+        [lang]: {
+          key: 'DE-value',
+        },
+      };
+      const mockFeatureTranslationsLoader = (lang, root) => {
+        return Promise.resolve(featureTranslations[lang]);
+      };
+
+      const featureScopeName = 'featureScopeName';
+      const result = translocoScopeFactoryProvider(featureScopeName, mockFeatureTranslationsLoader)();
+      expect(result.scope).toEqual(featureScopeName);
+      const loadedLanguageTranslations = await result.loader[lang]();
+      expect(loadedLanguageTranslations.key).toEqual(featureTranslations[lang].key);
     });
   });
 });

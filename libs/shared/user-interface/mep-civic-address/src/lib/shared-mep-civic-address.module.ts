@@ -3,7 +3,7 @@ import { FormsModule, ReactiveFormsModule, } from '@angular/forms';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
 import { CivicAddressComponent } from './components/civic-address/civic-address.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { CommonModule } from '@angular/common';
 
 @NgModule({
@@ -20,10 +20,7 @@ import { CommonModule } from '@angular/common';
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ]

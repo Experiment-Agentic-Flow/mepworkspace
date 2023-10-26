@@ -1,13 +1,4 @@
-import { featureScopeFactory, featureScopeLoader, featureScopeName, featureTranslationImporter } from './transloco.scope';
-
-describe('featureScopeFactory', () => {
-  it('should provide the feature scope name and loader', () => {
-    const scopeProvider = featureScopeFactory();
-    
-    expect(scopeProvider.scope).toEqual(featureScopeName);
-    expect(scopeProvider.loader).toEqual(featureScopeLoader);
-  });
-});
+import { featureTranslationImporter } from './transloco.scope';
 
 describe('Translation Loader', async () => {
   ['de', 'en-GB', 'en-US', 'fr'].forEach((lang) => {
