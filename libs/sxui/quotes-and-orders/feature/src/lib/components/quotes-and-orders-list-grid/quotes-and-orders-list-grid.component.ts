@@ -9,6 +9,7 @@ import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcwork
 import { QuotesAndOrdersListGridConfig } from './configuration/quotes-and-orders-list-grid-config';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { QuotesAndOrdersListGridColumnDefinition } from './configuration/quotes-and-orders-list-grid-column-definition';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-quotes-and-orders-list-grid',
@@ -21,6 +22,7 @@ export class QuotesAndOrdersListGridComponent implements OnInit, AfterViewInit {
   quotesAndOrdersList: QuoteAndOrder[] = mockData.quotesAndOrdersSummaryMockData;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('grid') dxGrid: DxDataGridComponent;
   private countOrders: MEPToolbarItem = {
     text: 'Orders',
     location: 'before',
@@ -74,12 +76,13 @@ export class QuotesAndOrdersListGridComponent implements OnInit, AfterViewInit {
     this.gridOptions.onRowDblClick = this.onRowDoubleClick.bind(this);
     this.gridOptions.onContentReady = (e) => {
       this.countOrders.text = `${e.component.getDataSource().items().length} Orders`;
-      this.gridOptions.toolbarOptions.items = [this.countOrders];
     };
   }
 
   ngAfterViewInit() {
-    this.mepGrid?.dxGrid.instance?.clearFilter();
+    if (this.mepGrid?.dxGrid?.instance) {
+      this.mepGrid.dxGrid.instance.clearFilter();
+    }
   }
 
   onRowDoubleClick(event) {
