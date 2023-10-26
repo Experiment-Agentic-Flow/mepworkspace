@@ -6,7 +6,7 @@ import { debounceTime, take, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { PdfLoader, RenderViewport } from '../utils/pdf-renderer';
-import { PdfManager } from '../utils/pdf-manager';
+import { PdfManager } from '../utils/pdf-loader';
 import { RequestUtils } from '../utils/request-utils';
 import isEqual from 'lodash/isEqual';
 
