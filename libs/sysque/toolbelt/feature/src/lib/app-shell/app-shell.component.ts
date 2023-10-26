@@ -10,6 +10,9 @@ import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbelt
 import { selectAddFittingMode, selectShowAddFittingResultPanel, selectSysquePopup, selectSystemDef, selectToolBeltItems } from '../+state/tool-belt.selector';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/system-def';
+import{InitializeProjectData} from '../+state/panel-data-actions';
+import{selectProjectList} from '../+state/panel-data-selector';
+import {ApplyPanelDataState, InitialPanelDataState} from '../+state/panel-data-reducer';
 
 @Component({
   selector: 'hcworkspace-app-shell',
@@ -30,12 +33,13 @@ export class AppShellComponent implements OnInit {
   showClearButton = false;
   systemPlaceHolder = 'System';
 
-  constructor(private store: Store<ToolBeltState>, private cdr: ChangeDetectorRef) {}
+  constructor(private store: Store<ToolBeltState>,private panelstore : Store<ApplyPanelDataState>, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.store.dispatch(InitializeToolbeltAccordionGroups());
     this.store.dispatch(InitializeSystemDef());
     this.store.dispatch(InitializeHangerSpecifications());
+    this.panelstore.dispatch(InitializeProjectData());
     this.toolBeltItems$ = this.store.select(selectToolBeltItems);
     this.sysDef$ = this.store.select(selectSystemDef);
     this.addFittingMode$ = this.store.select(selectAddFittingMode);

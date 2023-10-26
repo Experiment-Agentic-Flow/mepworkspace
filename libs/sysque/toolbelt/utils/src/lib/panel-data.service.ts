@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
+import { CircuitList, PanelList, ProjectList } from '../../../feature/src/lib/models/paneldata-info';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +14,7 @@ export class PanelDataService {
   projName: any;
 
   getprojectdata(): Observable<ProjectList[]> {
+    debugger; 
     return of([{ project: "project1", id: 1 }, { project: "project2", id: 2 }, { project: "project3", id: 3 }]);
   }
 
