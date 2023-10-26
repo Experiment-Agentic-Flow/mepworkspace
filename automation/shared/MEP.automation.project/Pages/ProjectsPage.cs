@@ -90,8 +90,6 @@ namespace MEP.automation.project.Pages
 
     public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
 
-    public void DoubleClickFirstProject() => ActionsHelper.DoubleClick(_byProjectName, index: 0);
-
     public void DoubleClickOnProjectName(string projectName) => ActionsHelper.DoubleClick(By.CssSelector("div[title='" + projectName + "']"));
 
     public void EditInviteEmail(string email) => ActionsHelper.SendKeys(_byInviteEmailInput, email + Keys.Enter);

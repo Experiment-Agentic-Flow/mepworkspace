@@ -6,7 +6,7 @@ import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyItemsAction from './assembly-items.actions';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class AssemblyItemsFacade {
   assemblyItems$: Observable<AssemblyItem[]>;
 
