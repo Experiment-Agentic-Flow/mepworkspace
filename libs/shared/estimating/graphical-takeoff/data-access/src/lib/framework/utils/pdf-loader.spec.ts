@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { PdfManager } from './pdf-manager';
+import { PdfManager } from './pdf-loader';
 
 describe('PdfManager', () => {
   let service: PdfManager;
