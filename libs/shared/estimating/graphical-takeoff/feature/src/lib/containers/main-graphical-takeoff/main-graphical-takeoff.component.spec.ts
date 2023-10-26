@@ -3929,26 +3929,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
   });
 
-  describe('Disable Graphical Takeoff', () => {
-    it('should show the overlay which disables graphical takeoff when true', fakeAsync(() => {
-      createComponent();
-      component.disableGraphicalTakeoff = true;      
-      fixture.detectChanges();
-      const overlay = fixture.debugElement.query(By.css('#disabledGraphicalTakeoffOverlay'));
-
-      expect(overlay).not.toBeNull();
-    }));
-
-    it('should not show the overlay which disables graphical takeoff when false', fakeAsync(() => {
-      createComponent();
-      component.disableGraphicalTakeoff = false;      
-      fixture.detectChanges();
-      const overlay = fixture.debugElement.query(By.css('#disabledGraphicalTakeoffOverlay'));
-
-      expect(overlay).toBeNull();
-    }));
-  });
-
   describe('hideDeleteTakeoffDialog', () => {
     it('should set isDeleteTakeoffDialogVisible to false', () => {
       createComponent();
