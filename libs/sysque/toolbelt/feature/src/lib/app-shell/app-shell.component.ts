@@ -33,13 +33,13 @@ export class AppShellComponent implements OnInit {
   showClearButton = false;
   systemPlaceHolder = 'System';
 
-  constructor(private store: Store<ToolBeltState>,private panelstore : Store<ApplyPanelDataState>, private cdr: ChangeDetectorRef) {}
+  constructor(private store: Store<ToolBeltState>, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.store.dispatch(InitializeToolbeltAccordionGroups());
     this.store.dispatch(InitializeSystemDef());
     this.store.dispatch(InitializeHangerSpecifications());
-    this.panelstore.dispatch(InitializeProjectData());
+   
     this.toolBeltItems$ = this.store.select(selectToolBeltItems);
     this.sysDef$ = this.store.select(selectSystemDef);
     this.addFittingMode$ = this.store.select(selectAddFittingMode);
