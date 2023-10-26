@@ -279,7 +279,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((enableAutomaticFittings) => {
         if (enableAutomaticFittings) {
-          this.automaticFittingsFacade.clearSolutionsFromState();
           this.updateConnectorsOnAnnotationDrawn();
           this.updateConnectorsOnAnnotationUndo();
           this.automaticFittingsEnabled = true;
@@ -345,6 +344,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
       if (this.automaticFittingsEnabled && this.isAutomaticFittings) {
         this.unsubscribeAutomaticFittings$.next();
+        this.automaticFittingsFacade.clearSolutionsFromState();
       }
     });
   }

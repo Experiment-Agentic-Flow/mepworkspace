@@ -2007,9 +2007,6 @@ describe('GraphicalTakeoffComponent', () => {
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
       automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
-      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
-
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2017,7 +2014,6 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length });
 
       expect(component.automaticFittingsEnabled).toEqual(true);
-      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled and measure type changes to length', () => {
@@ -2028,9 +2024,6 @@ describe('GraphicalTakeoffComponent', () => {
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
       automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
-      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
-
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2039,7 +2032,6 @@ describe('GraphicalTakeoffComponent', () => {
       measureTypeChangedSubject.next({ measureType: ItemMeasureType.Length });
 
       expect(component.automaticFittingsEnabled).toEqual(true);
-      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled from the toggle', () => {

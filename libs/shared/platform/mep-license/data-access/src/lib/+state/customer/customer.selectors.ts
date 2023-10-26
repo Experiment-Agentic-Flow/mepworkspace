@@ -32,7 +32,10 @@ const getShowCustomerSelection = createSelector(
   getCustomerState,
   (customerState: CustomerState) => customerState.showCustomerSelection
 );
-const getSku = createSelector(getSelectedCustomer, (currentCustomer: Customer) =>
+
+//two customers can have the same id and name but different SKUs
+//in order to get the SKU of the right customer, get it from the customer that was selected in the UI
+const getSku = createSelector(getCustomer, (currentCustomer: Customer) =>
   currentCustomer ? currentCustomer.sku : null
 );
 

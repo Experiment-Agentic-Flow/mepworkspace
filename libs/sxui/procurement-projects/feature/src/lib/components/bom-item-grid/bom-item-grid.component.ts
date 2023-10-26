@@ -290,7 +290,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         isAlternate: result.isAlternate,
         originalItem: {
           ...result.originalItem,
-          itemDescription: result.originalItem?.description,
+          itemDescription: result.originalItem?.componentName,
           manufacturer: result.originalItem?.manufacturerName
         }
       };

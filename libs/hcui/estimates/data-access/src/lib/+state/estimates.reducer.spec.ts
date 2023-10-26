@@ -105,13 +105,13 @@ describe('HcuiEstimatesReducer', () => {
 
   it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on editEstimateSuccess', () => {
     const state = {
-      estimateList: [],
+      estimateList: [{ id: 'test', projectId: 'project-id'}],
       pendingEstimate: {},
       pendingEstimateMode: PendingEstimateMode.Create,
       isSpinnerVisible: true,
     };
 
-    const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'test' } }));
+    const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'test', projectId: 'project-id'} }));
 
     expect(result.isSpinnerVisible).toEqual(false);
     expect(result.pendingEstimate).toEqual(null);
