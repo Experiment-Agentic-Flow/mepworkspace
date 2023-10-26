@@ -6,6 +6,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { PanelDataService } from 'libs/sysque/toolbelt/utils/src/lib/panel-data.service';
 import { selectProjectList } from '../../../+state/panel-data-selector';
+import { ApplyPanelDataState } from '../../../+state/panel-data-reducer';
+import { InitializeProjectData } from '../../../+state/panel-data-actions';
 
 
 
@@ -40,12 +42,11 @@ export class ApplyPanelDataComponent {
   isError: boolean = false;
   project$: any;
 
-  constructor(paneldataservice: PanelDataService,public store: Store) {
+  constructor(paneldataservice: PanelDataService,private panelstore : Store<ApplyPanelDataState>) {
     this.panelservice = paneldataservice;
-    debugger;
-   this.project$= this.store.select(selectProjectList)
-    //this.panelservice.getprojectdata().subscribe(projList => this.projdata = projList);
-  }
+    this.panelstore.dispatch(InitializeProjectData());
+   this.project$= this.panelstore.select(selectProjectList)
+   }
 
   closeWindow() {
     this.visible = false;
