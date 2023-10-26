@@ -22,6 +22,7 @@ import { using } from 'jasmine-test-cases';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '../application-services/state.service';
+import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 describe('EstimateLineItemService', () => {
   const accessTokenValue = 'accessToken';
@@ -773,7 +774,7 @@ describe('EstimateLineItemService', () => {
       config.estimateLineItemURI = 'http://estimatelineitem.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
       subject.getAssemblyContents('estimate-id', 'item-id').subscribe((result) => (emittedResult = result));

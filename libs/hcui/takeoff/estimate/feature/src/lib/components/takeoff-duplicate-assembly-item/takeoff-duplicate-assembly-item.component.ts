@@ -24,6 +24,7 @@ import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Component({
   selector: 'mep-takeoff-duplicate-assembly-item',
@@ -70,6 +71,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   constructor(
     private stateService: StateService,
     private formBuilder: FormBuilder,
+    private assemblyTakeoffService: AssemblyTakeoffService,
     private estimateLineItemService: EstimateLineItemService,
     private cd: ChangeDetectorRef,
     private translocoService: TranslocoService,
@@ -133,7 +135,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {
-    return this.estimateLineItemService.getAssemblyContents(assembly.estimateId, assembly.id).pipe(
+    return this.assemblyTakeoffService.getAssemblyContents(assembly.estimateId, assembly.id).pipe(
       map((components) => {
         assembly.children = components;
         //when an assembly item is duplicated we need to know each value of the how many/how often ratio
