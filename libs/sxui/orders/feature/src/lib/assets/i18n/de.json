@@ -249,5 +249,15 @@
     "message": "Items with a resolution of declined will be removed from the order"
   },
   "convertToOrderSuccess": "The quote {{number}} was successfully converted to order",
-  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order"
+  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order",
+  "comparisonItem": {
+    "title": "Item Comparison",
+    "itemOrigin": "Item Origin",
+    "catalogNumber": "Catalog Number",
+    "description": "Description",
+    "manufacturer": "Manufacturer",
+    "size": "Size",
+    "original": "Original",
+    "alternate": "Alternate"
+  }
 }
