@@ -49,8 +49,6 @@ describe('QuotesAndOrdersListGridComponent', () => {
     }
   }
     const transloco = TestBed.inject(TranslocoService);
-    const fixture = TestBed.createComponent(QuotesAndOrdersListGridComponent);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
@@ -74,6 +72,71 @@ describe('QuotesAndOrdersListGridComponent', () => {
         data:event.data
       },
     });
+  });
+
+  it('should set the correct values in localStorage', () => {
+    const router = TestBed.inject(Router);
+    const translocoService = TestBed.inject(TranslocoService);
+    fixture.detectChanges();
+
+    const event = {
+      data: {
+        requestId: 123,
+        requestType: 'Quote',
+      },
+    };
+
+    spyOn(localStorage, 'setItem');
+    spyOn(router, 'navigate');
+    spyOn(translocoService, 'translate').and.returnValue('Quotes & Orders');
+
+    component.onRowDoubleClick(event);
+
+    expect(localStorage.setItem).toHaveBeenCalledWith(
+      'breadCrumbs',
+      JSON.stringify([
+        {
+          id: 'quotesAndOrdersLink',
+          name: 'Quotes & Orders',
+          path: '/quotesAndOrders',
+        },
+        {
+          id: 'orderOrQuoteId',
+          name: 'Quote 123',
+          path: '',
+        },
+      ])
+    );
+
+    expect(localStorage.setItem).toHaveBeenCalledWith(
+      'orderOrQuoteDetails',
+      JSON.stringify({
+        requestId: 123,
+        requestType: 'Quote',
+      })
+    );
+  });
+
+  it('should clear the filter on the grid instance', () => {
+    const dxGridSpy = jasmine.createSpyObj('dxDataGridComponent', ['setHost', 'clearFilter']);
+    dxGridSpy.instance = {
+      getDataSource() {
+        return {
+          store: () => ({
+            load: () => Promise.resolve([]),
+          }),
+        };
+      },
+    };
+
+    component.mepGrid = {
+      dxGrid: {
+        instance: dxGridSpy
+      }
+    } as any;
+
+    component.ngAfterViewInit();
+    expect(component.mepGrid?.dxGrid?.instance?.clearFilter).toHaveBeenCalled();
   });
 
   describe('Grid Configuration', () => {
@@ -147,7 +210,29 @@ describe('QuotesAndOrdersListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual(`${'en.quotesAndOrders.quotesAndOrdersListGrid.noData'}`);
     });
+
+    it('should update the countOrders text with the number of items in the grid', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const mockEvent = <any>{
+        component: {
+          getDataSource() {
+            return {
+              items() {
+                return [
+                  { id: 1, name: 'Order 1' },
+                  { id: 2, name: 'Order 2' },
+                  { id: 3, name: 'Order 3' },
+                ];
+              },
+            };
+          },
+        },
+      };
+
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      fixture.detectChanges();
+      const countOrdersElement = fixture.debugElement.query(By.css('.countOrders')).nativeElement;
+      expect(countOrdersElement.innerText).toEqual('3 Orders');
+    });
   });
-
-
 });

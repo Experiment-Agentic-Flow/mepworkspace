@@ -101,7 +101,7 @@ describe('QuotesAndOrdersListGridColumnDefinition', () => {
           dataType: 'date',
           name: 'needByDate',
           filterType: 'exclude',
-          minWidth: 150,
+          minWidth: 170,
           allowHeaderFiltering: true,
           customCellTemplate: {
             templateName: 'dateTemplate',
@@ -157,7 +157,7 @@ describe('QuotesAndOrdersListGridColumnDefinition', () => {
           name: 'totalCost',
           filterType: 'exclude',
           alignment: 'right',
-          minWidth: 120,
+          minWidth: 130,
           allowHeaderFiltering: false,
           customCellTemplate: {
             templateName: 'customCellTemplate',
@@ -194,9 +194,8 @@ describe('QuotesAndOrdersListGridColumnDefinition', () => {
           dataField: 'submittedBy',
           name: 'submittedBy',
           filterType: 'exclude',
-          alignment: 'right',
-          minWidth: 150,
-          allowHeaderFiltering: false,
+          minWidth: 170,
+          allowHeaderFiltering: true,
           customCellTemplate: {
             templateName: 'customCellTemplate',
             component: QuotesAndOrdersCustomCellTemplateComponent,
@@ -214,7 +213,7 @@ describe('QuotesAndOrdersListGridColumnDefinition', () => {
           name: 'status',
           filterType: 'exclude',
           minWidth: 150,
-          allowHeaderFiltering: false,
+          allowHeaderFiltering: true,
           customCellTemplate: {
             templateName: 'statusCellTemplate',
             component: QuotesAndOrdersStatusCellTemplateComponent,
