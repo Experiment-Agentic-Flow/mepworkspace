@@ -31,7 +31,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
   private _selectedTakeoffItem: AddEstimateTakeoffItem[] = [];
   
   @Input() isTextFieldFocus : boolean = false;
-  @Input() set set_selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
+  @Input("selectedTakeoffItems") set set_selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this.setSelectedTakeoffItems(items);
   }  
     
