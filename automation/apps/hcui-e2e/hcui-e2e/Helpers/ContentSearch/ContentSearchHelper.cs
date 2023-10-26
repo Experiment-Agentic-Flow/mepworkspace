@@ -467,5 +467,20 @@ namespace hcui_e2e.Helpers.Content
         _wbsHelper.SetWBSTag(content.WorkBreakdown);
       }
     }
+    public void DrilldownForTradeService(string contentSource, string searchString)
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _contentSearchPage.ClickLibraryLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
+      _contentSearchPage.ClickComponentGroup();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickBoxesCabinets();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickBoxAccessories();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickAddADepthRing();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
   }
 }
