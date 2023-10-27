@@ -88,6 +88,9 @@
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],
       "@hcworkspace/electricaldomain/controlpanel/feature": ["libs/electricaldomain/controlpanel/feature/src/index.ts"],
+      "@hcworkspace/electricaldomain/load/data-access": ["libs/electricaldomain/load/data-access/src/index.ts"],
+      "@hcworkspace/electricaldomain/load/feature": ["libs/electricaldomain/load/feature/src/index.ts"],
+      "@hcworkspace/electricaldomain/load/model": ["libs/electricaldomain/load/model/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/data-access": ["libs/electricaldomain/supply/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/feature": ["libs/electricaldomain/supply/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/model": ["libs/electricaldomain/supply/model/src/index.ts"],

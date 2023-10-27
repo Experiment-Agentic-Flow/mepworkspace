@@ -1,0 +1,33 @@
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Action } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { hot } from 'jasmine-marbles';
+import { Observable } from 'rxjs';
+
+import * as LoadActions from './load.actions';
+import { LoadEffects } from './load.effects';
+
+describe('LoadEffects', () => {
+  let actions: Observable<Action>;
+  let effects: LoadEffects;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [LoadEffects, provideMockActions(() => actions), provideMockStore()],
+    });
+
+    effects = TestBed.inject(LoadEffects);
+  });
+
+  describe('init$', () => {
+    it('should work', () => {
+      actions = hot('-a-|', { a: LoadActions.initLoad() });
+
+      const expected = hot('-a-|', { a: LoadActions.loadLoadSuccess({ load: [] }) });
+
+      expect(effects.init$).toBeObservable(expected);
+    });
+  });
+});

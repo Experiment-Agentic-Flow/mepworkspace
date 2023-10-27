@@ -2,6 +2,7 @@ import { Route } from '@angular/router';
 import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
+import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
 import { SupplyFrequencyComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-frequency/supply-frequency.component';
 import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
 import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
@@ -57,5 +58,17 @@ export const appRoutes: Route[] = [
       routeTranslationKey: 'cable',
       component: CableComponent
     },
+  },
+  {
+    path: 'load/:projectId/:loadId',
+    loadComponent: () => import('libs/electricaldomain/load/feature/src/lib/components/load/load.component').then(mod => mod.LoadComponent),
+    data: {
+      routeTranslationKey: 'load',
+      component: LoadComponent,
+      // children: [       
+      //   { path: "Details", component: SupplyOverviewComponent },
+      //   { path: "VoltageDrop", component: SupplyFaultLevelsComponentSd }
+      // ]
+    }
   }
 ];
