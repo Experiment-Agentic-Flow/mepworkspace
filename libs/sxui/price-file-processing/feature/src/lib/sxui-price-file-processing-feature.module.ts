@@ -17,7 +17,7 @@ import { SxuiUtilsCommonModule } from '@hcworkspace/sxui/utils-common';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { FormsModule } from '@angular/forms';
 import { PriceFileUploadComponent } from './components/price-file-upload/price-file-upload.component';
-import {SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export const priceFileProcessingFeatureRoute: Route[] = [

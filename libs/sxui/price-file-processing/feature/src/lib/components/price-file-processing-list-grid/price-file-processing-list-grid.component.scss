@@ -1,14 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
-.price-file-processing-container{
-  height:100%;
-  background-color: $col-white;
-}
-
 :host ::ng-deep .price-file-processing-wrapper {
-   padding: 16px;
+  padding: 16px 16px 0;
    background-color: $col-white;
-   height: calc(100vh - 180px);
+   height: calc(100vh - 56px);
+   box-sizing: border-box;
+   display: flex;
+   flex-direction: column;
+
   .header {
     font-family: $sans-serif;
     font-style: normal;
@@ -46,6 +45,12 @@
     border-left: 1px solid $col_gray_11;
     border-right: 1px solid $col_gray_11;
   }
+}
+
+#priceFileProcessingListGrid {
+  flex-grow: 1;
+  padding-top: 1px;
+  overflow-y: auto;
 }
 
  :host ::ng-deep .dx-toolbar-items-container{
