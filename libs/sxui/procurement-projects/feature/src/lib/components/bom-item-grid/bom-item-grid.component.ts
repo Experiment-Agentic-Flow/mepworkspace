@@ -256,6 +256,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         uomQuantity: row.priceQuantity,
         quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row.requiredQuantity, row.orders),
       },
+      isAlternate: row.isAlternate,
+      originalItem: row.originalItem
     };
   }
 
@@ -288,11 +290,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         unitPrice: result.pricing.unitPrice,
         costCode: result.workBreakdown.costCode,
         isAlternate: result.isAlternate,
-        originalItem: {
-          ...result.originalItem,
-          itemDescription: result.originalItem?.description,
-          manufacturer: result.originalItem?.manufacturerName
-        }
+        originalItem: result.originalItem
       };
 
       bomLines.push(bomLine);
