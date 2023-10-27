@@ -323,14 +323,14 @@ describe('SearchComponent', () => {
 
   describe('isAddNewBomLinesSuccess$ subscription', () => {
     it('should show success toaster', fakeAsync(() => {
-      let isAddNewBomLinesSuccess$: Subject<any> = new Subject<any>;
+      let isAddNewBomLinesSuccess$ = new Subject<any>();
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
       projectsFacade.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
       component.ngOnInit();
-      isAddNewBomLinesSuccess$.next()
+      isAddNewBomLinesSuccess$.next({});
       tick()
       expect(toastServiceStub.success).toHaveBeenCalledWith(`en.${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
     }));
