@@ -12,8 +12,8 @@ export class PdfAnnotator {
 
   constructor(private pdfLoader: PdfLoader) {}
 
-  annotatePdf(drawing: Drawing, image: ImageBitmapSource): Promise<Blob> {
-    return this.pdfLoader.loadPdfDoc(drawing.pdfPath, async (doc) => {
+  annotatePdf(pdfPath: string, image: ImageBitmapSource): Promise<Blob> {
+    return this.pdfLoader.loadPdfDoc(pdfPath, async (doc) => {
       const pageViewport = await doc.getPage(PdfLoader.FIRST_PAGE_NUMBER).then((page) => page.getViewport());
 
       const bitmap = await createImageBitmap(image);

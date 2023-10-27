@@ -61,9 +61,6 @@ describe('PdfAnnotator', () => {
 
   describe('annotatePdf', () => {
     it('should create blob from the document', async () => {
-      const drawing = {
-        pdfPath: 'drawing.pdf',
-      } as Drawing;
       const image = new Image(6300, 4500);
       spyOn(window, 'createImageBitmap').and.callFake(() =>
         Promise.resolve({ height: 4500, width: 6300 } as ImageBitmap)
@@ -79,7 +76,7 @@ describe('PdfAnnotator', () => {
         structTreeParentId: null,
       };
 
-      const blob = await pdfAnnotator.annotatePdf(drawing, image);
+      const blob = await pdfAnnotator.annotatePdf('drawing.pdf', image);
 
       expect(window.createImageBitmap as any).toHaveBeenCalledWith(image);
       expect(pdfDocumentProxy.annotationStorage.setValue).toHaveBeenCalledWith(
