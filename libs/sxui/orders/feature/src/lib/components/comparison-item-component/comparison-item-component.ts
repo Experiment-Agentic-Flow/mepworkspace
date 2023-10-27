@@ -1,5 +1,5 @@
 import { Component, Input } from "@angular/core";
-import { ItemDetails } from "libs/shared/user-interface/mep-alternate-dialog/src/lib/model/item-details.model";
+import { ItemDetails } from "@hcworkspace/shared/user-interface/mep-alternate-dialog";
 
 @Component({
   selector: 'mep-comparison-item',
