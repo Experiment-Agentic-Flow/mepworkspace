@@ -122,7 +122,6 @@ describe('Summary Reducer', () => {
             catalog: 'luckins',
             unitPrice: 10,
             labor: 20,
-            priceLaborUnitDisplayValue: '1',
           },
         ],
       };
@@ -155,7 +154,6 @@ describe('Summary Reducer', () => {
           sizeString: '1',
           labor: 10,
           unitPrice: 20,
-          priceLaborUnitDisplayValue: '1',
         },
       ]);
       const result = summaryReducer(previousState, action);
@@ -167,7 +165,6 @@ describe('Summary Reducer', () => {
           sizeString: '1',
           labor: 10,
           unitPrice: 20,
-          priceLaborUnitDisplayValue: '1',
         },
       ]);
     });
