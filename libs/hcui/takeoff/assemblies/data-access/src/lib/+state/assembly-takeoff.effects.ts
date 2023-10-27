@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -16,7 +16,6 @@ import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import { AssemblyTakeoffAction } from '../..';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
-import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -81,6 +80,8 @@ export class AssemblyTakeoffEffects {
       ofType(AssemblyAction.assemblyLoaded),
       map((action) =>
         CoreTakeoffAction.detailsLoaded({
+          count: action.assembly.count,
+          length: action.assembly.length,
           details: {
             catalog: action.assembly.catalog,
             description: action.assembly.description,
