@@ -10,7 +10,6 @@ import { PriceFileProcessingListGridConfig } from './configuration/price-file-pr
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { PriceFileProcessingTranslocoLoadService } from '../../price-file-processing-transloco-load.service';
 
 @Component({
   selector: 'mep-price-file-processing-list-grid',
@@ -33,22 +32,19 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
   constructor(
     private priceFileProcessingFacade: PriceFileProcessingFacade,
     private gridConfig: PriceFileProcessingListGridConfig,
-    private translocoService: TranslocoService,
-    private priceFileProcessingTranslocoLoadService: PriceFileProcessingTranslocoLoadService
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit() {
-    this.priceFileProcessingTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      this.isPriceFileUploadPopupVisible$ = this.priceFileProcessingFacade.isPriceFileUploadPopupVisible$;
-      this.priceFileProcessingListDataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: this.priceFileProcessingList,
-        }),
-      });
-      this.gridOptions.dataSource = this.priceFileProcessingListDataSource;
-      this.setupGridOptions();
+    this.isPriceFileUploadPopupVisible$ = this.priceFileProcessingFacade.isPriceFileUploadPopupVisible$;
+    this.priceFileProcessingListDataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: this.priceFileProcessingList,
+      }),
     });
+    this.setupGridOptions();
+    this.gridOptions.dataSource = this.priceFileProcessingListDataSource;
   }
 
   setupGridOptions(): void {
@@ -85,12 +81,5 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
 
   ngAfterViewInit() {
     this.mepGrid?.dxGrid.instance?.clearFilter();
-  }
-
-  onUploadClick() {
-    const priceFileUploadPopupRequest: PriceFileUploadPopupRequest = {
-      flag: true
-    };
-    this.priceFileProcessingFacade.openPriceFileUploadPopUp(priceFileUploadPopupRequest);
   }
 }
