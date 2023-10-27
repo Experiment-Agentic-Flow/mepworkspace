@@ -41,14 +41,11 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _bySelectRow1Drilldown = By.CssSelector("[aria-rowindex='1']");
     private By _bySelectRow2Drilldown = By.CssSelector("[aria-rowindex='2']");
     private By _bySelectRow3Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='3']");
+    private By _bySelectRow4Drilldown = By.CssSelector("[aria-level='4'][aria-rowindex='4']");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("add-search-item");
     private By _bySelectSizeDropdown = By.CssSelector("[data-test-select='itemSize']");
     private By _bySelectSizeDropdownOptions = By.CssSelector(".ng-dropdown-panel-items.scroll-host .ng-option-label");
-    private By _byComponentGroup = By.ClassName("dx-treelist-text-content");
-    private By _byBoxesCabinets = By.XPath("//div[.='Boxes & Cabinets']");
-    private By _byBoxAccessories = By.XPath("//div[.='Box Accessories']");
-    private By _byAddADepthRing = By.XPath("//div[.='Add-A-Depth Ring']");
     private By _byCatalougeNumber = By.CssSelector("div[data-test-info-text='itemCatalogNumber']");
     private By _bySize = By.CssSelector("div[data-test-readonly-info-text='itemSize']");
     private By _byItemDescription = By.CssSelector("div[data-test-info-text='itemDescription']");
@@ -100,6 +97,8 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickRow3Drilldown() => ActionsHelper.Click(_bySelectRow3Drilldown);
 
+    public void ClickRow4Drilldown() => ActionsHelper.Click(_bySelectRow4Drilldown);
+
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
     public void ClickSelectSizeDropdown() => ActionsHelper.Click(_bySelectSizeDropdown);
     public bool IsSelectSizeDropDownDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropdown);
@@ -139,14 +138,6 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.FIVE_SECONDS);
     public void SelectSize(string size) => ActionsHelper.ClickOnEqualText(_bySelectSizeDropdownOptions, size);
-    public void ClickComponentGroup() => ActionsHelper.Click(_byComponentGroup);
-
-    public void ClickBoxesCabinets() => ActionsHelper.Click(_byBoxesCabinets);
-
-    public void ClickBoxAccessories() => ActionsHelper.Click(_byBoxAccessories);
-
-    public void ClickAddADepthRing() => ActionsHelper.Click(_byAddADepthRing);
-
     public string CatalougeNumber() => ActionsHelper.ReturnText(_byCatalougeNumber);
     public string Size() => ActionsHelper.ReturnText(_bySize);
     public string ItemDescription() => ActionsHelper.ReturnText(_byItemDescription);
