@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { switchMap } from 'rxjs/operators';
 import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/data-sharing-config';
-import { Subscription } from 'rxjs';
+import { Subscription, lastValueFrom } from 'rxjs';
 import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 
 
@@ -13,7 +13,7 @@ import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/
 export class DataSharingComponent implements OnInit, OnDestroy {
 
   constructor(@Inject(DataSharingConfig) public dataSharingConfig: DataSharingConfig, public profilesService: ProfilesService) {}
-  
+
   @Input() imagePath = '';
   @Input() logoPath = '';
   @Input() title = '';
@@ -36,7 +36,7 @@ export class DataSharingComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     if(this.getUserRelations) {
       try {
-        const userRelationsList = (await this.profilesService.getUserRelations(this.userUuid).toPromise()).data;
+        const userRelationsList = (await lastValueFrom(this.profilesService.getUserRelations(this.userUuid))).data;
         this.originalAccepted = this.profilesService.accepted(userRelationsList);
         this.consentRelationUuid = this.profilesService.getConsentRelationUuid(userRelationsList);
       }
