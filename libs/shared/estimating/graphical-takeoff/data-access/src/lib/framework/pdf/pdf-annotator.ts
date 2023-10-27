@@ -1,0 +1,38 @@
+import { Injectable } from '@angular/core';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { PDFDocumentProxy } from 'pdfjs-dist';
+import { PdfLoader } from './pdf-loader';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class PdfAnnotator {
+  private static readonly ANNOTATION_TYPE_STAMP = 13;
+  private static readonly ANNOTATION_EDITOR_PREFIX = 'pdfjs_internal_editor_';
+
+  constructor(private pdfLoader: PdfLoader) {}
+
+  annotatePdf(drawing: Drawing, image: ImageBitmapSource): Promise<Blob> {
+    return this.pdfLoader.loadPdfDoc(drawing.pdfPath, async (doc) => {
+      const pageViewport = await doc.getPage(PdfLoader.FIRST_PAGE_NUMBER).then((page) => page.getViewport());
+
+      const bitmap = await createImageBitmap(image);
+      const bitmapAnnotation = {
+        annotationType: PdfAnnotator.ANNOTATION_TYPE_STAMP,
+        bitmap,
+        bitmapId: 'bitmap-id',
+        isSvg: false,
+        pageIndex: 0,
+        rect: pageViewport.viewBox, // the given image will stretch to fill the entire viewport
+        rotation: 0,
+        structTreeParentId: null,
+      };
+
+      doc.annotationStorage.setValue(PdfAnnotator.ANNOTATION_EDITOR_PREFIX + 'bitmap-annotation-id', bitmapAnnotation);
+
+      const pdfAsUint8Array = await doc.saveDocument();
+      const blob = new Blob([pdfAsUint8Array], { type: 'application/pdf' });
+      return blob;
+    });
+  }
+}

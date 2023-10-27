@@ -3,11 +3,14 @@ import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/d
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
 import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
 import JSZip from 'jszip';
+import Config from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/framework/config/config';
 import { map, take } from 'rxjs/operators';
 import { ExportProcessor } from './export.processor';
+import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 export const libs = {
   JSZip,
@@ -24,7 +27,11 @@ export class ExportService {
   constructor(
     private annotationsService: AnnotationsService,
     private drawingsFacade: DrawingsFacade,
-    private exportProcessor: ExportProcessor
+    private downloadUtils: DownloadUtils,
+    private exportProcessor: ExportProcessor,
+    private pdfAnnotator: PdfAnnotator,
+    private pdfLoader: PdfLoader,
+    private pdfUtils: PdfUtils
   ) {}
 
   async exportDrawings(drawingIds: string[], estimateName: string) {
@@ -34,8 +41,9 @@ export class ExportService {
 
     const zip = new libs.JSZip();
 
-    const pExportedDrawings = drawingIds.map((did) => this.exportDrawing(did, zip));
-    await Promise.all(pExportedDrawings);
+    for (const drawingId of drawingIds) {
+      await this.exportDrawing(drawingId, zip);
+    }
 
     const content = await zip.generateAsync({ type: 'blob' });
     libs.saveAs(content, `${estimateName}.zip`);
@@ -43,12 +51,26 @@ export class ExportService {
 
   async exportDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]) {
     const drawing = await this.getDrawing(drawingId);
-    await this.processFile(drawing, annotations, undefined);
+
+    await this.exportFromPdfOrPng(drawing, annotations);
   }
 
   private async exportDrawing(drawingId: string, zipFile: JSZip = undefined) {
     const { drawing, annotations } = await this.getDrawingWithAnnotations(drawingId);
-    await this.processFile(drawing, annotations, zipFile);
+
+    await this.exportFromPdfOrPng(drawing, annotations, zipFile);
+  }
+
+  private async exportFromPdfOrPng(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip = undefined) {
+    if (this.supportExportPdfVersion(drawing)) {
+      await this.exportFromPdf(drawing, annotations, zipFile);
+    } else {
+      await this.exportFromPng(drawing, annotations, zipFile);
+    }
+  }
+
+  private supportExportPdfVersion(drawing: Drawing) {
+    return drawing.pdfPath && !drawing.rotation && !drawing.transformMatrix && this.pdfLoader.canLoadPdfFileOnCanvas();
   }
 
   async exportOverlay(overlay: DrawingOverlay): Promise<void> {
@@ -65,7 +87,16 @@ export class ExportService {
     });
   }
 
-  private async processFile(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
+  private async exportFromPdf(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
+    const dimensions = await this.pdfUtils.getDimensions(drawing.pdfPath, Config.PNG_IMAGE_DPI);
+    const image = await this.exportProcessor.getAnnotationsImage(drawing, annotations, dimensions);
+    //TODO: send only the pdfPath
+    const blob = await this.pdfAnnotator.annotatePdf(drawing, image);
+
+    this.downloadOrZipBlob(blob, `${drawing.name}.pdf`, zipFile);
+  }
+
+  private async exportFromPng(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
     const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
     const doc = this.exportCanvasToPdfAndDispose(canvas);
     this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
@@ -87,25 +118,38 @@ export class ExportService {
   }
 
   private saveOrZipDoc(doc: jsPDF, fileName: string, zipFile: JSZip) {
-    if (zipFile) {
-      /* This is required because if window.alert is available, then if the call output() method results in an error,
-         the error is displayed in an window.alert() which blocks the UI
-       */
-      window.alert = undefined;
-      try {
-        const fileOutput = doc.output('blob');
-        if (fileOutput) {
-          zipFile.file(fileName, fileOutput);
-        } else {
-          throw 'missing blob output';
-        }
-      } catch {
-        doc.save(fileName);
-      } finally {
-        window.alert = this.WINDOW_ALERT;
-      }
-    } else {
+    if (!zipFile) {
       doc.save(fileName);
+      return;
+    }
+
+    // This is required because if window.alert is available, then if the call output() method results in an error,
+    // the error is displayed in an window.alert() which blocks the UI
+    window.alert = undefined;
+    try {
+      const fileOutput = doc.output('blob');
+      if (fileOutput) {
+        zipFile.file(fileName, fileOutput);
+      } else {
+        throw 'missing blob output';
+      }
+    } catch {
+      doc.save(fileName);
+    } finally {
+      window.alert = this.WINDOW_ALERT;
+    }
+  }
+
+  private downloadOrZipBlob(blob: Blob, fileName: string, zipFile: JSZip) {
+    if (!zipFile) {
+      this.downloadUtils.downloadBlob(blob, fileName);
+      return;
+    }
+
+    try {
+      zipFile.file(fileName, blob);
+    } catch {
+      this.downloadUtils.downloadBlob(blob, fileName);
     }
   }
 

@@ -8,11 +8,12 @@ export class ImageService {
   private imageCache: { [url: string]: HTMLImageElement } = {};
 
   async loadImage(url: string) {
-    return new Promise<HTMLImageElement>((resolve) => {
+    return new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.src = url;
       img.onload = () => resolve(img);
+      img.onerror = (e) => reject(e);
     });
   }
 

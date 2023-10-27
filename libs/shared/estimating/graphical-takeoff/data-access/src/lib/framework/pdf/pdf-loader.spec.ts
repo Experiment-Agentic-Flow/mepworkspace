@@ -1,16 +1,189 @@
 import { TestBed } from '@angular/core/testing';
-import { PdfManager } from './pdf-loader';
+import { PdfLoader, libs } from './pdf-loader';
+import { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 
-describe('PdfManager', () => {
-  let service: PdfManager;
+describe('PdfLoader', () => {
+  let pdfLoader: PdfLoader;
+  let pdfDocumentProxy: PDFDocumentProxy;
+  let pdfPageProxy: PDFPageProxy;
+  let pdfDocumentLoadingTasks: PDFDocumentLoadingTask[];
 
   beforeEach(() => {
+    pdfDocumentLoadingTasks = [];
+
+    (libs as any).pdfjsLib = {
+      GlobalWorkerOptions: {
+        workerSrc: '://worker.js',
+      },
+      getDocument: jasmine.createSpy('getDocument').and.callFake(function () {
+        const pdfDocumentLoadingTask = {
+          destroy: jasmine.createSpy('pdfDocumentLoadingTask.destroy') as any,
+          promise: Promise.resolve(pdfDocumentProxy),
+        } as PDFDocumentLoadingTask;
+        pdfDocumentLoadingTasks.push(pdfDocumentLoadingTask);
+        console.warn('getDocument', pdfDocumentLoadingTask, ...arguments);
+        return pdfDocumentLoadingTask;
+      }),
+    };
+
+    pdfPageProxy = {
+      getViewport: jasmine.createSpy('getViewport').and.callFake(function ({ scale, offsetX, offsetY }) {
+        if (offsetX || offsetY) {
+          return { height: 100 * scale + offsetX, width: 200 * scale + offsetY };
+        }
+        return { height: 100 * scale, width: 200 * scale };
+      }) as any,
+      render: jasmine.createSpy('render').and.callFake(function () {
+        return {
+          promise: Promise.resolve(),
+        };
+      }) as any,
+    } as PDFPageProxy;
+
+    pdfDocumentProxy = {
+      getPage: jasmine.createSpy('getPage').and.callFake(function () {
+        return Promise.resolve(pdfPageProxy);
+      }) as any,
+    } as PDFDocumentProxy;
+
     TestBed.configureTestingModule({});
-    service = TestBed.inject(PdfManager);
+    pdfLoader = TestBed.inject(PdfLoader);
   });
 
   it('should be created', () => {
-    expect(service).toBeTruthy();
+    expect(pdfLoader).toBeTruthy();
+  });
+
+  describe('loadPdfPage', () => {
+    // TODO: happy path test
+
+    it('should destroy a previously created PDF.js worker thread', async () => {
+      const load1 = pdfLoader.loadPdfPage('url1', 1, () => {});
+      const load2 = pdfLoader.loadPdfPage('url1', 1, () => {});
+      const load3 = pdfLoader.loadPdfPage('url2', 1, () => {});
+
+      await Promise.all([load1, load2, load3]);
+
+      expect(libs.pdfjsLib.GlobalWorkerOptions.workerSrc).toEqual('assets/pdf.worker.js');
+      expect(pdfDocumentLoadingTasks.length).toBe(2);
+      expect(pdfDocumentLoadingTasks[0].destroy).toHaveBeenCalled();
+      expect(pdfDocumentLoadingTasks[1].destroy).not.toHaveBeenCalled();
+    });
+
+    it('should log to console if "Rendering cancelled, page 1" is thrown', async () => {
+      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
+        throw new Error('Rendering cancelled, page 1');
+      });
+      spyOn(console, 'log');
+
+      const result = await pdfLoader.loadPdfPage('url1', 1, () => {});
+
+      expect(result).toBeFalsy();
+      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
+    });
+
+    it('should log to console if "Worker was destroyed" is thrown', async () => {
+      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
+        throw new Error('Worker was destroyed');
+      });
+      spyOn(console, 'log');
+
+      const result = await pdfLoader.loadPdfPage('url1', 1, () => {});
+
+      expect(result).toBeFalsy();
+      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
+    });
+
+    it('should log to console if "Rendering cancelled, page 1" is thrown', async () => {
+      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
+        throw new Error('Rendering cancelled, page 1');
+      });
+      spyOn(console, 'log');
+
+      const result = await pdfLoader.loadPdfPage('url1', 1, () => {});
+
+      expect(result).toBeFalsy();
+      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
+    });
+
+    it('should rethrow if an unknown error is thrown', async () => {
+      const unknownError = new Error('😢');
+      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
+        throw unknownError;
+      });
+
+      await pdfLoader
+        .loadPdfPage('url1', 1, () => {})
+        .catch((err) => {
+          expect(err).toBe(unknownError);
+        });
+    });
+  });
+
+  describe('loadPdfDoc', () => {
+    // TODO: happy path test
+
+    it('should destroy a previously created PDF.js worker thread', async () => {
+      const load1 = pdfLoader.loadPdfDoc('url1', () => {});
+      const load2 = pdfLoader.loadPdfDoc('url1', () => {});
+      const load3 = pdfLoader.loadPdfDoc('url2', () => {});
+
+      await Promise.all([load1, load2, load3]);
+
+      expect(libs.pdfjsLib.GlobalWorkerOptions.workerSrc).toEqual('assets/pdf.worker.js');
+      expect(pdfDocumentLoadingTasks.length).toBe(2);
+      expect(pdfDocumentLoadingTasks[0].destroy).toHaveBeenCalled();
+      expect(pdfDocumentLoadingTasks[1].destroy).not.toHaveBeenCalled();
+    });
+
+    it('should log to console if "Rendering cancelled" is thrown', async () => {
+      ((libs as any).pdfjsLib.getDocument as jasmine.Spy).and.callFake(function () {
+        throw new Error('Rendering cancelled');
+      });
+      spyOn(console, 'log');
+
+      const result = await pdfLoader.loadPdfDoc('url1', () => {});
+
+      expect(result).toBeFalsy();
+      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
+    });
+
+    it('should log to console if "Worker was destroyed" is thrown', async () => {
+      ((libs as any).pdfjsLib.getDocument as jasmine.Spy).and.callFake(function () {
+        throw new Error('Worker was destroyed');
+      });
+      spyOn(console, 'log');
+
+      const result = await pdfLoader.loadPdfDoc('url1', () => {});
+
+      expect(result).toBeFalsy();
+      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
+    });
+
+    it('should log to console if "Rendering cancelled, page 1" is thrown', async () => {
+      ((libs as any).pdfjsLib.getDocument as jasmine.Spy).and.callFake(function () {
+        throw new Error('Rendering cancelled, page 1');
+      });
+      spyOn(console, 'log');
+
+      const result = await pdfLoader.loadPdfDoc('url1', () => {});
+
+      expect(result).toBeFalsy();
+      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
+    });
+
+    it('should rethrow if an unknown error is thrown', async () => {
+      const unknownError = new Error('😢');
+      ((libs as any).pdfjsLib.getDocument as jasmine.Spy).and.callFake(function () {
+        throw unknownError;
+      });
+
+      await pdfLoader
+        .loadPdfDoc('url1', () => {})
+        .catch((err) => {
+          expect(err).toBe(unknownError);
+        });
+    });
   });
 
   describe('canLoadPdfFileOnCanvas', () => {
@@ -23,7 +196,7 @@ describe('PdfManager', () => {
 
       const createElementSpy = spyOn(document, 'createElement').and.returnValue(canvas);
 
-      const result = service.canLoadPdfFileOnCanvas();
+      const result = pdfLoader.canLoadPdfFileOnCanvas();
 
       expect(result).toBeTrue();
       expect(createElementSpy).toHaveBeenCalledTimes(1);
@@ -40,7 +213,7 @@ describe('PdfManager', () => {
 
       const createElementSpy = spyOn(document, 'createElement').and.returnValue(canvas);
 
-      const result = service.canLoadPdfFileOnCanvas();
+      const result = pdfLoader.canLoadPdfFileOnCanvas();
 
       expect(result).toBeFalse();
       expect(createElementSpy).toHaveBeenCalledTimes(1);
