@@ -29,7 +29,7 @@ import { QuoteAndOrderListComponent } from './containers/quote-and-order-list/qu
 import { MyQuotesAndOrdersComponent } from './containers/my-orders/my-quotes-and-orders.component';
 import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
-import { OrderItemsResolutionCellTemplateComponent } from './components/order-items/templates/order-items-resolution-cell-template.component';
+import { OrderItemsResolutionCellTemplateComponent } from './components/order-items/templates/order-items-resolution-cell-template/order-items-resolution-cell-template.component';
 import {MatIconModule} from '@angular/material/icon';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { OrderErpSyncStatusCellTemplateComponent } from './components/order-list-grid/templates/order-erp-sync-status-cell-template.component';
@@ -39,6 +39,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { OrderTotalCostCellTemplateComponent } from './components/order-list-grid/templates/order-total-cost-cell-template.component';
 import {SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { ComparisonItemComponent } from './components/comparison-item-component/comparison-item-component';
+import { ComponentNameCellTemplateComponent } from './components/order-items/templates/component-name-cell-template.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -109,7 +110,8 @@ export const ordersFeatureRoutes: Route[] = [
     TotalCostCellTemplateComponent,
     OrderErpSyncStatusCellTemplateComponent,
     OrderTotalCostCellTemplateComponent,
-    ComparisonItemComponent
+    ComparisonItemComponent,
+    ComponentNameCellTemplateComponent
   ],
   exports: [OrderListGridComponent],
   providers: [

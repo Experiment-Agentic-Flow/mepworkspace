@@ -12,17 +12,21 @@ import { BomItemGridComponent } from '../../components/bom-item-grid/bom-item-gr
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BomBreadcrumbsService } from '../../services/bom-breadcrumbs.service';
+import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('BomComponent', () => {
   let component: BomComponent;
   let fixture: ComponentFixture<BomComponent>;
   let router: Router;
+  let mockBom: BomModel;
+  let projectFacade: SxuiProjectsFacade;
 
   beforeEach(waitForAsync(() => {
     const projectsFacadeStub = {
       selectedBom$: EMPTY,
       selectedProject$: of({}),
       bomUnloaded: () => {},
+      bomSelected: () => {}
     };
 
     const toastServiceStub = MockService(ToastService, {
@@ -34,6 +38,17 @@ describe('BomComponent', () => {
       myQuotesAndOrdersBreadCrumbs$: EMPTY,
       orderListBreadCrumbs$: EMPTY
     });
+
+    mockBom = {
+      id: '1',
+      name: 'test BOM',
+      description: 'Description of the test BOM',
+      applicationName: 'MEP',
+      createDate: new Date(),
+      createdBy: 'John',
+      lastUpdatedDate: new Date(),
+      projectId: 'id',
+    } as BomModel;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
@@ -52,6 +67,9 @@ describe('BomComponent', () => {
   });
 
   const initComponent = () => {
+    projectFacade = TestBed.inject(SxuiProjectsFacade);
+    projectFacade.bom$ = of(mockBom);
+
     fixture = TestBed.createComponent(BomComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -70,6 +88,28 @@ describe('BomComponent', () => {
     initComponent();
 
     expect(component).toBeTruthy();
+  });
+
+  it('should call bomSelected when a bom was selected', () => {
+    router = TestBed.inject(Router);
+
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+      previousNavigation: <NavigationExtras>{
+        finalUrl: 'testRoute',
+      },
+    });
+    spyOn(router, 'navigate');
+
+    sessionStorage.setItem('previousRoute', JSON.stringify({ route: 'testRoute' }));
+
+    initComponent();
+    spyOn(projectFacade, 'bomSelected');
+
+    fixture = TestBed.createComponent(BomComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(projectFacade.bomSelected).toHaveBeenCalledWith(mockBom);
   });
 
   describe('Create Orders Success', () => {
