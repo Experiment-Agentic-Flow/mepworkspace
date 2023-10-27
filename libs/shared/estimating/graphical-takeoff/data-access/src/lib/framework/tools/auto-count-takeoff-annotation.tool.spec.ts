@@ -76,6 +76,8 @@ describe('AutoCountTakeoffAnnotationTool', () => {
             ordinal: 1,
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
             pointText: 'sample test',
+            pointTextBackground: '#fff000',
+            pointTextColor: '#000fff'
           })[0],
         ],
       },
@@ -169,6 +171,8 @@ describe('AutoCountTakeoffAnnotationTool', () => {
         opacity: 0.4,
         ordinal: 1,
         pointText: 'lastPoint.pointText',
+        pointTextBackground: 'lastPoint.pointTextBackground',
+        pointTextColor: 'lastPoint.pointTextColor',
         radius: 2,
         stroke: 'lastPoint.stroke',
         strokeWidth: 3,
@@ -201,6 +205,8 @@ describe('AutoCountTakeoffAnnotationTool', () => {
           opacity: 0.4,
           ordinal: 2,
           pointText: 'lastPoint.pointText',
+          pointTextBackground: 'lastPoint.pointTextBackground',
+          pointTextColor: 'lastPoint.pointTextColor',
           radius: 2,
           stroke: 'lastPoint.stroke',
           strokeWidth: 3,
@@ -259,13 +265,15 @@ describe('AutoCountTakeoffAnnotationTool', () => {
       );
     });
 
-    it('should add pointText to build circles', () => {
+    it('should add pointText and point colors to build circles', () => {
       ActiveTool.tool.isAddition = true;
       tool.onMouseUp({ e: event });
 
       const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
 
       expect(addedCircle.pointText).toEqual('sample test');
+      expect(addedCircle.pointTextBackground).toEqual('#fff000');
+      expect(addedCircle.pointTextColor).toEqual('#000fff');
       expect(Decoration.drawText).toHaveBeenCalledWith('sample test', { position: 'top-right' });
       const decorationAttachArgs = (decoration.attach as any as jasmine.Spy).calls.mostRecent().args;
       expect(decorationAttachArgs[0]).toEqual(addedCircle);
@@ -306,6 +314,8 @@ describe('AutoCountTakeoffAnnotationTool', () => {
 
       const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
       expect(addedCircle.pointText).toEqual('');
+      expect(addedCircle.pointTextBackground).toEqual(undefined);
+      expect(addedCircle.pointTextColor).toEqual(undefined);
 
       expect(decoration.attach).not.toHaveBeenCalled();
       expect(addedCircle.showDecorations).not.toHaveBeenCalled();
