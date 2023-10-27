@@ -24,10 +24,10 @@
             </div>
         </div>
 
-        <div>
-            <sysque-alert class="warning-alert" [message]="warningMessage" [isDissmisible]="false" type="warning">
-            </sysque-alert>
-        </div>
+        <div style="margin-top: 20px; width: 100%;">
+            <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="showClose"
+              *ngIf="showOrNotShow"></sysque-alert>
+          </div>
     </div>
 
     <div class="button-grid" style="background: rgba(243, 243, 243, 0.5);">

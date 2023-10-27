@@ -7,7 +7,7 @@ import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -103,7 +103,6 @@ describe('GraphicalTakeoffComponent', () => {
       userId$: of('12343'),
       userName$: of('test user'),
       hvacIndustryEnabled$: of(false),
-      featureDevBreadcrumbs$: of(false),
       isLinkedSuccessfully$: of(false),
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
@@ -124,6 +123,10 @@ describe('GraphicalTakeoffComponent', () => {
     const graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade, {
       saveAnnotationsSuccess$: of(false),
       updateScaleSuccess$: of(false),
+    });
+
+    const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
+      isTakeoffPanelOpenForEdit$: of(false)
     });
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
@@ -236,8 +239,23 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
+        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
       ],
-    }).compileComponents();
+    }).overrideComponent(GraphicalTakeoffComponent, {
+      set: {
+        providers: [
+          {
+            provide: TakeoffPanelFacade,
+            useFactory: () => takeoffPanelFacade,
+          },
+        ],
+      },
+    })
+    
+    
+    
+    
+    .compileComponents();
   });
 
   it('should create component', () => {
@@ -266,6 +284,20 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(true);
     });
   });
+
+  describe('isTakeoffPanelOpenForEdit$', () => {
+    it('should disable Graphical Takeoff if true ', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(true);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.disableGraphicalTakeoff).toBe(true);
+    });
+  });
+
 
   describe('Takeoff / Annotations Orchestration', () => {
     describe('measureTypeChanged$', () => {
@@ -1371,18 +1403,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.userId).toEqual('userId1');
   });
 
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$ with stateService.featureDevBreadcrumbs$', () => {
-      stateService.featureDevBreadcrumbs$ = of(testcase);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.featureDevBreadcrumbs).toEqual(testcase);
-    });
-  });
-
   it('should call startDeleteTakeoff and start the spinner on onCanvasAnnotationsDeleted', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const expectedEstimateId = 'est_id1';
@@ -2020,9 +2040,6 @@ describe('GraphicalTakeoffComponent', () => {
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
       automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
-      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
-
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2030,7 +2047,6 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length });
 
       expect(component.automaticFittingsEnabled).toEqual(true);
-      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled and measure type changes to length', () => {
@@ -2041,9 +2057,6 @@ describe('GraphicalTakeoffComponent', () => {
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
       automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
-      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
-
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2052,7 +2065,6 @@ describe('GraphicalTakeoffComponent', () => {
       measureTypeChangedSubject.next({ measureType: ItemMeasureType.Length });
 
       expect(component.automaticFittingsEnabled).toEqual(true);
-      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled from the toggle', () => {

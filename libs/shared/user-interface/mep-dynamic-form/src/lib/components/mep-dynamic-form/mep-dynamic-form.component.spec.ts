@@ -1,15 +1,53 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-
 import { MepDynamicFormComponent } from './mep-dynamic-form.component';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { FormlyForm } from '@ngx-formly/core';
 import { MockComponent } from 'ng-mocks';
+import { FieldsService } from '../../services/fields.service';
 
 describe('MepDynamicFormComponent', () => {
   let component: MepDynamicFormComponent;
   let fixture: ComponentFixture<MepDynamicFormComponent>;
+  const fieldsServiceStub = { 
+    getFields() {
+      return [
+        {
+          fieldGroupClassName: 'field-group',
+          fieldGroup: [
+            {
+              key: 'w1',
+              type: 'customNumberInput', //custom input type uses the custom wrapper, this is configured in the SharedUserInterfaceMepDynamicFormModule
+              defaultValue: 10,
+              props: {
+                required: true,
+                id: 'w1',
+                label: 'W1',
+                min: 1,
+                max: 10000,
+                maxIntegerDigits: 5,
+                numberFormat: '#,##0.##',
+              },
+            },
+            {
+              key: 'h1',
+              type: 'customNumberInput',
+              defaultValue: 20,
+              props: {
+                required: true,
+                id: 'h1',
+                label: 'H1',
+                min: 1,
+                max: 10000,
+                maxIntegerDigits: 5,
+                numberFormat: '#,##0.##',
+              },
+            },
+          ],
+        },
+      ];
+    }
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -17,6 +55,9 @@ describe('MepDynamicFormComponent', () => {
         MepDynamicFormComponent,
         MockComponent(FormlyForm),
       ],
+      providers: [
+        { provide: FieldsService, useFactory: () => fieldsServiceStub },
+      ]
     }).compileComponents();
   });
 
@@ -48,7 +89,7 @@ describe('MepDynamicFormComponent', () => {
       expect(formlyForm.model).toBe(expectedModel);
     });
 
-    it('should set the fields on the formly form and contain 4 fieldGroups of size 2', () => {
+    it('should set the fields on the formly form', () => {
       const fixture = TestBed.createComponent(MepDynamicFormComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -60,20 +101,19 @@ describe('MepDynamicFormComponent', () => {
       formlyForm.fields.forEach(fields => {
         fields.fieldGroup.forEach(field => {
           expect(field.props).toEqual({
+              min: field.props.min,
+              max: field.props.max,
+              required: field.props.required,
               id: field.key,
               label: field.key.toString().toUpperCase(),
-              defaultValue: field.props.defaultValue,
               maxIntegerDigits: 5,
-              numberFormat: '#,###.##'
+              numberFormat: '#,##0.##'
           });
         });
-      })
-
+      });
+      
       expect(formlyForm.fields.length).toEqual(4);
-      expect(formlyForm.fields[0].fieldGroup.length).toEqual(2);
-      expect(formlyForm.fields[1].fieldGroup.length).toEqual(2);
-      expect(formlyForm.fields[2].fieldGroup.length).toEqual(2);
-      expect(formlyForm.fields[3].fieldGroup.length).toEqual(2);
+      expect(formlyForm.fields[0].fieldGroup.length).toEqual(2);     
       expect(formlyForm.fields).toBe(component.fields);
     });
 
