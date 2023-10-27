@@ -4,7 +4,6 @@ import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procu
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
-import { BomsService } from './boms.service';
 
 @Injectable({
   providedIn: 'root',
@@ -12,12 +11,11 @@ import { BomsService } from './boms.service';
 export class BomsResolverService  {
   constructor(
     private actions$: Actions,
-    private projectsFacade: SxuiProjectsFacade,
-    private bomService: BomsService) {}
+    private projectsFacade: SxuiProjectsFacade) {}
 
   resolve() {
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
-      this.bomService.loadAllBoms(selectedProjectId);
+      this.projectsFacade.loadBoms(selectedProjectId);
     });
 
     const success$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomsSuccess), mapTo(true));

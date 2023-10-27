@@ -5,11 +5,9 @@ import {
   ProcurementProject,
   ProcurementProjectResponse,
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, of } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
-import { BomsService } from '../../../services/boms.service';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 
 @Component({
@@ -29,9 +27,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
   constructor(
     private projectsFacade: SxuiProjectsFacade,
-    private transloco: TranslocoService,
     private stateService: StateService,
-    private bomsService: BomsService
   ) {}
 
   ngOnInit() {
@@ -45,7 +41,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       });
 
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-        this.bomsService.loadBomsByProjectId(selectedProject.id, 1, 25);
+        this.projectsFacade.loadBoms(selectedProject.id, 1, 25);
         this.stateService.loadOrderSummariesByProjectId(selectedProject.id, 1, 25);
 
         this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
