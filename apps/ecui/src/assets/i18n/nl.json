@@ -1002,6 +1002,7 @@
 
   "estimates": {
     "estimate": {
+      "newItemDefaultDescription": "nl - (New Item)",
       "addItemsFromCostLibraryButton": "nl - Add Items from Cost Library",
       "addItemsFromCostLibraryTooltip": "nl - Add Items or Assemblies from Cost Library to Estimate",        
       "manageTotalsPage": {
