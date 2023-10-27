@@ -18,6 +18,7 @@
       [isNewEstimate]="isNewEstimate"
       [projectId]="projectId"
       [isProjectSelectionEnabled]="!isNewEstimate"
+      [isEstimateSelectionEnabled]="isNewEstimate"
     ></mep-manage-estimate>
 
     <ng-template #displayMessage *ngIf="noValidGuidForQueryParamId">

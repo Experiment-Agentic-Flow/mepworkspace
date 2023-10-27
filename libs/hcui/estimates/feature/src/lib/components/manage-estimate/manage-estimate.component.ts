@@ -11,7 +11,7 @@ import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/es
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { DRAFT, Estimate, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -33,6 +33,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() projectId: string;
   @Input() estimateViewModel: HcuiEstimateViewModel;
   @Input() isProjectSelectionEnabled = false;
+  @Input() isEstimateSelectionEnabled = false;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
@@ -68,6 +69,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   createNewProjectOption: ProjectResponse;
   isFormSubmitted = false;
   private selectedIndustries = [];
+  allEstimates: Estimate[] = [];
+  selectedEstimate: Estimate;
+  doNotCopyFromEstimateOption: Estimate;
+  featureDuplicateEstimate: boolean;
+
 
   constructor(
     private formBuilder: FormBuilder,
@@ -118,6 +124,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
     };
+
+    this.doNotCopyFromEstimateOption = <any>{
+      name: "Do not copy from Estimate"
+    };
+
   }
 
   ngOnInit(): void {
@@ -157,6 +168,21 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }));
 
     locale(this.translocoService.getActiveLang());
+
+    this.estimateStateService.featureFlagData$
+      .pipe(
+        takeWhile(() => this.isAlive),
+      )
+      .subscribe((ffData) => {
+        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
+      });
+
+    this.estimateFacade.allEstimates$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((allEstimates) => {
+        const estimatesCopy = cloneDeep(allEstimates);
+        this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));;
+      });
   }
 
   private storeSelectedIndustry() {
@@ -202,6 +228,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       measurementUnits: [null, Validators.required],
       contentLanguageSelector: [null],
       projectSelector: [null],
+      estimateSelector: [null],
     });
     if (this.isCHLicense) {
       const contentLanguageControl = this.estimateForm.get('contentLanguageSelector');
@@ -247,6 +274,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (this.isProjectSelectionEnabled) {
       this.selectedProject = this.createNewProjectOption;
     }
+    this.selectedEstimate = this.doNotCopyFromEstimateOption;
   }
 
   onShowing() {
@@ -472,9 +500,18 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.selectedProject = event;
   }
 
+  onEstimateSelectionChanged(event) {
+    this.selectedEstimate = event;
+  }
+
   onCreateNewProjectOptionClicked() {
     this.selectedProjectId = undefined;
     this.selectedProject = this.createNewProjectOption;
+  }
+
+  onDoNotCopyFromEstimateOptionClicked(event) {
+    event.preventDefault()
+    this.selectedEstimate = this.doNotCopyFromEstimateOption;
   }
 
   onIndustryChanged(e) {
