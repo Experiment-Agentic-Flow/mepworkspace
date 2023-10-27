@@ -226,9 +226,28 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(SxuiProjectsActions.loadBomsSuccess({ response: mockBoms }));
     });
 
-    it('should dispatch loadBomsFailure action when error is thrown from getBomList() on the service ', () => {
+    it('should fetch all BOMs and dispatch loadProjectsSuccess when there are multiple pages', () => {
       const service = TestBed.inject(BomService);
-      service.getBoms = jasmine.createSpy('getBomList').and.returnValue(throwError('error'));
+
+      service.getBoms = jasmine.createSpy('getBomList').and.returnValue(of({...mockBoms, totalPages: 3}));
+      let result;
+      effects.loadBoms$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.loadBoms({projectId: 'id', pageNumber: 1, pageSize: 1}));
+
+      const response = {
+        ...mockBoms,
+        items: [...mockBoms.items, ...mockBoms.items, ...mockBoms.items],
+        totalPages: 3
+      };
+
+      expect(service.getBoms).toHaveBeenCalledTimes(3);
+      expect(result).toEqual(SxuiProjectsActions.loadBomsSuccess({ response }));
+    });
+
+    it('should dispatch loadBomsFailure action when error is thrown from getBoms() on the service ', () => {
+      const service = TestBed.inject(BomService);
+      service.getBoms = jasmine.createSpy('getBoms').and.returnValue(throwError('error'));
       spyOn<any>(console, 'error');
       let result;
       effects.loadBoms$.subscribe((action) => (result = action));
@@ -237,6 +256,27 @@ describe('ProjectsEffects', () => {
 
       expect(service.getBoms).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.loadBomsFailure({ errorMessage: 'error' }));
+    });
+
+    it('should return an action when load boms got failed', () => {
+      const service = TestBed.inject(BomService);
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response,
+        body: 'Error' as any
+      } as HttpResponse<Object>;
+
+      service.getBoms = jasmine.createSpy('getBoms').and.returnValue(of(response));
+
+      let result;
+      effects.loadBoms$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.loadBoms({ projectId: '', pageNumber: 1, pageSize: 1 }));
+
+      expect(service.getBoms).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.loadBomsFailure({ errorMessage: 'Error' }));
     });
   });
 

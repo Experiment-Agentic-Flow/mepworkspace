@@ -50,7 +50,7 @@ describe('BomsResolverService', () => {
     actions$.next(SxuiProjectsActions.loadBomsSuccess({ response: undefined }));
 
     expect(emits[0]).toEqual(true);
-    expect(loadBomsSpy).toHaveBeenCalledWith('id', 1, 100);
+    expect(loadBomsSpy).toHaveBeenCalledWith('id');
   });
 
   it('should provide false on action loadBomsFailure', () => {
