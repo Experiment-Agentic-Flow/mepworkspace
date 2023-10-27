@@ -19,11 +19,12 @@ import { FormsModule } from '@angular/forms';
 import { PriceFileUploadComponent } from './components/price-file-upload/price-file-upload.component';
 import {SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { PriceFileProcessingComponent } from './containers/price-file-processing.component';
 
 export const priceFileProcessingFeatureRoute: Route[] = [
   {
     path: '',
-    component: PriceFileProcessingListGridComponent,
+    component: PriceFileProcessingComponent,
   }
 ];
 
@@ -49,14 +50,15 @@ export const priceFileProcessingFeatureRoute: Route[] = [
     SharedUserInterfaceMepGridModule
   ],
   declarations: [
-    PriceFileProcessingListGridComponent,
     PriceFileProcessingCustomCellTemplateComponent,
     PriceFileProcessingHeaderCustomCellTemplateComponent,
     PriceFileProcessingDateCellTemplateComponent,
     PriceFileProcessingStatusCellTemplateComponent,
     PriceFileProcessingActionsCellTemplateComponent,
     ProcessedItemsTemplateComponent,
-    PriceFileUploadComponent
+    PriceFileUploadComponent,
+    PriceFileProcessingComponent,
+    PriceFileProcessingListGridComponent
   ],
   providers: [
     {

@@ -1,28 +1,4 @@
-<div class = 'price-file-processing-container'>
-<div
-  id="priceFileProcessingHeaderPanel"
-  class="price-file-processing-wrapper"
-  *transloco="let t; read: 'priceFileProcessing.priceFileProcessingListGrid'"
->
-  <div class="fx-layout-row header-row">
-    <div class="fx-flex-80 fx-layout-align-start">
-      <div id="priceFileProcessingHeaderTitle" class="header">{{ t('priceFileProcessing') }}</div>
-    </div>
-    <div class="fx-flex-20 fx-layout-align-end">
-      <dx-button
-        id="priceFileProcessingUploadBtn"
-        class="download-btn"
-        stylingMode="outlined"
-        type="default"
-        text="{{ t('upload') }}"
-        icon="/assets/images/upload.svg"
-        height="32px"
-        (onClick)="onUploadClick()"
-        rtlEnabled="true"
-      >
-      </dx-button>
-    </div>
-  </div>
+<div class="h-100" *transloco="let t; read: 'priceFileProcessing.priceFileProcessingListGrid'">
   <div class="countPriceFile">{{ countPriceFile.text }}</div>
   <mep-applied-result-filter
     id="price-file-list-grid-applied-result-filter"
@@ -30,5 +6,4 @@
   ></mep-applied-result-filter>
   <mep-grid id="priceFileProcessingListGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
   <mep-price-file-upload *ngIf="isPriceFileUploadPopupVisible$ | async"></mep-price-file-upload>
-</div>
 </div>
