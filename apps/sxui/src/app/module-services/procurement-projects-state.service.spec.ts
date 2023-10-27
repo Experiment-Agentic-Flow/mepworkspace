@@ -287,7 +287,9 @@ describe('Service: ProjectsSharedStateService', () => {
               quantity: 10,
               totalPrice: 10
             },
-            catalog: 'catalog-test'
+            catalog: 'catalog-test',
+            isAlternate: false,
+            originalItem: undefined
           },
         ],
       };
@@ -340,7 +342,7 @@ describe('Service: ProjectsSharedStateService', () => {
       spyOn(ordersFacade, 'loadOrderSummariesByProjectId');
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
-      subject.loadOrderSummariesByProjectId('1');
+      subject.loadOrderSummariesByProjectId('1', 1, 2);
 
       expect(ordersFacade.loadOrderSummariesByProjectId).toHaveBeenCalled();
     });

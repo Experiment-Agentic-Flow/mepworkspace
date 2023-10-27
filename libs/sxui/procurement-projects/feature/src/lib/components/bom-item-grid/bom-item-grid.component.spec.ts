@@ -458,7 +458,18 @@ describe('BomGridComponent', () => {
     });
 
     it(`should show Delete confirmation modal (when items selected can all be deleted) - ${BomItemDeleteModalEnum.Allowed}`, () => {
+      const allowedItems = [
+        {
+          id: 'bom-line-id-1',
+          orders: []
+        },
+        {
+          id: 'bom-line-id-2',
+          orders: []
+        },
+      ];
       (component as any).canDeleteBomLines = BomItemDeleteModalEnum.Allowed;
+      fixture.componentInstance.selectedRows$.next(allowedItems);
 
       const title = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Allowed}.title`;
       const message = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Allowed}.message`;
@@ -707,12 +718,11 @@ describe('BomGridComponent', () => {
       component['deleteBom']('1');
     });
 
-    it('should call displayDeleteBomDialog', () => {
+    it('should call displaySuccessMessage', () => {
 
       spyOn((component as any), 'mapResponse');
       spyOn((component as any), 'displaySuccessMessage');
       spyOn((component as any), 'displayErrorMessage');
-      spyOn((component as any), 'displayDeleteBomDialog');
       spyOn(projectsFacade, 'deleteBomLines');
 
       (component as any).deleteBomLines(bomLineIds);
@@ -722,16 +732,18 @@ describe('BomGridComponent', () => {
       expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith(bomLineIds);
       expect((component as any).mapResponse).toHaveBeenCalled();
       expect((component as any).displaySuccessMessage).toHaveBeenCalled();
-      expect((component as any).displayDeleteBomDialog).toHaveBeenCalled();
       expect((component as any).displayErrorMessage).not.toHaveBeenCalled();
     });
 
     it('should display delete BOM dialog', () => {
-
+      const deleteBomLine = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bom-delete-item'
+      );
       spyOn((component as any), 'mapResponse');
       spyOn((component as any), 'displaySuccessMessage');
       spyOn((component as any), 'displayErrorMessage');
       spyOn((component as any), 'deleteBom');
+      spyOn((component as any), 'displayDeleteBomDialog');
       spyOn(projectsFacade, 'deleteBomLines');
 
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({
@@ -740,10 +752,35 @@ describe('BomGridComponent', () => {
 
       component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
-      (component as any).deleteBomLines(bomLineIds);
+      (component as any).canDeleteBomLines = BomItemDeleteModalEnum.Allowed;
+      deleteBomLine.itemClicked({});
 
       fixture.detectChanges();
+      expect((component as any).displayDeleteBomDialog).toHaveBeenCalled();
+    });
 
+    it('should delete BOM and delete BOM lines', () => {
+      spyOn((component as any), 'deleteBomLines');
+      spyOn((component as any), 'deleteBom');
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+      const allowedItems = [
+        {
+          id: 'bom-line-id-1',
+          orders: []
+        },
+        {
+          id: 'bom-line-id-2',
+          orders: []
+        },
+      ];
+      fixture.componentInstance.selectedRows$.next(allowedItems);
+      (component as any).displayDeleteBomDialog();
+
+      fixture.detectChanges();
+      expect((component as any).deleteBomLines).toHaveBeenCalledWith(['bom-line-id-1', 'bom-line-id-2']);
       expect((component as any).deleteBom).toHaveBeenCalledWith('BomId');
     });
 
@@ -765,6 +802,28 @@ describe('BomGridComponent', () => {
       isDeleteBomFailure.next(true);
 
       expect(toastService.error).toHaveBeenCalledWith('Error deleting BOM');
+    });
+
+    it(`should display an error toast message when BOM line was not successfully deleted`, () => {
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'deleteBomLines');
+      spyOn((component as any), 'displayErrorMessage');
+      spyOn(projectsFacade.isDeleteBomLinesFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
+
+      (component as any).deleteBomLines(['bom-line-id-1', 'bom-line-id-2']);
+      fixture.detectChanges();
+
+      expect((component as any).displayErrorMessage).toHaveBeenCalled();
+    });
+
+    it(`should display an error toast message when BOM line was not successfully deleted`, () => {
+      translocoService.translateObject = jasmine
+        .createSpy('translateObject')
+        .and.returnValue('Error deleting BOM item(s)');
+
+      (component as any).displayErrorMessage();
+
+      expect(toastService.error).toHaveBeenCalledWith('Error deleting BOM item(s)');
     });
   });
 
@@ -979,8 +1038,8 @@ describe('BomGridComponent', () => {
       spyOn(stateService, 'publishItemsForDistributorPricing');
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
-          { componentId: 'item-id2', bomId: '123', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary },
+          { componentId: 'item-id2', bomId: '123', catalog: Catalog.Custom },
         ],
       } as any);
 
@@ -1024,7 +1083,7 @@ describe('BomGridComponent', () => {
       );
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { componentId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary },
         ],
       } as any);
 
@@ -1039,7 +1098,7 @@ describe('BomGridComponent', () => {
 
     [
       {
-        item: { componentId: 'bd-001', bomId: '123', catalog: Catalog.BuildingData, priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'bd-001', bomId: '123', catalog: Catalog.BuildingData },
         expected: { identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
       },
       {
@@ -1047,28 +1106,27 @@ describe('BomGridComponent', () => {
           componentId: 'assembly-001',
           bomId: '123',
           catalog: Catalog.Assemblies,
-          priceLaborUnitDisplayValue: '',
         },
         expected: { identifier: 'assembly-001', source: IdentifierSource.TOPAZID },
       },
       {
-        item: { componentId: 'luckins-001', bomId: '123', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'luckins-001', bomId: '123', catalog: Catalog.Luckins },
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
-        item: { componentId: 'luckins-001', bomId: '123', catalog: 'luckins', priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'luckins' },
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
-        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LUCKINS', priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LUCKINS' },
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
-        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LuCkInS', priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LuCkInS' },
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
-        item: { componentId: 'upcCode-001', bomId: '123', catalog: Catalog.UpcCode, priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'upcCode-001', bomId: '123', catalog: Catalog.UpcCode },
         expected: { identifier: 'upcCode-001', source: IdentifierSource.UPCCODE },
       },
       {
@@ -1076,7 +1134,6 @@ describe('BomGridComponent', () => {
           componentId: 'topaz-001',
           bomId: '123',
           catalog: Catalog.TopazNaElectrical,
-          priceLaborUnitDisplayValue: '',
         },
         expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
       },
@@ -1109,7 +1166,7 @@ describe('BomGridComponent', () => {
     it('should show spinner while clicking get prices button', () => {
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical },
         ],
       } as any);
 
@@ -1130,7 +1187,7 @@ describe('BomGridComponent', () => {
       stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical },
         ],
       } as any);
 
@@ -1227,7 +1284,7 @@ describe('BomGridComponent', () => {
 
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary },
         ],
       } as any);
 
@@ -1253,7 +1310,6 @@ describe('BomGridComponent', () => {
             componentId: 'item-id1',
             bomId: '123',
             catalog: Catalog.ItemLibrary,
-            priceLaborUnitDisplayValue: '',
             id: 'bom-line-id',
             requiredQuantity: 100,
             description: 'item-description',
@@ -1291,7 +1347,7 @@ describe('BomGridComponent', () => {
 
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary },
         ],
       } as any);
 
@@ -1937,7 +1993,9 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
-          catalog: 'catalog-test'
+          catalog: 'catalog-test',
+          isAlternate: false,
+          originalItem: undefined
         },
       ];
 
@@ -1985,7 +2043,9 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 5,
             } as OrderPricing,
-            catalog: 'catalog-test'
+            catalog: 'catalog-test',
+            isAlternate: false,
+            originalItem: undefined
           },
         ],
       });
@@ -2008,7 +2068,9 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
-          catalog: 'catalog-1'
+          catalog: 'catalog-1',
+          isAlternate: false,
+          originalItem: undefined
         },
         {
           id: 'bom-line-id-2',
@@ -2025,7 +2087,9 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-2',
           orders: [],
-          catalog: 'catalog-2'
+          catalog: 'catalog-2',
+          isAlternate: false,
+          originalItem: undefined
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -2078,7 +2142,9 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
-            catalog: 'catalog-1'
+            catalog: 'catalog-1',
+            isAlternate: false,
+            originalItem: undefined
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -2097,7 +2163,9 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
-            catalog: 'catalog-2'
+            catalog: 'catalog-2',
+            isAlternate: false,
+            originalItem: undefined
           },
         ],
       });
@@ -2355,7 +2423,9 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
-          catalog: 'catalog-test'
+          catalog: 'catalog-test',
+          isAlternate: false,
+          originalItem: undefined
         },
       ];
 
@@ -2399,7 +2469,9 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 5,
             } as OrderPricing,
-            catalog: 'catalog-test'
+            catalog: 'catalog-test',
+            isAlternate: false,
+            originalItem: undefined
           },
         ],
       });
@@ -2422,7 +2494,9 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
-          catalog: 'catalog-1'
+          catalog: 'catalog-1',
+          isAlternate: false,
+          originalItem: undefined
         },
         {
           id: 'bom-line-id-2',
@@ -2439,7 +2513,9 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-2',
           orders: [],
-          catalog: 'catalog-2'
+          catalog: 'catalog-2',
+          isAlternate: false,
+          originalItem: undefined
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -2488,7 +2564,9 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
-            catalog: 'catalog-1'
+            catalog: 'catalog-1',
+            isAlternate: false,
+            originalItem: undefined
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -2507,7 +2585,9 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
-            catalog: 'catalog-2'
+            catalog: 'catalog-2',
+            isAlternate: false,
+            originalItem: undefined
           },
         ],
       });

@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'hcworkspace-add-fitting-tab',
   templateUrl: './add-fitting-tab.component.html',
+  styleUrls: ['./add-fitting-tab.component.scss'],
 })
 export class AddFittingTabComponent {
   activeTab = 'Curate Search';

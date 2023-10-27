@@ -29,6 +29,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
     const quantityTakeoffItemQuantitiesFacadeStub = MockService(QuantityTakeoffItemQuantitiesFacade, {
       quantitiesResolved$: EMPTY,
+      takeoffItemQuantitiesDetails$: EMPTY
     });
 
     await TestBed.configureTestingModule({
@@ -103,6 +104,31 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
     expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
   });
+
+  it('should enable item type control when all quantities annotations has been cleared', () => {
+
+    let quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+    quantityTakeoffItemQuantitiesFacade.quantitiesResolved$ = of({ quantityName: 'count' });
+
+    let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
+    let component = fixture.componentInstance;
+    component.takeoffItemForm = new FormGroup({});
+
+    fixture.detectChanges();
+
+    expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
+    quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({ count: undefined, elementSurfaceArea: {quantityTakeoffId: '1', value:1, annotationId: undefined}, height: undefined, perimeter: undefined, width: undefined });
+
+    fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
+    component = fixture.componentInstance;
+    component.takeoffItemForm = new FormGroup({});
+
+    fixture.detectChanges();
+
+    expect(component.itemDetailsForm.controls.itemType.enabled).toBeTruthy();
+  });
+
   it('should have whitespace validator on name in form control', () => {
     let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
     let component = fixture.componentInstance;

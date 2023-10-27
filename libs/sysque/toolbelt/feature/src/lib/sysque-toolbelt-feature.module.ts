@@ -41,6 +41,9 @@ import { ConvertOptionsComponent } from './components/workspace/convert-options/
 import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
 import { CurateSearchComponent } from './components/add-fitting-tab/curate-search/curate-search.component';
 import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
+import { AddFittingBtnComponent } from './components/add-fitting-btn/add-fitting-btn.component';
+import { PopupRoutingComponent } from './popup-routing/popup-routing.component';
+import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.component';
 
 @NgModule({
   imports: [
@@ -85,7 +88,10 @@ import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-t
     AddFittingTabComponent,
     CurateSearchComponent,
     ConvertOptionsComponent,
-    FittingTreeViewComponent
+    FittingTreeViewComponent,
+    AddFittingBtnComponent,
+    PopupRoutingComponent,
+    ApplyIdComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -106,7 +112,10 @@ import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-t
     AddFittingTabComponent,
     CurateSearchComponent,
     ConvertOptionsComponent,
-    FittingTreeViewComponent
+    FittingTreeViewComponent,
+    AddFittingBtnComponent,
+    PopupRoutingComponent,
+    ApplyIdComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

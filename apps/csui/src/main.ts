@@ -1,5 +1,4 @@
 import { enableProdMode, importProvidersFrom } from '@angular/core';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
 
 import { environment } from './environments/environment';
@@ -30,7 +29,6 @@ import { LoginOrchestrationEffects } from './app/+state/login-orchestration/logi
 import { EffectsModule } from '@ngrx/effects';
 import { reducers, metaReducers } from './app/+state/app.reducer';
 import { StoreModule } from '@ngrx/store';
-import { AppRoutingModule } from './app/app-routing.module';
 import { hvacStandardsConfig } from './app/module-configs/hvacStandards.config';
 import { CommonModule } from '@angular/common';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
@@ -49,7 +47,7 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import { StateService as SharedLoginOrchestrationStateServiceInterface, SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { projectsConfig } from './app/module-configs/projects.config';
-import { ProjectsConfig, ProfilesConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProfilesConfig, ProjectsService, ProjectsEffects } from '@hcworkspace/shared/platform/projects/data-access';
 import { gainsightConfig } from './app/module-configs/gainsight.config';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { TermsStateService } from './app/module-services/terms-state.service';
@@ -64,15 +62,21 @@ import { StateService as AppSettingsDataAccessStateServiceInterface, SharedAppli
 import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { HttpInterceptService, MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { HTTP_INTERCEPTORS, withInterceptorsFromDi, provideHttpClient } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, withInterceptorsFromDi, provideHttpClient, HttpClient } from '@angular/common/http';
+import { RouterModule } from '@angular/router';
+import { routes } from './app/routes';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 if (environment.production) {
-  enableProdMode();
+    enableProdMode();
 }
 
 bootstrapApplication(AppComponent, {
-    providers: [
-        importProvidersFrom(BrowserModule, CommonModule, SharedHvacStandardsFeatureModule, SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig), AppRoutingModule, StoreModule.forRoot(reducers, {
+    providers: [RedirectGuard,
+        importProvidersFrom(BrowserModule, BrowserAnimationsModule, CommonModule, SharedHvacStandardsFeatureModule, SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig), RouterModule.forRoot(routes, {}), StoreModule.forRoot(reducers, {
             metaReducers,
             runtimeChecks: {
                 strictStateImmutability: true,
@@ -80,7 +84,16 @@ bootstrapApplication(AppComponent, {
                 strictStateSerializability: false,
                 strictActionSerializability: false,
             },
-        }), EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]), SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig), !environment.production ? StoreDevtoolsModule.instrument() : [], SharedMepLicenseFeatureModule, SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig), SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig), SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig), SharedTermsOfServiceDataAccessModule.forRoot(termsConfig), SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig), TranslocoModule, TranslocoLocaleModule.forRoot(), SharedLegacyLoggerModule.forRoot(loggerConfig), TranslocoRootModule, SharedApplicationLoginOrchestrationDataAccessModule, SharedLegacyUiModule, SharedUserInterfaceMepNavigationBreadcrumbsModule, SharedApplicationNavigationFeatureModule, SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig), SharedGainsightDataAccessModule, SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig), SharedLegacyUtilsCommonModule, SharedPlatformProjectsModelModule, SharedPlatformProjectsFeatureModule),
+        }),
+            AngularSvgIconModule.forRoot({
+                loader: {
+                    provide: SvgLoader,
+                    useClass: SvgCustomLoader,
+                    deps: [HttpClient],
+                },
+            }),
+            EffectsModule.forFeature([ProjectsEffects]),
+            EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]), SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig), !environment.production ? StoreDevtoolsModule.instrument() : [], SharedMepLicenseFeatureModule, SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig), SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig), SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig), SharedTermsOfServiceDataAccessModule.forRoot(termsConfig), SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig), TranslocoModule, TranslocoLocaleModule.forRoot(), SharedLegacyLoggerModule.forRoot(loggerConfig), TranslocoRootModule, SharedApplicationLoginOrchestrationDataAccessModule, SharedLegacyUiModule, SharedUserInterfaceMepNavigationBreadcrumbsModule, SharedApplicationNavigationFeatureModule, SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig), SharedGainsightDataAccessModule, SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig), SharedLegacyUtilsCommonModule, SharedPlatformProjectsModelModule, SharedPlatformProjectsFeatureModule),
         {
             provide: HTTP_INTERCEPTORS,
             useClass: HttpInterceptService,
@@ -121,4 +134,4 @@ bootstrapApplication(AppComponent, {
         provideHttpClient(withInterceptorsFromDi()),
     ]
 })
-  .catch((err) => console.error(err));
+    .catch((err) => console.error(err));

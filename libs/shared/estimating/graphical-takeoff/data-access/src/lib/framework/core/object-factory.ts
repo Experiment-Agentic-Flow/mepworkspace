@@ -14,6 +14,7 @@ import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
+import { DEFAULT_POINT_TEXT_BACKGROUND, DEFAULT_POINT_TEXT_COLOR } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Builds objects for rendering on canvas.
@@ -71,6 +72,8 @@ export class ObjectFactory {
       circleStyle: ActiveTool.properties.circleStyle,
       symbolPointId: ActiveTool.properties.symbolPointId,
       pointText: null,
+      pointTextBackground: DEFAULT_POINT_TEXT_BACKGROUND,
+      pointTextColor: DEFAULT_POINT_TEXT_COLOR,
       multiPageId: null,
     };
     return Object.assign(ObjectFactory.getActiveProperties(), defaults);
