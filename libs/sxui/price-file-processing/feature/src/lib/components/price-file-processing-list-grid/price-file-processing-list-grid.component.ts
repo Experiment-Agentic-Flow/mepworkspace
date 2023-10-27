@@ -18,11 +18,12 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
   providers: [PriceFileProcessingListGridConfig, PriceFileProcessingListGridColumnDefinition],
 })
 export class PriceFileProcessingListGridComponent implements OnInit, AfterViewInit {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
   priceFileProcessingListDataSource: DataSource;
   priceFileProcessingList:PriceFileProcessing[] = mockData.priceFileProcessingMockData;
   isPriceFileUploadPopupVisible$: Observable<boolean>;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   private countPriceFile: MEPToolbarItem = {
     text: 'Price File',
     location: 'before',
@@ -79,7 +80,9 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
     };
   }
 
-  ngAfterViewInit() {
-    this.mepGrid?.dxGrid.instance?.clearFilter();
+ ngAfterViewInit() {
+    if (this.mepGrid?.dxGrid?.instance) {
+      this.mepGrid.dxGrid.instance.clearFilter();
+    }
   }
 }
