@@ -636,9 +636,6 @@
     "Source": "Trade Service",
     "TotalLabor": "0.000",
     "TotalPrice": "0.00",
-    "WorkBreakdown": "",
-	"Drilldown1":"Boxes & Cabinets",
-	"Drilldown2":"Box Accessories",
-	"Drilldown3":"Add-A-Depth Ring"
+    "WorkBreakdown": ""
    }
 ]
