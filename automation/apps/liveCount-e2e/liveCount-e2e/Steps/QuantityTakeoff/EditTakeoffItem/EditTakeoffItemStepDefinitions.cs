@@ -34,16 +34,6 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.EditTakeoffItem
       _spinners = spinners;
     }
 
-    [Given(@"the estimator is on the quantity takeoff page")]
-    public void GivenTheEstimatorIsOnTheQuantityTakeoffPage()
-    {
-      string currentUrl = _actionsHelper.GetUrl();
-      if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/graphical-takeoff")
-      {
-        _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/graphical-takeoff");
-      }
-    }
-
     [Then(@"the Count quantity cell cannot be manually edited")]
     public void ThenTheCountQuantityCellCannotBeManuallyEdited()
     {
@@ -55,7 +45,7 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     {
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      decimal actualQuantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(Quantity.count.ToString(), 0);
+      decimal actualQuantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(Quantity.width.ToString(), 0);
       Assert.Equal(decimal.Parse("1"), actualQuantityGridCellValue);
     }
 

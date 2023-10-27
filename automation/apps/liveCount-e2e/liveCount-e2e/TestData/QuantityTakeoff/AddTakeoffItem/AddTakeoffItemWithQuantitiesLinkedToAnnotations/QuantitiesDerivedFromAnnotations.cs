@@ -5,6 +5,12 @@ namespace vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations
 {
   public class QuantitiesDerivedFromAnnotations
   {
-    public Dictionary<Quantity, decimal> Quantities { get; set; }
+    public Dictionary<UnitOfMeasure, Dictionary<Quantity, decimal>> Quantities { get; set; }
+  }
+
+  public enum UnitOfMeasure
+  {
+    Imperial,
+    Metric
   }
 }

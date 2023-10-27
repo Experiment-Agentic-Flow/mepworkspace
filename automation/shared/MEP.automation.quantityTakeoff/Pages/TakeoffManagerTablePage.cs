@@ -7,8 +7,6 @@ namespace MEP.automation.quantityTakeoff.Pages
 {
   public class TakeoffManagerTablePage : BasePageModel
   {
-    private Lazy<By> _byGridCellSelector;
-    private string _gridCellDataTestFieldAttributeValue;
     private WebDriverManager _webDriverManager;
     private Actions _actions;
 
@@ -16,11 +14,6 @@ namespace MEP.automation.quantityTakeoff.Pages
     {
       _webDriverManager = webDriverManager;
       _actions = new Actions(_webDriverManager.WebDriver);
-
-      _byGridCellSelector = new Lazy<By>(() =>
-      {
-        return By.CssSelector($"div[data-test-field^='{_gridCellDataTestFieldAttributeValue}']");
-      });
     }
 
     #region By Elements
@@ -29,7 +22,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
     private By _byItemDescriptionCell = By.CssSelector("td[class='item-description-class'] div[data-test-field='itemDescription']");
     private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class dx-datagrid-validator dx-validator dx-visibility-change-handler'] div[data-test-field='itemDescription']");
-    private By _byItemGrabber = By.CssSelector("tr[class='dx-row dx-data-row dx-column-lines'] td[tabindex='0']");
+    private By _byItemGrabber = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr[class='dx-row dx-data-row dx-column-lines'] td[tabindex='0']");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
     private By _byItemTypeTextInputCell = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-editor-cell dx-hidden-cell'] div dx-select-box div div div input");
     private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
@@ -52,8 +45,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void ClickGridCellByIndex(string gridCellDataTestFieldAttributeValue, int index)
     {
-      _gridCellDataTestFieldAttributeValue = gridCellDataTestFieldAttributeValue;
-      By byGridCell = _byGridCellSelector.Value;
+      By byGridCell = By.CssSelector($"div[data-test-field^='{gridCellDataTestFieldAttributeValue}']");
       ActionsHelper.Click(byGridCell, index);
     }
 
@@ -82,8 +74,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public decimal GetGridCellValueByIndex(string gridCellDataTestFieldAttributeValue, int index)
     {
-      _gridCellDataTestFieldAttributeValue = gridCellDataTestFieldAttributeValue;
-      By byGridCell = _byGridCellSelector.Value;
+      By byGridCell = By.CssSelector($"div[data-test-field^='{gridCellDataTestFieldAttributeValue}']");
       string text = ActionsHelper.ReturnText(byGridCell, index);
       return Math.Round(decimal.Parse(text), 2);
     }
@@ -102,8 +93,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public bool IsTextInputGridCellEnabled(string textInputGridCellDataTestFieldAttributeValue, int index)
     {
-      _gridCellDataTestFieldAttributeValue = textInputGridCellDataTestFieldAttributeValue;
-      By byTextInputCell = _byGridCellSelector.Value;
+      By byTextInputCell = By.CssSelector($"div[data-test-field^='{textInputGridCellDataTestFieldAttributeValue}']");
       string className = ActionsHelper.ReturnAttributeValue(byTextInputCell, "class", index);
 
       if (className.Contains("read-only-cell"))

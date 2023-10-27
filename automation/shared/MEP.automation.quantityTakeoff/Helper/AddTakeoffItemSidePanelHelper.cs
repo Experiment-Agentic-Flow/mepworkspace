@@ -2,7 +2,6 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
-using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.quantityTakeoff.Configs;
 using MEP.automation.quantityTakeoff.Models;
 using MEP.automation.quantityTakeoff.Pages;
@@ -17,15 +16,15 @@ namespace MEP.automation.quantityTakeoff.Helper
     public string TakeoffItemDescription = "VicoNext " + id;
     private static Guid id = Guid.NewGuid();
     private ActionsHelper _actionsHelper;
-    private AnnotationTypeQuantitiesMapping _annotationTypeQuantitiesMapping = JsonConvert.DeserializeObject<AnnotationTypeQuantitiesMapping>(File.ReadAllText(@"../TestData/Mappings/AnnotationTypeQuantitiesMapping.json"));
+    private AnnotationTypeQuantitiesMapping _annotationTypeQuantitiesMapping = JsonConvert.DeserializeObject<AnnotationTypeQuantitiesMapping>(File.ReadAllText(@"TestData/Mappings/AnnotationTypeQuantitiesMapping.json"));
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
     private Spinners _spinners;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-    private ItemTypeQuantitiesMapping itemTypeQuantitiesMapping = JsonConvert.DeserializeObject<ItemTypeQuantitiesMapping>(File.ReadAllText(@"../TestData/Mappings/ItemTypeQuantitiesMapping.json"));
+    private ItemTypeQuantitiesMapping itemTypeQuantitiesMapping = JsonConvert.DeserializeObject<ItemTypeQuantitiesMapping>(File.ReadAllText(@"TestData/Mappings/ItemTypeQuantitiesMapping.json"));
+
     public AddTakeoffItemSidePanelHelper(
       WebDriverManager webDriverManager,
       AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage,
@@ -33,8 +32,7 @@ namespace MEP.automation.quantityTakeoff.Helper
       ActionsHelper actionsHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      Spinners spinners,
-      WaitHelper waitHelper)
+      Spinners spinners)
     {
       _webDriverManager = webDriverManager;
       _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
@@ -43,17 +41,9 @@ namespace MEP.automation.quantityTakeoff.Helper
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _spinners = spinners;
-      _waitHelper = waitHelper;
     }
 
     #region
-
-    public void AddNewTakeoffItemWithManuallyEnteredQuantityValues(TakeoffItemDto takeoffItemDetails)
-    {
-      _takeoffManagerTablePage.ClickAddTakeoffButton();
-      EnterDetailsForTheNewTakeoffItem(takeoffItemDetails);
-      ClickAddTakeoffButton();
-    }
 
     // Clicks the Add Takeoff button on the side panel
     public void ClickAddTakeoffButton()

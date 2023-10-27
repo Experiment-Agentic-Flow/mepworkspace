@@ -3,17 +3,13 @@ Feature: AddTakeoffItemWithQuantitiesLinkedToAnnotations
 As an estimator, I want to add new Takeoff Items so that I can link the Takeoff Quantities from these items to annotations on my drawing.
 
 @Smoke
-Scenario: Add new Takeoff Item with the Takeoff Quantities linked to annotations on the drawing
-  Given the <estimator> has logged in
-  And the estimator is on the quantity takeoff page
-  When the estimator clicks the Add Takeoff button
-  And enters the Item Description
-  * selects Window from the Item Type dropdown menu
-  * links the Quantities of Window based Takeoff Item to annotations on the drawing
-  * clicks the Add Takeoff button
+Scenario: Add Window based Takeoff Item with the Takeoff Quantities linked to annotations on the drawing
+  Given the estimator for LcSelenium has logged in
+  When the estimator performs a takeoff for a Window-based Item with the quantities linked to annotations on the drawing
   Then the new Takeoff Item should be added to the Takeoff Manager Table
 
-  Examples:
-    | estimator  |
-    | VnQAPoovin |
+  Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      | 
+    | Metric (centimeters, meters) |
 

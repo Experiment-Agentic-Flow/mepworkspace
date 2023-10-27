@@ -81,6 +81,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     }
 
     [Given(@"the estimator uploads the drawing and set (.*) scale")]
+
     public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
     {
       _drawingsHelper.UploadAnyDrawing(canvasDrawings.singlePageDrawing, FileExtension.Png);
