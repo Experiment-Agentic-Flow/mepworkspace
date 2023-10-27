@@ -185,8 +185,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
 
             if (!pressureClass) {
               this.selectedPressureClassItem = undefined;
-            } else if (this.selectedPressureClassItem !== pressureClass) {
-
+            } else if (this.selectedPressureClassItem.id !== pressureClass.id) {
               this.setSelectedPressureClass(pressureClass.id, true);
             }
           }
