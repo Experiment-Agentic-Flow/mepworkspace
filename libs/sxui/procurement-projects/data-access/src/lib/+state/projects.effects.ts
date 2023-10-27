@@ -24,29 +24,29 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       concatMap((action) => {
         return this.bomService.getBoms(action.projectId, action.pageNumber, action.pageSize).pipe(
           switchMap(response => {
+            const requests = [];
+            requests.push(of(response));
             if (response && response.items) {
-              const requests = [];
-              requests.push(of(response));
               if (response.totalPages > 1) {
                 for (let currPage = 2; currPage <= response.totalPages; currPage++) {
                   requests.push(this.bomService.getBoms(action.projectId, currPage, action.pageSize));
                 }
               }
-              return forkJoin(requests).pipe(
-                map((response: any) => {
-                  if (response?.length) {
-                    const items = [];
-                    response.forEach(resp => items.push(...resp.items));
-                    return SxuiProjectsActions.loadBomsSuccess({ response: { ...response[0], items } });
-                  }
-                  const errorMessage = response.map(resp => resp.body).join(' ');
-                  return SxuiProjectsActions.loadBomsFailure({ errorMessage });
-                }),
-                catchError((error) => {
-                  return of(SxuiProjectsActions.loadBomsFailure({ errorMessage: error }));
-                })
-              );
             }
+            return forkJoin(requests).pipe(
+              map((response: any) => {
+                if (response?.length && response[0].items) {
+                  const items = [];
+                  response.forEach(resp => items.push(...resp.items));
+                  return SxuiProjectsActions.loadBomsSuccess({ response: { ...response[0], items } });
+                }
+                const errorMessage = response.map(resp => resp.body).join(' ');
+                return SxuiProjectsActions.loadBomsFailure({ errorMessage });
+              }),
+            );
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.loadBomsFailure({ errorMessage: error }));
           })
         );
       })
