@@ -110,28 +110,21 @@ describe('ExportService', () => {
   describe('exportDrawings', () => {
     describe('multiple drawings', () => {
       it('should export canvas to jpeg and save the zip when the drawings are not of type pdf', async () => {
-        drawingsFacade.allDrawings$ = of([
-          { id: 'drawing-1', pngPath: 'drawing-1.png' } as Drawing,
-          { id: 'drawing-2', pngPath: 'drawing-2.png' } as Drawing,
-        ] as Drawing[]);
+        const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
+        const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
+        drawingsFacade.allDrawings$ = of([drawing1, drawing2] as Drawing[]);
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
 
-        expect(jsPdfDoc.output).toHaveBeenCalled();
-        expect(libs.saveAs).toHaveBeenCalled();
-      });
-
-      it('should throw "missing blob output" error when the document cannot return a blob', async () => {
-        drawingsFacade.allDrawings$ = of([
-          { id: 'drawing-1', pngPath: 'drawing-1.png' } as Drawing,
-          { id: 'drawing-2', pngPath: 'drawing-2.png' } as Drawing,
-        ] as Drawing[]);
-        (jsPdfDoc.output as jasmine.Spy).and.returnValue(undefined);
-        const service = TestBed.inject(ExportService);
-
-        await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
-
+        const callsX = (exportProcessor.exportCanvasToPdf as jasmine.Spy).calls.all();
+        const callsY = (canvas.dispose as jasmine.Spy).calls.all();
+        for (let i = 0; i < callsX.length; i++) {
+          expect((callsX[i] as any).invocationOrder).toBeLessThan((callsY[i] as any).invocationOrder);
+        }
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(jsPdfDoc.output).toHaveBeenCalled();
         expect(libs.saveAs).toHaveBeenCalled();
       });
@@ -153,11 +146,33 @@ describe('ExportService', () => {
 
         expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions);
         expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing2, mockAnnotationGroups, dimensions);
-        expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1, annotationsImage);
-        expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing2, annotationsImage);
+        expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1.pdfPath, annotationsImage);
+        expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing2.pdfPath, annotationsImage);
         expect(mockZipObj.file).toHaveBeenCalledTimes(2);
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-1-name.pdf', blob);
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-2-name.pdf', blob);
+        expect(libs.saveAs).toHaveBeenCalled();
+      });
+
+      it('should throw "missing blob output" error when the document cannot return a blob', async () => {
+        const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
+        const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
+        drawingsFacade.allDrawings$ = of([drawing1, drawing2] as Drawing[]);
+        (jsPdfDoc.output as jasmine.Spy).and.returnValue(undefined);
+        const service = TestBed.inject(ExportService);
+
+        await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
+
+        const callsX = (exportProcessor.exportCanvasToPdf as jasmine.Spy).calls.all();
+        const callsY = (canvas.dispose as jasmine.Spy).calls.all();
+        for (let i = 0; i < callsX.length; i++) {
+          expect((callsX[i] as any).invocationOrder).toBeLessThan((callsY[i] as any).invocationOrder);
+        }
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
+        expect(jsPdfDoc.output).toHaveBeenCalled();
+        expect(jsPdfDoc.save).toHaveBeenCalled();
         expect(libs.saveAs).toHaveBeenCalled();
       });
 
@@ -178,124 +193,130 @@ describe('ExportService', () => {
 
         // expects pdf
         expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions);
-        expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1, annotationsImage);
-       
+        expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1.pdfPath, annotationsImage);
+        expect(mockZipObj.file).toHaveBeenCalledWith('drawing-1-name.pdf', blob);
+
         // expects png
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(jsPdfDoc.output).toHaveBeenCalled();
+        expect(mockZipObj.file).toHaveBeenCalledWith('drawing-2-name.pdf', 'document-output');
+
+        // expects zip
+        expect(mockZipObj.file).toHaveBeenCalledTimes(2);
         expect(libs.saveAs).toHaveBeenCalled();
       });
 
       it('should export canvas to pdf when drawing is of type pdf and export canvas to jpeg when drawing is not of type pdf and not save the zip when zip fails', async () => {
-        drawingsFacade.allDrawings$ = of([
-          { id: 'drawing-1', pdfPath: 'drawing-1.pdf' } as Drawing,
-          { id: 'drawing-2', pngPath: 'drawing-2.png' } as Drawing,
-        ] as Drawing[]);
+        const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
+        const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
+        drawingsFacade.allDrawings$ = of([drawing1, drawing2] as Drawing[]);
         spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
-        spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve({ width: 100, height: 100 }));
-        (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(
-          Promise.resolve({ width: 6300, height: 4500 } as HTMLImageElement)
-        );
-        spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(
-          Promise.resolve({ size: 1, type: 'application/pdf' } as Blob)
-        );
-        const service = TestBed.inject(ExportService);
+        const dimensions = { width: 100, height: 100 };
+        spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
+        const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
+        (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(Promise.resolve(annotationsImage));
+        const blob = { size: 1, type: 'application/pdf' } as Blob;
+        spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve(blob));
         (libs.JSZip().file as any as jasmine.Spy).and.callFake(() => {
           throw Error('💣');
         });
+        const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
 
-        expect(mockZipObj.file).toHaveBeenCalledTimes(2);
-        expect(downloadUtils.downloadBlob).toHaveBeenCalled();
+        // expects pdf
+        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions);
+        expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1.pdfPath, annotationsImage);
+        expect(mockZipObj.file).toHaveBeenCalledWith('drawing-1-name.pdf', blob);
+        expect(downloadUtils.downloadBlob).toHaveBeenCalledWith(blob, 'drawing-1-name.pdf');
+
+        // expects png
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(jsPdfDoc.output).toHaveBeenCalled();
-        expect(jsPdfDoc.save).toHaveBeenCalled();
+        expect(mockZipObj.file).toHaveBeenCalledWith('drawing-2-name.pdf', 'document-output');
+        expect(jsPdfDoc.save).toHaveBeenCalledWith('drawing-2-name.pdf');
+
+        // expects zip
+        expect(mockZipObj.file).toHaveBeenCalledTimes(2);
         expect(libs.saveAs).toHaveBeenCalled();
       });
     });
 
-    it('single drawing - should export canvas to jpeg and save the pdf', async () => {
-      const service = TestBed.inject(ExportService);
+    describe('single drawing', () => {
+      it('should export canvas to pdf and save the pdf', async () => {
+        const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
+        drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);
+        spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
+        const dimensions = { width: 100, height: 100 };
+        spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
+        const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
+        (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(Promise.resolve(annotationsImage));
+        const blob = { size: 1, type: 'application/pdf' } as Blob;
+        spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve(blob));
+        const service = TestBed.inject(ExportService);
 
-      await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], 'test-estimate');
 
-      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
-      expect(jsPdfDoc.save).toHaveBeenCalled();
-    });
+        expect(exportProcessor.getAnnotationsImage).toHaveBeenCalledWith(drawing1, mockAnnotationGroups, dimensions);
+        expect(pdfAnnotator.annotatePdf).toHaveBeenCalledWith(drawing1.pdfPath, annotationsImage);
+        expect(downloadUtils.downloadBlob).toHaveBeenCalledWith(blob, 'drawing-1-name.pdf');
+      });
 
-    it('single drawing - should export canvas to jpeg and save the pdf when drawing rotated', async () => {
-      drawingsFacade.allDrawings$ = of([
-        { id: 'drawing-1', pdfPath: 'drawing-1.pdf', rotation: 15 } as Drawing,
-      ] as Drawing[]);
-      spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
-      spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve({ width: 100, height: 100 }));
-      (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(
-        Promise.resolve({ width: 6300, height: 4500 } as HTMLImageElement)
-      );
-      spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve({ size: 1, type: 'application/pdf' } as Blob));
-      const service = TestBed.inject(ExportService);
+      it('should export canvas to jpeg and save the pdf', async () => {
+        const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
+        drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);
+        const service = TestBed.inject(ExportService);
 
-      await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], 'test-estimate');
 
-      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
-      expect(jsPdfDoc.save).toHaveBeenCalled();
-    });
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(jsPdfDoc.save).toHaveBeenCalled();
+      });
 
-    it('single drawing - should export canvas to jpeg and save the pdf when drawing resulted from drawing compare', async () => {
-      drawingsFacade.allDrawings$ = of([
-        {
+      it('should export canvas to jpeg and save the pdf when drawing rotated', async () => {
+        const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf', rotation: 15 } as Drawing;
+        drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);
+        const service = TestBed.inject(ExportService);
+
+        await service.exportDrawings(['drawing-1'], 'test-estimate');
+
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(jsPdfDoc.save).toHaveBeenCalled();
+      });
+
+      it('should export canvas to jpeg and save the pdf when drawing resulted from drawing compare', async () => {
+        const drawing1 = {
           id: 'drawing-1',
+          name: 'drawing-1-name',
           pdfPath: 'drawing-1.pdf',
           transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        } as Drawing,
-      ] as Drawing[]);
-      spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
-      spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve({ width: 100, height: 100 }));
-      (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(
-        Promise.resolve({ width: 6300, height: 4500 } as HTMLImageElement)
-      );
-      spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve({ size: 1, type: 'application/pdf' } as Blob));
-      const service = TestBed.inject(ExportService);
+        } as Drawing;
+        drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);
+        const service = TestBed.inject(ExportService);
 
-      await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], 'test-estimate');
 
-      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
-      expect(jsPdfDoc.save).toHaveBeenCalled();
-    });
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(jsPdfDoc.save).toHaveBeenCalled();
+      });
 
-    it('single drawing - should export canvas to jpeg and save the pdf when browser is too old ', async () => {
-      drawingsFacade.allDrawings$ = of([{ id: 'drawing-1', pdfPath: 'drawing-1.pdf' } as Drawing] as Drawing[]);
-      spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(false);
-      spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve({ width: 100, height: 100 }));
-      (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(
-        Promise.resolve({ width: 6300, height: 4500 } as HTMLImageElement)
-      );
-      spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve({ size: 1, type: 'application/pdf' } as Blob));
-      const service = TestBed.inject(ExportService);
+      it('should export canvas to jpeg and save the pdf when browser is too old ', async () => {
+        const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
+        drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);
+        spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(false);
+        const service = TestBed.inject(ExportService);
 
-      await service.exportDrawings(['drawing-1'], 'test-estimate');
+        await service.exportDrawings(['drawing-1'], 'test-estimate');
 
-      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
-      expect(jsPdfDoc.save).toHaveBeenCalled();
-    });
-
-    it('single drawing - should export canvas to pdf and save the pdf', async () => {
-      drawingsFacade.allDrawings$ = of([
-        { id: 'drawing-1', name: 'drawing-name', pdfPath: 'drawing-1.pdf' } as Drawing,
-      ] as Drawing[]);
-      spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
-      spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve({ width: 100, height: 100 }));
-      (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(
-        Promise.resolve({ width: 6300, height: 4500 } as HTMLImageElement)
-      );
-      const blob = { size: 1, type: 'application/pdf' } as Blob;
-      spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve(blob));
-      spyOn(URL, 'createObjectURL').and.returnValue('url-to-blob');
-      const service = TestBed.inject(ExportService);
-
-      await service.exportDrawings(['drawing-1'], 'test-estimate');
-
-      expect(downloadUtils.downloadBlob).toHaveBeenCalledWith(blob, 'drawing-name.pdf');
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(jsPdfDoc.save).toHaveBeenCalled();
+      });
     });
   });
 

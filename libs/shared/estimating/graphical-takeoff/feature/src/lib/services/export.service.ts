@@ -3,6 +3,7 @@ import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/d
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
 import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
@@ -10,7 +11,6 @@ import JSZip from 'jszip';
 import Config from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/framework/config/config';
 import { map, take } from 'rxjs/operators';
 import { ExportProcessor } from './export.processor';
-import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 export const libs = {
   JSZip,
@@ -90,8 +90,7 @@ export class ExportService {
   private async exportFromPdf(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
     const dimensions = await this.pdfUtils.getDimensions(drawing.pdfPath, Config.PNG_IMAGE_DPI);
     const image = await this.exportProcessor.getAnnotationsImage(drawing, annotations, dimensions);
-    //TODO: send only the pdfPath
-    const blob = await this.pdfAnnotator.annotatePdf(drawing, image);
+    const blob = await this.pdfAnnotator.annotatePdf(drawing.pdfPath, image);
 
     this.downloadOrZipBlob(blob, `${drawing.name}.pdf`, zipFile);
   }
@@ -107,6 +106,7 @@ export class ExportService {
     const doc = this.exportCanvasToPdfAndDispose(canvas);
     this.saveOrZipDoc(doc, `${overlay.name}.pdf`, zipFile);
   }
+
   private exportCanvasToPdfAndDispose(canvas: fabric.Canvas) {
     let doc: jsPDF;
     try {

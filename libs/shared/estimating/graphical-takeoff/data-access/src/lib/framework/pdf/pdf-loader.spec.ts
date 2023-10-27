@@ -55,7 +55,14 @@ describe('PdfLoader', () => {
   });
 
   describe('loadPdfPage', () => {
-    // TODO: happy path test
+    it('should return the callback result', async () => {
+      const callbackResult = 'callbackResult';
+      const callback = jasmine.createSpy('callback').and.returnValue(callbackResult);
+
+      const result = await pdfLoader.loadPdfPage('url1', 1, callback);
+
+      expect(result).toBe(callbackResult);
+    });
 
     it('should destroy a previously created PDF.js worker thread', async () => {
       const load1 = pdfLoader.loadPdfPage('url1', 1, () => {});
@@ -121,7 +128,14 @@ describe('PdfLoader', () => {
   });
 
   describe('loadPdfDoc', () => {
-    // TODO: happy path test
+    it('should return the callback result', async () => {
+      const callbackResult = 'callbackResult';
+      const callback = jasmine.createSpy('callback').and.returnValue(callbackResult);
+
+      const result = await pdfLoader.loadPdfDoc('url1', callback);
+
+      expect(result).toBe(callbackResult);
+    });
 
     it('should destroy a previously created PDF.js worker thread', async () => {
       const load1 = pdfLoader.loadPdfDoc('url1', () => {});
