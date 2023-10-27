@@ -17,86 +17,88 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
   public class AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions
   {
     private AddTakeoffItemSidePanelHelper _addTakeoffItemSidePanelHelper;
-    private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
-    private TakeoffItemDto _takeoffItemDataJson;
-    private TakeoffManagerTablePage _takeoffManagerTablePage;
     private LC_AssertHelper _assertHelper;
-    private ItemTypeQuantitiesMapping itemTypeAndQuantitiesConfig = JsonConvert.DeserializeObject<ItemTypeQuantitiesMapping>(File.ReadAllText(@"../../../TestData/ItemTypesAndQuantities/ItemTypeAndQuantitiesConfig.json"));
+    private CanvasSetupHelper _canvasSetupHelper;
+    private QuantityTakeoffHelper _quantityTakeoffHelper;
+    private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private TakeoffItemDto _windowBasedTakeoffItemDataJson;
+    private ItemTypeQuantitiesMapping itemTypeAndQuantitiesConfig = JsonConvert.DeserializeObject<ItemTypeQuantitiesMapping>(File.ReadAllText(@"TestData/Mappings/ItemTypeQuantitiesMapping.json"));
 
-    public AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage, AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper, LC_AssertHelper assertHelper)
+    public AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions(
+      TakeoffManagerTablePage takeoffManagerTablePage,
+      AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper,
+      LC_AssertHelper assertHelper,
+      CanvasSetupHelper canvasSetupHelper,
+      QuantityTakeoffHelper quantityTakeoffHelper)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
-      _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
       _addTakeoffItemSidePanelHelper = addTakeoffItemSidePanelHelper;
       _assertHelper = assertHelper;
-
-      _takeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/QuantityTakeoff/AddTakeoffItem/AddTakeoffItemWithManuallyEnteredQuantityValues/NewTakeoffItemData.json"));
+      _canvasSetupHelper = canvasSetupHelper;
+      _quantityTakeoffHelper = quantityTakeoffHelper;
+      _windowBasedTakeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/QuantityTakeoff/AddTakeoffItem/AddTakeoffItemWithManuallyEnteredQuantityValues/NewTakeoffItemData.json"));
     }
 
-    [Given(@"the estimator has added a Window based Takeoff Item with manually entered quantity values")]
-    public void GivenTheEstimatorHasAddedAWindowBasedTakeoffItemWithManuallyEnteredQuantityValues()
+    [Given(@"created a new job, uploaded the drawing and the scale has been set")]
+    public void GivenCreatedANewJobUsingUploadedTheDrawingAndTheScaleHasBeenSet()
     {
-      if (_takeoffItemDataJson != null)
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+    }
+
+    [Given(@"performed a takeoff for a Window-based Item with manually entered quantity values")]
+    [When(@"the estimator performs a takeoff for a Window-based Item with manually entered quantity values")]
+    public void GivenPerformedATakeoffForAWindow_BasedItemWithManuallyEnteredQuantityValues()
+    {
+      // Create a new job, upload a drawing and set the scale
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+
+      // Select the Quantity Takeoff link from the left hand navigation panel
+      _quantityTakeoffHelper.ClickQuantityTakeoffLink();
+
+      // Add a new takeoff item with manually entered quantity values
+      if (_windowBasedTakeoffItemDataJson != null)
       {
-        _takeoffManagerTablePage.ClickAddTakeoffButton();
-        _addTakeoffItemSidePanelHelper.EnterDetailsForTheNewTakeoffItem(_takeoffItemDataJson);
-        _addTakeoffItemSidePanelHelper.ClickAddTakeoffButton();
+        _quantityTakeoffHelper.AddTakeoffItemWithManualQuantities(_windowBasedTakeoffItemDataJson);
       }
     }
 
-    [Then(@"the takeoff item should be added to the Takeoff Manager Table")]
+    [Given(@"the estimator navigated to the Quantity Takeoff page")]
+    public void GivenTheEstimatorNavigatedToTheQuantityTakeoffPage()
+    {
+      _quantityTakeoffHelper.ClickQuantityTakeoffLink();
+    }
+
+    [Then(@"the Takeoff Item should be added to the Takeoff Manager Table")]
     public void ThenTheTakeoffItemShouldBeAddedToTheTakeoffManagerTable()
     {
-      if (_takeoffItemDataJson != null)
+      if (_windowBasedTakeoffItemDataJson != null)
       {
         TakeoffItemDto takeoffItemDataReturnedFromTakeoffManagerTable = new TakeoffItemDto();
-        try
-        {
-          takeoffItemDataReturnedFromTakeoffManagerTable.Description = _takeoffManagerTablePage.ReturnTakeoffItemDescriptionByIndex(0);
-          takeoffItemDataReturnedFromTakeoffManagerTable.ItemType = Enum.Parse<ItemType>(_takeoffManagerTablePage.ReturnItemTypeSelectedByIndex(0));
-          takeoffItemDataReturnedFromTakeoffManagerTable.Quantities = new Dictionary<Quantity, decimal>();
+        takeoffItemDataReturnedFromTakeoffManagerTable.Description = _takeoffManagerTablePage.ReturnTakeoffItemDescriptionByIndex(0);
+        takeoffItemDataReturnedFromTakeoffManagerTable.ItemType = Enum.Parse<ItemType>(_takeoffManagerTablePage.ReturnItemTypeSelectedByIndex(0));
+        takeoffItemDataReturnedFromTakeoffManagerTable.Quantities = new Dictionary<Quantity, decimal>();
 
-          List<Quantity> quantitiesForTheGivenItemType = itemTypeAndQuantitiesConfig.ItemTypeToQuantities[_takeoffItemDataJson.ItemType];
-          foreach (var quantity in quantitiesForTheGivenItemType)
-          {
-            decimal quantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(quantity.ToString(), 0);
-            takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, quantityGridCellValue);
-          }
-
-          Assert.Equal(_takeoffItemDataJson.Description, takeoffItemDataReturnedFromTakeoffManagerTable.Description);
-          Assert.Equal(_takeoffItemDataJson.ItemType, takeoffItemDataReturnedFromTakeoffManagerTable.ItemType);
-          _assertHelper.AssertTakeoffQuantitiesAreEqual(_takeoffItemDataJson.Quantities, takeoffItemDataReturnedFromTakeoffManagerTable.Quantities);
-        }
-        catch (Exception ex)
+        List<Quantity> quantitiesForTheGivenItemType = itemTypeAndQuantitiesConfig.ItemTypeToQuantities[_windowBasedTakeoffItemDataJson.ItemType];
+        foreach (var quantity in quantitiesForTheGivenItemType)
         {
-          Console.WriteLine($"\"Item \" {_takeoffItemDataJson.Description} \"was not added to the table: \"" + ex.Message);
+          decimal quantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(quantity.ToString(), 0);
+          takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, quantityGridCellValue);
         }
+
+        Assert.Equal(_windowBasedTakeoffItemDataJson.Description, takeoffItemDataReturnedFromTakeoffManagerTable.Description);
+        Assert.Equal(_windowBasedTakeoffItemDataJson.ItemType, takeoffItemDataReturnedFromTakeoffManagerTable.ItemType);
+        _assertHelper.AssertTakeoffQuantitiesAreEqual(_windowBasedTakeoffItemDataJson.Quantities, takeoffItemDataReturnedFromTakeoffManagerTable.Quantities);
       }
     }
 
-    [When(@"clicks the Add Takeoff button")]
-    public void WhenClicksTheAddTakeoffButton()
+    [When(@"the estimator clicks the Add Takeoff button on the Takeoff Manager Table, enters the takeoff item details")]
+    [Given(@"opened the Add Takeoff Item side panel, and entered the takeoff item details")]
+    public void WhenTheEstimatorClicksTheAddTakeoffButtonOnTheTakeoffManagerTableEntersTheTakeoffItemDetails()
     {
-      _addTakeoffItemSidePanelHelper.ClickAddTakeoffButton();
-    }
-
-    [When(@"enters the takeoff item details")]
-    [Given(@"the estimator has entered the takeoff item details")]
-    public void WhenEntersTheTakeoffItemDetails()
-    {
-      if (_takeoffItemDataJson != null)
+      _takeoffManagerTablePage.ClickAddTakeoffButton();
+      if (_windowBasedTakeoffItemDataJson != null)
       {
-        _addTakeoffItemSidePanelHelper.EnterDetailsForTheNewTakeoffItem(_takeoffItemDataJson);
-      }
-    }
-
-    [When(@"the estimator clicks the Add Takeoff button")]
-    [Given(@"the New Takeoff Item side panel is opened")]
-    public void WhenTheEstimatorClicksTheAddTakeoffButton()
-    {
-      if (!_addTakeoffItemSidePanelPage.IsSidePanelDisplayed())
-      {
-        _takeoffManagerTablePage.ClickAddTakeoffButton();
+        _addTakeoffItemSidePanelHelper.EnterDetailsForTheNewTakeoffItem(_windowBasedTakeoffItemDataJson);
       }
     }
   }

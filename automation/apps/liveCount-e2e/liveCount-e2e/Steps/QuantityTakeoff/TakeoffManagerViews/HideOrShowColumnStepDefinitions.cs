@@ -12,10 +12,9 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.TakeoffManagerViews
   [Binding]
   public class HideOrShowColumnStepDefinitions
   {
-    private TakeoffManagerTablePage _takeoffManagerTablePage;
     private TakeoffManagerTableHelper _takeoffManagerTableHelper;
-    private Quantity quantities = JsonConvert.DeserializeObject<Quantity>(File.ReadAllText(@"../../../TestData/ItemTypesAndQuantities/Quantities.json"));
-    private TakeoffManagerGridColumnNames takeoffManagerGridColumnNames = JsonConvert.DeserializeObject<TakeoffManagerGridColumnNames>(File.ReadAllText(@"../../../TestData/TakeoffManagerGridColumns/TakeoffManagerGridColumnNames.json"));
+    private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private TakeoffManagerGridColumnNames takeoffManagerGridColumnNames = JsonConvert.DeserializeObject<TakeoffManagerGridColumnNames>(File.ReadAllText(@"../../../TestData/QuantityTakeoff/TakeoffManagerGridColumns/TakeoffManagerGridColumnNames.json"));
 
     public HideOrShowColumnStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, TakeoffManagerTableHelper takeoffManagerTableHelper)
     {
@@ -29,16 +28,16 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.TakeoffManagerViews
       _takeoffManagerTablePage.SelectDefaultViewFromViewSelectorDropdown();
     }
 
-    [When(@"the estimator unchecks the checkbox for the Count column in the column picker menu")]
-    public void WhenTheEstimatorUnchecksTheCheckboxForTheCountColumnInTheColumnPickerMenu()
-    {
-      _takeoffManagerTableHelper.SetColumnCheckboxStateInColumnPicker(Quantity.count.ToString());
-    }
-
     [Then(@"the Count column should be removed from the current view")]
     public void ThenTheCountColumnShouldBeRemovedFromTheCurrentView()
     {
       Assert.DoesNotContain(takeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
+    }
+
+    [When(@"the estimator unchecks the checkbox for the Count column in the column picker menu")]
+    public void WhenTheEstimatorUnchecksTheCheckboxForTheCountColumnInTheColumnPickerMenu()
+    {
+      _takeoffManagerTableHelper.SetColumnCheckboxStateInColumnPicker(Quantity.count.ToString());
     }
   }
 }

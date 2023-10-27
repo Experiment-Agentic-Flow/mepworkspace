@@ -35,6 +35,9 @@
     <None Update="TestData\Mappings\ItemTypeQuantitiesMapping.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Toast\ToastMessages.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

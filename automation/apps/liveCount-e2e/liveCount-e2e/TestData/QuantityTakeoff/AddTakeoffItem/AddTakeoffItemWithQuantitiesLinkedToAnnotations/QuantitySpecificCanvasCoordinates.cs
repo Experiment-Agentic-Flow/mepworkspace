@@ -4,6 +4,6 @@ namespace liveCount_e2e.TestData.QuantityTakeoff.AddTakeoffItem.AddTakeoffItemWi
 {
   public class QuantitySpecificCanvasCoordinates
   {
-    public Dictionary<string, List<int>> Quantities { get; set; }
+    public Dictionary<string, int[]> Quantities { get; set; }
   }
 }
