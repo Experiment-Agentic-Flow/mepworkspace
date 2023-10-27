@@ -1,20 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import { MockService } from 'ng-mocks';
+import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
 import Config from '../config/config';
-import { libs, PdfLoader, RenderViewport } from './pdf-renderer';
+import { PdfLoader } from './pdf-loader';
+import { PdfRenderer, RenderViewport } from './pdf-renderer';
 
-describe('PdfLoader', () => {
+describe('PdfRenderer', () => {
   let pdfLoader: PdfLoader;
+  let pdfRenderer: PdfRenderer;
   let pdfPageProxy: PDFPageProxy;
-  let pdfDocumentProxy: PDFDocumentProxy;
-  let pdfDocumentLoadingTasks: PDFDocumentLoadingTask[];
+  let renderTask: RenderTask;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [PdfLoader],
-    });
-
-    pdfLoader = TestBed.inject(PdfLoader);
+    renderTask = {
+      cancel: jasmine.createSpy('cancel') as any,
+      promise: Promise.resolve(),
+    } as RenderTask;
 
     pdfPageProxy = {
       getViewport: jasmine.createSpy('getViewport').and.callFake(function ({ scale, offsetX, offsetY }) {
@@ -24,34 +25,18 @@ describe('PdfLoader', () => {
         return { height: 100 * scale, width: 200 * scale };
       }) as any,
       render: jasmine.createSpy('render').and.callFake(function () {
-        return {
-          promise: Promise.resolve(),
-        };
+        return renderTask;
       }) as any,
     } as PDFPageProxy;
 
-    pdfDocumentProxy = {
-      getPage: jasmine.createSpy('getPage').and.callFake(function () {
-        return Promise.resolve(pdfPageProxy);
-      }) as any,
-    } as PDFDocumentProxy;
-
-    pdfDocumentLoadingTasks = [];
-
-    (libs as any).pdfjsLib = {
-      GlobalWorkerOptions: {
-        workerSrc: '://worker.js',
-      },
-      getDocument: jasmine.createSpy('getDocument').and.callFake(function () {
-        const pdfDocumentLoadingTask = {
-          destroy: jasmine.createSpy('pdfDocumentLoadingTask.destroy') as any,
-          promise: Promise.resolve(pdfDocumentProxy),
-        } as PDFDocumentLoadingTask;
-        pdfDocumentLoadingTasks.push(pdfDocumentLoadingTask);
-        console.warn('getDocument', pdfDocumentLoadingTask, ...arguments);
-        return pdfDocumentLoadingTask;
-      }),
-    };
+    pdfLoader = MockService(PdfLoader);
+    spyOn(pdfLoader, 'loadPdfPage').and.callFake(async function <T>(
+      pdfFilePath: string,
+      pageNumber: number,
+      callback: (page: PDFPageProxy) => T | Promise<T>
+    ) {
+      return callback(pdfPageProxy);
+    });
 
     const fakeImageConstructor = function (canvas) {
       this.testingCanvas = canvas;
@@ -60,15 +45,25 @@ describe('PdfLoader', () => {
     };
 
     spyOn(fabric, 'Image').and.callFake(fakeImageConstructor);
+
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: PdfLoader,
+          useValue: pdfLoader,
+        },
+      ],
+    });
+    pdfRenderer = TestBed.inject(PdfRenderer);
   });
 
-  describe('loadPdfV1', () => {
+  describe('renderPdfV1', () => {
     it('should generate fabric image from given PDF', async () => {
       const pdfFilePath = 'testUrl';
       const pageNumber = 0;
-      const generatedImage = await pdfLoader.loadPdfV1(pdfFilePath, 96, pageNumber);
 
-      expect(libs.pdfjsLib.GlobalWorkerOptions.workerSrc).toEqual('assets/pdf.worker.js');
+      const generatedImage = await pdfRenderer.renderPdfV1(pdfFilePath, 96, pageNumber);
+
       expect(pdfPageProxy.render).toHaveBeenCalled();
 
       const latestRenderArgs = (pdfPageProxy.render as jasmine.Spy).calls.mostRecent().args[0];
@@ -79,89 +74,55 @@ describe('PdfLoader', () => {
       const latestGeneratedImageArgs = (generatedImage.scale as jasmine.Spy).calls.mostRecent().args[0];
       expect(latestGeneratedImageArgs).toBeCloseTo(0.26666666666666666);
     });
+  });
 
-    describe('getMaxZoomLevel()', async () => {
-      it('should keep zoom level = Config.MAX_ZOOM_LEVEL = 5 if view port dimensions < (10800 x 15266)', async () => {
-        const pdfFilePath = 'testUrl';
-        const pageNumber = 0;
-        await pdfLoader.loadPdfV1(pdfFilePath, 150, pageNumber);
+  describe('getMaxZoomLevel()', async () => {
+    it('should keep zoom level = Config.MAX_ZOOM_LEVEL = 5 if view port dimensions < (10800 x 15266)', async () => {
+      const pdfFilePath = 'testUrl';
+      const pageNumber = 0;
 
-        const latestViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.mostRecent().args[0];
+      await pdfRenderer.renderPdfV1(pdfFilePath, 150, pageNumber);
 
-        expect(latestViewPortArgs.scale).toEqual(Config.MAX_ZOOM_LEVEL);
-      });
+      const latestViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.mostRecent().args[0];
 
-      it('should calculate zoom level if view port dimensions > (10800 x 15266)', async () => {
-        const pdfFilePath = 'testUrl';
-        const pageNumber = 0;
-
-        (pdfPageProxy.getViewport as jasmine.Spy).and.returnValue({ height: 15000, width: 20000 });
-
-        await pdfLoader.loadPdfV1(pdfFilePath, 150, pageNumber);
-
-        const latestViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.mostRecent().args[0];
-
-        expect(latestViewPortArgs.scale).toEqual(3.6);
-      });
+      expect(latestViewPortArgs.scale).toEqual(Config.MAX_ZOOM_LEVEL);
     });
 
-    it('should destroy a previously created PDF.js worker thread', async () => {
-      const load1 = pdfLoader.loadPdfV1('url1', 150);
-      const load2 = pdfLoader.loadPdfV1('url1', 150);
-      const load3 = pdfLoader.loadPdfV1('url2', 150);
+    it('should calculate zoom level if view port dimensions > (10800 x 15266)', async () => {
+      const pdfFilePath = 'testUrl';
+      const pageNumber = 0;
 
-      await Promise.all([load1, load2, load3]);
+      (pdfPageProxy.getViewport as jasmine.Spy).and.returnValue({ height: 15000, width: 20000 });
 
-      expect(pdfDocumentLoadingTasks.length).toBe(2);
-      expect(pdfDocumentLoadingTasks[0].destroy).toHaveBeenCalled();
-      expect(pdfDocumentLoadingTasks[1].destroy).not.toHaveBeenCalled();
+      await pdfRenderer.renderPdfV1(pdfFilePath, 150, pageNumber);
+
+      const latestViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(latestViewPortArgs.scale).toEqual(3.6);
     });
 
-    it('should log to console if "Rendering cancelled, page 1" is thrown', async () => {
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
-        throw new Error('Rendering cancelled, page 1');
-      });
-      spyOn(console, 'log');
+    it('should calculate zoom level if view port dimensions > (10800 x 15266) and height > width', async () => {
+      const pdfFilePath = 'testUrl';
+      const pageNumber = 0;
 
-      const result = await pdfLoader.loadPdfV1('url', 150);
+      (pdfPageProxy.getViewport as jasmine.Spy).and.returnValue({ height: 17000, width: 16000 });
 
-      expect(result).toBeFalsy();
-      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
-    });
+      await pdfRenderer.renderPdfV1(pdfFilePath, 150, pageNumber);
 
-    it('should log to console if "Worker was destroyed" is thrown', async () => {
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
-        throw new Error('Worker was destroyed');
-      });
-      spyOn(console, 'log');
+      const latestViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.mostRecent().args[0];
 
-      const result = await pdfLoader.loadPdfV1('url', 150);
-
-      expect(result).toBeFalsy();
-      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
-    });
-
-    it('should rethrow if an unknown error is thrown', (done) => {
-      const unknownError = new Error('😢');
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
-        throw unknownError;
-      });
-
-      pdfLoader.loadPdfV1('url', 150).catch((err) => {
-        expect(err).toBe(unknownError);
-        done();
-      });
+      expect(latestViewPortArgs.scale).toEqual(3.375);
     });
   });
 
-  describe('loadPdfV2', () => {
+  describe('renderPdfV2', () => {
     it('should generate fabric image from given PDF', async () => {
       const pdfFilePath = 'testUrl';
       const pageNumber = 0;
       const targetViewport: RenderViewport = { height: 600, scale: 4, width: 300, x: 9, y: -5 };
-      const generatedImage = await pdfLoader.loadPdfV2(pdfFilePath, 96, targetViewport, pageNumber);
 
-      expect(libs.pdfjsLib.GlobalWorkerOptions.workerSrc).toEqual('assets/pdf.worker.js');
+      const generatedImage = await pdfRenderer.renderPdfV2(pdfFilePath, 96, targetViewport, pageNumber);
+
       expect(pdfPageProxy.render).toHaveBeenCalled();
 
       const latestGeneratedImageArgs = (generatedImage.scale as jasmine.Spy).calls.mostRecent().args[0];
@@ -184,62 +145,6 @@ describe('PdfLoader', () => {
       expect(latestRenderArgs.canvasContext.canvas.width).toBe(300);
 
       expect((generatedImage as any).testingCanvas).toEqual(latestRenderArgs.canvasContext.canvas);
-    });
-
-    it('should destroy a previously created PDF.js worker thread', async () => {
-      const pageNumber = 0;
-      const targetViewport: RenderViewport = { height: 600, scale: 4, width: 300, x: 9, y: -5 };
-      const load1 = pdfLoader.loadPdfV2('url1', 96, targetViewport, pageNumber);
-      const load2 = pdfLoader.loadPdfV2('url1', 96, targetViewport, pageNumber);
-      const load3 = pdfLoader.loadPdfV2('url2', 96, targetViewport, pageNumber);
-
-      await Promise.all([load1, load2, load3]);
-
-      expect(pdfDocumentLoadingTasks.length).toBe(2);
-      expect(pdfDocumentLoadingTasks[0].destroy).toHaveBeenCalled();
-      expect(pdfDocumentLoadingTasks[1].destroy).not.toHaveBeenCalled();
-    });
-
-    it('should log to console if "Rendering cancelled, page 1" is thrown', async () => {
-      const pageNumber = 0;
-      const targetViewport: RenderViewport = { height: 600, scale: 4, width: 300, x: 9, y: -5 };
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
-        throw new Error('Rendering cancelled, page 1');
-      });
-      spyOn(console, 'log');
-
-      const result = await pdfLoader.loadPdfV2('url', 96, targetViewport, pageNumber);
-
-      expect(result).toBeFalsy();
-      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
-    });
-
-    it('should log to console if "Worker was destroyed" is thrown', async () => {
-      const pageNumber = 0;
-      const targetViewport: RenderViewport = { height: 600, scale: 4, width: 300, x: 9, y: -5 };
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
-        throw new Error('Worker was destroyed');
-      });
-      spyOn(console, 'log');
-
-      const result = await pdfLoader.loadPdfV2('url', 96, targetViewport, pageNumber);
-
-      expect(result).toBeFalsy();
-      expect(console.log).toHaveBeenCalledWith('Load PDF cancelled.');
-    });
-
-    it('should rethrow if an unknown error is thrown', (done) => {
-      const pageNumber = 0;
-      const targetViewport: RenderViewport = { height: 600, scale: 4, width: 300, x: 9, y: -5 };
-      const unknownError = new Error('😢');
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
-        throw unknownError;
-      });
-
-      pdfLoader.loadPdfV2('url', 96, targetViewport, pageNumber).catch((err) => {
-        expect(err).toBe(unknownError);
-        done();
-      });
     });
   });
 });
