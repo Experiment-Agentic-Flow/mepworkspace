@@ -115,6 +115,30 @@ describe('PriceFileProcessingListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual(`${'en.priceFileProcessing.priceFileProcessingListGrid.noData'}`);
     });
+
+    it('should update the countPriceFile text with the number of items in the grid', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const mockEvent = <any>{
+        component: {
+          getDataSource() {
+            return {
+              items() {
+                return [
+                  { id: 1, name: 'Price 1' },
+                  { id: 2, name: 'Price 2' },
+                  { id: 3, name: 'Price 3' },
+                ];
+              },
+            };
+          },
+        },
+      };
+
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      fixture.detectChanges();
+      const countPriceFileElement = fixture.debugElement.query(By.css('.countPriceFile')).nativeElement;
+      expect(countPriceFileElement.innerText).toEqual('3 Price File');
+    });
   });
 
   describe('onUploadClick', () => {
