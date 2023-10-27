@@ -8,6 +8,7 @@
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
       <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
         <mep-main-graphical-takeoff
+          [class.disabled]="disableGraphicalTakeoff"
           [selectedItemId]="estimateLineItemId"
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
@@ -20,7 +21,7 @@
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
-          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"
+          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"      
         >
         </mep-main-graphical-takeoff>
         <mep-snackbar

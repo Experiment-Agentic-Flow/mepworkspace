@@ -1041,6 +1041,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.alertForm.patchValue({
       counties: this.selectedStates
     });
+    this.missingCountyMessage = false;
   }
 
   removeState(selection){
