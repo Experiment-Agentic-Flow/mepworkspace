@@ -4,17 +4,18 @@ import {
   CommonCircleAnnotationProps,
   CommonContinuationPointProps,
   CommonCountableAnnotationProps,
+  CommonPointTextProps,
   CommonTakeoffAnnotationProps,
 } from './common-annotation-props';
 
 export type ManualCountTakeoffAnnotation = CommonCircleAnnotationProps &
   CommonTakeoffAnnotationProps &
   CommonCountableAnnotationProps &
-  CommonContinuationPointProps & {
+  CommonContinuationPointProps &
+  CommonPointTextProps & {
     groupType: AnnotationGroupType.manualCountTakeoff;
     circleStyle: CircleStyle;
     symbolPointId?: string;
-    pointText?: string;
     ordinal: number;
     /** NOT USED for count takeoff, but it exists because every circle defines this as the circumference. */
     length: number;
