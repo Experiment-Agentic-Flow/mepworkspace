@@ -111,6 +111,8 @@ export interface AnnotationPropertiesToUpdate {
   strokeWidth?: number;
   styleId?: string;
   pointText?: string;
+  pointTextColor?: string;
+  pointTextBackground?: string;
   circleStyle?: string;
   opacity?: number;
   strokeDashArray?: number[];

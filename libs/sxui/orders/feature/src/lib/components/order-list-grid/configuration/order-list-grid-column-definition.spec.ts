@@ -17,7 +17,7 @@ describe('OrderListGridColumnDefinition', () => {
   describe('configure order list grid columns', () => {
     const cases = [
       {
-        propertyName: 'po',
+        propertyName: 'id',
         expectec: {
           dataField: 'number',
           name: 'number',
@@ -195,7 +195,7 @@ describe('OrderListGridColumnDefinition', () => {
     it(`should sort orders by PurchaseOrderNumber`, () => {
       const component = TestBed.inject(OrderListGridColumnDefinition);
 
-      expect(component.po.sortingMethod(testData.value1,testData.value2)).toEqual(testData.expected);
+      expect(component.id.sortingMethod(testData.value1,testData.value2)).toEqual(testData.expected);
     });
   })
   });

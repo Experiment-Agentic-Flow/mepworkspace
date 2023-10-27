@@ -305,21 +305,7 @@ describe('AddModelsComponent', () => {
       createComponent();
       component.cancelAddModelsModal();
 
-      expect(component.activeTabId).toEqual(component.addFromFileTabId);
       expect(component.close.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('onTabChange', () => {
-    it('should change the tab', () => {
-      createComponent();
-
-      component.activeTabId = 'tab1';
-      const event = { detail: 'tab2' };
-
-      component.onTabChange(event);
-
-      expect(component.activeTabId).toEqual('tab2');
     });
   });
 
@@ -365,7 +351,7 @@ describe('AddModelsComponent', () => {
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id');
     }));
 
-    it('should not upload files to S3 if load file thumbnail from Trimble Connect fails', fakeAsync(() => {
+    it('should not add model if load file thumbnail from Trimble Connect fails', fakeAsync(() => {
       const modelsService = TestBed.inject(ModelsService);
       (modelsService.loadConnectFileThumbnail as jasmine.Spy).and.callFake(() => Promise.reject('error'));
 
@@ -410,31 +396,5 @@ describe('AddModelsComponent', () => {
 
       expect(modelsFacade.addModel).not.toHaveBeenCalled();
     }));
-  });
-
-  describe('file upload to connect', () => {
-    it('should reset upload options on addMoreModels()', () => {
-      createComponent();
-
-      component.addMoreModels();
-
-      expect(component.uploadInProgress).toBeFalse();
-      expect(component.uploadMoreEnabled).toBeFalse();
-      expect(component.filesToUpload).toEqual([]);
-    });
-
-    [true, false].forEach((dropZoneValue) => {
-      it(`should set the status of the dropzone to ${dropZoneValue}`, () => {
-        createComponent();
-
-        if (dropZoneValue) {
-          component.onDropZoneEnter({ dropZoneElement: { id: 'dropzone-external' } });
-        } else {
-          component.onDropZoneLeave({ dropZoneElement: { id: 'dropzone-external' } });
-        }
-
-        expect(component.isDropZoneActive).toEqual(dropZoneValue);
-      });
-    });
   });
 });

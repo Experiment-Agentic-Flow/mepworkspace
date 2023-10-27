@@ -84,7 +84,6 @@ describe('Summary Selectors', () => {
               catalog: 'luckins',
               unitPrice: 10,
               labor: 20,
-              priceLaborUnitDisplayValue: '1',
             },
           ],
         },
@@ -97,7 +96,6 @@ describe('Summary Selectors', () => {
           catalog: 'luckins',
           unitPrice: 10,
           labor: 20,
-          priceLaborUnitDisplayValue: '1',
           sizeString: '1',
         },
       ]);

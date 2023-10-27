@@ -464,45 +464,57 @@ on(CableActions.setIsSpacedMoreThanTwo, (state, {isSpacedMoreThanTwo}) => ({...s
     }
   })),
   
-  on(CableActions.setNoGroupedCircuits, (state, {noGroupedCircuits}) => ({...state, 
-    cableEntity: 
-      {...state.cableEntity,
-        currentState: 
-        {...state.cableEntity?.currentState, 
-          groupedCablesSettings: 
-          {...state.cableEntity?.currentState?.groupedCablesSettings!, noInGroup : noGroupedCircuits
-          }
+on(CableActions.setNoGroupedCircuits, (state, {noGroupedCircuits}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        groupedCablesSettings: 
+        {...state.cableEntity?.currentState?.groupedCablesSettings!, noInGroup: noGroupedCircuits
         }
       }
-    })),
-  
-  on(CableActions.setLiableToSimOverload, (state, {isLiableToSimOverload}) => ({...state, 
-    cableEntity: 
-      {...state.cableEntity,
-        currentState: 
-        {...state.cableEntity?.currentState, 
-          groupedCablesSettings: 
-          {...state.cableEntity?.currentState?.groupedCablesSettings!, isSimultaneousOverload: isLiableToSimOverload
-          }
-        }
-      }
-    })),
+    }
+  })),
 
-  on(CableActions.setGroupingArrangement, (state, {groupingArrangement}) => ({...state, 
-    cableEntity: 
-      {...state.cableEntity,
-        currentState: 
-        {...state.cableEntity?.currentState, 
-          groupedCablesSettings: 
-          {...state.cableEntity?.currentState?.groupedCablesSettings!, groupingArrangement: groupingArrangement
-          }
+on(CableActions.setLiableToSimOverload, (state, {isLiableToSimOverload}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        groupedCablesSettings: 
+        {...state.cableEntity?.currentState?.groupedCablesSettings!, isSimultaneousOverload: isLiableToSimOverload
         }
       }
-    })),
+    }
+  })),
 
-    on(CableActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
-    on(CableActions.setApplyingStatus, (state, {isApplying}) => ({...state,isApplying : isApplying})),
-    
+on(CableActions.setGroupingArrangement, (state, {groupingArrangement}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        groupedCablesSettings: 
+        {...state.cableEntity?.currentState?.groupedCablesSettings!, groupingArrangement: groupingArrangement
+        }
+      }
+    }
+  })),
+
+on(CableActions.setNoOfSupports, (state, {noOfSupports}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        groupedCablesSettings: 
+        {...state.cableEntity?.currentState?.groupedCablesSettings!, noOfSupports: noOfSupports
+        }
+      }
+    }
+  })),
+
+on(CableActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
+on(CableActions.setApplyingStatus, (state, {isApplying}) => ({...state,isApplying : isApplying})),
+
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

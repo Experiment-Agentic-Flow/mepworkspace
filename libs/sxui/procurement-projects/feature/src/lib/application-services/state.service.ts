@@ -24,7 +24,7 @@ export abstract class StateService {
   abstract address$: Observable<AddressResponse>;
 
   abstract loadMyDistributors();
-  abstract loadOrderSummariesByProjectId(projectId: string);
+  abstract loadOrderSummariesByProjectId(projectId: string, pageNumber: number, pageSize: number);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
   abstract createOrders(createOrdersRequest: CreateOrdersRequest);
 }

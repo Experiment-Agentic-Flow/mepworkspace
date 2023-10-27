@@ -61,8 +61,12 @@ export class TakeoffAuditTrailGridUkConfig {
       },
       {
         key: Catalog.Luckins,
-        translation: this.translocoService.translate(`source.${Catalog.Luckins}`)
-      }
+        translation: this.translocoService.translate(`source.${Catalog.Luckins}`),
+      },
+      {
+        key: Catalog.UpcCode,
+        translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
+      },
     ];
 
     return sourceFilterValues;
