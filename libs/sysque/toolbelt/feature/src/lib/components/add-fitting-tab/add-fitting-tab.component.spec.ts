@@ -3,23 +3,38 @@ import { AddFittingTabComponent } from './add-fitting-tab.component';
 import { CurateSearchComponent } from './curate-search/curate-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { DxSelectBoxModule } from 'devextreme-angular';
-
+import { Store } from '@ngrx/store';
+import { ToolBeltState } from '../../+state/tool-belt.reducer';
+import { provideMockStore } from '@ngrx/store/testing';
+import { toolGroupsData } from '../../../../../data-access/src/lib/domain/data/tool-items.data';
+const initialState = {
+  toolItemGroups: toolGroupsData,
+};
 describe('AddFittingTabComponent', () => {
   let component: AddFittingTabComponent;
   let fixture: ComponentFixture<AddFittingTabComponent>;
+  let store: Store<ToolBeltState>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddFittingTabComponent, CurateSearchComponent],
       imports: [DxSelectBoxModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideMockStore({
+          initialState,
+        }),
+      ]
     }).compileComponents();
 
+  });
+
+  beforeEach(() => {
+    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(AddFittingTabComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
-
   it('should create', () => {
     expect(component).toBeTruthy();
   });

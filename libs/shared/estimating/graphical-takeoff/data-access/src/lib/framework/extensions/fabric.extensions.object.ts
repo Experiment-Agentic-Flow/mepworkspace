@@ -51,6 +51,8 @@ export class FabricExtensionsObject {
           'version',
           'workspaceId',
           'pointText',
+          'pointTextBackground',
+          'pointTextColor',
           'multiPageId',
           'subJobId',
           'description',

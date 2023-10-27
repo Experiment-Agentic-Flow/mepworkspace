@@ -15,8 +15,8 @@ export class AboutDialogComponent {
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
+  showCloseButton=false;
 
   closeWindow() {
     this.visible = false;

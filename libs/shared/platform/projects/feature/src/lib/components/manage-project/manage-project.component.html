@@ -42,7 +42,7 @@
                     <input
                       #projectName
                       id="projectName"
-                      class="theme-input input-with-clear"
+                      class="theme-input input-with-clear custom-theme"
                       [class.invalid]="projectForm.get('projectName').invalid && isFormSubmitted"
                       name="projectName"
                       formControlName="projectName"
@@ -67,7 +67,7 @@
                     </div>
                     <textarea
                       id="projectDescription"
-                      class="theme-input"
+                      class="theme-input custom-theme"
                       name="projectDescription"
                       formControlName="projectDescription"
                       [placeholder]="t('projects.projectDescriptionPlaceholder')"

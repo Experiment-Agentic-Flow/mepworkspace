@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Estimates;
@@ -22,14 +23,16 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private AuditTrailPage _auditTrailPage;
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
     private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[1];
+    private CommonHelper _commonHelper;
 
-    public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage)
+    public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage,CommonHelper commonHelper)
     {
       _estimateHelper = estimateHelper;
       _estimatesPage = estimatesPage;
       _projectHelper = projectHelper;
       _waitHelper = waitHelper;
       _auditTrailPage = auditTrailPage;
+      _commonHelper = commonHelper;
     }
 
     [Given(@"the estimator created a project")]
@@ -184,5 +187,12 @@ namespace hcui_e2e.Steps.EstimatesSteps
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
+
+    [Given(@"the estimator has created a project and estimate without drawings")]
+    public void GivenTheEstimatorHasCreatedAProjectAndEstimateWithoutDrawings()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+    }
+
   }
 }
