@@ -24,6 +24,7 @@ import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import { AssemblyTakeoffAction } from '../..';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import * as TakeoffMeasureAction from '../../../../../core/data-access/src/lib/+state/takeoff-measure/takeoff-measure.actions';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
@@ -251,7 +252,7 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('coreTakeoffDetails$', () => {
-    it('should map assembly loaded action into core details loaded action', () => {
+    it('should map assembly loaded action into core details loaded action without length or count', () => {
       const assembly = mockAssembly();
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
@@ -270,7 +271,36 @@ describe('AssemblyTakeoffEffects', () => {
             description: assembly.description,
             measureType: assembly.measureType,
           } as any,
-        })
+          length: undefined,
+          count: undefined,
+      })
+      );
+    });
+
+    it('should map assembly loaded action into core details loaded action with length or count', () => {
+      const assembly = {...mockAssembly()};
+      assembly.length = 5;
+      assembly.count = 2;
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.coreTakeoffDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.assemblyLoaded({ assembly }));
+      
+      // Assert
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.detailsLoaded({
+          details: {
+            catalog: assembly.catalog,
+            itemId: assembly.itemId,
+            description: assembly.description,
+            measureType: assembly.measureType,
+          } as any,
+          length: 5,
+          count: 2,
+      })
       );
     });
   });
@@ -331,7 +361,9 @@ describe('AssemblyTakeoffEffects', () => {
           totalQuantity: 0, 
           unitPrice: undefined 
         }],
-        measureType: undefined
+        measureType: undefined,
+        length: undefined,
+        count: undefined,
       } } as any)));
     }));
 
