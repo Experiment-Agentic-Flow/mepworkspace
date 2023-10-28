@@ -24,7 +24,6 @@ import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import { AssemblyTakeoffAction } from '../..';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import * as TakeoffMeasureAction from '../../../../../core/data-access/src/lib/+state/takeoff-measure/takeoff-measure.actions';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
