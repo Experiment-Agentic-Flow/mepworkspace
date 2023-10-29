@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { ConvertOptions } from '../../../models/convert-options-info';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
@@ -7,7 +7,7 @@ import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-ty
   templateUrl: './convert-options.component.html',
   styleUrls: ['./convert-options.component.scss'],
 })
-export class ConvertOptionsComponent {
+export class ConvertOptionsComponent implements OnInit {
   @Input() data: ConvertOptions;
   @Input() visible: boolean;
   @Input() applicationTitle: string;
@@ -23,12 +23,16 @@ export class ConvertOptionsComponent {
   alertType: string;
   showOrNotShow = false;
   showClose = false;
+  btnContent: string = "";
 
   itemList: any[] = ["Service Type Name and Color", "Conduit ID, Conduit Number, and Conduit Filter",
     "Values of shared project parameters"]
   warningMessage: string;
   constructor() {
 
+  }
+  ngOnInit(): void {
+    this.getButtonContent();
     this.showAlert();
   }
   closeWindow() {
@@ -40,10 +44,19 @@ export class ConvertOptionsComponent {
     this.visible = false;
   }
   showAlert() {
-    this.warningMessage =  "<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>";
+    this.warningMessage = "<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>";
     this.alertType = AlertType.WarningNextLine;
     this.showOrNotShow = true;
-    this.showClose = false;  
+    this.showClose = false;
+  }
+
+  getButtonContent() {
+    if (this.componentTitle == "Convert System") {
+      this.btnContent = "Convert";
+    }
+    else {
+      this.btnContent = "Place";
+    }
   }
 
   onRetainValueChanged(event: any) {
