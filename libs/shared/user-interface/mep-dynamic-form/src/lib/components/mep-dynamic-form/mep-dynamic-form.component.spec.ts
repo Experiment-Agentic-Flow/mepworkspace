@@ -4,7 +4,7 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { FormlyForm } from '@ngx-formly/core';
 import { MockComponent } from 'ng-mocks';
-import { FieldsService } from '../../services/fields.service';
+import { FieldsService } from '../../../../../../../hcui/takeoff/hvac/feature/src/lib/services/fields.service';
 
 describe('MepDynamicFormComponent', () => {
   let component: MepDynamicFormComponent;
