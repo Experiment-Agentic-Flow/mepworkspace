@@ -646,7 +646,7 @@ namespace hcui_e2e.Steps.ContentSearch
 
     private void AssertHelperforDrilldown(EstimateLineItemData contentIndustry)
     {
-      Assert.Equal(contentIndustry.CatalogNumber, _contentSearchPage.CatalougeNumber());
+      Assert.Equal(contentIndustry.CatalogNumber, _contentSearchPage.CatalogNumber());
 
       Assert.Equal(contentIndustry.Size, _contentSearchPage.Size());
 

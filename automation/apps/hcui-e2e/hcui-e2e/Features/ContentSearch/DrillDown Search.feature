@@ -2,8 +2,6 @@ Feature: DrilldownSearch
 
 	Tests for Drilldown search
 
-  Drilldown search   
-
 @contentSearch
 Scenario: Drilldown Search a length based Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
