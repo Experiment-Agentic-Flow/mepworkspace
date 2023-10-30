@@ -2,8 +2,10 @@ import { Route } from '@angular/router';
 import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import { CableOldComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.old.component';
-import { SupplyFrequencyComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-frequency/supply-frequency.component';
-import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
+import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
+import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
+import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
+import { CableOverviewComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-overview/cable-overview.component';
 import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
 import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
@@ -57,5 +59,15 @@ export const appRoutes: Route[] = [
       routeTranslationKey: 'cableold',
       component: CableOldComponent
     },
+  },
+  {
+    path: 'cable/:projectId/:cableId',
+    //loadChildren: () => import('libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component').then((m) => m.CableComponent),
+    component: CableComponent,
+    children : [
+      { path: "overview", component: CableOverviewComponent },
+      { path: "details", component: CableDetailsComponent },
+      { path: "grouping", component: CableGroupingComponent },
+    ],
   }
 ];
