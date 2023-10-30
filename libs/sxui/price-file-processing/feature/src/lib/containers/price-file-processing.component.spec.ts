@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PriceFileProcessingComponent } from './price-file-processing.component';
 
 describe('PriceFileProcessingComponent', () => {
@@ -16,14 +15,13 @@ describe('PriceFileProcessingComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PriceFileProcessingComponent, MockComponent(MEPGridComponent)],
+      declarations: [PriceFileProcessingComponent],
       imports: [TranslocoTestingModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } }},
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
       ]
-
     })
     .compileComponents();
 
@@ -32,8 +30,7 @@ describe('PriceFileProcessingComponent', () => {
     fixture.detectChanges();
   });
 
-
-describe('onUploadClick', () => {
+  describe('onUploadClick', () => {
     it(`should open upload popup`, () => {
       const fixture = TestBed.createComponent(PriceFileProcessingComponent);
       const component = fixture.componentInstance;

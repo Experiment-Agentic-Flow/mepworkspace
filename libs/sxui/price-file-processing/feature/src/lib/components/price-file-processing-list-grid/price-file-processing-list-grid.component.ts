@@ -21,7 +21,7 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   priceFileProcessingListDataSource: DataSource;
-  priceFileProcessingList:PriceFileProcessing[] = mockData.priceFileProcessingMockData;
+  priceFileProcessingList: PriceFileProcessing[] = mockData.priceFileProcessingMockData;
   isPriceFileUploadPopupVisible$: Observable<boolean>;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   private countPriceFile: MEPToolbarItem = {
@@ -74,13 +74,12 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
       'priceFileProcessing.priceFileProcessingListGrid.noData'
     )}`;
     this.gridOptions.onContentReady = (e) => {
-       this.countPriceFile.text = `${e.component.getDataSource().items().length} Price File`;
-       this.gridOptions.toolbarOptions.items = [this.countPriceFile];
-
+      this.countPriceFile.text = `${e.component.getDataSource().items().length} Price File`;
+      this.gridOptions.toolbarOptions.items = [this.countPriceFile];
     };
   }
 
- ngAfterViewInit() {
+  ngAfterViewInit() {
     if (this.mepGrid?.dxGrid?.instance) {
       this.mepGrid.dxGrid.instance.clearFilter();
     }

@@ -1,15 +1,14 @@
 @import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep .price-file-list-grid-container {
-   height: calc(100vh - 158px);
-   box-sizing: border-box;
-   display: flex;
-   flex-direction: column;
+  height: calc(100vh - 158px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
- :host ::ng-deep .dx-toolbar-items-container{
+:host ::ng-deep .dx-toolbar-items-container {
   border: 1px solid $col_gray_11;
-
 }
 
 ::ng-deep .custom-column-chooser-btn {
@@ -17,9 +16,9 @@
 }
 
 :host ::ng-deep #priceFileProcessingListGrid {
-    flex-grow: 1;
-    padding-top: 1px;
-    overflow-y: auto;
+  flex-grow: 1;
+  padding-top: 1px;
+  overflow-y: auto;
 
   .dx-datagrid-text-content {
     font-family: $sans-serif;
@@ -168,7 +167,6 @@
 .countPriceFile {
   padding: 8px 0px 8px 0px;
 }
-
 
 .dx-datagrid-text-content {
   font-family: $sans-serif;

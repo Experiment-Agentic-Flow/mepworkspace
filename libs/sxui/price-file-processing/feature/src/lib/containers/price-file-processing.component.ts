@@ -1,6 +1,6 @@
-import { Component } from "@angular/core";
-import { PriceFileProcessingFacade } from "@hcworkspace/sxui/price-file-processing/data-access";
-import { PriceFileUploadPopupRequest } from "@hcworkspace/sxui/price-file-processing/model";
+import { Component } from '@angular/core';
+import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
+import { PriceFileUploadPopupRequest } from '@hcworkspace/sxui/price-file-processing/model';
 
 @Component({
   selector: 'mep-price-file-processing',
