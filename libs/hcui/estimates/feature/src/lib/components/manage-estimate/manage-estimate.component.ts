@@ -69,7 +69,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   createNewProjectOption: ProjectResponse;
   isFormSubmitted = false;
   private selectedIndustries = [];
-  allEstimates: Estimate[] = [];
   selectedEstimate: Estimate;
   doNotCopyFromEstimateOption: Estimate;
   featureDuplicateEstimate: boolean;
@@ -126,7 +125,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     };
 
     this.doNotCopyFromEstimateOption = <any>{
-      name: "Do not copy from Estimate"
+      name: this.translocoService.translateObject('mepEstimates.estimates.doNotCopy'),
     };
 
   }
@@ -175,13 +174,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       )
       .subscribe((ffData) => {
         this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
-      });
-
-    this.estimateFacade.allEstimates$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((allEstimates) => {
-        const estimatesCopy = cloneDeep(allEstimates);
-        this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));;
       });
   }
 
@@ -274,7 +266,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (this.isProjectSelectionEnabled) {
       this.selectedProject = this.createNewProjectOption;
     }
-    this.selectedEstimate = this.doNotCopyFromEstimateOption;
+
+    if(this.isEstimateSelectionEnabled) {
+      this.selectedEstimate = this.doNotCopyFromEstimateOption;
+    }
   }
 
   onShowing() {
@@ -509,8 +504,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.selectedProject = this.createNewProjectOption;
   }
 
-  onDoNotCopyFromEstimateOptionClicked(event) {
-    event.preventDefault()
+  onDoNotCopyFromEstimateOptionClicked() {
     this.selectedEstimate = this.doNotCopyFromEstimateOption;
   }
 

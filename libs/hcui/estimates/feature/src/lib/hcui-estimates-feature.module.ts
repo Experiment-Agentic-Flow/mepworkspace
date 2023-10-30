@@ -40,6 +40,7 @@ import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeLoader } from './transloco.scope';
+import { SelectEstimateComponent } from './components/select-estimate/select-estimate.component';
 
 @NgModule({
   imports: [
@@ -73,7 +74,13 @@ import { featureScopeLoader } from './transloco.scope';
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
   ],
-  declarations: [EstimatesComponent, ManageEstimateComponent, HcuiEstimateGridComponent, DuplicateEstimateComponent],
+  declarations: [
+    EstimatesComponent,
+    ManageEstimateComponent,
+    HcuiEstimateGridComponent,
+    DuplicateEstimateComponent,
+    SelectEstimateComponent,
+  ],
   exports: [EstimatesComponent, ManageEstimateComponent],
   providers: [
     EstimatesResolverService,

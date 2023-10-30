@@ -63,27 +63,12 @@
           </div>
 
           <div class="form-group" *ngIf="featureDuplicateEstimate && isEstimateSelectionEnabled">
-            <label class="theme-input-label">Create From Estimate</label>
-              <ng-select
-                #estimateSelector
-                id="copyEstimate"
-                class="estimate-select"
-                [items]="allEstimates"
-                [(ngModel)]="selectedEstimate"
-                [ngModelOptions]="{ standalone: true }"
-                bindLabel="name"
-                [multiple]="false"
-                [clearable]="false"
-                [searchable]="true"
-                (change)="onEstimateSelectionChanged($event)"
-              >
-                <ng-template ng-footer-tmp>
-                  <button id="btnDoNotCopyFromEstimateOption" class="theme-button-ghost" (click)="onDoNotCopyFromEstimateOptionClicked($event)">
-                    <i class="ticons ticons-add small-icon"></i>
-                    <span> Do not copy from Estimate </span>
-                  </button>
-                </ng-template>
-              </ng-select>
+            <label class="theme-input-label">{{t('mepEstimates.estimates.createFromEstimate')}}</label>
+            <mep-select-estimate
+              [selectedEstimate]="selectedEstimate"
+              (notCopyFromEstimateOptionClicked)="onDoNotCopyFromEstimateOptionClicked()"
+              (estimateSelectionChanged)="onEstimateSelectionChanged($event)"
+            ></mep-select-estimate>
           </div>
 
           <div>
