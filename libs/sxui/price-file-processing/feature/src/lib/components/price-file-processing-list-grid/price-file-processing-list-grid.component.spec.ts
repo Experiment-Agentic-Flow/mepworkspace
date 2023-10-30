@@ -6,7 +6,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
-import { PriceFileProcessingTranslocoLoadService } from '../../price-file-processing-transloco-load.service';
 import { of } from 'rxjs';
 
 describe('PriceFileProcessingListGridComponent', () => {
@@ -18,10 +17,6 @@ describe('PriceFileProcessingListGridComponent', () => {
   });
 
   beforeEach(async () => {
-    const priceFileProcessingTranslocoLoadServiceStub = MockService(PriceFileProcessingTranslocoLoadService, {
-      isTranslationLoaded$: of(true),
-    });
-
     await TestBed.configureTestingModule({
       declarations: [PriceFileProcessingListGridComponent, MockComponent(MEPGridComponent)],
       imports: [TranslocoTestingModule],
@@ -29,7 +24,6 @@ describe('PriceFileProcessingListGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } }},
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
-        { provide: PriceFileProcessingTranslocoLoadService, useFactory: () => priceFileProcessingTranslocoLoadServiceStub }
       ]
 
     })
@@ -139,14 +133,27 @@ describe('PriceFileProcessingListGridComponent', () => {
       const countPriceFileElement = fixture.debugElement.query(By.css('.countPriceFile')).nativeElement;
       expect(countPriceFileElement.innerText).toEqual('3 Price File');
     });
-  });
 
-  describe('onUploadClick', () => {
-    it(`should open upload popup`, () => {
-      const fixture = TestBed.createComponent(PriceFileProcessingListGridComponent);
-      const component = fixture.componentInstance;
-
-      component.onUploadClick();
+    it('should clear the filter on the grid instance', () => {
+      const dxGridSpy = jasmine.createSpyObj('dxDataGridComponent', ['setHost', 'clearFilter']);
+      dxGridSpy.instance = {
+        getDataSource() {
+          return {
+            store: () => ({
+              load: () => Promise.resolve([]),
+            }),
+          };
+        },
+      };
+  
+      component.mepGrid = {
+        dxGrid: {
+          instance: dxGridSpy
+        }
+      } as any;
+  
+      component.ngAfterViewInit();
+      expect(component.mepGrid?.dxGrid?.instance?.clearFilter).toHaveBeenCalled();
     });
   });
 });
