@@ -1,14 +1,10 @@
 @import 'trimbleThemes/theme.scss';
 
-.price-file-processing-container{
-  height:100%;
-  background-color: $col-white;
-}
-
 :host ::ng-deep .price-file-processing-wrapper {
-  padding: 16px;
-  background-color: $col-white;
-  height: calc(100vh - 180px);
+    padding: 16px 16px 0;
+    background-color: $col-white;
+    box-sizing: border-box;
+
  .header {
    font-family: $sans-serif;
    font-style: normal;
