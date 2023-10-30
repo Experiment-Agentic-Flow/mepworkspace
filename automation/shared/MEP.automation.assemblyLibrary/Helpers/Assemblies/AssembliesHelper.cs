@@ -1,12 +1,12 @@
-using ctui_e2e.Helpers.AssemblyBuilder;
-using ctui_e2e.Pages.Assemblies;
-using ctui_e2e.Pages.AssemblyBuilder;
+using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
+using MEP.automation.assemblyLibrary.Pages.Assemblies;
+using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using Xunit;
 
-namespace ctui_e2e.Helpers.Assemblies
+namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
 {
   public class AssembliesHelper : BasePageModel
   {
