@@ -61,6 +61,7 @@ describe('PdfLoader', () => {
 
       const result = await pdfLoader.loadPdfPage('url1', 1, callback);
 
+      expect(callback).toHaveBeenCalledWith(pdfPageProxy);
       expect(result).toBe(callbackResult);
     });
 
@@ -134,6 +135,7 @@ describe('PdfLoader', () => {
 
       const result = await pdfLoader.loadPdfDoc('url1', callback);
 
+      expect(callback).toHaveBeenCalledWith(pdfDocumentProxy);
       expect(result).toBe(callbackResult);
     });
 
