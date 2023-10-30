@@ -52,7 +52,6 @@ import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphic
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { DetachPrimaryDrawingButtonComponent } from './components/detach-primary-drawing-button/detach-primary-drawing-button.component';
 import { RouterModule } from '@angular/router';
 
 @NgModule({
@@ -119,9 +118,8 @@ import { RouterModule } from '@angular/router';
     OverlaySettingsComponent,
     RenameDrawingMenuComponent,
     RenameDrawingComponent,
-    DetachPrimaryDrawingButtonComponent
   ],
-  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent, DetachPrimaryDrawingButtonComponent],
+  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [
     DetachedGraphicalTakeoffStore,
     {

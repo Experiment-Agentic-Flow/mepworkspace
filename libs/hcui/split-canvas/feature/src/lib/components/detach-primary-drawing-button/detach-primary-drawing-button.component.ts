@@ -29,8 +29,6 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log('!!!!!!!!!!!!!!!!! DetachPrimaryDrawingButtonComponent initialized.');
-
     this.detachedWindowService.isPrimaryDrawingWindowDetached$.subscribe((isDetached) => {
       this.isPrimaryDrawingWindowDetached = isDetached;
     });
