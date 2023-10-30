@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, Output  } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
-import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
-
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 @Component({
   selector: 'sysque-import-schedule',
   templateUrl: './import-schedule.component.html',
