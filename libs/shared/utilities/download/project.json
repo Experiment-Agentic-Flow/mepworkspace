@@ -8,10 +8,9 @@
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "outputs": ["{workspaceRoot}/testreports/{projectRoot}"],
       "options": {
-        "jestConfig": "libs/shared/utilities/download/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/shared/utilities/download/jest.config.ts"
       },
       "configurations": {
         "ci": {
