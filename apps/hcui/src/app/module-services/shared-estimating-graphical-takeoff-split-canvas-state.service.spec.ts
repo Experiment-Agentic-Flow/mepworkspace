@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { SharedEstimatingGraphicalTakeoffUiStateService } from './shared-estimating-graphical-takeoff-ui-state.service';
+import { SharedEstimatingGraphicalTakeoffUiStateService } from './shared-estimating-graphical-takeoff-split-canvas-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffUiStateService', () => {
   let licenseFacade: LicenseFacade;

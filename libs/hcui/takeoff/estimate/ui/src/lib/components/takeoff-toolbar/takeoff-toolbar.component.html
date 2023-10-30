@@ -110,10 +110,7 @@
     </div>
 
     <div *dxTemplate="let data of 'combinePrimaryDrawingButtonTemplate'">
-      <mep-detach-primary-drawing-button
-        id="detachPrimaryDrawingButton"
-        (primaryDrawingCombined)="onPrimaryDrawingCombined()"
-      ></mep-detach-primary-drawing-button>
+      <router-outlet name="mep-split-canvas"></router-outlet>
     </div>
   </dx-toolbar>
 </div>

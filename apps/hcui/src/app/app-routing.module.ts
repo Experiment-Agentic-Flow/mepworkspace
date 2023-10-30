@@ -58,6 +58,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
+import { DetachPrimaryDrawingButtonComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature'
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -504,6 +505,11 @@ const appRoutes: Routes = [
     path: '',
     component: McaaUserSettingComponent,
     outlet: 'mep-user-settings-menu-custom-content',
+  },
+  {
+    path: '',
+    component: DetachPrimaryDrawingButtonComponent,
+    outlet: 'mep-split-canvas',
   },
 ];
 

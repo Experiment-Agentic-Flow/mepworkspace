@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, TemplateRef } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -45,6 +45,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
+  @ViewChild('btnDetachCanvasTemplate') myTemplate: TemplateRef<any>;
 
   activeBottomPanel: TakeoffBottomPanelType;
   activeDrawing: any = {}; //Needed here

@@ -1,4 +1,5 @@
 <div id="drawing-tabs-container">
+  <router-outlet name="mep-split-canvas" ></router-outlet>
   <mep-drawing-tab
     #drawingTab
     *ngFor="let tab of tabs"
@@ -7,11 +8,11 @@
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-drawing-tab>
-  <mep-detach-primary-drawing-button
+  <!-- <mep-detach-primary-drawing-button
     [activeDrawingId]="activeDrawing?.id"
     [allowDetachPrimaryDrawing]="true"
     (primaryDrawingDetached)="onPrimaryDrawingDetached()"
-  ></mep-detach-primary-drawing-button>
+  ></mep-detach-primary-drawing-button> -->
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
   <mep-main-graphical-takeoff-toolbar
