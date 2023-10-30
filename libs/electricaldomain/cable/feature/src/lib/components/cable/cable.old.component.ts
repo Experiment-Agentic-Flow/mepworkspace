@@ -12,8 +12,8 @@ import { CableLengthComponent } from '../cable-length/cable-length.component';
 
 @Component({
   selector: 'mep-cable-old',
-  templateUrl: './cable.component.html',
-  styleUrls: ['./cable.component.scss'],
+  templateUrl: './cable.old.component.html',
+  styleUrls: ['./cable.old.component.scss'],
 })
 export class CableOldComponent implements OnInit {
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, private route: ActivatedRoute) {
