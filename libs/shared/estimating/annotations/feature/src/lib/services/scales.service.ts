@@ -19,7 +19,6 @@ export class ScalesService {
   constructor(private stateService: StateService, private isometricScaleService: IsometricScalesService) {
     this.scales$ = combineLatest([
       combineLatest([
-        this.stateService.allScales$,
         this.stateService.allNewScales$,
         this.stateService.allCalibratedScales$,
       ]),

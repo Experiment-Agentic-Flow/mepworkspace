@@ -63,7 +63,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   ActiveCanvasService,
@@ -201,26 +201,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         },
       ] as Drawing[]),
-      allScales$: of([
-        {
-          id: 'scale1',
-          name: "1' = 10 feet",
-          screenLength: 1.0,
-          screenUoM: {
-            id: '5786b056abcf3357ba547080',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false,
-          },
-          drawingLength: 10.0,
-          drawingUoM: {
-            id: '57868145abcf3357ba547073',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false,
-          },
-        },
-      ]),
       allLayers$: of([]),
       selectedDrawing$: new BehaviorSubject<Drawing>({
         id: 'mockDrawingId1',
@@ -1674,31 +1654,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
       expect(component.currentScale).toEqual({ id: 'test-scale-1' });
     });
-
-    it('isMetric is true if the scales$ unit of measure is metric', () => {
-      stateService.allScales$ = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
-
-      createComponent().ngOnInit();
-
-      expect(component.isMetric).toBeTruthy();
-    });
-
-    it('isMetric is false if the scales$ unit of measure is not metric', () => {
-      stateService.allScales$ = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
-
-      createComponent().ngOnInit();
-
-      expect(component.isMetric).toBeFalsy();
-    });
-
-    it('isMetric is false if the scales$ does not have a 0th element', () => {
-      spyOnAllFunctions(console);
-      stateService.allScales$ = of([]);
-
-      createComponent().ngOnInit();
-
-      expect(component.isMetric).toBeFalsy();
-    });
   });
 
   describe('setCanRotate', () => {
@@ -2174,6 +2129,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         const estimate: Estimate = <any>{
           id: 'id',
           name: 'estimateName',
+          measurementSystem: MeasurementSystem.MetricScale
         };
 
         stateService.selectedEstimate$ = of(estimate);
@@ -2181,6 +2137,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.ngOnInit();
         fixture.detectChanges();
         expect(component.selectedEstimateName).toEqual('estimateName');
+        expect(component.knownLength.uom.isMetric).toEqual(true);
       });
 
       describe('toggleAddersAndElevations command', () => {
@@ -3612,34 +3569,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.pendingWorkspaceCalibration).toBe(data);
         expect(component.startCalibration).toHaveBeenCalled();
       });
-    });
-  });
-
-  describe('knownLength', () => {
-    it('if scales are available, uom should follow first scale', () => {
-      stateService.allScales$ = of([
-        {
-          drawingUoM: { isMetric: true, abbreviation: 'm', name: 'Test Metric UoM', id: 'test-metric-uom' },
-        } as Scale,
-      ]);
-
-      createComponent();
-
-      expect(component.knownLength.uom).toEqual({
-        isMetric: true,
-        abbreviation: 'm',
-        name: 'Test Metric UoM',
-        id: 'test-metric-uom',
-      });
-    });
-
-    it('if scales are not available, uom should use default value', () => {
-      spyOnAllFunctions(console);
-      stateService.allScales$ = of([]);
-
-      createComponent();
-
-      expect(component.knownLength.uom).toEqual(defaultKnownLength.uom);
     });
   });
 

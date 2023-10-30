@@ -10,7 +10,6 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
-  abstract allScales$: Observable<Scale[]>;
   abstract allLayers$: Observable<LayerNode[]>;
   abstract allNewScales$: Observable<Scale[]>;
   abstract allCalibratedScales$: Observable<Scale[]>;

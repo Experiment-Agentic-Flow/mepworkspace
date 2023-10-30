@@ -12,7 +12,6 @@ describe('ScalesService', () => {
 
   beforeEach(() => {
     stateServiceStub = <any>{
-      allScales$: of([]),
       allNewScales$: of([]),
       allCalibratedScales$: of([]),
       selectedDrawing$: of(<any>{}),
@@ -44,8 +43,6 @@ describe('ScalesService', () => {
 
   describe('scales$', () => {
     beforeEach(() => {
-      const oldScalesMock = <any>[{ id: 'old-scaleId', name: 'old-scale-name', drawingUoM: { isMetric: true } }];
-      const oldScalesMock$ = of(oldScalesMock);
       stateServiceStub.isMetric$ = of(true);
       const newScalesMock = <any[]>[
         {
@@ -61,7 +58,6 @@ describe('ScalesService', () => {
       ];
       const newScalesMock$ = of(newScalesMock);
       stateServiceStub.allNewScales$ = newScalesMock$;
-      stateServiceStub.allScales$ = oldScalesMock$;
       stateServiceStub.allCalibratedScales$ = of([]);
     });
 
@@ -174,7 +170,6 @@ describe('ScalesService', () => {
 
       beforeEach(() => {
         stateServiceStub.allNewScales$ = of(testScalesSortMock);
-        stateServiceStub.allScales$ = of([]);
         stateServiceStub.allCalibratedScales$ = of(testCalibratedScalesMock);
         stateServiceStub.selectedDrawing$ = of(<any>{});
         stateServiceStub.isMetric$ = of(false);
@@ -444,7 +439,6 @@ describe('ScalesService', () => {
 
     beforeEach(() => {
       stateServiceStub.allNewScales$ = of(testScalesSortMock);
-      stateServiceStub.allScales$ = of(testOldScalesSortMock);
       stateServiceStub.allCalibratedScales$ = of(testCalibratedScalesSortMock);
       stateServiceStub.selectedDrawing$ = of(<any>{});
     });
@@ -534,7 +528,6 @@ describe('ScalesService', () => {
 
     beforeEach(() => {
       stateServiceStub.allNewScales$ = of(testScalesSortMock);
-      stateServiceStub.allScales$ = of([]);
       stateServiceStub.allCalibratedScales$ = of(testCalibratedScalesMock);
       stateServiceStub.selectedDrawing$ = of(<any>{});
     });

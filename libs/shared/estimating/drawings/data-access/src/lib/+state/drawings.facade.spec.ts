@@ -155,36 +155,6 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('allScales$', () => {
-    it('should provide all scales for the estimate', () => {
-      const calculatedScale = {
-        identifier: {},
-        screenLength: 0,
-        drawingLength: 0,
-        screenUoM: { id: '', name: '', abbreviation: '', isMetric: true },
-        drawingUoM: { id: '', name: '', abbreviation: '', isMetric: true },
-        name: '',
-        id: '',
-        drawingId: 'drawing-id',
-        order: 0,
-        scaleType: 1,
-      };
-      const scalelist: Scale[] = new Array<Scale>();
-
-      scalelist.push(calculatedScale);
-
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
-      store.overrideSelector(drawingsQuery.getLoadedScales, scalelist);
-      store.overrideSelector(drawingsQuery.getSelectedId, 'drawing-id');
-
-      const subject = TestBed.inject(DrawingsFacade);
-      const emits = [];
-      subject.allScales$.subscribe((scales) => emits.push(scales));
-      expect(emits[0]).toEqual(<Scale[]>scalelist);
-    });
-  });
-
   describe('isLoadDrawingsWithAnnotationsSuccess$', () => {
     it('should provide the success status of the process to fetch drawings with annotations', () => {
       const store = TestBed.inject(MockStore);
