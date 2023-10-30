@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, Output  } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output  } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
+import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -20,9 +21,13 @@ export class ImportScheduleComponent {
   selectedFileName: string;
   scheduleName: string = '';
   isImportButtonDisabled: boolean = true;
+  isScheduleNameValid: boolean = true;
   warningMessage: string;
-  alertHeight = 350;
-  nonAlertHeight = 298;
+  alertType: string;
+  alertHeight = 338;
+  nonAlertHeight = 282;
+
+  constructor(private cd: ChangeDetectorRef) { }
 
   onFileSelected(event: any) {
     const allowedExtensions = ['.xls', '.xlsx'];
@@ -35,7 +40,7 @@ export class ImportScheduleComponent {
       // Disable the Import button
       this.validateImportButton();
       // Show a toast notification with an error message
-      this.showAlert();
+      this.showAlert('<b>Alert</b>&nbsp Please select a valid Excel file', AlertType.Warning);
     } else {
       this.selectedFileName = file.name;
       this.validateImportButton();
@@ -48,17 +53,27 @@ export class ImportScheduleComponent {
   }
 
   validateImportButton() {
-    this.isImportButtonDisabled = !this.selectedFileName || !/^[a-zA-Z]/.test(this.scheduleName);
+    this.isScheduleNameValid = /^[a-zA-Z]/.test(this.scheduleName); 
+    this.isImportButtonDisabled = !this.selectedFileName || !this.isScheduleNameValid;
+    if(!this.isScheduleNameValid) {
+      this.showAlert('<b>Hint</b>&nbsp Name must start with alphabetic character', AlertType.Info);
+    } 
+    if(this.scheduleName.trim() === '' || this.isScheduleNameValid){
+      this.hideAlert();
+    }
   }
 
-  showAlert() {
-    this.warningMessage = 'Alert Please select a valid Excel file';
+  showAlert(message: string, alertType: string) {
     this.height = this.alertHeight;
+    this.warningMessage = message;
+    this.alertType = alertType;
+    this.cd.detectChanges();
   }
 
   hideAlert() {
     this.warningMessage = '';
     this.height = this.nonAlertHeight;
+    this.cd.detectChanges();
   }
 
   closeWindow() {
