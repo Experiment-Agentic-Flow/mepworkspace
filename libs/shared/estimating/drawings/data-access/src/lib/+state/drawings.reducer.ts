@@ -24,7 +24,6 @@ export interface DrawingsState {
   calibratedDrawingScale?: Scale;
   selectedUoMId?: string;
   loaded: boolean; // has the Drawings list been loaded
-  scalesLoaded: boolean;
   uomsLoaded: boolean;
   error?: any; // last none error (if any)
   busy?: boolean;
@@ -53,7 +52,6 @@ export const initialState: DrawingsState = {
   loaded: false,
   scales: [],
   uoms: [],
-  scalesLoaded: false,
   uomsLoaded: false,
   selectedDrawingScaleId: null,
 
@@ -477,7 +475,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         uoms: action.payload,
-        scalesLoaded: true,
+        uomsLoaded: true,
       };
       break;
     }

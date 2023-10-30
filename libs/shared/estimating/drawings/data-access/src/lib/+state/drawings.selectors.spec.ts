@@ -64,7 +64,6 @@ describe('Drawings Selectors', () => {
         error: ERROR_MSG,
         loaded: true,
         uomsLoaded: true,
-        scalesLoaded: true,
         convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
         selectedDrawingScaleId: 'vidi',
         calibratedDrawingScale: createScales('vici'),
@@ -311,22 +310,6 @@ describe('Drawings Selectors', () => {
     });
   });
 
-  describe('getLoadedScales()', () => {
-    it('should return the list of scales', () => {
-      const results = drawingsQuery.getLoadedScales(storeState);
-
-      expect(results.length).toEqual(2);
-      expect(results[0].id).toEqual('veni');
-    });
-
-    it('should return an empty list', () => {
-      storeState.drawings.scalesLoaded = false;
-      const results = drawingsQuery.getLoadedScales(storeState);
-
-      expect(results.length).toEqual(0);
-    });
-  });
-
   it('getSelectedScaleId() should return the selected drawing scale ID', () => {
     const result = drawingsQuery.getSelectedScaleId(storeState);
 
@@ -347,15 +330,6 @@ describe('Drawings Selectors', () => {
       const result = drawingsQuery.getActiveDrawingScale(storeState);
 
       expect(result.id).toEqual('vidi');
-    });
-
-    it('should return undefined', () => {
-      storeState.drawings.selectedId = undefined;
-      storeState.drawings.scalesLoaded = false;
-
-      const result = drawingsQuery.getActiveDrawingScale(storeState);
-
-      expect(result).toBeUndefined();
     });
 
     it('should return the scale directly from the drawing if it exists', () => {
@@ -421,7 +395,6 @@ describe('Drawings Selectors', () => {
 
     it('should return undefined', () => {
       storeState.drawings.selectedDrawingScaleId = undefined;
-      storeState.drawings.scalesLoaded = false;
 
       const result = drawingsQuery.getSelectedDrawingScale(storeState);
 
