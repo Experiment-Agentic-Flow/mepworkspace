@@ -223,19 +223,12 @@ describe('BomListGridComponent', () => {
       expect(mepGrid.gridOptions.noDataText).toEqual('en.procurementProjects.projectDetails.bomListGrid.noData');
     });
 
-    it('should handle create new bom click from the toolbar and set previous route', () => {
-      const router = TestBed.inject(Router);
-
+    it('should handle create new bom click from the toolbar', () => {
       spyOn(component, 'onCreateNewBomClicked')
-      spyOnProperty(router, 'url', 'get').and.returnValue('/projects');
-
       createBomToolbarItem.itemClicked({});
 
       fixture.detectChanges();
 
-      let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
-
-      expect(previousRoute.route).toEqual("/projects");
       expect(component.onCreateNewBomClicked).toHaveBeenCalled();
     });
 
