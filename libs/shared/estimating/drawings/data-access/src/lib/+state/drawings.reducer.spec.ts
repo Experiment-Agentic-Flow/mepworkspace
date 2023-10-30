@@ -829,13 +829,13 @@ describe('Drawings Reducer', () => {
       expect(result.drawingsList[2]).toBe(drawingsList[2]);
     });
 
-    it('UnitsOfMeasurementLoaded - should set the UOMS and update scales loaded', () => {
+    it('UnitsOfMeasurementLoaded - should set the UOMS and update uoms loaded', () => {
       const uoms: any = [{ id: 'abc' }, { id: 'abc' }];
       const action = new UnitsOfMeasurementLoaded(uoms);
       const result: DrawingsState = drawingsReducer(initialState, action);
 
       expect(result.uoms.length).toBe(2);
-      expect(result.scalesLoaded).toBe(true);
+      expect(result.uomsLoaded).toBe(true);
     });
 
     it('SelectDrawingIds - should set the selectedDrawingIds', () => {
