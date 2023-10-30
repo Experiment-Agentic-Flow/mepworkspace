@@ -178,7 +178,7 @@ class SupplyComponentPositioner implements IComponentPositioner{
   height: number = 50;
   constructor(private supply: SupplyView){}
   calculateWidth(networkComponents: NetworkComponent[]): void {
-    this.width = Math.max(50, NetworkComponent.totalWidth(networkComponents, 25));
+    this.width = Math.max(50, NetworkComponent.totalWidth(networkComponents, 50));
   }
   updatePosition(originX: number, originY: number):void{
     this.supply.position = new Position(originX + (this.width * 0.5), originY + 50);
@@ -200,7 +200,7 @@ class CableComponentPositioner implements IComponentPositioner{
   height: number = 100;
   constructor(private cable: CableView){}
   calculateWidth(networkComponents: NetworkComponent[]): void {
-    this.width = Math.max(50, NetworkComponent.totalWidth(networkComponents, 25));
+    this.width = Math.max(50, NetworkComponent.totalWidth(networkComponents, 50));
   }
   updatePosition(originX: number, originY: number):void{
     this.cable.positions = [];
@@ -213,7 +213,7 @@ class DistributionBoardComponentPositioner implements IComponentPositioner{
   height: number = 100;
   constructor(private distributionBoard: DistributionBoardView){}
   calculateWidth(networkComponents: NetworkComponent[]): void {
-    this.width = Math.max(200, NetworkComponent.totalWidth(networkComponents, 25));
+    this.width = Math.max(200, NetworkComponent.totalWidth(networkComponents, 50));
   }
   updatePosition(originX: number, originY: number):void{
     this.distributionBoard.startPosition = new Position(originX, originY + 50);
