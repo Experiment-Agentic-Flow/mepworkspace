@@ -2,7 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
-namespace ctui_e2e.Pages.AssemblyBuilder
+namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 {
   public class AssemblyBuilderPage : BasePageModel
   {
@@ -38,6 +38,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     public void ClickAssemblyItem() => ActionsHelper.Click(_byAssemblyItem);
 
     public void ClickAssemblyNameInput() => ActionsHelper.Click(_byAssemblyNameInput);
+
     public void ClickLeaveButton() => ActionsHelper.Click(_byLeaveButton);
 
     public void ClickClearAssemblyNameButton() => ActionsHelper.Click(_byClearAssemblyNameButton);
@@ -45,6 +46,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     public void ClickClearQuantityButton() => ActionsHelper.Click(_byClearQuantityButton);
 
     public void ClickCloseAssembly() => ActionsHelper.Click(_byCloseAssemblyButton);
+
     public void ClickCloseDialogAssemblyButton() => ActionsHelper.Click(_byCloseDialogAssemblyButton);
 
     public void ClickContentSearchInput() => ActionsHelper.Click(_byContentSearchInput);
@@ -54,6 +56,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     public void ClickSaveAssembly() => ActionsHelper.Click(_bySaveAssemblyButton);
 
     public void ClickSearchItem() => ActionsHelper.Click(_bySearchItemButton);
+
     public void ClickStayButton() => ActionsHelper.Click(_byStayButton);
 
     public void ClickQuantityInput() => ActionsHelper.Click(_byQuantityInput);

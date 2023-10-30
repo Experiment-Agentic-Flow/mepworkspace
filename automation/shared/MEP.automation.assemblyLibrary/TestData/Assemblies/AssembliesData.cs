@@ -1,8 +1,6 @@
 using Newtonsoft.Json;
-using System;
-using System.IO;
 
-namespace ctui_e2e.TestData.AssembliesData
+namespace MEP.automation.assemblyLibrary.TestData.AssembliesData
 {
   public class AssembliesData
   {
