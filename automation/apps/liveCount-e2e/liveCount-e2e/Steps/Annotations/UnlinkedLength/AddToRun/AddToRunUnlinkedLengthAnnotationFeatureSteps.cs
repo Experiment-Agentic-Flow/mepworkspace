@@ -14,30 +14,29 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
   [Binding]
   internal class AddToRunUnlinkedLengthAnnotationFeatureSteps
   {
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
-
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
     private WaitHelper _waitHelper;
 
-    //Annotation Properties Data - Imperial
+    #endregion Private Variables
+
+    #region Data
+
     private AnnotationProperties annotationPropertiesImperialUnlinkedLengthAddToRun1Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/AddToRun/Imperial.json"))[0];
-
-    //Annotation Properties Data - Metric
     private AnnotationProperties annotationPropertiesMetricUnlinkedLengthAddToRun1Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/AddToRun/Metric.json"))[0];
-
     private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-
     private CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
-
-    //Coordinate Data
+    private CanvasCoordinates xy500CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[14];
     private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public AddToRunUnlinkedLengthAnnotationFeatureSteps
      (
@@ -56,6 +55,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator validates the Annotation Properties Side Panel for (.*) unlinked length increased by add to run")]
     public void ThenTheEstimatorValidatesTheAnnotationPropertiesSidePanelForUnlinkedLengthIncreasedByAddToRun(string unitOfMeasure)
@@ -110,10 +111,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
         xy85CanvasCoordinates.yCoord,
       };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _canvasKeyboardShortcutsHelper.AddToRunDefaultKeyboardShortcut();
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);

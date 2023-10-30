@@ -1,0 +1,9 @@
+{
+  "ItemDescription": "Item Description",
+  "ItemType": "Item Type",
+  "Count": "Count",
+  "Width": "Width",
+  "Height": "Height",
+  "Perimeter": "Perimeter",
+  "ElementSurfaceArea": "Element Surface Area"
+}

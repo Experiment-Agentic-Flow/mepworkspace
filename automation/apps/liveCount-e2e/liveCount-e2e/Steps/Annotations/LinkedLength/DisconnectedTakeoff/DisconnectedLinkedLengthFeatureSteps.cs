@@ -16,16 +16,26 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.DisconnectedTakeoff
   [Binding]
   internal class DisconnectedLinkedLengthFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+    #region Private Variables
 
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+
+    #endregion Private Variables
+
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public DisconnectedLinkedLengthFeatureSteps
     (
@@ -41,23 +51,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.DisconnectedTakeoff
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
-    [When(@"the estimator draws a disconnected two segment linked length annotation on default layer with default style")]
-    public void WhenTheEstimatorDrawsADisconnectedTwoSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
-    {
-      int[] xyCoords1 = {
-        //start xy
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
-
-      int[] xyCoords2 = {
-        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
-        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-      };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _debugToolsSidePanelHelper.DrawBasicDisconnectedLinkedAnnotation("Length", xyCoords1, xyCoords2);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-    }
+    #endregion Constructor
 
     [Then(@"the estimator validates the disconnected linked length Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheDisconnectedLinkedLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
@@ -96,7 +90,24 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.DisconnectedTakeoff
       Assert.Equal(expectedDefaultDisconnectedTakeoffData.TotalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal(expectedDefaultDisconnectedTakeoffData.TotalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedDisconnectedTakeoffData.TotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-      
+    }
+
+    [When(@"the estimator draws a disconnected two segment linked length annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsADisconnectedTwoSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      int[] xyCoords1 = {
+        //start xy
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      };
+
+      int[] xyCoords2 = {
+        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+      };
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _debugToolsSidePanelHelper.DrawBasicDisconnectedLinkedAnnotation("Length", xyCoords1, xyCoords2);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
   }
 }

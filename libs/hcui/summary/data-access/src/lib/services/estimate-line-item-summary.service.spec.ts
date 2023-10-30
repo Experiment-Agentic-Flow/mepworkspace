@@ -341,7 +341,6 @@ describe('Estimate Line Item Summary Service', () => {
           labor: 10,
           sizeString: '1',
           unitPrice: 20,
-          priceLaborUnitDisplayValue: '1',
         },
         {
           itemId: '2',
@@ -349,7 +348,6 @@ describe('Estimate Line Item Summary Service', () => {
           labor: 20,
           sizeString: '2',
           unitPrice: 30,
-          priceLaborUnitDisplayValue: '2',
         },
       ];
 
