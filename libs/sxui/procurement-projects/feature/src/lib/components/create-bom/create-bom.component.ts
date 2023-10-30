@@ -8,6 +8,7 @@ import { CreateBomConstants } from '../../assets/constants/create-bom-constants'
 import { Subject } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-app-create-bom',
@@ -71,7 +72,8 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private dialogRef: DialogRef,
     private toastService: MepToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private router: Router
     ) {
    }
 
@@ -130,6 +132,9 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       description: this.bomDescriptionControl.value,
       costCode: this.costCodeControl.value,
     }, this.file, format.source)
+
+    let previousRoute = { route: this.router.url };
+    sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
 
     this.projectsFacade.isCreatedBomDefinitionFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       const bomName = this.bomNameControl.value;
