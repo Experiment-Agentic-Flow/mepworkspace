@@ -45,7 +45,7 @@ describe('AddItemToBomDialogComponent', () => {
     selectProject: (projectId) => {
       return of(projectId);
     },
-    loadBoms: (projectId, pageNumber, pageSize) => {
+    loadBoms: (projectId = '', pageNumber = 1, pageSize = 100) => {
       return of(projectId, pageNumber, pageSize);
     },
     bomSelected: (bom: BomModel) => {
@@ -184,7 +184,7 @@ describe('AddItemToBomDialogComponent', () => {
 
       expect(component.showSpinner).toBeTruthy();
       expect(selectProjectSpy).toHaveBeenCalled();
-      expect(loadBomsSpy).toHaveBeenCalledWith(component.assignedProjectId, 1, 100);
+      expect(loadBomsSpy).toHaveBeenCalledWith(component.assignedProjectId);
     });
   });
 
