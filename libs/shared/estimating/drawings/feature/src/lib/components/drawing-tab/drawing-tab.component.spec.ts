@@ -28,7 +28,6 @@ describe('DrawingTabComponent', () => {
   beforeEach(waitForAsync(() => {
     drawingsFacade = MockService(DrawingsFacade, {
       currentDrawings$: of([]),
-      allScales$: of([]),
       drawingsListFilterText$: of(''),
     });
     spyOnAllFunctions(drawingsFacade);
@@ -87,7 +86,6 @@ describe('DrawingTabComponent', () => {
         { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
         { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
       ]);
-      drawingsFacade.allScales$ = of(<Scale[]>[]);
       drawingsFacade.drawingsListFilterText$ = of('');
       createComponent();
 
@@ -106,7 +104,6 @@ describe('DrawingTabComponent', () => {
         { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
         { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
       ]);
-      drawingsFacade.allScales$ = of(<Scale[]>[]);
       drawingsFacade.drawingsListFilterText$ = of('2');
       createComponent();
 
@@ -122,11 +119,6 @@ describe('DrawingTabComponent', () => {
         { name: 'Drawing1', id: 'drawing-id-1', scaleId: 'scale-id-1' },
         { name: 'Drawing2', id: 'drawing-id-2', scaleId: 'scale-id-2' },
         { name: 'Drawing3', id: 'drawing-id-3', scaleId: 'scale-id-3' },
-      ]);
-      drawingsFacade.allScales$ = of(<Scale[]>[
-        { name: 'Scale1', id: 'scale-id-1' },
-        { name: 'Scale2', id: 'scale-id-2' },
-        { name: 'Scale3', id: 'scale-id-3' },
       ]);
       drawingsFacade.drawingsListFilterText$ = of('');
       createComponent();
@@ -148,11 +140,6 @@ describe('DrawingTabComponent', () => {
         { name: 'Drawing1', id: 'drawing-id-1', scaleId: NOT_SET_SCALE_ID },
         { name: 'Drawing2', id: 'drawing-id-2', scaleId: NOT_SET_SCALE_ID },
         { name: 'Drawing3', id: 'drawing-id-3', scaleId: NOT_SET_SCALE_ID },
-      ]);
-      drawingsFacade.allScales$ = of(<Scale[]>[
-        { name: 'Scale1', id: 'scale-id-1' },
-        { name: 'Scale2', id: 'scale-id-2' },
-        { name: 'Scale3', id: 'scale-id-3' },
       ]);
       drawingsFacade.drawingsListFilterText$ = of('');
       createComponent();
