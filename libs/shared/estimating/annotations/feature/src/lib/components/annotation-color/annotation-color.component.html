@@ -10,10 +10,10 @@
     [colorPicker]="annotationColor"
     [cpPresetColors]="presetColors"
     [value]="annotationColor"
-    [style.background]="newColor"
+    [style.background]="annotationColor"
     [cpToggle]="colorPickerOpen"
     [cpPosition]="'bottom-left'"
-    [cpAlphaChannel]="'disabled'"
+    [cpAlphaChannel]="alphaChannel"
     (colorPickerChange)="onColorPickerChanged($event)"
   />
 </div>
