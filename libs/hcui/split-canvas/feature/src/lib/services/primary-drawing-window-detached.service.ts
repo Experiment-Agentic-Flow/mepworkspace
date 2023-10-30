@@ -4,16 +4,13 @@ import { BehaviorSubject, Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class DetachedWindowService {
+export class PrimaryDrawingWindowDetachedService {
+  //this information will live in state
   private isPrimaryDrawingWindowDetached = new BehaviorSubject<boolean>(false);
   public isPrimaryDrawingWindowDetached$: Observable<boolean> = this.isPrimaryDrawingWindowDetached.asObservable();
 
   constructor() {
     this.getIsPrimaryDrawingWindowDetached();
-  }
-
-  isThisWindowDetached(): boolean {
-    return Boolean(window['stateOptions'] && window['stateOptions'].isDetached);
   }
 
   getIsPrimaryDrawingWindowDetached() {

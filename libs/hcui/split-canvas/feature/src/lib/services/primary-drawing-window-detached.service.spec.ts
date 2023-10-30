@@ -1,24 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { DetachedWindowService } from './detached-window.service';
+import { PrimaryDrawingWindowDetachedService } from './primary-drawing-window-detached.service';
 
-describe('DetachedWindowService', () => {
-  let detachedWindowService: DetachedWindowService;
+describe('PrimaryDrawingWindowDetachedService', () => {
+  let primaryDrawingWindowDetachedService: PrimaryDrawingWindowDetachedService;
   beforeEach(() => {
-    detachedWindowService = TestBed.inject(DetachedWindowService);
-  });
-
-  describe('isThisWindowDetached', () => {
-    [
-      { stateOptions: undefined, expected: false },
-      { stateOptions: {}, expected: false },
-      { stateOptions: { isDetached: false }, expected: false },
-      { stateOptions: { isDetached: true }, expected: true },
-    ].forEach((testCase) => {
-      it(`should return ${testCase.expected} when stateOptions is ${JSON.stringify(testCase.stateOptions)}`, () => {
-        window['stateOptions'] = testCase.stateOptions;
-        expect(detachedWindowService.isThisWindowDetached()).toEqual(testCase.expected);
-      });
-    });
+    primaryDrawingWindowDetachedService = TestBed.inject(PrimaryDrawingWindowDetachedService);
   });
 
   describe('getIsPrimaryDrawingWindowDetached', () => {
@@ -34,10 +20,10 @@ describe('DetachedWindowService', () => {
         window['stateOptions'] = testCase.stateOptions;
 
         let detachResult: boolean = !testCase.expected;
-        detachedWindowService.isPrimaryDrawingWindowDetached$.subscribe((isDetached) => {
+        primaryDrawingWindowDetachedService.isPrimaryDrawingWindowDetached$.subscribe((isDetached) => {
           detachResult = isDetached;
         });
-        detachedWindowService.getIsPrimaryDrawingWindowDetached();
+        primaryDrawingWindowDetachedService.getIsPrimaryDrawingWindowDetached();
 
         expect(detachResult).toEqual(testCase.expected);
       });
@@ -48,10 +34,10 @@ describe('DetachedWindowService', () => {
     [true, false].forEach((testCase) => {
       it(`should emit ${testCase}`, () => {
         let detachResult: boolean = !testCase;
-        detachedWindowService.isPrimaryDrawingWindowDetached$.subscribe((isDetached) => {
+        primaryDrawingWindowDetachedService.isPrimaryDrawingWindowDetached$.subscribe((isDetached) => {
           detachResult = isDetached;
         });
-        detachedWindowService.setIsPrimaryDrawingWindowDetached(testCase);
+        primaryDrawingWindowDetachedService.setIsPrimaryDrawingWindowDetached(testCase);
 
         expect(detachResult).toEqual(testCase);
       });

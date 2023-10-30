@@ -398,9 +398,6 @@
       "@hcworkspace/shared/estimating/user-interface/industry-toolbar": [
         "libs/shared/estimating/user-interface/industry-toolbar/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/utilities/detach-window": [
-        "libs/shared/estimating/utilities/detach-window/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/utilities/regions-industries": [
         "libs/shared/estimating/utilities/regions-industries/src/index.ts"
       ],
