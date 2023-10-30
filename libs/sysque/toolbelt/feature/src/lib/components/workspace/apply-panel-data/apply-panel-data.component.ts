@@ -4,7 +4,6 @@
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { PanelDataService } from 'libs/sysque/toolbelt/utils/src/lib/panel-data.service';
 import { selectCircuitList, selectPanelList, selectProjectList } from '../../../+state/panel-data-selector';
 import { ApplyPanelDataState } from '../../../+state/panel-data-reducer';
 import { InitializeCircuitData, InitializePanelData, InitializeProjectData } from '../../../+state/panel-data-actions';
@@ -24,9 +23,6 @@ export class ApplyPanelDataComponent implements OnInit {
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Output() close = new EventEmitter();
-  projectkey: string = 'project';
-  panelkey: string = 'panel';
-  panelservice: PanelDataService;
   project: any;
   panel: string;
   isSuccess: boolean = false;
@@ -36,12 +32,10 @@ export class ApplyPanelDataComponent implements OnInit {
   panel$: any;
   circuit$: any;
 
-  constructor(private panelstore: Store<ApplyPanelDataState>) {
-   
-  }
+  constructor(private panelStore: Store<ApplyPanelDataState>) {}
   ngOnInit(): void {
-    this.panelstore.dispatch(InitializeProjectData());
-    this.project$ = this.panelstore.select(selectProjectList);
+    this.panelStore.dispatch(InitializeProjectData());
+    this.project$ = this.panelStore.select(selectProjectList);
   }
 
   closeWindow() {
@@ -62,16 +56,16 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   getPanelData() {
-    this.panelstore.dispatch(InitializePanelData());
-    this.panel$ = this.panelstore.select(selectPanelList(this.project));
+    this.panelStore.dispatch(InitializePanelData());
+    this.panel$ = this.panelStore.select(selectPanelList(this.project));
   }
 
   getCircuitData() {
-    this.panelstore.dispatch(InitializeCircuitData());
-    this.circuit$ = this.panelstore.select(selectCircuitList(this.project, this.panel));
+    this.panelStore.dispatch(InitializeCircuitData());
+    this.circuit$ = this.panelStore.select(selectCircuitList(this.project, this.panel));
   }
 
-  savedata() {
+  saveData() {
     this.height = 550;
   }
 }

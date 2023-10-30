@@ -1,6 +1,6 @@
 export class ApplyPanelDataActionsNames {
-    static InitializeProjectData = (): string => '[ApplyPanelData] InitializePrpjectData';
-    static InitializeProjectDataSuccess = (): string => '[ApplyPanelData] InitializePrpjectData Success';
+    static InitializeProjectData = (): string => '[ApplyPanelData] InitializeProjectData';
+    static InitializeProjectDataSuccess = (): string => '[ApplyPanelData] InitializeProjectData Success';
     static InitializePanelData = (): string => '[ApplyPanelData] InitializePanelData';
     static InitializePanelDataSuccess = (): string => '[ApplyPanelData] InitializePanelData Success';
     static InitializeCircuitData = (): string => '[ApplyPanelData] InitializeCircuitData';

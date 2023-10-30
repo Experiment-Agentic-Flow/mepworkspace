@@ -63,51 +63,22 @@ describe('ApplyPanelDataComponent', () => {
     expect(store.dispatch).toHaveBeenCalledWith(InitializeCircuitData());
   });
 
-  it('Get paneldata service should call', () => {
-    var spy= jest.spyOn(store, 'dispatch');
+  it('Get panel data service should call', () => {
+    var spy = jest.spyOn(store, 'dispatch');
     component.getPanelData();
-    expect(spy).toHaveBeenCalledWith( {"type": "[ApplyPanelData] InitializePanelData"});
+    expect(spy).toHaveBeenCalledWith({ type: '[ApplyPanelData] InitializePanelData' });
   });
 
-  it('Get paneldata service should call', () => {
-    var spy= jest.spyOn(store, 'dispatch');
+  it('Get panel data service should call', () => {
+    var spy = jest.spyOn(store, 'dispatch');
     component.getCircuitData();
-    expect(spy).toHaveBeenCalledWith( {"type": "[ApplyPanelData] InitializeCircuitData"});
+    expect(spy).toHaveBeenCalledWith({ type: '[ApplyPanelData] InitializeCircuitData' });
   });
 
   it('Should save data with update height', () => {
-    component.savedata();
+    component.saveData();
     expect(component.height).toBe(550);
   });
-
-  // it('Should get updated panel list', () => {
-  //   const spy = jest.spyOn(component, 'getPanelData');
-  //   component.onProjectValueChanged({ value: "project1" });
-  //   expect(component.project).toBe("project1");
-
-  //   expect(component.height).toBe(500);
-  //   expect(spy).toBeCalledWith("project1");
-  // });
-
-  // it('Should get updated circuit list', () => {
-  //   const spy = jest.spyOn(component, 'getCircuitData');
-  //   component.project = "project1";
-  //   component.panel = "panel1";
-  //   component.onPanelValueChanged({ value: "panel1" });
-  //   expect(spy).toBeCalledWith("project1", "panel1");
-  // });
-
-  // it('Should get panel data', () => {
-  //   component.paneldata = [];
-  //   component.getPanelData("project1");
-  //   expect(component.paneldata).toContainEqual({ project: "project1", panel: "panel1", id: 1 });
-  // });
-
-  // it('Should get circuit data', () => {
-  //   component.paneldata = [];
-  //   component.getCircuitData("project1", "panel1");
-  //   expect(component.circuitdata).toContainEqual({ project: "project1", panel: "panel1", circuitName: "circuit1", ischecked: false, id: 1 });
-  // });
 
   it('should close window', () => {
     component.closeWindow();
