@@ -166,7 +166,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
-      dataField: 'status',
+      dataField: 'status.value',
       name: 'status',
       customCellTemplate: {
         templateName: 'statusTemplate',
