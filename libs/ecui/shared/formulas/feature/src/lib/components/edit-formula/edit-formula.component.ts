@@ -614,7 +614,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   formulaDefinitionSelected() {
     this.showEditVariablePanel = false;
     this.showCalculatorPanel = true;
-
   }
 
   disableRightPanel() {

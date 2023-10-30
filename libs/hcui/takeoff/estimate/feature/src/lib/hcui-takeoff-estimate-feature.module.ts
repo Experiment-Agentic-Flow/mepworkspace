@@ -51,6 +51,8 @@ import { ReplaceSizeEditCellTemplateComponent } from './components/templates/rep
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template/source-cell-template.component';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { overrideTranslations, scopeLoader } from './transloco.scope';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
+import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -170,6 +172,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedUserInterfaceToggleButtonModule,
     HcuiTakeoffCustomItemsFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
+    HcuiTakeoffCoreFeatureModule,
+    HcuiTakeoffAssembliesFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,

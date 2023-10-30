@@ -191,7 +191,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         labor: 3,
         laborTotal: 4,
         quantity: 1,
-        priceLaborUnitDisplayValue: 3,
       };
       fixture.componentInstance.ngOnChanges({
         duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
@@ -309,7 +308,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
@@ -338,7 +336,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
@@ -368,7 +365,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
@@ -398,7 +394,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
@@ -427,7 +422,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnitDisplayValue: 1,
         origin: Origin.Model3D,
       };
       const quantityNumberBox = fixture.debugElement

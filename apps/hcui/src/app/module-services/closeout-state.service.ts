@@ -23,7 +23,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
   allDrawings$: Observable<Drawing[]>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     private estimateExportFacade: EstimateExportFacade,
@@ -43,9 +42,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.estimateWbsTreeList$ = this.estimateFacade.wbsTreeList$;
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.selectedEstimatePhysicalDrawings$ = this.estimateFacade.selectedEstimatePhysicalDrawings$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
   }
 
   exportEstimate(selectedEstimate: Estimate) {

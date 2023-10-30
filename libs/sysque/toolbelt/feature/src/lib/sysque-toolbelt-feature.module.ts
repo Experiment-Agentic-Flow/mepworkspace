@@ -6,14 +6,15 @@ import {
   DxDropDownBoxModule,
   DxFileUploaderModule,
   DxListModule,
+  DxMenuModule,
   DxNumberBoxModule,
   DxPopupModule,
   DxSelectBoxModule,
   DxSwitchModule,
-  DxTemplateHost,
   DxTemplateModule,
-  DxScrollViewModule
- 
+  DxScrollViewModule,
+  DxTreeViewModule,
+  DxTreeListModule,
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -36,9 +37,13 @@ import { CategoryScopeComponent } from './components/category-scope/category-sco
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
-import { ConfigurationLocationInfo } from './models/configuration-location-model';
-import { SysqueAlertComponent } from './../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
-import { SysQuePopupComponent } from './../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
+import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
+import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
+import { CurateSearchComponent } from './components/add-fitting-tab/curate-search/curate-search.component';
+import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
+import { AddFittingBtnComponent } from './components/add-fitting-btn/add-fitting-btn.component';
+import { PopupRoutingComponent } from './popup-routing/popup-routing.component';
+import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.component';
 
 @NgModule({
   imports: [
@@ -58,7 +63,9 @@ import { SysQuePopupComponent } from './../../../../shared/ui/src/lib/components
     SysQueSharedUiModule,
     DxDropDownBoxModule,
     DxSelectBoxModule,
-  ],
+    DxMenuModule,
+    DxTreeViewModule
+    ],
   declarations: [
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
@@ -74,13 +81,17 @@ import { SysQuePopupComponent } from './../../../../shared/ui/src/lib/components
     PanelSystemComponent,
     CategoryScopeComponent,
     RootPathSelectorComponent,
-    ConfigurationLocationComponent,
-    ConfigurationLocationInfo,
     ApplyPanelDataComponent,
     SysqueSystemOptionsComponent,
     RemoveSystemComponent,
-    SysqueAlertComponent,
-    SysQuePopupComponent
+    ConfigurationLocationComponent,
+    AddFittingTabComponent,
+    CurateSearchComponent,
+    ConvertOptionsComponent,
+    FittingTreeViewComponent,
+    AddFittingBtnComponent,
+    PopupRoutingComponent,
+    ApplyIdComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -98,8 +109,13 @@ import { SysQuePopupComponent } from './../../../../shared/ui/src/lib/components
     SysqueSystemOptionsComponent,
     RemoveSystemComponent,
     ConfigurationLocationComponent,
-    SysqueAlertComponent,
-    SysQuePopupComponent
+    AddFittingTabComponent,
+    CurateSearchComponent,
+    ConvertOptionsComponent,
+    FittingTreeViewComponent,
+    AddFittingBtnComponent,
+    PopupRoutingComponent,
+    ApplyIdComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

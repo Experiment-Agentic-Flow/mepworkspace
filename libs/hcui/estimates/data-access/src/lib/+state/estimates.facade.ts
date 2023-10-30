@@ -16,19 +16,11 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class HcuiEstimatesFacade extends EstimatesFacade {
-  hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject).pipe(
-    map((hasEstimatesWithoutProject) => {
-      hasEstimatesWithoutProject = hasEstimatesWithoutProject.filter(
-        (e: HcuiEstimate) => e.version != null && e.version != 1
-      );
-
-      return hasEstimatesWithoutProject.some((estimate) => !(estimate as HcuiEstimate).projectId);
-    })
-  );
   estimatesForProjectStatus$ = this.store.select(hcuiEstimatesQuery.getEstimatesForProjectStatus);
   wbsTreeList$ = this.store.select(hcuiEstimatesQuery.getWbsTreeList);
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
+  hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
 
   constructor(
@@ -41,14 +33,22 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
 
+  loadByProjectId(projectId: string) {
+    this.store.dispatch(HcuiEstimateActions.loadEstimatesByProjectId({ projectId: projectId }));
+  }
+
+  checkEstimatesWithoutProject() {
+    this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
+  }
+
   duplicateEstimate(estimateId: string) {
     this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }));
   }
 
   duplicateEstimateHubConnection(userId: string) {
     const hub = {
-      url: `${this.copyJobOrchestratorConfig.coyJobSagaHubConfig.url}?userId=${userId}`,
-      hubName: this.copyJobOrchestratorConfig.coyJobSagaHubConfig.hubName,
+      url: `${this.copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
       automaticReconnect: true
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
@@ -56,8 +56,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   disconnectDuplicateEstimateHub(userId: string) {
     const hub = {
-      url: `${this.copyJobOrchestratorConfig.coyJobSagaHubConfig.url}?userId=${userId}`,
-      hubName: this.copyJobOrchestratorConfig.coyJobSagaHubConfig.hubName,
+      url: `${this.copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
     };
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }

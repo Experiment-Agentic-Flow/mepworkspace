@@ -35,7 +35,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   itemToReplace: EstimateLineItem;
   selectedEstimateId = null;
   isAnnotationLinkClicked = false;
-  isDeleteTakeoffSagaEnabled: boolean = false;
   userId: string;
 
   @Input() gridStoreKey = 'audit-trail-grid';
@@ -73,23 +72,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
       });
 
-      if(!this.hasGraphicalTakeoff) {
-        combineLatest([
-          this.stateService.isDeleteTakeoffSagaEnabled$,
-          this.stateService.selectedEstimateId$,
-          this.stateService.userId$,
-        ])
-          .pipe(
-            take(1),
-            filter(([isDeleteTakeoffSagaEnabled, ,]) => isDeleteTakeoffSagaEnabled)
-          )
-          .subscribe(([isDeleteTakeoffSagaEnabled, selectedEstimateId, userId]) => {
-            this.isDeleteTakeoffSagaEnabled = isDeleteTakeoffSagaEnabled;
-            this.userId = userId;
-            this.selectedEstimateId = selectedEstimateId;
-            this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
-          });
-      }
+    if (!this.hasGraphicalTakeoff) {
+      combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+        .pipe(take(1))
+        .subscribe(([selectedEstimateId, userId]) => {
+          this.userId = userId;
+          this.selectedEstimateId = selectedEstimateId;
+          this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+        });
+    }
   }
 
   onRemoveRow(estimateLineItem) {
@@ -127,7 +118,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (!this.hasGraphicalTakeoff && this.isDeleteTakeoffSagaEnabled) {
+    if (!this.hasGraphicalTakeoff) {
       this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     }
 

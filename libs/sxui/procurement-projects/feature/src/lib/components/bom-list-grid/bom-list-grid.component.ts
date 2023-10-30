@@ -1,20 +1,30 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
-import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output, ComponentRef } from '@angular/core';
-import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultDeleteToolbarItem,
+  defaultLabelToolbarItem,
+  defaultLinkWithImageToolbarItem,
+  MEPToolbarItem
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  CreateBomSignalRReceiverService,
+  SxuiProjectsFacade
+} from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { StateService } from '../../application-services/state.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Router } from '@angular/router';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-sxui-bom-list-grid',
@@ -24,12 +34,17 @@ import { Router } from '@angular/router';
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() defaultConfiguration = true;
   @Output() bomDblClick = new EventEmitter<BomModel>();
-
-  private readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
-  private unsubscribe$: Subject<void>;
   gridOptions: MEPGridOptions;
   public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
+  toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
+  deleteTooltipText$ = new BehaviorSubject('');
+  isLoading: boolean;
+  selectedBom: BomModel;
+  readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
+  selectedProjectId: string;
+  private unsubscribe$: Subject<void>;
   private isCreateBomEnabled: boolean;
 
   constructor(
@@ -37,52 +52,72 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private sxuiProjectsFacade: SxuiProjectsFacade,
     private dialog: DialogService,
+    private dialogService: MepDialogService,
     private stateService: StateService,
     private signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
-    public projetsEffects: SxuiProjectsEffects,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private router: Router
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
-    this.unsubscribe$ = new Subject<void>()
+    this.unsubscribe$ = new Subject<void>();
     this.setupGridOptions();
     this.setupDatasource();
     this.stateService.isCreateBomEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
       this.isCreateBomEnabled = enabled;
-    });
-    if (this.isCreateBomEnabled) {
-      this.setupToolbarOptions();
       this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
         if (val) {
-          this.signalRService.createBomRequest.next(undefined)
+          this.signalRService.createBomRequest.next(undefined);
 
           if (this.dialogRef?.ref?.instance?.showSpinner) {
-            this.dialogRef.ref.instance.showSpinner = false
+            this.dialogRef.ref.instance.showSpinner = false;
           }
 
           this.closeDialog();
-          this.toastService.success(`${this.translocoService.translate(
-            'procurementProjects.createBomDialog.uploadComplete'
-          )}`);
-          this.navigateToBOM(val)
+          this.toastService.success(
+            `${this.translocoService.translate('procurementProjects.createBomDialog.uploadComplete')}`
+          );
+          this.navigateToBOM(val);
         }
       });
 
       this.signalRService.createBomFailed$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
         if (value !== undefined) {
           if (this.dialogRef?.ref?.instance?.showSpinner) {
-            this.dialogRef.ref.instance.showSpinner = false
+            this.dialogRef.ref.instance.showSpinner = false;
           }
 
-          this.toastService.error(`${this.translocoService.translate(
-            'procurementProjects.createBomDialog.processError'
-          )}`);
+          this.toastService.error(
+            `${this.translocoService.translate('procurementProjects.createBomDialog.processError')}`
+          );
         }
       });
-    }
+    });
+
+    this.setupToolbarOptions();
+
+    this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
+      this.selectedProjectId = selectedProjectId;
+    });
+
+    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
+      );
+
+      this.isLoading = false;
+
+      this.toolbarDeleteItemDisabled$.next(true);
+    });
+
+    this.projectsFacade.isDeleteBomFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(
+        this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMFailed`)
+      );
+
+      this.isLoading = false;
+    });
   }
 
   setupGridOptions(): void {
@@ -92,30 +127,135 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.noDataText = `${this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.noData')}`
+    this.gridOptions.noDataText = `${this.translocoService.translate(`${this.bomListGridTranslationKey}.noData`)}`;
+    this.gridOptions.pager.visible = this.defaultConfiguration;
 
     this.gridOptions.onRowDblClick = (e) => this.onBomRowDblClick(e);
   }
 
   setupDatasource(): void {
-    this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((boms) => {
-      this.gridOptions.dataSource = boms;
+    this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      this.gridOptions.dataSource = response?.items;
     });
   }
 
   setupToolbarOptions(): void {
+    this.deleteTooltipText$.next(
+      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomSelectRow`)
+    );
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        id: 'deleteBom',
+        visible: this.defaultConfiguration,
+        disableItem$: this.toolbarDeleteItemDisabled$,
+        itemClicked: () => this.checkBomAssociationWithOrders(),
+        tooltipText$: this.deleteTooltipText$,
+      },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'createNewBom',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translate(`${this.bomListGridTranslationKey}.createNewBom`),
+        visible: this.isCreateBomEnabled,
         itemClicked: () => {
           this.onCreateNewBomClicked();
+        },
+      },
+      {
+        ...defaultLabelToolbarItem,
+        id: 'bomGridTitle',
+        text: this.translocoService.translate('procurementProjects.boms'),
+        location: 'before',
+        visible: !this.defaultConfiguration
+      },
+      {
+        ...defaultLinkWithImageToolbarItem,
+        id: 'showAllBoms',
+        location: 'after',
+        imageSrc: 'assets/icons/show-all.svg',
+        text: this.translocoService.translate(`${this.bomListGridTranslationKey}.showAll`),
+        visible: !this.defaultConfiguration,
+        url: '/bomlist',
+        itemClicked: () => {
+          let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+          let previousRoute = { route: route };
+
+          sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
         }
+      } as MEPToolbarItem
+    ];
+  }
+
+  checkBomAssociationWithOrders(): void {
+    this.loadAllBomLines(this.selectedBom?.id).then((bomLines) => {
+      const isBomHasAssociatedOrders =
+        bomLines.length && bomLines?.some((item) => item.orderLines.length >= 1);
+      let dialogOptions;
+      if (isBomHasAssociatedOrders) {
+        dialogOptions = {
+          title: this.translocoService.translate(`${this.bomListGridTranslationKey}.cannotDeleteBOM`),
+          message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomWarning`),
+          primaryButtonText: '',
+          secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.close`)
+        };
+
+        this.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
+      } else {
+        dialogOptions = {
+          title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom`),
+          message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomPermanently`),
+          primaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
+          secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`)
+        };
+        this.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText)
+          .afterClosed$.pipe(takeUntil(this.unsubscribe$))
+          .subscribe((confirmed) => {
+            if (confirmed) {
+              this.projectsFacade.deleteBom(this.selectedBom.id);
+              this.isLoading = true;
+            }
+          });
       }
-    ]
+    }).finally(() =>  this.isLoading = false)
+  }
+
+  async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {
+    this.isLoading = true;
+
+    let bomLines: BomLineResponse[] = [];
+
+    const response = await this.loadBomLinesByBomId(bomId);
+    bomLines = [...response.bomLines];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      this.isLoading = true;
+      const nextPageResponse = await this.loadBomLinesByBomId(bomId, index);
+      bomLines = bomLines.concat(nextPageResponse.bomLines);
+    }
+    return bomLines;
+  }
+
+  async loadBomLinesByBomId(
+    bomId: string,
+    pageNumber = 1,
+    pageSize = 100
+  ): Promise<{ bomLines: BomLineResponse[]; totalPages: number }> {
+    return new Promise((resolve) => {
+      this.projectsFacade.loadBomLines(bomId, pageNumber, pageSize);
+
+      this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+
+        if(response === null) {
+          resolve({ bomLines: [], totalPages: 0 });
+        }
+
+        if (response && response.items) {
+          resolve({ bomLines: response.items, totalPages: response.totalPages });
+        }
+      });
+    });
   }
 
   navigateToBOM(id: string) {
@@ -123,19 +263,43 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   onCreateNewBomClicked(): void {
-    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
-  }
-
-  private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
-    this.bomDblClick.emit(e.data);
+    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<
+      any,
+      any,
+      ComponentRef<CreateBomComponent>
+    >;
   }
 
   public closeDialog() {
     this.dialogRef?.close();
   }
 
+  displayDialog(title: string, message: string, primaryButtonText: string, secondaryButtonText: string) {
+    const dialogOptions = createDialogOptions({
+      title: title,
+      message: message,
+      primaryButtonText: primaryButtonText,
+      secondaryButtonText: secondaryButtonText,
+      dialogWidth: '307px',
+    });
+
+    return this.dialogService.customDialog(dialogOptions);
+  }
+
+  onRowSelect(bom: BomModel[]): void {
+    this.toolbarDeleteItemDisabled$.next(false);
+    this.deleteTooltipText$.next(
+      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTooltipText`)
+    );
+    this.selectedBom = bom[0];
+  }
+
   ngOnDestroy(): void {
     this.dialog.closeAll()
     this.unsubscribe$.next();
+  }
+
+  onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
+    this.bomDblClick.emit(e.data);
   }
 }

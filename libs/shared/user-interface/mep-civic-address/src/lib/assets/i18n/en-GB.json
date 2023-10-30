@@ -10,8 +10,8 @@
     "addressLine1": "Enter address 1",
     "addressLine2": "Enter address 2",
     "city": "Enter city",
-    "stateProvince": "Select",
-    "postalCode": "Enter postal"
+    "stateProvince": "Select State / Province",
+    "postalCode": "Enter postal code"
   },
   "warning": {
     "required": "Required to sync to ERP",

@@ -37,13 +37,15 @@ export const contentLoadingFailure = createAction(
   props<{ error: any }>()
 );
 
+export const contentLoadingForEdit = createAction('[Core Takeoff] Content Loading For Edit');
+
 export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit Success');
 
 export const takeoffCommitFailure = createAction('[Core Takeoff] Takeoff Commit Failure');
 
 export const detailsLoaded = createAction(
   '[Core Takeoff] Details Loaded',
-  props<{ details: TakeoffDetail & { measureType: ItemMeasureType } }>()
+  props<{ count?: number, length?: number, details: TakeoffDetail & { measureType: ItemMeasureType } }>()
 );
 
 export const pricingLoaded = createAction(

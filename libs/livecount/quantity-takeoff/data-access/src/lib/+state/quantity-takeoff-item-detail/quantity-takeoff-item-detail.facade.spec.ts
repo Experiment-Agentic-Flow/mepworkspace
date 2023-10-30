@@ -50,20 +50,6 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
     });
   });
 
-  describe('isItemDescriptionUniqueError$', () => {
-    it('should provide the quantity takeoff item details in state', () => {
-      const expectedResult = true;
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffItemDetailsSelector.getIsItemDescriptionUniqueError, expectedResult);
-
-      const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-      let actualResult;
-      subject.isItemDescriptionUniqueError$.subscribe((result) => (actualResult = result));
-
-      expect(actualResult).toEqual(expectedResult);
-    });
-  });
-
   describe('descriptionUpdated', () => {
     it('should dispatch the description updated action containing the description', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -88,18 +74,6 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
     });
 
   });
-  
-  describe('setIsItemDescriptionUniqueError', () => {
-    it('should dispatch action to set item decsription unique error', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-      subject.setIsItemDescriptionUniqueError(true);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemDetailsAction.setIsItemDescriptionUniqueError({ isError: true }));
-    });
-  });  
   
   describe('clearItemDetails', () => {
     it('should dispatch a clearItemDetails action', () => {

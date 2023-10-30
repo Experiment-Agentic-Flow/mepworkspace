@@ -1,5 +1,9 @@
+import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -88,6 +92,68 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       component.ngOnDestroy();
 
       expect(unsubscribeSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should enable dimension tools when scale is not isometric', () => {
+      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
+        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
+      ]);
+      const drawing: Drawing = {
+        scale: {
+          scaleType: ScaleType.Imperial,
+        } as Scale,
+      } as Drawing;
+
+      const changes: SimpleChanges = {
+        selectedDrawing: new SimpleChange(null, drawing, false),
+      };
+
+      createComponent().ngOnChanges(changes);
+
+      expect(
+        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
+      ).toBeTrue();
+    });
+
+    it('should disable dimension tool when scale is isometric', () => {
+      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
+        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
+      ]);
+
+      const drawing: Drawing = {
+        scale: {
+          scaleType: ScaleType.NoScale,
+        } as Scale,
+      } as Drawing;
+
+      const changes: SimpleChanges = {
+        selectedDrawing: new SimpleChange(null, drawing, false),
+      };
+
+      createComponent().ngOnChanges(changes);
+
+      expect(
+        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
+      ).toBeFalse();
+    });
+
+    it('should disable dimension tool when scale is not set', () => {
+      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
+        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
+      ]);
+
+      const drawing: Drawing = {} as Drawing;
+      const changes: SimpleChanges = {
+        selectedDrawing: new SimpleChange(null, drawing, false),
+      };
+
+      createComponent().ngOnChanges(changes);
+
+      expect(
+        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
+      ).toBeFalse();
     });
   });
 

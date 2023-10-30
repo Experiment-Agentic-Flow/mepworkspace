@@ -2,10 +2,10 @@
 <div class="inline">
   <dx-number-box 
     class="dimension-input" 
-    [format]="numberFormat"
-    [min]="0"
-    (onInput)="onInput($event)"
-    [value]="defaultValue"
+    [format]="numberFormat"    
+    (onInput)="onInput($event)" 
+    [formControl]="formControl"
+    [formlyAttributes]="field"    
   >
   </dx-number-box>
 </div>
