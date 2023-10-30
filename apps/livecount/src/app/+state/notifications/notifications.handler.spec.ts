@@ -7,7 +7,7 @@ import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/mode
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';

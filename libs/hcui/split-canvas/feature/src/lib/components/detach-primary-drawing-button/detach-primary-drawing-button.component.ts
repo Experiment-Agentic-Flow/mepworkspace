@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
-import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
+import { PrimaryDrawingWindowDetachedService } from '../../services/primary-drawing-window-detached.service';
 import { Observable } from 'rxjs';
 import { PrimaryDrawingButtonStateService } from '../../application-services/primary-drawing-state.service';
 
@@ -23,13 +23,13 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
   constructor(
     public stateService: PrimaryDrawingButtonStateService,
     private router: Router,
-    private detachedWindowService: DetachedWindowService
+    private primaryDrawingWindowDetachedService: PrimaryDrawingWindowDetachedService
   ) {
-    this.isPrimaryDrawingWindowDetached$ = this.detachedWindowService.isPrimaryDrawingWindowDetached$;
+    this.isPrimaryDrawingWindowDetached$ = this.primaryDrawingWindowDetachedService.isPrimaryDrawingWindowDetached$;
   }
 
   ngOnInit(): void {
-    this.detachedWindowService.isPrimaryDrawingWindowDetached$.subscribe((isDetached) => {
+    this.primaryDrawingWindowDetachedService.isPrimaryDrawingWindowDetached$.subscribe((isDetached) => {
       this.isPrimaryDrawingWindowDetached = isDetached;
     });
   }
@@ -48,7 +48,7 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
         },
       })
     );
-    this.detachedWindowService.setIsPrimaryDrawingWindowDetached(true);
+    this.primaryDrawingWindowDetachedService.setIsPrimaryDrawingWindowDetached(true);
     this.primaryDrawingDetached.emit();
 
     const detachedWindow = window.open(url, '_blank');
@@ -57,7 +57,7 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
 
   combinePrimaryDrawingWindow() {
     //should also close here the primary drawing detached window
-    this.detachedWindowService.setIsPrimaryDrawingWindowDetached(false);
+    this.primaryDrawingWindowDetachedService.setIsPrimaryDrawingWindowDetached(false);
     this.primaryDrawingCombined.emit();
   }
 }

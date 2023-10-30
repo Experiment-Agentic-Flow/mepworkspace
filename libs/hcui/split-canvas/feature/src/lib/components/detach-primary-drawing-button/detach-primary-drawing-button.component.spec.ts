@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
+import { PrimaryDrawingWindowDetachedService } from '../../services/primary-drawing-window-detached.service';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { PrimaryDrawingButtonStateService } from '../../application-services/state.service';
@@ -11,7 +11,7 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
   let fixture: ComponentFixture<DetachPrimaryDrawingButtonComponent>;
   let stateService: PrimaryDrawingButtonStateService;
   let router: Router;
-  let detachedWindowService: DetachedWindowService;
+  let primaryDrawingWindowDetachedService: PrimaryDrawingWindowDetachedService;
 
   beforeEach(() => {
     stateService = MockService(PrimaryDrawingButtonStateService, {
@@ -21,17 +21,17 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
     router = MockService(Router);
     spyOnAllFunctions(router);
 
-    detachedWindowService = MockService(DetachedWindowService, {
+    primaryDrawingWindowDetachedService = MockService(PrimaryDrawingWindowDetachedService, {
       isPrimaryDrawingWindowDetached$: of(false),
     });
-    spyOnAllFunctions(detachedWindowService);
+    spyOnAllFunctions(primaryDrawingWindowDetachedService);
 
     TestBed.configureTestingModule({
       declarations: [DetachPrimaryDrawingButtonComponent],
       providers: [
         { provide: PrimaryDrawingButtonStateService, useFactory: () => stateService },
         { provide: Router, useValue: router },
-        { provide: DetachedWindowService, useValue: detachedWindowService },
+        { provide: PrimaryDrawingWindowDetachedService, useValue: primaryDrawingWindowDetachedService },
       ],
     }).compileComponents();
   });
@@ -52,7 +52,7 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
       initComponent();
       fixture = TestBed.createComponent(DetachPrimaryDrawingButtonComponent);
       component = fixture.componentInstance;
-      detachedWindowService.isPrimaryDrawingWindowDetached$ = of(true);
+      primaryDrawingWindowDetachedService.isPrimaryDrawingWindowDetached$ = of(true);
       fixture.detectChanges();
 
       component.activeDrawingId = 'activeDrawingId';
@@ -66,21 +66,21 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
     [undefined, null].forEach((testData) => {
       it(`should exit function when activeDrawingId is null or undefined`, () => {
         initComponent();
-        detachedWindowService.isPrimaryDrawingWindowDetached$ = of(false);
+        primaryDrawingWindowDetachedService.isPrimaryDrawingWindowDetached$ = of(false);
         fixture.detectChanges();
         component.activeDrawingId = testData;
         const windowOpenSpy = spyOn(window, 'open');
 
         component.detachPrimaryDrawingWindow();
 
-        expect(detachedWindowService.setIsPrimaryDrawingWindowDetached).not.toHaveBeenCalled();
+        expect(primaryDrawingWindowDetachedService.setIsPrimaryDrawingWindowDetached).not.toHaveBeenCalled();
         expect(windowOpenSpy).not.toHaveBeenCalled();
       });
     });
 
     it('should detach primary drawing window', () => {
       initComponent();
-      detachedWindowService.isPrimaryDrawingWindowDetached$ = of(false);
+      primaryDrawingWindowDetachedService.isPrimaryDrawingWindowDetached$ = of(false);
       fixture.detectChanges();
       component.activeDrawingId = 'activeDrawingId';
       const detachedWindow = {} as Window;
@@ -88,7 +88,7 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
 
       component.detachPrimaryDrawingWindow();
 
-      expect(detachedWindowService.setIsPrimaryDrawingWindowDetached).toHaveBeenCalledWith(true);
+      expect(primaryDrawingWindowDetachedService.setIsPrimaryDrawingWindowDetached).toHaveBeenCalledWith(true);
       expect(windowOpenSpy).toHaveBeenCalledTimes(1);
       expect(detachedWindow['stateOptions']).toEqual({
         activeDrawingId: 'activeDrawingId',
@@ -104,7 +104,7 @@ describe('DetachPrimaryDrawingButtonComponent', () => {
 
       component.combinePrimaryDrawingWindow();
 
-      expect(detachedWindowService.setIsPrimaryDrawingWindowDetached).toHaveBeenCalledWith(false);
+      expect(primaryDrawingWindowDetachedService.setIsPrimaryDrawingWindowDetached).toHaveBeenCalledWith(false);
       expect(primaryDrawingCombinedSpy).toHaveBeenCalled();
     });
   });
