@@ -1,9 +1,43 @@
 /* eslint-disable */
-export default {
+module.exports = {
   displayName: 'shared-utilities-download',
   preset: '../../../../jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
-  coverageDirectory: '../../../../coverage/libs/shared/utilities/download',
+  testMatch: ['**/+(*.)+(spec).+(ts)'],
+  collectCoverage: true,
+  coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
+  coverageDirectory: '<rootDir>../../../../testreports/shared-utilities-download/coverage',
+  coverageThreshold: {
+    global: {
+      branches: 100,
+      functions: 100,
+      lines: 100,
+      statements: 100,
+    },
+  },
+  reporters: [
+    'default',
+    [
+      'jest-html-reporter',
+      {
+        pageTitle: 'Test Report',
+        outputPath: '<rootDir>../../../../testreports/shared-utilities-download/shared-utilities-download.html',
+        includeFailureMsg: true,
+        includeSuiteFailure: true,
+      },
+    ],
+    [
+      'jest-junit',
+      {
+        suiteName: 'jest tests',
+        outputDirectory: '<rootDir>../../testreports/shared-utilities-download',
+        outputName: 'shared-utilities-download.xml',
+        uniqueOutputName: 'false',
+        classNameTemplate: '{classname}-{title}',
+        titleTemplate: '{classname}-{title}',
+      },
+    ],
+  ],
   transform: {
     '^.+\\.(ts|mjs|js|html)$': [
       'jest-preset-angular',
@@ -14,9 +48,4 @@ export default {
     ],
   },
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
-  snapshotSerializers: [
-    'jest-preset-angular/build/serializers/no-ng-attributes',
-    'jest-preset-angular/build/serializers/ng-snapshot',
-    'jest-preset-angular/build/serializers/html-comment',
-  ],
 };
