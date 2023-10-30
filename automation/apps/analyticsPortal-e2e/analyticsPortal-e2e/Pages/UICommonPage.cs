@@ -1,7 +1,7 @@
-using Dynamitey;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
 using SeleniumExtras.WaitHelpers;
 using System;
@@ -12,11 +12,16 @@ namespace analyticsPortal_e2e.Pages
   {
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
+    private readonly Actions _actions;
 
     public UICommonPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
+      _waitHelper = new WaitHelper(_webDriverManager);
+      _actions = new Actions(_webDriverManager.WebDriver);
     }
+
+    string getColor() => ActionsHelper.ReturnCssValue(_byChooseCustomerElement, "color");
 
     #region By Locators
 
@@ -35,8 +40,11 @@ namespace analyticsPortal_e2e.Pages
     private By _byForecastIcon = By.Id("navIconForecast");
     private By _byHelpIcon = By.Id("navIconHelp");
     private By _byMainSidebar = By.Id("mainSidebar");
-    private By _byChooseCustomerButton = By.Id("headerParentCustomerName");
+    private By _byChooseCustomerElement = By.Id("headerParentCustomerName");
     private By _byMyProfileButton = By.Id("headerButtonProfile");
+    private By _byChooseCustomerAnchorElement = By.CssSelector("#headerParentCustomerName > a");
+    private By _byAllTextTopHeader = By.CssSelector("nav[id='caHeader']");
+    private By _byModalContainerBackgroundElement = By.CssSelector("modal-container.modal");
 
     #endregion
 
@@ -50,9 +58,14 @@ namespace analyticsPortal_e2e.Pages
     public void ClickHelpButton() => ActionsHelper.Click(_byHelpIcon);
     public void ClickLogoutButton() => ActionsHelper.Click(_byLogoutButton);
     public void ClickMyProfile() => ActionsHelper.Click(_byMyProfileButton);
-    public void ClickChooseCustomer() => ActionsHelper.Click(_byChooseCustomerButton);
+    public void ClickChooseCustomer() => ActionsHelper.Click(_byChooseCustomerElement);
+    public void WaitForChooseCustomerElement() => WaitHelper.WaitUntilElementIsVisible(_byChooseCustomerAnchorElement);  // waits for rendering, after GET AllChildren request finishes
+    public string GetTextChooseCustomerElement() => ActionsHelper.ReturnText(_byChooseCustomerAnchorElement);
+    public string GetAllTextTopHeader() => ActionsHelper.ReturnText(_byAllTextTopHeader);
     public string GetCurrentUrl() => ActionsHelper.GetUrl();
     public void ClickMainSidebar() => ActionsHelper.Click(_byMainSidebar);
+    public void WaitForModalContainerIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byModalContainerBackgroundElement);
+    public void ClickModalContainerBackgroundElement() => ActionsHelper.DoubleClick(_byModalContainerBackgroundElement);
 
     public void MenuBtnClickableWait()
     {
@@ -66,6 +79,12 @@ namespace analyticsPortal_e2e.Pages
       By _byElement = By.Id(locatorId);
       var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(60));
       wait.Until(ExpectedConditions.ElementToBeClickable(_byElement));
+    }
+
+    public void PressEscKey()             // replace with clicking on   #modusBody  element, to close any open Modal windows left open from a test failure
+    {
+      _actions.Reset();
+      _actions.SendKeys(Keys.Escape).Perform();
     }
 
     #endregion
