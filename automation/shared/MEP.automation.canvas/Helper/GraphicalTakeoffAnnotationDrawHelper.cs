@@ -52,7 +52,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void DrawBasicDisconnectedUnlinkedLength(int[] xyCoords1, int[] xyCoords2)
     {
       DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords1);
-      _actionsHelper.PressDisconnectedShortcutKey();
+      _canvasKeyboardShortcutsHelper.DisconnectedDefaultKeyboardShortcut();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
     }
 
