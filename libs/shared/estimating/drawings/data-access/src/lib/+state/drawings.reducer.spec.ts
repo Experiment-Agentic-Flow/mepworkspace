@@ -53,7 +53,6 @@ import {
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
-  UnitsOfMeasurementLoaded,
   UpdateDrawingOverlaySuccess,
   UploadDrawing,
   UploadDrawingSuccess,
@@ -827,15 +826,6 @@ describe('Drawings Reducer', () => {
       expect(result.drawingsList[0]).not.toBe(drawingsList[0]);
       expect(result.drawingsList[1]).toBe(drawingsList[1]);
       expect(result.drawingsList[2]).toBe(drawingsList[2]);
-    });
-
-    it('UnitsOfMeasurementLoaded - should set the UOMS and update uoms loaded', () => {
-      const uoms: any = [{ id: 'abc' }, { id: 'abc' }];
-      const action = new UnitsOfMeasurementLoaded(uoms);
-      const result: DrawingsState = drawingsReducer(initialState, action);
-
-      expect(result.uoms.length).toBe(2);
-      expect(result.uomsLoaded).toBe(true);
     });
 
     it('SelectDrawingIds - should set the selectedDrawingIds', () => {

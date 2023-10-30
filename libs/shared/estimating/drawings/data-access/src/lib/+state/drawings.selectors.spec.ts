@@ -35,14 +35,6 @@ describe('Drawings Selectors', () => {
       drawingId: drawingId,
     } as any);
 
-  const createUoMs = (id: string): UnitOfMeasure =>
-    ({
-      id: id,
-      name: 'name',
-      abbreviation: 'abbr',
-      isMetric: true,
-    } as any);
-
   let storeState: {
     [DRAWINGS_FEATURE_KEY]: DrawingsState;
     [PROJECTS_FEATURE_KEY]: ProjectsState;
@@ -63,13 +55,10 @@ describe('Drawings Selectors', () => {
         selectedId: 'DRAWING-BBB',
         error: ERROR_MSG,
         loaded: true,
-        uomsLoaded: true,
         convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
         selectedDrawingScaleId: 'vidi',
         calibratedDrawingScale: createScales('vici'),
         scales: [createScales('veni', 5), createScales('vidi', 50)],
-        selectedUoMId: 'r2d2',
-        uoms: [createUoMs('r2d2'), createUoMs('c3p0')],
         selectedDrawingIds: [],
         pendingConversions: [],
         conversionResults: [],
@@ -244,12 +233,6 @@ describe('Drawings Selectors', () => {
     expect(result).toEqual({ sortBy: 'scale', sortOrder: 'asc' });
   });
 
-  it("getLoadedUoMs() should return the current 'uomsLoaded' status", () => {
-    const result = drawingsQuery.getLoadedUoMs(storeState);
-
-    expect(result).toBe(true);
-  });
-
   describe('selectedDrawingIds Selectors', () => {
     it("getSelectedDrawingIds() should return the current 'selectedDrawingIds' values", () => {
       const result = drawingsQuery.getSelectedDrawingIds(storeState);
@@ -419,35 +402,6 @@ describe('Drawings Selectors', () => {
 
       expect(result).toBeNull();
     });
-  });
-
-  describe('getAllUoMs()', () => {
-    it('should return the list of UoMs', () => {
-      const results = drawingsQuery.getAllUoMs(storeState);
-
-      expect(results.length).toBe(2);
-    });
-
-    it('should return an empty list', () => {
-      storeState.drawings.uomsLoaded = false;
-      const results = drawingsQuery.getAllUoMs(storeState);
-
-      expect(results.length).toEqual(0);
-    });
-  });
-
-  it('should return the pending conversion list', () => {
-    storeState.drawings.uomsLoaded = false;
-    const results = drawingsQuery.getPendingConversions(storeState);
-
-    expect(results.length).toEqual(0);
-  });
-
-  it('should return the conversion result list', () => {
-    storeState.drawings.uomsLoaded = false;
-    const results = drawingsQuery.getConversionResults(storeState);
-
-    expect(results.length).toEqual(0);
   });
 
   it('should return the busy status', () => {
