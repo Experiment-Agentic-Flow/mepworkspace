@@ -472,13 +472,13 @@ namespace hcui_e2e.Helpers.Content
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
       _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
-      _contentSearchPage.ClickRow1Drilldown();
+      _contentSearchPage.ClickComponentGroup();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow2Drilldown();
+      _contentSearchPage.ClickBoxesCabinets();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow3Drilldown();
+      _contentSearchPage.ClickBoxAccessories();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickRow4Drilldown();
+      _contentSearchPage.ClickAddADepthRing();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
