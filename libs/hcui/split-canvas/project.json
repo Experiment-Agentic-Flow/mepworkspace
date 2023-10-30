@@ -1,0 +1,36 @@
+{
+  "name": "hcui-split-canvas-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/split-canvas/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/split-canvas/feature/src/test.ts",
+        "tsConfig": "libs/hcui/split-canvas/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/split-canvas/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-split-canvas-feature"]
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/split-canvas/feature/**/*.ts",
+          "libs/hcui/split-canvas/feature/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    },
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}
