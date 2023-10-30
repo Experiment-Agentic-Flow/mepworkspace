@@ -553,7 +553,7 @@
     "favoritesTakeoff": "Favoris",
     "assembliesTakeoff": "Assemblages",
     "library": "Bibliothèque",
-    "customItemText": "Articles personnalisés",
+    "estimateItemText": "Articles d’estimation",
     "ductwork": "Conduits"
   },
   "sharedAnnotationsDataAccess": {
