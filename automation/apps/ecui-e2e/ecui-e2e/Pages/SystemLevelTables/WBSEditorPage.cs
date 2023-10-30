@@ -1,3 +1,4 @@
+using Dynamitey.DynamicObjects;
 using ecui_e2e.Helper.SystemLevelTables;
 using MEP.automation.core;
 using OpenQA.Selenium;
@@ -26,20 +27,22 @@ namespace ecui_e2e.Pages.SystemLevelTables
     private By _byDescriptionTextInput = By.CssSelector("div[id='wbs-name'] text-input div input");
     private By _byCodeField = By.Id("wbs-code");
     private By _byDescriptionField = By.CssSelector("div[class='col-6 pl-2 text-left'][id='wbs-description']");
+    private By _byWbsItemRows = By.Id("wbs-row");
+    private By _byaddChildLevelButton = By.Id("wbs-child-level-add");
 
     // IWebElement elements
 
-    private IWebElement _gearIcon => WebDriver.FindElement(_byGearIcon);
-    private IWebElement _hierarchyLevelsApplied => WebDriver.FindElement(_byHierarchyLevelsApplied);
-    private IWebElement _addLevel1Button => WebDriver.FindElement(_byAddLevel1Button);
-    private IWebElement _codeTextInput => WebDriver.FindElement(_byCodeTextInput);
-    private IWebElement _descriptionTextInput => WebDriver.FindElement(_byDescriptionTextInput);
+    //  private IWebElement _gearIcon => WebDriver.FindElement(_byGearIcon);
+    // private IWebElement _hierarchyLevelsApplied => WebDriver.FindElement(_byHierarchyLevelsApplied);
+    // private IWebElement _addLevel1Button => WebDriver.FindElement(_byAddLevel1Button);
+    //private IWebElement _codeTextInput => WebDriver.FindElement(_byCodeTextInput);
+    //  private IWebElement _descriptionTextInput => WebDriver.FindElement(_byDescriptionTextInput);
 
     // IReadOnlyCollection<IWebElement> elements
 
-    private IReadOnlyCollection<IWebElement> _wbsLevelNameTextInputs => WebDriver.FindElements(_byWBSLevelNameTextInputs);
-    private IReadOnlyCollection<IWebElement> _wbsItemRows => WebDriver.FindElements(By.Id("wbs-row"));
-    private IReadOnlyCollection<IWebElement> _addChildLevelButton => WebDriver.FindElements(By.Id("wbs-child-level-add"));
+    //  private IReadOnlyCollection<IWebElement> _wbsLevelNameTextInputs => WebDriver.FindElements(_byWBSLevelNameTextInputs);
+    // private IReadOnlyCollection<IWebElement> _wbsItemRows => WebDriver.FindElements(By.Id("wbs-row"));
+   // private IReadOnlyCollection<IWebElement> _addChildLevelButton => WebDriver.FindElements(By.Id("wbs-child-level-add"));
     private IReadOnlyCollection<IWebElement> _wbsCodeField => WebDriver.FindElements(_byCodeField);
     private IReadOnlyCollection<IWebElement> _wbsDescriptionField => WebDriver.FindElements(_byDescriptionField);
 
@@ -47,7 +50,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
 
     public int GetNoOfHierarchyLevelsApplied() 
     {
-      string str = ActionsHelper.ReturnText(_hierarchyLevelsApplied, _byHierarchyLevelsApplied);
+      string str = ActionsHelper.ReturnText( _byHierarchyLevelsApplied);
       var result = str.Split(": ");
       return Int32.Parse(result[1]);
     }
@@ -57,7 +60,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
       ActionsHelper.Click(_byGearIcon);
     }
 
-    public List<string> GetWBSLevelNames() => ActionsHelper.ReturnAttributeValues(_wbsLevelNameTextInputs, _byWBSLevelNameTextInputs, "title");
+    public List<string> GetWBSLevelNames() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byWBSLevelNameTextInputs, "title");
 
     public void ClickAddLevel1Button()
     {
@@ -69,8 +72,11 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
       WorkBreakdown.Code = code;
       WaitHelper.WaitUntilVisibilityOfAllElementsLocatedBy(_byCodeTextInput);
-      ActionsHelper.MoveToElement(_codeTextInput, _byCodeTextInput);
-      ActionsHelper.ClearAndSendKeys(_codeTextInput, code);
+      ActionsHelper.MoveToElement(_byCodeTextInput);
+
+      ActionsHelper.Click(_byCodeTextInput);
+      ActionsHelper.Clear(_byCodeTextInput);
+      ActionsHelper.SendKeys(_byCodeTextInput, code);
     }
 
     public void ClickWBSItemCodeFieldByIndex(int index) => ActionsHelper.Click(_byCodeField, index: index);
@@ -87,8 +93,10 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
       WorkBreakdown.Description = description;
       WaitHelper.WaitUntilVisibilityOfAllElementsLocatedBy(_byDescriptionTextInput);
-      ActionsHelper.MoveToElement(_descriptionTextInput, _byDescriptionTextInput);
-      ActionsHelper.ClearAndSendKeys(_descriptionTextInput, description);
+      ActionsHelper.MoveToElement(_byDescriptionTextInput);
+      ActionsHelper.Click(_byDescriptionTextInput);
+      ActionsHelper.Clear(_byDescriptionTextInput);
+      ActionsHelper.SendKeys(_byDescriptionTextInput, description);
     }
 
     public void ClickWBSItemDescriptionFieldByIndex(int index) => ActionsHelper.Click(_byDescriptionField, index: index);
@@ -103,12 +111,13 @@ namespace ecui_e2e.Pages.SystemLevelTables
     public int GetCountOfVisibleWBSItemRows()
     {
       WaitHelper.WaitUntilVisibilityOfAllElementsLocatedBy(_byWBSItemRows);
-      return _wbsItemRows.Count;
+      return ActionsHelper.ReturnCount(_byWbsItemRows);
     }
 
     public void ClickAddChildLevelButtonLocatedAtTheLastIndex()
     {
-      _addChildLevelButton.Last().Click();
+      int totalCount = ActionsHelper.ReturnCount(_byaddChildLevelButton);
+      ActionsHelper.Click(_byaddChildLevelButton, totalCount - 1);
     }
   }
 }

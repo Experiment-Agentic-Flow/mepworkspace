@@ -16,13 +16,14 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
 
     private By _byFormulaNameTextInput = By.CssSelector("input[id='formula-name']");
-    private IWebElement _formulaNameTextInput => WebDriver.FindElement(_byFormulaNameTextInput);
 
-    public string GetFormulaName() => ActionsHelper.ReturnAttributeValue(_formulaNameTextInput, _byFormulaNameTextInput, "value");
+    public string GetFormulaName() => ActionsHelper.ReturnAttributeValue(_byFormulaNameTextInput, "value");
     public void WaitUntilTextToBePresentInFormulaNameInputField() => WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byFormulaNameTextInput, "value", "");
     public void EditFormulaName(string name)
     {
-      ActionsHelper.ClearAndSendKeys(_formulaNameTextInput, name);
+      ActionsHelper.Click(_byFormulaNameTextInput);
+      ActionsHelper.Clear(_byFormulaNameTextInput);
+      ActionsHelper.SendKeys(_byFormulaNameTextInput, name);
     }
 
   }

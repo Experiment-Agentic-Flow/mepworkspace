@@ -16,20 +16,21 @@ namespace ecui_e2e.Pages.CostLibraries
 
     private By _byCostLibraryName = By.CssSelector("input[id='name']");
 
-    private IWebElement _costLibraryName => WebDriver.FindElement(_byCostLibraryName);
-    private IWebElement _createButton => WebDriver.FindElement(By.Id("createButton"));
+    private IWebElement _byCreateButton => WebDriver.FindElement(By.Id("createButton"));
 
-    public void ClickCreateButton() => ActionsHelper.Click(_createButton);
+    public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
 
     public string GetCostLibraryName()
     {
-      return ActionsHelper.ReturnAttributeValue(_costLibraryName, _byCostLibraryName, "title");
+      return ActionsHelper.ReturnAttributeValue(_byCostLibraryName, "title");
     }
 
     public void EditCostLibraryName(string name)
     {
       WaitUntilCostLibraryNameIsNotBlank();
-      ActionsHelper.ClearAndSendKeys(_costLibraryName, name);
+      ActionsHelper.Click(_byCostLibraryName);
+      ActionsHelper.Clear(_byCostLibraryName);
+      ActionsHelper.SendKeys(_byCostLibraryName, name);
     }
 
     public void WaitUntilCostLibraryNameIsNotBlank()
