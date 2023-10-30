@@ -107,7 +107,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       );
 
       this.isLoading = false;
-      
+
       this.toolbarDeleteItemDisabled$.next(true);
     });
 
@@ -160,6 +160,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate(`${this.bomListGridTranslationKey}.createNewBom`),
         visible: this.isCreateBomEnabled,
         itemClicked: () => {
+          let previousRoute = { route: this.router.url };
+
+          sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
           this.onCreateNewBomClicked();
         },
       },
