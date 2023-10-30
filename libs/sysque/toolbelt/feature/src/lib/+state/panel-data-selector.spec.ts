@@ -15,9 +15,11 @@ describe('panle-data Selectors', () => {
       providers: [
         provideMockStore({
           initialState: {
-            projectList: [],
-            panelList: [],
-            circuitList: [],
+            projectList: [{ project: "project1", id: 1 }],
+            panelList: [ { project: "project1", panel: "panel1", id: 1 },
+            { project: "project1", panel: "panel2", id: 2 }],
+            circuitList: [{ project: "project1", panel: "panel1", circuitName: "circuit1", ischecked: false, id: 1 },
+            { project: "project1", panel: "panel1", circuitName: "circuit2", ischecked: false, id: 2 }],
           },
         }),
       ],
@@ -34,16 +36,16 @@ describe('panle-data Selectors', () => {
 
   it('should select the electrical toolbelt state', () => {
     const result = selectProjectList.projector(state);
-    expect(result.length).toEqual(0);
+    expect(result.length).toEqual(1);
   });
 
-  it('should select the electrical toolbelt state', () => {
-    const result = selectPanelList("").projector(state);
-    expect(result.length).toEqual(0);
+  it('should select the electrical1 toolbelt state', () => {
+    const result = selectPanelList("project1").projector(state);
+    expect(result.length).toEqual(2);
   });
 
-  it('should select the electrical toolbelt state', () => {
-    const result = selectCircuitList("","").projector(state);
-    expect(result.length).toEqual(0);
+  it('should select the electrical2 toolbelt state', () => {
+    const result = selectCircuitList("project1","panel1").projector(state);
+    expect(result.length).toEqual(2);
   });
 })
