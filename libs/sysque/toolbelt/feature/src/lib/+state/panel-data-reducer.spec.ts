@@ -1,7 +1,11 @@
 import { MockStore } from '@ngrx/store/testing';
 import { ApplyPanelDataReducer, ApplyPanelDataState, InitialPanelDataState } from './panel-data-reducer';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { InitializeCircuitDataSuccess, InitializePanelDataSuccess, InitializeProjectDataSuccess } from './panel-data-actions';
+import {
+  InitializeCircuitDataSuccess,
+  InitializePanelDataSuccess,
+  InitializeProjectDataSuccess,
+} from './panel-data-actions';
 import { CircuitList, PanelList, ProjectList } from '../models/paneldata-info';
 
 describe('ApplyPanelDataState', () => {
@@ -49,16 +53,14 @@ describe('ApplyPanelDataState', () => {
         project: '',
         panel: '',
         circuitName: '',
-        ischecked: false,
+        isChecked: false,
         id: -1,
-      
       },
     ];
     const action = InitializeCircuitDataSuccess({ circuitList: initialcircuit });
     const result = ApplyPanelDataReducer(state, action);
     expect(result.circuitList).toEqual(initialcircuit);
   });
-
 
   it('should have a projectList property', () => {
     const state: ApplyPanelDataState = {
