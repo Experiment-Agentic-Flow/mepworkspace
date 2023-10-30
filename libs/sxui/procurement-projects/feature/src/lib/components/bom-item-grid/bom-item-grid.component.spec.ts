@@ -2903,6 +2903,26 @@ describe('BomGridComponent', () => {
       expect(component.isBusy).toEqual(false);
     });
 
+
+    it('should get bomLines with upc cross reference and populate grid', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
+
+      mockBomLine.references.push({ source: 'UpcCode', identifier: '123456789' })
+      mockBomLines.items[0] = mockBomLine;
+      projectsFacade.bomLines$ = of(mockBomLines);
+      fixture.detectChanges();
+
+      isLoadBomLinesSuccessSubject.next(true);
+
+      expect(mepGrid.gridOptions.dataSource).not.toBeNull();
+      expect(component.isBusy).toEqual(false);
+    })
+
+
     it('should get bomLines from multiple pages and populate grid', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
