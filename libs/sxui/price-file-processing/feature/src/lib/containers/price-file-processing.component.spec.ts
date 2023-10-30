@@ -30,6 +30,10 @@ describe('PriceFileProcessingComponent', () => {
     fixture.detectChanges();
   });
 
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+  
   describe('onUploadClick', () => {
     it(`should open upload popup`, () => {
       const fixture = TestBed.createComponent(PriceFileProcessingComponent);
