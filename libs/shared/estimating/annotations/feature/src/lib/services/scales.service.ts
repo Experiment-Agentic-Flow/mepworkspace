@@ -32,9 +32,8 @@ export class ScalesService {
           scaleList.filter((scale) => scale.drawingUoM?.isMetric === isMetric)
         );
 
-        const oldScales = filteredByUoMScaleLists[0];
-        const newScales = filteredByUoMScaleLists[1];
-        const calibratedScales = filteredByUoMScaleLists[2];
+        const newScales = filteredByUoMScaleLists[0];
+        const calibratedScales = filteredByUoMScaleLists[1];
 
         this.lookupScaleSorting(userId);
 
@@ -42,10 +41,6 @@ export class ScalesService {
           (scale) => scale.id === drawing?.scaleId
         );
 
-        // Is the scale set via new method?
-        const isNewScaleSet = isScaleFoundInNewScalesList && drawing?.scaleId === drawing?.scale?.id;
-
-        const orphanedOldScale = oldScales.find((x) => x.id === drawing?.scaleId);
         const metricOrIsoScale = [];
 
         if (drawing?.scale?.scaleType !== ScaleType.NoScale) {
@@ -54,16 +49,6 @@ export class ScalesService {
           } else {
             metricOrIsoScale.push(this.isometricScaleService.getIsoScale());
           }
-        }
-
-        if (!isNewScaleSet && drawing?.scaleId && orphanedOldScale) {
-          // If scale not set with the new method and the drawing has a scale id which is not present in the 'new scales list' then
-          // extract the orphaned scale from oldScales and append it to the list
-          return {
-            scales: [...newScales, orphanedOldScale],
-            metricOrIsoScale: [...metricOrIsoScale],
-            calibratedScales: [...calibratedScales],
-          };
         }
 
         // The scale set on the drawing has been deleted from the new scales list

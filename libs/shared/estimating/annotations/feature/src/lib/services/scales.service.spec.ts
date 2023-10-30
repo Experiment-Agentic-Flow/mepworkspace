@@ -84,22 +84,6 @@ describe('ScalesService', () => {
       });
     });
 
-    it('should return the new scales + the orphaned old scale', (done) => {
-      stateServiceStub.isMetric$ = of(true);
-      stateServiceStub.selectedDrawing$ = of(<any>{
-        scaleId: 'old-scaleId',
-        scale: <any>{ id: '132559', name: 'scale-1', drawingUoM: { isMetric: true } },
-      });
-
-      const subject = TestBed.inject(ScalesService);
-      subject.scales$.subscribe((e) => {
-        expect(e.length).toEqual(3);
-        expect(e.some((scale) => scale.id === 'old-scaleId')).toBe(true);
-        expect(e.some((scale) => scale.id === '132558')).toBe(true);
-        done();
-      });
-    });
-
     it('should return the new scales + calibrated scales when scaleId on the drawing is not set', (done) => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: null, scale: <any>{ id: '132559', name: 'scale-1' } });
 
