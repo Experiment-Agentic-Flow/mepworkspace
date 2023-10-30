@@ -316,7 +316,7 @@ describe('SearchComponent', () => {
   });
 
   describe('isAddNewBomLinesSuccess$ subscription', () => {
-    fit('should show success toaster', fakeAsync(() => {
+    it('should show success toaster', fakeAsync(() => {
       let isAddNewBomLinesSuccess$: Subject<any> = new Subject<any>;
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
