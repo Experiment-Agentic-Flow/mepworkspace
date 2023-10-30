@@ -1,9 +1,7 @@
 using MEP.automation.core;
-using OpenQA.Selenium.Interactions;
-using OpenQA.Selenium;
 using MEP.automation.graphicalTakeoff.Pages;
-using System;
-using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -24,6 +22,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _actions.Reset();
       _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown(Keys.LeftControl).SendKeys("a").KeyUp(Keys.LeftControl).Perform();
+    }
+
+    public void DisconnectedDefaultKeyboardShortcut()
+    {
+      _actions.Reset();
+      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown("g").Perform();
     }
 
     public void ToggleVerticalTakeoffShortcut()
