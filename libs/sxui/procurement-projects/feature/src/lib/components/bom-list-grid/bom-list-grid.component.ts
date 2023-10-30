@@ -107,7 +107,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       );
 
       this.isLoading = false;
-      
+
       this.toolbarDeleteItemDisabled$.next(true);
     });
 
