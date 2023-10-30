@@ -11,20 +11,13 @@ import {
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ShiftAction } from '../models/shift-action';
 import { RotationDirection } from '../models/rotation-direction';
-import { ShowSysquePopupAction } from '../+state/toolbelt.actions';
-import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { AboutInfo } from '../models/about-info';
+import {  sendPopupRoutingAction } from '../+state/toolbelt.actions';
 import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
-import { AboutDialogComponent } from '../components/workspace/about-dialog/about-dialog.component';
-import { SystemOptions } from '../models/system-options';
-import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
-import { RemoveSystem } from '../models/remove-system';
-import { RemoveSystemComponent } from '../remove-system/remove-system.component';
 
 const initialState = {
   toolItemGroups: [],
@@ -75,86 +68,9 @@ describe('ElectricalToolbelComponent', () => {
     expect(component.shiftAction).toBe(shiftAction);
   });
 
-  it('show Popup should dispatch ShowSysquePopupAction', () => {
-    const event = { itemData: { itemName: "About Electrical" } };
-    const sysquePopupConfig = new SysquePopupConfig();
-    sysquePopupConfig.component = AboutDialogComponent;
-    sysquePopupConfig.data = new AboutInfo();
-    (sysquePopupConfig.data as AboutInfo).companyName = 'Trimble Inc';
-    (sysquePopupConfig.data as AboutInfo).productName = 'SysQue Electrical';
-    (sysquePopupConfig.data as AboutInfo).version = '1.0.2';
-    (sysquePopupConfig.data as AboutInfo).copyrights = '© Copyright 2023, Trimble Inc.';
-    (sysquePopupConfig.data as AboutInfo).useremail = 'dummyuser@trimble.com';
-    sysquePopupConfig.dragEnabled = true;
-    sysquePopupConfig.visible = true;
-    sysquePopupConfig.width = 700;
-    sysquePopupConfig.height = 570;
-    sysquePopupConfig.componentTitle = '';
-    sysquePopupConfig.hideOnOutsideClick = false;
-    sysquePopupConfig.showCloseButton = true;
-    jest.spyOn(store, 'dispatch');
-    component.showSysquePopup(event);
-
-    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  it('should not dispatch the ShowSysquePopupAction when dialog is null', () => {
+    jest.spyOn(component.store, 'dispatch');
+    component.showSysquePopup({ itemData: { itemName: 'Test Item' } });
+    expect(component.store.dispatch).toHaveBeenCalledWith(sendPopupRoutingAction({ route: 'Test Item' }));
   });
-  
-  it('show Popup should dispatch ShowSysquePopupAction', () => {
-    const event = { itemData: { itemName: "Apply Equipment Details" } }; //Create System
-    const sysquePopupConfig = new SysquePopupConfig();
-    const systemOptions = new SystemOptions();
-    systemOptions.buttonLabel = 'Create';
-    sysquePopupConfig.component = SysqueSystemOptionsComponent;
-    sysquePopupConfig.data = systemOptions;
-    sysquePopupConfig.dragEnabled = true;
-    sysquePopupConfig.visible = true;
-    sysquePopupConfig.width = 493;
-    sysquePopupConfig.height = 331;
-    sysquePopupConfig.componentTitle = "Create System";
-    sysquePopupConfig.hideOnOutsideClick = false;
-    sysquePopupConfig.showCloseButton = true;
-    jest.spyOn(store, 'dispatch');
-    component.showSysquePopup(event);
-
-    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));    
-  });
-
-  it('show Popup should dispatch ShowSysquePopupAction', () => {
-    const event = { itemData: { itemName: "Code Checking" } }; //Rename System
-    const sysquePopupConfig = new SysquePopupConfig();
-    const systemOptions = new SystemOptions();
-    systemOptions.buttonLabel = 'Apply';
-    sysquePopupConfig.component = SysqueSystemOptionsComponent;
-    sysquePopupConfig.data = systemOptions;
-    sysquePopupConfig.dragEnabled = true;
-    sysquePopupConfig.visible = true;
-    sysquePopupConfig.width = 493;
-    sysquePopupConfig.height = 331;
-    sysquePopupConfig.componentTitle = "Rename System";
-    sysquePopupConfig.hideOnOutsideClick = false;
-    sysquePopupConfig.showCloseButton = true;
-    jest.spyOn(store, 'dispatch');
-    component.showSysquePopup(event);
-
-    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
-  });
-  
-  it('show Popup should dispatch ShowSysquePopupAction', () => {
-    const event = { itemData: { itemName: "Go To System" } }; //Remove System
-    const sysquePopupConfig = new SysquePopupConfig();
-    const removeSystem = new RemoveSystem();
-    removeSystem.msgSystemName = 'XYZ';
-    sysquePopupConfig.component = RemoveSystemComponent;
-    sysquePopupConfig.data = removeSystem;
-    sysquePopupConfig.dragEnabled = true;
-    sysquePopupConfig.visible = true;
-    sysquePopupConfig.width = 493;
-    sysquePopupConfig.height = 267;
-    sysquePopupConfig.componentTitle = 'Remove System';
-    sysquePopupConfig.hideOnOutsideClick = true;
-    sysquePopupConfig.showCloseButton = false;
-    jest.spyOn(store, 'dispatch');
-    component.showSysquePopup(event);
-
-    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
-  });  
 });

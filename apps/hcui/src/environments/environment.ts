@@ -35,7 +35,7 @@ export const environment: IEnvironment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
@@ -116,7 +116,7 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
     //return 'https://localhost:59445/copyjoborchestrators'
   },
-  get coyJobSagaHubConfig() {
+  get copyJobSagaHubConfig() {
     return {
       hubName: 'DuplicateHub',
       url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
@@ -156,11 +156,11 @@ export const environment: IEnvironment = {
   },
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
-    //return 'http://localhost:50013/estimatedata/estimate';
+    //return 'https://localhost:50013/estimatedata/estimate';
   },
   get estimateDataURIV2() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
-    //return 'http://localhost:50013/estimatedata/v2/estimate/';
+    //return 'https://localhost:50013/estimatedata/v2/estimate';
   },
   get drawingCompareSettings() {
     return {

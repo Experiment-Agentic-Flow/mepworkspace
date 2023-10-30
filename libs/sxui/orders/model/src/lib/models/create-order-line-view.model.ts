@@ -1,3 +1,4 @@
+import { OriginalItem } from "@hcworkspace/sxui/procurement-projects/model";
 import { Pricing } from "./common/pricing.model";
 
 export interface CreateOrderLineViewModel {
@@ -13,4 +14,6 @@ export interface CreateOrderLineViewModel {
   isDigital: boolean;
   costCode: string;
   requestPricing: Pricing;
+  isAlternate: boolean;
+  originalItem: OriginalItem
 }

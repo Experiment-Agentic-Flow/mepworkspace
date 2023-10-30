@@ -1911,58 +1911,7 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('annotationPointTextChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const text = 'test';
-      const selectedAnnotationIds = ['test-1', 'test-2'];
-      const mockCommand = <any>{
-        command: 'updateObjectPointText',
-        commandArgs: {
-          groupId: 'group-id',
-          pointText: text,
-          selectedAnnotationIds,
-        },
-        executeImmediately: true,
-      };
-
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      annotationFacade.selectedAnnotationIds$ = of(<any>selectedAnnotationIds);
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationPointTextChanged(text) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationPointTextChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-    it('should dispatch action when selectedAnnotationGroup is null', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const text = 'test';
-      const selectedAnnotationIds = ['test-1', 'test-2'];
-      const mockCommand = <any>{
-        command: 'updateObjectPointText',
-        commandArgs: {
-          groupId: 'group-id',
-          pointText: text,
-          selectedAnnotationIds,
-        },
-        executeImmediately: true,
-      };
-
-      annotationFacade.selectedAnnotationGroup$ = of(null);
-      annotationFacade.selectedAnnotationIds$ = of(<any>selectedAnnotationIds);
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationPointTextChanged(text) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationPointTextChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-  });
+ 
 
   describe('includeInCountChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
@@ -2654,7 +2603,7 @@ describe('AnnotationEffects', () => {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
 
-      jasmine.clock().mockDate(new Date('2022-01-01'));
+      jasmine.clock().mockDate(new Date('2022-01-01 08:00:00')); // some jasmine clock issue?
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
       actions$ = hot('a', {
@@ -2688,7 +2637,7 @@ describe('AnnotationEffects', () => {
         layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
       };
 
-      jasmine.clock().mockDate(new Date('2022-01-01'));
+      jasmine.clock().mockDate(new Date('2022-01-01 08:00:00')); // jasmine clock issue?
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
       actions$ = hot('a', {

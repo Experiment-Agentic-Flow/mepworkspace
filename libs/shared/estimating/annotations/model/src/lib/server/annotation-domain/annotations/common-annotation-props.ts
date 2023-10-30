@@ -139,3 +139,12 @@ export type DrawingCount = {
 };
 
 export const PENDING_MULTI_DRAWING_LINK_ID = 'PENDING';
+
+export type CommonPointTextProps = {
+  pointText?: string;
+  pointTextBackground?: string;
+  pointTextColor?: string;
+};
+
+export const DEFAULT_POINT_TEXT_BACKGROUND = '#ffffff';
+export const DEFAULT_POINT_TEXT_COLOR = '#000000'

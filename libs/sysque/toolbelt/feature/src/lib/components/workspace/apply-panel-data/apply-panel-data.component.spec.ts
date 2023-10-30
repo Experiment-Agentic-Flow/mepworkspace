@@ -54,7 +54,7 @@ describe('ApplyPanelDataComponent', () => {
 
 
   it('Should save data with update height', () => {
-    component.savedata({ value: [] });
+    component.savedata();
     expect(component.height).toBe(550);
   });
 

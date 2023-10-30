@@ -2,13 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { ApplyIdComponent } from '../components/detailing/apply-id/apply-id.component';
 import { ImportScheduleComponent } from '../components/tools/import-schedule/import-schedule.component';
 import { AboutDialogComponent } from '../components/workspace/about-dialog/about-dialog.component';
+import { ApplyPanelDataComponent } from '../components/workspace/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from '../components/workspace/configuration-location/configuration-location.component';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { RemoveSystemComponent } from '../remove-system/remove-system.component';
 import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
-import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator,RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator } from './popup-dialog.creator';
+import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator,RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator } from './popup-dialog.creator';
 
 
 describe('PopupDialogCreator', () => {
@@ -19,6 +21,9 @@ describe('PopupDialogCreator', () => {
   let renameSystemDialogCreator: PopupDialogCreator;
   let removeSystemDialogCreator: PopupDialogCreator;
   let configurationLocationDialogCreator: PopupDialogCreator;
+  let panelDataDialogCreator: PopupDialogCreator;
+  let applyConduitIdDialogCreator: PopupDialogCreator;
+  let applyEquipmentIdDialogCreator: PopupDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -27,6 +32,9 @@ describe('PopupDialogCreator', () => {
     renameSystemDialogCreator = new RenameSystemDialogCreator();
     removeSystemDialogCreator = new RemoveSystemDialogCreator();
     configurationLocationDialogCreator = new ConfigurationLocationDialogCreator();
+    panelDataDialogCreator = new PanelDataDialogCreator();
+    applyConduitIdDialogCreator = new ApplyConduitIdDialogCreator();
+    applyEquipmentIdDialogCreator = new ApplyEquipmentIdDialogCreator();
     sysquePopupConfig = {} as SysquePopupConfig;
   });
 
@@ -58,6 +66,21 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of RemoveSystemDialog', () => {
     removeSystemDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(RemoveSystemComponent);
+  });
+
+  it('should create an instance of PanelDataDialog', () => {
+    panelDataDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ApplyPanelDataComponent);
+  });
+
+  it('should create an instance of ApplyConduitIdDialog', () => {
+    applyConduitIdDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ApplyIdComponent);
+  });
+
+  it('should create an instance of ApplyEquipmentIdDialog', () => {
+    applyEquipmentIdDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ApplyIdComponent);
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {

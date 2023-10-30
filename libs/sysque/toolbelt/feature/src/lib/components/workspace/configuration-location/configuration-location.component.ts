@@ -1,23 +1,35 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
-import { SysqueAlertComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'sysque-configuration-location',
   templateUrl: './configuration-location.component.html',
   styleUrls: ['./configuration-location.component.scss'],
 })
-export class ConfigurationLocationComponent implements OnInit, AfterViewInit{
+export class ConfigurationLocationComponent implements AfterViewInit{
   @Input() data: ConfigurationLocationInfo
   @Input() visible: boolean;
+  @Input() applicationTitle: string;
+  @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
+  @Input() dragEnabled: boolean;
+  @Input() hideOnOutsideClick: boolean;
+  @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
   @ViewChild('input') public input;
   isDisabledButton: boolean = false;
   isDisabledPath: boolean = true;
   warningMessage: string;
   defaultLocation: string = "C:\\ProgramData\\BuildingData\\Support";
+  alertType: string;
+  showOrNotShow = false;
+  showClose = false;
 
   ngAfterViewInit() {
     this.input.nativeElement.focus();
@@ -27,8 +39,6 @@ export class ConfigurationLocationComponent implements OnInit, AfterViewInit{
   onKey(event: any) {
     this.input += event.target.value + ' | ';
   }
-
-  ngOnInit(){}
 
   closeWindow() {
     this.visible = false;
@@ -52,8 +62,11 @@ export class ConfigurationLocationComponent implements OnInit, AfterViewInit{
     }
   }
 
-  onDismissClick(){
-    this.hideAlert();
+  onDismissClick(event: any){
+    if(event)
+    {
+      this.height = 298;
+    }
   }
 
   onRevertClick(){
@@ -68,13 +81,11 @@ export class ConfigurationLocationComponent implements OnInit, AfterViewInit{
   }
 
   showAlert(){
-    this.warningMessage = "<strong>Failure</strong>" + "  " + "Specified path doesn't contain Configuration files. Please select another path.";
-    let alertComponent = new SysqueAlertComponent();
-    alertComponent.message = this.warningMessage;
-    alertComponent.isDissmisible = true;
-    alertComponent.type = "warning";
+    this.warningMessage = "<div><strong>Failure</strong><br/><div><Span>Specified path doesn't contain Configuration files. Please select another path.</Span>";
+    this.alertType = AlertType.WarningNextLine;
+    this.showOrNotShow = true;
+    this.showClose = true;  
     this.width = 539;
     this.height = 350;
   }
-
 }

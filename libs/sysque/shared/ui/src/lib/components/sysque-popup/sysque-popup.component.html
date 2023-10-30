@@ -8,7 +8,9 @@
     [hideOnOutsideClick]="hideOnOutsideClick"
     [showCloseButton]="showCloseButton"
     (onHiding)="onHiding.emit()"
+    [wrapperAttr]="{ id: 'sysque-popup' }"
 >
+
     <div class="component-title">
         <label>{{componentTitle}}</label>
     </div>

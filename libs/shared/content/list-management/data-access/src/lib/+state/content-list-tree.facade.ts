@@ -10,6 +10,8 @@ import { Actions, ofType } from '@ngrx/effects';
 export class ContentListTreeFacade {
   constructor(private actions$: Actions, private store: Store<ContentListManagementPartialState>) {}
   listAddedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedSuccess));
+  listDeletedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listDeletedSuccess));
+  listDeletedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listDeletedFailure));
 
   lists$ = this.store.select(contentListManagementQuery.getLists);
   selectedList$ = this.store.select(contentListManagementQuery.getSelectedList);
@@ -42,6 +44,14 @@ export class ContentListTreeFacade {
       ContentListManagementActions.listAdded({
         categories: categories,
         list: list,
+      })
+    );
+  }
+
+  listDeleted(listId: string) {
+    this.store.dispatch(
+      ContentListManagementActions.listDeleted({
+        listId: listId,
       })
     );
   }

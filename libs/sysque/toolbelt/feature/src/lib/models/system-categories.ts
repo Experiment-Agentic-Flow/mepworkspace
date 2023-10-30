@@ -1,5 +1,3 @@
-import { systemSpecification } from "@hcworkspace/sysque/toolbelt/data-access";
-
 export class SystemCategories {
     text: string;
     value: number;    

@@ -24,11 +24,9 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
+  CANVAS_CALLBACK_NAME,
   CanvasCommand,
   CanvasTool,
-  CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
   COMMAND,
   ConnectableLine,
   ConnectedObject,
@@ -817,7 +815,7 @@ describe('CanvasManager', () => {
 
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(ActiveTool.tool.itemDescription).toBeUndefined();
-    })
+    });
 
     it('should NOT change tool properties if NOT given a style', () => {
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
@@ -2069,7 +2067,6 @@ describe('CanvasManager', () => {
 
   describe('updateObjectNoteText', () => {
     it('should save objects with updated label value', () => {
-      const options = { isNew: false, unCount: false, notify: true, context: null };
       let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string };
       groupObj1 = {
         groupId: 'gid1',
@@ -2368,7 +2365,7 @@ describe('CanvasManager', () => {
       expect(Decoration.drawText).not.toHaveBeenCalled();
     });
 
-    it('should draw pointText on top-right when no adder exists', () => {
+    it('should draw pointText with default fill and background on top-right when no adder exists', () => {
       const annotationObject = <any>{
         objects: {
           type: 'circle',
@@ -2382,7 +2379,34 @@ describe('CanvasManager', () => {
       canvasManager.bindObjectDecorations(annotationObject);
 
       expect(decoration.attach).toHaveBeenCalled();
-      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ position: 'top-right' });
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'top-right',
+        backgroundColor: '#ffffff',
+        fill: '#000000',
+      });
+    });
+
+    it('should draw pointText with provided fill and background colors', () => {
+      const annotationObject = <any>{
+        objects: {
+          type: 'circle',
+          id: 6,
+          pointText: 'sample text',
+          pointTextBackground: '#fff000',
+          pointTextColor: '#000fff',
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        },
+      };
+
+      canvasManager.bindObjectDecorations(annotationObject);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'top-right',
+        backgroundColor: '#fff000',
+        fill: '#000fff',
+      });
     });
 
     it('should draw pointText on bottom-right when adder exists', () => {
@@ -2400,7 +2424,11 @@ describe('CanvasManager', () => {
       canvasManager.bindObjectDecorations(annotationObject);
 
       expect(decoration.attach).toHaveBeenCalled();
-      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ position: 'bottom-right' });
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'bottom-right',
+        backgroundColor: '#ffffff',
+        fill: '#000000',
+      });
     });
 
     describe('bindDecoration', () => {
@@ -2457,7 +2485,11 @@ describe('CanvasManager', () => {
         canvasManager.init({ ...initOptions, showPointText: true });
         canvasManager.bindObjectDecorations(annotationObject);
 
-        expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ position: 'bottom-right' });
+        expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <Partial<FabricDecoration<fabric.Text>>>{
+          position: 'bottom-right',
+          backgroundColor: '#ffffff',
+          fill: '#000000',
+        });
         expect(decoration.attach).toHaveBeenCalled();
         expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
         expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);
@@ -2810,7 +2842,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectStyle', () => {
+  describe('updateAnnotationProperties()', () => {
     it('should update styles with given opacity', () => {
       const groupObj1 = {
         groupId: 'gid1',
@@ -2897,8 +2929,8 @@ describe('CanvasManager', () => {
     it('should not update circleStyle or radius of a circle group', () => {
       const circleObj = {
         groupId: 'test-group-id',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
-        type: CANVAS_OBJECT_TYPE.circle,
+        groupType: AnnotationGroupType.circle,
+        type: AnnotationType.circle,
         circleStyle: CircleStyle.circle,
         radius: 123,
         styleId: 'old-style-id',
@@ -2916,8 +2948,8 @@ describe('CanvasManager', () => {
 
       expect(circleObj).toEqual({
         groupId: 'test-group-id',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
-        type: CANVAS_OBJECT_TYPE.circle,
+        groupType: AnnotationGroupType.circle,
+        type: AnnotationType.circle,
         circleStyle: CircleStyle.circle,
         radius: 123,
         styleId: 'new-style-id',
@@ -2928,7 +2960,7 @@ describe('CanvasManager', () => {
     it('should not update baseStroke or strokeWidth of a sticky note', () => {
       const circleObj = {
         groupId: 'test-group-id',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        groupType: AnnotationGroupType.note,
         type: 'stickyNote',
         baseStroke: 'black',
         strokeWidth: 1,
@@ -2947,7 +2979,7 @@ describe('CanvasManager', () => {
 
       expect(circleObj).toEqual({
         groupId: 'test-group-id',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        groupType: AnnotationGroupType.note,
         type: 'stickyNote',
         baseStroke: 'black',
         strokeWidth: 1,
@@ -2956,23 +2988,23 @@ describe('CanvasManager', () => {
       });
     });
 
-    it(`should not update properties of circles for ${CANVAS_OBJECT_GROUP_TYPE.highlighterLine}`, () => {
+    it(`should not update properties of circles for ${AnnotationGroupType.lineHighlighter}`, () => {
       const circle1 = {
         id: 'id_1',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
-        type: CANVAS_OBJECT_TYPE.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
         dirty: false,
       };
       const line = {
         id: 'id_2',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
-        type: CANVAS_OBJECT_TYPE.line,
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.line,
         dirty: false,
       };
       const circle2 = {
         id: 'id_3',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
-        type: CANVAS_OBJECT_TYPE.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
         dirty: false,
       };
 
@@ -2989,15 +3021,194 @@ describe('CanvasManager', () => {
 
       expect(circle1).toEqual({
         id: 'id_1',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
-        type: CANVAS_OBJECT_TYPE.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
         dirty: true,
       });
       expect(circle2).toEqual({
         id: 'id_3',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
-        type: CANVAS_OBJECT_TYPE.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
         dirty: true,
+      });
+    });
+
+    it(`should not update pointText property id style is changed and circle is uncounted for 
+      ${AnnotationGroupType.lengthTakeoff}, ${AnnotationGroupType.manualCountTakeoff}, ${AnnotationGroupType.autoCountTakeoff}`, () => {
+      const circleObj = {
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'text',
+        styleId: 'old-style-id',
+        dirty: false,
+        counted: false,
+      };
+      spyResults.Selector.getObjectGroup = [circleObj];
+
+      const properties = {
+        groupId: 'test-group-id',
+        styleId: 'new-style-id',
+        pointText: 'new-point-text',
+      };
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circleObj).toEqual({
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'text',
+        styleId: 'new-style-id',
+        dirty: true,
+        counted: false,
+      });
+    });
+
+    it('should update pointText property if style is changed and circle is counted', () => {
+      const circleObj = {
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'text',
+        styleId: 'old-style-id',
+        dirty: false,
+        counted: true,
+      };
+      spyResults.Selector.getObjectGroup = [circleObj];
+
+      const properties = {
+        groupId: 'test-group-id',
+        styleId: 'new-style-id',
+        pointText: 'new-point-text',
+      };
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circleObj).toEqual({
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'new-point-text',
+        styleId: 'new-style-id',
+        dirty: true,
+        counted: true,
+      });
+    });
+
+    it('should update point text property if style is not changed and circle is counted', () => {
+      const circleObj = {
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'text',
+        styleId: 'old-style-id',
+        dirty: false,
+        counted: true,
+      };
+      spyResults.Selector.getObjectGroup = [circleObj];
+
+      const properties = {
+        groupId: 'test-group-id',
+        pointText: 'new-point-text',
+      };
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circleObj).toEqual({
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'new-point-text',
+        styleId: 'old-style-id',
+        dirty: true,
+        counted: true,
+      });
+    });
+
+    it('should update point text property if style is not changed and circle is uncounted', () => {
+      const circleObj = {
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'text',
+        styleId: 'old-style-id',
+        dirty: false,
+        counted: false,
+      };
+      spyResults.Selector.getObjectGroup = [circleObj];
+
+      const properties = {
+        groupId: 'test-group-id',
+        pointText: 'new-point-text',
+      };
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circleObj).toEqual({
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'new-point-text',
+        styleId: 'old-style-id',
+        dirty: true,
+        counted: false,
+      });
+    });
+
+    it('should update point text property if style is changed with circle style value', () => {
+      const circleObj = {
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'text',
+        styleId: 'old-style-id',
+        dirty: false,
+        counted: false,
+      };
+      spyResults.Selector.getObjectGroup = [circleObj];
+
+      const properties = {
+        groupId: 'test-group-id',
+        styleId: 'old-style-id',
+        pointText: 'new-point-text',
+      };
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circleObj).toEqual({
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'new-point-text',
+        styleId: 'old-style-id',
+        dirty: true,
+        counted: false,
+      });
+    });
+
+    it('should remove point text if style is changed with no point text and circle is uncounted', () => {
+      const circleObj = {
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: 'text',
+        styleId: 'old-style-id',
+        dirty: false,
+        counted: false,
+      };
+      spyResults.Selector.getObjectGroup = [circleObj];
+
+      const properties = {
+        groupId: 'test-group-id',
+        styleId: 'new-style-id',
+        pointText: undefined,
+      };
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circleObj).toEqual({
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        pointText: undefined,
+        styleId: 'new-style-id',
+        dirty: true,
+        counted: false,
       });
     });
   });
@@ -3252,11 +3463,11 @@ describe('CanvasManager', () => {
         { counted: true, selected: true, expectedSelected: false, color: REVIEW_COLOR.yellow, colorText: 'yellow' },
         { counted: false, selected: true, expectedSelected: true, color: REVIEW_COLOR.green, colorText: 'green' },
         { counted: false, selected: false, expectedSelected: false, color: REVIEW_COLOR.red, colorText: 'red' },
-      ].forEach((testcase) => {
-        it(`should color matches in ${testcase.colorText} when counted is ${testcase.counted} and selected is ${testcase.selected}`, () => {
+      ].forEach((testCase) => {
+        it(`should color matches in ${testCase.colorText} when counted is ${testCase.counted} and selected is ${testCase.selected}`, () => {
           resultsToDraw.matches.forEach((result) => {
-            result.counted = testcase.counted;
-            result.selected = testcase.selected;
+            result.counted = testCase.counted;
+            result.selected = testCase.selected;
           });
 
           canvasManager.drawReviewResults(resultsToDraw);
@@ -3276,8 +3487,8 @@ describe('CanvasManager', () => {
               width: result.width,
               height: result.height,
               radius: result.width,
-              selected: testcase.expectedSelected,
-              baseFill: testcase.color,
+              selected: testCase.expectedSelected,
+              baseFill: testCase.color,
               counted: result.counted,
             };
 
@@ -3576,38 +3787,6 @@ describe('CanvasManager', () => {
         };
         expect(value).toEqual(count);
       });
-    });
-  });
-
-  describe('updateObjectPointText', () => {
-    let groupObj1: { groupId: string; id: string; pointText: {}; dirty: boolean };
-    const options = { isNew: false, unCount: false, notify: true, context: null };
-
-    beforeEach(() => {
-      spyOn(canvasManager, 'saveObjects');
-      spyOn(canvasManager, 'bindObjectDecorations');
-
-      groupObj1 = { groupId: 'gid1', id: 'go1', pointText: {}, dirty: false };
-      spyResults.Selector.getObjectGroup = [groupObj1];
-    });
-
-    it('should save objects with pointtext', () => {
-      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'], pointText: 'test' };
-      canvasManager.updateObjectPointText(properties);
-
-      const expectedObjectsToSave = groupObj1;
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
-    it('should not allow to save objects if group id and selected annotation ids are undefined', () => {
-      const properties = { groupId: undefined, selectedAnnotationIds: undefined };
-      canvasManager.updateObjectPointText(properties);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
   });
 
@@ -4272,7 +4451,7 @@ describe('CanvasManager', () => {
   });
 
   describe('activateManualAlignmentMode()', () => {
-    it('should hide the revised image, set the image to use top left coordinantes sytem and adjust the viewport using the original image', () => {
+    it('should hide the revised image, set the image to use top left coordinates system and adjust the viewport using the original image', () => {
       const mockImage = <any>{
         opacity: 1,
         name: ImageName.original,
@@ -4300,7 +4479,7 @@ describe('CanvasManager', () => {
   });
 
   describe('activateStep2ManualAlignmentMode()', () => {
-    it('should set the image to use top left coordinantes sytem, hide the original image and the annotations from step 1, and show the revised image with no transformations', () => {
+    it('should set the image to use top left coordinates system, hide the original image and the annotations from step 1, and show the revised image with no transformations', () => {
       const mockImage = <any>{ opacity: 1, name: ImageName.revisedNoTransformations };
       const hideImageSpy = drawingCompareProcessor.hideImage as jasmine.Spy;
       const hideAnnotationsSpy = drawingCompareProcessor.hideAnnotations as jasmine.Spy;

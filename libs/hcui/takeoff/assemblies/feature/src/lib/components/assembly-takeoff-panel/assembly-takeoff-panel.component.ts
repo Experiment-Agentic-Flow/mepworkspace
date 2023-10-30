@@ -13,6 +13,7 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
   currency$: Observable<string>;
   isAssemblyItemSearchVisible = false;
+  assemblyTakeoffPanelStorageKey = 'assembly-takeoff-panel';
 
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
