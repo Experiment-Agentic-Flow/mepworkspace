@@ -201,7 +201,7 @@ import {
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { PrimaryDrawingButtonStateService as SharedGraphicalTakeoffUiStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/ui';
+import { PrimaryDrawingButtonStateService as SharedGraphicalTakeoffUiStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import {
@@ -357,7 +357,7 @@ import { SharedContentPricingStateService } from './module-services/shared-conte
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
-import { SharedEstimatingGraphicalTakeoffUiStateService } from './module-services/shared-estimating-graphical-takeoff-ui-state.service';
+import { SharedEstimatingGraphicalTakeoffUiStateService } from './module-services/shared-estimating-graphical-takeoff-split-canvas-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -379,6 +379,7 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { SharedEstimatingGraphicalTakeoffFeatureModule} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -563,6 +564,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     DxMenuModule,
     HcuiEstimatesFeatureModule,
     HcuiContentProvidersFeatureModule,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),

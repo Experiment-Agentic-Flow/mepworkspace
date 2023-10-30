@@ -13,7 +13,6 @@ import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/share
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { SharedEstimatingGraphicalTakeoffUiModule } from '@hcworkspace/shared/estimating/graphical-takeoff/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -27,7 +26,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { DxContextMenuModule, DxListModule, DxPopupModule } from 'devextreme-angular';
+import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule  } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
@@ -53,10 +52,13 @@ import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphic
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { DetachPrimaryDrawingButtonComponent } from './components/detach-primary-drawing-button/detach-primary-drawing-button.component';
+import { RouterModule } from '@angular/router';
 
 @NgModule({
   imports: [
     CommonModule,
+    RouterModule,
     ScrollingModule,
     ColorPickerModule,
     FormsModule,
@@ -64,6 +66,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DxPopupModule,
     DxListModule,
     DxContextMenuModule,
+    DxTooltipModule,
     NgSelectModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
@@ -93,7 +96,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedUserInterfaceDirectivesModule,
     SharedEstimatingAutoRenameFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
-    SharedEstimatingGraphicalTakeoffUiModule,
   ],
   declarations: [
     CanvasComponent,
@@ -117,8 +119,9 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     OverlaySettingsComponent,
     RenameDrawingMenuComponent,
     RenameDrawingComponent,
+    DetachPrimaryDrawingButtonComponent
   ],
-  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
+  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent, DetachPrimaryDrawingButtonComponent],
   providers: [
     DetachedGraphicalTakeoffStore,
     {
