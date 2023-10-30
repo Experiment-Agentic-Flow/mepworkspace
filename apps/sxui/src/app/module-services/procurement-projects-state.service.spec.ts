@@ -287,7 +287,9 @@ describe('Service: ProjectsSharedStateService', () => {
               quantity: 10,
               totalPrice: 10
             },
-            catalog: 'catalog-test'
+            catalog: 'catalog-test',
+            isAlternate: false,
+            originalItem: undefined
           },
         ],
       };

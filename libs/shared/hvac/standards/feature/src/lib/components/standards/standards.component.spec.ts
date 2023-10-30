@@ -331,7 +331,7 @@ describe('StandardsComponent', () => {
         const setSpy = spyOn(component, 'setSelectedPressureClass');
         const testValue = [{ id: 'testId', name: 'testName', pressureClasses: [pressureClass] }] as UiStandard[];
         component.selectedStandardItem = undefined;
-        component.selectedPressureClassItem = { id: pressureClassId } as PressureClass;
+        component.selectedPressureClassItem = { id: 'pressureClassId', name: 'anotherName' } as PressureClass;
         hvacFacade.selectedStandardId$ = of(undefined);
         hvacFacade.standards$ = of(testValue);
         spyOn(component, 'getSelectedStandard').and.returnValue(testValue[0]);

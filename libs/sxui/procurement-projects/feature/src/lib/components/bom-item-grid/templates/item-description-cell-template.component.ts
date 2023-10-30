@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ItemDetails } from "@hcworkspace/shared/user-interface/mep-alternate-dialog";
 
 @Component({
   selector: 'mep-item-description-cell-template',
@@ -27,7 +28,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
         id="alternateDialog"
         *ngIf="cell.data.dialogVisible"
         [title]="t('dialogTitle')"
-        [itemDetails]="cell.data.originalItem">
+        [itemDetails]="mapToItemDetails(cell.data.originalItem)">
       </mep-alternate-dialog>
     </div>
   </div>
@@ -49,5 +50,14 @@ export class ItemDescriptionCellTemplateComponent {
 
   onMouseLeave(cell: any): void {
     cell.data.dialogVisible = false;
+  }
+
+  mapToItemDetails(cell: any): ItemDetails {
+    return {
+      catalogNumber: cell.catalogNumber,
+      itemDescription: cell.componentName,
+      size: cell.size,
+      manufacturer: cell.manufacturerName
+    }
   }
  }

@@ -1,0 +1,77 @@
+import { TestBed } from '@angular/core/testing';
+import { PriceFileProcessingListGridColumnDefinition } from './price-file-processing-list-grid-column-definition';
+import { MockService } from 'ng-mocks';
+import { PriceFileProcessingListGridConfig } from './price-file-processing-list-grid-config';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+describe('PriceFileProcessingListGridConfig', () => {
+  beforeEach(() => {
+    const priceFileProcessingListGridColumnDefinition = MockService(PriceFileProcessingListGridColumnDefinition, {
+      processedOn: {
+        dataField: 'processedOn',
+      },
+      distributorBranch: {
+        dataField: 'distributorBranch',
+      },
+      fileName: {
+        dataField: 'fileName',
+      },
+      source: {
+        dataField: 'source',
+      },
+      totalItems: {
+        dataField: 'totalItems',
+      },
+      processedItems: {
+        dataField: 'processedItems',
+      },
+      status: {
+        dataField: 'status',
+      },
+      action: {
+        dataField: 'action',
+      },
+    });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        PriceFileProcessingListGridConfig,
+        {
+          provide: PriceFileProcessingListGridColumnDefinition,
+          useFactory: () => priceFileProcessingListGridColumnDefinition,
+        },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    });
+  });
+
+  it('should provide right columns to the price file processing list grid and right setup for pagination', () => {
+    const dataFields = [
+      'processedOn',
+      'distributorBranch',
+      'fileName',
+      'source',
+      'totalItems',
+      'processedItems',
+      'status',
+      'action',
+    ];
+    const allowedPageSizes: number[] = [25, 50, 100];
+
+    const config = TestBed.inject(PriceFileProcessingListGridConfig);
+    const options = config.getGridOptions();
+
+    expect(options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(options.columns[index].dataField).toEqual(dataField);
+    });
+
+    expect(options.paging.enabled).toEqual(true);
+    expect(options.paging.pageIndex).toEqual(0);
+    expect(options.paging.pageSize).toEqual(allowedPageSizes[0]);
+
+    expect(options.pager.allowedPageSizes).toEqual(allowedPageSizes);
+    expect(options.pager.showPageSizeSelector).toEqual(true);
+    expect(options.pager.visible).toEqual(true);
+  });
+});
