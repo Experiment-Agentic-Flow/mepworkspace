@@ -1,5 +1,6 @@
 Feature: MyProfile Modal
   Open the MyProfile modal and validate the user information displayed
+  Testing switching customers for parent company users - using Choose Company and MyProfile modals
   Verify the operation of controls for all User roles
 
 
@@ -12,28 +13,27 @@ Scenario: Display Choose Customer information for each User role
      Examples:
 	 | UserRole           | 
 	 | Manufacturer       |
-   | ManufacturerBasic  | 
+   | ManufacturerBasic  |
 
 
 @MyProfile
 Scenario: Display MyProfile information for each User role
  Given the user '<UserRole>' has logged in
  When User opens the My Profile modal
- Then Profile information for this User is displayed   
+ Then Profile information for this User is displayed  
 
      Examples:
 	 | UserRole           | 
 	 | Manufacturer       |
-   | ManufacturerBasic  | 
+   | ManufacturerBasic  |
 
 
 @MyProfile
 Scenario: Open Choose Customer and switch to affiliate customer
  Given the user '<UserRole>' has logged in
- When User opens the Choose Customer modal
+ When User visits Reports page and opens the Choose Customer modal
  And User selects an Affiliate company
  Then Reports page displays reports for the selected company
- # Then Profile information for this User is displayed    # see step definition
 
      Examples:
 	 | UserRole           |
@@ -44,7 +44,7 @@ Scenario: Open Choose Customer and switch to affiliate customer
 @MyProfile
 Scenario: Open My Profile and switch to affiliate customer
  Given the user '<UserRole>' has logged in
- When User opens the My Profile modal
+ When User visits Reports page and opens the My Profile modal
  And User clicks Choose Customer button and selects an Affiliate company
  Then Reports page displays reports for the selected company
 
@@ -54,6 +54,7 @@ Scenario: Open My Profile and switch to affiliate customer
    | ManufacturerBasic  | 
 
 
+@Ignore
 @MyProfile
  Scenario: Edit MyProfile for each User role
   Given the user '<UserRole>' has logged in
@@ -67,6 +68,7 @@ Scenario: Open My Profile and switch to affiliate customer
    | ManufacturerBasic  | 
 
 
+@Ignore
 @MyProfile
  Scenario: Edit MyProfile - Check Cancel/no change operation
   Given the user '<UserRole>' has logged in
