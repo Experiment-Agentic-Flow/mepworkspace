@@ -15,7 +15,7 @@ export class ImportScheduleComponent {
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
+  showCloseButton= false;
   @Output() close = new EventEmitter();
   selectedFileName: string;
   scheduleName: string = '';

@@ -2,23 +2,19 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { PanelDataService } from 'libs/sysque/toolbelt/utils/src/lib/panel-data.service';
-import { selectProjectList } from '../../../+state/panel-data-selector';
+import { selectCircuitList, selectPanelList, selectProjectList } from '../../../+state/panel-data-selector';
 import { ApplyPanelDataState } from '../../../+state/panel-data-reducer';
-import { InitializeProjectData } from '../../../+state/panel-data-actions';
-
-
-
+import { InitializeCircuitData, InitializePanelData, InitializeProjectData } from '../../../+state/panel-data-actions';
 
 @Component({
   selector: 'hcworkspace-apply-panel-data',
   templateUrl: './apply-panel-data.component.html',
   styleUrls: ['./apply-panel-data.component.scss'],
 })
-export class ApplyPanelDataComponent {
-
+export class ApplyPanelDataComponent implements OnInit {
   @Input() data: any;
   @Input() visible: boolean;
   @Input() applicationTitle: string;
@@ -27,13 +23,9 @@ export class ApplyPanelDataComponent {
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
   projectkey: string = 'project';
   panelkey: string = 'panel';
-  projdata: any[];
-  paneldata: any[];
-  circuitdata: any[];
   panelservice: PanelDataService;
   project: any;
   panel: string;
@@ -41,12 +33,16 @@ export class ApplyPanelDataComponent {
   isWarning: boolean = false;
   isError: boolean = false;
   project$: any;
+  panel$: any;
+  circuit$: any;
 
-  constructor(paneldataservice: PanelDataService,private panelstore : Store<ApplyPanelDataState>) {
-    this.panelservice = paneldataservice;
+  constructor(private panelstore: Store<ApplyPanelDataState>) {
+   
+  }
+  ngOnInit(): void {
     this.panelstore.dispatch(InitializeProjectData());
-   this.project$= this.panelstore.select(selectProjectList)
-   }
+    this.project$ = this.panelstore.select(selectProjectList);
+  }
 
   closeWindow() {
     this.visible = false;
@@ -55,40 +51,27 @@ export class ApplyPanelDataComponent {
 
   onProjectValueChanged(event) {
     this.project = event.value;
-    this.panel = "";
-    this.paneldata = [];
-    this.circuitdata = [];
+    this.panel = '';
     this.height = 500;
-    this.getPanelData(this.project);
+    this.getPanelData();
   }
 
   onPanelValueChanged(event: any) {
     this.panel = event.value;
-    this.getCircuitData(this.project, this.panel);
+    this.getCircuitData();
   }
 
-  getPanelData(projectName: string) {
-    this.loadpaneldata();
-    this.paneldata = this.paneldata.filter(x => x.project == projectName);
+  getPanelData() {
+    this.panelstore.dispatch(InitializePanelData());
+    this.panel$ = this.panelstore.select(selectPanelList(this.project));
   }
 
-  getCircuitData(projectName: string, panelName: string) {
-    this.loadcircuitdata();
-    this.circuitdata = this.circuitdata.filter(x => x.project == projectName
-      && x.panel == panelName);
+  getCircuitData() {
+    this.panelstore.dispatch(InitializeCircuitData());
+    this.circuit$ = this.panelstore.select(selectCircuitList(this.project, this.panel));
   }
 
-  loadpaneldata() {
-    return this.panelservice.getpaneldata().subscribe(panelList => this.paneldata = panelList)
-
-  }
-
-  loadcircuitdata() {
-    return this.panelservice.getcircuitdata().subscribe(circuitList => this.circuitdata = circuitList)
-  }
-  
   savedata() {
     this.height = 550;
   }
 }
-
