@@ -85,8 +85,6 @@ export enum DrawingsActionTypes {
   RestoreDrawingSuccess = '[Drawings] Restore Drawing Success',
   RestoreDrawingError = '[Drawings] Restore Drawing Error',
 
-  // Drawing Scales TODO verify this goes here and not somewhere else
-  UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
   ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
 
   // Serverless Conversion Actions
@@ -469,11 +467,6 @@ export class RestoreDrawingError implements Action {
   constructor(public error: any, public drawingId: string) {}
 }
 
-export class UnitsOfMeasurementLoaded implements Action {
-  readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
-  constructor(public payload: UnitOfMeasure[]) {}
-}
-
 // Conversion Serverless
 export class RequestUploadDrawingBatch implements Action {
   readonly type = DrawingsActionTypes.RequestUploadDrawingBatch;
@@ -695,7 +688,6 @@ export type DrawingsAction =
   | EditMultipleDrawingsScale
   | EditMultipleDrawingsScaleSuccess
   | EditMultipleDrawingsScaleError
-  | UnitsOfMeasurementLoaded
   | SetCurrentDrawingsSelection
   // Conversion Serverless
   | RequestUploadDrawingBatch
@@ -798,8 +790,6 @@ export const fromDrawingsActions = {
   SaveCalibratedDrawingScale,
   CalibratedScaleSaved,
   SaveCalibratedDrawingScaleError,
-
-  UnitsOfMeasurementLoaded,
 
   SetCurrentDrawingsSelection,
 

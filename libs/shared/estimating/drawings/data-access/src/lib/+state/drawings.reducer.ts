@@ -18,13 +18,10 @@ export interface DrawingsState {
   previousSelectedIds: string[];
   nextSelectedIds: string[];
   scales: Scale[];
-  uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
   selectedDrawingScaleId?: string; // selected drawing scale
   calibratedDrawingScale?: Scale;
-  selectedUoMId?: string;
   loaded: boolean; // has the Drawings list been loaded
-  uomsLoaded: boolean;
   error?: any; // last none error (if any)
   busy?: boolean;
 
@@ -51,8 +48,6 @@ export const initialState: DrawingsState = {
   nextSelectedIds: [],
   loaded: false,
   scales: [],
-  uoms: [],
-  uomsLoaded: false,
   selectedDrawingScaleId: null,
 
   // Conversion Serverless
@@ -468,14 +463,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: setProperties(state.drawingsList, changes),
-      };
-      break;
-    }
-    case DrawingsActionTypes.UnitsOfMeasurementLoaded: {
-      state = {
-        ...state,
-        uoms: action.payload,
-        uomsLoaded: true,
       };
       break;
     }

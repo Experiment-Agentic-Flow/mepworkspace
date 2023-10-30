@@ -15,7 +15,6 @@ const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_K
 const getUnsyncedDrawingsState = createFeatureSelector<UnSyncedDrawingsState>(UNSYNCED_DRAWINGS_FEATURE_KEY);
 
 const getDrawingsLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.loaded);
-const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) => state.uomsLoaded);
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 const getActiveSort = createSelector(getDrawingsState, (state) => state.activeSort);
@@ -131,10 +130,6 @@ const getSuggestedScale = createSelector(getScales, getCalibratedDrawingScale, (
   return closest;
 });
 
-const getAllUoMs = createSelector(getDrawingsState, getLoadedUoMs, (state: DrawingsState, isLoaded) => {
-  return isLoaded ? state.uoms : [];
-});
-
 const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
 
 // Conversion Serverless
@@ -231,9 +226,7 @@ export const drawingsQuery = {
   getSelectedDrawingScale,
   getCalibratedDrawingScale,
   getSuggestedScale,
-  getAllUoMs,
   getIsDigitalDrawing,
-  getLoadedUoMs,
   getIsDrawingSwapComplete,
   getIsDrawingSwapError,
   getLoadDrawingsWithAnnotationsSuccess,
