@@ -1,7 +1,7 @@
 import { Route } from '@angular/router';
 import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
-import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
+import { CableOldComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.old.component';
 import { SupplyFrequencyComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-frequency/supply-frequency.component';
 import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
 import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
@@ -51,11 +51,11 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'cable/:projectId/:cableId',
+    path: 'cableold/:projectId/:cableId',
     loadChildren: () => import('@hcworkspace/electricaldomain/cable/feature').then((m) => m.ElectricaldomainCableFeatureModule),
     data: {
-      routeTranslationKey: 'cable',
-      component: CableComponent
+      routeTranslationKey: 'cableold',
+      component: CableOldComponent
     },
   }
 ];
