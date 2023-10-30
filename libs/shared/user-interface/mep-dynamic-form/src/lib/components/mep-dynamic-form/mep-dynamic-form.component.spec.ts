@@ -4,14 +4,11 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { FormlyForm } from '@ngx-formly/core';
 import { MockComponent } from 'ng-mocks';
-import { FieldsService } from '../../../../../../../hcui/takeoff/hvac/feature/src/lib/services/fields.service';
 
 describe('MepDynamicFormComponent', () => {
   let component: MepDynamicFormComponent;
   let fixture: ComponentFixture<MepDynamicFormComponent>;
-  const fieldsServiceStub = { 
-    getFields() {
-      return [
+  const formFields = [
         {
           fieldGroupClassName: 'field-group',
           fieldGroup: [
@@ -46,17 +43,12 @@ describe('MepDynamicFormComponent', () => {
           ],
         },
       ];
-    }
-  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
         MepDynamicFormComponent,
         MockComponent(FormlyForm),
-      ],
-      providers: [
-        { provide: FieldsService, useFactory: () => fieldsServiceStub },
       ]
     }).compileComponents();
   });
@@ -92,8 +84,10 @@ describe('MepDynamicFormComponent', () => {
     it('should set the fields on the formly form', () => {
       const fixture = TestBed.createComponent(MepDynamicFormComponent);
       component = fixture.componentInstance;
+      component.fields = formFields;
+
       fixture.detectChanges();
-    
+      
       const formlyForm = fixture.debugElement
         .query(By.directive(FormlyForm))
         .injector.get(FormlyForm);
@@ -112,7 +106,7 @@ describe('MepDynamicFormComponent', () => {
         });
       });
       
-      expect(formlyForm.fields.length).toEqual(4);
+      expect(formlyForm.fields.length).toEqual(1);
       expect(formlyForm.fields[0].fieldGroup.length).toEqual(2);     
       expect(formlyForm.fields).toBe(component.fields);
     });
