@@ -150,4 +150,43 @@ describe('PurchaseOrderCellTemplateComponent', () => {
 
     flush();
   }));
+
+  it('should navigate to orders page with orderId when clicking on PO when currentRoute is projectDetail', fakeAsync(() => {
+    const router = TestBed.inject(Router);
+
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedProject$ = of(<ProjectResponse>{ id: '1', name: 'test' });
+
+    const translocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translateObject').and.callFake((key) => {
+      if (key === 'orders.projects') {
+        return 'projects';
+      }
+      return '' as any;
+    });
+
+    const navigateSpyOn = spyOn(router, 'navigate');
+    spyOnProperty(router, 'url', 'get').and.returnValue('/projects');
+
+    const fixture = TestBed.createComponent(WrapperComponent);
+
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const purchaseOrderNo = cellTemplate.querySelector('a') as HTMLAnchorElement;
+    purchaseOrderNo.click();
+
+    expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
+      queryParams: { ids: ['1'] },
+      state: {
+        breadCrumbs: [
+          { name: 'projects', path: '/projects' },
+          { name: 'test', path: '/projects/1' }
+        ],
+      },
+    });
+
+    flush();
+  }));
 });
