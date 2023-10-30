@@ -125,6 +125,14 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     expect(panelTitle.textContent).toContain('translated-title');
   });
 
+  it('should notify that the panel is open when the component is initialized', () => {
+    let spy = spyOn(component.isOpenChange, 'emit');
+
+    component.ngOnInit();
+
+    expect(spy).toHaveBeenCalledOnceWith(true);
+  });
+
   describe('Panel visibility', () => {
     let sliderPanel: SliderPanelComponent;
     let fixture: ComponentFixture<TakeoffDuplicateAssemblyItemComponent>;
