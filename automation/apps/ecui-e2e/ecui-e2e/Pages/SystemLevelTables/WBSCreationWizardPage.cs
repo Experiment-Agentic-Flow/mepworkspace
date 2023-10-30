@@ -17,33 +17,29 @@ namespace ecui_e2e.Pages.SystemLevelTables
 
     private By _byWBSName = By.Id("name");
     private By _byHierarchyLevelNameTextInputs = By.CssSelector("input[id*=wbsType]");
+    private By _byHierarchyLevelsTextInput = By.Id("wbs-hierarchy-input");
+    private By _byCreateButton = By.Id("createButton");
 
-    // IWebElement elements
-
-    private IWebElement _wbsName => WebDriver.FindElement(_byWBSName);
-    private IWebElement _createButton => WebDriver.FindElement(By.Id("createButton"));
-    private IWebElement _hierarchyLevelsTextInput => WebDriver.FindElement(By.Id("wbs-hierarchy-input"));
-
-    // IReadOnlyCollection<IWebElement> elements
-
-    private IReadOnlyCollection<IWebElement> _hierarchyLevelNameTextInputs => WebDriver.FindElements(_byHierarchyLevelNameTextInputs);
-
-    public void ClickCreateButton() => ActionsHelper.Click(_createButton);
+    public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
 
     public string GetWBSName()
     {
       WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byWBSName, "title", "");
-      return ActionsHelper.ReturnAttributeValue(_wbsName, _byWBSName, "title");
+      return ActionsHelper.ReturnAttributeValue(_byWBSName, "title");
     }
 
     public void EditWBSName(string wbsName)
     {
-      ActionsHelper.ClearAndSendKeys(_wbsName, wbsName);
+      ActionsHelper.Click(_byWBSName);
+      ActionsHelper.Clear(_byWBSName);
+      ActionsHelper.SendKeys(_byWBSName, wbsName);
     }
 
     public void EditHierarchyLevelsTextInput(int noOfHierarchyLevels)
     {
-      ActionsHelper.ClearAndSendKeys(_hierarchyLevelsTextInput, noOfHierarchyLevels.ToString());
+      ActionsHelper.Click(_byHierarchyLevelsTextInput);
+      ActionsHelper.Clear(_byHierarchyLevelsTextInput);
+      ActionsHelper.SendKeys(_byHierarchyLevelsTextInput, noOfHierarchyLevels.ToString());
     }
 
     public void ChangeTheNumberOfHierarchyLevelsAndPressTabKey(int noOfHierarchyLevels)
@@ -58,12 +54,14 @@ namespace ecui_e2e.Pages.SystemLevelTables
 
     public void EditHierarchyLevelNamesByIndex(int index, string levelName)
     {
-      ActionsHelper.ClearAndSendKeys(_hierarchyLevelNameTextInputs.ElementAt(index), levelName);
+      ActionsHelper.Click(_byHierarchyLevelNameTextInputs, index);
+      ActionsHelper.Clear(_byHierarchyLevelNameTextInputs, index);
+      ActionsHelper.SendKeys(_byHierarchyLevelNameTextInputs, levelName);
     }
 
     public int GetCountOfHierarchyLevelNameTextInputs()
     {
-      return _hierarchyLevelNameTextInputs.Count;
+      return ActionsHelper.ReturnCount(_byHierarchyLevelNameTextInputs);
     }
 
     public void EditHierarchyLevelNames(List<string> levelNames)
@@ -75,6 +73,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
       }
     }
 
-    public List<string> GetWBSLevelNames() => ActionsHelper.ReturnAttributeValues(_hierarchyLevelNameTextInputs, _byHierarchyLevelNameTextInputs, "title");
+    public List<string> GetWBSLevelNames() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byHierarchyLevelNameTextInputs, "title");
   }
 }

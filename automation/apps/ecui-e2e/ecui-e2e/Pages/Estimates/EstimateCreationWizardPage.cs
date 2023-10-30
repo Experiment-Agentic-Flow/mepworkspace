@@ -15,34 +15,21 @@ namespace ecui_e2e.Pages.Estimates
     private By _byWizardTitle = By.Id("wizard-title");
     private By _byEscButtonText = By.Id("esc-text");
     private By _byEstimateName = By.Id("estimate-name");
+    private By _byEscButton = By.Id("close-button");
+    private By _byCreateButton = By.Id("okButton");
 
-    private IWebElement _wizardTitle => WebDriver.FindElement(_byWizardTitle);
-    private IWebElement _escButton => WebDriver.FindElement(By.Id("close-button"));
-    private IWebElement _escButtonText => WebDriver.FindElement(_byEscButtonText);
-    private IWebElement _createButton => WebDriver.FindElement(By.Id("okButton"));
-    private IWebElement _estimateName => WebDriver.FindElement(_byEstimateName);
-    private IWebElement _estimateNameBar => WebDriver.FindElement(By.Id("estimate-nameBar"));
-    private IWebElement _nameError => WebDriver.FindElement(By.Id("estimate-nameError"));
-    private IWebElement _projectSize => WebDriver.FindElement(By.Id("project-size"));
-    private IWebElement _projectSizeBar => WebDriver.FindElement(By.Id("project-sizeBar"));
-    private IWebElement _unitsDropDownArrow => WebDriver.FindElement(By.ClassName("ticons ticons-arrow_drop_down"));
-    private IWebElement _unitsComboInput => WebDriver.FindElement(By.Id("units-comboInput"));
-    private IWebElement _unitsComboDropDown => WebDriver.FindElement(By.Id("units-comboDropDown"));
-    private IWebElement _unitsComboDropDownListItems => WebDriver.FindElement(By.CssSelector("ul[id*='units-comboDropDown'] li"));
-    private IWebElement _unitsComboInputBar => WebDriver.FindElement(By.Id("units-comboInputBar"));
+    public string GetWizardTitle() => ActionsHelper.ReturnText(_byWizardTitle);
 
-    public string GetWizardTitle() => ActionsHelper.ReturnText(_wizardTitle, _byWizardTitle);
+    public void ClickEscButton() => ActionsHelper.Click(_byEscButton);
 
-    public void ClickEscButton() => ActionsHelper.Click(_escButton);
+    public string GetEscButtonText() => ActionsHelper.ReturnText(_byEscButtonText);
 
-    public string GetEscButtonText() => ActionsHelper.ReturnText(_escButtonText, _byEscButtonText);
-
-    public void ClickCreateButton() => ActionsHelper.Click(_createButton);
+    public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
 
     public string GetEstimateName()
     { 
       WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byEstimateName, "title", "");
-      return ActionsHelper.ReturnAttributeValue(_estimateName, _byEstimateName, "title");
+      return ActionsHelper.ReturnAttributeValue(_byEstimateName, "title");
     }
 
     public void WaitUntilEstimateNameIsNotBlank()
@@ -52,7 +39,9 @@ namespace ecui_e2e.Pages.Estimates
     public void EditEstimateName(string name)
     {
       WaitUntilEstimateNameIsNotBlank();
-      ActionsHelper.ClearAndSendKeys(_estimateName, name);
+      ActionsHelper.Click(_byEstimateName);
+      ActionsHelper.Clear(_byEstimateName);
+      ActionsHelper.SendKeys(_byEstimateName, name);
     }
   }
 }
