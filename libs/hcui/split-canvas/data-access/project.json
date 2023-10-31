@@ -1,0 +1,30 @@
+{
+  "name": "hcui-split-canvas-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/split-canvas/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/split-canvas/data-access/**/*.ts", "libs/hcui/split-canvas/data-access/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/split-canvas/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/split-canvas/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/split-canvas/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-split-canvas-data-access"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}
