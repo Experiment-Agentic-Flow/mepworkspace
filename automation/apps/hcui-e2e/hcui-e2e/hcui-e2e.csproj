@@ -107,6 +107,9 @@
     <None Update="TestData\SearchReplaceAssertion\SearchReplaceSingleInstance.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Summary\SendQuote.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Takeoff.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

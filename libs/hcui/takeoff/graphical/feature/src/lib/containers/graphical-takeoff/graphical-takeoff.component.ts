@@ -5,7 +5,7 @@ import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -40,6 +40,7 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
   selector: 'mep-graphical-takeoff',
   templateUrl: './graphical-takeoff.component.html',
   styleUrls: ['./graphical-takeoff.component.scss'],
+  providers: [TakeoffPanelFacade]
 })
 export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
@@ -85,6 +86,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup = null;
   unsubscribeAutomaticFittings$ = new Subject();
   automaticFittingsEnabled = false;
+  disableGraphicalTakeoff = false;
   //measure type used for AF code
   measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
 
@@ -104,7 +106,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private router: Router,
     private stateService: StateService,
     private toastService: ToastService,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
+    private takeoffPanelFacade: TakeoffPanelFacade,
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -128,6 +131,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$.pipe(
+      takeUntil(this.unsubscribe$)).subscribe((isTakeoffPanelOpenForEdit) => {
+        this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit;
+    });
+
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.createRunOnTakeoffStarted();

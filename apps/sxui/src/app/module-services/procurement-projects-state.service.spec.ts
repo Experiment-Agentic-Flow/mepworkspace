@@ -27,7 +27,7 @@ describe('Service: ProjectsSharedStateService', () => {
     lastModifiedDate: new Date(),
     totalCost: 1,
     totalQuantity: 1,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
@@ -42,7 +42,7 @@ describe('Service: ProjectsSharedStateService', () => {
     lastModifiedDate: new Date(),
     totalCost: 2,
     totalQuantity: 2,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
@@ -287,7 +287,9 @@ describe('Service: ProjectsSharedStateService', () => {
               quantity: 10,
               totalPrice: 10
             },
-            catalog: 'catalog-test'
+            catalog: 'catalog-test',
+            isAlternate: false,
+            originalItem: undefined
           },
         ],
       };
