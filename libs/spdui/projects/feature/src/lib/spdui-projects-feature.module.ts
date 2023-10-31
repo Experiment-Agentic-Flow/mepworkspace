@@ -13,7 +13,7 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -45,7 +45,7 @@ export const projectRoutes: Route[] = [
     DatePipe,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

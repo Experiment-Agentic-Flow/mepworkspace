@@ -33,7 +33,7 @@
     <div class="button-grid" style="background: rgba(243, 243, 243, 0.5);">
         <modus-checkbox style="padding-top: 3px;" (checkboxClick)="onIgonreValueChanged($event)" [checked]="isIgnore"
             [label]="'Ignore this message for this SysQue session'"></modus-checkbox>
-        <dx-button class="button-button text" text="Place" (onClick)="savedata($event)">
+        <dx-button class="button-button text" text={{btnContent}} (onClick)="savedata($event)">
         </dx-button>
     </div>
 

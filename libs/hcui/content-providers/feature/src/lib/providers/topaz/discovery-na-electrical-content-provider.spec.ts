@@ -10,7 +10,7 @@ import { TopazComponentProvider, TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspa
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
 
 describe('Discovery NA Electrical Content Provider', () => {
@@ -31,7 +31,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
-            scope: scopeName,
+            scope: featureScopeName,
           },
           multi: true,
         },
@@ -56,7 +56,7 @@ describe('Discovery NA Electrical Content Provider', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig').withArgs(TopazComponentProvider.ElectricalNA).and.returnValue(of(expectedConfig));
-    
+
     const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);

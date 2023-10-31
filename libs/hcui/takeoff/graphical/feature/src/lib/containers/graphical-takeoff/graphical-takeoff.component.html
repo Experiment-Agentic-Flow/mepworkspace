@@ -20,6 +20,7 @@
         [order]="1"
       >
         <mep-main-graphical-takeoff
+          [class.disabled]="disableGraphicalTakeoff"
           [selectedItemId]="estimateLineItemId"
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
@@ -32,7 +33,7 @@
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
-          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"
+          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"      
         >
         </mep-main-graphical-takeoff>
         <mep-snackbar

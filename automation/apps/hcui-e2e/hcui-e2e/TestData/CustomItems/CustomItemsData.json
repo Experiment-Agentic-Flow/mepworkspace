@@ -235,7 +235,7 @@
     "CatalogNumber": "Cat456",
     "MeasureType": "Count Based",
     "Quantity": "100",
-    "WorkBreakdown": "WBS",
+    "WorkBreakdown": "",
     "SizeOne": "",
     "SizeTwo": "",
     "SizeThree": "",

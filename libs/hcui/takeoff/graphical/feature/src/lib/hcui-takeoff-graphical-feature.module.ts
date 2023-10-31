@@ -21,7 +21,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
 import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -64,7 +64,7 @@ export const graphicalTakeoffRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

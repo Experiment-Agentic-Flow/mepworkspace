@@ -26,11 +26,6 @@ width: 89px;
 padding: 7px 8px;
 justify-content: space-between;
 align-items: center;
-
-// border-radius: 2px;
-// border: 1px solid var(--neutral-gray-0, #E0E1E9);
-// background: var(--neutral-white, #FFF);
-// border-bottom-color: #E0E1E9;
 }
 
 
@@ -49,7 +44,7 @@ border-bottom-color: var(--modus-input-bottom-line-color, #6a6e79);
 }
 
 .parallel-supplies-input-section-container.error{
-    border-bottom-color: #da212c;
+    border-bottom-color: #da212c !important;
     border-bottom-width: 0.125rem
 }
 
