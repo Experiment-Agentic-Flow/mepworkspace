@@ -14,7 +14,7 @@ export class SelectEstimateComponent implements OnInit {
 
   @ViewChild('estimateSelector') estimateSelector: NgSelectComponent;
 
-  @Input() selectedEstimate: Estimate;
+  @Input() selectedEstimateForCopy: Estimate;
   @Output() notCopyFromEstimateOptionClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() estimateSelectionChanged: EventEmitter<Estimate> = new EventEmitter();
   allEstimates: Estimate[];

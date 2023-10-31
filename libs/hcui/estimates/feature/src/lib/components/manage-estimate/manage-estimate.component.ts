@@ -33,7 +33,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() projectId: string;
   @Input() estimateViewModel: HcuiEstimateViewModel;
   @Input() isProjectSelectionEnabled = false;
-  @Input() isEstimateSelectionEnabled = false;
+  @Input() isCopyFromEstimateEnabled = false;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
@@ -69,7 +69,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   createNewProjectOption: ProjectResponse;
   isFormSubmitted = false;
   private selectedIndustries = [];
-  selectedEstimate: Estimate;
+  selectedEstimateForCopy: Estimate;
   doNotCopyFromEstimateOption: Estimate;
   featureDuplicateEstimate: boolean;
 
@@ -98,6 +98,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
     this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.isAlive)).subscribe((featureFlagData) => {
       this.featureFlags = featureFlagData;
+      this.featureDuplicateEstimate = featureFlagData.TruEst_DEV_DuplicateEstimate;
     });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
@@ -167,14 +168,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }));
 
     locale(this.translocoService.getActiveLang());
-
-    this.estimateStateService.featureFlagData$
-      .pipe(
-        takeWhile(() => this.isAlive),
-      )
-      .subscribe((ffData) => {
-        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
-      });
   }
 
   private storeSelectedIndustry() {
@@ -267,8 +260,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-    if(this.isEstimateSelectionEnabled) {
-      this.selectedEstimate = this.doNotCopyFromEstimateOption;
+    if(this.isCopyFromEstimateEnabled) {
+      this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
     }
   }
 
@@ -495,17 +488,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.selectedProject = event;
   }
 
-  onEstimateSelectionChanged(event) {
-    this.selectedEstimate = event;
-  }
-
   onCreateNewProjectOptionClicked() {
     this.selectedProjectId = undefined;
     this.selectedProject = this.createNewProjectOption;
-  }
-
-  onDoNotCopyFromEstimateOptionClicked() {
-    this.selectedEstimate = this.doNotCopyFromEstimateOption;
   }
 
   onIndustryChanged(e) {
@@ -523,6 +508,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   setIsMechanicalNA(industry) {
     this.isMechanicalNA = industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
+  }
+
+  onEstimateSelectionChanged(event) {
+    this.selectedEstimateForCopy = event;
+  }
+
+  onDoNotCopyFromEstimateOptionClicked() {
+    this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
   }
 
   private getTreeListForCurrentIndustry() {
