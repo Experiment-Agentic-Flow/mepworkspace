@@ -9,10 +9,9 @@ import { DxButtonModule, DxPopupModule, DxTemplateModule } from 'devextreme-angu
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
   let fixture: ComponentFixture<ConvertOptionsComponent>;
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConvertOptionsComponent,SysqueAlertComponent],
+      declarations: [ConvertOptionsComponent, SysqueAlertComponent],
       imports: [DxPopupModule, DxButtonModule, DxTemplateModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [provideMockStore({})],
@@ -53,6 +52,13 @@ describe('ConvertOptionsComponent', () => {
   it('should save and close window', () => {
     component.savedata({ event: true });
     expect(component.visible).toBeFalsy();
+  });
+
+  it('should show button content as Convert', () => {
+    fixture.detectChanges();
+    component.componentTitle = "Convert System";
+    component.getButtonContent();
+    expect(component.btnContent).toBe("Convert");
   });
 
 });
