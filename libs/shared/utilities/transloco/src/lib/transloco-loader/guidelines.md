@@ -11,11 +11,11 @@ The purpose of this document is to provide guidelines on how we can move transla
 ![move localisations to lib ](/libs/shared/legacy/util/src/lib/transloco/assets/localisation1.png)
 ![move localisations to lib ](/libs/shared/legacy/util/src/lib/transloco/assets/localisation2.png)
 
-2. Create a feature scope by defining a feature scopeName and a featureScopeLoader (uses scopeLoader from shared-util) within transloco.scope.ts at the same level as libraries module.ts
+2. Create a feature scope by defining a featureScopeName, a featureTranslationImporter and a featureScopeFactory(uses translocoScopeFactoryProvider from shared-utilities-transloco) within transloco.scope.ts at the same level as libraries module.ts
 
 ![move localisations to lib ](/libs/shared/legacy/util/src/lib/transloco/assets/localisation3.png)
 
-3. Configure the module to make use of the feature scope loader
+3. Configure the module to make use of the feature scope factory
 
 ![move localisations to lib ](/libs/shared/legacy/util/src/lib/transloco/assets/localisation4.png)
 
