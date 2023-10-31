@@ -56,6 +56,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { SplitCanvasFacade } from '@hcworkspace/hcui/split-canvas/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -68,12 +69,14 @@ describe('GraphicalTakeoffComponent', () => {
   let router: Router;
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
+  let splitCanvasFacade: SplitCanvasFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffQtyClearedSubject = new Subject<void>();
   const routerEventsSubject = new Subject<any>();
+  const isCanvasDetachedSubject = new Subject<boolean>();
 
   beforeEach(async () => {
     const navigationFacade = MockService(NavigationFacade);
@@ -85,6 +88,9 @@ describe('GraphicalTakeoffComponent', () => {
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
+    });
+    splitCanvasFacade = MockService(SplitCanvasFacade, {
+      isCanvasDetached$: isCanvasDetachedSubject.asObservable()
     });
 
     stateService = MockService(StateService, {
@@ -126,7 +132,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
-      isTakeoffPanelOpenForEdit$: of(false)
+      isTakeoffPanelOpenForEdit$: of(false),
     });
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
@@ -240,22 +246,21 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
+        { provide: SplitCanvasFacade, useValue: splitCanvasFacade },
       ],
-    }).overrideComponent(GraphicalTakeoffComponent, {
-      set: {
-        providers: [
-          {
-            provide: TakeoffPanelFacade,
-            useFactory: () => takeoffPanelFacade,
-          },
-        ],
-      },
     })
-    
-    
-    
-    
-    .compileComponents();
+      .overrideComponent(GraphicalTakeoffComponent, {
+        set: {
+          providers: [
+            {
+              provide: TakeoffPanelFacade,
+              useFactory: () => takeoffPanelFacade,
+            },
+          ],
+        },
+      })
+
+      .compileComponents();
   });
 
   it('should create component', () => {
@@ -297,7 +302,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.disableGraphicalTakeoff).toBe(true);
     });
   });
-
 
   describe('Takeoff / Annotations Orchestration', () => {
     describe('measureTypeChanged$', () => {
@@ -605,7 +609,6 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-
       component.takeoffBottomPanel.auditTrail = <any>{
         refreshAuditTrail() {},
       };
@@ -700,7 +703,6 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-
 
       component.takeoffBottomPanel.auditTrail = <any>{
         refreshAuditTrail() {},
@@ -2474,34 +2476,31 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onPrimaryDrawingDetached()', () => {
+  describe('isCanvasDetached$', () => {
     it('should hide canvas and refresh audit trail', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      component.isCanvasVisible = true;
       fixture.detectChanges();
 
       component.takeoffBottomPanel.auditTrail = <any>{
         refreshAuditTrail() {},
       };
       const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
-      component.isCanvasVisible = true;
-      fixture.detectChanges();
 
-      component.onPrimaryDrawingDetached();
+      isCanvasDetachedSubject.next(true);
 
       expect(component.isCanvasVisible).toBe(false);
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
     });
-  });
 
-  describe('onPrimaryDrawingCombined()', () => {
     it('should restore canvas', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.isCanvasVisible = false;
       fixture.detectChanges();
 
-      component.onPrimaryDrawingCombined();
+      isCanvasDetachedSubject.next(false);
 
       expect(component.isCanvasVisible).toBe(true);
     });
@@ -2526,5 +2525,4 @@ describe('GraphicalTakeoffComponent', () => {
 
     expect(takeoffCanvasSplitArea).toBeDefined();
   });
-
 });

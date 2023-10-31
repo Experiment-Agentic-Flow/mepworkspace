@@ -1,28 +1,17 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
-import { DxToolbarModule } from 'devextreme-angular';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AngularSvgIconModule } from 'angular-svg-icon';
-import { RouterTestingModule } from '@angular/router/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxToolbarModule } from 'devextreme-angular';
 import { ToolbarOptions } from '../models/toolbar-options';
-import {
-  DetachPrimaryDrawingButtonComponent,
-  PrimaryDrawingButtonStateService,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/ui';
-import { MockService } from 'ng-mocks';
-import { DetachedWindowService } from '@hcworkspace/shared/estimating/utilities/detach-window';
-import { EMPTY } from 'rxjs';
+import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
 
 describe('TakeoffToolbarComponent', () => {
-  const primaryDrawingButtonStateServiceStub = MockService(PrimaryDrawingButtonStateService, {});
-  const detachedWindowServiceStub = MockService(DetachedWindowService, {
-    isPrimaryDrawingWindowDetached$: EMPTY,
-  });
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [TakeoffToolbarComponent, DetachPrimaryDrawingButtonComponent],
+      declarations: [TakeoffToolbarComponent],
       imports: [
         TranslocoTestingModule,
         DxToolbarModule,
@@ -30,11 +19,7 @@ describe('TakeoffToolbarComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: PrimaryDrawingButtonStateService, useFactory: () => primaryDrawingButtonStateServiceStub },
-        { provide: DetachedWindowService, useFactory: () => detachedWindowServiceStub },
-      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
@@ -355,26 +340,26 @@ describe('TakeoffToolbarComponent', () => {
     });
   });
 
-  describe('onPrimaryDrawingCombined', () => {
-    it('should emit primaryDrawingCombined when onPrimaryDrawingCombined is called', () => {
-      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
-      fixture.detectChanges();
-      const spy =spyOn(fixture.componentInstance.primaryDrawingCombined, 'emit');
+  describe('mep-split-canvas router-outlet', () => {
+    [
+      { allowCombinePrimaryDrawing: false, routerExpected: null },
+      { allowCombinePrimaryDrawing: true, routerExpected: true },
+    ].forEach((testData) => {
+      it(`should ${
+        testData.routerExpected === null ? 'not ' : ''
+      }have a router-outlet with name mep-split-canvas when allowCombinePrimaryDrawing=${
+        testData.allowCombinePrimaryDrawing
+      }`, () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        const component = fixture.componentInstance;
+        component.allowCombinePrimaryDrawing = testData.allowCombinePrimaryDrawing;
+        fixture.detectChanges();
 
-      fixture.componentInstance.onPrimaryDrawingCombined();
-
-      expect(spy).toHaveBeenCalled();
-    });
-
-    it('should emit primaryDrawingCombined when onPrimaryDrawingCombined is called', () => {
-      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
-      fixture.componentInstance.allowCombinePrimaryDrawing = true;
-      fixture.detectChanges();
-      const spy =spyOn(fixture.componentInstance.primaryDrawingCombined, 'emit');
-
-      fixture.componentInstance.onPrimaryDrawingCombined();
-
-      expect(spy).toHaveBeenCalled();
+        const compiled = fixture.nativeElement;
+        expect(compiled.querySelector('router-outlet[name="mep-split-canvas"]')).toEqual(
+          testData.routerExpected ? jasmine.anything() : null
+        );
+      });
     });
   });
 });
