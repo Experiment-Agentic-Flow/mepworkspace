@@ -67,8 +67,5 @@ export class AppShellComponent implements OnInit {
   }
 }
 
-onDoneClick() {
-  this.store.dispatch(setAddFittingModeAction({mode: false}))
-  this.store.dispatch(showAddFittingResultPanelAction({mode: false}))
-}
+
 }

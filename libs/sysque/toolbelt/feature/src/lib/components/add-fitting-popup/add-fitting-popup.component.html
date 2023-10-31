@@ -1,0 +1,32 @@
+<sysque-popup
+  [(visible)]="visible"
+  [componentTitle]="componentTitle"
+  [width]="width"
+  [height]="height"
+  [dragEnabled]="dragEnabled"
+  [hideOnOutsideClick]="hideOnOutsideClick"
+  [showCloseButton]="showCloseButton"
+>
+  <div class="add-fittings-container-p">
+    <div class="add-fittings-container">
+      <div class="add-fitting-tab">
+        <hcworkspace-add-fitting-tab></hcworkspace-add-fitting-tab>
+      </div>
+      <div class="fitting-result"></div>
+      <div>
+        <hcworkspace-system-panel-frame [addFittingMode]="addFittingMode"></hcworkspace-system-panel-frame>
+      </div>
+    </div>
+
+    <div class="done-scope">
+      <div class="ds-1">
+        <div class="ds-2">
+          <div class="ds-3">
+            <div class="ds-4"></div>
+            <modus-button (buttonClick)="onDoneClick()">Done</modus-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</sysque-popup>
