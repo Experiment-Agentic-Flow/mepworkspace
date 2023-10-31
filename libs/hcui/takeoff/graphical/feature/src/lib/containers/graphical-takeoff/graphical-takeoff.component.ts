@@ -41,7 +41,7 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
   selector: 'mep-graphical-takeoff',
   templateUrl: './graphical-takeoff.component.html',
   styleUrls: ['./graphical-takeoff.component.scss'],
-  providers: [TakeoffPanelFacade]
+  providers: [TakeoffPanelFacade],
 })
 export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
@@ -109,7 +109,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
-    private takeoffPanelFacade: TakeoffPanelFacade,,
+    private takeoffPanelFacade: TakeoffPanelFacade,
     private splitCanvasFacade: SplitCanvasFacade
   ) {
     stateService.selectedDrawing$
@@ -134,10 +134,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$.pipe(
-      takeUntil(this.unsubscribe$)).subscribe((isTakeoffPanelOpenForEdit) => {
+    this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isTakeoffPanelOpenForEdit) => {
         this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit;
-    });
+      });
 
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
