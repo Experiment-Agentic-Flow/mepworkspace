@@ -642,6 +642,7 @@ namespace hcui_e2e.Steps.ContentSearch
       AssertHelperforDrilldown(naElecdrilldownitem);
       _contentSearchPage.ClickCancelButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _projectHelper.DeleteAllProjects();
     }
    private void AssertHelperforDrilldown(EstimateLineItemData contentIndustry)
     {
