@@ -11,7 +11,6 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   SharedEstimatingEstimatesFeatureModule,
-  sharedEstimatesFeatureScopeName,
 } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -26,7 +25,7 @@ import { ManageJobComponent } from './components/manage-job/manage-job.component
 import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-selector.component';
 import { JobsComponent } from './containers/jobs/jobs.component';
 import { JobsResolverService } from './services/jobs-resolver.service';
-import { featureScopeLoader } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 export const jobsRoutes: Route[] = [
   {
@@ -67,10 +66,7 @@ export const jobsRoutes: Route[] = [
     JobsResolverService,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: sharedEstimatesFeatureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

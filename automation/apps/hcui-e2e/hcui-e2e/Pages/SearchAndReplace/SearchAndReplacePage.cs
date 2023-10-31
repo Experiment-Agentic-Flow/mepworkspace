@@ -26,6 +26,9 @@ namespace hcui_e2e.Pages.SearchAndReplace
     private By _byRowSelector = By.CssSelector(".audittrail-item-replace-panel #mepGrid .dx-row.dx-data-row.dx-column-lines");
     private By _bySearchButton = By.Id("btnSearch");
     private By _byReplaceMultipleInstanceCheckBox = By.Id("replaceCheckbox");
+    private By _bySelectSizeDropDown = By.Id("sizeSelect");
+    private By _bySelectSizeDropDownOptions = By.CssSelector(".dx-item-content.dx-list-item-content");
+    private By _bySelectSizeDropdownArrow = By.CssSelector("#sizeSelect .ng-select-container .ng-arrow-wrapper");
 
     #endregion By elements
 
@@ -78,7 +81,10 @@ namespace hcui_e2e.Pages.SearchAndReplace
       ClickCustomItemsLink();
       WaitForCatalogNumberHeaderToBeVisible();
     }
-
+    public bool IsSelectSizeDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropDown);
+    public void ClickSelectSize() => ActionsHelper.Click(_bySelectSizeDropDown);
+    public void SelectSize(string size) => ActionsHelper.ClickOnEqualText(_bySelectSizeDropDownOptions, size);
+    public void ClickSelectSizeDropDownArrow() => ActionsHelper.Click(_bySelectSizeDropdownArrow);
     #endregion Methods
   }
 }

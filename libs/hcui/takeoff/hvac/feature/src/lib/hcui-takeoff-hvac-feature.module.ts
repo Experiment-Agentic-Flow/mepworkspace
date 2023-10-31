@@ -11,7 +11,7 @@ import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffHvacDataAccessModule } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { HvacTakeoffTabComponent } from './components/hvac-takeoff-tab/hvac-takeoff-tab.component';
 import { HvacDimensionsTabComponent } from './components/hvac-dimensions-tab/hvac-dimensions-tab.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { DxNumberBoxModule, DxToolbarModule } from 'devextreme-angular';
 import { HvacTakeoffDimensionsRowComponent } from './components/hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
 import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
@@ -52,10 +52,7 @@ export const takeoffHvacFeatureRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

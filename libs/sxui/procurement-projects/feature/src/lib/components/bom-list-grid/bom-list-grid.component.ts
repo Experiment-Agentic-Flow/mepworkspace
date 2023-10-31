@@ -1,10 +1,19 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
-import { defaultCustomButtonToolbarItem, defaultDeleteToolbarItem, defaultLabelToolbarItem, defaultLinkToolbarItem, defaultLinkWithImageToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output, ComponentRef, Input } from '@angular/core';
-import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultDeleteToolbarItem,
+  defaultLabelToolbarItem,
+  defaultLinkWithImageToolbarItem,
+  MEPToolbarItem
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  CreateBomSignalRReceiverService,
+  SxuiProjectsFacade
+} from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
@@ -57,9 +66,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.setupDatasource();
     this.stateService.isCreateBomEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
       this.isCreateBomEnabled = enabled;
-    });
-    if (this.isCreateBomEnabled) {
-      this.setupToolbarOptions();
       this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
         if (val) {
           this.signalRService.createBomRequest.next(undefined);
@@ -87,7 +93,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
           );
         }
       });
-    }
+    });
+
+    this.setupToolbarOptions();
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       this.selectedProjectId = selectedProjectId;
@@ -99,6 +107,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       );
 
       this.isLoading = false;
+
+      this.toolbarDeleteItemDisabled$.next(true);
     });
 
     this.projectsFacade.isDeleteBomFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -148,6 +158,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         id: 'createNewBom',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translate(`${this.bomListGridTranslationKey}.createNewBom`),
+        visible: this.isCreateBomEnabled,
         itemClicked: () => {
           this.onCreateNewBomClicked();
         },
@@ -166,7 +177,13 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         imageSrc: 'assets/icons/show-all.svg',
         text: this.translocoService.translate(`${this.bomListGridTranslationKey}.showAll`),
         visible: !this.defaultConfiguration,
-        url: '/bomlist'
+        url: '/bomlist',
+        itemClicked: () => {
+          let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+          let previousRoute = { route: route };
+
+          sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
+        }
       } as MEPToolbarItem
     ];
   }

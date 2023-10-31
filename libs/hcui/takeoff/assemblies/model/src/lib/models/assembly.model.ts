@@ -9,4 +9,6 @@ export interface Assembly {
   itemId: string;
   items: AssemblyItem[];
   measureType: ItemMeasureType;
+  length?: number;
+  count?: number;
 }
