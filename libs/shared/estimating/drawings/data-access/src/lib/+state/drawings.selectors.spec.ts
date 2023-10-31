@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ConnectFileOrFolderItem,
   Drawing,
