@@ -1,10 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, of, Subject } from 'rxjs';
-import { map, takeUntil, tap } from 'rxjs/operators';
-import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import { Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -21,8 +21,7 @@ export class QuoteAndOrderListComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private ordersFacade: OrdersFacade,
-    private orderSerice: OrderService
+    private ordersFacade: OrdersFacade
   ) {}
 
   ngOnInit(): void {
@@ -31,35 +30,32 @@ export class QuoteAndOrderListComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     );
 
-    let results: OrderSummaryResponse[] = [];
-
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      this.ordersFacade.loadOrderSummariesByProjectId(selectedProject?.id);
+      this.loadOrders(selectedProject?.id);
+    });
+  }
 
-      this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
-        if(orderSummaries !== undefined) {
-          results = [...orderSummaries?.items]
+  async loadOrders(projectId: string) {
+    this.ordersFacade.refreshOrderSummaries();
+
+    const response = await this.loadOrdersPerPage(projectId);
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      await this.loadOrdersPerPage(projectId, index);
+    }
+  }
+
+  async loadOrdersPerPage(
+    projectId: string,
+    pageNumber = 1,
+    pageSize = 100
+  ): Promise<{ totalPages: number }> {
+    return new Promise((resolve) => {
+      this.ordersFacade.loadOrderSummariesByProjectId(projectId, pageNumber, pageSize);
+      this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if (response) {
+          resolve({ totalPages: response.totalPages });
         }
-
-        for(let index = 2; index <= orderSummaries?.totalPages; index++)
-        {
-          this.orderSerice.getOrderSummaries(index, 100, selectedProject?.id).pipe(
-            map(
-              (pageResult) =>
-                <Paginated<OrderSummaryResponse>>{
-                  ...pageResult,
-                  items: [...pageResult?.items].map(
-                    (orderSummaries) => <OrderSummaryResponse>{ ...orderSummaries }
-                  ),
-                }
-            )).subscribe((order) => {
-              order.items.forEach((item) => {
-                results.push(item);
-              });
-          });
-        }
-
-        this.orderSummaries$ = of(results);
       });
     });
   }
