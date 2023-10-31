@@ -13,10 +13,13 @@ import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {MEPAppliedResultFilterComponent } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { Navigation, NavigationExtras, Router } from '@angular/router';
+import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
   let fixture: ComponentFixture<OrderListGridComponent>;
+  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
 
   beforeEach(waitForAsync(() => {
     const mockGridOptions = () => ({
@@ -76,6 +79,45 @@ describe('OrderListGridComponent', () => {
       isDeleteOrderSuccess$: EMPTY,
       isDeleteOrderFailure$: EMPTY,
     });
+
+    const mockOrderSummary1 = {
+      id: 'id-1',
+      number: 'number-1',
+      supplier: 'supplier-1',
+      projectId: 'projectId-1',
+      projectName: 'projectName-1',
+      bomId: 'bomId-1',
+      bomName: 'bomName-1',
+      requiredByDate: new Date(),
+      lastModifiedDate: new Date(),
+      totalCost: 1,
+      totalQuantity: 1,
+      status: { value: OrderStatusEnum.Draft }
+    } as OrderSummaryResponse;
+
+    const mockOrderSummary2 = {
+      id: 'id-2',
+      number: 'number-2',
+      supplier: 'supplier-2',
+      projectId: 'projectId-2',
+      projectName: 'projectName-2',
+      bomId: 'bomId-2',
+      bomName: 'bomName-2',
+      requiredByDate: new Date(),
+      lastModifiedDate: new Date(),
+      totalCost: 2,
+      totalQuantity: 2,
+      status: { value: OrderStatusEnum.Draft }
+    } as OrderSummaryResponse;
+
+    mockOrderSummaries = {
+      items: [mockOrderSummary1, mockOrderSummary2],
+      itemCount: 2,
+      totalPages: 2,
+      totalItems: 2,
+      pageNumber: 1,
+      pageSize: 2
+    } as Paginated<OrderSummaryResponse>
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), MEPAppliedResultFilterComponent],
@@ -200,6 +242,38 @@ describe('OrderListGridComponent', () => {
         expect(showAll.url).toEqual('/orders/quoteandorderlist')
         expect(showAll.visible).toEqual(testCase.exepected);
       });
+    });
+
+    it('should set the previous route when the show all is clicked', () => {
+      const showAllBtn = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === "showAllQuotesAndOrders"
+      );
+      const router = TestBed.inject(Router);
+
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/order/1',
+        },
+      });
+
+      showAllBtn.itemClicked({});
+
+      let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
+
+      expect(previousRoute.route).toEqual("/order/1");
+    });
+
+    it('should populate grid with data from state', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderSummaries$ = of(mockOrderSummaries);
+
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      fixture.detectChanges();
+
+      expect(mepGrid.gridOptions.dataSource).not.toBeNull();
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockOrderSummaries.items);
     });
   });
 

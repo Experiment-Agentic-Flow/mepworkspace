@@ -109,6 +109,8 @@ export class AssemblyMapperService {
       itemId: item.itemId,
       items: this.mapEstimateLineItemsToAssemblyContentItems(content, item.assemblyCount, item.assemblyLength),
       measureType: item.measureType,
+      length: item.assemblyLength,
+      count: item.assemblyCount,
     } as Assembly;
   }
   

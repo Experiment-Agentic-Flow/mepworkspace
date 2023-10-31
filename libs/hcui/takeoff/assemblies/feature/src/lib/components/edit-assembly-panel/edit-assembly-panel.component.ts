@@ -1,14 +1,13 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-edit-assembly-panel',
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
-  //providers: [AssemblyTakeoffPanelFacade],
 })
-export class EditAssemblyPanelComponent  {
+export class EditAssemblyPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
   currency$: Observable<string>;
   @Input() title: string;

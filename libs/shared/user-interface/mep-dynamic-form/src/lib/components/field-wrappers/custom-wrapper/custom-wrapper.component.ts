@@ -6,7 +6,7 @@ import { FieldWrapper, FormlyFieldConfig, FormlyFieldProps } from '@ngx-formly/c
   templateUrl: './custom-wrapper.component.html',
   styleUrls: ['./custom-wrapper.component.scss']
 })
-export class CustomFieldWrapperComponent extends FieldWrapper<FormlyFieldConfig<FormlyFieldProps>> {
+export class CustomFieldWrapperComponent extends FieldWrapper<FormlyFieldConfig> {
   constructor() {
     super();
   }
