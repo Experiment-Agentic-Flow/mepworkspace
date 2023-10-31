@@ -156,4 +156,8 @@ describe('Orders Actions', () => {
   it('should return save orders lines failure action', () => {
     expect(OrdersActions.saveOrderLinesFailure.type).toEqual('[Orders] Save Order Lines Failure');
   });
+
+  it('should return refresh order summaries action', () => {
+    expect(OrdersActions.refreshOrderSummaries.type).toEqual('[Orders] Refresh Order Summaries');
+  });
 });

@@ -31,6 +31,7 @@ enum BackgroundColor {
   styles: [`
     .dx-template-wrapper {
       height: 24px !important;
+      padding: 2px 0px;
     }
 
     .multiline {
