@@ -1,19 +1,57 @@
 Feature: MyProfile Modal
   Open the MyProfile modal and validate the user information displayed
+  Testing switching customers for parent company users - using Choose Company and MyProfile modals
   Verify the operation of controls for all User roles
 
-@Ignore
+
 @MyProfile
-Scenario: Display MyProfile information for each User role
+Scenario: Display Choose Customer information for each User role
  Given the user '<UserRole>' has logged in
- When User opens the MyProfile modal
+ When User opens the Choose Customer modal
  Then Profile information for this User is displayed
 
      Examples:
-	 | UserRole         |
-   | Internal         | 
-	 | Manufacturer     | 
-	 | Contractor       |
+	 | UserRole           | 
+	 | Manufacturer       |
+   | ManufacturerBasic  |
+
+
+@MyProfile
+Scenario: Display MyProfile information for each User role
+ Given the user '<UserRole>' has logged in
+ When User opens the My Profile modal
+ Then Profile information for this User is displayed  
+
+     Examples:
+	 | UserRole           | 
+	 | Manufacturer       |
+   | ManufacturerBasic  |
+
+
+@MyProfile
+Scenario: Open Choose Customer and switch to affiliate customer
+ Given the user '<UserRole>' has logged in
+ When User visits Reports page and opens the Choose Customer modal
+ And User selects an Affiliate company
+ Then Reports page displays reports for the selected company
+
+     Examples:
+	 | UserRole           |
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
+
+
+@MyProfile
+Scenario: Open My Profile and switch to affiliate customer
+ Given the user '<UserRole>' has logged in
+ When User visits Reports page and opens the My Profile modal
+ And User clicks Choose Customer button and selects an Affiliate company
+ Then Reports page displays reports for the selected company
+
+     Examples:
+	 | UserRole           |
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
 
 
 @Ignore
@@ -25,10 +63,9 @@ Scenario: Display MyProfile information for each User role
   Then Updated information is displayed in MyProfile
   
      Examples:
-	 | UserRole         |
-   | Internal         | 
-	 | Manufacturer     | 
-	 | Contractor       |
+	 | UserRole           |
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
 
 
 @Ignore
@@ -40,10 +77,9 @@ Scenario: Display MyProfile information for each User role
   Then Verify no change to user-editable fields in MyProfile
 
     Examples:
-	 | UserRole         | 
- 	 | Internal         | 
-	 | Manufacturer     | 
-	 | Contractor       |
+	 | UserRole           | 
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
 
 
 @Ignore
@@ -55,8 +91,8 @@ Scenario: Display MyProfile information for each User role
   Then Default report settings are displayed on Choose A Company tab
 
     Examples:
-	 | UserRole |
-	 | Internal |
+	 | UserRole      |
+	 | InternalUser  |
 
 
 @Ignore
@@ -70,7 +106,7 @@ Scenario: Display MyProfile information for each User role
 
     Examples:
 	 | UserRole         | 
- 	 | Internal         |
+ 	 | InternalUser     |
 
 
 @Ignore
@@ -83,8 +119,8 @@ Scenario: Display MyProfile information for each User role
   Then Report settings are updated on Choose a Company tab
 
     Examples:
-	 | UserRole         | 
- 	 | Internal         |
+	 | UserRole        | 
+ 	 | InternalUser    |
 
 
 @Ignore
@@ -97,8 +133,8 @@ Scenario: Display MyProfile information for each User role
   Then Report settings are updated on Choose a Company tab
 
     Examples:
-	 | UserRole         |
-   | Internal         |
+	 | UserRole        |
+   | InternalUser    |
 
 
 @Ignore
@@ -111,8 +147,8 @@ Scenario: Display MyProfile information for each User role
   Then Report settings are updated on Choose a Company tab
 
     Examples:
-	 | UserRole         | 
- 	 | Internal         |
+	 | UserRole        | 
+ 	 | InternalUser    |
 
 
 @Ignore
@@ -127,5 +163,5 @@ Scenario: Display MyProfile information for each User role
   Then Verify no change to Report settings on Choose a Company tab
 
     Examples:
-	 | UserRole         | 
- 	 | Internal         |
+	 | UserRole        | 
+ 	 | InternalUser    |

@@ -124,7 +124,7 @@ describe('OrderListGridColumnDefinition', () => {
       {
         propertyName: 'status',
         expectec: {
-          dataField: 'status',
+          dataField: 'status.value',
           name: 'status',
           allowResizing: true,
           allowSearch: true,

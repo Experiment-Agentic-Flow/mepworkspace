@@ -24,10 +24,10 @@ enum BorderColor {
     >
       <mep-chip *transloco="let t; read: 'orders.orderStatuses'"
         id="order-status-{{ cell.rowIndex }}"
-        text="{{ t(getTranslation(cell.data.status)) }}"
+        text="{{ t(getTranslation(cell.data.status.value)) }}"
         [backgroundColor]="'#FFFFFF'"
-        [color]="getTextColor(cell.data.status)"
-        [borderColor]="getBorderColor(cell.data.status)"
+        [color]="getTextColor(cell.data.status.value)"
+        [borderColor]="getBorderColor(cell.data.status.value)"
         [showClearButton]="false"
       >
       </mep-chip>
