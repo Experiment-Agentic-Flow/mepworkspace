@@ -20,17 +20,16 @@ export class ApplyPanelDataEffects {
     return this.actions$.pipe(
       ofType(InitializeProjectData),
       mergeMap((action) =>
-        this.panelService.GetProjectData().pipe(map((data) => InitializeProjectDataSuccess({ projectList: data })))
+        this.panelService.getProjectData().pipe(map((data) => InitializeProjectDataSuccess({ projectList: data })))
       )
     );
   });
 
   initializePanel$ = createEffect(() => {
-    debugger;
-    return this.actions$.pipe(
+     return this.actions$.pipe(
       ofType(InitializePanelData),
       mergeMap((action) =>
-        this.panelService.GetPanelData().pipe(map((data) => InitializePanelDataSuccess({ panelList: data })))
+        this.panelService.getPanelData().pipe(map((data) => InitializePanelDataSuccess({ panelList: data })))
       )
     );
   });
@@ -39,7 +38,7 @@ export class ApplyPanelDataEffects {
     return this.actions$.pipe(
       ofType(InitializeCircuitData),
       mergeMap((action) =>
-        this.panelService.GetCircuitData().pipe(map((data) => InitializeCircuitDataSuccess({ circuitList: data })))
+        this.panelService.getCircuitData().pipe(map((data) => InitializeCircuitDataSuccess({ circuitList: data })))
       )
     );
   });

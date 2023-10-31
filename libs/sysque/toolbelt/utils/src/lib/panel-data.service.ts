@@ -13,12 +13,12 @@ export class PanelDataService {
   panelDataList: any;
   projName: any;
 
-  GetProjectData(): Observable<ProjectList[]> {
+  getProjectData(): Observable<ProjectList[]> {
 
     return of([{ project: "project1", id: 1 }, { project: "project2", id: 2 }, { project: "project3", id: 3 }]);
   }
 
-  GetPanelData(): Observable<PanelList[]> {
+  getPanelData(): Observable<PanelList[]> {
     return of([
       { project: "project1", panel: "panel1", id: 1 },
       { project: "project1", panel: "panel2", id: 2 },
@@ -31,7 +31,7 @@ export class PanelDataService {
       { project: "project3", panel: "panel7", id: 7 }])
   }
 
-  GetCircuitData(): Observable<CircuitList[]> {
+  getCircuitData(): Observable<CircuitList[]> {
     return of([
       { project: "project1", panel: "panel1", circuitName: "circuit1", isChecked: false, id: 1 },
       { project: "project1", panel: "panel1", circuitName: "circuit2", isChecked: false, id: 2 },
