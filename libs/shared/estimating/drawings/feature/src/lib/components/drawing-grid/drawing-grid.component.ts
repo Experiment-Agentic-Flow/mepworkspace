@@ -153,10 +153,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           }
 
           if (!drawing.scaleId || drawing.scaleId === NOT_SET_SCALE_ID) {
-            drawing.scaleId = this.translocoService.translate(`${scopeName}.newDrawingList.noScaleSelected`);
             drawing.scaleId = this.translocoService.translate(`${featureScopeName}.newDrawingList.noScaleSelected`);
-          } else if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
-            this.oldScales.push(oldScale);
           }
 
           return drawing;
