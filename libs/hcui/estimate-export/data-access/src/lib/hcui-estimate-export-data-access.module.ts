@@ -9,7 +9,7 @@ import { FinalPricingWorksheet } from './services/excel-worksheets/final-pricing
 import { DrawingsWorksheet } from './services/excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './services/excel-worksheets/bom/bom-worksheet';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [CommonModule,
@@ -18,10 +18,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
     EstimateExportFacade,

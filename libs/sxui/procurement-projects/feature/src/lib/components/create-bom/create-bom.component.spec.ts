@@ -186,6 +186,7 @@ describe('CreateBomComponent', () => {
 
       router = TestBed.inject(Router);
       spyOn(router, 'navigate');
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects');
 
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'createBomDefinition');
@@ -200,11 +201,14 @@ describe('CreateBomComponent', () => {
       component.submit();
     });
 
-    it('the bom should be succesfully created', () => {
+    it('the bom should be succesfully created and set previous route', () => {
       component.showSpinner = true;
 
       fixture.detectChanges();
 
+      let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
+
+      expect(previousRoute.route).toEqual("/projects");
       expect(projectsFacade.createBomDefinition).toHaveBeenCalledOnceWith(
         {
           name: 'name',

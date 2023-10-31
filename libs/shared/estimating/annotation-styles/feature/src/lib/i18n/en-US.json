@@ -58,6 +58,8 @@
     "highlighterWidthRequired": "Highlighter Width is required",
     "highlighterValidation": "Highlighter Width must be a number between 0.1 and 50",
     "pointText": "Point Text",
+    "pointTextBackground": "Background",
+    "pointTextColor": "Point Text",
     "enterPointText": "Enter Point Text",
     "transparency": "Transparency",
     "pointColor": "Point",
