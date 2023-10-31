@@ -125,15 +125,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    if (this.isMyBomsPage) {
-      this.sxuiProjectsFacade.bomsAll$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-        this.gridOptions.dataSource = response?.items;
-      });
-    } else {
-      this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-        this.gridOptions.dataSource = response?.items;
-      });
-    }
+    this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      this.gridOptions.dataSource = response?.items;
+    });
   }
 
   setupToolbarOptions(): void {

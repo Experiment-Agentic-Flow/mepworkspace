@@ -6,6 +6,7 @@ import { merge } from 'rxjs';
 import { map, mapTo, take } from 'rxjs/operators';
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { Router } from "@angular/router";
+import { BomsService } from './boms.services';
 
 @Injectable({
   providedIn: 'root',
@@ -16,16 +17,16 @@ export class BomsAllResolverService {
 
   constructor(
     private actions$: Actions,
-    private projectsFacade: SxuiProjectsFacade,
     private licenseFacade: LicenseFacade,
-    private router: Router) {}
+    private router: Router,
+    private bomsService: BomsService) {}
 
   resolve() {
     this.licenseFacade.featureFlagData$
       .pipe(map((data) => data.SX_MyBomsGrid))
       .subscribe((visible: boolean) => {
         if (visible) {
-          this.projectsFacade.loadBoms();
+          this.bomsService.loadAllBoms();
         } else {
           this.router.navigate(['projects']);
         }

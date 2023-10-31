@@ -11,16 +11,6 @@ const getApprovedDistributors = createSelector(getMyDistributors, (distributors)
 );
 const getBom = createSelector(getProjectsState, (state) => state.bom);
 const getBoms = createSelector(getProjectsState, (state) => state.boms);
-const getBomsAll = createSelector(
-  getProjectsState,
-  (state) => ({
-    ...state.boms,
-    items: state.boms.items.map(bom => ({
-      ...bom,
-      projectName: state.projects.find(project => project.id === bom.projectId)?.name
-    }))
-  })
-);
 const getSelectedBom = createSelector(getProjectsState, (state) => state.selectedBom);
 const getErpProjects = createSelector(getProjectsState, (state) => state.erpProjects);
 const getBomLines = createSelector(getProjectsState, (state) => state.bomLines);
@@ -31,7 +21,6 @@ export const projectsQuery = {
   getMyDistributors,
   getApprovedDistributors,
   getBoms,
-  getBomsAll,
   getSelectedBom,
   getBom,
   getErpProjects,

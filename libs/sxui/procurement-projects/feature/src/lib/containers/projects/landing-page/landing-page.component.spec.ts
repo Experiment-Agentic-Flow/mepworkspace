@@ -13,6 +13,7 @@ import { LandingPageComponent } from './landing-page.component';
 import { StateService } from '../../../application-services/state.service';
 import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
@@ -138,6 +139,7 @@ describe('LandingPageComponent', () => {
         ],
         providers: [
           {
+            BomsService,
             provide: SxuiProjectsFacade,
             useFactory: () => projectsFacadeStub,
           },
@@ -205,8 +207,8 @@ describe('LandingPageComponent', () => {
       stateService.orderSummaries$ = of(mockOrderSummaries);
       spyOn(stateService, 'loadOrderSummariesByProjectId');
 
-      const facade: SxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
-      spyOn(facade, 'loadBoms');
+      const bomsService = TestBed.inject(BomsService);
+      spyOn(bomsService, 'loadAllBoms');
 
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacadeSub, 'selectProject');
@@ -219,7 +221,7 @@ describe('LandingPageComponent', () => {
       });
 
       expect(stateService.loadOrderSummariesByProjectId).toHaveBeenCalledWith(currentProject.id, 1, 25);
-      expect(facade.loadBoms).toHaveBeenCalledWith(currentProject.id, 1, 25);
+      expect(bomsService.loadAllBoms).toHaveBeenCalledWith(currentProject.id, 1, 25);
     });
 
     using

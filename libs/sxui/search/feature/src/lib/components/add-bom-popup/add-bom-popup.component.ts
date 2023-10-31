@@ -6,6 +6,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { map } from 'rxjs/operators';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 @Component({
   selector: 'mep-add-bom-popup',
@@ -33,7 +34,7 @@ export class AddBomPopupComponent implements OnInit {
               private projectFacade: SxuiProjectsFacade,
               private toastService: MepToastService,
               private translocoService: TranslocoService,
-              private projectsFacade: SxuiProjectsFacade
+              private bomService: BomsService
   ) {
     this.boms$ = this.projectFacade.boms$.pipe(map(response => response?.items));
   }
@@ -55,7 +56,7 @@ export class AddBomPopupComponent implements OnInit {
 
     this.projectFacade.isAddNewBomSuccess$.subscribe(({ bomId }) => {
       this.bomId = bomId;
-      this.projectsFacade.loadBoms(this.projectId);
+      this.bomService.loadAllBoms(this.projectId);
     });
 
     this.projectFacade.isAddNewBomFailure$.subscribe(() => {

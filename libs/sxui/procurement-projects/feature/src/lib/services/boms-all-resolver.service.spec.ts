@@ -1,19 +1,20 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { BomsAllResolverService } from './boms-all-resolver.service';
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { Router } from "@angular/router";
+import { BomsService } from './boms.services';
 
 describe('BomsAllResolverService', () => {
   let actions$: Subject<any>;
-  let sxuiProjectsFacade: SxuiProjectsFacade;
+  let bomsService: BomsService;
   let licenseFacade: LicenseFacade;
   let service: BomsAllResolverService;
 
@@ -21,10 +22,11 @@ describe('BomsAllResolverService', () => {
     dispatch() {},
   };
 
-  const projectsFacadeStub = {
-    selectedProjectId$: EMPTY,
-    loadBoms() {},
-  };
+  const bomsServiceStub = {
+    loadAllBoms: (projectId, pageNumber = 1, pageSize = 100) => {
+      return of(projectId, pageNumber, pageSize);
+    }
+  }
 
   const licenseFacadeStub = {
   };
@@ -37,13 +39,13 @@ describe('BomsAllResolverService', () => {
       providers: [
         BomsAllResolverService,
         { provide: Store, useFactory: () => storeStub },
-        { provide: SxuiProjectsFacade, useFactory: () => MockService(SxuiProjectsFacade, projectsFacadeStub) },
         { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
+        { provide: BomsService, useFactory: () => bomsServiceStub },
         provideMockActions(() => actions$),
       ],
     });
     service = TestBed.inject(BomsAllResolverService);
-    sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+    bomsService = TestBed.inject(BomsService);
     licenseFacade = TestBed.inject(LicenseFacade);
   });
 
@@ -54,12 +56,12 @@ describe('BomsAllResolverService', () => {
 
   it('should provide true on action loadBomsSuccess', () => {
     licenseFacade.featureFlagData$ = of({ SX_MyBomsGrid: true } as FeatureToggleData);
-    const loadBomsSpy = spyOn(sxuiProjectsFacade, 'loadBoms');
+    const loadBomsSpy = spyOn(bomsService, 'loadAllBoms');
 
     const emits = [];
     service.resolve().subscribe((result) => emits.push(result));
 
-    actions$.next(SxuiProjectsActions.loadBomsSuccess({ response: undefined }));
+    actions$.next(SxuiProjectsActions.loadBomsSuccess({ boms: undefined }));
 
     expect(emits[0]).toEqual(true);
     expect(loadBomsSpy).toHaveBeenCalled();

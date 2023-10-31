@@ -160,42 +160,6 @@ describe('SxuiProjects Selectors', () => {
     expect(result).toEqual(mockBoms);
   });
 
-  it('getBomsAll() should return the all BOMs', () => {
-    const dummyBoms = [
-      {
-        name: 'test BOM',
-        description: 'Description of the test BOM',
-        applicationName: 'MEP',
-        createDate: new Date(),
-        createdBy: 'John',
-        lastUpdatedDate: new Date(),
-        projectId: 'id-test',
-        projectName: 'test project',
-      },
-    ];
-
-    const mockBoms = {
-      itemCount: 1,
-      items: dummyBoms,
-      pageNumber: 1,
-      pageSize: 1,
-      totalItems: 1,
-      totalPages: 1,
-    };
-
-    const mockProjects = [{
-      id: 'id-test',
-      name: 'test project'
-    }];
-
-    storeState.projects.boms = mockBoms;
-    storeState.projects.projects = mockProjects;
-    const result = projectsQuery.getBomsAll(storeState);
-
-    expect(result).toEqual((mockBoms as any));
-
-  });
-
   it('getBom() should return a bom object', () => {
     const dummyBom = {
       name: 'test BOM',
