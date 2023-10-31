@@ -1,8 +1,12 @@
-/* eslint-disable */
-module.exports = {
-  displayName: 'shared-utilities-download',
-  preset: '../../../../jest.preset.js',
+
+import type { Config } from '@jest/types';
+
+const config: Config.InitialOptions = {
+  preset: 'jest-preset-angular',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
+  moduleDirectories: [
+    'node_modules'
+  ],
   testMatch: ['**/+(*.)+(spec).+(ts)'],
   collectCoverage: true,
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
@@ -12,8 +16,11 @@ module.exports = {
       branches: 100,
       functions: 100,
       lines: 100,
-      statements: 100,
-    },
+      statements: 100
+    }
+  },
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1'
   },
   reporters: [
     'default',
@@ -23,8 +30,8 @@ module.exports = {
         pageTitle: 'Test Report',
         outputPath: '<rootDir>../../../../testreports/shared-utilities-download/shared-utilities-download.html',
         includeFailureMsg: true,
-        includeSuiteFailure: true,
-      },
+        includeSuiteFailure: true
+      }
     ],
     [
       'jest-junit',
@@ -32,20 +39,12 @@ module.exports = {
         suiteName: 'jest tests',
         outputDirectory: '<rootDir>../../testreports/shared-utilities-download',
         outputName: 'shared-utilities-download.xml',
-        uniqueOutputName: 'false',
+        uniqueOutputName: false,
         classNameTemplate: '{classname}-{title}',
-        titleTemplate: '{classname}-{title}',
-      },
-    ],
-  ],
-  transform: {
-    '^.+\\.(ts|mjs|js|html)$': [
-      'jest-preset-angular',
-      {
-        tsconfig: '<rootDir>/tsconfig.spec.json',
-        stringifyContentPathRegex: '\\.(html|svg)$',
-      },
-    ],
-  },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
+        titleTemplate: '{classname}-{title}'
+      }
+    ]
+  ]
 };
+
+export default config;
