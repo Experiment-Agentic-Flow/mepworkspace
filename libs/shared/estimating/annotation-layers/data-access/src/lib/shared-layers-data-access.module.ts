@@ -7,7 +7,7 @@ import { LayersEffects } from './+state/layers.effects';
 import { LayersFacade } from './+state/layers.facade';
 import * as fromLayers from './+state/layers.reducer';
 import { LayersConfig } from './config/layersConfig';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -26,17 +26,10 @@ export class SharedLayersDataAccessModule {
         { provide: LayersConfig, useValue: config },
         {
           provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: scopeName,
-            loader: scopeLoader,
-          },
+          useFactory: featureScopeFactory,
           multi: true,
         },
       ],
     };
-  }
-
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
   }
 }

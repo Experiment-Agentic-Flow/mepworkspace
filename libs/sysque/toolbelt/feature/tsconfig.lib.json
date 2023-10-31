@@ -17,5 +17,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**\\*.ts"]
+  "include": ["**\\*.ts", "../utils/src/lib/panel-data.service.spec.ts", "../utils/src/lib/panel-data.service.ts"]
 }

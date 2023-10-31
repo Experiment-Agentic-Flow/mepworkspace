@@ -1,22 +1,17 @@
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Summary;
+using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
+using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
-using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.AssertHelper;
-using hcui_e2e.Helpers.Content;
-using hcui_e2e.Helpers.CustomItemHelper;
-using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.TestData;
-using MEP.automation.core.Helpers;
-using System.Collections;
-using System.Linq;
-using System;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
@@ -29,22 +24,19 @@ namespace hcui_e2e.Steps.SummarySteps
     private SummaryPage _summaryPage;
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
-    private ContentSearchHelper _contentSearchHelper;
     private CommonHelper _commonHelper;
-    private CustomItemHelper _customItemHelper;
-    private ScenarioContext _scenarioContext;
+
     private WaitHelper _waitHelper;
 
     private List<EstimateLineItemData> summaryDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"));
+    private List<SendQuoteData> SendQuoteDataList = JsonConvert.DeserializeObject<List<SendQuoteData>>(File.ReadAllText(@"TestData/Summary/SendQuote.json"));
     private EstimateLineItemData EditNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
     private EstimateLineItemData EditDiscountMultiplier = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[22];
     private EstimateLineItemData EditLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[23];
+    private ToastMessage greenToastMessage_quoteRequestSent = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[2];
 
-    private string _scenarioRegionIndustry;
-    private int[] xyCoords = { 0, 0, 500, 0 };
-
-    public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomItemHelper customItemHelper,
-      NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, ScenarioContext scenarioContext, SummaryHelper summaryHelper,
+    public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper,
+      NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryHelper summaryHelper,
       SummaryPage summaryPage, WaitHelper waitHelper)
     {
       _navigationMenuPage = navigationMenuPage;
@@ -54,13 +46,8 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryPage = summaryPage;
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
-      _contentSearchHelper = contentSearchHelper;
       _commonHelper = commonHelper;
-      _customItemHelper = customItemHelper;
-      _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
-
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
     [Given(@"the estimator apply the notification of empty labor item")]
@@ -115,6 +102,14 @@ namespace hcui_e2e.Steps.SummarySteps
     public void ThenTheCountOnlyAssemblyItemIsDisplayedInSummaryGrid()
     {
       var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[8], summaryDataList[9], summaryDataList[10] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
+    }
+
+    [Then(@"the Quote details are displayed in the Summary grid")]
+    public void ThenTheQuoteDetailsAreDisplayedInTheSummaryGrid()
+    {
+      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_quoteRequestSent.Message);
+      var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[30], summaryDataList[31], summaryDataList[32] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
     }
 
@@ -194,6 +189,18 @@ namespace hcui_e2e.Steps.SummarySteps
     public void WhenTheEstimatorNavigatesToSummary()
     {
       _navigationMenuPage.ClickSummaryLink();
+    }
+
+    [When(@"the estimator navigates to Summary and Send Quotes")]
+    public void WhenTheEstimatorNavigatesToSummaryAndSendQuotes()
+    {
+      WhenTheEstimatorNavigatesToSummary();
+      _summaryPage.ClickSelectAllCheckBox();
+      _summaryPage.ClickSendForQuoteButton();
+      _summaryPage.EnterQuoteName(SendQuoteDataList[0].QuoteName);
+      _summaryPage.EnterContactName(SendQuoteDataList[0].EmailAddress);
+      _waitHelper.PowerNap("large");
+      _summaryPage.SubmitSendQuote();
     }
 
     [Given(@"the estimator apply the notification of empty price item")]
