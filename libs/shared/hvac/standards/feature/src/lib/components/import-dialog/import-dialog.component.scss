@@ -2,6 +2,36 @@
 
 // Not using :host here because it will "box" the style into this child dialog component
 ::ng-deep .dx-edit-dialog .dx-popup-normal {
+  // The code until & .text-capitalize  is copied from manage-dialog.component.scss since 
+  // we don't have a common file for all components and their look is similar
+  padding: 0;
+
+  & .dx-popup-content {
+    padding: $spacing-03; // 16px
+  }
+
+  & .dx-toolbar-before {
+    width: 100%;
+
+    & .dx-toolbar-item-content div {
+      font-size: 18px;
+      line-height: 28px;
+
+      letter-spacing: 0.0015em;
+      text-transform: capitalize;
+
+      color: $col_trimble_gray;
+    }
+  }
+
+  & .dx-popup-title {
+    border-bottom: 0px;
+    padding-left: $spacing-03; // 16px
+
+    & .dx-closebutton.dx-button-normal.dx-state-hover {
+      background-color: $col_white;
+    }
+  }
 
   & .text-capitalize {
     text-transform: capitalize;
