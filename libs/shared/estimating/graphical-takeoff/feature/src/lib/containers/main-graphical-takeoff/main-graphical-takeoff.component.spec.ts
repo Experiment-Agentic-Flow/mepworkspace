@@ -82,7 +82,6 @@ import {
   RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { DetachPrimaryDrawingButtonComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
@@ -123,6 +122,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -425,9 +425,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SnackbarComponent),
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
-        MockComponent(DetachPrimaryDrawingButtonComponent),
       ],
-      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
+      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule, RouterTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -5543,38 +5542,12 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('DetachPrimaryDrawingButtonComponent initialization', () => {
-    it('should send activeDrawingId', () => {
-      createComponent();
-      component.activeDrawing = { id: 'activeDrawingId' } as Drawing;
-      fixture.detectChanges();
+  describe('mep-split-canvas router-outlet', () => {
+      it('should have router-outlet with name=mep-split-canvas', () => {
+        createComponent();
 
-      const control = fixture.debugElement
-        .query(By.directive(DetachPrimaryDrawingButtonComponent))
-        .injector.get(DetachPrimaryDrawingButtonComponent);
-
-      expect(control.activeDrawingId).toEqual('activeDrawingId');
-    });
-
-    it('should send allowDetachPrimaryDrawing with true', () => {
-      createComponent();
-
-      const control = fixture.debugElement
-        .query(By.directive(DetachPrimaryDrawingButtonComponent))
-        .injector.get(DetachPrimaryDrawingButtonComponent);
-
-      expect(control.allowDetachPrimaryDrawing).toBeTrue();
-    });
-  });
-
-  describe('onPrimaryDrawingDetached', () => {
-    it('should emit primaryDrawingDetached', () => {
-      createComponent();
-      spyOn(component.primaryDrawingDetached, 'emit');
-
-      component.onPrimaryDrawingDetached();
-
-      expect(component.primaryDrawingDetached.emit).toHaveBeenCalled();
-    });
+        const compiled = fixture.nativeElement;
+        expect(compiled.querySelector('router-outlet[name="mep-split-canvas"]')).toBeTruthy();
+      });
   });
 });
