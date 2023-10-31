@@ -10,6 +10,8 @@ import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Router } from '@angular/router';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -19,7 +21,6 @@ import { Router } from '@angular/router';
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @Input() orderSummaries: OrderSummaryResponse[];
   @Input() defaultConfiguration = true;
   @Input() hiddenProjectColumn = true;
 
@@ -30,6 +31,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     private gridConfig: OrderListGridConfig,
     private translocoService: TranslocoService,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private ordersFacade: OrdersFacade,
     private router: Router
   ) {}
 
@@ -37,6 +39,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
       this.removeProjectNameColumn();
+      this.setupDataSource();
     });
   }
 
@@ -92,8 +95,13 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
+  setupDataSource(): void {
+    this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      this.gridOptions.dataSource = response?.items;
+    });
+  }
+
   ngOnChanges(): void {
-    this.gridOptions.dataSource = this.orderSummaries;
     this.mepGrid?.dxGrid.instance.clearFilter();
   }
 

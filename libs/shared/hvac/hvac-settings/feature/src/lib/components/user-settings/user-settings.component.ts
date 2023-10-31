@@ -7,7 +7,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { MeasurementUnitsComponent } from '../measurement-units/measurement-units.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { featureScopeName, featureScopeLoader } from '../../transloco.scope';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-csui-user-settings',
@@ -23,7 +23,7 @@ import { featureScopeName, featureScopeLoader } from '../../transloco.scope';
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ]

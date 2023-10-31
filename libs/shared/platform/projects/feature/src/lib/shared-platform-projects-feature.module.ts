@@ -1,4 +1,4 @@
-import { featureScopeName, featureScopeLoader } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { DxPopupModule, DxDateBoxModule, DxScrollViewModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -48,7 +48,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

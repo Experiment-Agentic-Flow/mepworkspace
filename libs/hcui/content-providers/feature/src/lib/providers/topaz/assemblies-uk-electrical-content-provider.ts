@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, filter, map, switchMap } from 'rxjs/operators';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
@@ -44,12 +44,12 @@ export class AssembliesUKElectricalContentProvider implements ContentProvider {
 
     this.translocoService.events$
       .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName),
         take(1)
       )
       .subscribe(() => {
         this.contentSearchConfig = {
-          providerName: this.translocoService.translate(`${scopeName}.assemblies.providerName`),
+          providerName: this.translocoService.translate(`${featureScopeName}.assemblies.providerName`),
           providerKey: this.providerKey,
           searchAdapter: this.assemblySearchAdapter,
           components: {
@@ -161,7 +161,7 @@ export class AssembliesUKElectricalContentProvider implements ContentProvider {
     return [
       createColumnOptions({
         dataField: 'name',
-        caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`),
+        caption: this.translocoService.translate(`${featureScopeName}.assemblies.assemblyDescription`),
       }),
     ];
   }

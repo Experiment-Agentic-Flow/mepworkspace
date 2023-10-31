@@ -17,7 +17,7 @@ import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -85,7 +85,7 @@ export class AddDrawingsComponent implements OnDestroy {
     private readonly stateService: StateService,
     private translocoService: TranslocoService,
   ) {
-    this.fileName = this.translocoService.translate(`${scopeName}.newDrawingList.drawingName`);
+    this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
@@ -194,7 +194,7 @@ export class AddDrawingsComponent implements OnDestroy {
     this.uploadMoreEnabled = false;
     this.filesToUpload = [];
   }
-  
+
   toggleNotInvitedToProjectDialog(visible: boolean) {
     this.isNotInvitedToProjectDialogVisible = visible;
   }

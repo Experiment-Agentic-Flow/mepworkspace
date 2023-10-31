@@ -20,7 +20,7 @@ import { DxPopupModule } from 'devextreme-angular';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { ProjectsComponent } from './components/projects/projects.component';
 import { SetProjectComponent } from './components/set-project/set-project.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent, canActivate: [MepAuthenticateGuard] }];
@@ -43,7 +43,7 @@ export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

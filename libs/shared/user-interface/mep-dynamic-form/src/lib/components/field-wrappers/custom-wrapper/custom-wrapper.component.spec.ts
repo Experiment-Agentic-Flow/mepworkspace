@@ -30,7 +30,7 @@ describe('CustomFieldWrapperComponent', () => {
         label: "test label"
       });
       fixture.detectChanges();
-      const label = fixture.debugElement.query(By.css('.theme-input-label.dimension-label.inline'));
+      const label = fixture.debugElement.query(By.css('.theme-input-label'));
 
       expect(label.nativeElement.textContent.trim()).toEqual("test label");
     });

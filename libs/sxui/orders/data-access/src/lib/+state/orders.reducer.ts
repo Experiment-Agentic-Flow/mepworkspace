@@ -67,15 +67,29 @@ const ordersReducer = createReducer(
     order: orderResponse,
     orderLines: orderLineResponse
   })),
-  on(OrdersActions.loadOrderSummaries, (state) => ({ ...state, orderSummaries: undefined })),
+  on(OrdersActions.refreshOrderSummaries, (state) => ({
+    ...state,
+    orderSummaries: undefined
+  })),
   on(OrdersActions.loadOrderSummariesSuccess, (state, action) => ({
     ...state,
-    orderSummaries: action.orderSummaries,
+    orderSummaries: {
+      ...action.orderSummaries,
+      items: [
+        ...(state.orderSummaries?.items || []),
+        ...(action.orderSummaries?.items || [])
+      ]
+    }
   })),
-  on(OrdersActions.loadOrderSummariesByProjectId, (state) => ({ ...state, orderSummaries: undefined })),
   on(OrdersActions.loadOrderSummariesByProjectIdSuccess, (state, action) => ({
     ...state,
-    orderSummaries: action.orderSummaries,
+    orderSummaries: {
+      ...action.orderSummaries,
+      items: [
+        ...(state.orderSummaries?.items || []),
+        ...(action.orderSummaries?.items || [])
+      ]
+    }
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalCost }) => {
     const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
