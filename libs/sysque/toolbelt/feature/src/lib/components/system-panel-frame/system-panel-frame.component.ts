@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 
 @Component({
@@ -10,6 +10,7 @@ export class SystemPanelFrameComponent {
   isPanelSystem = true;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
  showAddFittingBtn = false;
+ @Input() addFittingMode: boolean ;
   //as sample data
   checkBoxConfigs: CheckBoxConfig[] = [
     CheckBoxConfig.create('11', true),

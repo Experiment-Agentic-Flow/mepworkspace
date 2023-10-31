@@ -15,7 +15,9 @@ export class GlobalConstants {
     public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
     public static CONVERT_SYSTEM_DIALOG: string = 'Convert System';
     public static APPLY_CONDUIT_ID_DIALOG: string = "Apply Conduit ID";
-    public static APPLY_EQUIPMENT_ID_DIALOG: string = "Apply Equipment/Device ID";
+    public static APPLY_EQUIPMENT_ID_DIALOG: string = "Apply Equipment/Device ID";    
+    public static ADD_FITTING_DIALOG: string = "Add Fittings";
+
 }
 
     // map between routing and the dialog name
@@ -35,4 +37,5 @@ export const dialogMap = new Map<string, string>([
     ["convert-system-dialog", GlobalConstants.CONVERT_SYSTEM_DIALOG],
     ["apply-conduit-id", GlobalConstants.APPLY_CONDUIT_ID_DIALOG],
     ["apply-equipment-Device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
+    ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
 ])

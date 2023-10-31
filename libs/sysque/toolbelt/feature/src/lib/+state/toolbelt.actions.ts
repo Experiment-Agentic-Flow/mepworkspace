@@ -49,3 +49,12 @@ export const sendPopupRoutingActionSuccess = createAction(
   props<{ response: string }>()
 );
 
+export const sendClosePopupAction = createAction(
+  ToolbeltActionsNames.sendClosePopupAction()
+);
+
+export const sendClosePopupActionSuccess = createAction(
+  ToolbeltActionsNames.sendClosePopupActionSuccess(),
+  props<{ response: string }>()
+);
+

@@ -9,7 +9,32 @@
 }
 
 ::ng-deep #sysque-popup {
-     .dx-popup-title.dx-toolbar .dx-toolbar-items-container {
+
+    // /* width */
+    // ::-webkit-scrollbar {
+    //     width: 5px;
+    // }
+
+    // /* Track */
+    // ::-webkit-scrollbar-track {
+    //     background: #f1f1f1;
+    // }
+
+    // /* Handle */
+    // ::-webkit-scrollbar-thumb {
+    //     background: #bec4c4;
+    // }
+
+    // /* Handle on hover */
+    // ::-webkit-scrollbar-thumb:hover {
+    //     background: #555;
+    // }
+
+    // .dx-popup-content-scrollable {
+    //     min-height: 100% !important;
+    // }
+
+    .dx-popup-title.dx-toolbar .dx-toolbar-items-container {
         height: 32px;
         overflow: visible;
         display: flex;
@@ -19,21 +44,30 @@
         align-self: stretch;
     }
 
-     .dx-popup-title.dx-toolbar {
+    // .dx-overlay-content {
+    //     overflow-y: scroll;
+    // }
+
+    .dx-popup-title.dx-toolbar {
         padding: 2px 20px;
         overflow: visible;
         background: var(--light-background-fill-color-layer-alt, #FFF);
 
     }
 
-     .dx-button-has-icon .dx-button-content {
+    .dx-button-has-icon .dx-button-content {
         padding: 8px 15px;
     }
 
     .dx-popup-title {
-        border-bottom: 0px ;
+        border-bottom: 0px;
         border-bottom-width: 0px;
         border-bottom-style: unset;
-      
+        color: rgba(0, 0, 0, 0.90);
+        font-size: 28px;
+        font-family: "Segoe UI Variable";
+        font-weight: 600;
+        line-height: 36px;
+        word-wrap: break-word
     }
 }
