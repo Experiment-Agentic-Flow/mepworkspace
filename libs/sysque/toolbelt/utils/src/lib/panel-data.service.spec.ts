@@ -19,21 +19,21 @@ describe('PanelDataService', () => {
   });
 
   it('should have project data count', () => {
-    const result = service.GetProjectData();
+    const result = service.getProjectData();
     result.subscribe((data) => {
       expect(data.length).toBe(3)
     });
   });
 
   it('should have panel data count', () => {
-    const result = service.GetPanelData();
+    const result = service.getPanelData();
     result.subscribe((data) => {
       expect(data.length).toBe(7)
     });
   });
 
   it('should have circuit data count', () => {
-    const result = service.GetCircuitData();
+    const result = service.getCircuitData();
     result.subscribe((data) => {
       expect(data.length).toBe(27)
 
