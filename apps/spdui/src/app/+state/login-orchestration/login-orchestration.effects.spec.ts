@@ -103,8 +103,8 @@ describe('LoginOrchestrationEffects', () => {
       subject.sendGainSightInfo$.subscribe(() => {
         expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
           jasmine.objectContaining({
-            firstName: 'test',
-            lastName: 'test2',
+            firstName: null,
+            lastName: null,
             id: 'uuid',
             email: 'email',
           }),
