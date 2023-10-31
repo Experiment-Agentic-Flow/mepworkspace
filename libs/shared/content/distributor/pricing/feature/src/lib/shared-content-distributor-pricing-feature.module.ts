@@ -4,7 +4,7 @@ import { DistributorPricingComponent } from './containers/distributor-pricing/di
 import { Route, RouterModule } from '@angular/router';
 import { PriceSettingsComponent } from './components/price-settings/price-settings.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -85,16 +85,9 @@ export const distributorsPricingFeatureRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class SharedContentDistributorPricingFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedContentDistributorPricingFeatureModule {}

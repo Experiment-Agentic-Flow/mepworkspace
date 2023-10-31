@@ -23,5 +23,9 @@ export * from './lib/sysque-system-options/sysque-system-options.component';
 export * from './lib/popup-routing/popup-routing.component';
 export * from './lib/components/detailing/apply-id/apply-id.component';
 export * from './lib/components/add-fitting-popup/add-fitting-popup.component';
+export * from './lib/+state/panel-data-actions';
+export * from './lib/+state/panel-data-effects';
+export * from './lib/+state/panel-data-reducer';
+export * from './lib/+state/panel-data-selector';
 
 

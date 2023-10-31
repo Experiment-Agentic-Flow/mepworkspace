@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PriceRequestListGridComponent } from './components/price-request-list-grid/price-request-list-grid.component';
 import { Route, RouterModule } from '@angular/router';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { DistributorPriceAltCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-alt-cell-template.component';
 import { DistributorPriceItemCellTemplateComponent } from './components/price-request-list-grid/templates/distributor-price-item-cell-template.component';
@@ -98,7 +98,7 @@ export const JobAnalysisFeatureRoute: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
