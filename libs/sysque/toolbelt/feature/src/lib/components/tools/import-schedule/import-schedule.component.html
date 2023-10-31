@@ -5,7 +5,6 @@
   [height]="height"
   [dragEnabled]="dragEnabled"
   [hideOnOutsideClick]="hideOnOutsideClick"
-  [showCloseButton]="showCloseButton"
   (onHiding)="closeWindow()"  
 >
   <div class="content-container">
@@ -22,14 +21,12 @@
     <div class="schedule-name-container">
       <input type="text" [(ngModel)]="scheduleName" placeholder="{{data.scheduleName}}" class="schedule-name-input" pattern="[a-zA-Z].*" (input)="onUserInputChanged()"/>
     </div>
-    <mep-canvas-alert class="canvas-alert"
-      *ngIf="warningMessage"
-      [message]="warningMessage"
-      [closeButtonText]=""
-    >
-    </mep-canvas-alert>
+    <div style="margin-top: 20px; width: 100%;">
+      <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false"
+        *ngIf="warningMessage"></sysque-alert>
+    </div>
   </div>
-  <div class="bottom-container">
+  <div class="bottom-container" [ngClass]="{'bottom-container-with-alert': warningMessage}">
     <dx-button
       id="import-button"
       class="import-button" [ngClass]="{'disabled-import-button': isImportButtonDisabled}"
@@ -37,6 +34,6 @@
       (click)="importSchedule()"
       [disabled]="isImportButtonDisabled"
     >
-  </dx-button>
+    </dx-button>
   </div>
 </sysque-popup>

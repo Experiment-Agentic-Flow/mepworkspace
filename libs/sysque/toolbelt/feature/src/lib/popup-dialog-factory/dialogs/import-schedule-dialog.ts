@@ -17,7 +17,7 @@ export class ImportScheduleDialog implements PopupDialog {
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
         sysquePopupConfig.width = 493;
-        sysquePopupConfig.height = 298;
+        sysquePopupConfig.height = 282;
         sysquePopupConfig.componentTitle = "Import Schedule";
         sysquePopupConfig.hideOnOutsideClick = false;
         sysquePopupConfig.showCloseButton = true;
