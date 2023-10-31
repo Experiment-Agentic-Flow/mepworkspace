@@ -643,8 +643,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchPage.ClickCancelButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
-
-    private void AssertHelperforDrilldown(EstimateLineItemData contentIndustry)
+   private void AssertHelperforDrilldown(EstimateLineItemData contentIndustry)
     {
       Assert.Equal(contentIndustry.CatalogNumber, _contentSearchPage.CatalogNumber());
 
@@ -664,4 +663,3 @@ namespace hcui_e2e.Steps.ContentSearch
     }
   }
 }
-
