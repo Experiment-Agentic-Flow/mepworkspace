@@ -311,19 +311,6 @@ describe('Orders Reducer', () => {
   });
 
   describe('Load OrderSummaries by projectId', () => {
-    it('should clear list of orderSummaries when load order summaries by projectId', () => {
-      const action = OrdersActions.loadOrderSummariesByProjectId({ projectId: '1', pageNumber: 1, pageSize: 1 });
-
-      const result = reducer(
-        <OrdersState>{
-          orderSummaries: mockOrderSummaries,
-        },
-        action
-      );
-
-      expect(result.orderSummaries).toEqual(undefined);
-    });
-
     it('should assign list of orderSummaries when load order summaries by projectId got success', () => {
       const action = OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries: mockOrderSummaries });
       const result = reducer(initialState, action);

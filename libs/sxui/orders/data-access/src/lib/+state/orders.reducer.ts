@@ -81,7 +81,6 @@ const ordersReducer = createReducer(
       ]
     }
   })),
-  on(OrdersActions.loadOrderSummariesByProjectId, (state) => ({ ...state, orderSummaries: undefined })),
   on(OrdersActions.loadOrderSummariesByProjectIdSuccess, (state, action) => ({
     ...state,
     orderSummaries: {
