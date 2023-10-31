@@ -76,10 +76,8 @@ describe('SharedAnnotationStateService', () => {
   };
 
   const layersFacadeStub = {
-    activeLayer$: of(),
-    activeLayerId$: of(),
-    setActiveLayer: (() => {}) as any,
-  } as LayersFacade;
+    layers$: of(),
+  };
 
   const autocountFacadeStub = {
     setSelectedSearchId() {},
