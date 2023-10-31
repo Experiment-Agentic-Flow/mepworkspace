@@ -473,12 +473,16 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickLibraryLink();
       _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
       _contentSearchPage.ClickRow1Drilldown();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickRow2Drilldown();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickRow3Drilldown();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickRow4Drilldown();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
