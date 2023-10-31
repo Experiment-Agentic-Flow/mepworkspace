@@ -54,10 +54,6 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byLabour = By.CssSelector("div[data-test-field=\"labor\"]");
     private By _byPriceUnit = By.CssSelector("div[data-test-field=\"priceQuantity\"]");
     private By _bylaborUnit = By.CssSelector("div[data-test-field=\"laborQuantity\"]");
-    private By _byComponentGroup = By.ClassName("dx-treelist-text-content");
-    private By _byBoxesCabinets = By.XPath("//div[.='Boxes & Cabinets']");
-    private By _byBoxAccessories = By.XPath("//div[.='Box Accessories']");
-    private By _byAddADepthRing = By.XPath("//div[.='Add-A-Depth Ring']");
 
     #endregion By locators
 
@@ -150,13 +146,6 @@ namespace hcui_e2e.Pages.ContentSearch
     public string Labor() => ActionsHelper.ReturnText(_byLabour);
     public string PriceUnit() => ActionsHelper.ReturnText(_byPriceUnit);
     public string LaborUnit() => ActionsHelper.ReturnText(_bylaborUnit);
-    public void ClickComponentGroup() => ActionsHelper.Click(_byComponentGroup);
-
-    public void ClickBoxesCabinets() => ActionsHelper.Click(_byBoxesCabinets);
-
-    public void ClickBoxAccessories() => ActionsHelper.Click(_byBoxAccessories);
-
-    public void ClickAddADepthRing() => ActionsHelper.Click(_byAddADepthRing);
 
     #endregion methods
   }
