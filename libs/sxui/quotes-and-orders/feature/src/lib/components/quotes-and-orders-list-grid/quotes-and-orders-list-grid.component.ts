@@ -22,7 +22,6 @@ export class QuotesAndOrdersListGridComponent implements OnInit, AfterViewInit {
   quotesAndOrdersList: QuoteAndOrder[] = mockData.quotesAndOrdersSummaryMockData;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @ViewChild('grid') dxGrid: DxDataGridComponent;
   private countOrders: MEPToolbarItem = {
     text: 'Orders',
     location: 'before',
@@ -43,8 +42,8 @@ export class QuotesAndOrdersListGridComponent implements OnInit, AfterViewInit {
       }),
     });
 
-    this.gridOptions.dataSource = this.quotesAndOrdersListDataSource;
     this.setupGridOptions();
+    this.gridOptions.dataSource = this.quotesAndOrdersListDataSource;
   }
 
   setupGridOptions(): void {

@@ -5,7 +5,7 @@ import { Injectable } from "@angular/core";
   //This will be provided by an input or service in later stories
 const fields: FormlyFieldConfig[] = [
     {
-      fieldGroupClassName: 'field-group',
+      fieldGroupClassName: 'field-group',//field-group css provides flex display, not providing this will not provide flex display by defualt.
       fieldGroup: [
         {
           key: 'w1',
@@ -19,6 +19,9 @@ const fields: FormlyFieldConfig[] = [
             max: 10000,
             maxIntegerDigits: 5,
             numberFormat: '#,##0.##',
+            width: "82px",
+            height: "32px",
+            inline: true, //inline - flag to show label and textbox in a row
           },
         },
         {
@@ -33,6 +36,9 @@ const fields: FormlyFieldConfig[] = [
             max: 10000,
             maxIntegerDigits: 5,
             numberFormat: '#,##0.##',
+            width: "82px",
+            height: "32px",
+            inline: true
           },
         },
       ],
@@ -52,6 +58,9 @@ const fields: FormlyFieldConfig[] = [
             required: true,
             maxIntegerDigits: 5,
             numberFormat: '#,##0.##',
+            width: "82px",
+            height: "32px",
+            inline: true
           },
         },
         {
@@ -66,6 +75,9 @@ const fields: FormlyFieldConfig[] = [
             required: true,
             maxIntegerDigits: 5,
             numberFormat: '#,##0.##',
+            width: "82px",
+            height: "32px",
+            inline: true
           },
         },
       ],
@@ -85,6 +97,9 @@ const fields: FormlyFieldConfig[] = [
             required: true,
             maxIntegerDigits: 5,
             numberFormat: '#,##0.##',
+            width: "82px",
+            height: "32px",
+            inline: true
           },
         },
         {
@@ -99,6 +114,9 @@ const fields: FormlyFieldConfig[] = [
             required: true,
             maxIntegerDigits: 5,
             numberFormat: '#,##0.##',
+            width: "82px",
+            height: "32px",
+            inline: true
           },
         },
       ],
@@ -118,6 +136,9 @@ const fields: FormlyFieldConfig[] = [
             required: true,
             maxIntegerDigits: 5,
             numberFormat: '#,##0.##',
+            width: "82px",
+            height: "32px",
+            inline: true
           },
         },
         {
@@ -132,6 +153,9 @@ const fields: FormlyFieldConfig[] = [
             max: 10000,
             maxIntegerDigits: 5,
             numberFormat: '#,##0.##',
+            width: "82px",
+            height: "32px",
+            inline: true
           },
         },
       ],
