@@ -563,7 +563,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     DxMenuModule,
     HcuiEstimatesFeatureModule,
     HcuiContentProvidersFeatureModule,
-    SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),
