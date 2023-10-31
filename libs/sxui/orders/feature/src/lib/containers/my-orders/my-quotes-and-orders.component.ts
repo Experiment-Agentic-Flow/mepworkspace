@@ -1,8 +1,8 @@
-import { map, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable, of, Subject } from 'rxjs';
-import { OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   templateUrl: './my-quotes-and-orders.component.html',
@@ -10,51 +10,39 @@ import { OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model'
 })
 export class MyQuotesAndOrdersComponent implements OnInit, OnDestroy {
 
-  private unsubscribe = new Subject<void>();
+  private unsubscribe$ = new Subject<void>();
 
-  orderSummaries$: Observable<OrderSummaryResponse[]>;
-
-  constructor(
-    private ordersFacade: OrdersFacade,
-    private orderSerice: OrderService
-    ) { }
+  constructor(private ordersFacade: OrdersFacade) { }
 
   ngOnInit(): void {
-    this.getOrders();
+    this.loadOrders();
   }
 
-  private getOrders() {
-    let results: OrderSummaryResponse[] = [];
+  async loadOrders() {
+    this.ordersFacade.refreshOrderSummaries();
 
-    this.ordersFacade.loadOrderSummaries();
-    this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe)).subscribe((orderSummaries) => {
-      if(orderSummaries !== undefined) {
-        results = [...orderSummaries?.items]
-      }
+    const response = await this.loadOrdersPerPage();
 
-      for(let index = 2; index <= orderSummaries?.totalPages; index++)
-      {
-        this.orderSerice.getOrderSummaries(index).pipe(
-          map(
-            (pageResult) =>
-              <Paginated<OrderSummaryResponse>>{
-                ...pageResult,
-                items: [...pageResult?.items].map(
-                  (orderSummaries) => <OrderSummaryResponse>{ ...orderSummaries }
-                ),
-              }
-          )).subscribe((order) => {
-            order.items.forEach((item) => {
-              results.push(item);
-            });
-          });
-      }
+    for (let index = 2; index <= response.totalPages; index++) {
+      await this.loadOrdersPerPage(index);
+    }
+  }
 
-      this.orderSummaries$ = of(results);
+  async loadOrdersPerPage(
+    pageNumber = 1,
+    pageSize = 100
+  ): Promise<{ totalPages: number }> {
+    return new Promise((resolve) => {
+      this.ordersFacade.loadOrderSummaries(pageNumber, pageSize);
+      this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if (response) {
+          resolve({ totalPages: response.totalPages });
+        }
+      });
     });
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 }

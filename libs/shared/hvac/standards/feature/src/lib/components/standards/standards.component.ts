@@ -182,11 +182,13 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
           if (this.selectedPressureClassItem) {
             const pressureClass = this.getSelectedStandard()?.pressureClasses?.find((pressureClass) =>
               pressureClass.id === this.selectedPressureClassItem.id);
-
             if (!pressureClass) {
               this.selectedPressureClassItem = undefined;
-            } else if (this.selectedPressureClassItem !== pressureClass) {
-
+            } else if (this.selectedPressureClassItem.name !== pressureClass.name) {
+              // If the name was changed, reselect this pressureClass since the source data list was refreshed
+              // Note: that's because we can only change the name at this time.
+              // Checking (this.selectedPressureClassItem !== pressureClass) is not valid since the
+              // property values might be different (e.g. expanded, selected, which are added by devextreme)
               this.setSelectedPressureClass(pressureClass.id, true);
             }
           }

@@ -16,6 +16,6 @@ export class CircuitList {
     project!: string
     panel!: string
     circuitName!: string
-    ischecked!: boolean
+    isChecked!: boolean
     id!: number
 }

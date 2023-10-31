@@ -77,7 +77,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
         this.measureForm.controls.length.setValue(length);
       });
 
-    this.isMeasureReadOnly$ = this.takeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$.pipe(
+    this.isMeasureReadOnly$ = this.takeoffMeasureFacade.isTakeoffMeasureReadOnly$.pipe(
       distinctUntilChanged(),
       takeUntil(this.unsubscribe$)
     );

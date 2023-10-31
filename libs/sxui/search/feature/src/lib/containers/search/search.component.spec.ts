@@ -5,10 +5,7 @@ import { StateService } from '../../application-services/state.service';
 import { of, Subject } from 'rxjs';
 import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import {
-  featureScopeLoader,
-  featureScopeName
-} from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
+import { featureScopeFactory }from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { BomLineInterface } from './bom-line.interface';
@@ -75,10 +72,7 @@ describe('SearchComponent', () => {
         { provide: MepToastService, useFactory: () => toastServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-            loader: featureScopeLoader,
-          },
+          useFactory: featureScopeFactory,
           multi: true,
         },
       ],

@@ -8,6 +8,8 @@ import {
   CalibrationKnownLength,
   CountTakeoffAnnotation,
   CrudOperation,
+  DEFAULT_POINT_TEXT_BACKGROUND,
+  DEFAULT_POINT_TEXT_COLOR,
   DrawingCompareConfig,
   ImageName,
   LinkedView,
@@ -292,8 +294,10 @@ export class CanvasManager {
       }
 
       if (object.type === 'circle' && object.pointText && Config.showPointText) {
-        const pointText = Decoration.drawText(object.pointText, <any>{
+        const pointText = Decoration.drawText(object.pointText, {
           position: (object.adder && object.adder > 0) || object.elevation ? 'bottom-right' : 'top-right',
+          backgroundColor: object.pointTextBackground || DEFAULT_POINT_TEXT_BACKGROUND,
+          fill: object.pointTextColor || DEFAULT_POINT_TEXT_COLOR
         });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
