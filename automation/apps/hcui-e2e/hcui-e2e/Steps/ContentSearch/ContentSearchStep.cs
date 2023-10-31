@@ -630,7 +630,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator searches for count based Trade Service using the drilldown search")]
     public void WhenTheEstimatorSearchesForCountBasedTradeServiceUsingTheDrilldownSearch()
     {
-      _contentSearchHelper.DrilldownForTradeService(naElecdrilldownitem.Source, naElecdrilldownitem.SearchString);
+      _contentSearchHelper.DrilldownForTradeService();
     }
 
     [Then(@"the Takeoff Panel Grid contains correct count based Trade Service item details")]

@@ -467,7 +467,7 @@ namespace hcui_e2e.Helpers.Content
         _wbsHelper.SetWBSTag(content.WorkBreakdown);
       }
     }
-    public void DrilldownForTradeService(string contentSource, string searchString)
+    public void DrilldownForTradeService()
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
