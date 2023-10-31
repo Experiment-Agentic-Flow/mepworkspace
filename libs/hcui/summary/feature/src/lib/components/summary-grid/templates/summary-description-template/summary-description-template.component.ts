@@ -6,7 +6,7 @@ import {
   ReplacedItemDetail,
 } from '@hcworkspace/hcui/summary/data-access';
 import { ItemInfo } from '@hcworkspace/shared/user-interface/mep-item-info';
-import { scopeName } from '../../../../transloco.scope';
+import { featureScopeName } from '../../../../transloco.scope';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
 
@@ -45,19 +45,19 @@ export class SummaryDescriptionCellTemplateComponent implements OnDestroy {
   private setSummaryOriginalItemDetails(replacedItemDetail: ReplacedItemDetail) {
     return [
       {
-        fieldName: this.translocoService.translateObject(`${scopeName}.grid.originalItem.catalogNumber`),
+        fieldName: this.translocoService.translateObject(`${featureScopeName}.grid.originalItem.catalogNumber`),
         fieldValue: replacedItemDetail.catalogNumber,
       },
       {
-        fieldName: this.translocoService.translateObject(`${scopeName}.grid.originalItem.itemDescription`),
+        fieldName: this.translocoService.translateObject(`${featureScopeName}.grid.originalItem.itemDescription`),
         fieldValue: replacedItemDetail.itemDescription,
       },
       {
-        fieldName: this.translocoService.translateObject(`${scopeName}.grid.originalItem.size`),
+        fieldName: this.translocoService.translateObject(`${featureScopeName}.grid.originalItem.size`),
         fieldValue: replacedItemDetail.sizeString,
       },
       {
-        fieldName: this.translocoService.translateObject(`${scopeName}.grid.originalItem.manufacturer`),
+        fieldName: this.translocoService.translateObject(`${featureScopeName}.grid.originalItem.manufacturer`),
         fieldValue: replacedItemDetail.manufacturer,
       },
     ];

@@ -31,7 +31,7 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
 import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 @NgModule({
   imports: [
     CommonModule,
@@ -85,16 +85,9 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class HcuiSharedLegacyUiModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class HcuiSharedLegacyUiModule {}
