@@ -24,7 +24,10 @@ describe('FieldsService', () => {
                     id: field.key,
                     label: field.key.toString().toUpperCase(),
                     maxIntegerDigits: 5,
-                    numberFormat: '#,##0.##'
+                    numberFormat: '#,##0.##',
+                    width: "82px",
+                    height: "32px",
+                    inline: true
                 });
             });
         });
