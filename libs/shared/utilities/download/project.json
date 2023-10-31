@@ -8,7 +8,7 @@
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/testreports/{projectRoot}"],
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-download"],
       "options": {
         "jestConfig": "libs/shared/utilities/download/jest.config.ts"
       },
