@@ -1,7 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { PrimaryDrawingWindowDetachedService } from '../../services/primary-drawing-window-detached.service';
-import { Observable } from 'rxjs';
+import { SplitCanvasFacade } from '@hcworkspace/hcui/split-canvas/data-access';
 import { PrimaryDrawingButtonStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -11,26 +10,22 @@ import { PrimaryDrawingButtonStateService } from '../../application-services/pri
 })
 export class DetachPrimaryDrawingButtonComponent implements OnInit {
   @Input() activeDrawingId: string;
-  @Input() allowDetachPrimaryDrawing: boolean = false;
-
-  @Output() primaryDrawingDetached = new EventEmitter<void>();
-  @Output() primaryDrawingCombined = new EventEmitter<void>();
 
   isPrimaryDrawingWindowDetachable$ = this.stateService.isPrimaryDrawingWindowDetachable$;
-  isPrimaryDrawingWindowDetached$: Observable<boolean>;
   private isPrimaryDrawingWindowDetached: boolean;
 
   constructor(
     public stateService: PrimaryDrawingButtonStateService,
     private router: Router,
-    private primaryDrawingWindowDetachedService: PrimaryDrawingWindowDetachedService
-  ) {
-    this.isPrimaryDrawingWindowDetached$ = this.primaryDrawingWindowDetachedService.isPrimaryDrawingWindowDetached$;
-  }
+    private splitCanvasFacade: SplitCanvasFacade
+  ) {}
 
   ngOnInit(): void {
-    this.primaryDrawingWindowDetachedService.isPrimaryDrawingWindowDetached$.subscribe((isDetached) => {
+    this.splitCanvasFacade.isCanvasDetached$.subscribe((isDetached) => {
       this.isPrimaryDrawingWindowDetached = isDetached;
+    });
+    this.stateService.activeDrawingId$.subscribe((activeDrawingId) => {
+      this.activeDrawingId = activeDrawingId;
     });
   }
 
@@ -48,16 +43,13 @@ export class DetachPrimaryDrawingButtonComponent implements OnInit {
         },
       })
     );
-    this.primaryDrawingWindowDetachedService.setIsPrimaryDrawingWindowDetached(true);
-    this.primaryDrawingDetached.emit();
+    this.splitCanvasFacade.setCanvasDetached(true);
 
     const detachedWindow = window.open(url, '_blank');
     detachedWindow['stateOptions'] = { activeDrawingId: this.activeDrawingId, isPrimaryDrawingDetached: true };
   }
 
   combinePrimaryDrawingWindow() {
-    //should also close here the primary drawing detached window
-    this.primaryDrawingWindowDetachedService.setIsPrimaryDrawingWindowDetached(false);
-    this.primaryDrawingCombined.emit();
+    this.splitCanvasFacade.setCanvasDetached(false);
   }
 }
