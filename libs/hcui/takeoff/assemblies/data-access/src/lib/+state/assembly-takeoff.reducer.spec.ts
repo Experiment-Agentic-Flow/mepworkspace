@@ -1137,4 +1137,28 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.contentCatalog).toEqual(Catalog.Custom);
     });
   });
+
+  describe('CoreTakeoffAction.detailsLoaded', () => {
+    it('should set assemblyIsLinked when Assembly is loaded', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies,
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1234' },
+          <any>{ measureType: ItemMeasureType.Count, quantity: 2, itemId: '5678' },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 3, frequency: 1, itemId: '9101112' },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 4, frequency: 2, itemId: '131415' },
+        ],
+        assemblyType: AssemblyType.LengthAndCount,
+        assemblyIsLinked: false,
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        CoreTakeoffAction.detailsLoaded({ isLinked: true } as any)
+      );
+
+      expect(result.assemblyIsLinked).toEqual(true);
+    });
+  });
 });

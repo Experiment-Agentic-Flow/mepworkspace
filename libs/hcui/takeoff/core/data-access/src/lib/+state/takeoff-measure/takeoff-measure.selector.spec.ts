@@ -34,6 +34,7 @@ describe('Takeoff Measure Selectors', () => {
       measureState.length = 0;
       measureState.measureType = ItemMeasureType.Count;
       measureState.isTakeoffMeasureReadOnly = true;
+      measureState.isLinked = true;
 
       const result = TakeoffMeasureQuery.getTakeoffMeasureDetails(storeState);
 
@@ -41,7 +42,8 @@ describe('Takeoff Measure Selectors', () => {
         count: 1,
         length: 0,
         measureType: ItemMeasureType.Count,
-      });
+        isLinked: true,
+      } as any);
     });
   });
 

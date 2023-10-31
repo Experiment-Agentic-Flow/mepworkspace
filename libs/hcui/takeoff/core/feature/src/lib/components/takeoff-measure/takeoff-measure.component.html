@@ -45,7 +45,7 @@
           data-test-input="length"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="measureForm.controls.length.disabled || (isMeasureReadOnly$ | async)"
+          [readOnly]="measureForm.controls.length.disabled || (isMeasureReadOnly$ | async) || isMeasureTypeReadOnly"
           [min]="minLengthValue"
         >
         </dx-number-box>
@@ -75,7 +75,7 @@
           data-test-input="count"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="measureForm.controls.count.disabled || (isMeasureReadOnly$ | async)"
+          [readOnly]="measureForm.controls.count.disabled || (isMeasureReadOnly$ | async) || isMeasureTypeReadOnly"
           [min]="minCountValue"
         >
         </dx-number-box>
