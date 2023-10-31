@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -122,7 +123,6 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { RouterTestingModule } from '@angular/router/testing';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -5543,11 +5543,11 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('mep-split-canvas router-outlet', () => {
-      it('should have router-outlet with name=mep-split-canvas', () => {
-        createComponent();
+    it('should have router-outlet with name=mep-split-canvas', () => {
+      createComponent();
 
-        const compiled = fixture.nativeElement;
-        expect(compiled.querySelector('router-outlet[name="mep-split-canvas"]')).toBeTruthy();
-      });
+      const compiled = fixture.nativeElement;
+      expect(compiled.querySelector('router-outlet[name="mep-split-canvas"]')).toBeTruthy();
+    });
   });
 });

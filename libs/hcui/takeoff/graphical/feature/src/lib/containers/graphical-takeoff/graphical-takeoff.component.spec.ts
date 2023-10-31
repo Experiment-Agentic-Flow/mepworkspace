@@ -3,6 +3,7 @@ import { By } from '@angular/platform-browser';
 import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { SplitCanvasFacade } from '@hcworkspace/hcui/split-canvas/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -56,7 +57,6 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { SplitCanvasFacade } from '@hcworkspace/hcui/split-canvas/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -90,7 +90,7 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
     splitCanvasFacade = MockService(SplitCanvasFacade, {
-      isCanvasDetached$: isCanvasDetachedSubject.asObservable()
+      isCanvasDetached$: isCanvasDetachedSubject.asObservable(),
     });
 
     stateService = MockService(StateService, {
