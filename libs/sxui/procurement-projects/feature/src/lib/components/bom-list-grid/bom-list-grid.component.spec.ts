@@ -233,7 +233,7 @@ describe('BomListGridComponent', () => {
         totalPages: 1
       };
 
-      sxuiProjectsFacade.bomsAll$ = of(mockBoms);
+      sxuiProjectsFacade.boms$ = of(mockBoms);
       (component as any).isMyBomsPage = true;
       (component as any).setupDatasource();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);

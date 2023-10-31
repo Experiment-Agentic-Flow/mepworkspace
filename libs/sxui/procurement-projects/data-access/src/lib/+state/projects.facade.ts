@@ -20,7 +20,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   myDistributors$ = this.store.select(projectsQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(projectsQuery.getApprovedDistributors);
   boms$ = this.store.select(projectsQuery.getBoms);
-  bomsAll$ = this.store.select(projectsQuery.getBomsAll);
   bom$ = this.store.select(projectsQuery.getBom);
   bomLines$ = this.store.select(projectsQuery.getBomLines);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
@@ -64,6 +63,10 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   loadBoms(projectId = '', pageNumber = 1, pageSize = 100) {
     this.store.dispatch(SxuiProjectsActions.loadBoms({ projectId, pageNumber, pageSize }));
+  }
+
+  refreshBoms() {
+    this.store.dispatch(SxuiProjectsActions.refreshBoms());
   }
 
   getProject(projectId: string) {

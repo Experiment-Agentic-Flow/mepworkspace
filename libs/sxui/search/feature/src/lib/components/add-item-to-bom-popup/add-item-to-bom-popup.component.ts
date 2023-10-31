@@ -5,6 +5,7 @@ import { map, take } from 'rxjs/operators';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 @Component({
   selector: 'mep-add-item-to-bom-popup',
@@ -32,7 +33,7 @@ export class AddItemToBomPopupComponent implements OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private projectFacade: SxuiProjectsFacade,
-    private projectsFacade: SxuiProjectsFacade) {
+    private bomService: BomsService) {
     this.boms$ = this.projectFacade.boms$.pipe(map(response => response?.items));
   }
 
@@ -80,7 +81,7 @@ export class AddItemToBomPopupComponent implements OnDestroy {
     if (this.assignedProjectId) {
       this.showSpinner = true;
       this.projectFacade.selectProject(this.assignedProjectId);
-      this.projectsFacade.loadBoms(this.assignedProjectId);
+      this.bomService.loadAllBoms(this.assignedProjectId);
     }
   }
 
