@@ -8,7 +8,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
@@ -89,16 +89,9 @@ export const distributorsFeatureRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class SharedContentDistributorManagementFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedContentDistributorManagementFeatureModule {}

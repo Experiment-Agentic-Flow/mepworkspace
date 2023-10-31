@@ -219,6 +219,33 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
+    public List<string> GetProfileData(string profile)
+    {
+      List<string> result;
+      var jsondata = File.ReadAllText(@"TestData/MyProfileData.json");
+      MyProfileDataRoot profiledata = JsonConvert.DeserializeObject<MyProfileDataRoot>(jsondata);
+      var test = profile;
+      switch (profile)
+      {
+        case "ChooseCustomerMFG":
+          result = profiledata.ChooseCustomer.Manufacturer;
+          break;
+        case "ChooseCustomerMFGbasic":
+          result = profiledata.ChooseCustomer.ManufacturerBasic;
+          break;
+        case "MyProfileMFG":
+          result = profiledata.MyProfile.Manufacturer;
+          break;
+        case "MyProfileMFGbasic":
+          result = profiledata.MyProfile.ManufacturerBasic;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid request for MyProfile data");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
 
     public string ReadAlertsDataByKey(string testName, string settingRequested)
     {

@@ -51,7 +51,7 @@ import {
   EstimateV2Guard,
   WbsNodesResolverService,
   estimateTakeoffRoutes,
-  scopeName as estimateTakeoffScope,
+  featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';

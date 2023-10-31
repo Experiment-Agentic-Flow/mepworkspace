@@ -16,7 +16,7 @@ export class SysqueSystemOptionsComponent {
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
+  showCloseButton = false;
   @Input() data: SystemOptions;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();

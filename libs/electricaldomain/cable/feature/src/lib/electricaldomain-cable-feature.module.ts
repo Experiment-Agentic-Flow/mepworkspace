@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { CableComponent } from './components/cable/cable.component';
+import { CableOldComponent } from './components/cable/cable.old.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
@@ -29,7 +29,7 @@ import { CableSupportComponent } from './components/cable-support/cable-support.
 export const cableRoutes: Route[] = [
   {
     path: '',
-    component: CableComponent,
+    component: CableOldComponent,
   },
 ];
 
@@ -49,7 +49,7 @@ export const cableRoutes: Route[] = [
     CableSupportComponent,
   ],
   declarations: [
-    CableComponent,
+    CableOldComponent,
     CableTypeComponent,
     CableEuroClassComponent,
     CableInstallationMethodComponent,
@@ -65,6 +65,6 @@ export const cableRoutes: Route[] = [
     CableComplianceRuleComponent,
   ],
 
-  exports: [CableComponent],
+  exports: [CableOldComponent],
 })
 export class ElectricaldomainCableFeatureModule {}
