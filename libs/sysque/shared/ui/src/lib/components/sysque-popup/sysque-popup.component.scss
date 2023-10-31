@@ -9,50 +9,15 @@
 }
 
 ::ng-deep #sysque-popup {
-
-    // /* width */
-    // ::-webkit-scrollbar {
-    //     width: 5px;
-    // }
-
-    // /* Track */
-    // ::-webkit-scrollbar-track {
-    //     background: #f1f1f1;
-    // }
-
-    // /* Handle */
-    // ::-webkit-scrollbar-thumb {
-    //     background: #bec4c4;
-    // }
-
-    // /* Handle on hover */
-    // ::-webkit-scrollbar-thumb:hover {
-    //     background: #555;
-    // }
-
-    // .dx-popup-content-scrollable {
-    //     min-height: 100% !important;
-    // }
-
-    .dx-popup-title.dx-toolbar .dx-toolbar-items-container {
-        height: 32px;
-        overflow: visible;
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        gap: 63px;
-        align-self: stretch;
+     .dx-popup-title.dx-toolbar .dx-toolbar-items-container {
+        height: 0px;
     }
 
-    // .dx-overlay-content {
-    //     overflow-y: scroll;
-    // }
-
-    .dx-popup-title.dx-toolbar {
-        padding: 2px 20px;
+     .dx-popup-title.dx-toolbar {
+        height: 0px;
+        padding: 0px;
         overflow: visible;
         background: var(--light-background-fill-color-layer-alt, #FFF);
-
     }
 
     .dx-button-has-icon .dx-button-content {
@@ -60,6 +25,8 @@
     }
 
     .dx-popup-title {
+        min-height: 0px;
+        border-bottom: 0px ;
         border-bottom: 0px;
         border-bottom-width: 0px;
         border-bottom-style: unset;

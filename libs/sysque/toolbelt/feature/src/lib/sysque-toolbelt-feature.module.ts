@@ -48,6 +48,7 @@ import { AddFittingPopupComponent } from './components/add-fitting-popup/add-fit
 import { ManageBtnComponent } from './components/manage-btn/manage-btn.component';
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
 
+
 @NgModule({
   imports: [
     CommonModule,
