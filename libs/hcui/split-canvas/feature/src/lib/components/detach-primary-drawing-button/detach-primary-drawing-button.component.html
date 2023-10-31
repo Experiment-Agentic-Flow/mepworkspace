@@ -1,9 +1,6 @@
-<!-- <a
-  *ngIf="
-    (isPrimaryDrawingWindowDetachable$ | async) &&
-    allowDetachPrimaryDrawing &&
-    (isPrimaryDrawingWindowDetached$ | async) === false
-  "
+<!-- (isPrimaryDrawingWindowDetachable$ | async) && allowDetachPrimaryDrawing &&-->
+<a
+  *ngIf=" !isPrimaryDrawingWindowDetached"
   (click)="detachPrimaryDrawingWindow()"
   target="_blank"
 >
@@ -14,18 +11,7 @@
 </a>
 
 <a
-  *ngIf="(isPrimaryDrawingWindowDetachable$ | async) && (isPrimaryDrawingWindowDetached$ | async)"
-  (click)="combinePrimaryDrawingWindow()"
-  target="_blank"
->
-  <i class="ticons ticons-launch_collapse" id="btn-combine-primary-dwg"> </i>
-  <dx-tooltip target="#btn-combine-primary-dwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-    <span>'Combine with primary drawing window'</span>
-  </dx-tooltip>
-</a> -->
-
-
-<a
+  *ngIf="isPrimaryDrawingWindowDetached"
   (click)="combinePrimaryDrawingWindow()"
   target="_blank"
 >
@@ -34,4 +20,3 @@
     <span>'Combine with primary drawing window'</span>
   </dx-tooltip>
 </a>
-

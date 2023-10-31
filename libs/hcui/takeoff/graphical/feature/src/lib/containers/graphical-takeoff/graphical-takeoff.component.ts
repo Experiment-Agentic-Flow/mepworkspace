@@ -45,7 +45,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
-  @ViewChild('btnDetachCanvasTemplate') myTemplate: TemplateRef<any>;
 
   activeBottomPanel: TakeoffBottomPanelType;
   activeDrawing: any = {}; //Needed here

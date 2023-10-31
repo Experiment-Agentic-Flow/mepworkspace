@@ -13,4 +13,3 @@ export * from './lib/services/detached-window.service';
 export * from './lib/services/notify-detached-window.service';
 export * from './lib/services/scales.service';
 export * from './lib/shared-annotations-feature.module';
-
