@@ -51,7 +51,7 @@ export class MepTreeComponent{
   onSelectionChanged(e) {
     this.selectionChangedEvent.emit(e);
   }
-
+  
   onItemSelectionChanged(e) {
     this.itemSelectionChangedEvent.emit(e);
   }

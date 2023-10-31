@@ -5,6 +5,8 @@ import { AddNewBomModel, BomModel } from '@hcworkspace/sxui/procurement-projects
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { map } from 'rxjs/operators';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 @Component({
   selector: 'mep-add-bom-popup',
@@ -31,9 +33,10 @@ export class AddBomPopupComponent implements OnInit {
   constructor(private formBuilder: FormBuilder,
               private projectFacade: SxuiProjectsFacade,
               private toastService: MepToastService,
-              private translocoService: TranslocoService
+              private translocoService: TranslocoService,
+              private bomService: BomsService
   ) {
-    this.boms$ = this.projectFacade.boms$;
+    this.boms$ = this.projectFacade.boms$.pipe(map(response => response?.items));
   }
 
   get submitDisabled() {
@@ -53,7 +56,7 @@ export class AddBomPopupComponent implements OnInit {
 
     this.projectFacade.isAddNewBomSuccess$.subscribe(({ bomId }) => {
       this.bomId = bomId;
-      this.projectFacade.loadBoms(this.projectId);
+      this.bomService.loadAllBoms(this.projectId);
     });
 
     this.projectFacade.isAddNewBomFailure$.subscribe(() => {
@@ -61,7 +64,7 @@ export class AddBomPopupComponent implements OnInit {
     })
 
     this.boms$.subscribe((boms: BomModel[]) => {
-      const bom = boms.find((bom) => bom.id === this.bomId);
+      const bom = boms?.find((bom) => bom.id === this.bomId);
 
       if (bom) {
         this.projectFacade.bomSelected(bom);

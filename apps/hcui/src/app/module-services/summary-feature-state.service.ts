@@ -49,7 +49,6 @@ export class SummaryFeatureStateService extends StateService {
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
-  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     hcuiEstimatesFacade: HcuiEstimatesFacade,
@@ -97,10 +96,6 @@ export class SummaryFeatureStateService extends StateService {
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
-
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

@@ -432,6 +432,7 @@
     "addVariable": "Add Variable",
     "formula": "Formula",
     "unit": "Unit",
+    "testCalculation": "Test Calculation",   
     "emptyCard": {
       "noVariable1": "Add Variables",
       "noVariable2": "Click the Add Variable button at the top right of this card to start adding to your formula."
@@ -578,7 +579,7 @@
       "unitTypeMisMatchErrorMessage": "The Cost Library Item \"{{CLItemDesc}}\" has a takeoff unit of \"{{CLItemUnit}}\" but the formula unit is \"{{newUnit}}\". You should update your formula to calculate a \"{{CLItemUnit}}\" value or a value with the same Unit Type as \"{{CLItemUnit}}\".",
       "generalTab": "General",
       "formulaTab": "Formula",
-      "formulaTestTab": "Test",
+      "formulaTestTab": "Test Calculation",
       "dimensional": "Dimensional",
       "emptyCard": {
         "noWbs1": "No WBS Assigned",
@@ -1002,6 +1003,7 @@
 
   "estimates": {
     "estimate": {
+      "newItemDefaultDescription": "(New Item)",
       "addItemsFromCostLibraryButton": "Add Items from Cost Library",
       "addItemsFromCostLibraryTooltip": "Add Items or Assemblies from Cost Library to Estimate",
       "manageTotalsPage": {

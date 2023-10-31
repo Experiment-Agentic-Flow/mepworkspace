@@ -1,28 +1,28 @@
-<div *ngIf="isDialogVisible" class="alternate-dialog">
+<div class="alternate-dialog">
   <div *transloco="let t; read: translationBaseSelector">
-    <label class="title">{{ t('title') }}</label>
+    <label class="title">{{ title }}</label>
 
     <div class="line">
       <div class="column">
         <label id="catalogNumberTitle" class="column-title"> {{ t('catalogNumber') }} </label>
-        <label id="catalogNumberValue" class="column-value"> {{displayValue(alternateItem.catalogNumber)}} </label>
+        <label id="catalogNumberValue" class="column-value"> {{displayValue(itemDetails.catalogNumber)}} </label>
       </div>
 
       <div class="column">
         <label id="itemDescriptionTitle" class="column-title"> {{ t('itemDescription') }} </label>
-        <label id="itemDescriptionValue" class="column-value"> {{displayValue(alternateItem.itemDescription)}} </label>
+        <label id="itemDescriptionValue" class="column-value"> {{displayValue(itemDetails.itemDescription)}} </label>
       </div>
 
       <div class="column">
         <label id="sizeTitle" class="column-title"> {{ t('size') }} </label>
-        <label id="sizeValue" class="column-value"> {{displayValue(alternateItem.size)}} </label>
+        <label id="sizeValue" class="column-value"> {{displayValue(itemDetails.size)}} </label>
       </div>
     </div>
 
     <div class="line">
       <div class="column">
         <label id="manufacturerTitle" class="column-title"> {{ t('manufacturer') }} </label>
-        <label id="manufacturerValue" class="column-value"> {{displayValue(alternateItem.manufacturer)}} </label>
+        <label id="manufacturerValue" class="column-value"> {{displayValue(itemDetails.manufacturer)}} </label>
       </div>
     </div>
   </div>

@@ -21,7 +21,7 @@ export class CreateBomConstants {
         {displayName: 'Contract Master', applicationName: 'ContractMaster', source: JobContentsSource.Estimation},
         {displayName: 'Conest', applicationName: 'Conest', source: JobContentsSource.Estimation },
         {displayName: 'McCormick', applicationName: 'McCormick', source: JobContentsSource.Estimation },
-        {displayName: 'Sysque/Fabrication', applicationName: 'Sysque', source: JobContentsSource.Estimation },
+        {displayName: 'Sysque/Fabrication', applicationName: 'Sysque', source: JobContentsSource.ModelItem },
         {displayName: 'Excel Model Template', applicationName: 'ExcelModelTemplate', source: JobContentsSource.ModelItem },
     ];
 }

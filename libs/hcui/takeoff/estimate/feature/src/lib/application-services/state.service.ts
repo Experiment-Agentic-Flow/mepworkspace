@@ -35,11 +35,9 @@ export abstract class StateService {
 
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
-  abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract featureLineItemAttachments$: Observable<boolean>;
   abstract featureTopazDiscoveryUK$: Observable<boolean>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;
-  abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract isLinkedSuccessfully$: Observable<boolean>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;

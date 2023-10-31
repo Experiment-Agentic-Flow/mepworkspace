@@ -1,4 +1,3 @@
-import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
 import { QuantityTakeoffItemDetailsState, initialDetailState, quantityTakeoffItemDetailReducer } from './quantity-takeoff-item-detail.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 import * as quantityTakeoffItemDetailAction from './quantity-takeoff-item-detail.actions';
@@ -31,18 +30,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('quantityTakeoffItemTypeUpdated', () => {
     it('should zero the price total', () => {
-      const itemType = QuantityTakeoffItemType.manual;
-      const result = quantityTakeoffItemDetailReducer(state, quantityTakeoffItemDetailAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.manual }));
+      const itemType = QuantityTakeoffItemType.other;
+      const result = quantityTakeoffItemDetailReducer(state, quantityTakeoffItemDetailAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.other }));
 
       expect(result.itemType).toEqual(itemType);
-    });
-  });
-
-  describe('setIsItemDescriptionUniqueError', () => {
-    it('should zero the price total', () => {
-      const result = quantityTakeoffItemDetailReducer(state, quantityTakeoffItemDetailAction.setIsItemDescriptionUniqueError({ isError: true }));
-
-      expect(result.isItemDescriptionUniqueError).toBeTruthy();
     });
   });
 

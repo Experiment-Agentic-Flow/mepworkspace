@@ -77,7 +77,6 @@ export enum COMMAND {
   endCurrentPageRun = 'endCurrentPageRun',
   cancelRun = 'cancelRun',
   updateObjectNoteText = 'updateObjectNoteText',
-  updateObjectPointText = 'updateObjectPointText',
   updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
   updateObjectText = 'updateObjectText',
   updateObjectLabel = 'updateObjectLabel',
@@ -123,4 +122,5 @@ export enum COMMAND {
   downloadActiveDrawing = 'downloadActiveDrawing',
   drawingCompare = 'drawingCompare',
   drawingCompareReset = 'drawingCompareReset',
+  manualRenameCurrentDrawing = 'manualRenameCurrentDrawing',
 }

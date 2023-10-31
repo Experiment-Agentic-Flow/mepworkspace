@@ -101,7 +101,7 @@
     "submitted": "Submitted",
     "ordered": "Ordered",
     "declined": "Declined",
-    "changesPending": "Changes Pending",
+    "review": "Review",
     "unknown": "Unknown",
     "resubmitted": "Resubmitted"
   },
@@ -167,7 +167,7 @@
     },
     "requiredWarning": "Required to sync to ERP",
     "syncCompleted": "Sync to ERP Completed",
-    "syncFailed": "Purchase Order {{orderNumber}} sync failed",
+    "syncFailed": "Purchase Order {{orderNumber}} sync failed because {{reason}}",
     "erpSyncedCompleted": "ERP Sync Completed",
     "erpSyncedFailed": "ERP Sync Failed",
     "erpSyncedSubmitted": "ERP Sync Submitted",
@@ -194,7 +194,7 @@
     "continue": "Proceed"
   },
   "orderListGrid": {
-    "po#": "Quote/Order #",
+    "id": "ID",
     "type": "Type",
     "supplier": "Supplier",
     "projectName": "Project Name",
@@ -206,7 +206,9 @@
     "status": "Status",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "MM/dd/yyyy",
-    "noData": "No data"
+    "noData": "No data",
+    "title": "Quotes & Orders",
+    "showAll": "Show all"
   },
   "projects": "Projects",
   "orders": "Orders",
@@ -247,5 +249,15 @@
     "message": "Items with a resolution of declined will be removed from the order"
   },
   "convertToOrderSuccess": "The quote {{number}} was successfully converted to order",
-  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order"
+  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order",
+  "comparisonItem": {
+    "title": "Item Comparison",
+    "itemOrigin": "Item Origin",
+    "catalogNumber": "Catalog Number",
+    "description": "Description",
+    "manufacturer": "Manufacturer",
+    "size": "Size",
+    "original": "Original",
+    "alternate": "Alternate"
+  }
 }

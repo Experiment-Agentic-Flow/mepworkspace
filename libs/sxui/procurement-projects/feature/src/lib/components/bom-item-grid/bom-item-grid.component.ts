@@ -6,6 +6,7 @@ import {
   BomItemDeleteModalEnum,
   BomLineResponse,
   BomModel,
+  CrossReference,
   SourceEnum,
   UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
@@ -256,6 +257,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         uomQuantity: row.priceQuantity,
         quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row.requiredQuantity, row.orders),
       },
+      isAlternate: row.isAlternate,
+      originalItem: row.originalItem
     };
   }
 
@@ -267,11 +270,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     let bomLines = [];
 
     results.forEach((result) => {
+
+      let upcCrossRerence = this.findCrossReference(result.references, SourceEnum.UpcCode);
+
       let bomLine = {
         bomId: result.bomId,
         catalogNumber: this.findIdentifierBySource(result.references, SourceEnum.CatalogNumber),
-        componentId: this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
-        catalog: result.catalog,
+        componentId: upcCrossRerence ? upcCrossRerence.identifier : this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
+        catalog: upcCrossRerence ? upcCrossRerence.source.toUpperCase() : result.catalog,
         description: result.product.description,
         id: result.id,
         lastUpdatedDate: result.lastUpdatedDate,
@@ -287,6 +293,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         supplierPrice: result.pricing.supplierPrice,
         unitPrice: result.pricing.unitPrice,
         costCode: result.workBreakdown.costCode,
+        isAlternate: result.isAlternate,
+        originalItem: result.originalItem
       };
 
       bomLines.push(bomLine);
@@ -297,6 +305,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private findIdentifierBySource(references, sourceEnum) {
     return references.find((reference) => reference.source.toLowerCase() === sourceEnum.toLowerCase())?.identifier;
+  }
+
+  private findCrossReference(references, sourceEnum): CrossReference{
+    return references.find((references) => references.source.toLowerCase() === sourceEnum.toLowerCase());
   }
 
   private onRowUpdating = (event: any) => {
@@ -337,7 +349,15 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         id: 'bom-delete-item',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomLinesButton.text`),
         imageSrc: 'assets/shared/images/delete-item.svg',
-        itemClicked: () => this.onDeleteBomLineClicked(),
+        itemClicked: () => {
+          if (this.canDeleteBomLines === BomItemDeleteModalEnum.Allowed
+            && this.selectedRows$.value.length === (this.gridOptions.dataSource as any).length
+          ) {
+            this.displayDeleteBomDialog();
+          } else {
+            this.onDeleteBomLineClicked();
+          }
+        },
         tooltipText$: this.selectedRows$
           .asObservable()
           .pipe(
@@ -576,7 +596,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.projectsFacade.isDeleteBomLinesSuccess$
       .pipe(
         take(1),
+        filter((isSuccess) => !!isSuccess),
         switchMap(() => this.projectsFacade.bomLines$),
+        take(1),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((bomLines) => {
@@ -599,6 +621,44 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private displayErrorMessage() {
     this.toastService.error(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteBomLinesMessage.failure`));
+  }
+
+  private displayDeleteBomDialog() {
+    const dialogKey = `${this.bomGridTranslationKey}.deleteEntireBomDialog`;
+    let title = this.translocoService.translate(`${dialogKey}.title`);
+    let message = this.translocoService.translate(`${dialogKey}.message`);
+    const icon = `assets/shared/images/delete-item-white.svg`;
+    let result: { afterClosed$: Observable<boolean> };
+    const primaryButtonText = this.translocoService.translate(`${dialogKey}.delete`);
+    result = this.displayDialog(title, message, icon, primaryButtonText);
+
+    result?.afterClosed$
+      .pipe(
+        filter((isSuccess) => !!isSuccess),
+        take(1)
+      )
+      .subscribe(() => {
+        const bomLineIds = this.selectedRows$.getValue().map((row) => row.id);
+        this.deleteBomLines(bomLineIds);
+        this.deleteBom(this.selectedBom.id);
+      });
+  }
+
+  private deleteBom(selectedBomId: string) {
+    this.projectsFacade.deleteBom(selectedBomId);
+
+    this.projectsFacade.isDeleteBomSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.success(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteEntireBomDialog.success`));
+        this.router.navigate(['/bomlist'])
+      });
+
+    this.projectsFacade.isDeleteBomFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.error(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteEntireBomDialog.failure`))
+      });
   }
 
   onCloseEditDialogPopup() {

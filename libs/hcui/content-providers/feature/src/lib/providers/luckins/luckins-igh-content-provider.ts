@@ -2,7 +2,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, map, take } from 'rxjs/operators';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { LuckinsIghSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -21,13 +21,13 @@ export class LuckinsIghContentProvider implements ContentProvider {
   ) {
     combineLatest([
       this.translocoService.events$.pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName)
       ),
     ])
       .pipe(take(1))
       .subscribe(([_]) => {
         this.contentSearchConfig = {
-          providerName: this.translocoService.translate(`${scopeName}.luckinsIgh.providerName`),
+          providerName: this.translocoService.translate(`${featureScopeName}.luckinsIgh.providerName`),
           providerKey: this.providerKey,
           searchAdapter: luckinsSearchAdapter,
           components: {
@@ -69,28 +69,28 @@ export class LuckinsIghContentProvider implements ContentProvider {
     return [
       createColumnOptions({
         dataField: 'catalogueNumber',
-        caption: this.translocoService.translate(`${scopeName}.luckinsIgh.catalogNumber`),
+        caption: this.translocoService.translate(`${featureScopeName}.luckinsIgh.catalogNumber`),
       }),
       createColumnOptions({
         dataField: 'description',
-        caption: this.translocoService.translate(`${scopeName}.luckinsIgh.description`),
+        caption: this.translocoService.translate(`${featureScopeName}.luckinsIgh.description`),
       }),
       createColumnOptions({
         dataField: 'finish',
-        caption: this.translocoService.translate(`${scopeName}.luckinsIgh.material`),
+        caption: this.translocoService.translate(`${featureScopeName}.luckinsIgh.material`),
       }),
       createColumnOptions({
         dataField: 'manufacturer',
-        caption: this.translocoService.translate(`${scopeName}.luckinsIgh.manufacturer`),
+        caption: this.translocoService.translate(`${featureScopeName}.luckinsIgh.manufacturer`),
       }),
       createColumnOptions({
         dataField: 'price',
-        caption: this.translocoService.translate(`${scopeName}.luckinsIgh.price`),
+        caption: this.translocoService.translate(`${featureScopeName}.luckinsIgh.price`),
         alignment: 'right',
       }),
       createColumnOptions({
         dataField: 'per',
-        caption: this.translocoService.translate(`${scopeName}.luckinsIgh.priceUnit`),
+        caption: this.translocoService.translate(`${featureScopeName}.luckinsIgh.priceUnit`),
       }),
     ];
   }

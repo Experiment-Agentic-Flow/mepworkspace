@@ -27,7 +27,19 @@
       "createdBy": "Erstellt von",
       "lastUpdatedDate": "Zuletzt aktualisiert",
       "noData": "Keine Daten",
-      "dateFormat": "dd.MM.yyyy"
+      "dateFormat": "dd.MM.yyyy",
+      "deleteBom": "Delete BOM?",
+      "deleteBomTooltipText": "Delete BOM",
+      "cannotDeleteBOM": "BOM Cannot Be Deleted",
+      "deleteBomPermanently": "This will permanently delete this BOM",
+      "deleteBomWarning": "BOMs associated with a quote or order cannot be deleted",
+      "deleteBomSelectRow": "To delete a BOM, select a row first",
+      "deleteBOMSuccessMessage": "BOM was successfully deleted",
+      "deleteBOMFailed": "Error deleting BOM",
+      "cancel": "Cancel",
+      "yesDelete": "Yes, Delete",
+      "close": "Close",
+      "showAll": "Show all"
     },
     "bomGrid": {
       "manufacturer": "Hersteller",
@@ -47,7 +59,7 @@
       "ordersTooltip": "Number of orders",
       "quotesTooltip": "Number of quotes",
       "orderButton": {
-        "tooltipForNoItemSelected": "Um eine Bestellung zu erstellen, wählen Sie zuerst einen oder mehrere Artikel",
+        "tooltipForNoItemSelected": "To create an order, select item(s) first",
         "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Bestellung"
       },
@@ -55,23 +67,23 @@
         "text": "Neue Artikel hinzufügen"
       },
       "quoteButton": {
-        "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
+        "tooltipForNoItemSelected": "To create a quote, select item(s) first",
         "text": "Quote"
       },
       "editButton": {
-        "tooltip": "To edit a bom line, select an item(s) first",
+        "tooltip": "To edit a BOM line, select item(s) first",
         "text": "Edit"
       },
       "pricing": {
         "getPrice": "Preise erhalten",
-        "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+        "selectToGetPrice": "To get prices, select item(s) first",
         "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
       },
       "deleteBomLinesButton": {
-        "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
+        "tooltipForNoItemSelected": "To remove a BOM line, select item(s) first",
         "text": "Remove item(s) from BOM"
       },
       "deleteBomLinesDialogForbidden": {
@@ -94,6 +106,13 @@
       "deleteBomLinesMessage": {
         "success": "Successfully deleted BOM item(s)",
         "failure": "Error deleting BOM item(s)"
+      },
+      "deleteEntireBomDialog": {
+        "title": "Delete BOM?",
+        "message": "BOM will be deleted if all items are deleted, continue with delete?",
+        "delete": "Yes, Delete",
+        "success": "The BOM was successfully deleted",
+        "failure": "Error deleting BOM"
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Bei der Erstellung der Bestellung(en) ist ein Fehler aufgetreten; bitte versuchen Sie es erneut.",
@@ -150,8 +169,8 @@
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
-    "internalProjectId": "Enter internal poject id",
-    "accountProjectId": "Enter account project id"
+    "internalProjectId": "Enter internal project ID",
+    "accountProjectId": "Enter account project ID"
   },
   "address": {
     "address1": "Address Line 1",
@@ -178,5 +197,6 @@
     "selectedItems": "items selected for bulk edit",
     "save":"Save",
     "cancel":"Cancel"
-  }
+  },
+  "dialogTitle": "Original Item"
 }

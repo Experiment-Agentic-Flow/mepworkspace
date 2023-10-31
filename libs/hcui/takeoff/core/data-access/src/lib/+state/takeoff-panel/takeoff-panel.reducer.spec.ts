@@ -24,11 +24,27 @@ describe('TakeoffPanelReducer', () => {
     it('should reset the panel state', () => {
       state.isTakeoffPanelBusy = true;
       state.isTakeoffPanelOpen = true;
+      state.isTakeoffPanelOpenForEdit = true;
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.panelCancelled());
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeFalse();
+      expect(result.isTakeoffPanelOpenForEdit).toBeFalse();
+    });
+  });
+
+  describe('takeoffPanelClosed', () => {
+    it('should reset the panel state', () => {
+      state.isTakeoffPanelBusy = true;
+      state.isTakeoffPanelOpen = true;
+      state.isTakeoffPanelOpenForEdit = true;
+
+      const result = takeoffPanelReducer(state, TakeoffPanelAction.panelClosed());
+
+      expect(result.isTakeoffPanelBusy).toBeFalse();
+      expect(result.isTakeoffPanelOpen).toBeFalse();
+      expect(result.isTakeoffPanelOpenForEdit).toBeFalse();
     });
   });
 
@@ -48,6 +64,17 @@ describe('TakeoffPanelReducer', () => {
 
       expect(result.isTakeoffPanelBusy).toBeTrue();
       expect(result.isTakeoffPanelOpen).toBeTrue();
+      expect(result.isTakeoffPanelOpenForEdit).toBeFalse();
+    });
+  });
+
+  describe('assemblyLoadingForEdit reducer', () => {
+    it('should show the edit assembly panel', () => {
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoadingForEdit());
+
+      expect(result.isTakeoffPanelBusy).toBeFalse();
+      expect(result.isTakeoffPanelOpen).toBeTrue();
+      expect(result.isTakeoffPanelOpenForEdit).toBeTrue();
     });
   });
 

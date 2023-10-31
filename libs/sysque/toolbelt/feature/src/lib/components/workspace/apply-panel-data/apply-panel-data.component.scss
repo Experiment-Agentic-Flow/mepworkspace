@@ -3,7 +3,7 @@
     position: relative;
     font-size: 20px;
     line-height: 28px;
-    font-family: 'Segoe UI';
+    font-family: "Segoe UI Variable", system-ui, sans-serif;
     color: rgba(0, 0, 0, 0.9);
 }
 
@@ -11,7 +11,7 @@
     padding: 0px;
     overflow: hidden !important;
     height: 100%;
-    font-family: 'Segoe UI';
+    font-family: "Segoe UI Variable", system-ui, sans-serif;
 }
 
 .checkbox-icon {
@@ -25,7 +25,7 @@
     height: 12px;
     width: 100%;
     font-size: 12px;
-    font-family: Segoe Fluent Icons;
+    font-family: "Segoe Fluent Icons", system-ui, sans-serif;
     font-weight: 400;
     line-height: 12px;
     word-wrap: break-word
@@ -45,7 +45,7 @@
     text-align: left;
     font-size: 14px;
     color: rgba(0, 0, 0, 0.9);
-    font-family: 'Segoe UI Variable';
+    font-family: "Segoe UI Variable", system-ui, sans-serif;
 }
 
 .content-inner {
@@ -69,15 +69,14 @@
     justify-content: flex-start;
     padding: 0px 0px 0px 30px;
     gap: 14px;
-    border: 1px solid var(--blue-trimble-blue, #ddd);
-    border-radius: 5px;
+
 }
 
 .header-text {
     position: relative;
     font-size: 14px;
     line-height: 20px;
-    font-family: 'Segoe UI Variable';
+    font-family: "Segoe UI Variable", system-ui, sans-serif;
     color: rgba(0, 0, 0, 0.9);
     text-align: left;
 }
@@ -130,7 +129,7 @@
 .text {
     position: relative;
     line-height: 20px;
-    font-family: 'Segoe UI';
+    font-family: "Segoe UI Variable", system-ui, sans-serif;
 }
 
 .minwidth {
@@ -153,7 +152,7 @@
     text-align: center;
     font-size: 14px;
     color: #fff;
-    font-family: 'Segoe UI';
+    font-family: "Segoe UI Variable", system-ui, sans-serif;
 
     background: rgba(243, 243, 243, 0.5);
 }
@@ -166,14 +165,12 @@
     text-align: center;
     color: white;
     font-size: 14px;
-    font-family: Segoe UI;
+    font-family: "Segoe UI Variable", system-ui, sans-serif;
     font-weight: 400;
     line-height: 20px;
     width: 120px;
     height: 32px;
-
     margin-bottom: 15px;
-
 }
 
 .btnbutton-button {
@@ -201,11 +198,9 @@
 
 ::ng-deep modus-toast.danger {
     border-radius: 0px;
-    border: 0cap;
 }
 
 ::ng-deep modus-toast {
     border-radius: 0px;
-    border: 0cap;
     box-shadow: none;
 }
