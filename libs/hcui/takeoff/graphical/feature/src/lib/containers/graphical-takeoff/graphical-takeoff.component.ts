@@ -1,6 +1,7 @@
-import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, TemplateRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { SplitCanvasFacade } from '@hcworkspace/hcui/split-canvas/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -105,7 +106,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private router: Router,
     private stateService: StateService,
     private toastService: ToastService,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
+    private splitCanvasFacade: SplitCanvasFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -304,6 +306,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
+
+    this.splitCanvasFacade.isCanvasDetached$.pipe(takeUntil(this.unsubscribe$)).subscribe((isDetached) => {
+      if (isDetached) {
+        this.hideCanvas();
+      } else {
+        this.restoreCanvas();
+      }
+    });
   }
 
   private setupSaveAnnotations() {
@@ -723,14 +733,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible.next(value);
-  }
-
-  onPrimaryDrawingDetached() {
-    this.hideCanvas();
-  }
-
-  onPrimaryDrawingCombined() {
-    this.restoreCanvas();
   }
 
   private getLineItemType(lineItem: EstimateLineItem) {

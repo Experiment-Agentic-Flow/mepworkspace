@@ -33,7 +33,6 @@
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
           [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"
-          (primaryDrawingDetached)="onPrimaryDrawingDetached()"
         >
         </mep-main-graphical-takeoff>
         <mep-snackbar
@@ -68,8 +67,7 @@
               (hvacTakeoffClicked)="onTakeoffToolbarHvacTakeoff()"
               (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
-              [allowCombinePrimaryDrawing]="true"
-              (primaryDrawingCombined)="onPrimaryDrawingCombined()"
+              [allowCombinePrimaryDrawing]="!isCanvasVisible"
             >
             </mep-takeoff-toolbar>
           </div>
