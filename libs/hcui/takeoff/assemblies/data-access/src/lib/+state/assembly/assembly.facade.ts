@@ -12,12 +12,14 @@ export class AssemblyFacade {
     assemblyLength$: Observable<number>;
     assemblyType$: Observable<AssemblyType>;
     assemblyCatalog$: Observable<string>;
+    assemblyIsLinked$: Observable<boolean>;
 
   constructor(private store: Store<any>) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCatalog);
+    this.assemblyIsLinked$ = this.store.select(AssemblyTakeoffQuery.getAssemblyIsLinked);
   }
 
   assemblySelectedForTakeoff(catalog: string, itemId: string) {

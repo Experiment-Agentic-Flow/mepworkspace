@@ -16,12 +16,14 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
   const assemblyCatalogSubject = new Subject<string>();
+  const assemblyIsLinkedSubject = new Subject<boolean>();
 
   beforeEach(waitForAsync(() => {
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
     const assemblyFacade = MockService(AssemblyFacade, {
       assemblyType$: assemblyTypeSubject,
       assemblyCatalog$: assemblyCatalogSubject,
+      assemblyIsLinked$: assemblyIsLinkedSubject,
     });
     const stateServiceSpy = {
       selectedEstimateId$: EMPTY,
@@ -318,6 +320,17 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       expect(takeoffMeasureComponent.isCountDisabled).toBeFalse();
       expect(takeoffMeasureComponent.isLengthDisabled).toBeFalse();
+    });
+
+    it('should make the length and count inputs readonly when assembly is linked', () => {
+      const fixture = setupFixture();
+      assemblyIsLinkedSubject.next(true);
+      fixture.detectChanges();
+      const takeoffMeasureComponent = fixture.debugElement
+        .query(By.directive(TakeoffMeasureComponent))
+        .injector.get(TakeoffMeasureComponent);
+
+      expect(takeoffMeasureComponent.isMeasureTypeReadOnly).toBeTrue();
     });
 
     it('should call measureTypeChanged with a measure type of length on the coreTakeoffFacade if the assembly type changes and the type is length', () => {

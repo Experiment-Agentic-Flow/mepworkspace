@@ -18,6 +18,7 @@
     <mep-takeoff-measure
       [takeoffForm]="takeoffForm"
       [isMeasureTypeVisible]="false"
+      [isMeasureTypeReadOnly]="isMeasureReadOnly$ | async"
       [isCountDisabled]="isCountDisabled$ | async"
       [isLengthDisabled]="isLengthDisabled$ | async"
       [minCountValue]="1"

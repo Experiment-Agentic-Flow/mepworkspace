@@ -69,4 +69,14 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toEqual(84);
     });
   });
+
+  describe('getAssemblyIsLinked', () => {
+    it('should return the assembly assemblyIsLinked', () => {
+      featureState.assemblyIsLinked = true;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyIsLinked(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
 });

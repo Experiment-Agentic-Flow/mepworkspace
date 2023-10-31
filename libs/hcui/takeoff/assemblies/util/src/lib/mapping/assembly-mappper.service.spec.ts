@@ -203,7 +203,7 @@ describe('AssemblyMapperService', () => {
   it('should map a line item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
     
-    let assembly = {...mockEstimateLineItem(), assemblyItemFrequency: undefined, assemblyCount: 10, assemblyLength: 100};
+    let assembly = {...mockEstimateLineItem(), assemblyItemFrequency: undefined, assemblyCount: 10, assemblyLength: 100, annotationGroupId: 'annotation-group-id'};
     let content = [{...mockEstimateLineItem()}, {...mockEstimateLineItem()}];
 
     //"old" assemblies don't have an assemblyItemFrequency property
@@ -223,6 +223,80 @@ describe('AssemblyMapperService', () => {
       measureType: assembly.measureType,
       length: assembly.assemblyLength,
       count: assembly.assemblyCount,
+      isLinked: true,
+      items: [
+        {
+          estimateLineItemId: assembly.id,
+          assemblyItemId: result.items[0].assemblyItemId,
+          catalog: assembly.catalog,
+          catalogNumber: assembly.catalogNumber,
+          frequency: 1,
+          frequencyManuallyChanged: false,
+          itemDescription: assembly.itemDescription,
+          itemId: assembly.itemId,
+          itemType: assembly.itemType,
+          laborHours: assembly.labor,
+          laborQuantity: assembly.laborQuantity,
+          manufacturer: assembly.manufacturer,
+          material: assembly.material,
+          measureType: assembly.measureType,
+          priceQuantity: assembly.priceQuantity,
+          quantity: 0.1,
+          quantityManuallyChanged: false,
+          size: assembly.sizeString,
+          totalQuantity: 10,
+          unitPrice: assembly.unitPrice
+        } as AssemblyItem,
+        {
+          estimateLineItemId: assembly.id,
+          assemblyItemId: result.items[1].assemblyItemId,
+          catalog: assembly.catalog,
+          catalogNumber: assembly.catalogNumber,
+          frequency: 1,
+          frequencyManuallyChanged: false,
+          itemDescription: assembly.itemDescription,
+          itemId: assembly.itemId,
+          itemType: assembly.itemType,
+          laborHours: assembly.labor,
+          laborQuantity: assembly.laborQuantity,
+          manufacturer: assembly.manufacturer,
+          material: assembly.material,
+          measureType: ItemMeasureType.Count,
+          priceQuantity: assembly.priceQuantity,
+          quantity: 1,
+          quantityManuallyChanged: false,
+          size: assembly.sizeString,
+          totalQuantity: 10,
+          unitPrice: assembly.unitPrice
+        } as AssemblyItem
+      ]
+    } as Assembly);
+  });
+
+  it('should map a line item to an assembly with annotationId', () => {
+    const subject = TestBed.inject(AssemblyMapperService);
+    
+    let assembly = {...mockEstimateLineItem(), assemblyItemFrequency: undefined, assemblyCount: 10, assemblyLength: 100, annotationId: 'annotation-id'};
+    let content = [{...mockEstimateLineItem()}, {...mockEstimateLineItem()}];
+
+    //"old" assemblies don't have an assemblyItemFrequency property
+    assembly.assemblyItemFrequency = undefined;
+    content[1].measureType = ItemMeasureType.Count;
+
+    // Act
+    const result = subject.mapEstimateLineItemToAssembly(assembly, content);
+
+    // Assert
+    expect(result).toEqual({
+      id: assembly.id,
+      assemblyType: assembly.assemblyType,
+      catalog: assembly.catalog,
+      description: assembly.itemDescription,
+      itemId: assembly.itemId,
+      measureType: assembly.measureType,
+      length: assembly.assemblyLength,
+      count: assembly.assemblyCount,
+      isLinked: true,
       items: [
         {
           estimateLineItemId: assembly.id,
