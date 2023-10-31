@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { StateService } from '@hcworkspace/sxui/manage-contractors/feature';
 import { Observable, of, Subject } from 'rxjs';
-import {map, takeUntil} from 'rxjs/operators';
+import { takeUntil, tap } from 'rxjs/operators';
 import { MenuDefinition } from './menu-definition';
 import { SearchStateService } from '@hcworkspace/sxui/search/feature';
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
@@ -43,14 +43,14 @@ export class MenuHomeConfig implements OnDestroy {
     this.menuTopItems.push(this.menuDefinition.myQuotesAndOrders());
     this.licenseFacade.featureFlagData$
       .pipe(
-        map((data) => data.SX_MyBomsGrid),
+        tap((data) => {
+          if (data.SX_MyBomsGrid) {
+            this.menuTopItems.push(this.menuDefinition.myBoms());
+          }
+        }),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((visible: boolean) => {
-        if (visible) {
-          this.menuTopItems.push(this.menuDefinition.myBoms());
-        }
-      });
+      .subscribe();
 
     this.searchStateService.isSearchItemEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((isEnable) => {
       if (isEnable && this.menuDuplicateChecker(this.menuDefinition.search())) {
