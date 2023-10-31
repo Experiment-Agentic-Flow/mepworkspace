@@ -15,6 +15,6 @@ export class HcuiSplitCanvasFeatureStateService extends PrimaryDrawingButtonStat
   constructor(private licenseFacade: LicenseFacade, private drawingsFacade: DrawingsFacade) {
     super();
 
-    this.activeDrawingId$ = this.drawingsFacade.selectedDrawing$.pipe(map((drawing) => drawing.id));
+    this.activeDrawingId$ = this.drawingsFacade.selectedDrawing$.pipe(map((drawing) => drawing?.id));
   }
 }
