@@ -51,3 +51,10 @@
 .mcaa-link {
   text-decoration: underline;
 }
+::ng-deep #estimateProjects .ng-dropdown-panel .ng-dropdown-panel-items {
+  max-height: 100px;
+}
+
+::ng-deep .ng-dropdown-panel.ng-dropdown-panel {
+  z-index: 1501;
+}
