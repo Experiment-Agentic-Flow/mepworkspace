@@ -10,6 +10,7 @@
   [hideOnOutsideClick]="false"
   [showTitle]="true"
   title="{{ t('newModelList.addModels') }}"
+  [wrapperAttr]="{ class: 'add-model-dialog' }"
 >
   <mep-add-models *ngIf="isAddModelsModalVisible" (close)="toggleAddModelModal()"></mep-add-models>
 </dx-popup>

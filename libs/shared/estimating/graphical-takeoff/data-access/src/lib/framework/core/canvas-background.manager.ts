@@ -1,14 +1,14 @@
 import { Injectable, NgZone } from '@angular/core';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
+import isEqual from 'lodash/isEqual';
 import { Observable, Subject, combineLatest, of } from 'rxjs';
 import { debounceTime, take, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
-import { PdfLoader, RenderViewport } from '../utils/pdf-loader';
-import { PdfManager } from '../utils/pdf-manager';
+import { PdfRenderer, RenderViewport } from '../pdf/pdf-renderer';
 import { RequestUtils } from '../utils/request-utils';
-import isEqual from 'lodash/isEqual';
+import { PdfLoader } from '../pdf/pdf-loader';
 
 export const DEFAULT_RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render.default';
 export const PDF_RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render.pdf';
@@ -38,8 +38,8 @@ export class CanvasBackgroundManager {
 
   constructor(
     private ngZone: NgZone,
+    private pdfRenderer: PdfRenderer,
     private pdfLoader: PdfLoader,
-    private pdfManager: PdfManager,
     private requestUtils: RequestUtils
   ) {
     this.reset();
@@ -65,7 +65,7 @@ export class CanvasBackgroundManager {
     (ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image)?.dispose();
     ActiveCanvas.backgroundCanvas.clear();
 
-    if (source.pdfPath && this.pdfManager.canLoadPdfFileOnCanvas()) {
+    if (source.pdfPath && this.pdfLoader.canLoadPdfFileOnCanvas()) {
       CanvasBackgroundManager.dpi = Config.PNG_IMAGE_DPI;
 
       this.setRenderPngAsDefaultFunc(source);
@@ -141,7 +141,7 @@ export class CanvasBackgroundManager {
     // running outside Angular for improved performance (UI update is not necessary here)
     return this.ngZone.runOutsideAngular(async () => {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
-      const pdfImage = await this.pdfLoader.loadPdfV1(source.pdfPath, Config.PNG_IMAGE_DPI);
+      const pdfImage = await this.pdfRenderer.renderPdfV1(source.pdfPath, Config.PNG_IMAGE_DPI);
 
       if (pdfImage) {
         // `applyImageOptions` applies transform relative to the existing image scale, so we
@@ -178,7 +178,7 @@ export class CanvasBackgroundManager {
     // running outside Angular for improved performance (UI update is not necessary here)
     return this.ngZone.runOutsideAngular(async () => {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
-      const pdfImage = await this.pdfLoader.loadPdfV2(source.pdfPath, Config.PNG_IMAGE_DPI, viewport);
+      const pdfImage = await this.pdfRenderer.renderPdfV2(source.pdfPath, Config.PNG_IMAGE_DPI, viewport);
 
       if (pdfImage) {
         pdfImage.originX = 'left';

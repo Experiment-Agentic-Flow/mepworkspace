@@ -18,9 +18,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule, DxScrollViewModule, DxPopupModule } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
-import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
-import { CardComponent } from './components/card/card.component';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
@@ -31,7 +30,7 @@ import { ProjectsComponent } from './containers/projects/list/projects.component
 import { BomsResolverService } from './services/boms-resolver.service';
 import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
 import { ProjectsResolverService } from './services/projects-resolver.service';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
 import { QuoteAndOrderNotificationCellTemplateComponent } from './components/bom-item-grid/templates/quote-and-order-notification-cell-template.component';
@@ -42,6 +41,9 @@ import { BomSupplierGroupingTemplateComponent } from './components/bom-item-grid
 import { CreateBomComponent } from './components/create-bom/create-bom.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EditBomLineDialogComponent } from './components/edit-bom-line-dialog/edit-bom-line-dialog.component';
+import { ItemDescriptionCellTemplateComponent } from './components/bom-item-grid/templates/item-description-cell-template.component';
+import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
+import { SxuiOrdersFeatureModule } from '@hcworkspace/sxui/orders/feature';
 
 export const projectRoutes: Route[] = [
   {
@@ -104,13 +106,14 @@ export const projectRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepAlternateDialogModule,
+    SxuiOrdersFeatureModule
   ],
   declarations: [
     ProjectsComponent,
     ProjectDetailsComponent,
     LandingPageComponent,
     ProjectDistributorsGridComponent,
-    CardComponent,
     BomListGridComponent,
     BomListComponent,
     BomComponent,
@@ -121,12 +124,13 @@ export const projectRoutes: Route[] = [
     QuoteAndOrderNotificationCellTemplateComponent,
     BomSupplierGroupingTemplateComponent,
     CreateBomComponent,
-    EditBomLineDialogComponent
+    EditBomLineDialogComponent,
+    ItemDescriptionCellTemplateComponent
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
     BomBreadcrumbsService,

@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of, throwError } from 'rxjs';
-import { scopeName } from '../../transloco.scope';
-import { WorkbenchAssembliesElectricalContentProvider, WorkbenchAssembliesElectricalContentProviderWithCategorySearch } from './workbench-assemblies-electrical-content-provider';
+import { featureScopeName } from '../../transloco.scope';
+import { WorkbenchAssembliesElectricalContentProvider } from './workbench-assemblies-electrical-content-provider';
 
 import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
@@ -21,7 +21,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 describe('WorkbenchAssembliesElectricalContentProvider', () => {
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
       translate(item) {
         return item;
       },
@@ -53,7 +53,6 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
       imports: [TranslocoTestingModule],
       providers: [
         WorkbenchAssembliesElectricalContentProvider,
-        WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
@@ -75,26 +74,14 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
     expect(subject.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
   });
 
-  it('should provide workbench assemblies Electrical search configuration', () => {
-    const expectedConfig = { provider: 'na-elec' } as any;
-    const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-    spyOn(configFactory, 'getSearchConfig')
-      .withArgs(WorkbenchAssembliesProvider.Electrical, false)
-      .and.returnValue(of(expectedConfig));
-
-    const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
-
-    expect(subject.contentSearchConfig).toEqual(expectedConfig);
-  });
-
   it('should provide workbench assemblies Electrical with category search enabled search configuration', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(WorkbenchAssembliesProvider.Electrical, true)
+      .withArgs(WorkbenchAssembliesProvider.Electrical)
       .and.returnValue(of(expectedConfig));
 
-    const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProviderWithCategorySearch);
+    const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
   });

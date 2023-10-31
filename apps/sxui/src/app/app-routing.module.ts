@@ -11,9 +11,10 @@ import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distribut
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { ProjectsResolverService, projectRoutes } from '@hcworkspace/sxui/procurement-projects/feature';
 import { menuType } from './menu/menu-type';
 import { searchFeatureRoutes } from '@hcworkspace/sxui/search/feature';
+import { ordersFeatureRoutes } from '@hcworkspace/sxui/orders/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -64,8 +65,7 @@ const routes: Routes = [
   },
   {
     path: 'projects',
-    loadChildren: () =>
-      import('@hcworkspace/sxui/procurement-projects/feature').then((m) => m.SxuiProcurementProjectsFeatureModule),
+    children: [...projectRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService },
     data: {
@@ -76,7 +76,7 @@ const routes: Routes = [
   {
     path: 'orders',
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    loadChildren: () => import('@hcworkspace/sxui/orders/feature').then((m) => m.SxuiOrdersFeatureModule),
+    children: [...ordersFeatureRoutes],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuMyQuotesAndOrders'],

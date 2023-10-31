@@ -5,6 +5,7 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
+  EstimatesProjectsResolverService,
   EstimatesResolverService,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
@@ -50,7 +51,7 @@ import {
   EstimateV2Guard,
   WbsNodesResolverService,
   estimateTakeoffRoutes,
-  scopeName as estimateTakeoffScope,
+  featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
@@ -238,7 +239,7 @@ const appRoutes: Routes = [
     component: ProjectsComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
+    resolve: { ProjectsResolverService, EstimatesProjectsResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
@@ -296,10 +297,9 @@ const appRoutes: Routes = [
   {
     path: ROUTE_PATHS.ASSEMBLIES,
     component: AssembliesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
@@ -314,14 +314,12 @@ const appRoutes: Routes = [
       AccessGuard,
       AssembliesGuard,
       AssemblyBuilderGuard,
-      FeatureFlagGuard,
       FeatureGuard,
     ],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],

@@ -1,0 +1,39 @@
+{
+  "AnnotationTypeToQuantities": {
+    "Count": [
+      "count",
+      "holeCount"
+    ],
+    "Length": [
+      "length",
+      "width",
+      "height",
+      "verticalMullions",
+      "horizontalMullions"
+    ],
+    "Area": [
+      "bottomSurfaceArea",
+      "topSurfaceArea",
+      "endsSurfaceArea",
+      "netReferenceSideSurfaceArea",
+      "netOppositeReferenceSideSurfaceArea",
+      "referenceSideOpeningSurfaceArea",
+      "oppositeReferenceSideOpeningSurfaceArea",
+      "perimeter",
+      "edgePerimeter",
+      "netBottomSurfaceArea",
+      "netTopSurfaceArea",
+      "edgeSurfaceArea",
+      "holePerimeter",
+      "holeSurfaceArea",
+      "referenceSideSurfaceArea",
+      "oppositeReferenceSideSurfaceArea",
+      "verticalSurfaceArea",
+      "elementSurfaceArea",
+      "surfaceArea",
+      "floorSurfaceArea",
+      "treadSurfaceArea",
+      "sideSurfaceArea"
+    ]
+  }
+}

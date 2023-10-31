@@ -18,10 +18,9 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
   beforeEach(async () => {
     const takeoffItemDetailFacade = MockService(QuantityTakeoffItemDetailsFacade, {
-      isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of('test'),
-      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.manual),
+      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.other),
     });
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -30,6 +29,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
     const quantityTakeoffItemQuantitiesFacadeStub = MockService(QuantityTakeoffItemQuantitiesFacade, {
       quantitiesResolved$: EMPTY,
+      takeoffItemQuantitiesDetails$: EMPTY
     });
 
     await TestBed.configureTestingModule({
@@ -72,11 +72,11 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let spy = spyOn(facade, 'itemTypeUpdated');
     let emitterSpy = spyOn(component.itemTypeChanged, 'emit');
 
-    component.itemDetailsForm.setValue({description: 'new', itemType: QuantityTakeoffItemType.manual})
-    component.onItemTypeChange(QuantityTakeoffItemType.manual);
-    expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.manual);
-    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.manual);
-    expect(component.itemType.value).toEqual(QuantityTakeoffItemType.manual);
+    component.itemDetailsForm.setValue({description: 'new', itemType: QuantityTakeoffItemType.other})
+    component.onItemTypeChange(QuantityTakeoffItemType.other);
+    expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.other);
+    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.other);
+    expect(component.itemType.value).toEqual(QuantityTakeoffItemType.other);
   });
 
   it('should clear item details', () => {
@@ -104,6 +104,31 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
     expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
   });
+
+  it('should enable item type control when all quantities annotations has been cleared', () => {
+
+    let quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+    quantityTakeoffItemQuantitiesFacade.quantitiesResolved$ = of({ quantityName: 'count' });
+
+    let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
+    let component = fixture.componentInstance;
+    component.takeoffItemForm = new FormGroup({});
+
+    fixture.detectChanges();
+
+    expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
+    quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({ count: undefined, elementSurfaceArea: {quantityTakeoffId: '1', value:1, annotationId: undefined}, height: undefined, perimeter: undefined, width: undefined });
+
+    fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
+    component = fixture.componentInstance;
+    component.takeoffItemForm = new FormGroup({});
+
+    fixture.detectChanges();
+
+    expect(component.itemDetailsForm.controls.itemType.enabled).toBeTruthy();
+  });
+
   it('should have whitespace validator on name in form control', () => {
     let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
     let component = fixture.componentInstance;

@@ -10,5 +10,29 @@ export class GlobalConstants {
     public static CREATE_SYSTEM_NAME_DIALOG: string = 'Apply Equipment Details'; //Create System
     public static RENAME_SYSTEM_NAME_DIALOG: string = 'Code Checking'; //Rename System
     public static REMOVE_SYSTEM_NAME_DIALOG: string = 'Go To System'; //Remove System
-    public static APPLY_PANEL_DATA_NAME_DIALOG: string = 'Add Data Parameters';
+    public static APPLY_PANEL_DATA_NAME_DIALOG: string = 'Apply Panel/Circuit Data';
+    public static CONFIGURATION_LOCATION_NAME_DIALOG: string = 'Configuration Location';
+    public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
+    public static CONVERT_SYSTEM_DIALOG: string = 'Convert System';
+    public static APPLY_CONDUIT_ID_DIALOG: string = "Apply Conduit ID";
+    public static APPLY_EQUIPMENT_ID_DIALOG: string = "Apply Equipment/Device ID";
 }
+
+    // map between routing and the dialog name
+    // for allowing a call like: http://localhost:4200/dialog/about-dialog
+    // this will be called from backend to get the specific dialog
+    // and show it in wpf
+export const dialogMap = new Map<string, string>([
+
+    ["about-dialog", GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG],
+    ["import-schedule-dialog", GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG],
+    ["create-system-dialog", GlobalConstants.CREATE_SYSTEM_NAME_DIALOG],
+    ["rename-system-dialog", GlobalConstants.RENAME_SYSTEM_NAME_DIALOG],
+    ["remove-system-dialog", GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG],
+    ["apply-panel-data-dialog", GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG],
+    ["configuration-location-dialog", GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG],
+    ["place-coupling-dialog", GlobalConstants.PLACE_COUPLING_DIALOG],
+    ["convert-system-dialog", GlobalConstants.CONVERT_SYSTEM_DIALOG],
+    ["apply-conduit-id", GlobalConstants.APPLY_CONDUIT_ID_DIALOG],
+    ["apply-equipment-Device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
+])

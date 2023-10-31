@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
-import { EMPTY, Subject, of } from 'rxjs';
+import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 
 describe('FavoriteListsContainerComponent', () => {
   let component: FavoriteListsContainerComponent;
@@ -16,6 +17,10 @@ describe('FavoriteListsContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     stateService = MockService(StateService, {
       applicationSettings$: EMPTY,
+      hvacFeatureEnabled$: of(false),
+      getProviders() : Observable<ContentSearchProviderConfig[]> {
+        return of([]);
+      }
     });
 
     favoriteListsFacade = MockService(FavoriteListsFacade);
@@ -49,23 +54,59 @@ describe('FavoriteListsContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set availableIndustries and categories', () => {
-    const expectedIndustries = [
+  [
+    {
+      hvacFeatureEnabled: true,
+      expectedIndustries: [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+        DiscriminatorIndustry.HVAC,
+      ],
+    },
+    {
+      hvacFeatureEnabled: false,
+      expectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+    },
+  ].forEach(({ hvacFeatureEnabled, expectedIndustries }) =>
+    it('should set availableIndustries and categories', () => {
+      const availableIndustries = [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+        DiscriminatorIndustry.HVAC,
+      ] as DiscriminatorIndustry[];
+      const applicationSettings = new ApplicationSettings();
+      applicationSettings.selectedIndustries = availableIndustries;
+      stateService.applicationSettings$ = of(applicationSettings);
+      stateService.hvacFeatureEnabled$ = of(hvacFeatureEnabled);
+
+      const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+      favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+      initComponent();
+
+      expect(component.availableIndustries).toEqual(expectedIndustries);
+
+      const expectedCategories = ['Favorites', 'Electrical'];
+      expect(component.categories).toEqual(expectedCategories);
+    })
+  );
+
+  it('should set contentSearchProviderConfigs based on the active industry', () => {
+    const industries = [
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
     ] as DiscriminatorIndustry[];
     const applicationSettings = new ApplicationSettings();
-    applicationSettings.selectedIndustries = expectedIndustries;
+    applicationSettings.selectedIndustries = industries;
     stateService.applicationSettings$ = of(applicationSettings);
+    const expectedContentSearchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
+
+    spyOn(stateService, 'getProviders').and.returnValue(of(expectedContentSearchConfigs));
 
     const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
     favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
     initComponent();
 
-    expect(component.availableIndustries).toEqual(expectedIndustries);
-
-    const expectedCategories = ['Favorites', 'Electrical'];
-    expect(component.categories).toEqual(expectedCategories);
+    expect(component.contentSearchProviderConfigs).toEqual(expectedContentSearchConfigs);
   });
 
   it('should  update the activeIndustry with the selected industry', () => {

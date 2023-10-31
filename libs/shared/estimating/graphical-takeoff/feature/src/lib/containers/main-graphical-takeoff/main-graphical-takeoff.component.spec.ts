@@ -122,6 +122,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { DetachPrimaryDrawingButtonComponent } from '../../components/detach-primary-drawing-button/detach-primary-drawing-button.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -424,6 +425,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SnackbarComponent),
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
+        MockComponent(DetachPrimaryDrawingButtonComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
@@ -2062,6 +2064,35 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onToolSelected(renameCanvasCommand);
 
         expect(autoRenameFacade.autoRenameCancelled).toHaveBeenCalled();
+      });
+
+      describe('manualRenameCurrentDrawing Command', () => {
+        beforeEach(fakeAsync(() => {
+          const renameCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.manualRenameCurrentDrawing,
+          };
+          component.renameDrawingComponent = {
+            selectInputText: () => {},
+          } as RenameDrawingComponent;
+          spyOn(component.renameDrawingComponent, 'selectInputText');
+
+          (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+          component.onToolSelected(renameCanvasCommand);
+          tick(550);
+        }));
+
+        it(`should call toggleRenameCurrentDrawingWindow`, () => {
+          expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(true);
+        });
+
+        it(`should show manual rename drawing popup`, () => {
+          expect(component.showManualRenameDrawing).toBeTruthy();
+        });
+
+        it(`should select drawing name input text`, () => {
+          expect(component.renameDrawingComponent.selectInputText).toHaveBeenCalled();
+        });
       });
 
       describe('downloadActiveDrawing', () => {

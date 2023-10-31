@@ -376,6 +376,7 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -663,6 +664,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig),
+    HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig)
   ],
   bootstrap: [AppComponent],
 })

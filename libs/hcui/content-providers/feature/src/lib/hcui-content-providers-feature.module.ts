@@ -5,7 +5,7 @@ import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/hcui
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 @NgModule({
   imports: [
     CommonModule,
@@ -18,16 +18,9 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class HcuiContentProvidersFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class HcuiContentProvidersFeatureModule {}

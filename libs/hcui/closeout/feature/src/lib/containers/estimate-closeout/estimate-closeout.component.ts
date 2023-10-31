@@ -27,7 +27,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isOnFinalPricing = false;
   selectedEstimate: Estimate;
   selectedEstimateId: string;
-  featureDevBreadcrumbsEnabled$: Observable<boolean>;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -69,8 +68,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       this.closeoutFacade.loadTotalPriceFromLineItem(selectedEstimateId);
       this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
     });
-
-    this.featureDevBreadcrumbsEnabled$ = this.stateService.featureDevBreadcrumbs$;
 
     combineLatest([
       this.closeoutFacade.lineItemTotalLabor$,

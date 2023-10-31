@@ -2,20 +2,20 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export class projectlist {
+export class ProjectList {
     project: string
     id: number
 }
 
-export class panellist {
+export class PanelList {
     project!: string
     id!: number
     panel!: string
 }
-export class circuitlist {
+export class CircuitList {
     project!: string
     panel!: string
     circuitName!: string
-    ischecked!: boolean
+    isChecked!: boolean
     id!: number
 }

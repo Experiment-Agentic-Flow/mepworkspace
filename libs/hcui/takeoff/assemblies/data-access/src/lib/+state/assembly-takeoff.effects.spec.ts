@@ -22,6 +22,8 @@ import {
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
+import { AssemblyTakeoffAction } from '../..';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
@@ -37,6 +39,9 @@ describe('AssemblyTakeoffEffects', () => {
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
+      getAssemblyContents: (estimateId, assemblyLineItemId) => {
+        return of([{}] as EstimateLineItem[]);
+      },
     });
 
     let initialState = {} as any;
@@ -60,6 +65,7 @@ describe('AssemblyTakeoffEffects', () => {
 
   const mockAssembly = () => {
     const assembly: Assembly = {
+      id: undefined,
       assemblyType: AssemblyType.Length,
       catalog: 'test-catalog',
       itemId: 'item-id',
@@ -73,6 +79,8 @@ describe('AssemblyTakeoffEffects', () => {
 
   const mockAssemblyItem = () => {
     const assemblyItem: AssemblyItem = {
+      estimateLineItemId: 'id',
+      assemblyItemId: 'id1',
       frequency: 1,
       catalogNumber: 'cat-no',
       itemType: 'item-type',
@@ -243,7 +251,7 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('coreTakeoffDetails$', () => {
-    it('should map assembly loaded action into core details loaded action', () => {
+    it('should map assembly loaded action into core details loaded action without length or count', () => {
       const assembly = mockAssembly();
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
@@ -262,7 +270,36 @@ describe('AssemblyTakeoffEffects', () => {
             description: assembly.description,
             measureType: assembly.measureType,
           } as any,
-        })
+          length: undefined,
+          count: undefined,
+      })
+      );
+    });
+
+    it('should map assembly loaded action into core details loaded action with length or count', () => {
+      const assembly = {...mockAssembly()};
+      assembly.length = 5;
+      assembly.count = 2;
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.coreTakeoffDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.assemblyLoaded({ assembly }));
+      
+      // Assert
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.detailsLoaded({
+          details: {
+            catalog: assembly.catalog,
+            itemId: assembly.itemId,
+            description: assembly.description,
+            measureType: assembly.measureType,
+          } as any,
+          length: 5,
+          count: 2,
+      })
       );
     });
   });
@@ -284,19 +321,97 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
+  describe('loadAssemblyForEdit$', () => {
+    it('should dispatch AssemblyAction.assemblyLoaded action', fakeAsync(() => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.loadAssemblyForEdit$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "abc", id: "123" } as any }));
+      tick(100);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(AssemblyAction.assemblyLoaded({ assembly: {
+        id: "123",
+        assemblyType: undefined,
+        catalog: undefined,
+        description: undefined,
+        itemId: undefined,
+        items: [{
+          estimateLineItemId: undefined,
+          assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
+          catalog: undefined, 
+          catalogNumber: undefined, 
+          frequency: undefined, 
+          frequencyManuallyChanged: false, 
+          itemDescription: undefined, 
+          itemId: undefined, 
+          itemType: undefined, 
+          laborHours: undefined, 
+          laborQuantity: undefined, 
+          manufacturer: undefined, 
+          material: undefined, 
+          measureType: undefined, 
+          priceQuantity: undefined, 
+          quantity: undefined, 
+          quantityManuallyChanged: false, 
+          size: undefined, 
+          totalQuantity: 0, 
+          unitPrice: undefined 
+        }],
+        measureType: undefined,
+        length: undefined,
+        count: undefined,
+      } } as any)));
+    }));
+
+    it('should return an error when getAssemblyContents fails', fakeAsync(() => {
+      spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(
+        throwError('an error happened')
+      );
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.loadAssemblyForEdit$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "throw", id: "123" } as any }));
+      tick(100);
+
+      // Assert
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: "an error happened" }));
+    }));
+  });
+  
+  describe('assemblyLoadingForEdit$', () => {
+    it('should dispatch CoreTakeoffAction.contentLoadingForEdit action', fakeAsync(() => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.assemblyLoadingForEdit$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "abc", id: "123" } as any }));
+      tick(100);
+
+      // Assert
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForEdit());
+    }));
+  });
+
   describe('calculateAssemblyPriceLabor$', () => {
     const testCases = [
-      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ itemId: '1', frequency: 5 }) },
-      { action: AssemblyItemsAction.assemblyItemHowManyChanged({ itemId: '1', count: 5 }) },
+      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 5 }) },
+      { action: AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'id1', count: 5 }) },
       {
         action: AssemblyItemsAction.assemblyItemMeasureTypeChanged({
-          itemId: '1',
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Count,
         }),
       },
-      { action: AssemblyItemsAction.assemblyItemDeleted({ itemId: '1' }) },
+      { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
       { action: AssemblyAction.assemblyLengthChanged({ length: 1 }) },
-      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ itemId: '1', frequency: 1 })},
+      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 })},
       { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null}) },
       { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null}) },
       { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' }) },
@@ -311,7 +426,7 @@ describe('AssemblyTakeoffEffects', () => {
         );
 
         const assemblyState = {
-          assemblyItems: <any>[{ itemId: 123 }],
+          assemblyItems: <any>[{ itemId: '123' } as Partial<AssemblyItem>],
           assemblyCount: 5,
           assemblyLength: 10.56,
         } as AssemblyTakeoffState;
@@ -326,7 +441,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         // Assert
         expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56, 5, <any>[
-          { itemId: 123 },
+          { itemId: '123' } as Partial<AssemblyItem>,
         ]);
       }));
 
@@ -393,11 +508,11 @@ describe('AssemblyTakeoffEffects', () => {
       effect.calculateAssemblyPriceLabor$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ itemId: '1' }));
+      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }));
       tick(50);
-      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ itemId: '2' }));
+      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id2' }));
       tick(50);
-      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ itemId: '3' }));
+      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id3' }));
       tick(100);
 
       // Assert

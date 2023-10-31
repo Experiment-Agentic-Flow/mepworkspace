@@ -17,8 +17,6 @@ import { take, takeUntil } from 'rxjs/operators';
 
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
-import { MatIconRegistry } from '@angular/material/icon';
-import { DomSanitizer } from '@angular/platform-browser';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -57,31 +55,12 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     private projectsFacade: ProjectsFacade,
     private manageProjectService: ManageProjectService,
     private stateService: StateService,
-    private matIconRegistry: MatIconRegistry,
-    private domSanitzer: DomSanitizer,
     private toastService: ToastService,
     private translocoService: TranslocoService
   ) {
     this.stateService.isProjectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
       this.isProjectAddressVisible = data;
     });
-
-    if (this.isProjectAddressVisible) {
-      this.matIconRegistry.addSvgIcon(
-        'project-details',
-        this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/project-details.svg')
-      );
-
-      this.matIconRegistry.addSvgIcon(
-        'project-address',
-        this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/project-address.svg')
-      );
-
-      this.matIconRegistry.addSvgIcon(
-        'project-team',
-        this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/project-team.svg')
-      );
-    }
   }
 
   ngOnInit() {
