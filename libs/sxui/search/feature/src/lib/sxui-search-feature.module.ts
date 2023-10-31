@@ -5,7 +5,7 @@ import { SearchComponent } from './containers/search/search.component';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { AddItemToBomPopupComponent } from './components/add-item-to-bom-popup/add-item-to-bom-popup.component';
 import { DxCheckBoxModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { DxiToolbarItemModule } from 'devextreme-angular/ui/nested';
@@ -42,10 +42,7 @@ export const searchFeatureRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

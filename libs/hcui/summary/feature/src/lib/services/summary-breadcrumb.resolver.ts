@@ -5,13 +5,13 @@ import { TRANSLOCO_SCOPE, TranslocoService, ProviderScope } from "@ngneat/transl
 import { combineLatest, zip } from "rxjs";
 import { map, switchMap, take } from "rxjs/operators";
 import { ProjectNameBreadcrumbResolver, EstimateNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
-import { scopeName } from "../transloco.scope";
+import { featureScopeName } from "../transloco.scope";
 import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({
     providedIn: 'any',
 })
-export class SummaryBreadcrumbResolver 
+export class SummaryBreadcrumbResolver
 {
     breadcrumbsData: BreadcrumbData[] = [];
     constructor(
@@ -38,7 +38,7 @@ export class SummaryBreadcrumbResolver
             switchMap(() => {
                 let translatedKeys = [];
                 keys.forEach((key) => {
-                    translatedKeys.push(this.translocoService.selectTranslate(key, {}, this.scopes.find(x => x.scope === scopeName)).pipe(
+                    translatedKeys.push(this.translocoService.selectTranslate(key, {}, this.scopes.find(x => x.scope === featureScopeName)).pipe(
                         map((translatedValue) => {
                             return { key: key, translatedKey: translatedValue }
                         })

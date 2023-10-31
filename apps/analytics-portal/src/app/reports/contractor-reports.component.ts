@@ -97,6 +97,8 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         return environment.reportIds.contractor.sysque;
       case('fabshop'):
         return environment.reportIds.contractor.fabShop;
+      case('accubid'):
+        return environment.reportIds.contractor.accubid;
       default:
         this.displayError('Unrecognized report');
         return null;
@@ -113,11 +115,36 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         return 'SysQue';
       case('fabshop'):
         return 'Fabshop';
+      case('accubid'):
+        return 'Accubid';
       default:
         this.displayError('Unrecognized report');
         return null;
     }
   }
+
+
+
+  public get reportSecondName(): string {
+    if(!this.reportName){
+      this.displayError('Unrecognized report');
+      return null;
+    }
+    switch(this.reportName.toLowerCase()){
+      case('sysque'):
+        return 'Analytics';
+      case('fabshop'):
+        return 'Analytics';
+      case('accubid'):
+        return 'Anywhere';
+      default:
+        this.displayError('Unrecognized report');
+        return null;
+    }
+  }
+
+
+
 
   async ngOnInit(): Promise<void> {
     if(!this.stateService.currentUser){

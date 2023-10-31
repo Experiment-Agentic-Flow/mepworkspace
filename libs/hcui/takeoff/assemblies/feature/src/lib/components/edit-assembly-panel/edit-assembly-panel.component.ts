@@ -6,7 +6,6 @@ import { Observable, Subject } from 'rxjs';
   selector: 'mep-edit-assembly-panel',
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
-  //providers: [AssemblyTakeoffPanelFacade],
 })
 export class EditAssemblyPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();

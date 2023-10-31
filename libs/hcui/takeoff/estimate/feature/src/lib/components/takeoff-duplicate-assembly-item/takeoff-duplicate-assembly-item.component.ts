@@ -130,6 +130,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
         this.isSelectedWbsNodeSet = true;
       }
     });
+    this.notifyDuplicateItemPanelOpened();
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {
@@ -183,7 +184,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
               'estimateTakeoffFeature.duplicateAssembly.assemblyPriceLaborCalculationError'
             )
           );
-        
           return of(assembly);
         })
       );
@@ -221,6 +221,10 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     this.duplicateItem.children?.forEach((item) => {
       item.drawingId = selectedDrawing.id;
     });
+  }
+
+  private notifyDuplicateItemPanelOpened() {
+    this.isOpenChange.emit(true);
   }
 
   private closePanel() {

@@ -605,7 +605,6 @@ describe('TakeoffReplaceItemComponent', () => {
         origin: Origin.Manual,
         priceTotal: 0,
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
 
@@ -632,7 +631,6 @@ describe('TakeoffReplaceItemComponent', () => {
         origin: Origin.Manual,
         priceTotal: 0,
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
 
@@ -753,7 +751,6 @@ describe('TakeoffReplaceItemComponent', () => {
         itemType: 'Count',
         manufacturer: 'manufacturer',
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: '#469 2',
       };
       component.selectedReplacementItem = replacementItem;
@@ -794,7 +791,6 @@ describe('TakeoffReplaceItemComponent', () => {
         origin: Origin.Manual,
         priceTotal: 0,
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
       component.selectedReplacementItem = selectedReplacementItem;
@@ -835,7 +831,6 @@ describe('TakeoffReplaceItemComponent', () => {
         origin: Origin.Manual,
         priceTotal: 0,
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -877,7 +872,6 @@ describe('TakeoffReplaceItemComponent', () => {
         origin: Origin.Manual,
         priceTotal: 0,
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
 

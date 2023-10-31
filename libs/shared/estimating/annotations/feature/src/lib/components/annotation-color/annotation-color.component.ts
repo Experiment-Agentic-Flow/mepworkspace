@@ -15,12 +15,18 @@ import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs
   styleUrls: ['./annotation-color.component.scss'],
 })
 export class AnnotationColorComponent implements OnInit, OnDestroy {
-  @Input() annotationProperty: 'baseFill' | 'baseStroke' | 'baseVertexStroke';
+  @Input() annotationProperty:
+    | 'baseFill'
+    | 'baseStroke'
+    | 'baseVertexStroke'
+    | 'pointTextColor'
+    | 'pointTextBackground';
   @Input() label = '';
+  @Input() alphaChannel = 'disabled';
+  @Input() defaultColor: string;
 
   colorPickerOpen = false;
   annotationColor = '#009AD9';
-  newColor = '#009AD9';
 
   selectedAnnotationIds: string[];
   groupId: string;
@@ -54,6 +60,9 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
   constructor(private annotationsFacade: AnnotationsFacade) {}
 
   ngOnInit(): void {
+    if (this.defaultColor) {
+      this.annotationColor = this.defaultColor;
+    }
     combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([annotationsGroup, selectedAnnotationIds]) => {
@@ -80,7 +89,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
         const value = selectedAnnotation?.[this.annotationProperty] as string;
 
         if (value) {
-          this.annotationColor = this.newColor = value;
+          this.annotationColor = value;
         }
       });
 
@@ -100,6 +109,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
         debounceTime(1000)
       )
       .subscribe((props) => {
+        this.annotationColor = props[this.annotationProperty];
         this.colorPickerOpen = false;
         this.annotationsFacade.updateAnnotationProperties(props);
       });
@@ -110,7 +120,6 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
   }
 
   onColorPickerChanged(newColor: string) {
-    this.newColor = newColor;
     this.colorChanged$.next(newColor);
   }
 }
