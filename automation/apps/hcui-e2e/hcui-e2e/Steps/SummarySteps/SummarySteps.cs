@@ -39,6 +39,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private EstimateLineItemData EditNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
     private EstimateLineItemData EditDiscountMultiplier = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[22];
     private EstimateLineItemData EditLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[23];
+    private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
 
     private string _scenarioRegionIndustry;
     private int[] xyCoords = { 0, 0, 500, 0 };
@@ -268,6 +269,29 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       Assert.Equal("Items filtered on 'Missing Labor' Clear", _summaryPage.ReturnTextForSummaryNotificationText());
       _projectHelper.DeleteAllProjects();
+    }
+
+    [Given(@"the estimator navigate to summary page after takeoff custom items in Fullscreen Estimate")]
+    public void GivenTheEstimatorNavigateToSummaryPageAfterTakeoffCustomItemsInFullscreenEstimate()
+    {
+      _commonHelper.CommonStepsToTakeoffAMultipleCustomItemsInFullscreen();
+      _navigationMenuPage.ClickSummaryLink();
+    }
+
+    [Given(@"the estimator navigate to summary page after takeoff custom items in Graphical Estimate")]
+    public void GivenTheEstimatorNavigateToSummaryPageAfterTakeoffCustomItemsInGraphicalEstimate()
+    {
+      _commonHelper.CommonStepsToTakeoffAMultipleCustomItemsInGraphical();
+      _navigationMenuPage.ClickSummaryLink();
+    }
+
+    [Then(@"the summary grid is displayed with no WBS grouping header")]
+    public void ThenTheSummaryGridIsDisplayedWithNoWBSGroupingHeader()
+    {
+      Assert.True(_summaryPage.IsWBSFilterInvisible());
+      Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+      var _customItemsInSummaryGrid = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Custom Item", _customItemsInSummaryGrid);
     }
   }
 }

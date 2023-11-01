@@ -45,6 +45,14 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[24].TotalLaborInFooter, summaryDataList[24].TotalPriceInFooter, false);
     }
 
+    [Then(@"the summary grid grouping is displayed with WBS")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithWBS()
+    {
+      var _wbsBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[30], summaryDataList[31], summaryDataList[32] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithWBSGrouping(_wbsBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[30].TotalLaborInFooter, summaryDataList[30].TotalPriceInFooter, false);
+    }
+
     [When(@"the estimator clear the applied group by Drawing")]
     public void WhenTheEstimatorClearTheAppliedGroupByDrawing()
     {
@@ -66,6 +74,19 @@ namespace hcui_e2e.Steps.SummarySteps
       _waitHelper.PowerNap("large");
       _summaryPage.ClickColumnGrouping();
       _waitHelper.PowerNap("large");
+    }
+
+    [When(@"the estimator group by WBS")]
+    public void WhenTheEstimatorGroupByWBS()
+    {
+      _summaryHelper.groupItemsBy("Work Breakdown");
+    }
+
+    [When(@"the estimator clear the applied group by WBS")]
+    public void WhenTheEstimatorClearTheAppliedGroupByWBS()
+    {
+      WhenTheEstimatorGroupByWBS();
+      _summaryHelper.clearAppliedGroup();
     }
   }
 }
