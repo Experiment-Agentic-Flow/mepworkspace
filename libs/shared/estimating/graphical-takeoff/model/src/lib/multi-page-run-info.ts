@@ -31,6 +31,8 @@ export interface MultiPageRunInfo {
     opacity: Annotation['opacity'];
     ordinal: AnnotationWith<'ordinal'>['ordinal'];
     pointText: AnnotationWith<'pointText'>['pointText'];
+    pointTextBackground: AnnotationWith<'pointTextBackground'>['pointTextBackground'];
+    pointTextColor: AnnotationWith<'pointTextColor'>['pointTextColor'];
     radius: AnnotationWith<'radius'>['radius'];
     stroke: Annotation['baseStroke'];
     strokeDashArray: AnnotationWith<'baseStrokeDashArray'>['baseStrokeDashArray'];

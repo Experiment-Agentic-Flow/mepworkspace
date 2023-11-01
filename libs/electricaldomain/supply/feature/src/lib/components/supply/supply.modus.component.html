@@ -1,13 +1,13 @@
-<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen>
-  <div style="width:100%">
+<div class="common-window-container"  fullscreen>
+  <div class="common-header">
     <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
       <span class="common-toolbar-text">Supply Settings</span>
       <span class="toolbar-spacer"></span>
     </mat-toolbar>
   </div>
 
-  <div class="common-contentarea" style="width:100%">
-    <mat-sidenav-container class="common-side-nav"  >
+  <div class="common-contentarea">
+    <mat-sidenav-container class="common-side-nav">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
           <mat-list-item routerLink="overview" class="common-nav-list-item" [routerLinkActive]="['is-active']">            
@@ -35,9 +35,8 @@
 
   </div>
 
-  <div class="common-nav-button-area">
+  <div class="common-footer">
     <div class="common-apply-button-container">
-
       <button class="apply-button" style="width: 100%;" (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!loaded">
         <span *ngIf="!loaded">
           <modus-spinner color="white" size=".5rem"></modus-spinner>

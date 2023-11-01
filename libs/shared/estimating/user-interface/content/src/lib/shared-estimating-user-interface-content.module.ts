@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemCatalogNumberComponent } from './components/item-catalog-number/item-catalog-number.component';
 import { ItemDescriptionComponent } from './components/item-description/item-description.component';
 import { ItemSizeComponent } from './components/item-size/item-size.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { ItemTypeComponent } from './components/item-type/item-type.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ItemManufacturerComponent } from './components/item-manufacturer/item-manufacturer.component';
@@ -32,10 +32,7 @@ import { ItemManufacturerComponent } from './components/item-manufacturer/item-m
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

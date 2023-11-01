@@ -54,7 +54,7 @@ describe('Orders Selectors', () => {
       lastModifiedDate: new Date(),
       totalCost: 1,
       totalQuantity: 1,
-      status: OrderStatusEnum.Draft
+      status: { value: OrderStatusEnum.Draft }
     } as OrderSummaryResponse;
 
     mockOrderSummary2 = {
@@ -69,7 +69,7 @@ describe('Orders Selectors', () => {
       lastModifiedDate: new Date(),
       totalCost: 2,
       totalQuantity: 2,
-      status: OrderStatusEnum.Draft
+      status: { value: OrderStatusEnum.Draft }
     } as OrderSummaryResponse;
 
     mockOrderSummaries = {

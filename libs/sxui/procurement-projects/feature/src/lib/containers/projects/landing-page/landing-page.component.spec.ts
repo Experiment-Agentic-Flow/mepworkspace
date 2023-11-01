@@ -13,7 +13,7 @@ import { LandingPageComponent } from './landing-page.component';
 import { StateService } from '../../../application-services/state.service';
 import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomsService } from '../../../services/boms.service';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
@@ -80,7 +80,7 @@ describe('LandingPageComponent', () => {
         lastModifiedDate: new Date(),
         totalCost: 1,
         totalQuantity: 1,
-        status: OrderStatusEnum.Draft
+        status: { value: OrderStatusEnum.Draft }
       } as OrderSummaryResponse;
 
       mockOrderSummary2 = {
@@ -95,7 +95,7 @@ describe('LandingPageComponent', () => {
         lastModifiedDate: new Date(),
         totalCost: 2,
         totalQuantity: 2,
-        status: OrderStatusEnum.Draft
+        status: { value: OrderStatusEnum.Draft }
       } as OrderSummaryResponse;
 
       mockOrderSummaries = {
@@ -138,8 +138,8 @@ describe('LandingPageComponent', () => {
           MockComponent(ManageProcurementProjectComponent),
         ],
         providers: [
-          BomsService,
           {
+            BomsService,
             provide: SxuiProjectsFacade,
             useFactory: () => projectsFacadeStub,
           },
@@ -208,7 +208,7 @@ describe('LandingPageComponent', () => {
       spyOn(stateService, 'loadOrderSummariesByProjectId');
 
       const bomsService = TestBed.inject(BomsService);
-      spyOn(bomsService, 'loadBomsByProjectId');
+      spyOn(bomsService, 'loadAllBoms');
 
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacadeSub, 'selectProject');
@@ -221,7 +221,7 @@ describe('LandingPageComponent', () => {
       });
 
       expect(stateService.loadOrderSummariesByProjectId).toHaveBeenCalledWith(currentProject.id, 1, 25);
-      expect(bomsService.loadBomsByProjectId).toHaveBeenCalledWith(currentProject.id, 1, 25);
+      expect(bomsService.loadAllBoms).toHaveBeenCalledWith(currentProject.id, 1, 25);
     });
 
     using

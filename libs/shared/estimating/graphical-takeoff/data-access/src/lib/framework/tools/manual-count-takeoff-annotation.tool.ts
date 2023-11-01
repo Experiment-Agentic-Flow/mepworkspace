@@ -150,7 +150,7 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
     this.isDraggedPoint = false;
   }
 
-  private getAdditionOptions(lastPoint) {
+  private getAdditionOptions(lastPoint: FabricManualCountTakeoffAnnotation) {
     return {
       baseFill: lastPoint.baseFill,
       baseStroke: lastPoint.baseStroke,
@@ -158,13 +158,15 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
       circleStyle: lastPoint.circleStyle,
       customDescription: lastPoint.customDescription,
       description: lastPoint.description,
-      fill: lastPoint.fill,
+      fill: lastPoint.fill as string,
       layerId: lastPoint.layerId,
       locked: Boolean(lastPoint.locked),
       multiPageId: lastPoint.multiPageId,
       opacity: lastPoint.opacity,
       ordinal: lastPoint.ordinal,
       pointText: lastPoint.pointText || '',
+      pointTextBackground: lastPoint.pointTextBackground,
+      pointTextColor: lastPoint.pointTextColor,
       radius: lastPoint.radius,
       stroke: lastPoint.stroke,
       strokeWidth: lastPoint.strokeWidth,
