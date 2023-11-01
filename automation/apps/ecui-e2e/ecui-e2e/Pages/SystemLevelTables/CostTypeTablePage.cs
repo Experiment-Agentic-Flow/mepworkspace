@@ -27,7 +27,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
     private IReadOnlyCollection<IWebElement> _undefinedRowCostCategoriesListItems => WebDriver.FindElements(By.CssSelector("ul[id='costtype-undefinedList'] a[class='dropdown-item useEllipses centerVertical']"));
 
 
-    private IWebElement _addButton => WebDriver.FindElement(_byAddButton);
     private IWebElement _undefinedRowCostTypeName => WebDriver.FindElement(By.Id("costcategory-name-undefined"));
     private IWebElement _undefinedRowCostCategory => WebDriver.FindElement(By.Id("costtype-undefinedSel"));
     private IWebElement _undefinedCostCategoriesListItems => _undefinedRowCostCategoriesListItems.ElementAt(0);
@@ -35,7 +34,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     private IWebElement _moreDelete => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Delete")).Last();
     private IWebElement _moreDuplicate => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Duplicate")).Last();
 
-    public void ClickAddButton() => ActionsHelper.Click(_addButton);
+    public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
     public void EnterCostTypeNameForTheUndefinedRow(string name) => ActionsHelper.SendKeys(_undefinedRowCostTypeName, name);
     public void ClickCostCategoryDropDown()
     {
@@ -48,7 +47,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
     public string GetCostTypeNameFromTheLastCostTypeRow()
     {
-      return ActionsHelper.ReturnAttributeValue(_costTypeNameInputFields.Last(), _byCostTypeNameInputFields, "title");
+      return ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byCostTypeNameInputFields, "title").Last();
     }
     public void ClickMoreButtonOnTheLastCostTypeRow()
     {
@@ -69,7 +68,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
       return _costTypeRows.Count();
     }
 
-    public List<string> GetListOfCostTypes() => ActionsHelper.ReturnAttributeValues(_costTypeNameInputFields, _byCostTypeNameInputFields, "title");
+    public List<string> GetListOfCostTypes() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byCostTypeNameInputFields, "title");
 
   }
 }

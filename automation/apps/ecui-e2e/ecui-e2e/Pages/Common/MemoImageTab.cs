@@ -21,13 +21,12 @@ namespace ecui_e2e.Pages.Common
 
     // IWebElement elements
 
-    private IWebElement _memoImageTabHeader => WebDriver.FindElement(_byMemoImageTabHeader);
     private IWebElement _memoTextInput => WebDriver.FindElement(_byMemoTextInput);
     private IWebElement _addImage => WebDriver.FindElement(By.CssSelector("input[id='file']"));
     private IWebElement _fileName => WebDriver.FindElement(_byFileName);
     private IWebElement _removeFile => WebDriver.FindElement(_byRemoveFile);
 
-    public void ClickMemoImageTab() => ActionsHelper.Click(_memoImageTabHeader);
+    public void ClickMemoImageTab() => ActionsHelper.Click(_byMemoImageTabHeader);
 
     public void AddAMemo(string memo) => ActionsHelper.SendKeys(_memoTextInput, memo);
 
@@ -35,7 +34,7 @@ namespace ecui_e2e.Pages.Common
 
     public bool IsMemoTabActive()
     {
-      string className = ActionsHelper.ReturnAttributeValue(_memoImageTabHeader, _byMemoImageTabHeader, "class");
+      string className = ActionsHelper.ReturnAttributeValue(_byMemoImageTabHeader, "class");
       if(className.Contains("active"))
       {
         return true;
