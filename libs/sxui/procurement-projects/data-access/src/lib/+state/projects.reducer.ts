@@ -65,8 +65,13 @@ const projectsReducer = createReducer(
     boms: {
       ...action.boms,
       items: [
-        ...(state.boms?.items || []),
-        ...(action.boms?.items || [])
+        ...(state.boms?.items.map((bom) => ({
+          ...bom,
+          projectName: state.projects.find(project => project.id === bom.projectId)?.name })) || []),
+
+        ...(action.boms?.items.map((bom) => ({
+          ...bom,
+          projectName: state.projects.find(project => project.id === bom.projectId)?.name })) || [])
       ]
     },
   })),
