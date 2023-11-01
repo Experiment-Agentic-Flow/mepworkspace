@@ -65,6 +65,7 @@ export class ProcurementProjectsStateService extends StateService {
   }
 
   loadOrderSummariesByProjectId(projectId: string, pageNumber: number, pageSize: number) {
+    this.ordersFacade.refreshOrderSummaries();
     this.ordersFacade.loadOrderSummariesByProjectId(projectId, pageNumber, pageSize);
   }
 
