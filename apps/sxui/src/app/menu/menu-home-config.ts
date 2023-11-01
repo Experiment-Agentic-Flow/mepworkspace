@@ -44,7 +44,7 @@ export class MenuHomeConfig implements OnDestroy {
     this.licenseFacade.featureFlagData$
       .pipe(
         tap((data) => {
-          if (data.SX_MyBomsGrid) {
+          if (data.SX_MyBomsGrid && this.menuDuplicateChecker(this.menuDefinition.myBoms())) {
             this.menuTopItems.push(this.menuDefinition.myBoms());
           }
         }),
