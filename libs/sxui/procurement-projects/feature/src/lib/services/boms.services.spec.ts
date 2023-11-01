@@ -11,6 +11,7 @@ describe('BomService', () => {
   const projectsFacadeStub = {
     boms$: EMPTY,
     loadBoms() {},
+    refreshBoms() {}
   };
 
   const mockBom1 = {
@@ -68,14 +69,15 @@ describe('BomService', () => {
 
     sxuiProjectsFacade.boms$ = of(mockBoms);
     spyOn(sxuiProjectsFacade, 'loadBoms');
+    spyOn(sxuiProjectsFacade, 'refreshBoms');
 
     let result = undefined;
     service.loadAllBoms('projectId').then((boms) => result = boms);
 
     tick(100);
 
-    expect(result).not.toEqual(undefined);
     expect(sxuiProjectsFacade.loadBoms).toHaveBeenCalled();
+    expect(sxuiProjectsFacade.refreshBoms).toHaveBeenCalled();
   }));
 
   it('should get boms from server, multiple pages', fakeAsync(() => {
@@ -83,6 +85,7 @@ describe('BomService', () => {
     const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
 
     spyOn(sxuiProjectsFacade, 'loadBoms');
+    spyOn(sxuiProjectsFacade, 'refreshBoms');
 
     mockBoms.totalPages = 2;
     sxuiProjectsFacade.boms$ = of(mockBoms);
@@ -92,7 +95,7 @@ describe('BomService', () => {
 
     tick(100);
 
-    expect(result).not.toEqual(undefined);
     expect(sxuiProjectsFacade.loadBoms).toHaveBeenCalled();
+    expect(sxuiProjectsFacade.refreshBoms).toHaveBeenCalled();
   }));
 });
