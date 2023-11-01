@@ -5,6 +5,7 @@ import { MockService } from 'ng-mocks';
 import { AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Router } from '@angular/router';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { Directive, Input } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
   let component: ResponseActionsCellTemplateComponent;
@@ -31,7 +32,7 @@ describe('PriceRequestListGridComponent', () => {
     responseStatus: "Alternate Match",
     parentResponseStatus: "Alternate Match",
   } as PriceRequestDetails;
-  
+
   const altItemsMockData = [
     {
       id: 11,
@@ -43,10 +44,18 @@ describe('PriceRequestListGridComponent', () => {
       uom: "M",
     },
   ] as AltItem[];
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ResponseActionsCellTemplateComponent],
+      declarations: [ResponseActionsCellTemplateComponent, DxTemplateStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => routerStub },

@@ -8,3 +8,8 @@ export * from './lib/models/contractor-status.enum';
 export * from './lib/models/contractors-list-grid-column-definition.model';
 export * from './lib/models/branch.model';
 export * from './lib/models/price.model';
+export * from './lib/models/relationship-response.model';
+export * from './lib/models/distributor-response.model';
+export * from './lib/models/contractor-response.model';
+export * from './lib/models/contact-response.model';
+export * from './lib/models/batch-response.model';

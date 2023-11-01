@@ -12,7 +12,7 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 
 describe('Discovery NA Electrical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
@@ -79,7 +79,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         resultsComponent: {
           componentConfig: {
             gridOptions: {
-              columns: []
+              columns: [],
             },
           },
         },

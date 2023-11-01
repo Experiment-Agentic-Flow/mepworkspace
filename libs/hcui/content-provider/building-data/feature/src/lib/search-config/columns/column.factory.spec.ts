@@ -1,8 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import {
+  ProviderScope,
+  TranslocoService,
+  TranslocoTestingModule,
+  TRANSLOCO_CONFIG,
+  TRANSLOCO_SCOPE,
+} from '@ngneat/transloco';
 import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { GridColumn } from '@hcworkspace/shared/content/unified-search/ui';
 import { featureScopeName } from '../../transloco.scope';
 
 describe('ColumnFactory', () => {
@@ -20,40 +26,40 @@ describe('ColumnFactory', () => {
 
   [
     {
-        dataField: 'catalogueNumber',
-        allowFiltering: true,
-        allowSorting: true,
-        caption: 'a'
-      },
-      {
-        dataField: 'longDescription',
-        allowSorting: true,
-        caption: 'b'
-      },
-      {
-        dataField: 'materialName',
-        allowFiltering: true,
-        allowSorting: true,
-        caption: 'c'
-      },
-      {
-        dataField: 'installType',
-        allowFiltering: true,
-        allowSorting: true,
-        caption: 'd'
-      },
-      {
-        dataField: 'product',
-        allowFiltering: true,
-        allowSorting: true,
-        caption: 'e'
-      },
-      {
-        dataField: 'manufacturerName',
-        allowFiltering: true,
-        allowSorting: true,
-        caption: 'f'
-      },
+      dataField: 'catalogueNumber',
+      allowFiltering: true,
+      allowSorting: true,
+      caption: 'a',
+    },
+    {
+      dataField: 'longDescription',
+      allowSorting: true,
+      caption: 'b',
+    },
+    {
+      dataField: 'materialName',
+      allowFiltering: true,
+      allowSorting: true,
+      caption: 'c',
+    },
+    {
+      dataField: 'installType',
+      allowFiltering: true,
+      allowSorting: true,
+      caption: 'd',
+    },
+    {
+      dataField: 'product',
+      allowFiltering: true,
+      allowSorting: true,
+      caption: 'e',
+    },
+    {
+      dataField: 'manufacturerName',
+      allowFiltering: true,
+      allowSorting: true,
+      caption: 'f',
+    },
   ].forEach((expectedColumn) => {
     it(`should provide the component column ${expectedColumn.dataField} definition including a translated caption`, () => {
       const validTranslationKey = `columns.${expectedColumn.dataField}`;
@@ -87,7 +93,7 @@ describe('ColumnFactory', () => {
   it(`should lazily load translations for the current feature scope`, () => {
     const expectedScope = { scope: featureScopeName };
     let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
-    translocoScopes.push({ scope: 'other-feature-scope'}, expectedScope);
+    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));

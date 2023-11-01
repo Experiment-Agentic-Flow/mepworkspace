@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProfilesService, ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
@@ -32,6 +32,7 @@ describe('HcuiProjectsEffects', () => {
       providers: [
         HcuiProjectsEffects,
         { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
+        { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: HcuiProjectsFacade, useFactory: () => hcuiProjectsFacadeStub },
         provideMockActions(() => actions$),

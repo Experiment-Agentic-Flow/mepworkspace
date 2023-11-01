@@ -153,7 +153,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.getRootFoldersSuccess, (state, action) => {
     return {
       ...state,
-      isRootFoldersLoaded: true,
+      isRootFoldersLoaded: action.folders.length > 0,
       folders: action.folders,
     };
   }),
@@ -262,7 +262,6 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({
     ...state,
-    isSpinnerVisible: false,
     isCreatorInitialized: true,
   })),
   on(AssembliesActions.loadAssemblyItemsFailure, (state) => ({
@@ -339,7 +338,14 @@ const assembliesReducer = createReducer(
     const uniqueTopazItems = [...new Map(allTopazItems.map((item) => [item.id, item])).values()];
     return {
       ...state,
+      isSpinnerVisible: false,
       topazItems: [...uniqueTopazItems],
+    };
+  }),
+  on(AssembliesActions.searchForTopazItemsFailure, (state) => {
+    return {
+      ...state,
+      isSpinnerVisible: false,
     };
   }),
   on(AssembliesActions.addAssemblyItem, (state, action) => ({

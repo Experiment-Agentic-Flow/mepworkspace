@@ -4,13 +4,14 @@ import { StylesPartialState } from './styles.reducer';
 import * as StylesActions from './styles.actions';
 import { stylesQuery } from './styles.selectors';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class StylesFacade {
   companyStyles$ = this.store.select(stylesQuery.getCompanyStyles);
   jobStyles$ = this.store.select(stylesQuery.getJobStyles);
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
-  isPopupVisible$ = this.store.select(stylesQuery.isPopupVisible);
+  activePopupType$ = this.store.select(stylesQuery.activePopupType);
   isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
   menuItemDisabled$ = this.store.select(stylesQuery.menuItemDisabled);
   activeStyleId$ = this.store.select(stylesQuery.getActiveStyleId);
@@ -19,11 +20,16 @@ export class StylesFacade {
   layerIdForNewStyle$ = this.store.select(stylesQuery.getLayerIdForNewStyle);
   layerNameForNewStyle$ = this.store.select(stylesQuery.getLayerNameForNewStyle);
 
-  toggleCreateStyleDialog = (toggleDialog: boolean) =>
-    this.store.dispatch(StylesActions.toggleCreateStyleDialog({ payload: toggleDialog }));
+  toggleCreateStyleDialog = () =>
+    this.store.dispatch(StylesActions.toggleCreateStyleDialog());
 
-  toggleCreateStyleForLayerDialog = (toggleDialog: boolean, layerId: string, layerName: string) =>
-    this.store.dispatch(StylesActions.toggleCreateStyleForLayerDialog({ toggleDialog, layerId, layerName }));
+  toggleAddCompanyStylesDialog = () =>
+    this.store.dispatch(StylesActions.toggleAddCompanyStylesDialog());
+
+  toggleCreateStyleForLayerDialog = (layerId: string, layerName: string) =>
+    this.store.dispatch(StylesActions.toggleCreateStyleForLayerDialog({ layerId, layerName }));
+
+  forceClosePopupDialogs = () => this.store.dispatch(StylesActions.forceClosePopupDialogs());
 
   constructor(private store: Store<StylesPartialState>) {}
 
@@ -31,8 +37,8 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.loadCompanyStyles());
   }
 
-  loadJobStyles(jobId: string) {
-    this.store.dispatch(StylesActions.loadJobStyles({ jobId }));
+  loadJobStyles(jobId: string, industry: DiscriminatorIndustry) {
+    this.store.dispatch(StylesActions.loadJobStyles({ jobId, industry }));
   }
 
   createCompanyStyle(style: Style) {
@@ -85,5 +91,9 @@ export class StylesFacade {
 
   deleteJobStyle() {
     this.store.dispatch(StylesActions.deleteJobStyle());
+  }
+
+  addCompanyStylesToJob(styleIds: string[], jobId: string) {
+    this.store.dispatch(StylesActions.addCompanyStylesToJob({ styleIds, jobId }));
   }
 }

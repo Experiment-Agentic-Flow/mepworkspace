@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { HcuiTakeoffAssembliesFeatureModule } from './hcui-takeoff-assemblies-feature.module';
+import { HcuiTakeoffAssembliesFeatureModule, takeoffAssemblyTakeoffFeatureRoutes } from './hcui-takeoff-assemblies-feature.module';
 
 describe('HcuiTakeoffAssembliesFeatureModule', () => {
   beforeEach(
@@ -12,5 +12,11 @@ describe('HcuiTakeoffAssembliesFeatureModule', () => {
 
   it('should create', () => {
     expect(HcuiTakeoffAssembliesFeatureModule).toBeDefined();
+  });
+
+  it(`assemblytakeoff path should NOT have a breadcrumb`, () => {
+    const routes = takeoffAssemblyTakeoffFeatureRoutes;
+    const route = routes.find((route) => route.path === 'assemblytakeoff');
+    expect(route.data.breadcrumb.skip).toEqual(true);
   });
 });

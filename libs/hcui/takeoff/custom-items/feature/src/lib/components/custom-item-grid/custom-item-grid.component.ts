@@ -13,18 +13,21 @@ import { map, take, takeUntil } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemDataSourceBuilderService, CustomItemGridFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
   templateUrl: './custom-item-grid.component.html',
   styleUrls: ['./custom-item-grid.component.scss'],
+  providers: [CustomItemGridFacade]
 })
 export class CustomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   private unsubscribe$ = new Subject();
 
-  @Input() dataSource: DataSource;
+  dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
   @Input() isGridEditingDisabled = false;
   @Input() isToolbarVisible = true;
@@ -40,7 +43,10 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   constructor(
     private customItemGridConfigFactory: CustomItemGridConfigFactory,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private customItemGridFacade: CustomItemGridFacade
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
@@ -49,6 +55,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.dataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(this.dataSource);
+
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
       this.gridOptions.columns.forEach((column) => {
@@ -62,6 +70,14 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid?.instance.deselectAll();
       }
     });
+
+    this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.refreshGrid();
+    });
+
+    this.customItemGridFacade.refreshCustomItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.refreshGrid();
+    })
   }
 
   setUpGridOptions() {

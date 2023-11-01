@@ -39,9 +39,8 @@ export class FinalPricingWorksheet {
       if (headerCell.name != null) {
         const dataCell: RowTemplate = finalPricingData[headerCell.name];
 
-        if (dataCell != null) {
-          
-          if (dataCell.deleteRow) {
+        if (dataCell != null) {          
+          if (dataCell.deleteRow){
             rowsToDelete.push(rowNumber);
           }
           //if data cell is a removable one for the estimate region, add it to the delete array
@@ -72,8 +71,7 @@ export class FinalPricingWorksheet {
             //remove the header cell name which was used as a property key for value mapping
             if (removeName){
                headerCell.removeName(headerCell.name);
-            }
-           
+            }           
           }
         }
         row.commit();
@@ -95,6 +93,8 @@ export class FinalPricingWorksheet {
     
     Object.keys(insert).forEach(key => {
       let rowNum = this.getRowNumberByHeaderName(worksheet, key);
+      //Remove named ranged from cell
+      const headerCell = worksheet.getCell('A' + rowNum);
       if (rowNum > 0) {
         insert[key].childRows.forEach(childRow => {
           rowNum = rowNum + 1;
@@ -102,6 +102,7 @@ export class FinalPricingWorksheet {
           worksheet.getCell('B' + rowNum).alignment = { horizontal: 'right' };
         });
       }
+      headerCell.removeName(headerCell.name);
     });
 
     //set columns width

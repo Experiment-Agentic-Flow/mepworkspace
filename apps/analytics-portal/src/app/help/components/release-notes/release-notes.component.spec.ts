@@ -207,7 +207,7 @@ describe('ReleaseNotesComponent', () => {
     component.releaseNotesService.releaseRole ='CONTRACTOR';
     await component.ngOnInit();
     fixture.detectChanges();
-    const message = fixture.debugElement.query(By.css('#relaseNotesNotPresentText')).nativeElement.textContent.trim();
+    const message = fixture.debugElement.query(By.css('#releaseNotesNotPresent')).nativeElement.textContent.trim();
     expect(message).toBeTruthy();
     expect(message).toContain('No release notes available for contractor users yet!');
   });

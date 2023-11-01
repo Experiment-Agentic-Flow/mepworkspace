@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
@@ -35,7 +35,10 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   allDrawings: Drawing[];
   activeDrawingName: string;
   overlayDrawingName: string;
-
+  activeDrawingColor: string;
+  overlayDrawingColor: string;
+  activeDrawingTransparency: number;
+  overlayDrawingTransparency: number;
 
   isExportOverlayPopupOpen = false;
 
@@ -52,19 +55,31 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       .subscribe(allDrawings => this.allDrawings = allDrawings);
 
     this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
-
-    
   }
+
   ngOnInit(): void {
     this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
+
+        const drawingChanged = this.activeDrawing !== selectedDrawing;
+
         this.activeDrawing = selectedDrawing;
-        this.savedOverlaysComponent?.deselectAll();
+        
         this.overlaysForDrawing = savedOverlays.filter(
-          (overlay) =>
-            overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
-        );
+          (overlay) => 
+            (selectedDrawing?.id) && (overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id)
+        ).sort((a,b) => a.name.localeCompare(b.name));
+
+    	  // if we have no overlays or if the active drawing changed, reset
+        if (this.overlaysForDrawing.length === 0 || drawingChanged) {
+          this.setCurrentOverlay(null);
+        }
+
+    	  if ( ! this.currentOverlay) {
+          this.savedOverlaysComponent?.deselectAll();
+        }
+
         return this.overlaysForDrawing;
       })
     );
@@ -78,7 +93,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.compareDrawingClicked.emit();
   }
 
-  onSelectedItemChanged(item){
+  onSelectedItemChanged(item: DrawingOverlay){
     this.selectedItem = item;
   }
 
@@ -102,6 +117,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       this.setOverlayImageOnCanvas(drawingOverlay);
       this.overlaySettingsComponent?.resetSettings();
     }
+
     this.currentOverlay = drawingOverlay;
     this.currentOverlayChange.emit(drawingOverlay);
   }
@@ -114,6 +130,43 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.isExportOverlayPopupOpen = false;
   }
 
+  onChangedOverlaySettings(event: { isOverlayImage: boolean; color?: string, transparency?: number }) {
+    if (this.currentOverlay && event) {
+      this.currentOverlay = this.cloneAndReplaceOverlay(this.overlaysForDrawing, this.currentOverlay);
+
+      if (event.isOverlayImage) {
+        if (event.color != undefined)
+          this.currentOverlay.revisedDrawingColor = event.color;
+        if (event.transparency != undefined)
+          this.currentOverlay.revisedDrawingTransparency = event.transparency;
+      } else {
+        if (event.color != undefined)
+          this.currentOverlay.initialDrawingColor = event.color;
+        if (event.transparency != undefined)
+          this.currentOverlay.initialDrawingTransparency = event.transparency;
+      }
+
+      this.stateService.updateDrawingOverlay(this.currentOverlay);      
+    }
+  }
+
+  cloneAndReplaceOverlay(overlayList: DrawingOverlay[], overlayInList: DrawingOverlay): DrawingOverlay {
+    // for some reason, we are having trouble updating "this.currentOverlay" properties, javascript is 
+    // throwing an exception about not allowing new fields to be added to the object, even though 
+    // "this.currentOverlay" is a plain javascript object (not even a class object).  So we are cloning 
+    // the object and replacing it in the "this.overlaysForDrawing" array.  This allows the assignments like   
+    // "this.currentOverlay.initialDrawingColor = event.color" to proceed.
+    let newOverlay = overlayInList;
+    const index = overlayList.indexOf(overlayInList);
+    if (index >= 0) {
+      newOverlay = {} as DrawingOverlay;
+      Object.assign(newOverlay, overlayInList);
+
+      overlayList[index] = newOverlay;
+    }
+
+    return newOverlay;
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
@@ -125,10 +178,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     let invertOverlayMatrix = false;
     this.activeDrawingName = this.activeDrawing.name;
 
+    this.overlayDrawingColor = drawingOverlay.revisedDrawingColor;
+    this.overlayDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
+    this.activeDrawingColor = drawingOverlay.initialDrawingColor;
+    this.activeDrawingTransparency = drawingOverlay.initialDrawingTransparency;
+
     if (drawingOverlay.revisedDrawingId === this.activeDrawing.id) {
       // revised is active => overlay is the initial
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.initialDrawingId);
+
       if (this.activeDrawing.transformMatrix) {
         overlayMatrix = drawingOverlay.initialDrawingMatrix;
       } else {
@@ -144,17 +203,30 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.revisedDrawingId);
     }
 
+    let overlayOpacity: number;
+    let activeOpacity: number;
+    if (typeof this.overlayDrawingTransparency === 'number')
+      overlayOpacity = this.transparencyToOpacity(this.overlayDrawingTransparency);
+    if (typeof this.activeDrawingTransparency === 'number')
+      activeOpacity = this.transparencyToOpacity(this.activeDrawingTransparency);
+
     this.canvasManager
       .setOverlayImage({
         overlayDrawingPath,
         overlayMatrix,
         invertOverlayMatrix,
-        overlayColor: drawingOverlay.revisedDrawingColor,
-        activeColor: drawingOverlay.initialDrawingColor,
+        overlayColor: this.overlayDrawingColor,
+        activeColor: this.activeDrawingColor,
+        overlayOpacity: overlayOpacity,
+        activeOpacity: activeOpacity,
       })
       .catch(() => {
         console.error('Setting overlay image on canvas failed.');
       });
+  }
+
+  private transparencyToOpacity(transparency: number): number {
+    return transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;
   }
 
   private getDrawingName(drawingId): string {

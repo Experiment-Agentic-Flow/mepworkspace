@@ -70,7 +70,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     public void GivenTheEstimatorUploadsTheDrawingAndSetsIsometricScale()
     {
       _drawingsHelper.UploadAnyDrawing(canvasDrawings.singlePageDrawing, FileExtension.Png);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
+      _drawingsHelper.WaitForDrawingToBeUploaded(canvasDrawings.singlePageDrawing);
       _drawingsHelper.ClickScaleDropdownSelectScale(0, "Not To Scale / Isometric");
     }
 

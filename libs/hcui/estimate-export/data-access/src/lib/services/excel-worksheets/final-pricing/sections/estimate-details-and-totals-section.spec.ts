@@ -23,7 +23,7 @@ describe('EstimateDetailsAndTotalsSection', () => {
       const estimateDetailsAndTotalsSection = TestBed.inject(EstimateDetailsAndTotalsSection);
       const closeOutState = <any>{
         labor: {
-          totalHours: 10,
+          directLaborTotalHours: 33
         },
         breakdown: {
           totalLaborHours: 15,
@@ -31,10 +31,22 @@ describe('EstimateDetailsAndTotalsSection', () => {
         },
         finalPricing: <any>{
           footerProjectTotal: 215.65,
+          materialPricing: {
+            total: 10.00,
+          },
+          laborPricing: {
+            total: 10.00,
+          },
           rentalEquipmentPricing: {
             total: 20.15,
             subtotal: 15.0,
             adjustment: 0.115,
+          },
+          generalExpensePricing: {
+            total: 10.00,
+          },
+          subContractorsPricing: {
+            total: 10.00,
           },
         },
       };
@@ -55,6 +67,11 @@ describe('EstimateDetailsAndTotalsSection', () => {
         estimateNumber: { cellValue: '123456', translatedHeader: 'en.estimateExport.finalPricing.estimateNumber' },
         submitByDate: { cellValue: currentDate, translatedHeader: 'en.estimateExport.finalPricing.submitByDate' },
         exportDate: { cellValue: currentDate, translatedHeader: 'en.estimateExport.finalPricing.exportDate' },
+        companyName: { translatedHeader: 'en.estimateExport.finalPricing.companyName' },
+        companyContact: { translatedHeader: 'en.estimateExport.finalPricing.companyContact' },
+        clientCompany: { translatedHeader: 'en.estimateExport.finalPricing.clientCompany' },
+        clientCompanyContact: { translatedHeader: 'en.estimateExport.finalPricing.clientCompanyContact' },
+        workDescription: { translatedHeader: 'en.estimateExport.finalPricing.workDescription' },
         contentLanguage: { cellValue: 'english', translatedHeader: 'en.estimateExport.finalPricing.contentLanguage' },
         laborUnits: {
           cellValue: undefined,
@@ -66,7 +83,9 @@ describe('EstimateDetailsAndTotalsSection', () => {
           translatedHeader: 'en.estimateExport.finalPricing.measurementUnits',
           removableRowForRegion: ['UK', 'CH'],
         },
-        totalLabourHours: { cellValue: '20.000', translatedHeader: 'en.estimateExport.finalPricing.totalDirectLabourHours' },
+        globalFinalMarkupsAndTotal: { translatedHeader: 'en.estimateExport.finalPricing.globalFinalMarkupsAndTotal' },
+        projectSubTotal: { cellValue: '60.15', translatedHeader: 'en.estimateExport.finalPricing.projectSubTotal ($):' },
+        totalLabourHours: { cellValue: '43.000', translatedHeader: 'en.estimateExport.finalPricing.totalDirectLabourHours' },
         projectTotal: { cellValue: '215.65', translatedHeader: 'en.estimateExport.finalPricing.projectTotal ($):' },
       });
     });

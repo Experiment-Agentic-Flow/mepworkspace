@@ -1,15 +1,16 @@
-<div id="createBomContainer" [formGroup]="createBomForm" *transloco="let t">
-  <b>{{t('procurementProjects.projectDetails.bomListGrid.createNewBom')}}</b>
+<div id="createBomContainer" class="bom-container" [formGroup]="createBomForm" *transloco="let t; read: translationBaseSelector">
+  <div [mepSpinner]="showSpinner" mepSpinnerSize="medium" mepSpinnerPosition="centre">
+
+  <b class="title" >{{t('projectDetails.bomListGrid.createNewBom')}}</b>
   <hr>
   <div class="theme-column fx-layout-column">
     <div class="fx-layout-row fx-layout-align-space-between-center">
-
       <div class="fx-flex-50">
         <label
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('bomName').value"
         >
-        {{t('procurementProjects.projectDetails.bomListGrid.bomName')}}
+        {{t('projectDetails.bomListGrid.bomName')}}
         </label>
         <input
           id="bomName"
@@ -25,20 +26,19 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('assignToProject').value"
         >
-        {{t('procurementProjects.createBomDialog.assignToPoject')}}
+        {{t('createBomDialog.assignToPoject')}}
         </label>
         <dx-select-box
           [inputAttr]="{id: 'inputAssignToProject'}"
           [elementAttr]="{id: 'dropDownAssignToProject'}"
-          placeholder="{{ t('procurementProjects.createBomDialog.typeToFilterPlaceholder')}}"
-          [items]="mockDropdownList"
+          [dataSource]="projectDisplayList"
           formControlName="assignToProject"
-          [(ngModel)]="assignToProject"
           [searchEnabled]="true"
-          [searchMode]="searchModeOption"
+          [searchMode]= "'contains'"
+          class="custom-dropdown"
         >
           <div *dxTemplate="let data of 'item'">
-            <div [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
+            <div class="project-item" [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
           </div>
         </dx-select-box>
       </div>
@@ -51,18 +51,18 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('bomFormat').value"
         >
-        {{ t('procurementProjects.createBomDialog.bomFormat')}}
+        {{ t('createBomDialog.bomFormat')}}
         </label>
         <dx-select-box
           [inputAttr]="{id: 'inputBomFormat'}"
           [elementAttr]="{id: 'dropDownBomFormat'}"
-          [items]="mockDropdownList"
+          [dataSource]="bomDisplayList"
           formControlName="bomFormat"
-          [(ngModel)]="bomFormat"
           placeholder=""
+          class="custom-dropdown"
         >
           <div *dxTemplate="let data of 'item'">
-            <div [attr.data-test-bom-format-select-item]="data">{{ data }}</div>
+            <div class="bom-format-item" [attr.data-test-bom-format-select-item]="data">{{ data }}</div>
           </div>
         </dx-select-box>
       </div>
@@ -70,40 +70,44 @@
       <div class="fx-flex-50">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!createBomForm.get('costCode').value"
+          [class.theme-input-required-asterisk]="!createBomForm.get('costCode').value && costCodeRequired"
         >
-        {{ t('procurementProjects.createBomDialog.costCode')}}
+        {{ t('createBomDialog.costCode')}}
         </label>
         <dx-select-box
           [inputAttr]="{id: 'inputCostCode'}"
           [elementAttr]="{id: 'dropDownCostCode'}"
-          [items]="mockDropdownList"
+          [dataSource]="costCodes"
           formControlName="costCode"
-          [(ngModel)]="costCode"
+          [disabled]="!costCodeRequired"
           placeholder=""
+          class="custom-dropdown"
         >
           <div *dxTemplate="let data of 'item'">
-            <div [attr.data-test-cost-code-select-item]="data">{{ data }}</div>
+            <div class="cost-code-item" [attr.data-test-cost-code-select-item]="data">{{ data }}</div>
           </div>
          </dx-select-box>
       </div>
     </div>
 
     <div class="fx-layout-row-wrap">
-      <div class="fx-flex-100">
-        <label
-          class="theme-input-label"
-          [class.theme-input-required-asterisk]="!createBomForm.get('bomDescription').value"
-        >
-        {{ t('procurementProjects.projectDetails.bomListGrid.bomDescription')}}
-        </label>
+      <div class="fx-flex-100 margin-top-6">
+        <div class="fx-layout-align-space-between-center no-padding">
+          <label class="theme-input-label"
+          >
+            {{ t('projectDetails.bomListGrid.bomDescription')}}
+          </label>
+
+          <label class="theme-input-label">
+            {{ createBomForm.get('bomDescription').value?.length || 0 }} / {{ DESCRIPTION_MAX_LENGTH }}
+          </label>
+        </div>
+
         <textarea
-          name=""
           id="bomDescription"
           class="bom-description-input theme-input"
-          maxlength="500"
+          maxlength="{{ DESCRIPTION_MAX_LENGTH }}"
           formControlName="bomDescription"
-          [(ngModel)]="bomDescription"
         ></textarea>
       </div>
     </div>
@@ -112,26 +116,25 @@
       <div id="dropzone"  class="fx-flex-auto">
         <div *ngIf="textVisible; else elseBlock">
           <img id="uploadFile" src="assets/icons/uploadFile.svg"/>
-          <h2>{{ t('procurementProjects.createBomDialog.dragFileText')}}</h2>
+          <h2>{{ t('createBomDialog.dragFileText')}}</h2>
           <br>
-          <h6>{{ t('procurementProjects.createBomDialog.supportedFilesText')}}</h6>
+          <h6>{{ t('createBomDialog.supportedFilesText')}}</h6>
         </div>
         <ng-template #elseBlock>
           <h2>{{fileName}}</h2>
         </ng-template>
         <dx-file-uploader
         #fileUploader
+        id="bomFile"
         dialogTrigger="#dropzone"
         dropZone="#dropzone"
-        uploadMode="instantly"
+        uploadMode="useForm"
         [multiple]="false"
         [allowedFileExtnsions]="['.xlsx','.xls','.txt','.tsv','.csv']"
         (onValueChanged)="uploadFile($event)"
         [visible]="false">
       </dx-file-uploader>
       </div>
-
-
     </div>
 
     <div  class="fx-layout-row fx-layout-align-end-center" id="dialog-buttons">
@@ -141,7 +144,7 @@
           class="theme-button-outline"
           (click)="onCancelClick()"
         >
-        {{t('procurementProjects.createBomDialog.cancel')}}
+        {{t('createBomDialog.cancel')}}
         </button>
       </div>
       <div>
@@ -149,10 +152,12 @@
           id="createButton"
           class="theme-button-primary"
           [disabled]="createBomForm.invalid"
+          (click)="submit()"
         >
-        {{ t("procurementProjects.createBomDialog.createBom")}}
+        {{ t("createBomDialog.createBom")}}
         </button>
       </div>
     </div>
   </div>
+</div>
 </div>

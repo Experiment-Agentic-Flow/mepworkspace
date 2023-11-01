@@ -1,10 +1,11 @@
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as TakeoffPanelAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
-import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
+import * as createCustomItemDetailActions from './create-custom-item-detail/create-custom-item-detail.actions';
 import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
+import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
 
 describe('CustomItemsTakeoffReducer', () => {
   let state: CustomItemsTakeoffState;
@@ -36,7 +37,7 @@ describe('CustomItemsTakeoffReducer', () => {
           sizeString: '1x2x3',
         } as EstimateLineItem;
 
-        const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
+        const result = customItemsTakeoffReducer(state, CustomItemsTakeoffSearchActions.contentSelected({ content }));
 
         expect(result.contentCatalog).toEqual(Catalog.Custom);
         expect(result.contentSize).toEqual('1x2x3');
@@ -44,9 +45,10 @@ describe('CustomItemsTakeoffReducer', () => {
       });
     });
   });
+
   describe('createCustomItem', () => {
     it('should set the catalog  Custom  and isDisplayCreateCustomItemPanel on true', () => {
-      const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.createCustomItem());
+      const result = customItemsTakeoffReducer(state, CustomItemsTakeoffSearchActions.createCustomItem());
 
       expect(result.contentCatalog).toEqual('Custom');
       expect(result.isDisplayCreateCustomItemPanel).toEqual(true);
@@ -56,7 +58,7 @@ describe('CustomItemsTakeoffReducer', () => {
 
   describe('takeoffPanelCancelled', () => {
     it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
-      const result = customItemsTakeoffReducer(state, TakeoffPanelAction.takeoffPanelCancelled());
+      const result = customItemsTakeoffReducer(state, CoreTakeoffAction.panelCancelled());
 
       expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
       expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
@@ -65,10 +67,32 @@ describe('CustomItemsTakeoffReducer', () => {
 
   describe('takeoffPanelClosed', () => {
     it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
-      const result = customItemsTakeoffReducer(state, TakeoffPanelAction.takeoffPanelClosed());
+      const result = customItemsTakeoffReducer(state, CoreTakeoffAction.panelClosed());
 
       expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
       expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
+    });
+  });
+
+  describe('updateSizeDimensions', () => {
+    it('should set the size dimensions', () => {
+      const sizeDimensions : string[]= ['12','2','dim']
+      const result = customItemsTakeoffReducer(state, createCustomItemDetailActions.updateSizeDimensions({sizeDimensions}));
+
+      expect(result.sizeDimensions).toEqual(sizeDimensions);
+    });
+
+    [
+      { sizeDimensions: [], expectedResult: '' },
+      { sizeDimensions: ["12'"], expectedResult: "12'" },
+      { sizeDimensions: ["12'", '2'], expectedResult: "12'x2" },
+      { sizeDimensions: ["12'", '2', 'dim'], expectedResult: "12'x2xdim" },
+    ].forEach(({ sizeDimensions, expectedResult }) => {
+      it('should set the content size string', () => {
+        const result = customItemsTakeoffReducer( state, createCustomItemDetailActions.updateSizeDimensions({ sizeDimensions }));
+
+        expect(result.contentSize).toEqual(expectedResult);
+      });
     });
   });
 });

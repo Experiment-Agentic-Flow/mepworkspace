@@ -1,7 +1,6 @@
 export interface Gauge {
-  gaugeId: string;
-  metalId: string;
-  gaugeNumber: string;
+  id: string;
+  label: number;
   cost: number;
   weight: number;
 }

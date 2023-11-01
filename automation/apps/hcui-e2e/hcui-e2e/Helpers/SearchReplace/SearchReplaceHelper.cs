@@ -1,0 +1,155 @@
+using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.SearchAndReplace;
+using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
+using MEP.automation.project.Helper;
+using System.Collections.Generic;
+
+namespace hcui_e2e.Helpers.SearchReplace
+{
+  public class SearchReplaceHelper
+  {
+    private SearchAndReplacePage _searchAndReplacePage;
+    private Spinners _spinners;
+    private WaitHelper _waitHelper;
+    private AuditTrailHelper _auditTrailHelper;
+    private AuditTrailPage _auditTrailPage;
+    private ContentSearchPage _contentSearchPage;
+    private Spinners _spinner;
+    private AssertHelper.AssertHelper _assertHelper;
+    private ProjectHelper _projectHelper;
+   
+    public SearchReplaceHelper(SearchAndReplacePage searchAndReplacePage, Spinners spinners, WaitHelper waitHelper, AuditTrailPage auditTrailPage, AuditTrailHelper auditTrailHelper, ContentSearchPage contentSearchPage,Spinners spinner,AssertHelper.AssertHelper assertHelper,ProjectHelper projectHelper)
+    {
+      _searchAndReplacePage = searchAndReplacePage;
+      _spinners = spinners;
+      _waitHelper = waitHelper;
+      _auditTrailHelper = auditTrailHelper;
+      _auditTrailPage = auditTrailPage;
+      _contentSearchPage = contentSearchPage;
+      _spinner = spinner;
+      _assertHelper = assertHelper;
+      _projectHelper = projectHelper;
+    }
+    public void FirstCommonStepsBeforeReplace(string contentSource)
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _searchAndReplacePage.ClickLibraryLink();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail");
+      _searchAndReplacePage.ClickContentSourcesDropdownArrow();
+      _searchAndReplacePage.SelectContentSource(contentSource);
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+    public void ClickOnReplaceItemButton()
+    {
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.ClickReplaceItemButton();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+    public void NavigateToAuditTrailAndSelectAnItemToReplace(int itemToReplaceindex)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
+    }
+    public void SearchReplaceWithCustomItemInAuditTrail(int itemToReplaceindex, int lineItemRowIndex=0,bool shouldReplaceMultipleInstance = false)
+    {
+      NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
+      CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
+      SelectCustomItem(lineItemRowIndex);
+      ClickOnReplaceItemButton();
+    }
+    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
+    {
+      NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
+      CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
+      SearchAndSelectTradeServiceItem(item);
+      SelectSize(item.Size);
+      ClickOnReplaceItemButton();
+    }
+    public void SearchReplaceWithItemLibraryItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
+    {
+      NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
+      CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
+      SearchAndSelectItemLibraryItem(item);
+      ClickOnReplaceItemButton();
+    }
+    public void SearchReplaceWithSecondItemLibraryItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
+    {
+      NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
+      CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
+      SearchAndSelectSecondItemLibraryItem(item);
+      ClickOnReplaceItemButton();
+    }
+    public void SelectCustomItem(int lineItemRowindex)
+    {
+      _searchAndReplacePage.ClickCustomItemsLink();
+      _searchAndReplacePage.WaitForCatalogNumberHeaderToBeVisible();
+      _searchAndReplacePage.ClickOnLineItem(lineItemRowindex);
+    }
+    public void SearchAndSelectTradeServiceItem(EstimateLineItemData item)
+    {
+      FirstCommonStepsBeforeReplace(item.Source);
+      _searchAndReplacePage.EnterDataInContentSourceSearchTextbox(item.CatalogNumber);
+      _searchAndReplacePage.ClickSearchButton();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.ClickFirstDataRowTradeService();
+    }
+    public void SearchAndSelectItemLibraryItem(EstimateLineItemData item)
+    {
+      FirstCommonStepsBeforeReplace(item.Source);
+      _searchAndReplacePage.ClickFirstItemListName();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.ClickFirstDataRow();
+    }
+    public void SearchAndSelectSecondItemLibraryItem(EstimateLineItemData item)
+    {
+      FirstCommonStepsBeforeReplace(item.Source);
+      _searchAndReplacePage.ClickSecondItemListName();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.ClickFirstDataRow();
+      ClickOnReplaceItemButton();
+    }
+    public void CheckSingleOrMultipleInstance(bool shouldReplaceMultipleInstance)
+    {
+      if (shouldReplaceMultipleInstance)
+      {
+        _searchAndReplacePage.ClickReplaceMultipleInstanceCheckBox();
+      }
+    }
+    public void VerifyMultipleRowsAfterReplaceInTheAuditGrid(string region, List<EstimateLineItemData> estimateLineItemDataList)
+    {
+      _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      for (int index = 0; index < estimateLineItemDataList.Count; index++)
+      {
+        _assertHelper.AssertHelper_AuditTrailGrid(region, estimateLineItemDataList[index], index);
+      }
+      _projectHelper.DeleteAllProjects();
+    }
+    public void VerifyAfterReplaceInTheAuditGrid(string region, EstimateLineItemData estimateLineItemData, int lineItemRowindex)
+    {
+      _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(region, estimateLineItemData, lineItemRowindex);
+      _projectHelper.DeleteAllProjects();
+    }
+    public void SelectSize(string size)
+    {
+      if (_searchAndReplacePage.IsSelectSizeDisplayed())
+      {
+        _searchAndReplacePage.ClickSelectSizeDropDownArrow();
+        _searchAndReplacePage.ClickSelectSize();
+        _searchAndReplacePage.SelectSize(size);
+      }
+    }
+  }
+}

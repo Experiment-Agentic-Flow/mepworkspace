@@ -10,12 +10,12 @@ namespace ctui_e2e.Helpers.Assemblies
 {
   public class AssembliesHelper : BasePageModel
   {
-    private WebDriverManager _webDriverManager;
-    private WaitHelper _waitHelper;
-    private Spinners _spinner;
     private AssembliesPage _assembliesPage;
-    private AssemblyBuilderPage _assemblyBuilderPage;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
+    private AssemblyBuilderPage _assemblyBuilderPage;
+    private Spinners _spinner;
+    private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
     public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner, AssembliesPage assembliesPage, AssemblyBuilderPage assemblyBuilderPage, AssemblyBuilderHelper assemblyBuilderHelper) : base(webDriverManager)
     {
@@ -44,6 +44,25 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
     }
 
+    public void AddSubFolder(string folderName)
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assembliesPage.ClickAddButton();
+      _assembliesPage.InsertNameFolder(folderName);
+      _assembliesPage.ClickCreateFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void AddTopFolder(string topFolderName)
+    {
+      _assembliesPage.ClickAddButton();
+      _assembliesPage.InsertNameFolder(topFolderName);
+      _assembliesPage.ClickAddTopFolder();
+      _assembliesPage.ClickCreateFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap();
+    }
+
     public void AssemblyIsPresent(string assemblyName)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -57,6 +76,12 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCancelCreateFolder();
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
+    }
+
+    public void CancelDeletingAssembly()
+    {
+      _assembliesPage.ClickDeleteAssembly();
+      _assembliesPage.ClickyCancelDeleteAssembly();
     }
 
     public void CancelDeletingFolder()
@@ -75,10 +100,10 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClickCancelCreateFolder();
     }
 
-    public void ClickCloseAssemblyAndDeleteFolders()
+    public void ClickCloseAssembly()
     {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assemblyBuilderPage.ClickCloseAssembly();
-      DeleteAllFolders();
     }
 
     public void CollapseFolder()
@@ -100,7 +125,9 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void DeleteAllFolders()
     {
-      var count = _assembliesPage.ReturnNumberOfFolders();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      var count = _assembliesPage.GetFolderElements().Count;
 
       for (int i = 0; i < count; i++)
       {
@@ -109,8 +136,13 @@ namespace ctui_e2e.Helpers.Assemblies
         _assembliesPage.ClickDeleteButton();
         _assembliesPage.ClickDeleteFolder();
         _assembliesPage.WaitUntilCreateAssemblyButtonIsInvisible();
-        _waitHelper.PowerNap("large");
       }
+    }
+
+    public void DeleteAssembly()
+    {
+      _assembliesPage.ClickDeleteAssembly();
+      _assembliesPage.ClickDeleteAssemblySubmit();
     }
 
     public void DeleteFolder()
@@ -118,6 +150,13 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClickDeleteButton();
       _assembliesPage.ClickDeleteFolder();
       _assembliesPage.WaitUntilNoDataMessageIsVisible();
+    }
+
+    public void DuplicateAssembly()
+    {
+      _assembliesPage.ClickDuplicateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void EditFolder(string folderNameEdited)

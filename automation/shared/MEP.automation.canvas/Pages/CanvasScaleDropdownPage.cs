@@ -7,21 +7,26 @@ namespace MEP.automation.graphicalTakeoff.Pages
   public class CanvasScaleDropdownPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+
     public CanvasScaleDropdownPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     { _webDriverManager = WebDriverManager; }
 
-  #region By Locators
+    #region By Locators
 
-  private By _byCanvasScaleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
-  private By _byExpandedScaleListCanvas = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byCalibrateDrawingScaleButton = By.Id("btnCalibrateDrawingButton");
+    private By _byCanvasScaleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
+    private By _byExpandedScaleListCanvas = By.CssSelector("[class=\"ng-option-label\"]");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
-    public void ClickSpecificScaleInCanvasDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_byExpandedScaleListCanvas, drawingScale);
-    public void ClickCanvasScaleDropdown() => ActionsHelper.Click(_byCanvasScaleDropdown, index: 1);
+    public void ClickCalibrateDrawingScaleButton() => ActionsHelper.Click(_byCalibrateDrawingScaleButton);
 
-    #endregion
+    public void ClickCanvasScaleDropdown() => ActionsHelper.Click(_byCanvasScaleDropdown, index: 0);
+
+    public void ClickSpecificScaleInCanvasDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_byExpandedScaleListCanvas, drawingScale);
+
+    #endregion Methods
   }
 }

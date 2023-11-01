@@ -5,8 +5,19 @@
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >
+
   <div class="title">
-    <h2 class="items" id="priceSettingsTitle">{{ t('pickDistributors') }}</h2>
+    <div *ngIf="isAlternatesVisible" class="alternates-container" id="alternatesContainer">
+      <h2 id="alternatesTitle">{{ t('alternates') }}</h2>
+
+      <div class="toggle-wrapper">
+          <mep-toggle-button
+            id="alternatesToggleButton"
+            [value]="isAlternatesEnable"
+            (valueChanged)="onSwitchValueClick($event)"
+        ></mep-toggle-button>
+      </div>
+    </div>
 
     <div class="items action-items">
       <button id="btnCancel" class="theme-button-secondary action-item" (click)="onCancelClick()">
@@ -17,18 +28,23 @@
           id="btnGetPrices"
           class="theme-button-primary action-item"
           [ngClass]="{ 'btn-disabled': selectedDistributors?.length === 0 }"
-          (click)="onGetPrices()"
-        >
-          {{ t('getPrices') }}
-        </button>
-        <dx-tooltip [target]="getPricesButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-          <div *dxTemplate="let data of 'content'">
-            <p>{{ t(selectedDistributors?.length > 0 ? 'getPricesTooltip' : 'getPricesDisableTooltip') }}</p>
-          </div>
-        </dx-tooltip>
+            (click)="onGetPrices()"
+          >
+           {{ t('getPrices') }}
+         </button>
+         <dx-tooltip [target]="getPricesButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+           <div *dxTemplate="let data of 'content'">
+              <p>{{ t(selectedDistributors?.length > 0 ? 'getPricesTooltip' : 'getPricesDisableTooltip') }}</p>
+           </div>
+         </dx-tooltip>
       </div>
     </div>
   </div>
+
+  <div class="title">
+    <h2 class="items" id="priceSettingsTitle">{{ t('pickDistributors') }}</h2>
+  </div>
+
   <div class="distributors-select-container">
     <mep-distributors-select (selectionChanged)="onDistributorsSelectionChanged($event)"></mep-distributors-select>
   </div>

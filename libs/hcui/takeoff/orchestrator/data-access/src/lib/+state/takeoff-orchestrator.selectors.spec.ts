@@ -9,6 +9,14 @@ describe('TakeoffOrchestrator Selectors', () => {
     expect(result).toEqual(expected);
   });
 
+  it("getUnlinkErrorInformation() should return the value of 'unlinkErrorInformation'", () => {
+    const unlinkErrorInformation = { errorMessage: 'My error' };
+    const storeState = { takeoffOrchestrator: { unlinkErrorInformation: unlinkErrorInformation } };
+    const result = takeoffOrchestratorQuery.getUnlinkErrorInformation(storeState);
+
+    expect(result).toEqual(unlinkErrorInformation);
+  });
+
   it("getDeleteTakeoffSuccessResult() should return the value of 'deleteTakeoffInformation.success'", () => {
     const expected = true;
     const storeState = { takeoffOrchestrator: { deleteTakeoffInformation: { success: expected } } };
@@ -23,5 +31,21 @@ describe('TakeoffOrchestrator Selectors', () => {
     const result = takeoffOrchestratorQuery.getLinkSuccessResult(storeState);
 
     expect(result).toEqual(expected);
+  });
+
+  it("getLinkErrorInformation() should return the value of 'linkErrorInformation'", () => {
+    const expected = { errorMessage: "error"};
+    const storeState = { takeoffOrchestrator: { linkErrorInformation: { errorMessage: "error" } } };
+    const result = takeoffOrchestratorQuery.getLinkErrorInformation(storeState);
+
+    expect(result).toEqual(expected);
+  });
+
+  it("getDeleteErrorInformation() should return the value of 'deleteErrorInformation'", () => {
+    const deleteErrorInformation = { errorMessage: 'error on delete' };
+    const storeState = { takeoffOrchestrator: { deleteErrorInformation: deleteErrorInformation } };
+    const result = takeoffOrchestratorQuery.getDeleteErrorInformation(storeState);
+
+    expect(result).toEqual(deleteErrorInformation);
   });
 });

@@ -5,6 +5,6 @@ export * from './lib/containers/assembly-builder/assembly-builder.component';
 export * from './lib/application-services/state.service';
 export * from './lib/services/assemblies.guard';
 export * from './lib/services/assembly-builder.guard'
-export * from './lib/config/assemblies-feature.config'
 export * from './lib/services/assemblies.resolver'
+export * from './lib/services/assemblies-takeoff.resolver'
 export * from './lib/services/assembly-items-update-monitor'

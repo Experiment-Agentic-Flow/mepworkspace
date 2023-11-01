@@ -19,12 +19,22 @@ export class MenuDefinition {
     };
   }
 
-  myOrders(): Menu {
+  myQuotesAndOrders(): Menu {
     return {
-      id: 'menuMyOrders',
-      text: this.translocoService.translate('leftNavigation.myOrders'),
-      link: 'orders/myorders',
+      id: 'menuMyQuotesAndOrders',
+      text: this.translocoService.translate('leftNavigation.myQuotesAndOrders'),
+      link: 'orders/myquotesandorders',
       icon: 'icon-shopping-cart.svg',
+      items: [],
+    };
+  }
+
+  search(): Menu {
+    return {
+      id: 'menuSearch',
+      text: this.translocoService.translate('leftNavigation.search'),
+      link: '/search',
+      icon: 'icon-search.svg',
       items: [],
     };
   }

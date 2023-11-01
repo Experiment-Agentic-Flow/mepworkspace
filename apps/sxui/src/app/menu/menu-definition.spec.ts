@@ -28,19 +28,34 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuProjects');
   });
 
-  it('should provide the MyOrders menu item', () => {
+  it('should provide the MyQuotesAndOrders menu item', () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
       return <any>'caption';
     };
 
     const definitions = TestBed.inject(MenuDefinition);
-    const data = definitions.myOrders();
+    const data = definitions.myQuotesAndOrders();
 
-    expect(data.link).toEqual('orders/myorders');
+    expect(data.link).toEqual('orders/myquotesandorders');
     expect(data.icon).toEqual('icon-shopping-cart.svg');
     expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuMyOrders');
+    expect(data.id).toEqual('menuMyQuotesAndOrders');
+  });
+
+  it('should provide the Search menu item', () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.search();
+
+    expect(data.link).toEqual('/search');
+    expect(data.icon).toEqual('icon-search.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuSearch');
   });
 
   it(`should provide the MyDistributors menu item`, () => {

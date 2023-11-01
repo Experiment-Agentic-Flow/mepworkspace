@@ -6,12 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import {
-  StateService as ProjecFeatureStateServiceInterface,
-  StateService,
-} from '../application-services/state.service';
 import { BomsResolverService } from './boms-resolver.service';
-import { ProjectsResolverService } from './projects-resolver.service';
 
 describe('BomsResolverService', () => {
   let actions$: Subject<any>;
@@ -52,10 +47,10 @@ describe('BomsResolverService', () => {
     const emits = [];
     service.resolve().subscribe((result) => emits.push(result));
 
-    actions$.next(SxuiProjectsActions.loadBomsSuccess({ boms: [] }));
+    actions$.next(SxuiProjectsActions.loadBomsSuccess({ response: undefined }));
 
     expect(emits[0]).toEqual(true);
-    expect(loadBomsSpy).toHaveBeenCalledWith('id');
+    expect(loadBomsSpy).toHaveBeenCalledWith('id', 1, 100);
   });
 
   it('should provide false on action loadBomsFailure', () => {

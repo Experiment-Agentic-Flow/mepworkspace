@@ -17,18 +17,17 @@ export interface IEnvironment {
   authorizationURI: string;
   featureFlagURI: string;
   copyJobOrchestratorURI: string;
-  systemURI: string;
 
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
   readonly estimateDataURI: string;
-  readonly estimateURI: string;
+  readonly estimateDataURIV2: string;
   readonly drawingsURI: string;
   readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
   readonly annotationsURI: string;
-  readonly autocountURI: string;
+  readonly patternURI: string;
   readonly annotationsStylesURI: string;
   readonly symbolPointsURI: string;
   readonly applicationSettingsURI: string;
@@ -59,16 +58,17 @@ export interface IEnvironment {
   readonly connectURI: string;
   readonly connectLicensesURI: string;
   readonly extendedProjectsURI: string;
+  readonly profilesURI: string;
   readonly trimbleConnectEnvironment: string;
+  readonly psetsURI: string;
+  readonly quantityTakeoffURI: string;
 }
 
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  drawingLegend: boolean;
   symbolPoints: boolean;
-  manualCountTool: boolean;
-  lengthTool: boolean;
+  layerTemplates: boolean;
   autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
@@ -78,11 +78,10 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   subJobs: boolean;
   craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
-  renderPDFOnCanvas: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
+  isProjectAddressVisible: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -91,6 +90,7 @@ export class IEnvironmentTest implements IEnvironment {
   connectURI = null;
   connectLicensesURI = null;
   extendedProjectsURI = null;
+  profilesURI = null;
   envType = null;
   applicationHome = null;
   applicationId = null;
@@ -105,18 +105,17 @@ export class IEnvironmentTest implements IEnvironment {
   authorizationURI = null;
   featureFlagURI = null;
   copyJobOrchestratorURI = null;
-  systemURI = null;
 
   licenseURIv3 = null;
   licenseURIv4 = null;
   estimateDataURI = null;
-  estimateURI = null;
+  estimateDataURIV2 = null;
   drawingsURI = null;
   trimbleConversionURI = null;
   trimbleNotificationsURI = null;
   drawingScalesURI = null;
   notificationsSettings = null;
-  autocountURI = null;
+  patternURI = null;
   annotationsURI = null;
   annotationsStylesURI = null;
   regionLocales = null;
@@ -137,4 +136,6 @@ export class IEnvironmentTest implements IEnvironment {
   myTrimbleURI = null;
   viewsURI = null;
   trimbleConnectEnvironment = null;
+  psetsURI = null;
+  quantityTakeoffURI = null;
 }

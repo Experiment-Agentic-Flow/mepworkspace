@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsFacade, AnnotationsState } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -81,7 +80,7 @@ describe('AnnotationFlyoutComponent', () => {
 
     describe('defined annotationsFacade.currentAnnotation$', () => {
       beforeEach(() => {
-        annotationsFacade.currentAnnotation$ = of({} as AnnotationGroup);
+        annotationsFacade.currentAnnotation$ = of({} as AnnotationsState['currentAnnotation']);
       });
 
       it('currentRunAnnotationGroup should be defined', () => {
@@ -136,33 +135,27 @@ describe('AnnotationFlyoutComponent', () => {
 
   describe('setCanDisplayFlyoutForCurrentRunGroupType()', () => {
     [
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine, expected: true },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup, expected: true },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults, expected: true },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.areaAnnotation, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.dimensionLine, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.circle, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.calibrationLine, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.polygonCircle, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.highlighter, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.linkedView, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.searchBox, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.legend, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspaceCircle, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.drawReviewResult, expected: false },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
+
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: false },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: false },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: false },
+      { groupType: AnnotationGroupType.rectangle, expected: false },
+      { groupType: AnnotationGroupType.polygon, expected: false },
+      { groupType: AnnotationGroupType.arrow, expected: false },
+      { groupType: AnnotationGroupType.dimension, expected: false },
+      { groupType: AnnotationGroupType.circle, expected: false },
+      { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: false },
+      { groupType: AnnotationGroupType.linkedView, expected: false },
+      { groupType: AnnotationGroupType.note, expected: false },
     ].forEach((testCase) => {
       it(`should return ${testCase.expected} for annotations with groupType='${testCase.groupType}'`, () => {
         annotationsFacade.currentAnnotation$ = of({
           annotations: [{ groupType: testCase.groupType }],
-        } as AnnotationGroup);
+        } as AnnotationsState['currentAnnotation']);
 
         createComponent();
 

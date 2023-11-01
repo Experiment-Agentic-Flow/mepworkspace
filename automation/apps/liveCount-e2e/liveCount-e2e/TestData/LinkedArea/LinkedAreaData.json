@@ -1,0 +1,45 @@
+[
+  // Imperial values
+  {
+    "area": "53.97 ft",
+    "movedAnnotationArea": "62.19 ft",
+    "perimeter": "29.87 ft",
+    "movedAnnotationPerimeter": "31.93 ft"
+  },
+
+  // Metric values
+  {
+    "area": "136.02 m",
+    "movedAnnotationArea": "156.72 m",
+    "perimeter": "47.41 m",
+    "movedAnnotationPerimeter": "50.69 m"
+  },
+
+  // Default values
+  {
+    "annotationType": "Area",
+    "layer": "Default",
+    "style": "Default",
+    "linkedState": "Linked",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "fillColor": "#084a91",
+    "outlineColor": "#084a91",
+    "lineStyle": "Solid",
+    "strokeWidth": "3",
+    "transparency": "0%"
+  },
+
+  // Custom values
+  {
+    "annotationType": "Area",
+    "layer": "LCN Auto Layer",
+    "style": "_LCN AUTO STYLE",
+    "linkedState": "Linked",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "fillColor": "#0000ff",
+    "outlineColor": "#ff9900",
+    "lineStyle": "Dashed",
+    "strokeWidth": "10",
+    "transparency": "20%"
+  }
+]

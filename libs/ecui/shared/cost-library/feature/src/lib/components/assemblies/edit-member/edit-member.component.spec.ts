@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
-import { EditMemberComponent } from './edit-member.component';
+import { EditAssemblyMemberComponent } from './edit-member.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { of } from 'rxjs';
@@ -15,9 +15,9 @@ import { AssemblyMember, Item } from '@hcworkspace/ecui/shared/cost-library/data
 import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
 
-describe('EditMemberComponent', () => {
-  let component: EditMemberComponent;
-  let fixture: ComponentFixture<EditMemberComponent>;
+describe('EditAssemblyMemberComponent', () => {
+  let component: EditAssemblyMemberComponent;
+  let fixture: ComponentFixture<EditAssemblyMemberComponent>;
   const units = new UnitOfMeasureAndMetadata();
   let unit = new UnitDto();
   unit.code = 'sqft';
@@ -50,7 +50,7 @@ describe('EditMemberComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
-        EditMemberComponent, 
+        EditAssemblyMemberComponent, 
         BsComponentModalComponent, 
         TabsComponent, 
         TextInputComponent, 
@@ -70,7 +70,7 @@ describe('EditMemberComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(EditMemberComponent);
+    fixture = TestBed.createComponent(EditAssemblyMemberComponent);
     component = fixture.componentInstance;
     component.assemblyMember = new AssemblyMember();
     component.autoSelectGeneralTab = false;
@@ -87,7 +87,7 @@ describe('EditMemberComponent', () => {
     component.assemblyMember = assemblyMember;
     component.setAssemblyMember = assemblyMember;
     component.autoSelectGeneralTab = true;
-    component.setVariables= [];
+    component.set_variables = [];
     component.initializeFromAssemblyMember(assemblyMember);
     fixture.detectChanges();
 

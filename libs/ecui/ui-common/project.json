@@ -1,5 +1,6 @@
 {
   "name": "ecui-ui-common",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/ecui/ui-common/src",
   "projectType": "library",
   "prefix": "twineworkspace",

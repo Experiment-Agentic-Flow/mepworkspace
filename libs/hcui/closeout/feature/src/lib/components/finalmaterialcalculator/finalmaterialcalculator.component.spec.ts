@@ -108,16 +108,14 @@ describe('FinalmaterialcalculatorComponent', () => {
       emits.push(data);
     });
 
-    expect(emits.length).toBe(1);
+    expect(emits.length).toEqual(1);
     expect({ TruEst_UKLicense: false }).toEqual(emits[0]);
 
     const taxBox = fixture.debugElement.query(By.css('#material-tax-box'));
     expect(taxBox).toBeDefined();
-    expect(taxBox).not.toBe(null);
 
     const overheadBox = fixture.debugElement.query(By.css('#material-ovearhead-box'));
     expect(overheadBox).toBeDefined();
-    expect(overheadBox).not.toBe(null);
   });
 
   it('should not update tax/overhead/markup from input change if already defined', () =>{

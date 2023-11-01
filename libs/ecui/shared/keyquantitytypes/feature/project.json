@@ -1,5 +1,6 @@
 {
   "name": "ecui-shared-keyquantitytypes-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/keyquantitytypes/feature/src",
   "prefix": "twineworkspace",
@@ -24,7 +25,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "style": "scss"
     }
   }

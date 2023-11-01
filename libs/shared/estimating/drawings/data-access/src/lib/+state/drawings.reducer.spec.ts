@@ -1,4 +1,3 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -10,20 +9,8 @@ import {
   ConvertDrawingError,
   ConvertDrawingSuccess,
   DeleteDrawingOverlaySuccess,
-  DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
-  DownloadDrawingOverlay,
-  DownloadDrawingOverlayError,
-  DownloadDrawingOverlaySuccess,
-  DownloadDrawings,
-  DownloadDrawingsError,
-  DownloadDrawingsSuccess,
-  DownloadDrawingWithAnnotations,
-  DownloadDrawingWithAnnotationsError,
-  DownloadDrawingWithAnnotationsSuccess,
-  DownloadMultipleDrawingOverlays,
-  DownloadMultipleDrawingOverlaysError,
-  DownloadMultipleDrawingOverlaysSuccess,
+  DeleteDrawingsSuccess,
   DrawingScalesLoaded,
   DrawingsLoaded,
   EditDrawingName,
@@ -70,10 +57,11 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   UnitsOfMeasurementLoaded,
+  UpdateDrawingOverlaySuccess,
   UploadDrawing,
   UploadDrawingSuccess,
 } from './drawings.actions';
-import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
+import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
 describe('Drawings Reducer', () => {
   function createDrawings(id: string, name = '', scale = undefined) {
@@ -92,23 +80,40 @@ describe('Drawings Reducer', () => {
   });
 
   describe('valid Drawings actions ', () => {
-    it('EffectsInit - should remove the drawing conversion list', () => {
-      const state = { convertingList: [{}] };
-      const result = drawingsReducer(<any>state, new EffectsInit());
+    describe('EffectsInit', () => {
+      it('should remove the drawing conversion list', () => {
+        const state = { convertingList: [{}] } as DrawingsState;
+        const result = drawingsReducer(state, new EffectsInit());
 
-      expect(result.convertingList).toEqual([]);
-    });
+        expect(result.convertingList).toEqual([]);
+      });
 
-    it('EffectsInit - should reset busy', () => {
-      const state = { busy: true };
-      const result = drawingsReducer(<any>state, new EffectsInit());
+      it('should reset busy', () => {
+        const state = { busy: true } as DrawingsState;
+        const result = drawingsReducer(state, new EffectsInit());
 
-      expect(result.busy).toBe(false);
+        expect(result.busy).toBe(false);
+      });
+
+      it('should set missing properties to initial state, but not ones that already have values', () => {
+        const state = {
+          // initial active sort would be by name, expecting this not to be applied
+          activeSort: { sortBy: 'drawingStatus', sortOrder: 'desc' },
+        } as DrawingsState;
+
+        const result = drawingsReducer(state, new EffectsInit());
+
+        expect(result.activeSort).toBe(state.activeSort);
+        expect(result.activeSort).toEqual({ sortBy: 'drawingStatus', sortOrder: 'desc' });
+      });
     });
 
     it('SaveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
       const state = { convertingList: [] };
-      const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id'));
+      const result = drawingsReducer(
+        <any>state,
+        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id')
+      );
 
       expect(result.convertingList).toEqual(
         jasmine.arrayContaining(<Drawing[]>[
@@ -607,11 +612,18 @@ describe('Drawings Reducer', () => {
       expect(result.convertingList).toEqual([]);
     });
 
-    it('LoadDrawings - should clear the selected scale id ', () => {
-      const state = { selectedDrawingScaleId: 'abc' };
-      const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
-      expect(result.selectedDrawingScaleId).toBeFalsy();
-      expect(result.selectedDrawingIds).toEqual([]);
+    describe('LoadDrawings', () => {
+      it('should clear the selected scale id ', () => {
+        const drawings = [
+          { id: 'drawing-1', order: 1, rotation: 0 },
+          { id: 'drawing-2', order: 2, rotation: 0 },
+          { id: 'drawing-3', order: 3, rotation: 0 },
+        ];
+        const state = { selectedDrawingScaleId: 'abc', drawingsList: drawings };
+        const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
+        expect(result.selectedDrawingScaleId).toBeFalsy();
+        expect(result.selectedDrawingIds).toEqual([]);
+      });
     });
 
     it('SelectDrawing - should set the selectedId and clear selectedDrawingScaleId', () => {
@@ -1299,13 +1311,13 @@ describe('Drawings Reducer', () => {
 
   describe('getDrawingsWithAnnotationsSuccess', () => {
     it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
-      const mockdrawingsWithAnnotations: string[] = ['1', '2'];
+      const mockDrawingsWithAnnotations: string[] = ['1', '2'];
       initialState.drawingsList = [
         <any>{ id: '1', hasAnnotations: false },
         <any>{ id: '2', hasAnnotations: false },
         <any>{ id: '3', hasAnnotations: true },
       ];
-      const action = new GetDrawingsWithAnnotationsSuccess(mockdrawingsWithAnnotations);
+      const action = new GetDrawingsWithAnnotationsSuccess(mockDrawingsWithAnnotations);
       const result: DrawingsState = drawingsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.drawingsList).toEqual(<any>[
@@ -1314,6 +1326,19 @@ describe('Drawings Reducer', () => {
         { id: '3', hasAnnotations: false },
       ]);
       expect(result.isLoadDrawingsWithAnnotationsSuccess).toBe(true);
+    });
+
+    it('should return the same reference for drawingList if it is not changed', () => {
+      initialState.drawingsList = [
+        <any>{ id: '1', hasAnnotations: false },
+        <any>{ id: '2', hasAnnotations: false },
+        <any>{ id: '3', hasAnnotations: false },
+      ];
+
+      const action = new GetDrawingsWithAnnotationsSuccess([]);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.drawingsList).toBe(initialState.drawingsList);
     });
   });
 
@@ -1367,63 +1392,6 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('downloadDrawings', () => {
-    it('should set busy to true', () => {
-      const drawingIds = ['drawing-1'];
-      const action = new DownloadDrawings(drawingIds);
-      const state: DrawingsState = <DrawingsState>{ busy: false };
-      const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.busy).toBe(true);
-    });
-  });
-
-  describe('downloadDrawingsSuccess', () => {
-    it('should set busy to false', () => {
-      const action = new DownloadDrawingsSuccess();
-      const state: DrawingsState = <DrawingsState>{ busy: true };
-      const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.busy).toBe(false);
-    });
-  });
-
-  describe('downloadDrawingsError', () => {
-    it('should set busy to false', () => {
-      const action = new DownloadDrawingsError();
-      const state: DrawingsState = <DrawingsState>{ busy: true };
-      const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.busy).toBe(false);
-    });
-  });
-
-  describe('downloadDrawingWithAnnotations', () => {
-    it('should set busy to true', () => {
-      const action = new DownloadDrawingWithAnnotations('drawing-id', [
-        { id: 'annotation-group-id' } as AnnotationGroup,
-      ]);
-      const state: DrawingsState = <DrawingsState>{ busy: false };
-      const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.busy).toBe(true);
-    });
-  });
-
-  describe('downloadDrawingWithAnnotationsSuccess', () => {
-    it('should set busy to false', () => {
-      const action = new DownloadDrawingWithAnnotationsSuccess();
-      const state: DrawingsState = <DrawingsState>{ busy: true };
-      const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.busy).toBe(false);
-    });
-  });
-
-  describe('downloadDrawingWithAnnotationsError', () => {
-    it('should set busy to false', () => {
-      const action = new DownloadDrawingWithAnnotationsError();
-      const state: DrawingsState = <DrawingsState>{ busy: true };
-      const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.busy).toBe(false);
-    });
-  });
-
   describe('SetDrawingsListFilterText', () => {
     it('should set drawingsListFilterText in state', () => {
       const action = new SetDrawingsListFilterText('searchText');
@@ -1454,11 +1422,11 @@ describe('Drawings Reducer', () => {
 
   describe('SaveAndSwapDrawingOverlaySuccess', () => {
     it('should set the list of overlays for the estimate', () => {
-      const action = new SaveAndSwapDrawingOverlaySuccess(<any>[{ id: '789456' },{ id: '56781' }]);
-      const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [{id: "12345"}] };
+      const action = new SaveAndSwapDrawingOverlaySuccess(<any>[{ id: '789456' }, { id: '56781' }]);
+      const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [{ id: '12345' }] };
       const result: DrawingsState = drawingsReducer(state, action);
 
-      expect(result.drawingOverlayList).toEqual(<any>[{ id: '789456' },{ id: '56781' }]);
+      expect(result.drawingOverlayList).toEqual(<any>[{ id: '789456' }, { id: '56781' }]);
     });
   });
 
@@ -1488,21 +1456,50 @@ describe('Drawings Reducer', () => {
 
   describe('ReplaceDrawingOverlaySuccess', () => {
     it('should replace the overlay that has the same initial and revised drawing ida overlay from state', () => {
-      const action = new ReplaceDrawingOverlaySuccess( { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay);
+      const action = new ReplaceDrawingOverlaySuccess({
+        id: '789',
+        name: 'fake_new',
+        initialDrawingId: 'DRAW_1',
+        revisedDrawingId: 'DRAW_2',
+      } as DrawingOverlay);
       const state: DrawingsState = <DrawingsState>{
         drawingOverlayList: [
-          { id: '123', name: 'fake', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+          { id: '123', name: 'fake', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
           { id: '456', name: 'fake-2' } as DrawingOverlay,
         ],
       };
       const result: DrawingsState = drawingsReducer(state, action);
 
-      expect(result.drawingOverlayList).toEqual( [
+      expect(result.drawingOverlayList).toEqual([
         { id: '456', name: 'fake-2' } as DrawingOverlay,
-        { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+        { id: '789', name: 'fake_new', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
       ]);
     });
   });
+
+  describe('UpdateDrawingOverlaySuccess', () => {
+    it('should update the overlay that has the same id overlay from state', () => {
+      const action = new UpdateDrawingOverlaySuccess({
+        id: '789',
+        name: 'fake_new',
+        initialDrawingId: 'DRAW_1',
+        revisedDrawingId: 'DRAW_2',
+      } as DrawingOverlay);
+      const state: DrawingsState = <DrawingsState>{
+        drawingOverlayList: [
+          { id: '789', name: 'fake', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
+          { id: '456', name: 'fake-2' } as DrawingOverlay,
+        ],
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingOverlayList).toEqual([
+        { id: '789', name: 'fake_new', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
+        { id: '456', name: 'fake-2' } as DrawingOverlay,
+      ]);
+    });
+  });
+
   describe('DeleteDrawingOverlaySuccess', () => {
     it('should remove the deleted overlay from state', () => {
       const action = new DeleteDrawingOverlaySuccess('456');
@@ -1515,78 +1512,6 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingOverlayList).toEqual([<any>{ id: '123', name: 'fake' }]);
-    });
-  });
-
-  describe('DownloadDrawingOverlay', () => {
-    it('should set isDownloadDrawingOverlayInProgress to true ', () => {
-      const action = new DownloadDrawingOverlay(null);
-      const state: DrawingsState = <DrawingsState>{
-        isDownloadDrawingOverlayInProgress: false
-      };
-      const result: DrawingsState = drawingsReducer(state, action);
-
-      expect(result.isDownloadDrawingOverlayInProgress).toBe(true);
-    });
-  });
-
-  describe('DownloadDrawingOverlaySuccess', () => {
-    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
-      const action = new DownloadDrawingOverlaySuccess();
-      const state: DrawingsState = <DrawingsState>{
-        isDownloadDrawingOverlayInProgress: true
-      };
-      const result: DrawingsState = drawingsReducer(state, action);
-
-      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
-    });
-  });
-
-  describe('DownloadDrawingOverlayError', () => {
-    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
-      const action = new DownloadDrawingOverlayError(null);
-      const state: DrawingsState = <DrawingsState>{
-        isDownloadDrawingOverlayInProgress: true
-      };
-      const result: DrawingsState = drawingsReducer(state, action);
-
-      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
-    });
-  });
-
-  describe('DownloadMultipleDrawingOverlays', () => {
-    it('should set isDownloadDrawingOverlayInProgress to true ', () => {
-      const action = new DownloadMultipleDrawingOverlays(null);
-      const state: DrawingsState = <DrawingsState>{
-        isDownloadDrawingOverlayInProgress: false
-      };
-      const result: DrawingsState = drawingsReducer(state, action);
-
-      expect(result.isDownloadDrawingOverlayInProgress).toBe(true);
-    });
-  });
-
-  describe('DownloadMultipleDrawingOverlaysSuccess', () => {
-    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
-      const action = new DownloadMultipleDrawingOverlaysSuccess();
-      const state: DrawingsState = <DrawingsState>{
-        isDownloadDrawingOverlayInProgress: true
-      };
-      const result: DrawingsState = drawingsReducer(state, action);
-
-      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
-    });
-  });
-
-  describe('DownloadMultipleDrawingOverlaysError', () => {
-    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
-      const action = new DownloadMultipleDrawingOverlaysError(null);
-      const state: DrawingsState = <DrawingsState>{
-        isDownloadDrawingOverlayInProgress: true
-      };
-      const result: DrawingsState = drawingsReducer(state, action);
-
-      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
     });
   });
 });

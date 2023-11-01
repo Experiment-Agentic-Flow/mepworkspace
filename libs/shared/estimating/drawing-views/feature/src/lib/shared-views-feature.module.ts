@@ -3,10 +3,11 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annota
 import { CommonModule } from '@angular/common';
 import { ViewsPanelComponent } from './components/views-panel/views-panel.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -17,16 +18,14 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     FormsModule,
     ReactiveFormsModule,
     NgxTrimDirectiveModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [ViewsPanelComponent],
   exports: [ViewsPanelComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

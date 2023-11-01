@@ -1,7 +1,13 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  NoteAnnotation,
+  SCALE_TO_BE_CALIBRATED_ID,
+  WorkspaceAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -11,6 +17,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { AnnotationDetailsComponent } from './annotation-details.component';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
@@ -36,8 +43,6 @@ describe('AnnotationDetailsComponent', () => {
       countedValueByAnnotationId$: EMPTY,
       currentAdderOrElevationValue$: EMPTY,
       currentAnnotation$: EMPTY,
-      currentAnnotationQuantities$: EMPTY,
-      currentLineItemQuantity$: EMPTY,
       drawingCompareMatrix$: EMPTY,
       selectedAnnotationSegmentsCount$: EMPTY,
       selectedAnnotationGroup$: EMPTY,
@@ -82,6 +87,29 @@ describe('AnnotationDetailsComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
+  describe('adderInfo$', () => {
+    it('should be used to display list of adder info', () => {
+      stateService.selectedDrawing$ = of({
+        id: 'drawing-id',
+        scale: { id: 'scale-id', drawingUoM: { abbreviation: 'ft' } },
+      } as Drawing);
+      annotationsFacade.selectedGroupAdderInfo$ = of({
+        adders: [
+          { value: 20, count: 3 },
+          { value: 15, count: 1 },
+        ],
+        countedLengthWithoutAdders: 23.46,
+      });
+
+      createComponent();
+      expect(component.adderInfo$).toBe(annotationsFacade.selectedGroupAdderInfo$);
+
+      const innerText = (fixture.nativeElement as HTMLElement).innerText;
+      expect(innerText).toContain('3 @ 20 ft = 60 ft');
+      expect(innerText).toContain('1 @ 15 ft = 15 ft');
+    });
+  });
+
   it('should get annotationDetails on ngOnInit()', () => {
     const data = {
       id: '123',
@@ -96,7 +124,7 @@ describe('AnnotationDetailsComponent', () => {
     expect(component.annotationGroupDetails).toEqual(data);
   });
 
-  it('should get annotationCount on ngOnInit()', () => {
+  it('should get annotationCount on ngOnInit()', (done) => {
     annotationsFacade.annotationCount$ = of({
       counted: 2,
       totalCount: 2,
@@ -106,10 +134,11 @@ describe('AnnotationDetailsComponent', () => {
 
     annotationsFacade.annotationCount$.subscribe((data) => {
       expect(component.annotationCount).toEqual(data);
+      done();
     });
   });
 
-  it('should get selectedAnnotationSegmentsCount on ngOnInit()', () => {
+  it('should get selectedAnnotationSegmentsCount on ngOnInit()', (done) => {
     annotationsFacade.selectedAnnotationSegmentsCount$ = of({
       countedSegments: 2,
       totalCount: 2,
@@ -119,11 +148,12 @@ describe('AnnotationDetailsComponent', () => {
 
     annotationsFacade.selectedAnnotationSegmentsCount$.subscribe((data) => {
       expect(component.annotationSegmentsCount).toEqual(data);
+      done();
     });
   });
 
   describe('selectedDrawing$', () => {
-    it('should get selectedDrawing on ngOnInit()', () => {
+    it('should get selectedDrawing on ngOnInit()', (done) => {
       stateService.selectedDrawing$ = of(<any>{
         id: '123',
         scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } },
@@ -131,12 +161,13 @@ describe('AnnotationDetailsComponent', () => {
 
       createComponent();
 
-      stateService.selectedDrawing$.subscribe((data) => {
+      stateService.selectedDrawing$.subscribe(() => {
         expect(component.annotationLengthUom).toEqual('cm');
+        done();
       });
     });
 
-    it('should return undefined when drawing does not having UOM', () => {
+    it('should return undefined when drawing does not having UOM', (done) => {
       stateService.selectedDrawing$ = of(<any>{
         id: '123',
         scale: { id: 'id' },
@@ -144,30 +175,33 @@ describe('AnnotationDetailsComponent', () => {
 
       createComponent();
 
-      stateService.selectedDrawing$.subscribe((data) => {
+      stateService.selectedDrawing$.subscribe(() => {
         expect(component.annotationLengthUom).toBeUndefined();
+        done();
       });
     });
 
-    it('should return undefined when drawing does not having scale', () => {
+    it('should return undefined when drawing does not having scale', (done) => {
       stateService.selectedDrawing$ = of(<any>{
         id: '123',
       });
 
       createComponent();
 
-      stateService.selectedDrawing$.subscribe((data) => {
+      stateService.selectedDrawing$.subscribe(() => {
         expect(component.annotationLengthUom).toBeUndefined();
+        done();
       });
     });
 
-    it('should return undefined when drawing is null', () => {
+    it('should return undefined when drawing is null', (done) => {
       stateService.selectedDrawing$ = of(undefined);
 
       createComponent();
 
-      stateService.selectedDrawing$.subscribe((data) => {
+      stateService.selectedDrawing$.subscribe(() => {
         expect(component.annotationLengthUom).toBeUndefined();
+        done();
       });
     });
   });
@@ -201,7 +235,7 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('selectedAnnotationGroup$ should set detail scale and label value of workspace', () => {
+  it('selectedAnnotationGroup$ should set detail scale and label value of workspace', (done) => {
     const mockDetailScale = { name: '1: 100' };
     const mockAnnotations = [{ detailScale: mockDetailScale, label: 'workspace 1' }];
     annotationsFacade.selectedAnnotationGroup$ = of(<any>{
@@ -214,13 +248,15 @@ describe('AnnotationDetailsComponent', () => {
 
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
       expect(component.annotationGroupDetails).toEqual(data);
-      const detailScale: Scale = data.annotations[0].detailScale as any;
+      const workspace = data.annotations[0] as WorkspaceAnnotation;
+      const detailScale = workspace.detailScale;
       expect(component.detailScale.value).toEqual(detailScale.name);
-      expect(component.label.value).toBe(data.annotations[0].label);
+      expect(component.label.value).toBe(workspace.label);
+      done();
     });
   });
 
-  it('selectedAnnotationGroup$ should set undefined to detail scale and label value if annotations values are undefined', () => {
+  it('selectedAnnotationGroup$ should set undefined to detail scale and label value if annotations values are undefined', (done) => {
     const mockAnnotations = [{ detailScale: undefined, label: undefined }];
     annotationsFacade.selectedAnnotationGroup$ = of(<any>{
       id: '123',
@@ -231,18 +267,21 @@ describe('AnnotationDetailsComponent', () => {
     createComponent();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
-      expect(component.detailScale.value).toEqual(data.annotations[0].detailScale);
-      expect(component.label.value).toEqual(data.annotations[0].label);
+      const workspace = data.annotations[0] as WorkspaceAnnotation;
+      expect(component.detailScale.value).toEqual(workspace.detailScale);
+      expect(component.label.value).toEqual(workspace.label);
+      done();
     });
   });
 
-  it('selectedAnnotationGroup$ should not set detail scale and label if annotationGroupDetails is null', () => {
+  it('selectedAnnotationGroup$ should not set detail scale and label if annotationGroupDetails is null', (done) => {
     annotationsFacade.selectedAnnotationGroup$ = of(null);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
+    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
       expect(component.detailScale.value).toEqual(null);
+      done();
     });
   });
 
@@ -250,7 +289,7 @@ describe('AnnotationDetailsComponent', () => {
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
       user: { id: 'id', name: 'test' },
-      annotations: [{ customDescription: 'inputTestAnnotation' }],
+      annotations: [{}],
       customDescription: 'inputTestAnnotationGroup',
     } as AnnotationGroup);
 
@@ -266,7 +305,7 @@ describe('AnnotationDetailsComponent', () => {
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
       user: { id: 'id', name: 'test' },
-      annotations: [{ customDescription: null }],
+      annotations: [{}],
       customDescription: null,
     } as AnnotationGroup);
 
@@ -278,7 +317,7 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('selectedAnnotationGroup$ should set text when grouptype is stickyNote ', () => {
+  it('selectedAnnotationGroup$ should set text when grouptype is stickyNote ', (done) => {
     const mockAnnotations = [{ text: 'text data', groupType: AnnotationsConstants.GROUP_TYPE.stickyNote }];
     annotationsFacade.selectedAnnotationGroup$ = of(<any>{
       id: '123',
@@ -289,7 +328,9 @@ describe('AnnotationDetailsComponent', () => {
     createComponent();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
-      expect(component.text.value).toBe(data.annotations[0].text);
+      const note = data.annotations[0] as NoteAnnotation;
+      expect(component.text.value).toBe(note.text);
+      done();
     });
   });
 
@@ -334,7 +375,7 @@ describe('AnnotationDetailsComponent', () => {
 
   it('annotationType$ should return type of the annotation', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationGroupType$ = of('rectangleWorkspace');
+    annotationsFacade.annotationGroupType$ = of(AnnotationGroupType.rectangularWorkspace);
 
     createComponent();
 
@@ -377,7 +418,7 @@ describe('AnnotationDetailsComponent', () => {
   });
 
   describe('countedValueByAnnotationId$', () => {
-    it('should get includeInCount', () => {
+    it('should get includeInCount', (done) => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.selectedAnnotationId$ = of(<any>{
         selectedAnnotationId: '123',
@@ -391,11 +432,12 @@ describe('AnnotationDetailsComponent', () => {
       annotationsFacade.selectedAnnotationId$.subscribe(() => {
         annotationsFacade.countedValueByAnnotationId$.subscribe((counted) => {
           expect(component.includeInCount).toEqual(counted);
+          done();
         });
       });
     });
 
-    it('should get includeInCount as false when all annotations are uncounted', () => {
+    it('should get includeInCount as false when all annotations are uncounted', (done) => {
       annotationsFacade.selectedAnnotationId$ = of(<any>{
         selectedAnnotationId: '123',
         user: { id: 'id', name: 'test' },
@@ -407,19 +449,21 @@ describe('AnnotationDetailsComponent', () => {
       component.annotationCount = { counted: 0, totalCount: 2 };
 
       annotationsFacade.selectedAnnotationId$.subscribe(() => {
-        annotationsFacade.countedValueByAnnotationId$.subscribe((counted) => {
+        annotationsFacade.countedValueByAnnotationId$.subscribe(() => {
           expect(component.includeInCount).toBeFalsy();
+          done();
         });
       });
     });
 
-    it('should get includeInCount as null when selectedAnnotationId is null', () => {
+    it('should get includeInCount as null when selectedAnnotationId is null', (done) => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.selectedAnnotationId$ = of(null);
       annotationsFacade.countedValueByAnnotationId$ = of(true);
 
       annotationsFacade.selectedAnnotationId$.subscribe((id) => {
         expect(id).toBeNull();
+        done();
       });
     });
   });
@@ -445,7 +489,7 @@ describe('AnnotationDetailsComponent', () => {
   });
 
   describe('selectedAnnotationSegmentDetails$', () => {
-    it('should set details of selected annotation segment', () => {
+    it('should set details of selected annotation segment', (done) => {
       const mockAnnotationSegmentDetails = { annotation: {}, includeInLength: true };
       annotationsFacade.selectedAnnotationSegmentDetails$ = of(<any>mockAnnotationSegmentDetails);
 
@@ -454,18 +498,20 @@ describe('AnnotationDetailsComponent', () => {
       annotationsFacade.selectedAnnotationSegmentDetails$.subscribe((data) => {
         expect(component.selectedAnnotationSegment).toEqual(data.annotation);
         expect(component.includeInLength).toEqual(data.includeInLength);
+        done();
       });
     });
 
-    it('should set undefined if selected annotation segment value is undefined', () => {
+    it('should set undefined if selected annotation segment value is undefined', (done) => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.selectedAnnotationSegmentDetails$ = of(undefined);
 
       createComponent();
 
-      annotationsFacade.selectedAnnotationSegmentDetails$.subscribe((data) => {
+      annotationsFacade.selectedAnnotationSegmentDetails$.subscribe(() => {
         expect(component.selectedAnnotationSegment).toBeUndefined();
         expect(component.includeInLength).toBeFalsy();
+        done();
       });
     });
   });
@@ -545,7 +591,7 @@ describe('AnnotationDetailsComponent', () => {
   describe('canApplyCustomDescription', () => {
     [true, false].forEach((isTakeoff) => {
       it(`should ${isTakeoff ? 'allow' : 'NOT allow'} description section in side panel`, (done) => {
-        (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(isTakeoff);
+        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(isTakeoff);
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
           annotations: [{}],

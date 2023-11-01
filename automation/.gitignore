@@ -408,5 +408,6 @@ FodyWeavers.xsd
 DevEnv.json
 StgEnv.json
 LocalEnv.json
-AppExecutionEnv.json
+#Stopped ignoring AppExecutionEnv.json so azure file changes will be picked up, however, note that this will not impact non azure tests
+#AppExecutionEnv.json
 appsettings.localhost.json

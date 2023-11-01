@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { Dimension, Gauge, Metal, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Material, Shape, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('Hvac standards Selectors', () => {
   describe('getSelectedShopId', () => {
@@ -62,8 +62,8 @@ describe('Hvac standards Selectors', () => {
   describe('getGauges', () => {
     it('should return the gauges', () => {
       const gauges: Gauge[] = [
-        { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-        { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+        { 'id': 'gauge1Id', 'label': 16, 'cost': 1.00, 'weight': 1.00, },
+        { 'id': 'gauge2Id', 'label': 18, 'cost': 2.00, 'weight': 2.00, },
       ];
       const storeState = {
         'hvac-standards': {
@@ -75,27 +75,27 @@ describe('Hvac standards Selectors', () => {
     });
   });
 
-  describe('getMetals', () => {
-    it('should return the metals', () => {
-      const metals: Metal[] = [
-        { metalId: 'metalId1', name: 'Metal 1' },
-        { metalId: 'metalId2', name: 'Metal 2' },
+  describe('getMaterials', () => {
+    it('should return the materials', () => {
+      const materials: Material[] = [
+        { id: 'materialId1', name: 'Material 1' },
+        { id: 'materialId2', name: 'Material 2' },
       ];
       const storeState = {
         'hvac-standards': {
-          metals: metals
+          materials: materials
         }
       };
-      const result = hvacStandardsQuery.getMetals(storeState);
-      expect(result).toEqual(metals);
+      const result = hvacStandardsQuery.getMaterials(storeState);
+      expect(result).toEqual(materials);
     });
   });
 
   describe('getDimensions', () => {
     it('should return the dimensions', () => {
       const dimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-        { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { id: 'dimensionId1', longSideDimension: 1, gaugeLabel: 16, shape: Shape.Rectangular },
+        { id: 'dimensionId2', longSideDimension: 2, gaugeLabel: 16, shape: Shape.Rectangular },
       ];
       const storeState = {
         'hvac-standards': {
@@ -107,11 +107,24 @@ describe('Hvac standards Selectors', () => {
     });
   });
 
+  describe('getIsSpinnerVisible', () => {
+    it('should return isSpinnerVisible', () => {
+      const isSpinnerVisible = true;
+      const storeState = {
+        'hvac-standards': {
+          isSpinnerVisible: isSpinnerVisible
+        }
+      };
+      const result = hvacStandardsQuery.getIsSpinnerVisible(storeState);
+      expect(result).toEqual(isSpinnerVisible);
+    });
+  });
+
   describe('getStandards', () => {
     it('should return the standards', () => {
-      const standards: Standard[] = [
-        { standardId: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }] },
-        { standardId: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }] },
+      const standards: UiStandard[] = [
+        { id: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', id: 'pressureClassId1' }] },
+        { id: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', id: 'pressureClassId2' }] },
       ];
       const storeState = {
         'hvac-standards': {
@@ -120,6 +133,19 @@ describe('Hvac standards Selectors', () => {
       };
       const result = hvacStandardsQuery.getStandards(storeState);
       expect(result).toEqual(standards);
+    });
+  });
+
+  describe('getSelectedProjectId', () => {
+    it('should return the selected project id', () => {
+      const selectedProjectId = 'selectedProjectId';
+      const storeState = {
+        'hvac-standards': {
+          selectedProjectId: selectedProjectId
+        }
+      };
+      const result = hvacStandardsQuery.getSelectedProjectId(storeState);
+      expect(result).toEqual(selectedProjectId);
     });
   });
 });

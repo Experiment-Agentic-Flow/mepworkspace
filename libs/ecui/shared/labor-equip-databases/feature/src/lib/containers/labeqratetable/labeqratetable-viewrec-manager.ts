@@ -9,7 +9,8 @@ import {
   UndoableChangeAddRecord,
   UndoableChangeDeleteRecord,
   TrackableChange,
-  FieldUtils
+  FieldUtils,
+  ValueToText
 } from "@hcworkspace/ecui/utils-common";
 import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
 import { DataType, FormatValue } from "@hcworkspace/ecui/utils-common";
@@ -340,7 +341,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     value: any,
     fieldName: string,
     dataType: DataType,
-    format: string
+    format: string,
+    valueToTextMap: ValueToText[]
   ) => string;
 
   public fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
@@ -388,7 +390,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     this.fieldChangeCheckerRequiresRetotal = (dataItem: LabEqRateTableMemberRow, fieldName: string) => false;
     this.batchChangeBegin = (arg1, arg2) => this.doBatchChangeBegin(arg1, arg2);
     this.batchChangeEnd = (arg1, arg2) => this.doBatchChangeEnd(arg1, arg2);
-    this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString) => this.formatFieldValue(dataItem, value, fieldName, dataType, formatString);
+    this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString, valueToTextMap) => this.formatFieldValue(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
     this.fieldValueStyler = (row, value, fieldName, dataType) => this.styleFieldValue(row, value, fieldName, dataType);
   }
 
@@ -464,7 +466,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     value: any,
     fieldName: string,
     dataType: DataType,
-    formatString: string
+    formatString: string,
+    valueToTextMap: ValueToText[]    
   ): string {
     let text: string;
     const row = dataItem as LabEqRateTableMemberRow;

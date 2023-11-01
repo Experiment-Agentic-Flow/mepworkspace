@@ -1,0 +1,23 @@
+import { Component, Input } from "@angular/core";
+import { BaseCellTemplateComponent, MEPExtensionMethods } from "@hcworkspace/shared/user-interface/mep-grid";
+import { TranslocoService } from "@ngneat/transloco";
+
+@Component({
+  selector: 'alternates-grouping-template',
+  templateUrl: './alternates-grouping-template.component.html',
+  styleUrls: ['./alternates-grouping-template.component.scss'],
+})
+export class AlternatesGroupingTemplateComponent extends BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
+
+  constructor(private translocoService: TranslocoService) {
+    super();
+  }
+
+  displayItemSummary = (rowData) => {
+    const item = rowData.data.items ? rowData.data.items[0] : { groupAlternate: rowData.key[0] };
+
+    return item.groupAlternate ? [item.groupAlternate] : this.translocoService.translateObject('distributorPricing.notAlternate');
+  };
+}

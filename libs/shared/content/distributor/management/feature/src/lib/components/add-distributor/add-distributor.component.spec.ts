@@ -10,14 +10,14 @@ import { DialogService } from '@ngneat/dialog';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { HttpErrorResponse } from '@angular/common/http';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
 
 @Directive({ selector: '[formGroup]' })
@@ -119,18 +119,6 @@ describe('AddDistributorComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('no-data-available');
-    });
-
-    it('should add id and class for grid toolbar', () => {
-      const fixture = TestBed.createComponent(AddDistributorComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const args = <any>{ toolbarOptions: { elementAttr: {} } };
-      mepGrid.gridOptions.onToolbarPreparing(args);
-
-      expect(args.toolbarOptions.elementAttr.id).toEqual('distributorsGridToolbar');
-      expect(args.toolbarOptions.elementAttr.class).toEqual('mep-toolbar');
     });
   });
 
@@ -494,20 +482,38 @@ describe('AddDistributorComponent', () => {
       spyOn(translocoService, 'translate').and.callFake((key) => {
         let translatedValue;
         switch (key) {
-          case `${scopeName}.addDistributors.within1Mile`:
+          case `${featureScopeName}.addDistributors.within1Mile`:
             translatedValue = '1 mile';
             break;
-          case `${scopeName}.addDistributors.within5Miles`:
+          case `${featureScopeName}.addDistributors.within5Miles`:
             translatedValue = '5 miles';
             break;
-          case `${scopeName}.addDistributors.within10Miles`:
+          case `${featureScopeName}.addDistributors.within10Miles`:
             translatedValue = '10 miles';
             break;
-          case `${scopeName}.addDistributors.within15Miles`:
+          case `${featureScopeName}.addDistributors.within15Miles`:
             translatedValue = '15 miles';
             break;
-          case `${scopeName}.addDistributors.anyDistance`:
-            translatedValue = 'any distance';
+          case `${featureScopeName}.addDistributors.within20Miles`:
+            translatedValue = '20 miles';
+            break;
+          case `${featureScopeName}.addDistributors.within50Miles`:
+            translatedValue = '50 miles';
+            break;
+          case `${featureScopeName}.addDistributors.within100Miles`:
+            translatedValue = '100 miles';
+            break;
+          case `${featureScopeName}.addDistributors.within150Miles`:
+            translatedValue = '150 miles';
+            break;
+          case `${featureScopeName}.addDistributors.within200Miles`:
+            translatedValue = '200 miles';
+            break;
+          case `${featureScopeName}.addDistributors.within350Miles`:
+            translatedValue = '350 miles';
+            break;
+          case `${featureScopeName}.addDistributors.within500Miles`:
+            translatedValue = '500 miles';
             break;
         }
 
@@ -522,7 +528,13 @@ describe('AddDistributorComponent', () => {
       expect(component.ngOptions.get(1).value.description).toEqual('5 miles');
       expect(component.ngOptions.get(2).value.description).toEqual('10 miles');
       expect(component.ngOptions.get(3).value.description).toEqual('15 miles');
-      expect(component.ngOptions.get(4).value.description).toEqual('any distance');
+      expect(component.ngOptions.get(4).value.description).toEqual('20 miles');
+      expect(component.ngOptions.get(5).value.description).toEqual('50 miles');
+      expect(component.ngOptions.get(6).value.description).toEqual('100 miles');
+      expect(component.ngOptions.get(7).value.description).toEqual('150 miles');
+      expect(component.ngOptions.get(8).value.description).toEqual('200 miles');
+      expect(component.ngOptions.get(9).value.description).toEqual('350 miles');
+      expect(component.ngOptions.get(10).value.description).toEqual('500 miles');
     });
   });
 });

@@ -1,4 +1,4 @@
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -22,11 +22,8 @@ export abstract class StateService {
   abstract activeDrawingScale$: Observable<Scale>;
   abstract currentDrawingScale$: Observable<any>;
   abstract enableAddersElevation$: Observable<boolean>;
-  abstract enableUnlinkedFeature$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
-  abstract activeStyleId$: Observable<string>;
   abstract canvasSettings$: Observable<CanvasSettings>;
-  abstract activeLayerId$: Observable<string>;
   abstract selectedSearchId$: Observable<string>;
   abstract isMetric$: Observable<boolean>;
   abstract activeDrawingSearches$: Observable<SearchResult[]>;
@@ -35,14 +32,12 @@ export abstract class StateService {
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract drawingsListFilterText$: Observable<string>;
-  abstract isIndustrySelectionEnabled$: Observable<boolean>;
+
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
   abstract loadAllScales();
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
-  abstract setActiveStyle(styleId: string);
-  abstract setActiveLayer(layerId: string);
   abstract setSelectedSearchId(searchId: string);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract updateCounts(drawingUrl: string, counts: Count[]);
@@ -50,7 +45,5 @@ export abstract class StateService {
   abstract createLinkedView(openingLink: View, closingLink: View);
   abstract loadViewsForEstimate(estimateId);
   abstract getDrawingsForEstimate(estimateId: string);
-  abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
-  abstract renameDrawing(drawingId: string, newName: string, oldName: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
 }

@@ -1,12 +1,11 @@
-
+using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.Jobs;
+using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
-using liveCount_e2e.Pages.Jobs;
-using liveCount_e2e.Helper;
-using TechTalk.SpecFlow;
 using System;
+using TechTalk.SpecFlow;
 using Xunit;
-using MEP.automation.core.Pages;
 
 namespace liveCount_e2e.Steps.DrawingUploadSteps
 {
@@ -39,7 +38,10 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _jobsHelper.DeleteAllJobs();
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        _jobsHelper.DeleteAllJobs();
+      }
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
       _jobsPage.IsFirstJobDisplayed();
@@ -47,17 +49,10 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       _jobsPage.DoubleClickFirstJobDisplayed();
     }
 
-    [When(@"the estimator uploads a (.*)")]
-    public void WhenTheEstimatorUploadsA(string drawingFileName, FileExtension extensionFile)
+    [Then(@"the single page drawing populates the drawings list")]
+    public void ThenTheSinglePageDrawingPopulatesTheDrawingsList()
     {
-      _drawingsHelper.UploadAnyDrawing(drawingFileName, extensionFile);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawingFileName);
-    }
-
-    [Then(@"the named (.*) populates the drawings list")]
-    public void ThenTheNamedPopulatesTheDrawingsList(string drawing)
-    {
-      Assert.Equal(drawing, _drawingsPage.ReturnTextDrawingName(0));
+      Assert.Equal("SinglePage", _drawingsPage.ReturnTextDrawingName(0));
     }
 
     [Then(@"the uploaded date is defined")]
@@ -71,7 +66,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     [Then(@"the named drawings populate the drawings list")]
     public void ThenTheNamedDrawingsPopulateTheDrawingsList()
     {
-      string[] ExpectedDrawingNames = { "4Page Page 1", "4Page Page 2", "4Page Page 3", "4Page Page 4" };
+      string[] ExpectedDrawingNames = { "MultiPageDrawing1", "MultiPageDrawing2", "MultiPageDrawing3", "MultiPageDrawing4" };
       Assert.Equal(ExpectedDrawingNames, _drawingsHelper.ReturnTextActualDrawingNames());
     }
 

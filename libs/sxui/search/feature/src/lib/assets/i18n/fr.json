@@ -1,0 +1,35 @@
+{
+  "search": {
+    "addButton": "Add items(s)",
+    "addBomLineFailed": "Adding BOM Items Failed",
+    "addBomLineSuccess": "Successfully added item(s) to the BOM",
+    "addTooltipDisabledText": "Select item(s) to add to BOM",
+    "addTooltipEnabledText": "Add item(s) to BOM"
+  },
+  "resultFilters": {
+    "componentName": "Dimension",
+    "manufacturerName": "Fabricant",
+    "productType": "Type d'article"
+  },
+  "columns": {
+    "catalogNumber": "Référence catalogue",
+    "itemDescription": "Description de l'article",
+    "itemType": "Type d'article",
+    "laborHours": "Main d'oeuvre (Heures)",
+    "manufacturer": "Fabricant",
+    "size": "Dimension"
+  },
+  "addItemsToBom": {
+    "addItemsToBom": "Add Items to BOM",
+    "addNewBomTitle": "Add New BOM",
+    "addNewBomLabel":"BOM Name",
+    "bomDescriptionLabel": "Description",
+    "descriptionPlaceholder": "Please add a description",
+    "cancel": "Cancel",
+    "add": "Add",
+    "projectsListLabel": "Projects",
+    "bomListLabel": "BOM",
+    "select": "Select...",
+    "bomCreationFailed": "BOM creation failed"
+  }
+}

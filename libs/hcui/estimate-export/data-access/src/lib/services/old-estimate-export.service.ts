@@ -11,13 +11,12 @@ import { RowTemplate } from '../models/row-template.model';
 import { Bom } from '../models/bom.model';
 import { saveAs } from 'file-saver';
 import {
-  BomSheetTemplate,
+  BomSheetTemplateOld,
   DrawingsSheetTemplate,
   FinalPricingSheetTemplate,
 } from './../models/estimate-export-sheet.model';
 import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { PricedItem, PricedItemViewModel } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '../aplication-services/state.service';
@@ -26,14 +25,12 @@ type fileSaverType = { saveAs: Function };
 
 @Injectable()
 export class OldEstimateExportService {
-
   constructor(
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryCalculationsService: SummaryCalculationsService,
-    private stateService: StateService
-  ) { }
+    private summaryCalculationsService: SummaryCalculationsService
+  ) {}
 
   fileSaver: fileSaverType = { saveAs };
   selectedDrawings: any[];
@@ -239,23 +236,23 @@ export class OldEstimateExportService {
     worksheet.getColumn('K').values = laborValues;
     worksheet.getColumn('K').width = bomData.labor.translatedHeader.length;
 
-      const priceUnitValues = [bomData.priceUnit.translatedHeader, ...bomData.priceUnit.values];
-      worksheet.getColumn('L').values = priceUnitValues;
-      priceUnitValues.forEach((entry) => {
-        columnWidth = bomData.priceUnit.translatedHeader.length;
-        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('L').width = columnWidth + additionalWidth;
-        columnWidth = additionalWidth;
-      });
+    const priceUnitValues = [bomData.priceUnit.translatedHeader, ...bomData.priceUnit.values];
+    worksheet.getColumn('L').values = priceUnitValues;
+    priceUnitValues.forEach((entry) => {
+      columnWidth = bomData.priceUnit.translatedHeader.length;
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+      worksheet.getColumn('L').width = columnWidth + additionalWidth;
+      columnWidth = additionalWidth;
+    });
 
-      const laborUnitValues = [bomData.laborUnit.translatedHeader, ...bomData.laborUnit.values];
-      worksheet.getColumn('M').values = laborUnitValues;
-      laborUnitValues.forEach((entry) => {
-        columnWidth = bomData.laborUnit.translatedHeader.length;
-        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('M').width = columnWidth + additionalWidth;
-        columnWidth = additionalWidth;
-      });
+    const laborUnitValues = [bomData.laborUnit.translatedHeader, ...bomData.laborUnit.values];
+    worksheet.getColumn('M').values = laborUnitValues;
+    laborUnitValues.forEach((entry) => {
+      columnWidth = bomData.laborUnit.translatedHeader.length;
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+      worksheet.getColumn('M').width = columnWidth + additionalWidth;
+      columnWidth = additionalWidth;
+    });
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
     const totalPriceColumnIndex = 'N';
@@ -281,7 +278,17 @@ export class OldEstimateExportService {
     const language = this.translocoService.getActiveLang();
     const data: FinalPricingSheetTemplate = {
       averageCrewRate: null,
+      directLabour: null,
       directLabourSubTotal: null,
+      globalFinalMarkupsAndTotal: null,
+      projectSubTotal: null,
+      indirectLabour: null,
+      indirectLabourSubTotal: null,
+      companyName: null,
+      companyContact: null,
+      clientCompany: null,
+      clientCompanyContact: null,
+      workDescription: null,
       estimateExport: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport'),
       },
@@ -597,7 +604,7 @@ export class OldEstimateExportService {
   }
 
   getBomData(bomList: Bom[], estimate: Estimate) {
-    const data: BomSheetTemplate = {
+    const data: BomSheetTemplateOld = {
       itemType: {
         values: bomList.map((bomElement) => bomElement.itemType),
         translatedHeader: this.translocoService.translate('estimateExport.bom.itemType'),
@@ -708,52 +715,6 @@ export class OldEstimateExportService {
       },
     };
     return data;
-  }
-
-  private itemRollUp = (items: PricedItem[]) => {
-    const keys = ['fittingId', 'size'];
-    const modelMap: { [key: string]: PricedItemViewModel } = {};
-    items.forEach((item) => {
-      const mapKey = keys.reduce((key, rollUpKey) => (key += item[rollUpKey]), '');
-      modelMap[mapKey] = modelMap[mapKey] || new PricedItemViewModel();
-      modelMap[mapKey].addItem(item);
-    });
-    return Object.values(modelMap);
-  };
-
-  getBomListSummaryV1(pricedItems: PricedItem[]): Bom[] {
-    const pricedItemList: PricedItemViewModel[] = this.itemRollUp(pricedItems);
-    let bomList: Bom[];
-    bomList = pricedItemList.map((pricedItem) => {
-      const bom: Bom = {
-        itemType: pricedItem.itemType,
-        catalogNumber: pricedItem.catalogueNumber,
-        itemDescription: pricedItem.itemDescription,
-        size: pricedItem.size,
-        manufacturer: pricedItem.manufacturer,
-        supplier: pricedItem.vendor,
-        quantity: pricedItem.quantity,
-        price: pricedItem.price,
-        discountMultiplier: pricedItem.pricePerUnit != 0 ? pricedItem.discountMultiplier : null, //using "!=" because pricePerUnit is a string property
-        netPrice: pricedItem.netPrice,
-        priceQuantity: parseFloat(pricedItem.pricePerUnit),
-        laborQuantity: parseFloat(pricedItem.pricePerUnit),
-        labor: pricedItem.laborHours,
-        totalPrice: this.summaryCalculationsService.calculateTotalPrice(
-          pricedItem.quantity,
-          pricedItem.netPrice,
-          pricedItem.pricePerUnit
-        ),
-        totalLabor: this.summaryCalculationsService.calculateTotalLaborHours(
-          pricedItem.laborHours,
-          pricedItem.laborFactor,
-          pricedItem.quantity,
-          pricedItem.pricePerUnit
-        ),
-      };
-      return bom;
-    });
-    return bomList;
   }
 
   getBomListSummaryV2(estimateLineItems: EstimateLineItem[]): Bom[] {

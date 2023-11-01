@@ -10,13 +10,41 @@ import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
+  let mockLineItem: EstimateLineItem;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
+    mockLineItem =  {
+      id: '345667',
+      catalog: Catalog.Luckins,
+      catalogNumber: '12345',
+      discountMultiplier: 1,
+      estimateId: '1',
+      itemId: '1',
+      itemDescription: 'Test description',
+      itemType: 'itemType',
+      manufacturer: 'test manufacturer',
+      material: ' ',
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceTotal: 0,
+      sizeString: 'No Size',
+      isAssembly: false,
+      labor: 1,
+      laborQuantity: 1,
+      laborTotal: 100,
+      priceQuantity: 1,
+      quantity: 10,
+      sizes: [],
+      unitPrice: 1,
+      wbsMetadata: undefined,
+      annotationGroupId: 'id'
+    };
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       updateEstimateLineItemQuantity() {
         return EMPTY;
@@ -113,7 +141,7 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('createEstimateLineItem$', () => {
     it('should call createEstimateLineItem() method and dispatch createLineItemSuccess() action when service result is valid', () => {
-      const estimateItem: EstimateLineItem = <any>{ id: '1' };
+      const estimateItem: EstimateLineItem = mockLineItem;
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(of(estimateItem));
 
@@ -132,7 +160,7 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', () => {
-      actions$.next(EstimateTakeoffActions.createLineItem({ item: <any>{} }));
+      actions$.next(EstimateTakeoffActions.createLineItem({ item: mockLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 500 };
@@ -150,7 +178,7 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch setLineItemDescriptionAlreadyExists action when there is an error thrown by estimateItemService.createEstimateLineItem()', () => {
-      actions$.next(EstimateTakeoffActions.createLineItem({ item: <any>{} }));
+      actions$.next(EstimateTakeoffActions.createLineItem({ item: mockLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 409 };
@@ -168,7 +196,7 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem() and is an asssembly', () => {
-      actions$.next(EstimateTakeoffActions.createLineItem({ item: <any>{ isAssembly: true } }));
+      actions$.next(EstimateTakeoffActions.createLineItem({ item: { ...mockLineItem, isAssembly: true } }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 500 };
@@ -224,7 +252,7 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('updateEstimateLineItemQuantity$', () => {
     it('should call updateEstimateLineItemQuantity() method and dispatch updateLineItemQuantitySuccess() action when service result is valid', () => {
-      const estimateItem: EstimateLineItem = <any>{ id: '1' };
+      const estimateItem: EstimateLineItem = mockLineItem;
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'updateEstimateLineItemQuantity').and.returnValue(of(true));
 
@@ -268,50 +296,10 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
-  describe('createEstimateLineItems$', () => {
-    it('should call createMultipleEstimateLineItems() method and dispatch createLineItemsSuccess() action when service result is valid', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }, <any>{ id: '2' }];
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'createMultipleEstimateLineItems').and.returnValue(of(lineItems));
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'success');
-
-      actions$.next(EstimateTakeoffActions.createLineItems({ lineItems: lineItems }));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.createEstimateLineItems$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItemsSuccess({ lineItems: lineItems }));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(createToastSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createMultipleEstimateLineItems()', () => {
-      actions$.next(EstimateTakeoffActions.createLineItems({ lineItems: [<any>{}] }));
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error' };
-      spyOn(estimateItemService, 'createMultipleEstimateLineItems').and.returnValue(throwError(errorMessage));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.createEstimateLineItems$.subscribe((result) => emits.push(result));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(createToastSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe('deleteLineItemsByAnnotationGroup$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsByAnnotationGroupSuccess when the service result is valid', () => {
        const stateService: StateService = TestBed.inject(StateService);
        const toastServiceStub = TestBed.inject(ToastService);
-      stateService.selectedEstimateId$ = of('id3');
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
@@ -338,7 +326,6 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
-      stateService.selectedEstimateId$ = of('id1');
 
       const errorMessage = { message: 'Server error' };
       spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));
@@ -405,7 +392,6 @@ describe('EstimateTakeoffEffects', () => {
   describe('deleteLineItemsByAnnotations$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsSuccess when the service result is valid', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of('id3');
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
@@ -447,7 +433,6 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
-      stateService.selectedEstimateId$ = of('id1');
 
       const errorMessage = { message: 'Server error' };
       spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));
@@ -480,11 +465,13 @@ describe('EstimateTakeoffEffects', () => {
   describe('replaceEstimateLineItem$', () => {
     it('should call replaceEstimateLineItem() method and dispatch replaceEstimateLineItemSuccess() action when service result is valid', () => {
       const estimateId: string = 'estimateId';
-      const itemToReplace: EstimateLineItem = <any>{
+      const itemToReplace: EstimateLineItem = {
+        ...mockLineItem,
         estimateId: estimateId,
         itemDescription: 'itemToReplace',
       };
-      const selectedLineItem: EstimateLineItem = <any>{
+      const selectedLineItem: EstimateLineItem = {
+        ...mockLineItem,
         estimateId: estimateId,
         itemDescription: 'selectedLineItem',
       };
@@ -520,11 +507,13 @@ describe('EstimateTakeoffEffects', () => {
 
     it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.replaceEstimateLineItem()', () => {
       const estimateId: string = 'estimateId';
-      const itemToReplace: EstimateLineItem = <any>{
+      const itemToReplace: EstimateLineItem = {
+        ...mockLineItem,
         estimateId: estimateId,
         itemDescription: 'itemToReplace',
       };
-      const selectedLineItem: EstimateLineItem = <any>{
+      const selectedLineItem: EstimateLineItem = {
+        ...mockLineItem,
         estimateId: estimateId,
         itemDescription: 'selectedLineItem',
       };

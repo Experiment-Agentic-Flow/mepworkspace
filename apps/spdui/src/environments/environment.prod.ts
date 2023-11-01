@@ -9,6 +9,7 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   consumerKey: '4dc5de7a-eaf4-4bdb-939c-81d7d96e279e',
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
+  profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   loggerURI: '',
   licenseURIv4: '',
   productId: 'f2971797-fb80-4d73-af0e-5b151438bd5d',
@@ -22,6 +23,7 @@ export const environment: IEnvironment = {
   type: 'prod',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    isProjectAddressVisible: false
   }
 };

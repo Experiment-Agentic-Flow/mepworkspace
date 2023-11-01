@@ -4,7 +4,8 @@ import { PriceFileUploadComponent } from './price-file-upload.component';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { MockService } from 'ng-mocks';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('PriceFileUploadComponent', () => {
   let component: PriceFileUploadComponent;
@@ -50,9 +51,17 @@ describe('PriceFileUploadComponent', () => {
     },
   ];
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [PriceFileUploadComponent],
+      declarations: [PriceFileUploadComponent, DxTemplateStubDirective],
+      schemas:[CUSTOM_ELEMENTS_SCHEMA],
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

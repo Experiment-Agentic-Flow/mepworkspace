@@ -129,6 +129,10 @@ describe('Orders Actions', () => {
     expect(OrdersActions.setOrderLinesResolution.type).toEqual('[Orders] Set Order Lines Resolution');
   });
 
+  it('should return set order line resolution action', () => {
+    expect(OrdersActions.setOrderLineResolution.type).toEqual('[Orders] Set Order Line Resolution');
+  });
+
   it('should return Confirm Order Success action', () => {
     expect(OrdersActions.confirmOrderSuccess.type).toEqual('[Orders] Confirm Order Success');
   });
@@ -139,5 +143,21 @@ describe('Orders Actions', () => {
 
   it('should return Order Lines Details Changed action', () => {
     expect(OrdersActions.orderLinesDetailsChanged.type).toEqual('[Orders] Order Lines Details Changed');
+  });
+
+  it('should return save order lines action', () => {
+    expect(OrdersActions.saveOrderLines.type).toEqual('[Orders] Save Order Lines');
+  });
+
+  it('should return save order lines success action', () => {
+    expect(OrdersActions.saveOrderLinesSuccess.type).toEqual('[Orders] Save Order Lines Success');
+  });
+
+  it('should return save orders lines failure action', () => {
+    expect(OrdersActions.saveOrderLinesFailure.type).toEqual('[Orders] Save Order Lines Failure');
+  });
+
+  it('should return refresh order summaries action', () => {
+    expect(OrdersActions.refreshOrderSummaries.type).toEqual('[Orders] Refresh Order Summaries');
   });
 });

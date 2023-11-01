@@ -1,30 +1,32 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BomComponent } from './bom.component';
 import { BomItemGridComponent } from '../../components/bom-item-grid/bom-item-grid.component';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BomBreadcrumbsService } from '../../services/bom-breadcrumbs.service';
+import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('BomComponent', () => {
   let component: BomComponent;
   let fixture: ComponentFixture<BomComponent>;
   let router: Router;
+  let mockBom: BomModel;
+  let projectFacade: SxuiProjectsFacade;
 
   beforeEach(waitForAsync(() => {
     const projectsFacadeStub = {
       selectedBom$: EMPTY,
       selectedProject$: of({}),
       bomUnloaded: () => {},
+      bomSelected: () => {}
     };
 
     const toastServiceStub = MockService(ToastService, {
@@ -33,9 +35,20 @@ describe('BomComponent', () => {
 
     const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
       projectBreadCrumbs$: EMPTY,
-      myOrdersBreadCrumbs$: EMPTY,
+      myQuotesAndOrdersBreadCrumbs$: EMPTY,
       orderListBreadCrumbs$: EMPTY
     });
+
+    mockBom = {
+      id: '1',
+      name: 'test BOM',
+      description: 'Description of the test BOM',
+      applicationName: 'MEP',
+      createDate: new Date(),
+      createdBy: 'John',
+      lastUpdatedDate: new Date(),
+      projectId: 'id',
+    } as BomModel;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
@@ -54,6 +67,9 @@ describe('BomComponent', () => {
   });
 
   const initComponent = () => {
+    projectFacade = TestBed.inject(SxuiProjectsFacade);
+    projectFacade.bom$ = of(mockBom);
+
     fixture = TestBed.createComponent(BomComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -74,8 +90,30 @@ describe('BomComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call bomSelected when a bom was selected', () => {
+    router = TestBed.inject(Router);
+
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+      previousNavigation: <NavigationExtras>{
+        finalUrl: 'testRoute',
+      },
+    });
+    spyOn(router, 'navigate');
+
+    sessionStorage.setItem('previousRoute', JSON.stringify({ route: 'testRoute' }));
+
+    initComponent();
+    spyOn(projectFacade, 'bomSelected');
+
+    fixture = TestBed.createComponent(BomComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(projectFacade.bomSelected).toHaveBeenCalledWith(mockBom);
+  });
+
   describe('Create Orders Success', () => {
-    ['/orders/myorders', '/orders/orderlist', 'testRoute'].forEach((route) => {
+    ['/orders/myquotesandorders', '/orders/quoteandorderlist', 'testRoute'].forEach((route) => {
       it('should navigate to the orders page when create orders got success', () => {
         router = TestBed.inject(Router);
         spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
@@ -85,12 +123,14 @@ describe('BomComponent', () => {
         });
         spyOn(router, 'navigate');
 
-        sessionStorage.setItem('previousRoute', JSON.stringify({route: route}));
+        sessionStorage.setItem('previousRoute', JSON.stringify({ route: route }));
         initComponent();
 
         const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
         bomBreadcrumbsService.projectBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
-        bomBreadcrumbsService.myOrdersBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
+        bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$ = of([
+          { id: 'test-id', name: 'selected-bom', path: '/bom' },
+        ]);
         bomBreadcrumbsService.orderListBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
 
         fixture = TestBed.createComponent(BomComponent);
@@ -105,7 +145,7 @@ describe('BomComponent', () => {
         bomItemGridComponent.createOrdersSuccess.emit(['1']);
 
         expect(router.navigate).toHaveBeenCalledWith(['/orders'], {
-          queryParams: Object({ orderIds: ['1'] }),
+          queryParams: Object({ ids: ['1'] }),
           state: {
             breadCrumbs: [
               {

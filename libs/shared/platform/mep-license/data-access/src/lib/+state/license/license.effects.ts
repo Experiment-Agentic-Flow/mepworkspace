@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of, throwError } from 'rxjs';
+import { forkJoin, of, throwError } from 'rxjs';
 import {
   catchError,
   concatMap,
@@ -57,7 +57,7 @@ export class LicenseEffects {
         this.featureFlagsService.requestFeatureFlags().pipe(
           map((data) => {
             const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
-            const featureFlags = {...featureFlagsData};
+            const featureFlags = { ...featureFlagsData };
             data.forEach((item) => {
               featureFlags[item] = true;
             });
@@ -76,7 +76,7 @@ export class LicenseEffects {
         this.featureFlagsService.getFeatureFlagsByGroup(action.region).pipe(
           map((data) => {
             const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
-            const featureFlags = {...featureFlagsData};
+            const featureFlags = { ...featureFlagsData };
             data.forEach((item) => {
               featureFlags[item] = true;
             });
@@ -85,6 +85,28 @@ export class LicenseEffects {
           catchError((error) => of(LicenseActions.loadFeatureFlagsFailure(error)))
         )
       )
+    )
+  );
+
+  loadFeatureFlagsByGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.loadFeatureFlagsByGroups),
+      concatMap((action) => {
+        const results = action.groups.map((group) => this.featureFlagsService.getFeatureFlagsByGroup(group));
+        const joinedResults = forkJoin(results);
+        return joinedResults.pipe(
+          map((flagsArrays) => {
+            const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
+            const featureFlags = { ...featureFlagsData };
+            flagsArrays.forEach((flags) => {
+              flags.forEach((flag) => {
+                featureFlags[flag] = true;
+              });
+            });
+            return LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: featureFlags });
+          })
+        );
+      })
     )
   );
 

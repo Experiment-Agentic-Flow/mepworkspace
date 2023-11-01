@@ -5,16 +5,15 @@ import {
   applicationSettingsFailure,
   updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
-import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import * as OrchestrationActions from '../orchestration.actions';
@@ -99,7 +98,8 @@ export class LoginEffects {
         LicenseActions.loadInitialFeatureFlags(),
         new RequestLoadUserSettings(),
         loadScales(),
-        LayersAction.initializeLayersForest(),
+        LayersActions.initializeLayersForest(),
+        LayersActions.initializeLayerTemplatesForest(),
         loadCompanyStyles(),
       ])
     )

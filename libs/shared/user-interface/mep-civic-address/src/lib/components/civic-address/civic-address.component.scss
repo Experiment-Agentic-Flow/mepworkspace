@@ -1,0 +1,80 @@
+@import 'trimbleThemes/theme.scss';
+
+.fx-flex-47 {
+  @include fx-flex-width(47%);
+}
+
+:host ::ng-deep .dx-placeholder {
+  font-style: oblique;
+  font-size: 12px !important;
+  color: #b7b9c3 !important;
+}
+
+:host ::ng-deep .dx-selectbox {
+  .dx-selectbox-container {
+    height: 30px !important;
+  }
+}
+
+::ng-deep .dx-popup-wrapper {
+  .dx-popup-normal {
+    padding: 4px 0;
+  }
+}
+
+.country-item,
+.state-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-input-theme {
+  font-size: 12px !important;
+  color: #464b52 !important;
+  border: 1px solid #e0e1e9 !important;
+
+  &::placeholder {
+    font-size: 12px !important;
+    color: #b7b9c3 !important;
+  }
+
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+:host ::ng-deep .dx-state-hover {
+  border: 1px solid #e0e1e9 !important;
+  border-radius: 0px !important;
+  border-bottom: 1px solid #6a6e79 !important;
+  border-radius: 0px !important;
+}
+
+::ng-deep .dx-texteditor-container {
+  font-size: 12px !important;
+  color: #464b52 !important;
+  border-radius: 0px !important;
+}
+
+:host ::ng-deep .dx-texteditor-input {
+  color: #464b52 !important;
+  border: 1px solid #e0e1e9 !important;
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+:host ::ng-deep .dx-state-focused {
+  border: 1px solid #e0e1e9 !important;
+  border-radius: 0px !important;
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+:host ::ng-deep .dx-editor-outlined {
+  border: 1px solid #e0e1e9 !important;
+  border-radius: 0px !important;
+  border-bottom: 1px solid #6a6e79 !important;
+}

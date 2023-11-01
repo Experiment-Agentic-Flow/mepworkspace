@@ -1,22 +1,19 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   ActionType,
-  Annotation,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
+  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationsConstants,
-  AnnotationSerializer,
-} from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasCallback, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { DeletePreventedCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { DeletePreventedCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CANVAS_CALLBACK_NAME, CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { combineLatest, Subject } from 'rxjs';
-import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 
 export interface NotifyHandlerOptions {
   cannotDeleteMultiDrawingLinkCallback?(): void;
@@ -102,7 +99,7 @@ export class CanvasCallbackHandler {
       case 'save': {
         if (
           event.data.options.isNew &&
-          event.data.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine &&
+          event.data.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
           event.data.objects[1]?.isIsometric
         ) {
           dataHandlerOptions.saveNewIsometricCallback(event.data);
@@ -118,6 +115,8 @@ export class CanvasCallbackHandler {
             viewport
           );
         }
+
+        this.annotationsFacade.resetCurrentAnnotationGroup();
         break;
       }
       case 'saveGroups': {
@@ -132,7 +131,9 @@ export class CanvasCallbackHandler {
           activeDrawingId
         );
 
-        if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))) {
+        if (
+          annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup as AnnotationGroup))
+        ) {
           dataHandlerOptions.saveAnnotationGroupsCallBack?.(annotationGroupSaveObjects);
 
           const takeoffIds: string[] = annotationGroupSaveObjects
@@ -143,13 +144,15 @@ export class CanvasCallbackHandler {
         } else if (annotationGroupSaveObjects.length > 0) {
           this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroupSaveObjects);
         }
+
+        this.annotationsFacade.resetCurrentAnnotationGroup();
         break;
       }
     }
   }
 
-  public saveAnnotationObjects(
-    objects: (Annotation & { rawShape: string })[],
+  saveAnnotationObjects(
+    objects: (UngroupedAnnotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number },
     options,
     takeoffIdsToDelete: string[],
@@ -178,19 +181,17 @@ export class CanvasCallbackHandler {
       } else {
         this.updateLinkedAnnotationObjects(annotationGroup, groupCount, takeoffIdsToDelete, dataHandlerOptions);
       }
-    }else if (annotationGroup.annotations[0].groupType === "linkedView"){
-      const transform =
-      {
+    } else if (annotationGroup.annotations[0].groupType === 'linkedView') {
+      const transform = {
         a: viewport.zoomValue,
         b: 0,
         c: 0,
         d: viewport.zoomValue,
         tx: viewport.absolutePanX,
         ty: viewport.absolutePanY,
-      }
+      };
       this.annotationsFacade.updateLinkedViewAnnotation(annotationGroup, transform);
-    }
-    else {
+    } else {
       this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
     }
   }

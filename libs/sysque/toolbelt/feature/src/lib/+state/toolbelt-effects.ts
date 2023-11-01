@@ -1,0 +1,64 @@
+import { Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { concatMap, map } from 'rxjs/operators';
+import {
+  InitializeHangerSpecifications,
+  InitializeHangerSpecificationsSuccess,
+  InitializeSystemDef,
+  InitializeSystemDefSuccess,
+  InitializeToolbeltAccordionGroups,
+  InitializeToolbeltAccordionGroupsSuccess,
+  sendPopupRoutingAction,
+  sendPopupRoutingActionSuccess,
+} from './toolbelt.actions';
+
+import { BackendService, DataInitializerService } from '../../../../utils/src';
+
+@Injectable()
+export class ToolbeltEffects {
+  constructor(private readonly actions$: Actions, private dataInitializerService: DataInitializerService, private backendService: BackendService) {}
+
+  InitializeToolbeltAccordionGroups = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(InitializeToolbeltAccordionGroups),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeToolbeltAccordionGroupsFromJson()
+          .pipe(map((data) => InitializeToolbeltAccordionGroupsSuccess({ accordionGroups: data })))
+      )
+    );
+  });
+
+  InitializeSystemDefFromJson$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(InitializeSystemDef),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeSystemDefFromJson()
+          .pipe(map((data) => InitializeSystemDefSuccess({ systemDef: data })))
+      )
+    );
+  });
+
+  InitializeHangerSpecifications$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(InitializeHangerSpecifications),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeHangerSpecificationFromJson()
+          .pipe(map((data) => InitializeHangerSpecificationsSuccess({ hangerSpecifications: data })))
+      )
+    );
+  });
+
+  SendPopupRoutingAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(sendPopupRoutingAction),
+      concatMap((action) =>
+        this.backendService
+          .sendPopupRouting(action.route)
+          .pipe(map((data) => data && sendPopupRoutingActionSuccess({response: data})))
+          )
+        );
+      });
+}

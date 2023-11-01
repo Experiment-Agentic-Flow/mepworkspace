@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
@@ -23,8 +22,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
   const licenseFacadeStub = <any>{
-    featureFlagData$: of(),
-    featureDevDiffLevelsStyles$: of(),
+    featureFlagData$: of()
   };
 
   const estimatesFacadeStub = {
@@ -55,7 +53,6 @@ describe('SharedAnnotationStateService', () => {
     loadAllScales() {},
     selectDrawing() {},
     clearSelectedDrawing() {},
-    editDrawingName() {},
     editDrawingOrder() {},
     editDrawingRotation() {},
     editDrawingScale() {},
@@ -67,7 +64,6 @@ describe('SharedAnnotationStateService', () => {
     setSelectedDrawingIds() {},
     clearSelectedDrawingIds() {},
     swapDrawings() {},
-    drawingNameExists() {},
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
@@ -78,12 +74,6 @@ describe('SharedAnnotationStateService', () => {
   const scalesFacadeStub = {
     scales$: of(),
   };
-
-  const stylesFacadeStub = {
-    activeStyleId$: of(),
-    activeStyle$: of(),
-    setActiveStyle: (() => {}) as any,
-  } as StylesFacade;
 
   const layersFacadeStub = {
     activeLayer$: of(),
@@ -102,7 +92,6 @@ describe('SharedAnnotationStateService', () => {
 
   const drawingsService = {
     getDrawingsForEstimate() {},
-    drawingNameExists() {},
   };
 
   const sharedGraphicalTakeoffSettingsStateService = <any>{
@@ -123,7 +112,6 @@ describe('SharedAnnotationStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useFactory: () => sharedGraphicalTakeoffSettingsStateService,
@@ -191,17 +179,6 @@ describe('SharedAnnotationStateService', () => {
 
     expect(facadeSpy).toHaveBeenCalled();
   });
-
-  it('should call the setActiveStyle on the stylesFacade when setActiveStyle is called', () => {
-    const stylesFacadeStub = TestBed.inject(StylesFacade) as StylesFacade;
-    const facadeSpy = spyOn(stylesFacadeStub, 'setActiveStyle');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.setActiveStyle('test');
-
-    expect(facadeSpy).toHaveBeenCalledWith('test');
-  });
-
   describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -209,26 +186,6 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableUnlinkedFeature$', () => {
-    [
-      [true, true],
-      [true, false],
-      [false, true],
-      [false, false],
-    ].forEach((value) =>
-      it(`should provide value (${value[0] || value[1]}) based on feature flag`, () => {
-        environment.features.manualCountTool = false;
-        environment.features.lengthTool = false;
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', {
-          a: { TruEst_LC_ManualCountAnnotation: value[0], TruEst_LC_LengthAnnotation: value[1] },
-        });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableUnlinkedFeature$).toBeObservable(hot('a', { a: value[0] || value[1] }));
       })
     );
   });
@@ -254,99 +211,6 @@ describe('SharedAnnotationStateService', () => {
         expect(subject.featureSaveOverlays$).toBeObservable(hot('a', { a: value }));
       })
     );
-  });
-
-  describe('isIndustrySelectionEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureDevDiffLevelsStyles$ = of(value);
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        let result: boolean;
-        subject.isIndustrySelectionEnabled$.subscribe((res) => (result = res));
-        expect(result).toEqual(value);
-      })
-    );
-  });
-
-  it('should call the setActiveLayer on the layersFacade when setActiveStyle is called', () => {
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    const facadeSpy = spyOn(layersFacadeStub, 'setActiveLayer');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.setActiveLayer('test');
-
-    expect(facadeSpy).toHaveBeenCalledWith('test');
-  });
-
-  it('should return style id based on active layer with styleReferenceId defined', () => {
-    const mockLayer = { id: 'node-id', metadata: { styleReferenceId: '12' } };
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
-    const stylesFacadeStub = TestBed.inject(StylesFacade);
-    stylesFacadeStub.activeStyleId$ = of('1');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeStyleId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('12');
-  });
-
-  it('should return style id not based on active layer if styleReferenceId is undefined', () => {
-    const mockLayer = { id: 'node-id', metadata: { styleReferenceId: undefined } };
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
-    const stylesFacadeStub = TestBed.inject(StylesFacade);
-    stylesFacadeStub.activeStyleId$ = of('1');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeStyleId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('1');
-  });
-
-  it('should return style id not based on active layer if metadata is undefined', () => {
-    const mockLayer = { id: 'node-id', metadata: undefined };
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
-    const stylesFacadeStub = TestBed.inject(StylesFacade);
-    stylesFacadeStub.activeStyleId$ = of('1');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeStyleId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('1');
-  });
-
-  it('should return style id not based on active layer if layer is undefined', () => {
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayer$ = of(undefined);
-    const stylesFacadeStub = TestBed.inject(StylesFacade);
-    stylesFacadeStub.activeStyleId$ = of('1');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeStyleId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('1');
-  });
-
-  it('should return active layer id based on active layer on state', () => {
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayerId$ = of('1');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeLayerId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('1');
   });
 
   it('Should call canDeleteLinkedAnnotations to toBeTruthy', () => {
@@ -433,33 +297,13 @@ describe('SharedAnnotationStateService', () => {
     expect(drawingsServiceSpy).toHaveBeenCalled();
   });
 
-  it('Should call editDrawingName and rename drawing through drawings service', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
-
-    expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('Should get drawingNameExists observable from drawings service', () => {
-    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
-    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.checkDrawingNameExistance('drawingId', 'drawing1');
-
-    expect(drawingNameExists).toHaveBeenCalledTimes(1);
-  });
-
   it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
     const estimate: MEPEstimateDto = <any>{
       id: 'id',
       name: 'name',
     };
     const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.seletedEstimate$ = of(estimate);
+    estimatesFacadeStub.selectedEstimate$ = of(estimate);
 
     const subject = TestBed.inject(SharedAnnotationStateService);
 

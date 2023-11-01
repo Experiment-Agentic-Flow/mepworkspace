@@ -1,10 +1,11 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
-import { CountrySelectComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { CountrySelectComponent } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -38,7 +39,7 @@ describe('RequestDistributorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, ReactiveFormsModule],
       declarations: [
         RequestDistributorComponent,
         MockComponent(CountrySelectComponent),

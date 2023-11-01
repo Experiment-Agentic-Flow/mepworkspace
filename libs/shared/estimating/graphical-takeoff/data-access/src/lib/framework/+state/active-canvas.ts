@@ -1,0 +1,475 @@
+import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { fabric } from 'fabric';
+import { MepCanvas } from 'fabric/fabric-impl';
+import { BehaviorSubject } from 'rxjs';
+import Config from '../config/config';
+import Calculate from '../core/calculate';
+import { PositionSettings } from '../extensions/fabric.extensions.mep-canvas';
+import { map } from 'rxjs/operators';
+
+export default class ActiveCanvas {
+  static backgroundCanvas: MepCanvas;
+  static canvas: MepCanvas;
+  static foregroundCanvas: MepCanvas;
+
+  private static _position$ = new BehaviorSubject({ scale: 1, x: 0, y: 0, width: 0, height: 0 });
+  static position$ = this._position$.asObservable();
+
+  static zoom$ = this.position$.pipe(map((position) => position.scale));
+
+  static setPosition(settings: PositionSettings) {
+    ActiveCanvas.backgroundCanvas.setPosition(settings);
+    ActiveCanvas.setPositionFromBackground();
+  }
+
+  private static setPositionFromBackground() {
+    const vpt = ActiveCanvas.backgroundCanvas.viewportTransform;
+    const backgroundPosition: PositionSettings = {
+      scale: vpt[0],
+      x: vpt[4],
+      y: vpt[5],
+    };
+    ActiveCanvas.canvas.requestSetPosition(backgroundPosition);
+    ActiveCanvas.foregroundCanvas.setPosition(backgroundPosition);
+
+    this._position$.next({
+      ...backgroundPosition,
+      width: ActiveCanvas.backgroundCanvas.width,
+      height: ActiveCanvas.backgroundCanvas.height,
+    });
+
+    ActiveCanvas.requestRenderAll();
+  }
+
+  static absolutePan(point: fabric.Point) {
+    ActiveCanvas.backgroundCanvas.absolutePan(point);
+    ActiveCanvas.setPositionFromBackground();
+  }
+
+  static relativePan(point: fabric.Point) {
+    ActiveCanvas.backgroundCanvas.relativePan(point);
+    ActiveCanvas.setPositionFromBackground();
+  }
+
+  static setZoom(zoom: number) {
+    ActiveCanvas.backgroundCanvas.setZoom(zoom);
+    ActiveCanvas.setPositionFromBackground();
+  }
+
+  static zoomToPoint(point: fabric.Point, zoom: number) {
+    ActiveCanvas.backgroundCanvas.zoomToPoint(point, zoom);
+    ActiveCanvas.setPositionFromBackground();
+  }
+
+  static requestRenderAll() {
+    ActiveCanvas.backgroundCanvas.requestRenderAll();
+    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.foregroundCanvas.requestRenderAll();
+  }
+
+  static fitToViewport() {
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    this.fitImageToViewport(backgroundImage);
+  }
+
+  static fitImageToViewport(image: fabric.Image, centerDrawing = true, absoluteOffsetX = 0) {
+    if (!image) {
+      return;
+    }
+
+    const viewport = {
+      width: ActiveCanvas.backgroundCanvas.getWidth(),
+      height: ActiveCanvas.backgroundCanvas.getHeight(),
+    };
+
+    // when setting viewport always start with zoom set to 1 otherwise calcViewportBoundaries() will use previous zoom value
+    ActiveCanvas.setZoom(1);
+
+    const imgCoordinates = image.calcACoords();
+    const boundingBox = Calculate.determineBoundingBox(imgCoordinates);
+
+    const zoom = this.determineZoom(boundingBox.height, boundingBox.width, viewport, 1);
+
+    if (centerDrawing) {
+      // TODO: remove absoluteOffsetX and zoomedTakeoffListWidth when possible. This is the "audit trail" in old graphical takeoff.
+      const zoomedTakeoffListWidth = absoluteOffsetX / zoom;
+
+      const zoomedViewPortWidth = viewport.width / zoom;
+      const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - boundingBox.width) / 2 + zoomedTakeoffListWidth;
+      const panX = boundingBox.left - offsetX;
+      const panY = boundingBox.top;
+
+      const panToLocation = new fabric.Point(panX, panY);
+
+      // move the viewport so that top-left of viewport matches the given canvas coordinates
+      ActiveCanvas.absolutePan(panToLocation);
+    }
+
+    ActiveCanvas.setZoom(zoom);
+  }
+
+  private static determineZoom(height: number, width: number, viewport: any, zoom: number) {
+    const isPortrait = height > width;
+    if (isPortrait) {
+      zoom = viewport.height / height;
+    } else {
+      zoom = viewport.width / width;
+      const newHeight = height * zoom;
+      if (newHeight > viewport.height) {
+        zoom = viewport.height / height;
+      }
+    }
+    return zoom;
+  }
+
+  static invertTransformMatrix(transformMatrix: TransformMatrix) {
+    const overlayMatrixArray = fabric.util.invertTransform(ActiveCanvas.getTransformMatrixAsArray(transformMatrix));
+    return ActiveCanvas.getTransformMatrixFromArray(overlayMatrixArray);
+  }
+
+  private static getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
+    const { a, b, c, d, tx, ty } = transformMatrix;
+    return [a, b, c, d, tx, ty];
+  }
+
+  private static getTransformMatrixFromArray(t: number[]): TransformMatrix {
+    return { a: t[0], b: t[1], c: t[2], d: t[3], tx: t[4], ty: t[5] };
+  }
+
+  static getCalculatedTransformMatrixOptions(image: fabric.Image, transformMatrix: number[]) {
+    // using default scale in image transform matrix, as images that are result of pdf rendering are scaled and introduce translation errors
+    const defaultScale = 1;
+    let imageTransformMatrix = image.calcTransformMatrix();
+    imageTransformMatrix[0] = defaultScale;
+    imageTransformMatrix[3] = defaultScale;
+
+    // multiply the matrices together to get the combined transform
+    const multipliedTransformMatrix = fabric.util.multiplyTransformMatrices(imageTransformMatrix, transformMatrix);
+
+    // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
+    var options = fabric.util.qrDecompose(multipliedTransformMatrix);
+    options.scaleX *= image.scaleX;
+    options.scaleY *= image.scaleY;
+
+    return options;
+  }
+
+  static fitOverlayToViewport() {
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    this.fitImageToViewport(overlayImage);
+  }
+
+  static resetTransform(image: fabric.Image) {
+    const transformMatrixArray = [1, 0, 0, 1, 0, 0];
+    let options = fabric.util.qrDecompose(transformMatrixArray);
+
+    image.top = Config.DEFAULT_CENTER_TOP;
+    image.left = Config.DEFAULT_CENTER_LEFT;
+    delete options.translateX;
+    delete options.translateY;
+
+    image.setOptions(options);
+  }
+
+  static applyTransform(image: fabric.Image, transformMatrix: TransformMatrix, setTranslations = true) {
+    const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
+    let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
+
+    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations) {
+      const newCenter = { x: options.translateX, y: options.translateY };
+      delete options.translateX;
+      delete options.translateY;
+
+      image.set(options);
+      image.top = newCenter.y;
+      image.left = newCenter.x;
+    } else {
+      const existingLeft = image.left;
+      const existingTop = image.top;
+
+      //Apply transform when the drawing has been rotated.
+      image.set(options);
+
+      //reset the top and left back to its current position
+      image.left = existingLeft;
+      image.top = existingTop;
+    }
+  }
+
+  static setBackgroundImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+    const oldImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    return new Promise<fabric.Image>((resolve, reject) => {
+      ActiveCanvas.backgroundCanvas.setBackgroundImage(
+        imageOrImageUrl,
+        (_newImageOrElement: fabric.Image | HTMLImageElement, isError) => {
+          if (oldImage) {
+            this.removeImageTextures(oldImage);
+          }
+
+          if (isError) {
+            reject();
+          } else {
+            const newImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+            resolve(newImage);
+          }
+        },
+        options
+      );
+    });
+  }
+
+  static addImageToBackgroundCanvas(image: fabric.Image) {
+    ActiveCanvas.backgroundCanvas.add(image);
+  }
+
+  static removeObjectsFromBackgroundCanvas() {
+    const objectsToRemove = ActiveCanvas.backgroundCanvas.getObjects();
+    ActiveCanvas.backgroundCanvas.remove(...objectsToRemove);
+  }
+
+  /**
+   * Performs partial disposing of a fabric image to just remove textures created by applying filters.
+   *
+   * It is required to manually dispose of a fabric image even if it is no longer referenced in javascript
+   * because GPU memory would not be freed otherwise. (see notes on GPU memory here http://fabricjs.com/fabric-filters)
+   *
+   * Use this method when you still want to reuse the image, but the filters applied are no longer required.
+   *
+   * @notes See full dispose implementation here: https://github.com/fabricjs/fabric.js/blob/v5.3.0/src/shapes/image.class.ts#L194
+   */
+  private static removeImageTextures(image: fabric.Image) {
+    image.removeTexture(image.cacheKey);
+    image.removeTexture(image.cacheKey + '_filtered');
+  }
+
+  /**
+   * Disposes of `fabric.filterBackend` if it exists.
+   * Removes the WebGL canvas context created when applying filters and so all cached filters.
+   *
+   * Use this method when all images with filters can be disposed.
+   */
+  static disposeFilterBackend() {
+    if (!fabric.filterBackend) {
+      return;
+    }
+
+    fabric.filterBackend.dispose();
+
+    // need to reset fabric.filterBackend, otherwise code that uses filters in the future
+    // will not generate another backend, and just throw because the backend is disposed
+    delete fabric.filterBackend;
+  }
+
+  static applyOverlayImageOptions(
+    transformMatrix: TransformMatrix,
+    angle: number,
+    color: string = null,
+    opacity?: number
+  ) {
+    const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    ActiveCanvas.applyImageOptions(image, transformMatrix, angle, opacity);
+
+    if (color) {
+      this.applyColorToImage(image, color);
+    }
+  }
+
+  static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number, opacity?: number) {
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.applyImageOptions(image, transformMatrix, angle, opacity);
+  }
+
+  static applyImageOptions(image: fabric.Image, transformMatrix: TransformMatrix, angle: number, opacity?: number) {
+    const imageOptions = {
+      top: Config.DEFAULT_CENTER_TOP,
+      left: Config.DEFAULT_CENTER_LEFT,
+      stroke: 'red',
+      originX: 'center',
+      originY: 'center',
+      angle,
+      opacity: opacity,
+    };
+
+    if (typeof opacity !== 'number') {
+      delete imageOptions.opacity;
+    }
+
+    //Set here because the values are required when calculating the translations in applyTransfrom
+    image.top = Config.DEFAULT_CENTER_TOP;
+    image.left = Config.DEFAULT_CENTER_LEFT;
+
+    if (transformMatrix) {
+      this.applyTransform(image, transformMatrix);
+      delete imageOptions.angle;
+      delete imageOptions.top;
+      delete imageOptions.left;
+    }
+
+    image.setOptions(imageOptions);
+  }
+
+  static removeImageColorFilters(image: fabric.Image) {
+    if (image.filters.length < 1) {
+      return;
+    }
+
+    for (let i = image.filters.length - 1; i >= 0; i--) {
+      if (image.filters[i].hasOwnProperty('color')) {
+        image.filters.splice(i, 1);
+      }
+    }
+
+    image.applyFilters();
+  }
+
+  static setOverlayImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+    return new Promise<void>((resolve, reject) => {
+      ActiveCanvas.backgroundCanvas.setOverlayImage(
+        imageOrImageUrl,
+        (_img, isError) => {
+          if (isError) {
+            reject();
+          } else {
+            resolve();
+          }
+        },
+        options
+      );
+    });
+  }
+
+  /**
+   * Sets the texture size calculated from the largest image passed in array of images
+   */
+  static setCanvasTextureSize(images: fabric.Image[]) {
+    let maxTextureSize = fabric.textureSize;
+
+    images.forEach((image) => {
+      const textureSize = image.width > image.height ? image.width : image.height;
+
+      maxTextureSize = maxTextureSize < textureSize ? textureSize : maxTextureSize;
+    });
+
+    fabric.textureSize = maxTextureSize;
+  }
+
+  static applyColorToImage(image: fabric.Image, color: string) {
+    const f = fabric.Image.filters;
+    const blend = new f.BlendColor({
+      color: color,
+      mode: 'screen',
+      alpha: 1,
+    });
+
+    ActiveCanvas.removeImageColorFilters(image);
+    image.filters.push(blend);
+    image.applyFilters();
+  }
+
+  static removeWhiteFromImage(image: fabric.Image) {
+    const f = fabric.Image.filters;
+    const removeWhiteFilter = new f.RemoveColor();
+    image.filters.push(removeWhiteFilter);
+    image.applyFilters();
+  }
+
+  static processEvent = {
+    select: true,
+    added: true,
+    moving: true,
+  };
+
+  static readOnly = false;
+  static isIsoMode = false;
+  static detached = false;
+
+  static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
+
+  static drawingId: string;
+  static drawingName: string;
+
+  static subJobId: string;
+  static industry: string;
+  static activeIndustry: string;
+
+  static activeLayer: string;
+  static layer: string;
+  static layerId: string;
+  static activeLayerId: string;
+
+  static canvasLock: any;
+
+  static annotationVersion: number = 1;
+  static canvasVersion: number = 1;
+
+  static calibratingScale = false;
+  static adderValue = 0;
+  static isInAdderMode = false;
+  static isElevationMode = false;
+
+  static manualAlignStep: ManualAlignStep = null;
+
+  static nextLinkedView: any = null;
+  static activeSelectionGroupId: string;
+
+  static stickyNoteText: string;
+
+  // TODO convert these to use the decorations class
+  // TEMPORARY until ts refactor is complete.
+  static line1Text = new fabric.Text('', {
+    fontSize: 14,
+    fontStyle: 'bold' as any,
+    padding: 5,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+
+  static polygonAreaText = new fabric.Text('', {
+    fontSize: 16,
+    fontStyle: 'bold' as any,
+    padding: 6,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+
+  static polygonLengthText = new fabric.Text('', {
+    fontSize: 16,
+    fontStyle: 'bold' as any,
+    padding: 6,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+
+  static circleLengthText = new fabric.Text('', {
+    fontSize: 16,
+    fontStyle: 'bold' as any,
+    padding: 6,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+  static circleAreaText = new fabric.Text('', {
+    fontSize: 16,
+    fontStyle: 'bold' as any,
+    padding: 6,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+
+  static rectangleLengthText = new fabric.Text('', {
+    fontSize: 16,
+    fontStyle: 'bold' as any,
+    padding: 6,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+  static rectangleAreaText = new fabric.Text('', {
+    fontSize: 16,
+    fontStyle: 'bold' as any,
+    padding: 6,
+    backgroundColor: '#ffffff',
+    selectable: false,
+  });
+}

@@ -1,14 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Route, RouterModule } from '@angular/router';
+import { ActivatedRouteSnapshot, Route, RouterModule } from '@angular/router';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxButtonModule,
@@ -59,13 +58,11 @@ import { SubquoteComponent } from './components/subquote/subquote.component';
 import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
 import { SwitchRateComponent } from './components/switch-rate/switch-rate.component';
 import { WorkBreakdownCategoryColorDirective } from './components/break-work-breakdown-structure/work-breakdown-category-color.directive';
-import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
-
-export const closeoutRoutes: Route[] = [
-  { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] },
-];
+import { featureScopeFactory } from './transloco.scope';
+import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -82,53 +79,21 @@ export const estimateCloseoutRoutes = (menuType) => [
         ],
         data: {
           breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              switch (activatedRouteSnapshot?.fragment) {
-                case 'directLabor':
-                  return [
-                    {
-                      routeTranslationKey: 'labor',
-                      path: '/estimate-closeout/labor',
-                      parentUrl: '/estimate-closeout',
-                    },
-                    {
-                      routeTranslationKey: 'directLabor',
-                    },
-                  ];
-                case 'indirectLabor':
-                  return [
-                    {
-                      routeTranslationKey: 'labor',
-                      path: '/estimate-closeout/labor',
-                      parentUrl: '/estimate-closeout',
-                    },
-                    {
-                      routeTranslationKey: 'indirectLabor',
-                    },
-                  ];
-                case 'breakdownFactoring':
-                  return [
-                    {
-                      routeTranslationKey: 'labor',
-                      path: '/estimate-closeout/labor',
-                      parentUrl: '/estimate-closeout',
-                    },
-                    {
-                      routeTranslationKey: 'breakdownFactoring',
-                    },
-                  ];
-                default:
-                  return [
-                    {
-                      routeTranslationKey: 'labor',
-                    },
-                  ];
-              }
+            label: (_breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
             },
           },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuLabor', 'menuCloseout'],
+        },
+        resolve: {
+          breadcrumbData: CloseoutBreadcrumbResolver
+        },
+        // Resolvers will always run when a route is activated or deactivated.
+        // Need here to call CloseoutBreadcrumbResolver for the Labor subsections (Direct Labor, Indirect Labor)
+        runGuardsAndResolvers: (_curr: ActivatedRouteSnapshot, _future: ActivatedRouteSnapshot) => {
+          return true;
         },
       },
       {
@@ -141,17 +106,17 @@ export const estimateCloseoutRoutes = (menuType) => [
         ],
         data: {
           breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return [
-                {
-                  routeTranslationKey: 'rentalEquipment',
-                },
-              ];
+            label: (_breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
             },
           },
+          routeTranslationKey: 'rentalEquipment',
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
+        },
+        resolve: {
+          breadcrumbData: CloseoutBreadcrumbResolver
         },
       },
       {
@@ -164,17 +129,17 @@ export const estimateCloseoutRoutes = (menuType) => [
         ],
         data: {
           breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return [
-                {
-                  routeTranslationKey: 'generalExpenses',
-                },
-              ];
+            label: (_breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
             },
           },
+          routeTranslationKey: 'generalExpenses',
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
+        },
+        resolve: {
+          breadcrumbData: CloseoutBreadcrumbResolver
         },
       },
       {
@@ -187,17 +152,17 @@ export const estimateCloseoutRoutes = (menuType) => [
         ],
         data: {
           breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return [
-                {
-                  routeTranslationKey: 'subContractors',
-                },
-              ];
+            label: (_breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
             },
           },
+          routeTranslationKey: 'subContractors',
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuSubContractors', 'menuCloseout'],
+        },
+        resolve: {
+          breadcrumbData: CloseoutBreadcrumbResolver
         },
       },
       {
@@ -210,17 +175,17 @@ export const estimateCloseoutRoutes = (menuType) => [
         ],
         data: {
           breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return [
-                {
-                  routeTranslationKey: 'finalPricing',
-                },
-              ];
+            label: (_breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
             },
           },
+          routeTranslationKey: 'finalPricing',
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuFinalPricing', 'menuCloseout'],
+        },
+        resolve: {
+          breadcrumbData: CloseoutBreadcrumbResolver
         },
       },
     ],
@@ -249,10 +214,10 @@ export const estimateCloseoutRoutes = (menuType) => [
     TranslocoLocaleModule.forRoot(),
     HcuiSharedLegacyUiModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceAutoSelectModule,
   ],
   declarations: [
-    CloseoutComponent,
     LaborComponent,
     EquipmenttabComponent,
     GetabComponent,
@@ -294,5 +259,12 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutFinalPricingComponent,
     WorkBreakdownCategoryColorDirective,
   ],
+  providers:[
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class HcuiCloseoutFeatureModule {}

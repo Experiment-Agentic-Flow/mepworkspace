@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep #priceRequestDetailListGrid {
-  .action-icons-wrapper {  
+  .action-icons-wrapper {
     .icon-wrapper {
       width: 30%;
       display: inline-block;
@@ -144,6 +144,9 @@
 }
 
 :host ::ng-deep .price-request-details-outer-wrapper {
+  padding: 16px;
+  background-color: $col_white;
+  height: calc(100vh - 60px);
   .list-count {
     padding: 16px 24px;
     background-color: $col-white;
@@ -189,7 +192,7 @@
   }
 
   .dx-header-row td {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid tr.dx-row.dx-data-row {
@@ -221,6 +224,11 @@
 
   .dx-datagrid .dx-master-detail-row > td {
     padding: 0px;
+  }
+
+  .dx-treelist-header-panel{
+    border-left: 1px solid $col_gray_11;
+    border-right: 1px solid $col_gray_11;
   }
 }
 
@@ -256,7 +264,7 @@
 
 ::ng-deep .job-analysis-breadcrumbs {
   height: 49px;
-  border-bottom: 1px solid $col_gray_2;
+  border: 1px solid $col_gray_11;
   padding: 12px 24px;
   font-size: 16px;
   background-color: $col-white;

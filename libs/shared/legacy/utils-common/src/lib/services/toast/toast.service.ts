@@ -78,6 +78,12 @@ export class ToastService {
     this.messageOptions.displayTime = duration;
     notify(this.messageOptions);
     console.error(msg);
+    //If the message array was used, set the messageArray and contentTemplate to null after display the toaster
+    //Otherwise they will be used for other toast messages that appear
+    if (!!msgArray) {
+      this.messageOptions.messageArray = null;
+      this.messageOptions['contentTemplate'] = null;
+    }
   }
 
   success(msg: string, id: string = 'toastSuccess', duration: number = 2000) {

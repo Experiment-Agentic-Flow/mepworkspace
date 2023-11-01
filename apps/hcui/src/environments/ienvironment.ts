@@ -1,6 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { RegionIndustries} from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -16,14 +15,13 @@ export interface IEnvironment {
   readonly consumerKey: string;
   readonly productId: string;
   readonly aptrinsicKey: string;
-  readonly productSKUs: Array<Product>;
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
   readonly logRocketKey: string;
 
   readonly ampURI: string;
-  readonly autocountURI: string;
+  readonly patternURI: string;
   readonly annotationsURI: string;
   readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
@@ -39,7 +37,10 @@ export interface IEnvironment {
   readonly consumerURI: string;
   readonly contactsURI: string;
   readonly contentPricingSignalrURI: string;
+  readonly copyJobOrchestratorURI: string;
+  readonly copyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorManagementURI: string;
+  readonly contractorIntegrationURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly trimbleConversionURI: string;
@@ -53,10 +54,11 @@ export interface IEnvironment {
     drawingCompareFeaturePercent: number;
   };
   readonly estimateDataURI: string;
+  readonly estimateDataURIV2: string;
   readonly estimateLineItemURI: string;
   readonly estimateLineItemURIV2: string;
-  readonly estimateURI: string;
   readonly extendedProjectsURI: string;
+  readonly profilesURI: string;
   readonly favoriteURI: string;
   readonly featureFlagURI: string;
   readonly ipServiceURI: string;
@@ -69,6 +71,7 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
+  readonly listManagementURI: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
   readonly measurementReportURI: string;
@@ -76,16 +79,12 @@ export interface IEnvironment {
   readonly myTrimbleURI: string;
   readonly nodesolverURI: string;
   readonly organizerURI: string;
-  readonly picklistURI: string;
   readonly pricingUpdateURI: string;
   readonly scalesURI: string;
-  readonly sitesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
-  readonly systemURI: string;
   readonly takeoffOrchestratorURI: string;
   readonly takeoffSagaHubConfig: { hubName: string; url: string };
-  readonly takeoffV2_URI: string;
   readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly toolsURI: string;
@@ -95,7 +94,7 @@ export interface IEnvironment {
   readonly trimbleEcom: string;
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
-  readonly workbenchRegionsIndustriesConfig: RegionsIndustriesConfig;
+  readonly workbenchRegionsIndustries: RegionIndustries[];
   readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
@@ -107,10 +106,8 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  drawingLegend: boolean;
   symbolPoints: boolean;
-  manualCountTool: boolean;
-  lengthTool: boolean;
+  layerTemplates: boolean;
   autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
@@ -118,11 +115,13 @@ interface IEnvironmentFeatures {
   multiPageRuns: boolean;
   debugTools: boolean;
   craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
-  renderPDFOnCanvas: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
+  isProjectAddressVisible: boolean;
+  showDistributorStock: boolean;
+  showCurrencySymbol: boolean;
+  showVendorCode: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -139,14 +138,13 @@ export class IEnvironmentTest implements IEnvironment {
   consumerKey = null;
   productId = null;
   aptrinsicKey = null;
-  productSKUs = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
-  workbenchRegionsIndustriesConfig = null;
+  workbenchRegionsIndustries = null;
   features = null;
 
   ampURI = null;
-  autocountURI = null;
+  patternURI = null;
   annotationsURI = null;
   annotationsStylesURI = null;
   applicationSettingsURI = null;
@@ -162,7 +160,10 @@ export class IEnvironmentTest implements IEnvironment {
   consumerURI = null;
   contactsURI = null;
   contentPricingSignalrURI = null;
+  copyJobOrchestratorURI = null;
+  copyJobSagaHubConfig = null;
   distributorManagementURI = null;
+  contractorIntegrationURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   trimbleConversionURI = null;
@@ -171,10 +172,11 @@ export class IEnvironmentTest implements IEnvironment {
   drawingsURI = null;
   drawingCompareSettings = null;
   estimateDataURI = null;
+  estimateDataURIV2 = null;
   estimateLineItemURI = null;
   estimateLineItemURIV2 = null;
-  estimateURI = null;
   extendedProjectsURI = null;
+  profilesURI = null;
   favoriteURI = null;
   featureFlagURI = null;
   ipServiceURI = null;
@@ -187,6 +189,7 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
+  listManagementURI = null;
   luckinsURI = null;
   luckinsURIv2 = null;
   measurementReportURI = null;
@@ -194,16 +197,12 @@ export class IEnvironmentTest implements IEnvironment {
   myTrimbleURI = null;
   nodesolverURI = null;
   organizerURI = null;
-  picklistURI = null;
   pricingUpdateURI = null;
   scalesURI = null;
-  sitesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
-  systemURI = null;
   takeoffOrchestratorURI = null;
   takeoffSagaHubConfig = null;
-  takeoffV2_URI = null;
   termsCommonTag = null;
   termsURI = null;
   toolsURI = null;

@@ -1,4 +1,4 @@
-import { Entity, ProjectsState } from './projects.reducer';
+import { ECUI_PROJECTS_FEATURE_KEY, Entity, ProjectsState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { ConnectFolderItem } from '../models/dto/connect-folder-item';
 import { ProjectDetails } from '../models/dto/project-details';
@@ -17,7 +17,7 @@ describe('Projects Selectors', () => {
       name: name || `name-${id}`
     });
     storeState = {
-      projects: {
+      [ECUI_PROJECTS_FEATURE_KEY]: {
         list: [createProjects('PRODUCT-AAA'), createProjects('PRODUCT-BBB'), createProjects('PRODUCT-CCC')],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,

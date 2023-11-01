@@ -6,6 +6,7 @@ import { expect } from '@playwright/test';
 import { test } from '../../playwright.base';
 import { AppPage } from '../support/app.po';
 import { ClassNames } from '../support/class-constants';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider';
 
 test.describe('Content Browser edit tests', () => {
   let pageObject: AppPage;
@@ -13,8 +14,9 @@ test.describe('Content Browser edit tests', () => {
   const ballValveId = '5e68045a-91da-45a7-b420-e5da092532bd';
   const category = 'Ball Valve';
 
-  test.beforeAll(async ({ url, username, password }) => {
-    pageObject = new AppPage(url, username, password);
+  test.beforeAll(async ({ environment, url }) => {
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
+    pageObject = new AppPage(environment, url);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
   });
@@ -31,10 +33,10 @@ test.describe('Content Browser edit tests', () => {
     expect(await breadcrumbLastItemSelected.textContent()).toBe(category);
   });
 
-  test('Test should check if the breadcrumb is active', async () => {
+  test('Test should check if the breadcrumb is inactive', async () => {
     const breadcrumbsNavbar = await pageObject.getNavbar();
 
-    await expect(breadcrumbsNavbar).not.toHaveClass(ClassNames.disabledNavbarClass);
+    await expect(breadcrumbsNavbar).toHaveClass(ClassNames.disabledNavbarClass);
   });
 
   test('Test that Edit button has the correct display', async () => {

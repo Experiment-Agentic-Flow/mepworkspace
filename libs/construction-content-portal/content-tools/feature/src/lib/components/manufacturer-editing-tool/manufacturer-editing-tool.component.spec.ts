@@ -4,10 +4,18 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { ManufacturerEditingToolComponent } from './manufacturer-editing-tool.component';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('ManufacturerEditingToolComponent', () => {
   let component: ManufacturerEditingToolComponent;
   let fixture: ComponentFixture<ManufacturerEditingToolComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -15,10 +23,11 @@ describe('ManufacturerEditingToolComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ ManufacturerEditingToolComponent ],
+      declarations: [ ManufacturerEditingToolComponent, DxTemplateStubDirective ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     })
     .compileComponents();
 
@@ -50,12 +59,96 @@ describe('ManufacturerEditingToolComponent', () => {
     expect(component.isEditMode).toBeFalsy();
   });
 
-  it('should cancel manufacturer details', () => {
-    component.currentManufacturer.id = ""
-    spyOn(component, 'cancelManufacturerValues').and.callThrough();
-    component.cancelManufacturerValues();
-    expect(component.cancelManufacturerValues).toHaveBeenCalled();
-    expect(component.isEditMode).toBeFalsy();
+  describe('Save Manufacturer button behaviour', () => {
+    const cases: any = [
+      {
+        "id": 15,
+        "manufacturerName": "Manufacturer 73",
+        "url": "https://manufacturer73/home.com",
+        "uccs": "UCCs Value",
+        "parentManufacturer": "Crompton Lamps",
+        "address": "main",
+        "city": "Chicago",
+        "stateName": "Illinois",
+        "country": "USA",
+        "postalCode": "500062",
+        "pendingApproval": true
+      },
+      {
+        "id": null,
+        "manufacturerName": "Manufacturer 76",
+        "url": "https://manufacturer76/home.com",
+        "uccs": "UCCs Value",
+        "parentManufacturer": "Signify",
+        "address": "main",
+        "city": "Chicago",
+        "stateName": "Illinois",
+        "country": "U S",
+        "postalCode": "500062",
+        "pendingApproval": true
+      }
+    ]
+    cases.forEach(data => {
+      it('should validate manufacturer details', () => {
+        spyOn(component, 'saveManufacturerValues').and.callThrough();
+        component.currentManufacturer = data;
+        component.saveManufacturerValues();
+        expect(component.saveManufacturerValues).toHaveBeenCalled();
+        expect(component.isEditMode).toBeFalsy();
+      });
+    });
+  });
+
+  describe('Cancel Manufacturer button behaviour', () => {
+    const cases: any = [
+      {
+        "id": 1,
+        "manufacturerName": "Manufacturer 73",
+        "url": "https://manufacturer73/home.com",
+        "uccs": "UCCs Value",
+        "parentManufacturer": "Crompton Lamps",
+        "address": "main",
+        "city": "Chicago",
+        "stateName": "Illinois",
+        "country": "USA",
+        "postalCode": "500062",
+        "pendingApproval": true,
+        expected: true
+      },
+      {
+        "id": null,
+        "manufacturerName": "Manufacturer 76",
+        "url": "https://manufacturer76/home.com",
+        "uccs": "UCCs Value",
+        "parentManufacturer": "Signify",
+        "address": "main",
+        "city": "Chicago",
+        "stateName": "Illinois",
+        "country": "U S",
+        "postalCode": "500062",
+        "pendingApproval": true,
+        expected: false
+      }
+    ]
+    cases.forEach(data => {
+      it('should cancel manufacturer details', () => {
+        component.currentManufacturer.id = data.id;
+        component.currentManufacturer.manufacturerName = data.manufacturerName;
+        component.currentManufacturer.url = data.url;
+        component.currentManufacturer.uccs = data.uccs;
+        component.currentManufacturer.address = data.address;
+        component.currentManufacturer.city = data.city;
+        component.currentManufacturer.stateName = data.stateName;
+        component.currentManufacturer.country = data.country;
+        component.currentManufacturer.postalCode = data.postalCode;
+        component.currentManufacturer.pendingApproval = true;
+        component.currentManufacturer.parentManufacturer = data.parentManufacturer;
+        spyOn(component, 'cancelManufacturerValues').and.callThrough();
+        component.cancelManufacturerValues();
+        expect(component.cancelManufacturerValues).toHaveBeenCalled();
+        expect(component.isEditMode).toBeFalsy();
+      });
+    });
   });
 
   describe('submit button behaviour', () => {
@@ -85,13 +178,11 @@ describe('ManufacturerEditingToolComponent', () => {
     });
   });
 
-
-
   it('should change the list selection', () => {
     spyOn(component, 'listSelectionChanged').and.callThrough();
     const data = [
       {
-        "id": "73",
+        "id": 76,
         "manufacturerName": "Manufacturer 73",
         "url": "https://manufacturer73/home.com",
         "uccs": "UCCs Value",
@@ -100,10 +191,11 @@ describe('ManufacturerEditingToolComponent', () => {
         "city": "Chicago",
         "stateName": "Illinois",
         "country": "USA",
-        "postalCode": "500062"
+        "postalCode": "500062",
+        "pendingApproval": true
       },
       {
-        "id": "76",
+        "id": 76,
         "manufacturerName": "Manufacturer 76",
         "url": "https://manufacturer76/home.com",
         "uccs": "UCCs Value",
@@ -112,7 +204,8 @@ describe('ManufacturerEditingToolComponent', () => {
         "city": "Chicago",
         "stateName": "Illinois",
         "country": "U S",
-        "postalCode": "500062"
+        "postalCode": "500062",
+        "pendingApproval": true
       }]
     let e: { addedItems: ManufacturerEditingToolModel[]; } = {addedItems:data}
     component.listSelectionChanged(e);

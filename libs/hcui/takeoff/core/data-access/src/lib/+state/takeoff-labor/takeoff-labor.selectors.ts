@@ -1,0 +1,9 @@
+import { TakeoffLabor } from '@hcworkspace/hcui/takeoff/core/model';
+import { createSelector } from '@ngrx/store';
+import { CoreTakeoffState } from '../core-takeoff.reducer';
+import { getCoreTakeoffState } from '../core-takeoff.selectors';
+
+export const getTakeoffLabor = createSelector(
+  getCoreTakeoffState,
+  (state: CoreTakeoffState) => state.labor as TakeoffLabor
+);

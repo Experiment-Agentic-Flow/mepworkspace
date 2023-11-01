@@ -14,6 +14,17 @@
     justify-content: center;
   }
 
+  .height {
+    max-height: 32px;
+
+    .dx-dropdowneditor-icon {
+      max-height: 28px;
+    }
+    .dx-texteditor-input {
+      padding: 2px 9px 8px;
+    }
+  }
+
   .order-status-select.ng-select .ng-select-container {
     background-color: $col_blue_light;
     color: white;
@@ -28,7 +39,7 @@
   }
 }
 
-::ng-deep {
+:host ::ng-deep {
   .ng-value-container {
     padding-top: 2px !important;
   }
@@ -86,7 +97,7 @@
 }
 
 #internalNotes {
-  height: 229px;
+  height: 165px;
 }
 
 .margin-bottom-5 {
@@ -125,10 +136,6 @@
   margin-top: 22px;
 }
 
-.margin-top-60 {
-  margin-top: 60px;
-}
-
 .margin-right-10{
   margin-right: 10px;
 }
@@ -157,6 +164,14 @@
   @include fx-flex-width(28%);
 }
 
+.fx-flex-34 {
+  @include fx-flex-width(34%);
+}
+
+.fx-flex-47 {
+  @include fx-flex-width(47%);
+}
+
 .fx-flex-50 {
   @include fx-flex-width(50%);
 }
@@ -173,7 +188,13 @@
 
 .smooth-scroll {
   overflow-y: scroll;
-  height: 588px;
+  height: 502px;
+  padding-right: 10px;
+}
+
+.custom-scroll-size {
+  overflow-y: scroll;
+  height: 552px;
   padding-right: 10px;
 }
 
@@ -223,7 +244,7 @@
 }
 
 #customInternalNotes {
-  height: 271px;
+  height: 270px;
 }
 
 .mat-expansion-panel-header.mat-expanded {
@@ -237,6 +258,18 @@
 
 .mat-expansion-panel{
   box-shadow: none !important;
+}
+
+.delivery-method-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.supplier-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 ::ng-deep .mat-expansion-indicator::after {

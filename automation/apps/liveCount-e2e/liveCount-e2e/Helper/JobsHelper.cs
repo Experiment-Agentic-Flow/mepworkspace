@@ -1,34 +1,31 @@
-using MEP.automation.core;
 using liveCount_e2e.Pages.Jobs;
-using System;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using OpenQA.Selenium;
+using System;
 
 namespace liveCount_e2e.Helper
 {
   public class JobsHelper
   {
+    public string JobName = "LCC " + id;
+    private static Guid id = Guid.NewGuid();
     private CreateJobPopUpPage _createJobPopUpPage;
     private DeleteJobPopUpPage _deleteJobPopUpPage;
     private JobsPage _jobsPage;
+    private Spinners _spinners;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
-    static Guid id = Guid.NewGuid();
-    public string JobName = "LCC " + id;
-
-    public JobsHelper(WebDriverManager webDriverManager)
+    public JobsHelper(WebDriverManager webDriverManager, Spinners spinners)
     {
       _createJobPopUpPage = new CreateJobPopUpPage(webDriverManager);
       _deleteJobPopUpPage = new DeleteJobPopUpPage(webDriverManager);
       _jobsPage = new JobsPage(webDriverManager);
+      _spinners = spinners;
       _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
-    }
-
-    public string GetUrl()
-    {
-      return _webDriverManager.WebDriver.Url;
     }
 
     public void CreateJob(string unitOfMeasure)
@@ -40,13 +37,39 @@ namespace liveCount_e2e.Helper
       }
       catch (StaleElementReferenceException)
       {
-
         _jobsPage.ClickCreateJobButton();
       }
       _createJobPopUpPage.SendKeysJobName(JobName);
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
       _createJobPopUpPage.ClickCreateButton();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _createJobPopUpPage.WaitforInvisibilityOfCreateJobButton();
+    }
+
+    public void DeleteAllJobs()
+    {
+      _waitHelper.PowerNap("medium");
+      var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
+
+      if (firstJobDisplayed == true)
+      {
+        var count = _jobsPage.CountOfAllJobsDisplayed();
+        var internalCount = count;
+        for (var i = 0; i < count; i++)
+        {
+          _jobsPage.ClickFirstJobDisplayed();
+          _waitHelper.PowerNap();
+          _jobsPage.ClickDeleteJobButton();
+          _deleteJobPopUpPage.ClickConfirmJobDelete();
+          _jobsPage.WaitForCountOfJobsToBe(--internalCount);
+        }
+      }
+    }
+
+    public string GetUrl()
+    {
+      return _webDriverManager.WebDriver.Url;
     }
 
     public string ReturnJobNameByIndex()
@@ -64,30 +87,5 @@ namespace liveCount_e2e.Helper
       }
       return "No Matching Job Found";
     }
-    
-
-    public void DeleteAllJobs()
-    {
-      _waitHelper.PowerNap("medium");
-      var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
-
-      if (firstJobDisplayed == true)
-      {
-        var count = _jobsPage.CountOfAllJobsDisplayed();
-        var internalCount = count;
-
-        for (var i = 0; i < count; i++)
-        {
-          _jobsPage.ClickFirstJobDisplayed();
-          _waitHelper.PowerNap();
-          _jobsPage.ClickDeleteJobButton();
-          _deleteJobPopUpPage.ClickConfirmJobDelete();
-          _jobsPage.WaitForCountOfJobsToBe(internalCount--);
-        }
-      }
-    }
-
   }
 }
-      
-

@@ -1,0 +1,41 @@
+<div *ngIf="showReducedNeutralSizeSettings()">
+    <br>
+    <div class="table">
+        <!-- 1st row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col">
+                <label>Neutral Conductor</label>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <span *ngIf="this.cableNeutralSettingOptions!.reducedNeutral.available">
+                    <label>Method</label>
+                    &nbsp;
+                    <select id="sizeSelect" [(ngModel)]="cableNeutralSetting!.reducedNeutral" (change)="onUpdateReducedNeutral()">
+                        <option *ngFor="let item of cableNeutralSettingOptions!.reducedNeutral.availableOptions"
+                            [ngValue]="item.value" [selected]="item.value === cableNeutralSetting!.reducedNeutral">
+                            {{item.displayValue}}
+                        </option>    
+                    </select>
+                </span>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <span *ngIf="this.cableNeutralSettingOptions!.reducedNeutralSizeId.available">
+                    <label>Size</label>
+                    &nbsp;
+                    <select id="sizeSelect" [(ngModel)]="cableNeutralSetting!.reducedNeutralSizeId" (change)="onUpdateReducedNeutralSizeId()">
+                        <option *ngFor="let item of cableNeutralSettingOptions!.reducedNeutralSizeId.availableOptions"
+                            [ngValue]="item.value" [selected]="item.value === cableNeutralSetting!.reducedNeutralSizeId">
+                            {{item.displayValue}}
+                        </option>    
+                    </select>
+                </span>
+            </div>
+        </div>
+        <!-- 2nd row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col">
+                <label>Sizing</label>
+            </div>
+        </div>
+    </div>
+</div>

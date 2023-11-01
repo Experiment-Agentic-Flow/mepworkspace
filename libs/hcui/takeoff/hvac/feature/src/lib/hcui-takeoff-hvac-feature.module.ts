@@ -1,17 +1,27 @@
 import { NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.component';
-import { TranslocoModule } from '@ngneat/transloco';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { HvacTakeoffPanelComponent } from './components/hvac-takeoff-panel/hvac-takeoff-panel.component';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffHvacDataAccessModule } from '@hcworkspace/hcui/takeoff/hvac/data-access';
+import { HvacTakeoffTabComponent } from './components/hvac-takeoff-tab/hvac-takeoff-tab.component';
+import { HvacDimensionsTabComponent } from './components/hvac-dimensions-tab/hvac-dimensions-tab.component';
+import { featureScopeFactory } from './transloco.scope';
+import { DxNumberBoxModule, DxToolbarModule } from 'devextreme-angular';
+import { HvacTakeoffDimensionsRowComponent } from './components/hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
+import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { HvacTakeoffToolbarComponent } from './components/hvac-takeoff-toolbar/hvac-takeoff-toolbar.component';
 
 export const takeoffHvacFeatureRoutes: Route[] = [
   {
     path: 'takeoff',
-    component: HvacTakeoffComponent
+    component: HvacTakeoffComponent,
   },
 ];
 
@@ -19,17 +29,33 @@ export const takeoffHvacFeatureRoutes: Route[] = [
   imports: [
     CommonModule,
     TranslocoModule,
-    SharedContentSearchFeatureModule,
+    ReactiveFormsModule,
+    FormsModule,
+    SharedContentUnifiedSearchFeatureModule,
     HcuiTakeoffHvacDataAccessModule,
-    HcuiTakeoffSharedFeatureModule,
+    HcuiTakeoffCoreFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
-    RouterModule.forChild(takeoffHvacFeatureRoutes)
+    RouterModule.forChild(takeoffHvacFeatureRoutes),
+    DxNumberBoxModule,
+    SharedUserInterfaceMepDynamicFormModule,
+    HcuiWbsFeatureModule,
+    DxToolbarModule,
   ],
   declarations: [
-    HvacTakeoffComponent
+    HvacTakeoffComponent,
+    HvacTakeoffPanelComponent,
+    HvacTakeoffTabComponent,
+    HvacDimensionsTabComponent,
+    HvacTakeoffDimensionsRowComponent,
+    HvacTakeoffToolbarComponent,
   ],
-  exports: [
-    HvacTakeoffComponent
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ],
+  exports: [HvacTakeoffComponent],
 })
 export class HcuiTakeoffHvacFeatureModule {}

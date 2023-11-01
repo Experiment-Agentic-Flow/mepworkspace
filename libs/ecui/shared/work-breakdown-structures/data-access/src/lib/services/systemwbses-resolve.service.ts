@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { Actions, ofType } from '@ngrx/effects';
 import { switchMapTo, filter, switchMap, take } from 'rxjs/operators';
 import { throwError, merge } from 'rxjs';
@@ -9,7 +9,7 @@ import { SystemwbsesActionTypes, SystemwbsesFacade } from '../../../../../cost-l
 @Injectable({
   providedIn: 'root'
 })
-export class SystemWbsesResolverService implements Resolve<any>  {
+export class SystemWbsesResolverService   {
 
   constructor(private systemwbsesFacade: SystemwbsesFacade, private actions$: Actions) { }
 

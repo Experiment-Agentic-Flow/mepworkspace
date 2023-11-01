@@ -1,5 +1,5 @@
 
-<div class="modal-body">
+<div class="modal-body" id="chooseCompanyModal">
   <form [formGroup]="formGroup">
     <div class="form-group" *ngIf="!isUserExternal">
       <label for="roleFriendlyName">Report Type</label>
@@ -7,7 +7,7 @@
         <select
           class="custom-select form-control"
           formControlName="roleFriendlyName"
-          id="roleFriendlyName"
+          id="reportTypeModal"
           (change)="handleRoleChange()"
         >
           >
@@ -30,7 +30,7 @@
       <div class="input-group" *ngIf="!isUserExternal">
         <div class="input-with-icon-left">
           <input
-            id="parentCustomerId"
+            id="parentCustomerModal"
             [(ngModel)]="selectedNameWithCount"
             [ngModelOptions]="{ standalone: true }"
             [typeahead]="parentCustomers"
@@ -49,6 +49,7 @@
         <div class="input-group-append" *ngIf="!isLoadingParent">
           <button
             class="btn btn-icon-only btn-tertiary"
+            id="clearButton"
             (click)="clearParent()"
           >
             <em class="modus-icon material-icons">close</em>
@@ -86,15 +87,17 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-outline-dark" (click)="close(true)">
+  <button type="button" class="btn btn-outline-dark" id="chooseCompanyCancel" (click)="close(true)">
     Cancel
   </button>
   <button
     type="button"
     class="btn btn-primary"
+    id="chooseCompanySaveButton"
     [disabled]="!isDirty() || !isValid() || isLoading"
     (click)="save()"
   >
     Choose Company
   </button>
 </div>
+

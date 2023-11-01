@@ -3,13 +3,18 @@ import { Store } from '@ngrx/store';
 import { HvacStandardsPartialState } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { CreateStandardRequest, Gauge, Shape, UpdateDimensionRequest, UpdateMetalRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import {
+  CreateDimensionRequest, CreatePressureClassRequest, CreateShopRequest,
+  CreateStandardRequest, Gauge, UiStandard, UpdateDimensionRequest,
+  ReplaceMaterialRequest, ReplacePressureClassRequest, UpdateStandard, UpdateGaugeRequest
+}
+  from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacStandardsFacade {
   constructor(private store: Store<HvacStandardsPartialState>) { }
 
-  metals$ = this.store.select(hvacStandardsQuery.getMetals);
+  materials$ = this.store.select(hvacStandardsQuery.getMaterials);
   gauges$ = this.store.select(hvacStandardsQuery.getGauges);
   standards$ = this.store.select(hvacStandardsQuery.getStandards);
   dimensions$ = this.store.select(hvacStandardsQuery.getDimensions);
@@ -17,33 +22,39 @@ export class HvacStandardsFacade {
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);
   selectedStandardId$ = this.store.select(hvacStandardsQuery.getSelectedStandardId);
   selectedPressureClassId$ = this.store.select(hvacStandardsQuery.getSelectedPressureClassId);
+  selectedProjectId$ = this.store.select(hvacStandardsQuery.getSelectedProjectId);
+  isSpinnerVisible$ = this.store.select(hvacStandardsQuery.getIsSpinnerVisible);
 
   createStandard(request: CreateStandardRequest) {
     this.store.dispatch(hvacStandardsActions.createStandard({ createStandardRequest: request }));
   }
 
-  editMetal(metalId: string, request: UpdateMetalRequest) {
-    this.store.dispatch(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
+  editMaterial(materialId: string, request: ReplaceMaterialRequest) {
+    this.store.dispatch(hvacStandardsActions.editMaterial({ payload: { materialId, request } }));
   }
 
-  editStandard(standardId: string, request: UpdateStandardRequest) {
-    this.store.dispatch(hvacStandardsActions.editStandard({ payload: { standardId, request } }));
+  editStandard(standardId: string, updateStandardModel: UpdateStandard) {
+    this.store.dispatch(hvacStandardsActions.editStandard({ payload: { standardId, updateStandardModel } }));
   }
 
-  initializeShop(shopName: string) {
-    this.store.dispatch(hvacStandardsActions.initializeShop({ shopName }));
+  initializeShop(shopRequest: CreateShopRequest) {
+    this.store.dispatch(hvacStandardsActions.initializeShop({ shopRequest }));
   }
 
-  loadMetals(shopId: string) {
-    this.store.dispatch(hvacStandardsActions.loadMetals({ shopId }));
+  loadMaterials(shopId: string) {
+    this.store.dispatch(hvacStandardsActions.loadMaterials({ shopId }));
   }
 
-  loadStandards(shopId: string) {
-    this.store.dispatch(hvacStandardsActions.loadStandards({ shopId }));
+  loadStandards(shopId: string, projectId: string = null) {
+    this.store.dispatch(hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }));
   }
 
-  loadStandard(standardId: string) {
-    this.store.dispatch(hvacStandardsActions.loadStandard({ standardId }));
+  importShopStandards(shopId: string, projectId: string, shopStandardsToImport: CreateStandardRequest[]) {
+    this.store.dispatch(hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport }));
+  }
+
+  loadPressureClasses(standardId: string) {
+    this.store.dispatch(hvacStandardsActions.loadPressureClasses({ standardId }));
   }
 
   setGauges(gauges: Gauge[]) {
@@ -58,19 +69,48 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.setSelectedStandard({ standardId }));
   }
 
-  loadDimensions(pressureClassId: string, shape: Shape) {
-    this.store.dispatch(hvacStandardsActions.loadDimensions({ pressureClassId, shape }));
+  loadDimensions(pressureClassId: string) {
+    this.store.dispatch(hvacStandardsActions.loadDimensions({ pressureClassId }));
   }
 
   editDimension(dimensionId: string, request: UpdateDimensionRequest) {
     this.store.dispatch(hvacStandardsActions.editDimension({ payload: { dimensionId, request } }));
   }
 
+  deleteDimension(dimensionId: string) {
+    this.store.dispatch(hvacStandardsActions.deleteDimension({ dimensionId }));
+  }
+
   setSelectedPressureClass(pressureClassId: string) {
     this.store.dispatch(hvacStandardsActions.setSelectedPressureClass({ pressureClassId }));
   }
 
-  deleteStandard(standardId: string) {
-    this.store.dispatch(hvacStandardsActions.deleteStandard({ standardId }));
+  deleteStandard(standard: UiStandard) {
+    this.store.dispatch(hvacStandardsActions.deleteStandard({ standard }));
   }
+
+  createPressureClass(request: CreatePressureClassRequest) {
+    this.store.dispatch(hvacStandardsActions.createPressureClass({ request }));
+  }
+
+  deletePressureClass(pressureClassId: string) {
+    this.store.dispatch(hvacStandardsActions.deletePressureClass({ pressureClassId }));
+  }
+
+  editPressureClass(pressureClassId: string, request: ReplacePressureClassRequest) {
+    this.store.dispatch(hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }));
+  }
+
+  createDimension(request: CreateDimensionRequest) {
+    this.store.dispatch(hvacStandardsActions.createDimension({ request }));
+  }
+
+  setSelectedProject(projectId: string) {
+    this.store.dispatch(hvacStandardsActions.setSelectedProject({ projectId }));
+  }
+
+  editGauge(gaugeId: string, request: UpdateGaugeRequest) {
+    this.store.dispatch(hvacStandardsActions.editGauge({ payload: { gaugeId, request } }));
+  }
+
 }

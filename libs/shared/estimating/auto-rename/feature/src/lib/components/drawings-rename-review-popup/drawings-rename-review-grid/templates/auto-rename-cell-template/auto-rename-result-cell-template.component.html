@@ -1,0 +1,32 @@
+<div
+  *dxTemplate="let cell of 'autoRenameResultCellTemplateComponent'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.name"
+  [title]="cell.value"
+>
+  <div class="drawing-rename-cell-wrapper" *transloco="let t; read: 'sharedAutoRenameFeature.drawingsRenameReview'">
+    <div class="view-mode">
+      <div class="text-truncate" *ngIf="!!cell.value">{{ cell.value }}</div>
+      <div *ngIf="!cell.value" class="name-not-detected">
+        <img src="/assets/estimation/images/auto-rename-name-not-detected.svg" />&nbsp;
+        {{ t('grid.nameNotDetected') }}
+      </div>
+      <div style="margin-left: auto">
+        <button #editButton id="editButton" type="button" class="theme-input-icon" (click)="onEditButtonClicked(cell)">
+          <i class="ticons ticons-edit edit-button"></i>
+        </button>
+      </div>
+      <dx-tooltip
+        [target]="editButton"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('grid.pencilTooltip') }}</p>
+        </div>
+      </dx-tooltip>
+    </div>
+  </div>
+</div>

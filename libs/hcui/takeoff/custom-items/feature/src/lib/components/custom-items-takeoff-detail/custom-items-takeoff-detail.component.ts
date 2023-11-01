@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemsTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -9,6 +9,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-custom-items-takeoff-detail',
   templateUrl: './custom-items-takeoff-detail.component.html',
   styleUrls: ['./custom-items-takeoff-detail.component.scss'],
+  providers: [CustomItemsTakeoffDetailFacade]
 })
 export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
@@ -17,17 +18,17 @@ export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {
   catalogNumber: string;
 
   constructor(
-    private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
-    private sharedTakeoffFacade: SharedTakeoffFacade
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private customItemsTakeoffDetailFacade: CustomItemsTakeoffDetailFacade,
   ) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
 
-    this.customItemsTakeoffFacade.contentSize$.pipe(takeUntil(this.unsubscribe$)).subscribe((contentSize) => {
+    this.customItemsTakeoffDetailFacade.contentSize$.pipe(takeUntil(this.unsubscribe$)).subscribe((contentSize) => {
       this.takeoffForm.controls.size.setValue(contentSize, { emitEvent: false });
     });
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
+    this.coreTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
       this.takeoffForm.controls.description.setValue(activeTakeoff.description, { emitEvent: false });
       this.catalogNumber = activeTakeoff.catalogNumber;
     });

@@ -93,7 +93,7 @@
     <div class="col-auto left-panel scroll-box">
       <div class="inner-ne-resize scroll-box pr-2">
       <!-- Variables -->
-      <div *ngIf="showVariables" id="variablesDiv" class="row variable-card mb-3" style="height: 350px">
+      <div *ngIf="showVariables" id="variablesDiv" class="row variable-card mb-3" style="height: 370px">
         <div class="col">
           <!-- [columnHeadersLogic]="variablesColumnHeadersLogic" -->
           <twineworkspace-table
@@ -101,7 +101,7 @@
             tableTitle="{{ tl('editFormula.variables') }}"
             buttonText="{{ tl('editFormula.addVariable') }}"
             [columnInfos]="variablesColumnInfos"
-            [rowCollection]="formula ? formula.variables : []"
+            [rowCollection]="variables"
             [isDisableButton] = "nameLogic.hasError"
             buttonType="Primary"
             [selectedRow]="selectedVariable"
@@ -110,7 +110,7 @@
             [primaryButtonHeight]="'32px'"
             [moreMenuItems]= "moreVariableMenuItems"
             (onMoreMenuItem)="moreMenuSelectedOnVariable($event)"
-            (onRowOrderChange) ="onVariablesRowOrderChange()"
+            (onRowOrderChange)="onVariablesRowOrderChange()"
             [emptyStateData]="emptyStateData"            
             [showDragVertIcon]="true"
             showRowNumberColumn="true"
@@ -124,7 +124,7 @@
 
       <!-- Formula -->
       <!-- No need to set height here,card adjusting height dynamically-->
-      <div *ngIf="showFormula" id="formulaDiv" class="row card formula-card p-3" style="overflow-y: auto; flex-wrap: nowrap; height: 350px;">
+      <div *ngIf="showFormula" id="formulaDiv" class="row card formula-card p-3" style="overflow-y: auto; flex-wrap: nowrap; height: 370px;">
         <div class="row section-header" style="flex-wrap: nowrap">
           <div class="col">
             <div id="section-title" class="section-title">
@@ -140,7 +140,7 @@
             [variables]="variables" 
             [formulaMetaData]="formulaMetaData" 
             (onChanges)="onFormulaChanged($event)"
-            (onSelect)="disableRightPanel($event)"
+            (onSelect)="formulaDefinitionSelected()"
             [isDisable]="nameLogic.hasError" 
           ></twineworkspace-edit-formula-definition>
          </div>
@@ -149,10 +149,10 @@
     </div>
 
     <!-- right panel -->
-    <div class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 320px);">
+    <div class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 250px);">
       <div class="card h-100 mw-100">
 
-        <div *ngIf="showEditVariablePanel">
+        <div *ngIf="showEditVariablePanel" class="container">
           <edit-variable
             [id]="editVariableId"
             [variableToEdit]="selectedVariable"
@@ -164,11 +164,19 @@
           ></edit-variable>
         </div>
 
-        <div *ngIf="showEditFormulaPanel">
-          <!-- todo -->
+        <div *ngIf="showCalculatorPanel" class="container">
+          <twineworkspace-takeoff-calculator  
+            #takeoffCalculator                    
+            [isActive]="true"
+            [showAddSubButtons]="false"
+            [showPassControls]="false"
+            [unitByCodeRepository]="unitByCodeRepository"
+            [formula]="formulaForCalculator"
+          ></twineworkspace-takeoff-calculator>
+
         </div>
 
-        <div *ngIf="! showEditVariablePanel" class="card h-100 mw-100">
+        <div *ngIf="! showEditVariablePanel && ! showCalculatorPanel" class="card h-100 mw-100">
           <div class="row h-100" style="margin: 75px; align-items: center; align-self: center;">
             <div class="col-auto" id="no-details-icon">
               <img

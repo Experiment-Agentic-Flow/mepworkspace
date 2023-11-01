@@ -9,6 +9,7 @@ export interface DistributorPricingState {
   pricingRequestId: string;
   selectedDistributors: Distributor[];
   isApplyingPrices: boolean;
+  displayAlternatesItems: boolean;
 }
 
 export interface DistributorPricingPartialState {
@@ -18,7 +19,8 @@ export interface DistributorPricingPartialState {
 export const initialState: DistributorPricingState = {
   pricingRequestId: undefined,
   selectedDistributors: [],
-  isApplyingPrices: false
+  isApplyingPrices: false,
+  displayAlternatesItems: false
 };
 
 const reducer = createReducer(
@@ -33,14 +35,18 @@ const reducer = createReducer(
   })),
   on(DistributorPricingActions.publishDistributors, (state, action) => ({
     ...state,
-    selectedDistributors: action.payload,
+    selectedDistributors: action.distributors,
   })),
-  on(DistributorPricingActions.pricingRequestCompleted, DistributorPricingActions.pricingRequestCancelled, (state, _) => ({
-    ...initialState
+  on(DistributorPricingActions.pricingRequestCompleted, DistributorPricingActions.pricingRequestCancelled, () => ({
+    ...initialState,
   })),
   on(DistributorPricingActions.applyPricingSelections, (state, _) => ({
     ...state,
     isApplyingPrices: true,
+  })),
+  on(DistributorPricingActions.displayAlternatesItems, (state, action) => ({
+    ...state,
+    displayAlternatesItems: action.displayItems
   }))
 );
 

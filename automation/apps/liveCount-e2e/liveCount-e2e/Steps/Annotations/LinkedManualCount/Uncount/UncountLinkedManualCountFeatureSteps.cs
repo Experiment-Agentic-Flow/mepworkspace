@@ -6,16 +6,15 @@ using System.Collections.Generic;
 using TechTalk.SpecFlow;
 using Xunit;
 
-
 namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Uncount
 {
   [Binding]
-  class UncountLinkedManualCountFeatureSteps
+  internal class UncountLinkedManualCountFeatureSteps
   {
-    //Annotation Properties Data - Imperial / Metric
-    Imperial uncountUnlinkedManualPoint = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Uncount/ImperialMetric.json"))[0];
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+
+    //Annotation Properties Data - Imperial / Metric
+    private Imperial uncountUnlinkedManualPoint = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Uncount/ImperialMetric.json"))[0];
 
     public UncountLinkedManualCountFeatureSteps
     (
@@ -28,6 +27,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Uncount
     [Then(@"the estimator validates the linked manual count point group with uncounted point via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheLinkedManualCountPointGroupWithUncountedPointViaTheAnnotationPropertiesSidePanel()
     {
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(uncountUnlinkedManualPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());

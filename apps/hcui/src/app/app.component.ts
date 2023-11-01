@@ -11,11 +11,10 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { locale } from 'devextreme/localization';
 import { combineLatest, Subject } from 'rxjs';
-import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Component({
   selector: 'mep-app',
@@ -24,7 +23,6 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 })
 export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-  featureDevBreadcrumbs: boolean;
   constructor(
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: ProjectsFacade,
@@ -37,7 +35,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService,
-    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
@@ -98,25 +95,16 @@ export class AppComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-    this.mepAuthenticateFacade.sessionToken$
+    combineLatest([this.mepAuthenticateFacade.sessionToken$, this.mepAuthenticateFacade.isLogRocketEnabled$])
       .pipe(
-        filter((token) => token !== null),
-        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
-        takeUntil(this.unsubscribe$)
+        filter(([token, isLogRocketEnabled]) => token !== null && isLogRocketEnabled),
+        take(1)
       )
-      .subscribe(([x, lr]) => {
-        if (lr) {
-          this.aptrinsicService.initializeGainsight();
-        }
+      .subscribe(() => {
+        this.aptrinsicService.initializeGainsight();
       });
 
     this.logRocketService.initLogRocket();
-    this.licenseFacade.featureDevBreadcrumbs$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(
-        (featureDevBreadcrumbs) =>
-          (this.featureDevBreadcrumbs = featureDevBreadcrumbs || environment.features.showBreadcrumbs)
-      );
   }
 
   ngOnDestroy(): void {

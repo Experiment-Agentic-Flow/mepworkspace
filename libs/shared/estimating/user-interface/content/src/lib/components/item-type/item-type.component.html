@@ -1,0 +1,26 @@
+<div
+  id="itemType"
+  *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemType'"
+>
+  <label class="theme-input-label" data-test-label="itemType">{{ t('itemType') }}</label>
+   <!-- Readonly Text -->
+  <div class="theme-info-text" data-test-info-text="itemType" *ngIf="!isEditable">{{ itemType || '--' }}</div>
+
+  <!-- EditableInput -->
+  <div  class="form-group" *ngIf="isEditable">
+    <input
+      class="theme-input input-with-clear"
+      data-test-input="itemType"
+      id="itemTypeInput"
+      maxlength="100"
+      [placeholder]="t('placeholder')"
+      [value]="itemType"
+      (focus)="onItemTypeFocused()"
+      (input)="onItemTypeChange($event.target.value)"
+      mepClearButton
+      (clearButtonClicked)="onItemTypeChange('')"
+      trim="blur"
+    />
+    
+  </div>
+</div>

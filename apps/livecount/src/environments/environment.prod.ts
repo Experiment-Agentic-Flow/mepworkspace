@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
-  autocountURI: 'https://services.trimbleplatform.com/autocount',
+  patternURI: 'https://services.trimbleplatform.com/autocount',
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
   copyJobOrchestratorURI: 'https://services.trimbleplatform.com/copyjoborchestrators',
@@ -24,7 +24,7 @@ export const environment: IEnvironment = {
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
-  estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
+  estimateDataURIV2: 'https://services.trimbleplatform.com/estimatedata/v2/estimate',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
@@ -42,7 +42,6 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
-  systemURI: 'https://services.trimbleplatform.com/estimates/system',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   licenseFeatures: [
@@ -55,10 +54,8 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: true,
     settings: true,
-    drawingLegend: true,
     symbolPoints: false,
-    manualCountTool: true,
-    lengthTool: true,
+    layerTemplates: false,
     autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: true,
@@ -68,11 +65,10 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
-    renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
     organizeDrawings: false,
+    isProjectAddressVisible: false
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
@@ -85,5 +81,8 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
+  profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   trimbleConnectEnvironment: 'prod',
+  psetsURI:'https://pset-api.us-east-1.connect.trimble.com/v1/',
+  quantityTakeoffURI: '', // TODO: Add URL once it is ready
 };

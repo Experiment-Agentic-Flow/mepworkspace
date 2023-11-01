@@ -6,12 +6,12 @@ import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/mod
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, Paginated, PhaseTypeEnum, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('Service: ProjectsSharedStateService', () => {
 
@@ -27,7 +27,7 @@ describe('Service: ProjectsSharedStateService', () => {
     lastModifiedDate: new Date(),
     totalCost: 1,
     totalQuantity: 1,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
@@ -42,7 +42,7 @@ describe('Service: ProjectsSharedStateService', () => {
     lastModifiedDate: new Date(),
     totalCost: 2,
     totalQuantity: 2,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
@@ -59,6 +59,15 @@ describe('Service: ProjectsSharedStateService', () => {
     name: 'name-test'
   } as ProjectInfo
 
+  const mockAddress = {
+    address: 'address',
+    addressLine2: 'address-line-2',
+    city: 'city',
+    country: 'country',
+    state: 'state',
+    postalCode: 'postal-code'
+  } as AddressResponse;
+
   beforeEach(() => {
     const LicenseFacadeStub = <any>{
       license$: of({
@@ -66,14 +75,14 @@ describe('Service: ProjectsSharedStateService', () => {
         sku: 'TEST_SKU',
         uuid: '111',
       }),
-      featureFlagData$: EMPTY,
+      featureFlagData$: of({ SX_DEV_SendERP: true }),
     };
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-      loadMyDistributors() {},
+      loadMyDistributors() { },
       myDistributors$: EMPTY,
     });
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-      publishPricingItems: () => {},
+      publishPricingItems: () => { },
     });
     const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
       sessionToken$: EMPTY,
@@ -82,11 +91,13 @@ describe('Service: ProjectsSharedStateService', () => {
       isCreateOrdersSuccess$: EMPTY,
       isCreateOrdersFailure$: EMPTY,
       orderSummaries$: EMPTY,
-      createOrders: () => {},
-      loadOrdersByOrderIds: () => {}
+      createOrders: () => { },
+      loadOrdersByOrderIds: () => { },
+      refreshOrderSummaries: () => { }
     });
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
+      address$: EMPTY
     });
 
     TestBed.configureTestingModule({
@@ -155,7 +166,7 @@ describe('Service: ProjectsSharedStateService', () => {
     it('should provide the myDistributors$', () => {
       const distributorManagementFacadeStub = TestBed.inject(DistributorManagementFacade);
       const distributors = {
-        items : [
+        items: [
           {
             distributorId: '1',
             distributorName: 'Distributor one',
@@ -210,6 +221,18 @@ describe('Service: ProjectsSharedStateService', () => {
     expect(emits[0]).toEqual({ accessToken: 'Access Token' });
   });
 
+  describe('isSendToERPEnabled$', () => {
+    it('should provide true when SX_DEV_SendERP is true', () => {
+      const procurementProjectsStateService = TestBed.inject(ProcurementProjectsStateService);
+      const licenseFacadeStub = TestBed.inject(LicenseFacade);
+      licenseFacadeStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
+      procurementProjectsStateService.isSendToERPEnabled$.subscribe((data) => {
+        expect(data).toBeTruthy();
+      });
+    });
+  });
+
+
   describe('orders', () => {
     it('should return success status if create orders succeed', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -245,22 +268,29 @@ describe('Service: ProjectsSharedStateService', () => {
         projectName: 'project-name-1',
         applicationName: 'application-name-1',
         erpSync: new ErpSync(),
+        phaseType: PhaseTypeEnum.Order,
         items: [
           {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catalog-number-1',
             componentId: 'component-id-1',
-            currency: 'USD',
             componentName: 'component-name-1',
             manufacturerName: 'manufacturerName-1',
-            quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            unitPrice: 10,
-            uomQuantity: 1,
             isDigital: false,
-            costCode: 'cost-code-1'
+            costCode: 'cost-code-1',
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 10,
+              totalPrice: 10
+            },
+            catalog: 'catalog-test',
+            isAlternate: false,
+            originalItem: undefined
           },
         ],
       };
@@ -310,23 +340,26 @@ describe('Service: ProjectsSharedStateService', () => {
   describe('loadOrderSummariesByProjectId', () => {
     it('should load order summaries by projectId', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
+
+      spyOn(ordersFacade, 'refreshOrderSummaries');
       spyOn(ordersFacade, 'loadOrderSummariesByProjectId');
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
-      subject.loadOrderSummariesByProjectId('1');
+      subject.loadOrderSummariesByProjectId('1', 1, 2);
 
+      expect(ordersFacade.refreshOrderSummaries).toHaveBeenCalled();
       expect(ordersFacade.loadOrderSummariesByProjectId).toHaveBeenCalled();
     });
   })
 
   describe('isCreateBomEnabled$', () => {
     [true, false].forEach((value) =>
-    it(`should provide value (${value}) based on feature flag`, () => {
-      const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-      licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_CreateBOM: value } });
-      const subject = TestBed.inject(ProcurementProjectsStateService);
-      expect(subject.isCreateBomEnabled$).toBeObservable(hot('a', { a: value}));
-    }))
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_CreateBOM: value } });
+        const subject = TestBed.inject(ProcurementProjectsStateService);
+        expect(subject.isCreateBomEnabled$).toBeObservable(hot('a', { a: value }));
+      }))
   })
 
   describe('projectInfo$', () => {
@@ -350,6 +383,32 @@ describe('Service: ProjectsSharedStateService', () => {
       const subject = TestBed.inject(ProcurementProjectsStateService);
 
       subject.projectInfo$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(undefined);
+    });
+  });
+
+  describe('address$', () => {
+    it('should provide the address$', () => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      projectsFacadeStub.address$ = of(mockAddress);
+
+      const emits = [];
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+
+      subject.address$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(mockAddress);
+    });
+
+    it('should provide undefined orderSummaries$ when orderSummaries is undefined', () => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      projectsFacadeStub.address$ = of(undefined);
+
+      const emits = [];
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+
+      subject.address$.subscribe((e) => emits.push(e));
 
       expect(emits[0]).toEqual(undefined);
     });

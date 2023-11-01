@@ -398,8 +398,10 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 
-# Trimble Environment files
-*Env.json
+# json files with credentials
+DevEnv.json
+StgEnv.json
+LocalEnv.json
 
 # feature.cs files
 *.feature.cs

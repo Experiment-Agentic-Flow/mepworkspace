@@ -1,7 +1,10 @@
 import { createAction, props } from '@ngrx/store';
 import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export enum StylesActionTypes {
+  stylesEffectsInit = '[Styles] Init',
+
   loadCompanyStyles = '[Styles] Load Company Styles',
   loadCompanyStylesSuccess = '[Styles] Load Company Styles Success',
   loadCompanyStylesError = '[Styles] Load Company Styles Failure',
@@ -15,7 +18,9 @@ export enum StylesActionTypes {
   copyCompanyStylesToJobFailure = '[Styles] Copy Company Styles To Job Failure',
 
   toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog',
+  toggleAddCompanyStylesDialog = '[Styles] Toggle Add Company Styles Dialog',
   toggleCreateStyleForLayerDialog = '[Styles] Toggle Create Style Dialog For Layer',
+  forceClosePopupDialogs = '[Styles] Force Close Popup Dialogs',
 
   createCompanyStyleForNewLayer = '[Styles] Create Company Style For New Layer',
   createCompanyStyleForNewLayerSuccess = '[Styles] Create Company Style For New Layer Success',
@@ -56,7 +61,13 @@ export enum StylesActionTypes {
   deleteJobStyle = '[Style] Delete Job Style',
   deleteJobStyleSuccess = '[Style] Delete Job Style Success',
   deleteJobStyleError = '[Style] Delete Job Style Failure',
+
+  addCompanyStylesToJob = '[Styles] Add Company Styles To Job',
+  addCompanyStylesToJobSuccess = '[Styles] Add Company Styles To Job Success',
+  addCompanyStylesToJobError = '[Styles] Add Company Styles To Job Failure',
 }
+
+export const stylesEffectsInit = createAction(StylesActionTypes.stylesEffectsInit);
 
 export const loadCompanyStyles = createAction(StylesActionTypes.loadCompanyStyles);
 
@@ -67,9 +78,9 @@ export const loadCompanyStylesSuccess = createAction(
 
 export const loadCompanyStylesError = createAction(StylesActionTypes.loadCompanyStylesError);
 
-export const loadJobStyles = createAction(StylesActionTypes.loadJobStyles, props<{ jobId: string }>());
+export const loadJobStyles = createAction(StylesActionTypes.loadJobStyles, props<{ jobId: string, industry: DiscriminatorIndustry }>());
 
-export const loadJobStylesSuccess = createAction(StylesActionTypes.loadJobStylesSuccess, props<{ payload: Style[] }>());
+export const loadJobStylesSuccess = createAction(StylesActionTypes.loadJobStylesSuccess, props<{ payload: Style[], jobId: string, industry: DiscriminatorIndustry }>());
 
 export const loadJobStylesError = createAction(StylesActionTypes.loadJobStylesError);
 
@@ -85,15 +96,16 @@ export const copyCompanyStylesToJobSuccess = createAction(StylesActionTypes.copy
 
 export const copyCompanyStylesToJobFailure = createAction(StylesActionTypes.copyCompanyStylesToJobFailure);
 
-export const toggleCreateStyleDialog = createAction(
-  StylesActionTypes.toggleCreateStyleDialog,
-  props<{ payload: boolean }>()
-);
+export const toggleCreateStyleDialog = createAction(StylesActionTypes.toggleCreateStyleDialog);
+
+export const toggleAddCompanyStylesDialog = createAction(StylesActionTypes.toggleAddCompanyStylesDialog);
 
 export const toggleCreateStyleForLayerDialog = createAction(
   StylesActionTypes.toggleCreateStyleForLayerDialog,
-  props<{ toggleDialog: boolean; layerId: string; layerName: string }>()
+  props<{ layerId: string; layerName: string }>()
 );
+
+export const forceClosePopupDialogs = createAction(StylesActionTypes.forceClosePopupDialogs);
 
 export const createCompanyStyle = createAction(StylesActionTypes.createCompanyStyle, props<{ style: Style }>());
 
@@ -164,3 +176,9 @@ export const deleteJobStyle = createAction(StylesActionTypes.deleteJobStyle);
 export const deleteJobStyleSuccess = createAction(StylesActionTypes.deleteJobStyleSuccess, props<{ styleId: string }>());
 
 export const deleteJobStyleError = createAction(StylesActionTypes.deleteJobStyleError);
+
+export const addCompanyStylesToJob = createAction(StylesActionTypes.addCompanyStylesToJob, props<{ styleIds: string[], jobId: string }>());
+
+export const addCompanyStylesToJobSuccess = createAction(StylesActionTypes.addCompanyStylesToJobSuccess, props<{ styles: Style[]}>());
+
+export const addCompanyStylesToJobError = createAction(StylesActionTypes.addCompanyStylesToJobError);

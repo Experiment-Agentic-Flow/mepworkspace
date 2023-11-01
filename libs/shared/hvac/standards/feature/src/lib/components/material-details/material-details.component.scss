@@ -20,13 +20,26 @@
     & .dx-datagrid-text-content {
       background-color: $col_neutral_gray_light; // Without this there is a white edge around the text in the table header
     }
+
+    // we have to use !important here because devExtreme is writing 'text-align: right' directly into the HTML style
+    & .dx-template-wrapper {
+      text-align: left !important;
+    }
   }
 
   .dx-datagrid .dx-datagrid-rowsview {
     border: none;
   }
-  
+
   .dx-datagrid .dx-datagrid-headers {
     border: none;
   }
+
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+    border: 1px solid $col_neutral_gray_2;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td {
+    border: 1px solid $col_neutral_gray_2;
+  }  
 }

@@ -73,7 +73,7 @@ describe('Orders Reducer', () => {
     lastModifiedDate: new Date(),
     totalCost: 1,
     totalQuantity: 1,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
@@ -88,7 +88,7 @@ describe('Orders Reducer', () => {
     lastModifiedDate: new Date(),
     totalCost: 2,
     totalQuantity: 2,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
@@ -105,16 +105,18 @@ describe('Orders Reducer', () => {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
-      currency: 'USD',
       componentName: 'component-name-1',
       id: 'id-1',
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
-      quantity: 10,
       size: 'size-1',
-      totalCost: 100,
-      unitPrice: 10,
-      uomQuantity: 1,
+      requestPricing: {
+        currency: 'USD',
+        unitPrice: 10,
+        uomQuantity: 1,
+        quantity: 10,
+        totalPrice: 100
+      }
     }
   ] as OrderLineResponse[];
 
@@ -267,8 +269,25 @@ describe('Orders Reducer', () => {
   });
 
   describe('Load Order Summaries', () => {
-    it('should clear list of orderSummries when load orderSummaries', () => {
-      const action = OrdersActions.loadOrderSummaries({ pageNumber: 1, pageSize: 1 });
+    it('should assign list of orderSummaries when load orderSummaries got succss', () => {
+      const action = OrdersActions.loadOrderSummariesSuccess({ orderSummaries: mockOrderSummaries });
+      const result = reducer(initialState, action);
+
+      expect(result.orderSummaries).toEqual(mockOrderSummaries);
+    });
+
+    it('should assign empty list of orderSummaries when load orderSummaries return undefined', () => {
+      const action = OrdersActions.loadOrderSummariesSuccess({ orderSummaries: undefined });
+      const result = reducer(initialState, action);
+
+      expect(result.orderSummaries).toBeTruthy();
+      expect(result.orderSummaries.items).toEqual([]);
+    });
+  });
+
+  describe('Refresh Order Summaries', () => {
+    it('should clear list of orderSummries when regresh action was called', () => {
+      const action = OrdersActions.refreshOrderSummaries();
 
       const result = reducer(
         <OrdersState>{
@@ -278,13 +297,6 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.orderSummaries).toEqual(undefined);
-    });
-
-    it('should assign list of orderSummaries when load orderSummaries got succss', () => {
-      const action = OrdersActions.loadOrderSummariesSuccess({ orderSummaries: mockOrderSummaries });
-      const result = reducer(initialState, action);
-
-      expect(result.orderSummaries).toEqual(mockOrderSummaries);
     });
   });
 
@@ -299,24 +311,19 @@ describe('Orders Reducer', () => {
   });
 
   describe('Load OrderSummaries by projectId', () => {
-    it('should clear list of orderSummaries when load order summaries by projectId', () => {
-      const action = OrdersActions.loadOrderSummariesByProjectId({ projectId: '1', pageNumber: 1, pageSize: 1 });
-
-      const result = reducer(
-        <OrdersState>{
-          orderSummaries: mockOrderSummaries,
-        },
-        action
-      );
-
-      expect(result.orderSummaries).toEqual(undefined);
-    });
-
     it('should assign list of orderSummaries when load order summaries by projectId got success', () => {
       const action = OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries: mockOrderSummaries });
       const result = reducer(initialState, action);
 
       expect(result.orderSummaries).toEqual(mockOrderSummaries);
+    });
+
+    it('should assign empty list of orderSummaries when load order summaries by projectId return undefined', () => {
+      const action = OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries: undefined });
+      const result = reducer(initialState, action);
+
+      expect(result.orderSummaries).toBeTruthy();
+      expect(result.orderSummaries.items).toEqual([]);
     });
   });
 
@@ -332,19 +339,6 @@ describe('Orders Reducer', () => {
 
   describe('Order Line Quantity Updated', () => {
     it('should update the line quantity when recalculation was successful', () => {
-      const orderLines = {
-        items: [
-          {
-            id: 'id-1',
-            quantity: 1,
-            totalCost: 1,
-            unitPrice: 10,
-            uomQuantity: 1,
-          },
-        ],
-        totalItems: 1,
-        totalPages: 1
-      } as Paginated<OrderLineResponse>
 
       const action = OrdersActions.orderLineRecalculateSuccess({
         lineId: 'id-1',
@@ -352,26 +346,13 @@ describe('Orders Reducer', () => {
         newTotalCost: 123,
       });
 
-      const originalState = { ...initialState, orderLines: orderLines };
+      const originalState = { ...initialState, orderLines: mockOrderLineResponse };
       const result = reducer(originalState, action);
 
-      expect(result.orderLines.items[0].quantity).toEqual(2);
+      expect(result.orderLines.items[0].requestPricing.quantity).toEqual(2);
     });
 
     it('should update recalculated total cost when recalculation was successful', () => {
-      const orderLines = {
-        items: [
-          {
-            id: 'id-1',
-            quantity: 1,
-            totalCost: 1,
-            unitPrice: 10,
-            uomQuantity: 1,
-          },
-        ],
-        totalItems: 1,
-        totalPages: 1
-      } as Paginated<OrderLineResponse>
 
       const action = OrdersActions.orderLineRecalculateSuccess({
         lineId: 'id-1',
@@ -379,32 +360,20 @@ describe('Orders Reducer', () => {
         newTotalCost: 123,
       });
 
-      const originalState = { ...initialState, orderLines: orderLines };
+      const originalState = { ...initialState, orderLines: mockOrderLineResponse };
       const result = reducer(originalState, action);
 
-      expect(result.orderLines.items[0].totalCost).toEqual(123);
+      expect(result.orderLines.items[0].requestPricing.totalPrice).toEqual(123);
     });
 
     it('should revert the line quantity to its old value when recalculation has failed', () => {
-      const orderLines = {
-        items: [
-          {
-            id: 'id-1',
-            quantity: 2,
-            totalCost: 1,
-            unitPrice: 10,
-            uomQuantity: 1,
-          },
-        ],
-        totalItems: 1,
-        totalPages: 1
-      } as Paginated<OrderLineResponse>
+
       const action = OrdersActions.orderLineRecalculateFailure({ lineId: 'id-1', oldQuantity: 1 });
 
-      const originalState = { ...initialState, orderLines: orderLines };
+      const originalState = { ...initialState, orderLines: mockOrderLineResponse };
       const result = reducer(originalState, action);
 
-      expect(result.orderLines.items[0].quantity).toEqual(1);
+      expect(result.orderLines.items[0].requestPricing.quantity).toEqual(1);
     });
   });
 
@@ -477,38 +446,52 @@ describe('Orders Reducer', () => {
     const orderLines = [
       {
         id: 'id-1',
-        quantity: 10,
-        totalCost: 100,
+        requestPricing: {
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-2',
-        quantity: 10,
-        totalCost: 100,
+        requestPricing: {
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-3',
-        quantity: 10,
-        totalCost: 100,
+        requestPricing: {
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-4',
-        quantity: 10,
-        totalCost: 100,
+        requestPricing: {
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-5',
-        quantity: 10,
-        totalCost: 100,
+        requestPricing: {
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-6',
-        quantity: 10,
-        totalCost: 100,
+        requestPricing: {
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-7',
-        quantity: 10,
-        totalCost: 100,
+        requestPricing: {
+          quantity: 10,
+          totalPrice: 100
+        }
       },
     ] as OrderLineResponse[];
 
@@ -520,7 +503,7 @@ describe('Orders Reducer', () => {
           order: {
             status: { value: OrderStatusEnum.Submitted },
           } as OrderResponse,
-          orderLines: { items: [{ id: '1' }, { id: '2' }] },
+          orderLines: { items: orderLines },
         } as OrdersState,
         action
       );
@@ -596,18 +579,24 @@ describe('Orders Reducer', () => {
       const orderLines = [
         {
           id: 'id-1',
-          quantity: 10,
-          totalCost: 100,
+          requestPricing: {
+            quantity: 10,
+            totalPrice: 100
+          }
         },
         {
           id: 'id-2',
-          quantity: 10,
-          totalCost: 100,
+          requestPricing: {
+            quantity: 10,
+            totalPrice: 100
+          }
         },
         {
           id: 'id-3',
-          quantity: 10,
-          totalCost: 100,
+          requestPricing: {
+            quantity: 10,
+            totalPrice: 100
+          },
         },
       ] as OrderLineResponse[];
 
@@ -622,6 +611,30 @@ describe('Orders Reducer', () => {
       expect(result.orderLines.items[0].resolution).toEqual(ResolutionEnum.Accepted);
       expect(result.orderLines.items[1].resolution).toEqual(ResolutionEnum.Accepted);
       expect(result.orderLines.items[2].resolution).toBeUndefined();
+    });
+  });
+
+  describe('Set Order Line Resolution', () => {
+    it('should set the resolution to order line given by lineId', () => {
+      const orderLines = [
+        {
+          id: 'id-1',
+          requestPricing: {
+            quantity: 10,
+            totalPrice: 100
+          },
+        }
+      ] as OrderLineResponse[];
+
+      const action = OrdersActions.setOrderLineResolution({
+        lineId: 'id-1',
+        resolution: ResolutionEnum.Accepted,
+      });
+
+      const originalState = { ...initialState, orderLines: { items: orderLines } as Paginated<OrderLineResponse> };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines.items[0].resolution).toEqual(ResolutionEnum.Accepted);
     });
   });
 

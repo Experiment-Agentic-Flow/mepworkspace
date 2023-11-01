@@ -31,10 +31,24 @@ describe('AssemblyTakeoffFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(HvacTakeoffFacade);
-      subject.takeoffContentSelected('catalog', 'item-id');
+      subject.contentSelected('catalog', 'item-id');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        HvacTakeoffAction.contentSelected({ catalog: 'catalog', itemId: 'item-id' })
+        HvacTakeoffAction.contentSelected({catalog: 'catalog', itemId: 'item-id'})
+      );
+    });
+  });
+
+  describe('takeoffCommitted', () => {
+    it('should dispatch the content committed action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(HvacTakeoffFacade);
+      subject.takeoffCommitted();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HvacTakeoffAction.takeoffCommitted()
       );
     });
   });

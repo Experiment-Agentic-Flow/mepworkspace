@@ -4,9 +4,10 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { ConnectDrawingsDropdownFoldersComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -21,10 +22,10 @@ describe('DrawingsListPanelComponent', () => {
   let detachedGraphicalTakeOffStore: DetachedGraphicalTakeoffStore;
   let stateService: StateService;
   let router: Router;
-  let allDrawings: Drawing[];
+  let currentDrawings: Drawing[];
 
   beforeEach(async () => {
-    allDrawings = [
+    currentDrawings = [
       {
         id: 'id:1',
         name: 'drawing-name-1',
@@ -67,7 +68,17 @@ describe('DrawingsListPanelComponent', () => {
       drawingsListFilterText$: of(''),
       selectDrawing: () => {},
       setDrawingsListFilterText: () => {},
-      allDrawings$: of(allDrawings),
+      currentDrawings$: of(currentDrawings),
+      allDrawings$: of([
+        ...currentDrawings,
+        <Drawing>{
+          id: 'id:5',
+          name: 'drawing-name-5',
+          hasAnnotations: false,
+          isDigitalDrawing: false,
+          status: 0,
+        },
+      ]),
     });
     spyOnAllFunctions(stateService);
 
@@ -82,7 +93,7 @@ describe('DrawingsListPanelComponent', () => {
         FormsModule,
         MockModule(ScrollingModule),
       ],
-      declarations: [DrawingsListPanelComponent],
+      declarations: [DrawingsListPanelComponent, MockComponent(ConnectDrawingsDropdownFoldersComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DetachedGraphicalTakeoffStore, useValue: detachedGraphicalTakeOffStore },
@@ -109,10 +120,10 @@ describe('DrawingsListPanelComponent', () => {
   describe('initial values', () => {
     it('default values', () => {
       expect(component.activeDrawing).toBeFalsy();
-      expect(component.allDrawingsCount).toEqual(4);
+      expect(component.allDrawingsCount).toEqual(5);
       expect(component.detachedMode).toEqual(false);
       expect(component.drawingSearchText).toEqual('');
-      expect(component.filteredDrawings).toEqual(allDrawings);
+      expect(component.filteredDrawings).toEqual(currentDrawings);
       expect(component.statusItems).toEqual({
         0: 'en.drawingsFeature.newDrawingList.drawingStatus.none',
         1: 'en.drawingsFeature.newDrawingList.drawingStatus.inProgress',
@@ -126,7 +137,7 @@ describe('DrawingsListPanelComponent', () => {
       createComponent();
 
       expect(component.drawingSearchText).toEqual('name-3');
-      expect(component.filteredDrawings).toEqual([allDrawings[2]]);
+      expect(component.filteredDrawings).toEqual([currentDrawings[2]]);
     });
   });
 

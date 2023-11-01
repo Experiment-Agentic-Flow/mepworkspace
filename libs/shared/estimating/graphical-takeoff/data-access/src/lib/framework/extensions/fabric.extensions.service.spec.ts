@@ -1,0 +1,118 @@
+import { TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
+import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
+import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
+import { FabricExtensionsMepCanvas } from './fabric.extensions.mep-canvas';
+import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
+import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
+import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
+import { FabricExtensionsObject } from './fabric.extensions.object';
+import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
+import { FabricExtensionsRect } from './fabric.extensions.rect';
+import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
+import { FabricExtensionsService } from './fabric.extensions.service';
+import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
+
+describe('FabricExtensionsService', () => {
+  let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
+  let fabricExtensionsMepCanvas: FabricExtensionsMepCanvas;
+  let fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline;
+  let fabricExtensionsCircleStyled: FabricExtensionsCircleStyled;
+  let fabricExtensionsLinkedView: FabricExtensionsLinkedView;
+  let fabricExtensionsRect: FabricExtensionsRect;
+  let fabricExtensionsService: FabricExtensionsService;
+
+  beforeEach(() => {
+    fabricExtensionsActiveSelection = MockService(FabricExtensionsActiveSelection);
+    spyOnAllFunctions(fabricExtensionsActiveSelection);
+
+    fabricExtensionsMepCanvas = MockService(FabricExtensionsMepCanvas);
+    spyOnAllFunctions(fabricExtensionsMepCanvas);
+
+    fabricExtensionsLinkedView = MockService(FabricExtensionsLinkedView);
+    spyOnAllFunctions(fabricExtensionsLinkedView);
+
+    fabricExtensionsCircleStyled = MockService(FabricExtensionsCircleStyled);
+    spyOnAllFunctions(fabricExtensionsCircleStyled);
+
+    fabricExtensionsAnnotationOutline = MockService(FabricExtensionsAnnotationOutline);
+    spyOnAllFunctions(fabricExtensionsAnnotationOutline);
+
+    fabricExtensionsRect = MockService(FabricExtensionsRect);
+    spyOnAllFunctions(fabricExtensionsRect);
+
+    spyOn(FabricExtensionsAmorphousVertex, 'initialize');
+    spyOn(FabricExtensionsObject, 'initialize');
+    spyOn(FabricExtensionsPolyVertex, 'initialize');
+    spyOn(FabricExtensionsRectangleWorkspace, 'initialize');
+    spyOn(FabricExtensionsStickyNote, 'initialize');
+
+    fabricExtensionsService = TestBed.configureTestingModule({
+      providers: [
+        { provide: FabricExtensionsActiveSelection, useValue: fabricExtensionsActiveSelection },
+        { provide: FabricExtensionsMepCanvas, useValue: fabricExtensionsMepCanvas },
+        { provide: FabricExtensionsAnnotationOutline, useValue: fabricExtensionsAnnotationOutline },
+        { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyled },
+        { provide: FabricExtensionsLinkedView, useValue: fabricExtensionsLinkedView },
+        { provide: FabricExtensionsRect, useValue: fabricExtensionsRect },
+      ],
+    }).inject(FabricExtensionsService);
+  });
+
+  describe('initialize()', () => {
+    it('should initialize FabricExtensionsActiveSelection', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsActiveSelection.initializeExtension).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsAmorphousVertex', () => {
+      fabricExtensionsService.initialize();
+      expect(FabricExtensionsAmorphousVertex.initialize).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsAnnotationCanvas', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsMepCanvas.initialize).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsCircleStyled', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsCircleStyled.initializeExtension).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsObject', () => {
+      fabricExtensionsService.initialize();
+      expect(FabricExtensionsObject.initialize).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsPolyVertex', () => {
+      fabricExtensionsService.initialize();
+      expect(FabricExtensionsPolyVertex.initialize).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsRectangleWorkspace', () => {
+      fabricExtensionsService.initialize();
+      expect(FabricExtensionsRectangleWorkspace.initialize).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsStickyNote', () => {
+      fabricExtensionsService.initialize();
+      expect(FabricExtensionsStickyNote.initialize).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsAnnotationOutline', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsAnnotationOutline.initializeExtension).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsLinkedView', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsLinkedView.initialize).toHaveBeenCalledWith();
+    });
+    
+    it('should initialize FabricExtensionsRect', () => {
+      fabricExtensionsRect.initializeExtension();
+      expect(fabricExtensionsRect.initializeExtension).toHaveBeenCalledWith();
+    });
+  });
+});

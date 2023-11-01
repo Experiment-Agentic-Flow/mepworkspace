@@ -1,5 +1,6 @@
 {
   "name": "teklamep-quickconnector-shell",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/quickconnector/shell",
   "prefix": "hcworkspace",

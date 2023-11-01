@@ -6,6 +6,8 @@ import { MenuHomeConfig } from './menu-home-config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { StoreModule } from '@ngrx/store';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
+import { Menu } from '@hcworkspace/shared/application/navigation/model';
+import { MyContentMenuService } from '../services/my-content-menu.service';
 
 describe('MenuHomeConfig', () => {
   const menuDefinitionStub = {
@@ -27,6 +29,10 @@ describe('MenuHomeConfig', () => {
     distributorManagement$: of([]),
   };
 
+  const myContentMenuServiceStub = {
+    myContentManagement$: of({ id: 'menuMycontent' } as Menu),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), HttpClientTestingModule],
@@ -36,6 +42,10 @@ describe('MenuHomeConfig', () => {
         {
           provide: MyDistributorsMenuService,
           useFactory: () => MockService(MyDistributorsMenuService, myDistributorsMenuServiceStub),
+        },
+        {
+          provide: MyContentMenuService,
+          useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
         },
       ],
     });

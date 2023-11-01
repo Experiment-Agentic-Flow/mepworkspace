@@ -57,7 +57,7 @@ describe('ProjectsComponent', () => {
       const routeSpy = spyOn(routerStub, 'navigateByUrl');
 
       const expected = 'test';
-      const fakeEvent = { data: { id: expected } };
+      const fakeEvent = { data: { id: expected, address: { text: 'address-id' } } };
 
       component.onChildGridRowDblClick(fakeEvent);
 

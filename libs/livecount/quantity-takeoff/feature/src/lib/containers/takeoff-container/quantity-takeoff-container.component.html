@@ -1,0 +1,30 @@
+<div class="h-100">
+  <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
+    <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
+      <div *ngIf="!show3DViewer">
+        <mep-main-graphical-takeoff
+          [hasBottomPanel]="true"
+          [selectedItemId]="estimateLineItemId"
+          [takeoffIdToSelect]="selectedTakeoffId$"
+          (canvasCallback)="onCanvasCallback($event)"
+        >
+        </mep-main-graphical-takeoff>
+      </div>
+      <div *ngIf="show3DViewer">
+        <connect-viewer> </connect-viewer>
+      </div>
+    </as-split-area>
+    <as-split-area
+      id="takeoffBottomPanelSplit"
+      [size]="bottomPanelSplitSize"
+      [minSize]="defaultBottomPanelSplit"
+      [maxSize]="defaultCanvasSplit"
+    >
+      <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
+        <div class="bottom-panel-container">
+          <mep-quantity-takeoff-manager-overview (on3DViewerToggleChange)="toShow3DViewer($event)" (takeoffIdToSelect)="selectedTakeoffIdFromGrid($event)"></mep-quantity-takeoff-manager-overview>
+        </div>
+      </div>
+    </as-split-area>
+  </as-split>
+</div>

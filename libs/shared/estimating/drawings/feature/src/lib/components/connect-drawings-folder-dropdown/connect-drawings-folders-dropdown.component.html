@@ -1,0 +1,21 @@
+<dx-drop-down-box
+  *transloco="let t; read: 'drawingsFeature'"
+  width="auto"
+  [disabled]="!((drawingsFilesOrFolders$ | async)?.length > 0)"
+  [acceptCustomValue]="true"
+  [value]="
+    (currentDrawingsSelection$ | async).name ??
+    ((currentDrawingsSelection$ | async).type === 'all'
+      ? t('newDrawingList.allDrawings')
+      : t('newDrawingList.unmanagedDrawings'))
+  "
+  fieldTemplate="field"
+  [dropDownOptions]="{ wrapperAttr: { id: 'dropdown-pop-up' } }"
+>
+  <div *dxTemplate="let data of 'field'">
+    <dx-text-box class="input-textbox" [value]="data" [readOnly]="true" [disabled]="true"></dx-text-box>
+  </div>
+  <div *dxTemplate="let data of 'content'">
+    <mep-drawings-folder-options (closeDropdown)="closeDropdown()"></mep-drawings-folder-options>
+  </div>
+</dx-drop-down-box>

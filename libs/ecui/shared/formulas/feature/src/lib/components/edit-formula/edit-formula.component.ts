@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
-import { ColumnInfo, DataType, FieldUtils, TranslationLanguageChanged, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo, DataType, FieldUtils, RepositoryByKey, TranslationLanguageChanged, ValueToText } from "@hcworkspace/ecui/utils-common";
 import { Guid } from 'guid-typescript';
 import { VariableUtilities } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
@@ -23,6 +23,7 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Formula, FormulaDto, FormulaMetaData, Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
+import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 @Component({
   selector: 'twineworkspace-edit-formula',
@@ -33,11 +34,13 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   @ViewChild("nameInput") nameInput: TextInputComponent;
   @ViewChild("formulaUnitsCombo") formulaUnitsCombo: AutoCompleteComponent;
   @ViewChild('formulaVariableDeleteConfirmModal') formulaVariableDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;
 
   focusHelper: FocusHelper;
   formulaId: string;
   formula: Formula;
   allFormulas: Formula[];
+  formulaForCalculator: Formula;
   nameLogic: TextInputLogic = new TextInputLogic();;
   private unsubscribe = new Subject<void>();
   readonly breadcrumbItems: BreadcrumbItem[] = [];
@@ -50,7 +53,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   showVariables = true;
   showEditVariablePanel = false;
   showFormula = true;
-  showEditFormulaPanel = true;
+  showCalculatorPanel = true;
 
   selectedVariable: Variable;
   selectedVariableIsNew = false;
@@ -64,6 +67,8 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   private translationLanguageChanged: TranslationLanguageChanged;
   private variableUtilities: VariableUtilities;
   showTitleInTitleBar = true;
+  unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
+  private testCalculationLabel = "";  
   
   constructor(
     private readonly unitRepository: UnitRepository,
@@ -78,6 +83,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.focusHelper = new FocusHelper();
     this.initializeEmptyState();
     this.setupTitleBarItem();
+    this.languageChanged();
   }
 
   setupTitleBarItem() {
@@ -138,6 +144,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   languageChanged() {
+    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
     this.createTypeTextMaps();
     this.createColumnInfos();
     this.loadVariableMoreMenuItems();
@@ -163,6 +170,15 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     }, 500);
   }
 
+  getFormulaForCalculator() {
+    const formulaForCalculator = new Formula();
+    Object.assign(formulaForCalculator, this.formula);
+    formulaForCalculator.variables = [...this.variables];
+    
+    formulaForCalculator.name = this.testCalculationLabel;
+    return formulaForCalculator;
+  }
+
   init(formulaId: string) {
     this.formulaId = formulaId;
 
@@ -171,7 +187,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
           this.allFormulas = data;
           this.formula = this.allFormulas.find(f => f.id === formulaId);
           if (this.formula) {
-
+            this.formula.variables.sort((a, b) => a.order - b.order);            
             if (this.formula.formulaDefinition === undefined)
               this.formula.formulaDefinition = "";
   
@@ -179,14 +195,13 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
               this.formula.formulaMetaData = new FormulaMetaData();
 
             this.nameLogic.setInitialValue(this.formula.name, false);
-            //this.unitLogic.setInitialValue(this.formula.unit, false);
-            //this.variablesColumnHeadersLogic.rows = this.formula.variables;
-            //this.formulaDefinition = this.formula.formulaDefinition ? this.formula.formulaDefinition.trim() : "";
             this.variables = this.formula.variables;
 
-            if (this.formula.name.startsWith("Formula ")) {
+            if (this.formula.isNew) {
               this.selectFormulaNameText();
             }
+
+            this.formulaForCalculator = this.getFormulaForCalculator();
 
             //fix variableTypes from string to number
             //TODO: fix this when we add specification variables feature (variableType = 1)
@@ -196,11 +211,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
             });
           }
         }
-        // ,(error) => {
-        //   console.log("Error getting formulas", error);
-        // }
       );
-    //}
   }
 
   public CostLibraryTl(key: string): string {
@@ -221,6 +232,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.unitRepository.getUnits().subscribe(units => {
       //this.unitSearchProvider.setItems(units);
       this.units = units;
+      this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
     });
 
 
@@ -395,6 +407,8 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.selectedVariable[event.fieldName] = event.newValue;
       
+    this.formulaForCalculator = this.getFormulaForCalculator();
+
     if ( ! validate) {
       this.saveFormula();
     } else {
@@ -455,7 +469,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     //this.tableComponent.addRow(this.assemblyVariable);
     //this.variablesColumnHeadersLogic.rows = this.formula.variables;
     this.showEditVariablePanel = true;
+    this.showCalculatorPanel = false;
     this.updateVariable = true;
+    this.formulaForCalculator = this.getFormulaForCalculator();
     this.saveFormula();
     this.onFormulaChanged(this.formulaDefinitionChanges);
   }
@@ -464,6 +480,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.selectedVariableIsNew = false;
     this.selectedVariable = event.row;
     this.showEditVariablePanel = true;
+    this.showCalculatorPanel = false;
   }
 
   moreMenuSelectedOnVariable(event: { row: Variable, menuItem: string }) {
@@ -557,6 +574,8 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.variables = [...this.formula.variables];
     this.updateVariable = true;
 
+    this.formulaForCalculator = this.getFormulaForCalculator();
+
     if (validate) {
       this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
         this.processValidateResult(result);
@@ -568,6 +587,12 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   onVariablesRowOrderChange() {
+    this.variables.forEach((variable, index) => {
+      variable.order = index+1;
+    });
+    
+    this.formulaForCalculator = this.getFormulaForCalculator();
+
     this.saveFormula();
   }
 
@@ -585,8 +610,16 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       return true;  
     } 
   }
+  
+  formulaDefinitionSelected() {
+    this.showEditVariablePanel = false;
+    this.showCalculatorPanel = true;
+  }
+
   disableRightPanel() {
     this.showEditVariablePanel = false;
+    this.showCalculatorPanel = false;
+
     this.selectedVariable = undefined;
   }
   // the "changes" object passed in can have an number of propeties set or undefined.  Theundefined
@@ -615,6 +648,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
           this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
             this.processValidateResult(result);
             this.saveFormula();
+            this.formulaForCalculator = this.getFormulaForCalculator();
           });            
         }
     }

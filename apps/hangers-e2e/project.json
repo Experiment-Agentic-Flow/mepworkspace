@@ -1,34 +1,12 @@
 {
   "name": "hangers-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/hangers-e2e/src",
   "projectType": "application",
-  "targets": {
-    "e2e": {
-      "executor": "@angular-devkit/build-angular:protractor",
-      "options": {
-        "protractorConfig": "apps/hangers-e2e/protractor-local.conf.js",
-        "devServerTarget": "hangers:serve"
-      },
-      "configurations": {
-        "production": {
-          "protractorConfig": "apps/hangers-e2e/protractor-prod.conf.js",
-          "devServerTarget": "hangers:serve:production-e2e"
-        },
-        "dev": {
-          "protractorConfig": "apps/hangers-e2e/protractor-dev.conf.js",
-          "devServerTarget": "hangers:serve:dev-e2e"
-        },
-        "stg": {
-          "protractorConfig": "apps/hangers-e2e/protractor-stg.conf.js",
-          "devServerTarget": "hangers:serve:stg-e2e"
-        }
-      }
-    },
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": ["apps/hangers-e2e/**/*.ts", "apps/hangers-e2e/**/*.html"]
-      }
+  "lint": {
+    "executor": "@angular-eslint/builder:lint",
+    "options": {
+      "lintFilePatterns": ["apps/hangers-e2e/**/*.ts", "apps/hangers-e2e/**/*.html"]
     }
   },
   "tags": []

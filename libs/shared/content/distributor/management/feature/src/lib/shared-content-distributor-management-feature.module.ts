@@ -6,9 +6,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
@@ -21,6 +21,7 @@ import { SharedContentDistributorSharedLegacyUiModule } from '@hcworkspace/share
 import { DistributorsSelectComponent } from './components/distributors-select/distributors-select.component';
 import { RequestDistributorComponent } from './components/request-distributor/request-distributor.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -71,7 +72,8 @@ export const distributorsFeatureRoutes: Route[] = [
     RouterModule,
     SharedLegacyUiModule,
     SharedContentDistributorSharedLegacyUiModule,
-    SharedUserInterfaceMepChipsModule
+    SharedUserInterfaceMepChipsModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     DistributorManagementComponent,
@@ -87,16 +89,9 @@ export const distributorsFeatureRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class SharedContentDistributorManagementFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedContentDistributorManagementFeatureModule {}

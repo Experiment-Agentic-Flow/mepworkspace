@@ -4,7 +4,7 @@
   mepSpinnerPosition="centre"
   *transloco="let t; read: 'menu'"
 >
-  <div class="fx-layout-align-start-center fx-flex-40">
+  <div class="fx-layout-align-start-center fx-flex-56">
     <mep-top-navigation
       (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
       (homeButtonClicked)="onHomeButtonClicked()"
@@ -16,12 +16,13 @@
       <mep-left-navigation></mep-left-navigation>
     </div>
     <div class="fx-flex" id="mainContent">
-      <xng-breadcrumb separator=">" class="xng-breadcrumb" *ngIf="featureDevBreadcrumbs">
+      <xng-breadcrumb separator=">" class="xng-breadcrumb" *ngIf="isActiveDevBreadcrumbs">
         <ng-container *xngBreadcrumbItem="let breadcrumb">
           <mep-xng-breadcrumb-template [breadCrumbs]="breadcrumb"></mep-xng-breadcrumb-template>
         </ng-container>
       </xng-breadcrumb>
       <router-outlet></router-outlet>
+      <router-outlet name="aux"></router-outlet>
     </div>
   </div>
 </div>

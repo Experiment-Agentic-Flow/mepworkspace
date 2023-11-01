@@ -111,6 +111,7 @@
       "priceUnit": "Prix à l'unité",
       "pricedItems": "Articles avec prix",
       "labor": "Main d'œuvre",
+      "laborUnfactored": "Labor data is unfactored",
       "total": "Total",
       "loading": "Chargement...",
       "noData": "Pas de données",
@@ -301,7 +302,6 @@
     "deleteDrawingOverlayError": "La superposition n'a pas été supprimée"
   },
   "settingsMenu": {
-    "picklistManagement": "Gestion de la liste d'articles",
     "termsOfService": "Conditions d'utilisation",
     "signOut": "Se déconnecter",
     "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
@@ -311,8 +311,7 @@
     "companySettings": "Paramètres de l'enterprise",
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
-    "sites": "Sites",
-    "manageMyTrimbleAccount": "Gérer mon compte Trimble",
+    "manageAccount": "Gérer mon compte",
     "setMcaaToken": "Ajouter le token MCAA",
     "updateMcaaToken": "Mettre à jour le token MCAA",
     "tooltip": {
@@ -616,7 +615,8 @@
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Assemblage personnalisé",
-    "AssemblyLibrary": "Bibliothèque des assemblages"
+    "AssemblyLibrary": "Bibliothèque des assemblages",
+    "UPCCODE": "Prix ​​du fournisseur"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -715,7 +715,8 @@
       "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
       "calibrateDrawing": "Calibrer le dessin"
-    }
+    },
+    "assemblyLibraryUnavailable": "[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Définir les groupes",
@@ -934,47 +935,6 @@
     "countryPlaceholder": "Entrer un pays",
     "noCountriesFound": "Aucun pays trouvé"
   },
-  "sites": {
-    "title": "Sites",
-    "createNew": "Créer un site",
-    "noSite": "Il n'y a aucun site à afficher. Créez un site en appuyant sur le bouton \"Créer un site\".",
-    "createNewSite": "Créer un nouveau site",
-    "siteNameColumn": "Nom",
-    "backToSites": "Revenir aux sites",
-    "delete": "Supprimer",
-    "save": "Enregistrer",
-    "editSite": "Modifier le site",
-    "create": "Créer",
-    "cancel": "Annuler",
-    "discard": "Ignorer",
-    "discardChanges": "Ignorer les modifications",
-    "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications ?",
-    "siteDetails": "Détails du Site",
-    "siteName": "Nom du Site",
-    "siteNameRequired": "Le nom du site est requis",
-    "address": "Adresse",
-    "addressLine1": "Ligne d'adresse 1",
-    "addressLine2": "Ligne d'adresse 2",
-    "city": "Ville",
-    "stateProvince": "État / Province / Région",
-    "postalCode": "CP / Code postal",
-    "country": "Pays",
-    "siteNamePlaceholder": "Entrer le nom du site",
-    "failedLoadSites": "Erreur lors du chargement des sites",
-    "failedSaveSite": "Erreur lors de l'enregistrement du site",
-    "failedDeleteSite": "Erreur lors de la suppression du site",
-    "deleteSite": "Supprimer le site",
-    "warningDelete": "Voulez-vous vraiment supprimer ce site?",
-    "noSitesFound": "Aucun site trouvé",
-    "typeToFilterOrEnter": "Taper pour filtrer",
-    "sitesPanel": {
-      "panelTitleForCreate": "Créer un site",
-      "panelTitleForEdit": "Modifier le site",
-      "cancelButton": "Annuler",
-      "createButton": "Créer",
-      "saveButton": "Enregistrer"
-    }
-  },
   "country-select": {
     "countryPlaceholder": "Entrer un pays",
     "noCountriesFound": "Aucun pays trouvé"
@@ -1006,8 +966,6 @@
   "workBreakdownStructure": {
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
-    "deleteTagDisabled": "Pour supprimer un article, sélectionnez d'abord une ligne",
-    "deleteTagEnabled": "Supprimer l'article",
     "tagName": "Nom de l'étiquette",
     "treeNames": {
       "Work Breakdown": "Subdivision",
@@ -1321,64 +1279,6 @@
     "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "priceLaborValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0"
   },
-  "estimateExport": {
-    "finalPricing": {
-      "finalPricingSheet": "Prix final",
-      "estimateExport": "L'offre Export",
-      "estimateName": "Nom de l'offre",
-      "estimateNumber": "Numéro de l'offre",
-      "laborUnits": "Unités de main d'œuvre",
-      "measurementUnits": "Unités de mesure",
-      "contentLanguage": "Langue du catalogue",
-      "totalLaborHours": "Total des heures de main d'œuvre",
-      "totalDirectLabourHours": "Total Direct Labour Hours",
-      "projectTotal": "Total de l'offre",
-      "finalTotalMarkup": "Total final des suppléments et des taxes",
-      "material": "Matériel",
-      "labor": "Main d'œuvre",
-      "equipment": "Matériel de location",
-      "expenses": "Frais généraux",
-      "tax": "TVA",
-      "subtotal": "Sous-total",
-      "overhead": "Frais généraux",
-      "markup": "Supplément",
-      "total": "Total",
-      "adjustment": "Ajustement",
-      "submitByDate": "Date d'échéance de l'offre",
-      "exportDate": "Date d'exportation",
-      "subContractors": "Sous-traitants",
-      "estimateExportError": "Échec de l'exportation de l'offre",
-      "readExcelTemplateError": "Échec de lecture du template Excel",
-      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labor Sub-Total"
-    },
-    "drawings": {
-      "drawingsSheet": "Dessins",
-      "drawing": "Dessin",
-      "uploaded": "Téléchargé"
-    },
-    "bom": {
-      "bomSheet": "Liste de matériaux",
-      "itemType": "Type d'article",
-      "catalogNumber": "Référence catalogue",
-      "itemDescription": "Description de l'article",
-      "size": "Dimensions",
-      "manufacturer": "Fabricant",
-      "vendor": "Fournisseur",
-      "supplier": "Fournisseur",
-      "quantity": "Quantité",
-      "price": "Prix",
-      "discountMultiplier": "Facteur de réduction",
-      "netPrice": "Prix net",
-      "priceLaborUnit": "Unité Main d'œuvre / Prix",
-      "priceUnit": "Unité de prix",
-      "laborUnit": "Unité de travail",
-      "labor": "Main d'œuvre",
-      "totalPrice": "Prix total",
-      "totalLabor": "Total de la main d'œuvre",
-      "hrs": "hrs"
-    }
-  },
   "toolbarTemplates": {
     "editItemTooltip": "Modifier l'article ",
     "deleteItemTooltip": "Supprimer l'article",
@@ -1398,9 +1298,11 @@
     "subContractors": "Sous-traitants",
     "finalPricing": "Prix final",
     "myContent": "Mes catalogues",
+    "itemLibrary": "Bibliothèque d'articles",
+    "assemblyLibrary": "Bibliothèque des assemblages",
+    "favoriteLists": "Listes préférées",
     "myDistributors": "Mes Fournisseurs",
     "contacts": "Contacts",
-    "sites": "Sites",
     "attachments": "Gestionnaire de documents",
     "projects": "Projets"
   },
@@ -1415,16 +1317,5 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
-  },
-  "breadcrumb": {
-    "estimates": "Offres",
-    "labor": "Main d'œuvre",
-    "rentalEquipment": "Matériel de location",
-    "generalExpenses": "Frais généraux",
-    "subContractors": "Sous-traitants",
-    "finalPricing": "Prix final",
-    "directLabor": "Main d'œuvre directe",
-    "breakdownFactoring": "Facteurs de groupe",
-    "indirectLabor": "Main d'œuvre indirecte"
   }
 }

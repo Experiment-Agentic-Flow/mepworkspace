@@ -1,0 +1,33 @@
+{
+  "name": "shared-estimating-auto-rename-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/auto-rename/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/auto-rename/data-access/src/test.ts",
+        "tsConfig": "libs/shared/estimating/auto-rename/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/auto-rename/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-auto-rename-data-access"]
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/auto-rename/data-access/**/*.ts",
+          "libs/shared/estimating/auto-rename/data-access/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

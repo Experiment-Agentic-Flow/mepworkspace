@@ -11,7 +11,7 @@ import {
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
@@ -25,11 +25,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       },
     };
     const stateServiceStub = MockService(StateService, {
-      estimateWbsTrees$: of(),
-      isAutomaticFittingsEnabled$: of(),
-      featureLineItemAttachments$: of(),
-      allDrawings$: of(),
-      selectedEstimatePhysicalDrawings$: of(),
+      estimateWbsTrees$: EMPTY,
+      isAutomaticFittingsEnabled$: EMPTY,
+      featureLineItemAttachments$: EMPTY,
+      allDrawings$: EMPTY,
+      selectedEstimatePhysicalDrawings$: EMPTY,
     });
 
     TestBed.configureTestingModule({

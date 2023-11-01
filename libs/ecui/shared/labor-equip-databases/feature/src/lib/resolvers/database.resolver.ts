@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { of, throwError, merge } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, filter, switchMap, take, withLatestFrom, map, tap, switchMapTo } from 'rxjs/operators';
@@ -11,7 +11,7 @@ import { TranslocoService } from "@ngneat/transloco";
 @Injectable({
   providedIn: 'root',
 })
-export class DatabaseResolver implements Resolve<boolean> {
+export class DatabaseResolver  {
   constructor(
     private labEqDbFacade: LabEqDbsFacade,
     private actions$: Actions,

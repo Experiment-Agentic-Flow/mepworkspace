@@ -232,6 +232,10 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
             this.displayNameCostAdjustment = "Cost Adjustment";
         }
 
+        if ( ! this.displayNameCostAdjustmentMethod) {
+          this.displayNameCostAdjustment = "Adjustment Method";
+        }        
+
         // TODO: remove this when displayNameConversionUnit is established
         if (this.costCategory === "labor" || this.costCategory === "equipment" || this.costCategory === "subcontractor")
             this.displayNameConversionUnit = "Productivity Unit";

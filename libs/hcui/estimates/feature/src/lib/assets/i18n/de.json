@@ -5,6 +5,8 @@
     "filterEstimates": "Offerten filtern",
     "duplicate": "Duplizieren",
     "duplicateEstimate": "Offerte duplizieren",
+    "copyButtonTooltip": "[Duplicate]",
+    "disabledCopyButtonTooltip": "[To duplicate an item, select a row first]",
     "delete": "Löschen",
     "edit": "Bearbeiten",
     "nameUsed": "Dieser Name ist bereits vergeben. Geben Sie einen anderen Offerten-Name ein.",
@@ -74,6 +76,7 @@
     "estimateIdPlaceholder": "Offerten-ID eingeben",
     "grid": {
       "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Offerte erstellen“, um eine Offerte zu erstellen",
+      "externalInvokeNoValidGuidMessage": "[ProjectSight did not send all of the required data to Estimation MEP.  Please try again.]",
       "name": "Name",
       "estimateId": "Offerten-ID",
       "status": "Status",
@@ -90,7 +93,8 @@
     "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
     "deleteEstimateError": "Offerte konnte nicht gelöscht werden",
     "save": "Speichern",
-    "create": "Erstellen"
+    "create": "Erstellen",
+    "duplicateSuccess": "Estimate successfully duplicated"
   },
   "status": {
     "draft": "In Bearbeitung",

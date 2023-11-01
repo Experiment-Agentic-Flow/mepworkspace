@@ -1,0 +1,52 @@
+import { Component } from '@angular/core';
+import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
+import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOptions';
+
+
+@Component({
+  selector: 'mep-hvac-takeoff-panel',
+  templateUrl: './hvac-takeoff-panel.component.html',
+  styleUrls: ['./hvac-takeoff-panel.component.scss'],
+})
+export class HvacTakeoffPanelComponent {
+
+  unsubscribe$ = new Subject<void>();
+  takeoffDetail: ActiveTakeoff;
+  activeToolbarOption = HvacTakeoffToolbarOptions.Dimensions;
+
+  constructor(
+    private hvacTakeoffFacade: HvacTakeoffFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
+  ) {}
+
+  onTakeoffItemCommitted() {
+    this.hvacTakeoffFacade.takeoffCommitted();
+  }
+
+  ngOnInit(): void {
+    this.coreTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
+      this.takeoffDetail = activeTakeoff;
+      //To make sure Dimensions is the default tab when opening the takeoff panel
+      if (!this.takeoffDetail.id){
+        this.activeToolbarOption = HvacTakeoffToolbarOptions.Dimensions;
+      }
+    });
+  }
+
+  onActiveToolbarOptionChange(e) {
+    this.activeToolbarOption = e;
+  }
+
+  get toolbarOptions() {
+    return HvacTakeoffToolbarOptions;
+  }
+
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+}

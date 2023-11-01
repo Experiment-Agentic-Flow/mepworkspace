@@ -1,11 +1,7 @@
-<ng-template #newSummary [ngIf]="isNewSummary$ | async" [ngIfElse]="oldSummary">
-  <mep-summary-new (canDeactivateChanged)="onCanDeactivateChanged($event)"> </mep-summary-new>
-</ng-template>
-
-<ng-template #oldSummary>
-  <div
-    class="summary-navigation-container"
+<div class="summary-container hasBreadcrumbs">
+  <mep-summary-grid
+    (emptyValueChanged)="onEmptyValueChanged($event)"
+    (quoteContactFormChanged)="onQuoteContactFormChanged($event)"
   >
-    <mep-priced-items (canDeactivateChanged)="onCanDeactivateChanged($event)"> </mep-priced-items>
-  </div>
-</ng-template>
+  </mep-summary-grid>
+</div>

@@ -1,0 +1,17 @@
+<div class="takeoff-item-grid-container h-100" *transloco="let t; read: 'quantityTakeoffFeature.addTakeoff'">
+  <mep-quantity-takeoff-item-grid
+    (addTakeoff)="onAddTakeoffButtonClick()"
+    (on3DViewerToggleChange)="on3DViewToggleClick($event)"
+    (selectedTakeoffId)="selectedTakeoffIdFromGrid($event)"
+    (onGroupingApplied)="onGroupingApplied($event)"
+  ></mep-quantity-takeoff-item-grid>
+  <mep-quantity-takeoff-panel
+    *ngIf="quantityTakeoffFacade.quantityTakeoffPanelOpened$ | async"
+    id="addTakeoffItem"
+    [title]="t('addTakeoff')"
+    (takeoffPanelClosed)="onTakeoffPanelClose()"
+    (takeoffCommitted)="onTakeoffPanelAddTakeoff()"
+  >
+  </mep-quantity-takeoff-panel>
+  <mep-manage-view [gridState]="currentGridState$ | async" [groupInfo] ="groupInfo" ></mep-manage-view>
+</div>

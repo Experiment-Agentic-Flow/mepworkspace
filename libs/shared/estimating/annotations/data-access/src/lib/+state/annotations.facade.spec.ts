@@ -1,11 +1,10 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   Annotation,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
   DescriptionByTakeoffIds,
   MeasurementReportRequest,
   TakeOffIdsByDrawingId,
@@ -15,11 +14,12 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { annotationsQuery } from './annotations.selectors';
@@ -84,33 +84,27 @@ describe('AnnotationsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('createAnnotationGroup', () => {
-    it('should dispatch an action to create the annotation group', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.createAnnotationGroup(null);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.createAnnotationGroup(null));
-    });
-
-    it('should dispatch an action to create the annotation group with group id', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.createAnnotationGroup(<any>{});
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('updateCurrentAnnotationGroup', () => {
+  describe('setCurrentAnnotationGroup', () => {
     it('should dispatch an action to update the current annotation group', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.updateCurrentAnnotationGroup(null);
+      subject.setCurrentAnnotationGroup(null);
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.updateCurrentAnnotationGroup(null));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setCurrentAnnotationGroup(null));
+    });
+  });
+
+  describe('resetCurrentAnnotationGroup', () => {
+    it('should dispatch an action to reset the current annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.resetCurrentAnnotationGroup();
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetCurrentAnnotationGroup());
     });
   });
 
@@ -123,36 +117,6 @@ describe('AnnotationsFacade', () => {
       subject.updateAnnotationGroup(<any>{ id: '12345' });
 
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.updateAnnotationGroup(<any>{ id: '12345' }));
-    });
-  });
-
-  describe('cancelTakeoff', () => {
-    it('should dispatch an action to cancel the takeoff', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.cancelTakeoff();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.cancelTakeoff());
-    });
-  });
-
-  describe('cancelRun', () => {
-    it('should dispatch an action to cancel the takeoff', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.cancelRun();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.cancelRun());
-    });
-  });
-
-  describe('resetCurrentTakeoff', () => {
-    it('should dispatch an action to reset the takeoff', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.resetCurrentTakeoff();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetCurrentTakeoff());
     });
   });
 
@@ -190,14 +154,6 @@ describe('AnnotationsFacade', () => {
 
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupById('123456'));
     });
-  });
-
-  it('should dispatch saveAnnotationsSuccess on persistAnnotation', () => {
-    const storeStub = TestBed.inject(Store);
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
-    const subject = TestBed.inject(AnnotationsFacade);
-    subject.persistAnnotation(<AnnotationGroup>{});
-    expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}));
   });
 
   describe('saveNonTakeoffAnnotations', () => {
@@ -358,7 +314,7 @@ describe('AnnotationsFacade', () => {
 
   describe('currentAdderOrElevationValue$', () => {
     it('should return the current adder or elevation value for that estimate', () => {
-      fakeSelector(annotationsQuery.getcurrentAdderOrElevationValue, of(789.12));
+      fakeSelector(annotationsQuery.getCurrentAdderOrElevationValue, of(789.12));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
@@ -500,13 +456,13 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('currentLineItemQuantity$', () => {
+  describe('currentAnnotationLinkedQty$', () => {
     it('should return undefined if currentAnnotation is null', (done) => {
       const group = null as AnnotationGroup;
       fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentLineItemQuantity$.subscribe((result) => {
+      subject.currentAnnotationLinkedQty$.subscribe((result) => {
         expect(result).toBeUndefined();
         done();
       });
@@ -520,7 +476,7 @@ describe('AnnotationsFacade', () => {
       fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentLineItemQuantity$.subscribe((result) => {
+      subject.currentAnnotationLinkedQty$.subscribe((result) => {
         expect(result).toBeUndefined();
         done();
       });
@@ -534,78 +490,7 @@ describe('AnnotationsFacade', () => {
       fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentLineItemQuantity$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
-    });
-
-    it('should return counted length if currentAnnotation is linked length', (done) => {
-      const group = {
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-        measureType: 'length',
-      } as AnnotationGroup;
-      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentLineItemQuantity$.subscribe((result) => {
-        expect(result).toBe(12.3456789);
-        done();
-      });
-    });
-
-    it('should return counted count if currentAnnotation is linked count', (done) => {
-      const group = {
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-        measureType: 'count',
-      } as AnnotationGroup;
-      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentLineItemQuantity$.subscribe((result) => {
-        expect(result).toBe(3);
-        done();
-      });
-    });
-  });
-
-  describe('currentAnnotationQuantities$', () => {
-    it('should return undefined if currentAnnotation is null', (done) => {
-      const group = null as AnnotationGroup;
-      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentAnnotationQuantities$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
-    });
-
-    it('should return undefined if currentAnnotation is not linked', (done) => {
-      const group = {
-        estimateLineItemId: null,
-        annotations: [],
-      } as AnnotationGroup;
-      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentAnnotationQuantities$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
-    });
-
-    it('should return undefined if currentAnnotation has no annotations', (done) => {
-      const group = {
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: null,
-      } as AnnotationGroup;
-      fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentAnnotationQuantities$.subscribe((result) => {
+      subject.currentAnnotationLinkedQty$.subscribe((result) => {
         expect(result).toBeUndefined();
         done();
       });
@@ -619,8 +504,8 @@ describe('AnnotationsFacade', () => {
       fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentAnnotationQuantities$.subscribe((result) => {
-        expect(result).toEqual({ countedLength: 12.3456789, countedCount: 3 });
+      subject.currentAnnotationLinkedQty$.subscribe((result) => {
+        expect(result).toEqual(jasmine.objectContaining({ countedLength: 12.3456789, countedCount: 3 }));
         done();
       });
     });
@@ -721,6 +606,44 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('selectedGroupAdderInfo$', () => {
+    it('happy', (done) => {
+      const group = {
+        annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
+      } as AnnotationGroup;
+      fakeSelectors([
+        [annotationsQuery.getSelectedAnnotationGroup, of(group)],
+        [
+          annotationsQuery.getSelectedGroupAdders,
+          of([
+            { value: 1, count: 2 },
+            { value: 5, count: 1 },
+          ]),
+        ],
+      ]);
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.selectedGroupAdderInfo$.pipe(take(1)).subscribe((result) => {
+        expect(result.adders).toEqual([
+          { value: 1, count: 2 },
+          { value: 5, count: 1 },
+        ]);
+        expect(result.countedLengthWithoutAdders).toEqual(5.35);
+        done();
+      });
+    });
+
+    it('should return undefined if there are no adders', (done) => {
+      fakeSelector(annotationsQuery.getSelectedGroupAdders, of([]));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.selectedGroupAdderInfo$.pipe(take(1)).subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+  });
+
   describe('selectedAnnotationSegmentsCount$', () => {
     it('should return segments of a selected connected line', (done) => {
       const group = {
@@ -814,15 +737,6 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('selectedAnnotationStyleChanged', () => {
-    it('should dispatch a annotationCompanyStyleChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.selectedAnnotationCompanyStyleChanged('id-1');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationCompanyStyleChanged('id-1'));
-    });
-
     it('should dispatch a annotationJobStyleChanged action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
@@ -891,18 +805,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('selectedAnnotationPointTextChanged', () => {
-    it('should dispatch a selectedAnnotationPointTextChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-      const text = 'test';
-
-      facade.selectedAnnotationPointTextChanged(text);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationPointTextChanged(text));
-    });
-  });
-
   it('selectedAnnotationLayerId$ should return the layerId of the selected annotation provided by selector from store', () => {
     const expectedLayerId = 'layerId';
     fakeSelector(annotationsQuery.getSelectedAnnotationLayerId, of(expectedLayerId));
@@ -935,19 +837,6 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
         annotationsActions.annotationAdderElevationValueChanged(value, 'adder')
       );
-    });
-  });
-
-  describe('selectedConnectedLineCircleAnnotation$', () => {
-    it('should return selected connected line and circle annotations', () => {
-      const annotation = { type: 'circle' } as Annotation;
-      fakeSelector(annotationsQuery.getSelectedConnectedLineCircleAnnotation, of(annotation));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const emits = [];
-      subject.selectedConnectedLineCircleAnnotation$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(annotation);
     });
   });
 
@@ -1113,7 +1002,6 @@ describe('AnnotationsFacade', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: <any>[{ id: 'test' }],
       };
 
@@ -1189,17 +1077,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('toggleRenameCurrentDrawingForm', () => {
-    it('should dispatch action to toggle rename current drawing form', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.toggleRenameCurrentDrawingForm(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleRenameCurrentDrawingForm(true));
-    });
-  });
-
   describe('pinAnnotationDetailsPanel', () => {
     it('should dispatch action to pin the annotation details panel', () => {
       const storeStub = TestBed.inject(Store);
@@ -1266,6 +1143,18 @@ describe('AnnotationsFacade', () => {
       subject.updateCurrentAdderOrElevationValue(25.56);
 
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateCurrentAdderOrElevationValue(25.56));
+    });
+  });
+
+  describe('deleteAnnotationGroupsByItemIds', () => {
+    it('should dispatch an action to delete the list of annotations group by its id', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.deleteAnnotationGroupsByItemIds(['123456']);
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupsByItemIds(['123456']));
     });
   });
 

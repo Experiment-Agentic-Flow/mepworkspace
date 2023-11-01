@@ -52,7 +52,6 @@ export class HelpComponent implements OnInit, OnDestroy{
   public showManfReleaseNotes = false;
   public showManfUserGuide = false;
   public showProfile = false;
-  public showScoreOverview = false;
   public showSubscriptions = false;
   public showTerms = false;
   public showDataSharing = false;
@@ -79,7 +78,6 @@ export class HelpComponent implements OnInit, OnDestroy{
         this.showManfReleaseNotes = true;
         this.showManfUserGuide = true;
         this.showProfile = true;
-        this.showScoreOverview = true;
         this.showSubscriptions = true;
         this.showTerms = true;
         break;
@@ -92,7 +90,6 @@ export class HelpComponent implements OnInit, OnDestroy{
         this.showManfReleaseNotes = false;
         this.showManfUserGuide = false;
         this.showProfile = false;
-        this.showScoreOverview = false;
         this.showSubscriptions = false;
         this.showTerms = false;
         break;
@@ -105,7 +102,6 @@ export class HelpComponent implements OnInit, OnDestroy{
         this.showManfReleaseNotes = true;
         this.showManfUserGuide = true;
         this.showProfile = false;
-        this.showScoreOverview = true;
         this.showSubscriptions = false;
         this.showTerms = false;
         break;

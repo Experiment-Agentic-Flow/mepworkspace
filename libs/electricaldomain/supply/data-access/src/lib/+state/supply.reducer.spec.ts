@@ -2,7 +2,8 @@ import { Action } from '@ngrx/store';
 import exp from 'constants';
 
 import * as SupplyActions from './supply.actions';
-import { ApplyResponse, SupplyEntity } from './supply.models';
+import { SupplyEntity } from './supply.models';
+import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { SupplyState, initialSupplyState, supplyReducer } from './supply.reducer';
 
 describe('Supply Reducer', () => {

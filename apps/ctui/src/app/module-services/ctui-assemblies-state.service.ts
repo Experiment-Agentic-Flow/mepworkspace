@@ -7,6 +7,8 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { environment } from '../../environments/environment';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 @Injectable({ providedIn: 'root' })
 export class CtuiAssembliesStateService extends StateService {
@@ -15,6 +17,8 @@ export class CtuiAssembliesStateService extends StateService {
   applicationSettings$: Observable<ApplicationSettings>;
   access3DViewer$: Observable<boolean>;
   accessCraftTableEnabled$: Observable<boolean>;
+  isAssembliesTakeoffEnabled$: Observable<boolean>;
+  supportedRegionIndustries: RegionIndustries[];
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private customerFacade: CustomerFacade,
@@ -28,5 +32,7 @@ export class CtuiAssembliesStateService extends StateService {
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_Access3DViewer));
     this.accessCraftTableEnabled$ = of(true);
+    this.isAssembliesTakeoffEnabled$ = of(false);
+    this.supportedRegionIndustries = environment.regionsIndustries
   }
 }

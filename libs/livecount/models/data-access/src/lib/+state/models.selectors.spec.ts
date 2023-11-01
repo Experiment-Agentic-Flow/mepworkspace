@@ -1,0 +1,65 @@
+import cloneDeep from 'lodash/cloneDeep';
+import { MODELS_FEATURE_KEY, ModelsState, initialState } from './models.reducer';
+import { ModelsQuery } from './models.selectors';
+
+describe('models selectors', () => {
+  let modelsState: ModelsState;
+  let storeState;
+
+  beforeEach(() => {
+    modelsState = cloneDeep(initialState);
+    storeState = {
+      [MODELS_FEATURE_KEY]: modelsState,
+    };
+  });
+
+  it('getAllModels() should return the list of models', () => {
+    modelsState.modelsList = [
+      {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'model1.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateid',
+        connectFileId: 'connectFileId',
+      },
+      {
+        id: 'id2',
+        name: '3DModel2',
+        thumbnailPath: 'model2.png',
+        status: '2',
+        createdDate: '21/06/23',
+        estimateId: 'estimateid',
+        connectFileId: 'connectFileId',
+      },
+      {
+        id: 'id3',
+        name: '3DModel3',
+        thumbnailPath: 'model3.png',
+        status: '0',
+        createdDate: '21/06/23',
+        estimateId: 'estimateid',
+        connectFileId: 'connectFileId',
+      },
+    ];
+    const results = ModelsQuery.getAllModels(storeState);
+    expect(results.length).toBe(3);
+  });
+  it('getModelsLoaded() should return the models load status', () => {
+    modelsState.modelsLoaded = true;
+    const results = ModelsQuery.getModelsLoaded(storeState);
+    expect(results).toBe(true);
+  });
+  it('getModelsLoadError() should return the error message', () => {
+    let error = 'error-exist';
+    modelsState.modelsLoadError = error;
+    const results = ModelsQuery.getModelsLoadError(storeState);
+    expect(results).toBe(error);
+  });
+  it('getselectedConnectFileId() should return the selected connectFileId', () => {
+    modelsState.selectedConnectFileId = 'connectFileId';
+    const results = ModelsQuery.getSelectedConnectFileId(storeState);
+    expect(results).toBe('connectFileId');
+  });
+});

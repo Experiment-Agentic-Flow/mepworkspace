@@ -246,6 +246,7 @@ describe(LabEqRateTableViewRecManager.name, () => {
         "Name",
         "name",
         DataType.String,
+        undefined,
         undefined
       )
     ).toBeDefined();

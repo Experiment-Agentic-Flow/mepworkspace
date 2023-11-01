@@ -1,0 +1,59 @@
+.common-unit-container-symbol {
+    display: flex;
+    height: 16px;
+    padding: 0px 4px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 4px;
+}
+
+.common-unit-container-text {
+    display: flex;
+    height: 16px;
+    padding: 0px 10px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 4px;
+}
+
+.common-unit-text {
+    display: flex;
+    width: 10px;
+    height: 16px;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+
+    color: var(--neutral-gray-8, #464B52);
+    font-family: Open Sans;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 24px;
+    /* 200% */
+    letter-spacing: 0.018px;
+}
+
+
+//Remove up and down arrows on input fields of type number.
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+    -moz-appearance: textfield;
+}
+
+.modus-text-input .label-container2 {
+    display: flex;
+    color: var(--modus-input-label-color, #464b52);
+    font-size: 0.75rem;
+    margin-bottom: 0.25rem;
+}

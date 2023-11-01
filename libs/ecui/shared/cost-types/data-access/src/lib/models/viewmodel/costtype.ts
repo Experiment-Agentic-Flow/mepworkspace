@@ -339,7 +339,7 @@ export class CostType {
     // before you find a similar deleted element.
     // Also fixup old Labor and Equip cost types to inclide the "code" field
     // NOTE: this does the work inside the array you passed in!
-    static cleanupCostTypes(costTypes: { code: string; order: number; costCategory: string, displayNameCode: string, displayNameLabEqDatabaseName: string, displayNameLabEqRateTableName: string, displayNameLabEqRateTableColumnName: string, lastModified: Date, isDeleted?: boolean}[]): void {
+    static cleanupCostTypes(costTypes: { code: string; order: number; costCategory: string, displayNameCode: string, displayNameLabEqDatabaseName: string, displayNameLabEqRateTableName: string, displayNameLabEqRateTableColumnName: string, displayNameCostAdjustmentMethod: string, lastModified: Date, isDeleted?: boolean}[]): void {
       let costTypesNonDeleted = costTypes.filter(costType => !costType.isDeleted);
       let costTypesDeleted = costTypes.filter(costType => costType.isDeleted).sort((a,b) => a.lastModified.valueOf() - b.lastModified.valueOf());
       let orderMax = 0;
@@ -356,6 +356,12 @@ export class CostType {
           ct.displayNameLabEqRateTableColumnName = "Rate Table Column Name";
         if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
           ct.displayNameCode = "Equipment Code";
+      });
+
+      // fix old cost types to add displayNameCostAdjustmentMethod
+      costTypes.forEach(ct => {
+        if ( ! ct.displayNameCostAdjustmentMethod)
+          ct.displayNameCostAdjustmentMethod = "Adjustment Method";
       });
 
 

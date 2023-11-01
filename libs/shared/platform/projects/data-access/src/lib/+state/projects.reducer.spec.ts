@@ -1,8 +1,22 @@
-import { initialState, projectsReducer } from './projects.reducer';
+import { AddressResponse, ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { FSObject } from 'trimble-connect-sdk';
 import * as ProjectsActions from './projects.actions';
-import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { initialState, projectsReducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {
+  describe('projectsEffectsInit', () => {
+    it('should set missing properties to initial state, but not ones that already have values', () => {
+      const action = ProjectsActions.projectsEffectsInit();
+
+      const oldState = { ...initialState, selectedProjectId: 'selected-project-id' };
+      delete oldState.filesAndFolders;
+      const newState = projectsReducer(oldState, action);
+
+      expect(newState.filesAndFolders).toEqual([]);
+      expect(newState.selectedProjectId).toEqual('selected-project-id');
+    });
+  });
+
   describe('loadProjectsSuccess', () => {
     it('should set projects with projects result', () => {
       const projectsResponse = [
@@ -78,6 +92,25 @@ describe('Projects Reducer', () => {
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual('project2');
       expect(newState.selectedProject).toEqual(<any>{ name: 'project2', id: 'project2' });
+    });
+
+    it('createProjectSuccess - should reset the files and folders', () => {
+      // Act
+      const action = ProjectsActions.createProjectSuccess({ id: 'new-project-id' } as ProjectResponse);
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
+          filesAndFolders: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([]);
     });
 
     it('createProjectError - should set the ProjectStatus to CreateProjectFailed', () => {
@@ -207,6 +240,25 @@ describe('Projects Reducer', () => {
       expect(newState.selectedProjectId).toEqual('123456');
       expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: '123456' });
     });
+
+    it('should reset the files and folders', () => {
+      // Act
+      const action = ProjectsActions.selectProject('123456');
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
+          filesAndFolders: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([]);
+    });
   });
 
   describe('loadUsersForProjectSuccess', () => {
@@ -249,6 +301,91 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.selectedProjectId).toEqual('test');
       expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: 'test', extraPropertyFromService: 'test' });
+    });
+
+    it('should reset the files and folders', () => {
+      // Act
+      const action = ProjectsActions.getProjectSuccess({ project: { id: 'new-project-id' } as ProjectResponse });
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
+          filesAndFolders: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([]);
+    });
+  });
+
+  describe('getFilesAndFoldersSuccess', () => {
+    it('should set the files and folders', () => {
+      // Act
+      const action = ProjectsActions.getFilesAndFoldersSuccess({
+        filesAndFolders: [
+          { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+          { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+        ] as FSObject[],
+      });
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          filesAndFolders: [],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([
+        { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+        { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+      ]);
+    });
+  });
+
+  describe('loadAddressSuccess', () => {
+    it('should set the address with address result', () => {
+      const addressResponse = {
+        address: 'address',
+        city: 'city',
+        country: 'country',
+        postalCode: 'postalCode',
+      } as AddressResponse;
+
+      const action = ProjectsActions.loadAddressSuccess({
+        addressResponse: addressResponse,
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.address).toEqual(jasmine.objectContaining(addressResponse));
+    });
+
+    it('should set address to undefined if returned undefined', () => {
+      const action = ProjectsActions.loadAddressFailure({
+        errorMessage: 'error',
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.address).toEqual(undefined);
+    });
+  });
+
+  describe('deleteAddressSuccess', () => {
+    it('should set address to undefined when address was deleted', () => {
+      const action = ProjectsActions.deleteAddressSuccess({
+        uuid: 'uuid',
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.address).toEqual(undefined);
     });
   });
 });

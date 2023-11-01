@@ -3,23 +3,46 @@
 .distributors-select-grid-container {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 200px);
+  height: calc(100vh - 226px);
   border-top: 1px solid $col_gray_2;
   border-bottom: 1px solid $col_gray_2;
-  margin: 0 14px 20px 14px;
+  margin: 0 14px 16px 14px;
+
+
 }
 
 :host ::ng-deep .distributors-select-grid-container mep-grid {
   height: 100%;
+
   .dx-datagrid-header-panel {
     padding: 0 8px 5px 8px;
   }
+
   .dx-sort {
     display: none !important;
   }
+
   .dx-datagrid-headers .dx-header-row {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;
     border-bottom: 1px solid $col_gray_2;
+  }
+
+  .mep-spinner-background {
+    opacity: 1.0;
+  }
+
+}
+:host ::ng-deep #distributorsGrid {
+  .dx-template-wrapper {
+    font-size: $font-size-14;
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_light;
+  }
+
+  .dx-datagrid-text-content {
+    background-color: $col_gray_light;
   }
 }

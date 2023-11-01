@@ -24,7 +24,8 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -50,7 +51,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
   isAttachmentsSliderOpened$: Observable<boolean>;
-  featureServerSideCalculations$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
@@ -60,23 +60,20 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
-  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
-  featureDevBreadcrumbs$: Observable<boolean>;
-  featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
-  featureLinkUnlinkAnnotation$: Observable<boolean>;
   featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
-  isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
-  featureDevRefactorCustomTakeoff$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
+  unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
+  deleteErrorInformation$: Observable<{ errorMessage?: string }>;
+  featureEditAssemblyAfterTO$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -91,10 +88,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private projectsFacade: ProjectsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private assembliesHelper: AssembliesHelper
+    private regionsIndustriesHelper: RegionsIndustriesHelper,
+    private assembliesFacade: AssembliesFacade
   ) {
     super();
-    const featureFlagData$ = licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
@@ -138,7 +135,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
-    this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
@@ -150,46 +146,47 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.license$,
+      this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimateIndustry$,
-      featureFlagData$,
+      this.licenseFacade.featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
-        const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
-        if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
-          return this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
-            regionsIndustriesConfig,
+      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
+        if (isRootFoldersLoaded) {
+          return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+            environment.workbenchRegionsIndustries,
             applicationSettings.region,
             [estimateIndustry]
           );
         }
-        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+        return (
+          (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
+          (isUkLicense && featureData.TruEst_DEV_Assemblies_UK &&
+            (estimateIndustry === DiscriminatorIndustry.Electrical ||
+              estimateIndustry === DiscriminatorIndustry.Mechanical))
+        );
       })
     );
 
-    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
+    this.featureEditAssemblyAfterTO$ = this.licenseFacade.featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO));
+
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
 
-    this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
-    this.featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
     this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
-    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
-    this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
+    this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
+    this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -204,20 +201,28 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.estimatesFacade.toggleAttachmentsSlider(isOpened);
   }
 
-  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
+  createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+    this.takeoffOrchestratorFacade.createLineItemsAnnotations(lineItems, annotationGroup);
   }
 
-  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string, annotationGroupId: string }) {
+  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
   initializeGraphicalTakeoffStateForSaga() {
-    this.graphicalTakeoffFacade.initializeStateForSagaTakeoff();
+    this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
+  }
+
+  createTakeoffHubConnection(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
+  }
+
+  disconnectTakeoffHub(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
   }
 
   ngOnDestroy() {

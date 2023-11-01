@@ -20,7 +20,10 @@ export const ngrxSignalr = {
 export class TakeoffOrchestratorFacade {
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
   isLinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
+  linkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getLinkErrorInformation);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
+  unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
+  deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
 
   constructor(
     @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
@@ -31,6 +34,7 @@ export class TakeoffOrchestratorFacade {
     const hub = {
       url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
+      automaticReconnect: true
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
   }
@@ -40,18 +44,12 @@ export class TakeoffOrchestratorFacade {
       url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
     };
-    const signalRHub = ngrxSignalr.findHub(hub);
-    signalRHub.off('CreateLineItemsAnnotationCompleted');
-    signalRHub.off('CreateLineItemsAnnotationError');
-    signalRHub.off('UnlinkLineItemAnnotationCompleted');
-    signalRHub.off('LinkLineItemAnnotationCompleted');
-    signalRHub.off('DeleteTakeoffCompleted');
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+  createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     this.store.dispatch(
-      TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotationGroup })
+      TakeoffOrchestratorActions.createLineItemsAnnotations({ lineItems: lineItems, annotationGroup: annotationGroup })
     );
   }
 
@@ -59,7 +57,7 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
   }
 
-  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; count: number; length: number, estimateId: string }) {
+  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; count: number; length: number, estimateId: string; itemDescription: string  }) {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }
 

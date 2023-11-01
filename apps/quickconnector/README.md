@@ -63,6 +63,6 @@ Quick Connector displaying a complex tee solution
 ## Owners
 | Item | Description |
 | :---- | :---- |
-| Trusted Committer(s) | George Folea, Ionut Alesandrescu, József Kurta, Cristian Secheli |
+| Trusted Committer(s) | Ionut Alesandrescu, József Kurta, Cristian Secheli |
 | Link To Repo (UI) | <https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse> |
 | Folders | apps/quickconnector/ &nbsp; apps/quickconnector-e2e/ &nbsp; libs/teklamep/quickconnector/ |

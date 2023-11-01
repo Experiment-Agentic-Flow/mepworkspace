@@ -59,7 +59,8 @@
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
-    "message": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
+    "messageAddDrawings": "Tippen Sie auf „Zeichnungen hinzufügen“, um Ihre erste Zeichnung in diese Liste einzutragen.",
+    "messageUploadDrawings": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
   },
   "newDrawingList": {
     "download": "Herunterladen",
@@ -70,11 +71,21 @@
     "uploadDrawing": "Zeichnung hochladen",
     "addDrawings": "Zeichnungen hinzufügen",
     "addDrawingsModalTitle": "Zeichnungen hinzufügen",
-    "addFromFile": "Aus Datei hinzufügen",
+    "addFromFile": "Dokumentenmanager",
+    "allDrawings": "Alle Zeichnungen",
+    "unmanagedDrawings": "Nicht verwaltete Zeichnungen",
     "upload": "Hochladen",
-    "addDrawingsTo": "Zeichnungen zu",
-    "canSelectMoreFiles": " hinzufügen. Sie können mehr als eine Datei auf einmal auswählen.",
-    "drawingName":"Zeichnungsname",
+    "addDrawingsTo": "Fügen Sie Zeichnungen aus dem Dokumentenmanager zu",
+    "uploadDrawingsTo": "Laden Sie Zeichnungen zu",
+    "uploadMore": "Lade mehr hoch",
+    "uploadAreaMessageTop": "Dateien hierher ziehen",
+    "uploadAreaMessageSplit": "...oder ",
+    "uploadAreaMessageBrowse": "Verzeichnis durchsuchen",
+    "uploadAreaMessageBottom": " zum Hochladen.",
+    "close": "Schliessen",
+    "canSelectMoreFiles": " hinzu. Sie können mehr als eine Datei auf einmal auswählen.",
+    "afterUploading": "hoch. Nach dem Hochladen können Sie diese Zeichnungen im Dokumentenmanager organisieren. Sie können mehr als eine Datei gleichzeitig hochladen.",
+    "drawingName": "Zeichnungsname",
     "drawingsSelected": "ausgewählte Zeichnungen",
     "cancel": "Abbrechen",
     "dateFormat": "dd.MM.yyyy",
@@ -101,10 +112,17 @@
     "cannotSetScaleMultipleDrawings": {
       "message": "Sie können den Massstab für die ausgewählte(n ) Zeichnung(en) nicht einstellen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte deselektiren Sie die Zeichnungen, die Anmerkungen enthalten, um den Massstab für mehrere Zeichnungen festzulegen",
       "OkButtonText": "OK"
+    },
+    "addDrawingsToNotInvitedProjectWarning": {
+      "title": "[No Access to Trimble Connect Project]",
+      "message": "[You are trying to add drawings to a job that has been linked to a Trimble Connect Project. You do currently not have permission to add files to this project.]",
+      "disclaimer": "[Please contact the project administrators to invite you to this project. When you have been invited to this project then you will be able to add drawings.]",
+      "OkButtonText": "Ok"
     }
   },
   "graphicalTakeoff": {
     "filterList": "Liste filtern",
+    "searchDrawings": "[Search Drawings]",
     "footer": {
       "scale": "Massstab"
     },

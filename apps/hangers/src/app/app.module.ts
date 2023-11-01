@@ -22,7 +22,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     BrowserModule,
     StoreModule.forRoot([]),
     EffectsModule.forRoot([]),
-    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot([], {}),
     HangersDataAccessModule.forRoot(),
     TranslocoModule,
     TranslocoRootModule,

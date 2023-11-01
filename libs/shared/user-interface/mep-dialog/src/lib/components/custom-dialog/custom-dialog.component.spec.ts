@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CustomDialogComponent } from './custom-dialog.component';
+import { DxTooltipModule } from 'devextreme-angular';
 
 describe('CustomDialogComponent', () => {
   let component: CustomDialogComponent;
@@ -24,7 +25,7 @@ describe('CustomDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, DxTooltipModule],
       declarations: [CustomDialogComponent, DialogCloseStubDirective],
       providers: [{ provide: DialogRef, useFactory: () => dialogRef }],
     }).compileComponents();

@@ -1,12 +1,11 @@
-using MEP.automation.core.Helpers;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
-using System.Linq;
-using MEP.automation.core.Values;
 using System.IO;
+using System.Linq;
 using System.Reflection;
-using System.Diagnostics;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -15,9 +14,11 @@ namespace MEP.automation.drawingUpload.Pages
     Pdf,
     Png
   }
+
   public class DrawingsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+
     public DrawingsPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
@@ -25,14 +26,15 @@ namespace MEP.automation.drawingUpload.Pages
 
     #region By Locators
 
+    public By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
     private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
+    private By _byDrawingThumbnail = By.CssSelector("#newDrawingsListGrid .thumbnail-body");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-row='0'][title='None']");
-    private By _byScaleDropdown = By.CssSelector("[aria-label=\"Select\"]");
-    public By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byScaleDropdown = By.CssSelector(".dx-texteditor-container [aria-label=\"Select\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
@@ -42,42 +44,76 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
 
-    #endregion
+    #endregion By Locators
 
-    // IReadOnlyCollection<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> ScalesCombobox => WebDriver.FindElements(_byScalesCombobox);
+    public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
+
+    //IList<IWebElement> elements
     private IReadOnlyCollection<IWebElement> ScalesFlyout => WebDriver.FindElements(_byScalesFlyout);
 
     // IWebElement elements
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
 
-    //IList<IWebElement> elements
-    public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
-
     #region Methods
 
+    public void ClickAssignedDrawingScale() => ActionsHelper.Click(_byAssignedDrawingScale);
+
     public void ClickDownloadDrawingsButton() => ActionsHelper.Click(_byDownloadDrawingsButton);
+
     public void ClickDrawingNameByIndex(int index) => ActionsHelper.Click(_byDrawingName, index: index);
+
     public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(_byScaleDropdown, index: index);
+
+    public void ClickFirstDrawingThumbnail() => ActionsHelper.Click(_byDrawingThumbnail);
+
     public void ClickFlyoutScaleByIndex(int index) => ActionsHelper.Click(_byScalesFlyout, index: index);
-    public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(_byNonActivatedScalesComboBox);
+
+    public void ClickNonActivatedScalesComboBox()
+    {
+      try
+      {
+        ActionsHelper.Click(_byNonActivatedScalesComboBox);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byNonActivatedScalesComboBox);
+      }
+    }
+
     public void ClickNonActivatedStatusComboBox() => ActionsHelper.Click(_byNonActivatedStatusComboBox);
+
     public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(_bySelectAllDrawingsCheckBox);
+
     public void ClickSetMultipleDrawingScaleButton() => ActionsHelper.Click(_bySetMultipleDrawingScaleButton);
+
     public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_byScalesCombobox, drawingScale);
+
     public void ClickSpecificStatusInDropdown(string drawingStatus) => ActionsHelper.ClickOnEqualText(_byStatusCombobox, drawingStatus);
+
     public void ClickUploadedDateText(int index) => ActionsHelper.Click(_byUploadedDate, index: index);
+
     public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(_byScalesCombobox);
+
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
-    public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElement(ScalesFlyout.ElementAt(index), _byScalesFlyout);
-    public void MoveToScaleDropdown() => ActionsHelper.MoveToElement(ScalesCombobox.Last(), _byScalesCombobox);
-    public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(_byDrawingName);
+
+    public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElementByIndex(_byScalesFlyout, index);
+
+    public void MoveToScaleDropdown() => ActionsHelper.MoveToLastElement(_byScalesCombobox);
+
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(_byScaleOptions);
+
+    public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(_byDrawingName);
+
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(_byScaleOptions, index: index);
+
     public string ReturnTextAssignedDrawingScale(int index) => ActionsHelper.ReturnText(_byAssignedDrawingScale, index: index);
+
     public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(_byDrawingName, index: index);
+
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(_byUploadedDate, index: index);
+
     public void SendKeysDrawingRenameTextField(string updatedDrawingName) => ActionsHelper.SendKeys(_byDrawingNameTextField, updatedDrawingName);
+
     public void UploadDrawing(string drawingFileName, FileExtension fileExtension)
     {
       WaitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
@@ -88,7 +124,6 @@ namespace MEP.automation.drawingUpload.Pages
 
       UploadDrawingInputField.SendKeys(drawingPath);
     }
-
 
     public void UploadDrawings(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
     {
@@ -106,9 +141,13 @@ namespace MEP.automation.drawingUpload.Pages
       UploadDrawingInputField.SendKeys(finalPath);
     }
 
-    public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));
-    public void WaitForUploadedDateTextToBePresent(int pages, string text) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[data-test-row=\"" + pages + "\"][title='" + text + "']"));
-    #endregion
+    public void WaitForDrawingNameToBeVisible(string drawingName)
+    {
+      By drawingNameCell = By.CssSelector($"#drawings-container tbody div[data-test-field=\"name\"][title=\"{drawingName}\"]");
+      // Changed the default time from one minute to two minutes to give the upload time to complete in case the system is running slower than normal
+      WaitHelper.WaitUntilElementIsVisible(drawingNameCell, Times.TWO_MINUTES);
+    }
+
+    #endregion Methods
   }
 }
-

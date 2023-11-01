@@ -1,4 +1,4 @@
-import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { filter, switchMap, take, switchMapTo } from 'rxjs/operators';
@@ -11,7 +11,7 @@ import { Tier } from '@hcworkspace/hcui/wbs/model';
 @Injectable({
   providedIn: 'root',
 })
-export class WbsNodesResolverService implements Resolve<boolean> {
+export class WbsNodesResolverService  {
   constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {

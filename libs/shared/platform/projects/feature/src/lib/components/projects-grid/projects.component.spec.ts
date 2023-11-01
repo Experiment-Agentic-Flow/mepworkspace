@@ -3,16 +3,15 @@ import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ProjectModel, ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService, MockDirective } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '../../application-services/state.service';
-import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { ProjectsComponent } from './projects.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -131,6 +130,7 @@ describe('ProjectsComponent', () => {
       deleteAllEstimatesForProject(projectId) {},
       clearSelectedEstimate() {},
       hasEstimatesWithoutAProject$: of(true),
+      isProjectAddressVisible$: of(false),
     };
 
     const projectsFacadeStub = <any>{
@@ -140,7 +140,10 @@ describe('ProjectsComponent', () => {
         return of(allUserProjects);
       },
       projectStatus$: of(ProjectStatus.Undefined),
+      selectedProject$: EMPTY,
       deleteProject() {},
+      deleteAddress() {},
+      loadAddress() {},
       selectProject() {},
       loadUsersForProject() {},
       clearSelectedProjectUsers() {},
@@ -199,6 +202,11 @@ describe('ProjectsComponent', () => {
           },
           wordWrapEnabled: true,
           hoverStateEnabled: true,
+          searchPanel: {
+            visible: true,
+            width: 240,
+            placeholder: 'projects.searchProject',
+          },
         })
       );
     });
@@ -421,6 +429,25 @@ describe('ProjectsComponent', () => {
       expect(projectsFacadeSpy).not.toHaveBeenCalled();
       expect(component.isDataLoaded).toEqual(true);
     });
+
+    it('should delete the address when project is deleted and isProjectAddressVisible is true', async () => {
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const projectsFacadeSpy = spyOn(projectsFacade, 'deleteProject');
+      const addressFacadeSpy = spyOn(projectsFacade, 'deleteAddress');
+
+      component.addressUuid = '1';
+      component.isDataLoaded = component.isProjectAddressVisible = true;
+      component.deleteProject(<any>{ id: '123456' });
+      await fixture.whenStable();
+
+      expect(projectsFacadeSpy).toHaveBeenCalledWith('123456');
+      expect(addressFacadeSpy).toHaveBeenCalledWith('1');
+      expect(component.isDataLoaded).toEqual(false);
+      expect(component.projectIdDeleting).toEqual('123456');
+    });
   });
 
   describe('onProjectSelected', () => {
@@ -449,6 +476,45 @@ describe('ProjectsComponent', () => {
       component.onProjectSelected(testProjectArray);
 
       expect(component.selectedProject.id).toEqual('testId');
+    });
+
+    it('should set the addressUuid with the value of selectedProject', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const projectResponse = {
+        id: 'testId',
+        address: {
+          text: 'addressId',
+        },
+      } as ProjectResponse;
+
+      const projectArray = [
+        {
+          id: 'testId',
+        },
+      ] as ProjectModel[];
+
+      projectsFacade.selectedProject$ = of(projectResponse);
+      component.onProjectSelected(projectArray);
+
+      expect(component.selectedProject.id).toEqual('testId');
+      expect(component.addressUuid).toEqual('addressId');
+    });
+
+    it('should load address when isProjectAddressVisible is true', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const addressFacadeSpy = spyOn(projectsFacade, 'loadAddress');
+
+      component.isProjectAddressVisible = true;
+      component.addressUuid = '123';
+
+      const testProjectArray = [
+        {
+          id: 'testId',
+        },
+      ] as ProjectModel[];
+      component.onProjectSelected(testProjectArray);
+
+      expect(addressFacadeSpy).toHaveBeenCalledWith('123');
     });
   });
 

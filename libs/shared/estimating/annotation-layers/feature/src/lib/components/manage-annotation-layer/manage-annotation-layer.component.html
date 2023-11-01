@@ -4,9 +4,9 @@
   [canTrapFocus]="true"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
-  [isOpen]="isSliderOpened" 
-  [panelHeight]="'calc(100% - 103px)'"
-  [panelTopPosition]="'103px'"
+  [isOpen]="isSliderOpened"
+  [panelHeight]="'calc(100% - 119px)'"
+  [panelTopPosition]="'119px'"
   [panelWidth]="382"
   [showCloseBtn]="true"
   (close)="onClose()"
@@ -42,21 +42,40 @@
 
 <div *transloco="let t; read: 'layersFeature.manageLayer'">
   <dx-popup
-    *ngIf="isPopupVisible$ | async"
+    *ngIf="isCreateOrEditLayerPopupVisible$ | async"
     [width]="420"
-    [height]="260"
+    [height]="250"
     [showTitle]="true"
     title="{{ !layer ? t('createLayer') : t('editLayer') }}"
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
     [showCloseButton]="true"
     (onHiding)="onCreateLayerCanceled()"
-    [visible]="isPopupVisible$ | async"
+    [visible]="isCreateOrEditLayerPopupVisible$ | async"
     [mepSpinner]="isLayerSaving$ | async"
     mepSpinnerSize="large"
     (onShowing)="onShowing($event)"
     [wrapperAttr]="{ class: 'graphical-takeoff-dialog' }"
   >
     <mep-new-layer [layer]="layer"></mep-new-layer>
+  </dx-popup>
+</div>
+
+<div *transloco="let t; read: 'layersFeature.importLayerTemplate'">
+  <dx-popup
+    *ngIf="isImportLayerTemplatePopupVisible$ | async"
+    [width]="420"
+    [height]="'auto'"
+    [showTitle]="true"
+    title="{{ t('importLayerTemplateTitle') }}"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    (onHiding)="onImportLayerTemplateCanceled()"
+    [visible]="isImportLayerTemplatePopupVisible$ | async"
+    mepSpinnerSize="large"
+    (onShowing)="onShowing($event)"
+  >
+    <mep-import-layers-from-layer-template></mep-import-layers-from-layer-template>
   </dx-popup>
 </div>

@@ -9,7 +9,10 @@ import { of } from "rxjs";
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from "@angular/core";
 import { MeasurementSystem } from "@hcworkspace/shared/estimating/estimates/model";
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -37,8 +40,7 @@ describe('UserSettingsComponent', () => {
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: StateService, useFactory: () => mockStateService },
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule,],
-      declarations: [UserSettingsComponent, MepSpinnerDirectiveStub],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, MepSpinnerDirectiveStub,UserSettingsComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
@@ -87,7 +89,7 @@ describe('UserSettingsComponent', () => {
       it('should navigate to root', () => {
         component.onUserSettingsFormSubmit(null);
 
-        expect(routeSpy).toHaveBeenCalledWith('/');
+        expect(routeSpy).toHaveBeenCalledWith('/home');
       });
     });
 
@@ -95,7 +97,7 @@ describe('UserSettingsComponent', () => {
       it('should navigate to root', () => {
         component.onUserSettingsFormCancel(null);
 
-        expect(routeSpy).toHaveBeenCalledWith('/');
+        expect(routeSpy).toHaveBeenCalledWith('/home');
       });
     });
   });

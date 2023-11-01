@@ -1,0 +1,30 @@
+<ng-container id="autoRenameDrawingsContainer">
+  <mep-auto-rename-snapshot-selection-panel> </mep-auto-rename-snapshot-selection-panel>
+  <div
+    id="autoRenameSelectDrawingsDialogContainer"
+    *transloco="let d; read: 'sharedAutoRenameFeature.autoRenameSelectDrawings'"
+  >
+    <dx-popup
+      #autoRenameSelectDrawingsDialog
+      [height]="'auto'"
+      [width]="'800px'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="false"
+      *ngIf="isDrawingsSelectionPopupOpen$ | async"
+      [visible]="true"
+      [wrapperAttr]="{ class: 'graphical-takeoff-dialog auto-rename-dialog' }"
+    >
+      <mep-auto-rename-drawings-selection> </mep-auto-rename-drawings-selection>
+    </dx-popup>
+  </div>
+  <mep-drawings-rename-review-popup></mep-drawings-rename-review-popup>
+  <mep-snackbar
+    *ngIf="!!(snapshotSelectionSnackbarConfig$ | async)"
+    (snackbarCancel)="onSnapshotSelectionSnackbarCancelClicked()"
+    [config]="snapshotSelectionSnackbarConfig$ | async"
+  ></mep-snackbar>
+</ng-container>

@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { ContentSearchAdapter, SearchParams, SearchResults } from '@hcworkspace/shared/content-search/data-access';
+import {
+  ContentSearchAdapter,
+  SearchParams,
+  SearchResults,
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';

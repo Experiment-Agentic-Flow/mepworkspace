@@ -22,9 +22,8 @@ export abstract class StateService {
   abstract estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   abstract selectedProjectId$: Observable<string>;
   abstract allUserProjects$: Observable<any>;
-  abstract featureCreateJobs$: Observable<boolean>;
-  abstract applicationId$: Observable<string>;
   abstract selectedProject$: Observable<ProjectResponse>;
+  abstract userId$: Observable<string>;
   abstract setProjectId(projectId: string);
   abstract resetUsedWorkBreakdowns();
 }

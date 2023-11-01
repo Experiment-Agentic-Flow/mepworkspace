@@ -48,39 +48,19 @@ describe('UnauthenticatedHeaderComponent', () => {
 
   it('should set the proper values in the state service when the manf feature is displayed', async () => {
     const manfSpy = spyOn(mockPublicService, 'setShowManufacturerFeature');
-    const contSpy = spyOn(mockPublicService, 'setShowContractorFeature');
     component.showVideoComponent();
     expect(manfSpy).toHaveBeenCalledWith(false);
-    expect(contSpy).toHaveBeenCalledWith(false);
   });
 
   it('should set the proper values in the state service when the manf feature is displayed', async () => {
     const manfSpy = spyOn(mockPublicService, 'setShowManufacturerFeature');
-    const contSpy = spyOn(mockPublicService, 'setShowContractorFeature');
     component.showManufacturerFeature();
     expect(manfSpy).toHaveBeenCalledWith(true);
-    expect(contSpy).toHaveBeenCalledWith(false);
-  });
-
-  it('should set the proper values in the state service when the dist feature is displayed', async () => {
-    const manfSpy = spyOn(mockPublicService, 'setShowManufacturerFeature');
-    const contSpy = spyOn(mockPublicService, 'setShowContractorFeature');
-    component.showContractorFeature();
-    expect(manfSpy).toHaveBeenCalledWith(false);
-    expect(contSpy).toHaveBeenCalledWith(true);
   });
 
   it('should remove logoutReason from session storage when login runs', async () => {
     sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
     component.login();
     expect(sessionStorage.getItem(LogoutReasons.logoutReason)).toBe(null);
-  });
-
-  it('should open an error toast a logaout reason is present in session storage ', async () => {
-    const toastSpy = spyOn(component.toastService, 'error');
-    sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
-    component.ngOnInit();
-
-    expect(toastSpy).toHaveBeenCalled();
   });
 });

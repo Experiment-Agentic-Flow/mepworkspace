@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -24,7 +24,7 @@ export interface IEnvironment {
   readonly production: boolean;
   readonly redirectUrl: string;
   readonly regionLocales: LocalesRecord;
-  readonly regionsIndustriesConfig: RegionsIndustriesConfig;
+  readonly regionsIndustries: RegionIndustries[];
   readonly showToasts: boolean;
   readonly termsCommonTag: string;
   readonly termsURI: string;
@@ -58,7 +58,7 @@ export class IEnvironmentTest implements IEnvironment {
   production = null;
   redirectUrl = null;
   regionLocales = null;
-  regionsIndustriesConfig = null;
+  regionsIndustries = null;
   showToasts = null;
   termsCommonTag = null;
   termsURI = null;

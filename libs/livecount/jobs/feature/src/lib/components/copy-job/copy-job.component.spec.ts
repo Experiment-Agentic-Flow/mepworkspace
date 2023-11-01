@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CopyJobComponent } from './copy-job.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { DevExtremeModule } from 'devextreme-angular';
 import { MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui'
+import { CopyJobComponent } from './copy-job.component';
 
 describe('CopyJobComponent', () => {
   let component: CopyJobComponent;
@@ -16,23 +17,11 @@ describe('CopyJobComponent', () => {
     livecountJobsFacade.copyJobResult$ = of();
     livecountJobsFacade.copyJobError$ = of();
 
-
     await TestBed.configureTestingModule({
-      declarations: [
-        CopyJobComponent,
-        MockDirective(SpinnerDirective),
-       ],
-      imports: [
-        FormsModule,
-        ReactiveFormsModule,
-        DevExtremeModule
-
-      ],
-      providers: [
-        { provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade }
-      ],
-    })
-    .compileComponents();
+      declarations: [CopyJobComponent, MockDirective(SpinnerDirective)],
+      imports: [FormsModule, ReactiveFormsModule, DevExtremeModule],
+      providers: [{ provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -48,24 +37,24 @@ describe('CopyJobComponent', () => {
   describe('ngOnInit', () => {
     it('should subscribe to copyJobResult$ which closes the popup and emits close event to the calling component', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      livecountJobsFacade.copyJobResult$ = of({job: {newJobId: "1234"}});
+      livecountJobsFacade.copyJobResult$ = of({ job: { newJobId: '1234' } });
       component.copyJobInProgress = true;
       component.isVisible = true;
-      spyOn(component.close,"emit");
+      spyOn(component.close, 'emit');
 
       component.ngOnInit();
 
       expect(component.copyJobInProgress).toBe(false);
       expect(component.isVisible).toBe(false);
-      expect(component.close.emit).toHaveBeenCalledWith({job: {newJobId: "1234"}} as any);
+      expect(component.close.emit).toHaveBeenCalledWith({ job: { newJobId: '1234' } } as any);
     });
 
     it('should subscribe to copyJobError$ which closes the popup and emits close event to the calling component', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      livecountJobsFacade.copyJobError$ = of("test error");
+      livecountJobsFacade.copyJobError$ = of('test error');
       component.copyJobInProgress = true;
       component.isVisible = true;
-      spyOn(component.close,"emit");
+      spyOn(component.close, 'emit');
 
       component.ngOnInit();
 
@@ -77,33 +66,35 @@ describe('CopyJobComponent', () => {
 
   describe('onSubmit', () => {
     [
-      { copyJobCopyAnnotations:true, copyJobCopyDrawings: true },
-      { copyJobCopyAnnotations:true, copyJobCopyDrawings: false },
-      { copyJobCopyAnnotations:false, copyJobCopyDrawings: true },
-      { copyJobCopyAnnotations:false, copyJobCopyDrawings: false },
-      { copyJobCopyAnnotations:undefined, copyJobCopyDrawings: true },
-      { copyJobCopyAnnotations:undefined, copyJobCopyDrawings: false },
-      { copyJobCopyAnnotations:true, copyJobCopyDrawings: undefined },
-      { copyJobCopyAnnotations:false, copyJobCopyDrawings: undefined },
+      { copyJobCopyAnnotations: true, copyJobCopyDrawings: true },
+      { copyJobCopyAnnotations: true, copyJobCopyDrawings: false },
+      { copyJobCopyAnnotations: false, copyJobCopyDrawings: true },
+      { copyJobCopyAnnotations: false, copyJobCopyDrawings: false },
+      { copyJobCopyAnnotations: undefined, copyJobCopyDrawings: true },
+      { copyJobCopyAnnotations: undefined, copyJobCopyDrawings: false },
+      { copyJobCopyAnnotations: true, copyJobCopyDrawings: undefined },
+      { copyJobCopyAnnotations: false, copyJobCopyDrawings: undefined },
     ].forEach((copyJobSettings) => {
       it('should call the copy job on the facade if the job form is valid and set the copy to in progress', () => {
         const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
         component.copyJobInProgress = false;
-        component.selectedEstimate = {id: "1234"};
-        spyOnProperty(component,"copyJobName").and.returnValue({markAsTouched(){}} as any);
+        component.selectedEstimate = { id: '1234' } as Estimate;
+        spyOnProperty(component, 'copyJobName').and.returnValue({ markAsTouched() {} } as any);
         component.copyJobForm = <any>{
-          get(){return },
+          get() {
+            return;
+          },
           valid: true,
           value: {
             copyJobCopyAnnotations: copyJobSettings.copyJobCopyAnnotations,
             copyJobCopyDrawings: copyJobSettings.copyJobCopyDrawings,
-            copyJobName: "New copy",
-            oldJobId: ""
-          }
-        }
+            copyJobName: 'New copy',
+            oldJobId: '',
+          },
+        };
         spyOn(component.close, 'emit');
-        spyOn(component.copyJobName, "markAsTouched");
-        spyOn(livecountJobsFacade, "copyJob");
+        spyOn(component.copyJobName, 'markAsTouched');
+        spyOn(livecountJobsFacade, 'copyJob');
 
         component.onSubmit();
 
@@ -111,41 +102,43 @@ describe('CopyJobComponent', () => {
         expect(livecountJobsFacade.copyJob).toHaveBeenCalledWith({
           copyAnnotations: copyJobSettings.copyJobCopyAnnotations || false,
           copyDrawings: copyJobSettings.copyJobCopyDrawings || false,
-          newJobName: "New copy",
-          oldJobId: "1234"
+          newJobName: 'New copy',
+          oldJobId: '1234',
         });
         expect(component.copyJobName.markAsTouched).toHaveBeenCalled();
       });
     });
 
     [
-      { copyJobCopyAnnotations:true, copyJobCopyDrawings: true },
-      { copyJobCopyAnnotations:true, copyJobCopyDrawings: false },
-      { copyJobCopyAnnotations:false, copyJobCopyDrawings: true },
-      { copyJobCopyAnnotations:false, copyJobCopyDrawings: false },
-      { copyJobCopyAnnotations:undefined, copyJobCopyDrawings: true },
-      { copyJobCopyAnnotations:undefined, copyJobCopyDrawings: false },
-      { copyJobCopyAnnotations:true, copyJobCopyDrawings: undefined },
-      { copyJobCopyAnnotations:false, copyJobCopyDrawings: undefined },
+      { copyJobCopyAnnotations: true, copyJobCopyDrawings: true },
+      { copyJobCopyAnnotations: true, copyJobCopyDrawings: false },
+      { copyJobCopyAnnotations: false, copyJobCopyDrawings: true },
+      { copyJobCopyAnnotations: false, copyJobCopyDrawings: false },
+      { copyJobCopyAnnotations: undefined, copyJobCopyDrawings: true },
+      { copyJobCopyAnnotations: undefined, copyJobCopyDrawings: false },
+      { copyJobCopyAnnotations: true, copyJobCopyDrawings: undefined },
+      { copyJobCopyAnnotations: false, copyJobCopyDrawings: undefined },
     ].forEach((copyJobSettings) => {
       it('should not call the copy job on the facade if the job form is not valid and not set the copy to in progress', () => {
         const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
         component.copyJobInProgress = false;
-        component.selectedEstimate = {id: "1234"};
-        spyOnProperty(component,"copyJobName").and.returnValue({markAsTouched(){}} as any);
+        component.selectedEstimate = { id: '1234' } as Estimate;
+        spyOnProperty(component, 'copyJobName').and.returnValue({ markAsTouched() {} } as any);
         component.copyJobForm = <any>{
-          get(){return {markAsTouched(){}}},
+          get() {
+            return { markAsTouched() {} };
+          },
           valid: false,
           value: {
             copyAnnotations: copyJobSettings.copyJobCopyAnnotations || false,
             copyDrawings: copyJobSettings.copyJobCopyDrawings || false,
-            copyJobName: "New copy",
-            oldJobId: "12345"
-          }
-        }
+            copyJobName: 'New copy',
+            oldJobId: '12345',
+          },
+        };
 
-        spyOn(component.copyJobName, "markAsTouched");
-        spyOn(livecountJobsFacade, "copyJob");
+        spyOn(component.copyJobName, 'markAsTouched');
+        spyOn(livecountJobsFacade, 'copyJob');
 
         component.onSubmit();
 
@@ -188,22 +181,22 @@ describe('CopyJobComponent', () => {
   describe('get copyJobName', () => {
     it('should return the jobName object', () => {
       component.copyJobForm = <any>{
-        get(){
-          return { text: "test name",markAsTouched(){}}
-        }
-      }
+        get() {
+          return { text: 'test name', markAsTouched() {} };
+        },
+      };
 
       const copyJobName = component.copyJobName;
 
-      expect(copyJobName).toEqual(jasmine.objectContaining(<any>{ text: "test name"}));
+      expect(copyJobName).toEqual(jasmine.objectContaining(<any>{ text: 'test name' }));
     });
 
     it('should return null if the jobName object is not set ', () => {
       component.copyJobForm = <any>{
-        get(){
+        get() {
           return null;
-        }
-      }
+        },
+      };
 
       const copyJobName = component.copyJobName;
 

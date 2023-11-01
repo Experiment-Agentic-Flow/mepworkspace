@@ -2,12 +2,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { QuotesAndOrdersActionsCellTemplateComponent } from './quotes-and-orders-actions-cell-template.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
+import { Directive, Input } from '@angular/core';
 
 describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
   let component: QuotesAndOrdersActionsCellTemplateComponent;
   let fixture: ComponentFixture<QuotesAndOrdersActionsCellTemplateComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   const translocoServiceStub: TranslocoService = <any>{
     translate(value: any) {
@@ -31,7 +39,7 @@ describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [QuotesAndOrdersActionsCellTemplateComponent],
+      declarations: [QuotesAndOrdersActionsCellTemplateComponent, DxTemplateStubDirective],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },

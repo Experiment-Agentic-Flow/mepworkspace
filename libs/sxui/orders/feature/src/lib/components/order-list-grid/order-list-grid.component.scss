@@ -1,13 +1,45 @@
 @import 'trimbleThemes/theme.scss';
 
-#order-list-container {
+#orderGridContainer {
   box-sizing: border-box;
   background-color: white;
   height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
-:host ::ng-deep #order-list-container mep-grid .dx-sort {
-  display: none !important;
+#orderGridApplayFilter {
+  flex: 0 0 auto;
+}
+
+#orderGrid {
+  flex-grow: 1;
+  padding-top: 1px;
+  overflow-y: auto;
+}
+
+:host ::ng-deep {
+  .colored-chip  {
+    height: 20px !important;
+    border-radius: 2px !important;
+    border-width: 0px !important;
+  }
+
+  .chip-text {
+    font-weight: 700 !important;
+  }
+}
+
+
+:host ::ng-deep #orderGridContainer mep-grid .dx-column-indicators {
+  padding: 10px 15px 0px 0px !important;
+  .dx-sort {
+    color: $col_neutral_gray_8;
+  }
+}
+
+:host ::ng-deep #dx-col-120 .dx-datagrid-text-content .grid-column-header {
+  min-width: 50px !important;
 }
 
 :host ::ng-deep mep-chip .colored-chip {
@@ -19,14 +51,24 @@
   align-items: center;
 }
 
-:host ::ng-deep.dx-toolbar .dx-toolbar-after {
-  display: flex;
-  align-items: center;
-  justify-content: left;
-  right: auto;
-  padding: 0 6px !important;
-}
-
 :host ::ng-deep.dx-datagrid-search-panel {
   margin: 0;
+}
+
+:host ::ng-deep #orderGridContainer mep-grid .dx-sort {
+  display: none !important;
+}
+
+:host ::ng-deep #orderGrid {
+  .dx-template-wrapper {
+    font-size: $font-size-14;
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_light;
+  }
+
+  .dx-datagrid-text-content {
+    background-color: $col_gray_light;
+  }
 }

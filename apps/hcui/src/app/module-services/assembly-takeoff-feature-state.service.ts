@@ -1,15 +1,34 @@
 import { Injectable } from '@angular/core';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable } from 'rxjs';
 import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/assemblies-takeoff-search-config.factory';
+import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatureStateServiceInterface {
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  currency$: Observable<string>;
+  selectedEstimateId$: Observable<string>;
+  librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
-  constructor(private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory) {
+  constructor(
+    private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory,
+    private estimateFacade: HcuiEstimatesFacade,
+    private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
+    private contentProviderFactory: ContentProviderFactory
+  ) {
     super();
     this.searchProviderConfigs$ = this.assembliesTakeoffSearchConfigFactory.getSearchConfigs();
+    this.currency$ = this.estimateFacade.currency$;
+    this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
+    this.librarySearchProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
+    this.favoritesSearchProviderConfigs$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$.pipe(
+      map((providers) => providers.map((provider) => provider.contentSearchConfig))
+    );
   }
 }

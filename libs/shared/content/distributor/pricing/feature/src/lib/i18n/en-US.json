@@ -3,6 +3,7 @@
     "priceSettings": "Pricing Settings",
     "getPrices": "Get Prices",
     "pickDistributors": "Pick Suppliers",
+    "alternates": "Alternates",
     "cancel": "Cancel",
     "getPricesTooltip": "Get Prices",
     "getPricesDisableTooltip": "To get prices, select suppliers first"
@@ -15,7 +16,9 @@
     "selectLowestPrice": "Select Lowest Price",
     "of": "of",
     "itemsSelected": "Items Selected",
-    "totals": "Totals"
+    "totals": "Totals",
+    "noDistributorPricingFound": "No Distributor Pricing Found",
+    "ok": "OK"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",
@@ -24,7 +27,11 @@
     "quantity": "Quantity",
     "acceptedPrice": "Accepted Price",
     "budget": "Budget",
-    "lowestPrice": "Lowest Price"
+    "lowestPrice": "Lowest Price",
+    "distributorNotParticipatingInStockQuantity": "Distributor not participating in stock quantity",
+    "itemNotInStock": "Item not in stock",
+    "itemStock": "Item stock > 0",
+    "currencySymbol": "$"
   },
   "pricingStatus": {
     "priceReceivingHeader": "Running Pricing",
@@ -32,5 +39,7 @@
     "updatingPricingHeader": "Updating Pricing",
     "updatingPricingMessage": "Updating item supplier and price from your selection"
   },
-  "priceResults": "Pricing Results"
+  "priceResults": "Pricing Results",
+  "notAlternate": "Items without alternates",
+  "dialogTitle": "Alternative Item Option"
 }

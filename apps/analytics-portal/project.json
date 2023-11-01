@@ -1,5 +1,6 @@
 {
   "name": "analytics-portal",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "generators": {
     "@schematics/angular:component": {
@@ -212,18 +213,6 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": ["apps/analytics-portal/src/**/*.ts", "apps/analytics-portal/src/**/*.html"]
-      }
-    },
-    "e2e": {
-      "executor": "@angular-devkit/build-angular:protractor",
-      "options": {
-        "protractorConfig": "e2e/protractor.conf.js",
-        "devServerTarget": "analytics-portal:serve"
-      },
-      "configurations": {
-        "production": {
-          "devServerTarget": "analytics-portal:serve:production"
-        }
       }
     }
   }

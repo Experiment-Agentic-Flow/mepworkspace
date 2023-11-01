@@ -1,13 +1,13 @@
 import { ViewRec, ViewGroupRec, ViewRow, CssStyleOverride, AddSubtractZero } from '@hcworkspace/ecui/ui-common';
 import { ViewRecManager } from '@hcworkspace/ecui/ui-common';
-import { DataType, FieldPath, TrackableChange } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldPath, TrackableChange, ValueToText } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common';
 
 export class DefaultViewRecManager implements ViewRecManager {
     public fieldValueGetter: (dataItem: object, fieldName: string) => any = this.doGetValue;
     public fieldValueSetter: (dataItem: object, fieldName: string, value: any) => any;
     public fieldValueCopier: (dataItemDst: object, dataItemSrc: object, fieldName: string) => any;
-    public fieldValueFormatter: (dataItem: object, value: any, fieldName: string, dataType: DataType, format: string) => string;
+    public fieldValueFormatter: (dataItem: object, value: any, fieldName: string, dataType: DataType, format: string, valueToTextMap: ValueToText[]) => string;
     public fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
     public fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
     public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;

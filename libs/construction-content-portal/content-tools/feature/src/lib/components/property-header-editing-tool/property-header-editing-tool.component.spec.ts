@@ -3,21 +3,30 @@ import { PropertyHeaderEditingToolComponent } from './property-header-editing-to
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('PropertyHeaderEditingToolComponent', () => {
   let component: PropertyHeaderEditingToolComponent;
   let fixture: ComponentFixture<PropertyHeaderEditingToolComponent>;
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule, 
+        TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ PropertyHeaderEditingToolComponent ],
+      declarations: [ PropertyHeaderEditingToolComponent, DxTemplateStubDirective ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     })
     .compileComponents();
 
@@ -67,8 +76,8 @@ describe('PropertyHeaderEditingToolComponent', () => {
   });
 
   it('should change status when cell is edited', () => {
-    let event = { 
-      data: { 
+    let event = {
+      data: {
         changes : [
          { key: { status : ApprovalStatusEnum.PendingApproval} }
         ]
@@ -85,16 +94,51 @@ describe('PropertyHeaderEditingToolComponent', () => {
     expect(component.newHeaderPopupFlag).toBeTruthy();
   });
 
-  it('should submit new header property', () => {
-    spyOn(component, 'onSubmitNewPropertyHeaderValue').and.callThrough();
-    component.onSubmitNewPropertyHeaderValue();
-    expect(component.onSubmitNewPropertyHeaderValue).toHaveBeenCalled();
-  });
-
   it('should close the new property header popup', () => {
     spyOn(component, 'onAddNewPropertyHeaderValueDialogClose').and.callThrough();
     component.onAddNewPropertyHeaderValueDialogClose();
     expect(component.newHeaderPopupFlag).toBeFalsy();
+  });
+
+  describe('submit new header property', () => {
+    const cases = [
+      {
+        name: "Product"
+      },
+      {
+        name: "New Product Name"
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should submit new header property`, () => {
+        spyOn(component, 'onSubmitNewPropertyHeaderValue').and.callThrough();
+        component.newPropertyHeaderValue =  testData.name;
+        component.onSubmitNewPropertyHeaderValue();
+        expect(component.onSubmitNewPropertyHeaderValue).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('edit icon disable behaviour', () => {
+    const cases = [
+      {
+        data: { event : { row: { data: { status: ApprovalStatusEnum.PendingApproval } } } },
+        expected: true
+      },
+      {
+        data: { event : { row: { data: { status: ApprovalStatusEnum.Approved } } } },
+        expected: false
+      }
+    ]
+
+    cases.forEach(c=>{
+      it('should view/hide edit icon', () => {
+        spyOn(component, 'isEditIconDisabled').and.callThrough();
+        const result = component.isEditIconDisabled(c.data.event);
+        expect(result).toEqual(c.expected);
+      });
+    });
   });
 
 });

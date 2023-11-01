@@ -1,4 +1,4 @@
-<div class="container">
+<div class="container" id="refreshTokenModal">
   <h3>
     Your user session is about to expire! Would you like to continue your
     session?
@@ -10,6 +10,7 @@
   <button
     type="button"
     class="btn btn-primary"
+    id="continueSessionButton"
     (click)="refreshToken()"
     [disabled]="!buttonEnabled"
   >

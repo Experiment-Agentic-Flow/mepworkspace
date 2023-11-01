@@ -2,7 +2,6 @@
   "HelpPageTitles": {
     "Manufacturer": [
       "User Guide",
-      "Analytics Score Overview",
       "Release Notes",
       "Contact Information",
       "My Profile",
@@ -12,7 +11,6 @@
     ],
     "ManufacturerBasic": [
       "User Guide",
-      "Analytics Score Overview",
       "Release Notes",
       "Contact Information",
       "My Profile",
@@ -28,7 +26,6 @@
     "Internaluser": [
       "User Guide - Manufacturer",
       "Construction Analytics Overview - Contractor",
-      "Analytics Score Overview",
       "Release Notes - Manufacturer",
       "Release Notes - Contractor",
       "Contact Information",
@@ -38,7 +35,6 @@
   "HelpPageText": {
     "Manufacturer": [
       "Learn about our reports page by page!",
-      "Deep dive guide explaining exactly what is in our Trimble Analytics Score.",
       "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
       "Reach out to our team if you have any questions or new requests.",
       "My user information",
@@ -48,7 +44,6 @@
     ],
     "ManufacturerBasic": [
       "Learn about our reports page by page!",
-      "Deep dive guide explaining exactly what is in our Trimble Analytics Score.",
       "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
       "Reach out to our team if you have any questions or new requests.",
       "My user information",
@@ -64,7 +59,6 @@
     "Internaluser": [
       "Learn about our reports page by page!",
       "Learn about our reports page by page!",
-      "Deep dive guide explaining exactly what is in our Trimble Analytics Score.",
       "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
       "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
       "Reach out to our team if you have any questions or new requests.",
@@ -84,12 +78,8 @@
   },
   "HelpPagePDFs": {
     "ManufacturerUserGuidePDF": [
-      "Construction Analytics\nManufacturer User Guide\nWhat is Construction Analytics?",
-      "8"
-    ],
-    "AnalyticsScoreOverviewPDF": [
-      "Score v2.0\nAn overview of the Construction Analytics \nManufacturer Score\nOverview",
-      "2"
+      "ConstructionAnalytics\nManufacturerUserGuide\nWhatisConstructionAnalytics?",
+      "12"
     ],
     "ContractorOverviewPDF": [
       "Construction Analytics\nfor Contractors\nT rimble’s Construction Analytics for \ncontractors",

@@ -2,9 +2,8 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -13,7 +12,9 @@ import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/sha
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
@@ -36,8 +37,7 @@ export class NotificationsHandler {
     private router: Router,
     private stylesFacade: StylesFacade,
     private toolsProvider: ToolsProvider,
-    private detachedWindowService: DetachedWindowService,
-    private licenseFacade: LicenseFacade
+    private detachedWindowService: DetachedWindowService
   ) {}
 
   handle(message: ReceivedNotificationMessage) {
@@ -257,7 +257,23 @@ export class NotificationsHandler {
   }
 
   private setAnnotationsVisibilityByTakeoffIds(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
-    this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds, isVisible);
+    let drawingsWithFilteredTakeOffIds: TakeOffIdsByDrawingId[] = [];
+
+    drawingWithTakeOffIds.forEach((item) => {
+      if (item.drawingId && Array.isArray(item.takeoffIds)) {
+        let filteredTakeoffIds = item.takeoffIds.filter((takeoffId) => takeoffId);
+
+        if (filteredTakeoffIds.length > 0) {
+          drawingsWithFilteredTakeOffIds.push({ drawingId: item.drawingId, takeoffIds: filteredTakeoffIds });
+        }
+      }
+    });
+
+    if (drawingsWithFilteredTakeOffIds.length === 0) {
+      return;
+    }
+
+    this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingsWithFilteredTakeOffIds, isVisible);
   }
 
   private setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean) {
@@ -283,13 +299,13 @@ export class NotificationsHandler {
   private getToolByTakeoffMode(takeoffMode) {
     switch (takeoffMode) {
       case 'Length': {
-        return this.toolsProvider.connectedLine;
+        return this.toolsProvider.lengthTakeoffAnnotation;
       }
       case 'Count': {
-        return this.toolsProvider.pointGroup;
+        return this.toolsProvider.manualCountTakeoffAnnotation;
       }
       case 'Area': {
-        return this.toolsProvider.area;
+        return this.toolsProvider.areaTakeoffAnnotation;
       }
       default: {
         throw new Error(`Failed to handle "addTakeoff": takeoffMode="${takeoffMode} not supported`);
@@ -367,24 +383,17 @@ export class NotificationsHandler {
   }
 
   private trySetStyleOnLayerByName(layer: LayerNode) {
-    combineLatest([
-      this.licenseFacade.featureDevDiffLevelsStyles$,
-      this.stylesFacade.companyStyles$,
-      this.stylesFacade.jobStyles$,
-    ])
+    this.stylesFacade.jobStyles$
       .pipe(
         take(1),
-        map(([featureDevDiffLevelsStyles, companyStyles, jobStyles]) => {
-          const styles = featureDevDiffLevelsStyles ? jobStyles : companyStyles;
-          return styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase());
-        }),
+        map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase()))
       )
       .subscribe((style) => {
         if (style) {
           this.updateLayerStyle(layer, style);
           this.stylesFacade.setActiveStyle(style.id);
         } else {
-          this.stylesFacade.toggleCreateStyleForLayerDialog(true, layer.id, layer.nodeName);
+          this.stylesFacade.toggleCreateStyleForLayerDialog(layer.id, layer.nodeName);
         }
       });
   }

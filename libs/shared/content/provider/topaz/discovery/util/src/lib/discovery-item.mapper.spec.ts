@@ -21,11 +21,12 @@ describe('Discovery Item Mapper', () => {
       contributors: [
         {
           provider: 'traser',
-          data: {
-            column3Price: 1000,
+          data: {},
+          pricing: {
+            list: 1000,
             uomQuantity: 100,
             uom: 'C',
-            currency: 'USD',
+            currencyCode: 'USD',
           },
         },
         {
@@ -122,11 +123,12 @@ describe('Discovery Item Mapper', () => {
         contributors: [
           {
             provider: 'traser',
-            data: {
-              column3Price: 1000,
+            data: {},
+            pricing: {
+              list: 1000,
               uomQuantity: 100,
               uom: 'C',
-              currency: 'USD',
+              currencyCode: 'USD',
             },
           },
           {
@@ -171,8 +173,10 @@ describe('Discovery Item Mapper', () => {
               provider: Contributor.Luckins,
               data: {
                 labor: '0.150',
+              },
+              pricing: {
                 uomQuantity: 100,
-                listPrice: '20',
+                list: 20,
               },
             },
           ],
@@ -183,6 +187,30 @@ describe('Discovery Item Mapper', () => {
           jasmine.objectContaining({ laborHours: 0.15, laborQuantity: 100, unitPrice: 20, priceQuantity: 100 })
         );
       });
+
+      it('should map the price values when exist and set labor undefined when labor is missing', () => {
+        const discoveryItemResponse = {
+          attributes: {},
+          contributors: [
+            {
+              provider: Contributor.Luckins,
+              data: {
+
+              },
+              pricing: {
+                uomQuantity: 100,
+                list: 20,
+              },
+            },
+          ],
+          product: {},
+          references: {},
+        } as DiscoveryItemResponse;
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 100, unitPrice: 20, priceQuantity: 100 })
+        );
+      });
+
 
       it('should NOT map missing price and labor values', () => {
         const discoveryItemResponse = {
@@ -216,8 +244,9 @@ describe('Discovery Item Mapper', () => {
         contributors: [
           {
             provider: 'traser',
-            data: {
-              column3Price: 1000,
+            data: {},
+            pricing: {
+              list: 1000,
               uomQuantity: null,
             },
           },
@@ -268,11 +297,12 @@ describe('Discovery Item Mapper', () => {
         contributors: [
           {
             provider: 'traser',
-            data: {
-              column3Price: 100,
+            data: {},
+            pricing: {
+              list: 100,
               uomQuantity: 10,
               uom: 'C',
-              currency: 'USD',
+              currencyCode: 'USD',
             },
           },
           {
@@ -322,11 +352,12 @@ describe('Discovery Item Mapper', () => {
         contributors: [
           {
             provider: 'traser',
-            data: {
-              column3Price: 100,
+            data: {},
+            pricing: {
+              list: 100,
               uomQuantity: null,
               uom: 'C',
-              currency: 'USD',
+              currencyCode: 'USD',
             },
           },
           {
@@ -376,11 +407,12 @@ describe('Discovery Item Mapper', () => {
         contributors: [
           {
             provider: 'traser',
-            data: {
-              column3Price: 1000,
+            data: {},
+            pricing: {
+              list: 1000,
               uomQuantity: 100,
               uom: 'C',
-              currency: 'USD',
+              currencyCode: 'USD',
             },
           },
         ],

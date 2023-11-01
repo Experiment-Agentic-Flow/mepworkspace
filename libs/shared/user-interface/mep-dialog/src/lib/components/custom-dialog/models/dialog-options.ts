@@ -3,6 +3,7 @@ import cloneDeep from 'lodash/cloneDeep';
 export interface MEPDialogOptions {
   title?: string;
   message?: string;
+  icon?: string;
   primaryButtonText?: string;
   secondaryButtonText?: string;
   isCloseDisabled?: boolean;
@@ -42,4 +43,11 @@ export const defaultQuitCreatingConfirmationDialog: MEPDialogOptions = createDia
   message: 'warningQuit',
   primaryButtonText: 'yesQuit',
   secondaryButtonText: 'keepCreating',
+});
+
+export const defaultCancelWarningConfirmationDialog: MEPDialogOptions = createDialogOptions({
+  title: 'confirmation',
+  message: 'cancelWarningMessage',
+  primaryButtonText: 'yesCancel',
+  secondaryButtonText: 'no',
 });

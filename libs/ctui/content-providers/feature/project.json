@@ -1,5 +1,6 @@
 {
   "name": "ctui-content-providers-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/ctui/content-providers/feature/src",
   "prefix": "mep",

@@ -1,12 +1,120 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
-import { map } from 'rxjs/operators';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Observable, Subject, combineLatest, forkJoin } from 'rxjs';
+import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
+import * as env from '../../../environments/environment';
+import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { WorkbenchAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 @Injectable({ providedIn: 'root' })
-export class AssembliesTakeoffSearchConfigFactory {
-  constructor(private topazAssembliesSearchConfigFactory: TopazAssembliesSearchConfigFactory) {}
+export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
+  readonly unsubscribe$ = new Subject();
+
+  assembliesContentSearchProvidersConfigs$: Observable<ContentSearchProviderConfig[]>;
+
+  constructor(
+    private topazAssembliesSearchConfigFactory: TopazAssembliesSearchConfigFactory,
+    private licenseFacade: LicenseFacade,
+    private estimatesFacade: EstimatesFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
+    private regionsIndustriesHelper: RegionsIndustriesHelper,
+    private assembliesFacade: AssembliesFacade
+  ) {}
 
   getSearchConfigs() {
-    return this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => [config]));
+    this.assembliesContentSearchProvidersConfigs$ = combineLatest([
+      this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
+      this.assembliesFacade.isRootFoldersLoaded$,
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
+      this.licenseFacade.featureDevUkAssemblies$,
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      switchMap(
+        ([
+          customerRegion,
+          isRootFoldersLoaded,
+          selectedEstimate,
+          isUkAssembliesEnabled,
+        ]) => {
+          return forkJoin(
+            this.getAssembliesContentSearchProviderConfigs(
+              customerRegion,
+              isRootFoldersLoaded,
+              selectedEstimate.industry,
+              isUkAssembliesEnabled
+            )
+          );
+        }
+      )
+    );
+    return this.assembliesContentSearchProvidersConfigs$;
+  }
+
+  private getAssembliesContentSearchProviderConfigs(
+    customerRegion: string,
+    isRootFoldersLoaded: boolean,
+    estimateIndustry: DiscriminatorIndustry,
+    isUkAssembliesEnabled: boolean
+  ): Observable<ContentSearchProviderConfig>[] {
+    const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
+    const regionsIndustries = env.environment.workbenchRegionsIndustries;
+
+    if (
+      (customerRegion === Discriminator.US || customerRegion === Discriminator.CA) &&
+      estimateIndustry === DiscriminatorIndustry.Electrical
+    ) {
+      contentSearchProviderConfigs.push(
+        this.topazAssembliesSearchConfigFactory
+          .getSearchConfig(TopazAssembliesProvider.ElectricalNA)
+          .pipe(map((config) => config))
+      );
+    }
+
+    if (customerRegion === Discriminator.UK && isUkAssembliesEnabled) {
+      if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
+        contentSearchProviderConfigs.push(
+          this.topazAssembliesSearchConfigFactory
+            .getSearchConfig(TopazAssembliesProvider.MechanicalUK)
+            .pipe(map((config) => config))
+        );
+      } else if (estimateIndustry === DiscriminatorIndustry.Electrical) {
+        contentSearchProviderConfigs.push(
+          this.topazAssembliesSearchConfigFactory
+            .getSearchConfig(TopazAssembliesProvider.ElectricalUK)
+            .pipe(map((config) => config))
+        );
+      }
+    }
+
+    if (
+      isRootFoldersLoaded &&
+      this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
+        estimateIndustry,
+      ])
+    ) {
+      if (estimateIndustry === DiscriminatorIndustry.Electrical) {
+        contentSearchProviderConfigs.push(
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical)
+        );
+      } else {
+        contentSearchProviderConfigs.push(
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Mechanical)
+        );
+      }
+    }
+    return contentSearchProviderConfigs;
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

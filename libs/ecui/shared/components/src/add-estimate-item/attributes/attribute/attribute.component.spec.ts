@@ -4,8 +4,9 @@ import { WbsAttribute } from "../models/wbs-attribute";
 import { WbsTypeDto, WbsDto, WbsHierarchy, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { FormsModule } from "@angular/forms";
 import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/shared/estimates/data-access";
-import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { ElementRef } from "@angular/core";
+import { ChangeType } from "@hcworkspace/ecui/utils-common";
 
 describe('AttributeComponent', () => {
   let component: AttributeComponent;
@@ -581,6 +582,54 @@ it('should find First Complete Path', () => {
 
   expect(component.findFirstCompletePath(wbs)).toBeUndefined();
 })
+
+it('wbsHierarchyNotifierItemsUpdated', () => {
+  setupComponentSimpleThreeLevel();
+  let result: boolean;
+  
+  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id + "diff", "name");
+  expect(result).toBeFalse();
+  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id, "name");
+  expect(result).toBeFalse();
+  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "code");
+  expect(result).toBeFalse();
+  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "name", "1", "1");
+  expect(result).toBeFalse();
+  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "name", "1", "2");
+  expect(result).toBeTrue();
+});
+
+it('wbsTypeNotifierItemsUpdated', () => {
+  setupComponentSimpleThreeLevel();
+  let result: boolean;
+  
+  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id + "diff", "name");
+  expect(result).toBeFalse();
+  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id, "name");
+  expect(result).toBeFalse();
+  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "code");
+  expect(result).toBeFalse();
+  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "name", "name1", "name1");
+  expect(result).toBeFalse();
+  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "name", "name1", "name2");
+  expect(result).toBeTrue();
+});
+
+it('wbsItemNotifierItemsUpdated', () => {
+  setupComponentSimpleThreeLevel();
+  let result: boolean;
+  
+  result = component.wbsItemNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id + "diff", "1");
+  expect(result).toBeFalse();
+  result = component.wbsItemNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id, "1");
+  expect(result).toBeFalse();
+  result = component.wbsItemNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "1", "name");
+  expect(result).toBeFalse();
+  result = component.wbsItemNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "1", "name", "name1", "name1");
+  expect(result).toBeFalse();
+  result = component.wbsItemNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "1", "name", "name1", "name2");
+  expect(result).toBeTrue();
+});
 
 afterAll(() => {
   fixture.destroy();

@@ -2,8 +2,6 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from 
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
@@ -14,18 +12,15 @@ import {
   SummaryDataAccessConfig,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
-import {
-  MEPGridComponent,
-  MEPToolbarOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -35,13 +30,12 @@ import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { FilteringService } from '../../services/filtering.service';
 import { NotificationService } from '../../services/notification.service';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
+import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 
 describe('SummaryGridComponent', () => {
-  let cases;
-
   const mockGridOptions = () => {
     return {
       editing: {},
@@ -90,7 +84,6 @@ describe('SummaryGridComponent', () => {
       isSupplierPricingUKEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
-      isTrialCustomer$: EMPTY,
       getWorkBreakdownTreeIdColors() {
         return of([]);
       },
@@ -100,7 +93,7 @@ describe('SummaryGridComponent', () => {
     const summaryFacadeStub = MockService(SummaryFacade, {
       priceUpdateEstimateLineItemsLoaded$: EMPTY,
       priceUpdateEstimateLineItems$: EMPTY,
-      summaryGridLoaded$: of(),
+      summaryGridLoaded$: EMPTY,
 
       areMissingLaborItemsFiltered$: EMPTY,
       areMissingPriceItemsFiltered$: EMPTY,
@@ -122,6 +115,7 @@ describe('SummaryGridComponent', () => {
       labor: {},
       netPrice: {},
       workBreakdownExtendedColumns: [],
+      itemDescription: {},
     });
 
     const gridConfigFactoryStub = MockService(SummaryGridConfigFactory, {
@@ -129,7 +123,7 @@ describe('SummaryGridComponent', () => {
     });
 
     const filteringServiceStub = MockService(FilteringService, {
-      filter$: of(),
+      filter$: EMPTY,
     });
 
     const toastServiceStub = MockService(ToastService);
@@ -232,7 +226,13 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.remoteOperations).toBeTruthy();
+      expect(mepGrid.gridOptions.remoteOperations).toEqual({
+        filtering: true,
+        grouping: true,
+        paging: true,
+        sorting: true,
+        summary: true,
+      });
     });
 
     it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
@@ -1099,8 +1099,8 @@ describe('SummaryGridComponent', () => {
                 gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 0 } },
                 value: 5,
                 excelCell: {
-                  numFmt: '0.0'
-                }
+                  numFmt: '0.0',
+                },
               };
 
               component.customizeExcelCell(exportArgs);
@@ -1113,7 +1113,7 @@ describe('SummaryGridComponent', () => {
               const component = fixture.componentInstance;
               const exportArgs = {
                 gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 0 } },
-                excelCell: {value: 5},
+                excelCell: { value: 5 },
               };
 
               component.customizeExcelCell(exportArgs);
@@ -1126,7 +1126,7 @@ describe('SummaryGridComponent', () => {
               const component = fixture.componentInstance;
               const exportArgs = {
                 gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 1 } },
-                excelCell: {value: 5},
+                excelCell: { value: 5 },
               };
 
               component.customizeExcelCell(exportArgs);
@@ -1175,7 +1175,7 @@ describe('SummaryGridComponent', () => {
                   value: 'invalid-drawing-id',
                   column: { dataField: 'drawingId', caption: 'Drawing' },
                 },
-                excelCell: {value: 'Drawing'},
+                excelCell: { value: 'Drawing' },
               };
               component.requestOptions.estimateId = 'estimateId';
               const stateService = TestBed.inject(StateService);
@@ -1202,7 +1202,7 @@ describe('SummaryGridComponent', () => {
                   value: 'no-drawing-id',
                   column: { dataField: 'drawingId', caption: 'Drawing' },
                 },
-                excelCell: {value: 'Drawing'},
+                excelCell: { value: 'Drawing' },
               };
               component.requestOptions.estimateId = 'no-drawing-id';
               const stateService = TestBed.inject(StateService);
@@ -1223,7 +1223,7 @@ describe('SummaryGridComponent', () => {
                   value: 'real-drawing-id',
                   column: { dataField: 'drawingId', caption: 'Drawing' },
                 },
-                excelCell: {value: 'Drawing'},
+                excelCell: { value: 'Drawing' },
               };
               component.requestOptions.estimateId = 'estimateId';
               const stateService = TestBed.inject(StateService);
@@ -1546,12 +1546,10 @@ describe('SummaryGridComponent', () => {
     let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
     let supplierPricingUKEnabledSubject: BehaviorSubject<boolean>;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
-    let isTrialCustomerSubject: BehaviorSubject<boolean>;
 
     beforeEach(() => {
       supplierPricingEnabledSubject = new BehaviorSubject(true);
       supplierPricingUKEnabledSubject = new BehaviorSubject(true);
-      isTrialCustomerSubject = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
@@ -1559,7 +1557,6 @@ describe('SummaryGridComponent', () => {
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
       stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isTrialCustomer$ = isTrialCustomerSubject.asObservable();
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -1713,15 +1710,6 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(false);
     });
 
-    it('should disable get prices button for trial customer even if there is a row selected in the grid', () => {
-      isTrialCustomerSubject.next(true);
-      let emit: boolean;
-      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
-
-      expect(emit).toEqual(true);
-    });
-
     it('should disable get prices button if all the selected items are custom items in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -1782,26 +1770,6 @@ describe('SummaryGridComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPrice');
     });
 
-    it('should show trial user disabled tooltip text of get prices button for trial customer', () => {
-      isTrialCustomerSubject.next(true);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
-      getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
-
-      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPriceTrialUserTooltip');
-    });
-
-    it('should show trial user tooltip text of get prices button for trial customer after selecting items', () => {
-      isTrialCustomerSubject.next(true);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
-      getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
-
-      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPriceTrialUserTooltip');
-    });
-
     describe('Item Clicked', () => {
       it('should show a page overlayed spinner while clicking get prices button', () => {
         getPricesToolbarItem.itemClicked({});
@@ -1814,28 +1782,27 @@ describe('SummaryGridComponent', () => {
       });
 
       describe('Pricing Item Mapping', () => {
-        cases = [
+        [
           {
             item: {
-              itemDescription: 'description',
-              priceLaborUnitDisplayValue: '',
+              itemDescription: 'description'
             },
             expected: { itemDescription: 'description' },
           },
           {
-            item: { quantity: 10, priceLaborUnitDisplayValue: '' },
+            item: { quantity: 10 },
             expected: { quantity: 10 },
           },
           {
-            item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '' },
+            item: { sizeString: '1x1x1' },
             expected: { size: '1x1x1' },
           },
           {
-            item: { priceTotal: 200, priceLaborUnitDisplayValue: '' },
+            item: { priceTotal: 200 },
             expected: { budget: 200 },
           },
           {
-            item: { priceQuantity: 1, priceLaborUnitDisplayValue: '' },
+            item: { priceQuantity: 1 },
             expected: { uom: 1 },
           },
         ].forEach((testCase) => {
@@ -1856,21 +1823,21 @@ describe('SummaryGridComponent', () => {
           });
         });
 
-        cases = [
+        [
           {
-            item: { itemId: 'bd-001', catalog: Catalog.BuildingData, priceLaborUnitDisplayValue: '' },
+            item: { itemId: 'bd-001', catalog: Catalog.BuildingData },
             expected: { identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
           },
           {
-            item: { itemId: 'assembly-001', catalog: Catalog.Assemblies, priceLaborUnitDisplayValue: '' },
+            item: { itemId: 'assembly-001', catalog: Catalog.Assemblies },
             expected: { identifier: 'assembly-001', source: IdentifierSource.TOPAZID },
           },
           {
-            item: { itemId: 'luckins-001', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
-            expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+            item: { itemId: 'luckins-001', catalog: Catalog.Luckins },
+            expected: { identifier: 'luckins-001', source: IdentifierSource.TOPAZID },
           },
           {
-            item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+            item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical },
             expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
           },
         ].forEach((testCase) => {
@@ -1900,8 +1867,8 @@ describe('SummaryGridComponent', () => {
           spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              { itemId: 'item-id1', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
-              { itemId: 'item-id2', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
+              { itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { itemId: 'item-id2', catalog: Catalog.Custom },
             ],
           });
 
@@ -1941,7 +1908,7 @@ describe('SummaryGridComponent', () => {
             ])
           );
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
-            selectedRowsData: [{ itemId: 'item-id', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' }],
+            selectedRowsData: [{ itemId: 'item-id', catalog: Catalog.ItemLibrary }],
           });
 
           // Act
@@ -1960,7 +1927,6 @@ describe('SummaryGridComponent', () => {
                 itemDescription: 'Description 1',
                 quantity: 10,
                 sizeString: '1x1',
-                priceLaborUnitDisplayValue: '1',
                 catalog: Catalog.BuildingData,
                 priceTotal: 100,
               },
@@ -2469,10 +2435,12 @@ describe('SummaryGridComponent', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        component.mepGrid.dxGrid = <any>{ instance: {} };
+        component.mepGrid.dxGrid = <any>{ instance: {}, remoteOperations: { filtering: true } };
 
         const saveAsSpy = spyOn(component.fileSaver, 'saveAs');
-        const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(Promise.resolve(true));
+        const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(
+          Promise.resolve(true)
+        );
         component.exportDataGrid(areSelectedRows);
         flush();
 

@@ -28,7 +28,7 @@ import {
   TitleBarService,
   TitleBarMode
 } from '@hcworkspace/ecui/ui-common';
-import { ChangeType, FieldPath, FieldUtils, FileHelper, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, DataType, FieldInfoBase, FieldPath, FieldUtils, FileHelper, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -316,34 +316,21 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.wbsRows = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
         this.wbsItemsLoading = false;
 
-        this.wbsImportOptions.availableFieldDisplayNames = [];
-        this.wbsImportOptions.availableFieldNames = [];
-        this.wbsImportOptions.mappedFieldNames = [];
+        this.wbsImportOptions.availableItems = [];
+        this.wbsImportOptions.mappedItems = [];
         const hierName = this.wbsHierarchy.name;
         for (let ix = 0; ix < this.wbsTypes.length; ix++) {
           const wt = this.wbsTypes[ix];
           const codeFieldDisplayName = this.translation.translate("wbs.importFieldDisplayNames.code", { hierarchyAndLevelName: hierName + " " + wt.name});
           const nameFieldDisplayName = this.translation.translate("wbs.importFieldDisplayNames.name", { hierarchyAndLevelName: hierName + " " + wt.name});
-
-          this.wbsImportOptions.availableFieldDisplayNames.push(codeFieldDisplayName);
-          this.wbsImportOptions.availableFieldDisplayNames.push(nameFieldDisplayName);
-          this.wbsImportOptions.availableFieldNames.push(wt.code + "." + FieldPath.nameof<EditingWbsRow>("code"));
-          this.wbsImportOptions.availableFieldNames.push(wt.code + "." + FieldPath.nameof<EditingWbsRow>("name"));
-          this.wbsImportOptions.mappedFieldNames.push(codeFieldDisplayName);
-          this.wbsImportOptions.mappedFieldNames.push(nameFieldDisplayName);
-        }
-
-        // there is a better way to do this, see clickTitle
-        // if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchyDto.clientId) {
-        //   this.estimatesService
-        //     .getById(wbsHierarchyDto.clientId)
-        //     .pipe(takeUntil(this.unsubscribe))
-        //     .subscribe(estimateData => {
-        //       this.estimateInfo = estimateData;
-        //       this.setBreadcrumbs(this.wbsHierarchy.name);
-        //     });
-        // }
+          const codeFieldName = wt.code + "." + FieldPath.nameof<EditingWbsRow>("code");
+          const nameFieldName = wt.code + "." + FieldPath.nameof<EditingWbsRow>("name");
+          const codeItem: FieldInfoBase = { fieldName: codeFieldName, fieldDisplayName: codeFieldDisplayName, dataType: DataType.String};
+          const nameItem: FieldInfoBase = { fieldName: nameFieldName, fieldDisplayName: nameFieldDisplayName, dataType: DataType.String};
+          this.wbsImportOptions.availableItems.push(codeItem);
+          this.wbsImportOptions.availableItems.push(nameItem);
       }
+    }
   }
 
   get loadingData(): boolean {
@@ -430,24 +417,26 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (!options || ! options.file)
       return;
 
-    const mappedFieldNames = [];
-    for (let ix = 0; ix < options.mappedFieldNames.length; ix++) {
-      const mf = options.mappedFieldNames[ix];
+    const empty = { fieldName: "", fieldDisplayName: "", dataType: DataType.String} as FieldInfoBase;
+    const mappedItems: FieldInfoBase[] = [];
+    const availableItems = options.availableItems as FieldInfoBase[];
+    for (let ix = 0; ix < options.mappedItems.length; ix++) {
+      const mf = options.mappedItems[ix] as FieldInfoBase;
       let ixdisplay = -1;
       if (mf) {
-        ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
+        ixdisplay = availableItems.findIndex(fdn => fdn.fieldName === mf.fieldName);
       }
 
       if (ixdisplay >= 0) {
-        mappedFieldNames.push(options.availableFieldNames[ixdisplay]);
+        mappedItems.push(availableItems[ixdisplay]);
       } else {
-        mappedFieldNames.push(""); // to maintain column order - this means don't import this column
+        mappedItems.push(empty); // to maintain column order - this means don't import this column
       }
     };
 
     const formData: FormData = new FormData();
     formData.append('file', options.file, options.file.name);
-    formData.append('columns', mappedFieldNames.join('\t')); //tab separated list of field names. An empty column means don't import that column.
+    formData.append('columns', mappedItems.map(item => item.fieldName).join('\t')); //tab separated list of field names. An empty column means don't import that column.
     formData.append('hasHeaders', options.hasColumnHeadings.toString());
 
     this.busy = true;

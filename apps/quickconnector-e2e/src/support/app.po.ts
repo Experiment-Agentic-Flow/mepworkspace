@@ -8,17 +8,15 @@ import { Locator, Page } from '@playwright/test';
 export class AppPage {
     
   readonly stringEmpty = '';
+  readonly environment: string;
   readonly url: string;
-  readonly username: string;
-  readonly password: string;
   page: Page;
   fetch = require('node-fetch');
     pageObject: any;
 
-  constructor(url: string, username: string, password: string) {
+  constructor(url: string, environment: string) {
     this.url = url;
-    this.username = username;
-    this.password = password;
+    this.environment = environment;
   }
 
   set setPage(page: Page) {
@@ -28,7 +26,11 @@ export class AppPage {
   computeUrl(
     accessToken: string,
     page?: string
-  ):string {
+  ) {
+    if(config.use == undefined){
+      return;
+    }
+
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
     url += 'environment=e2e-testing'
@@ -40,7 +42,11 @@ export class AppPage {
   computeUrlForUndefinedEnvironment(
     accessToken: string,
     page?: string
-  ):string {
+  ) {
+    if(config.use == undefined){
+      return;
+    }
+
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
     url += 'environment='
@@ -52,7 +58,11 @@ export class AppPage {
   computeUrlNoSolutions(
     accessToken: string,
     page?: string
-  ):string {
+  ) {
+    if(config.use == undefined){
+      return;
+    }
+
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
     url += 'environment=e2e-testing-no-solutions'
@@ -80,8 +90,8 @@ export class AppPage {
 
   async getAccessToken() {
     const jsonContent = {
-      username: `${this.username}`,
-      password: `${this.password}`,
+      username: `${process.env.PlaywrightUsername}`,
+      password: `${process.env.PlaywrightPassword}`,
     };
 
     const result = await this.fetch(`${this.url}authentications/v3/Authentication/testing/`, {

@@ -1,5 +1,6 @@
 {
   "name": "hcui-estimates-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/estimates/data-access/src",
   "prefix": "mep",

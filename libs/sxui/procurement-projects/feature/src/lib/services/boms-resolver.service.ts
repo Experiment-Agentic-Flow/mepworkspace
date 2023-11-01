@@ -1,19 +1,23 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
+import { BomsService } from './boms.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class BomsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: SxuiProjectsFacade) {}
+export class BomsResolverService  {
+  constructor(
+    private actions$: Actions,
+    private projectsFacade: SxuiProjectsFacade,
+    private bomService: BomsService) {}
 
   resolve() {
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
-      this.projectsFacade.loadBoms(selectedProjectId);
+      this.bomService.loadAllBoms(selectedProjectId);
     });
 
     const success$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomsSuccess), mapTo(true));

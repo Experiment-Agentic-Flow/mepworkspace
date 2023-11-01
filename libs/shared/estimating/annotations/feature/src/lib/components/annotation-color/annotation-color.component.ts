@@ -1,7 +1,11 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroupType,
+  AnnotationPropertiesToUpdate,
+  AnnotationType,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { combineLatest, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
@@ -11,12 +15,18 @@ import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs
   styleUrls: ['./annotation-color.component.scss'],
 })
 export class AnnotationColorComponent implements OnInit, OnDestroy {
-  @Input() annotationProperty: 'baseFill' | 'baseStroke' | 'baseVertexStroke';
+  @Input() annotationProperty:
+    | 'baseFill'
+    | 'baseStroke'
+    | 'baseVertexStroke'
+    | 'pointTextColor'
+    | 'pointTextBackground';
   @Input() label = '';
+  @Input() alphaChannel = 'disabled';
+  @Input() defaultColor: string;
 
   colorPickerOpen = false;
   annotationColor = '#009AD9';
-  newColor = '#009AD9';
 
   selectedAnnotationIds: string[];
   groupId: string;
@@ -50,6 +60,9 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
   constructor(private annotationsFacade: AnnotationsFacade) {}
 
   ngOnInit(): void {
+    if (this.defaultColor) {
+      this.annotationColor = this.defaultColor;
+    }
     combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([annotationsGroup, selectedAnnotationIds]) => {
@@ -62,8 +75,8 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
         if (selectedAnnotationIds.length > 1) {
           if (
             selectedAnnotation &&
-            selectedAnnotation.groupType === CANVAS_OBJECT_GROUP_TYPE.highlighterLine &&
-            selectedAnnotation.type === CANVAS_OBJECT_TYPE.circle
+            selectedAnnotation.groupType === AnnotationGroupType.lineHighlighter &&
+            selectedAnnotation.type === AnnotationType.circle
           ) {
             const lineId = selectedAnnotation.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
 
@@ -76,7 +89,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
         const value = selectedAnnotation?.[this.annotationProperty] as string;
 
         if (value) {
-          this.annotationColor = this.newColor = value;
+          this.annotationColor = value;
         }
       });
 
@@ -96,6 +109,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
         debounceTime(1000)
       )
       .subscribe((props) => {
+        this.annotationColor = props[this.annotationProperty];
         this.colorPickerOpen = false;
         this.annotationsFacade.updateAnnotationProperties(props);
       });
@@ -106,7 +120,6 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
   }
 
   onColorPickerChanged(newColor: string) {
-    this.newColor = newColor;
     this.colorChanged$.next(newColor);
   }
 }

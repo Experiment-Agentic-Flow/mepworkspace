@@ -17,14 +17,12 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./settings-management.component.scss'],
 })
 export class SettingsManagementComponent implements OnInit, OnDestroy {
-  showuserSettings: boolean;
   alive = true;
-  isJobStyleLevelVisible = false;
   canvasSettings$: Observable<CanvasSettings>;
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
   performanceSettingsData: PerformanceSettings;
-  enableSymbolPointsFeature$: Observable<boolean>;
+  enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
   keyboardShortcuts: KeyboardShortcuts;
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
@@ -34,7 +32,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   constructor(private stateService: StateService, private location: Location) {
     this.userSettings$ = this.stateService.userSettings$;
-    this.enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
   }
 
   ngOnInit() {
@@ -72,6 +69,17 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.stateService.enableLayerTemplatesFeature$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enableLayerTemplatesFeature) => {
+        if (enableLayerTemplatesFeature) {
+          companySettingsSection.links.push({
+            template: 'layerTemplates',
+            name: 'canvasSettings.layerTemplatesSettings',
+          });
+        }
+      });
+
     userSettingsSection.links.push({
       template: 'keyboardShortcuts',
       name: 'keyboardShortcutsSettings.keyboardShortcuts',
@@ -91,7 +99,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   setSelectedSettingLink() {
     let foundLink;
     if (history.state && this.settingsToolbarSections.length > 0) {
-      this.isJobStyleLevelVisible = history.state.isJobStyleLevelVisible;
       this.settingsToolbarSections.forEach((x) => {
         const link = x.links.find((link) => link.template === history.state.tabName);
         if (!!link) {

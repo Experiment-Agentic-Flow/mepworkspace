@@ -1,16 +1,23 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { StateService } from '../../../application-services/state.service';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
+    const stateServiceStub = MockService(StateService, {
+      isVendorCodeVisible$: EMPTY,
+    });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         DistributorsGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -36,6 +43,14 @@ describe('DistributorsGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'vendorCode',
+        expected: {
+          dataField: 'vendorCode',
+          allowEditing: true,
+          visible: true
+        },
+      },
+      {
         propertyName: 'statusUtc',
         expected: {
           dataType: 'datetime',
@@ -55,6 +70,8 @@ describe('DistributorsGridColumnDefinition', () => {
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
+        const stateService = TestBed.inject(StateService);
+        stateService.isVendorCodeVisible$ = of(true);
         transloco.translate = <T>() => {
           return <any>'caption';
         };

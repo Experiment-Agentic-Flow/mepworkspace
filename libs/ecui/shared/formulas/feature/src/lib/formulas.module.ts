@@ -10,6 +10,7 @@ import { EditFormulaComponent } from './components/edit-formula/edit-formula.com
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 @NgModule({
   imports: [
@@ -20,6 +21,7 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
     UtilsCommonModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
+    EcuiSharedTakeoffCalculatorFeatureModule,
     SharedCostLibraryFeatureModule
   ],
   declarations: [

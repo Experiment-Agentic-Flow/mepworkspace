@@ -1,0 +1,39 @@
+import { TestBed } from '@angular/core/testing';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
+import { SharedStylesFeatureStateService } from './shared-styles-feature-state.service';
+
+describe('SharedStylesFeatureStateService', () => {
+  const licenseFacadeStub = MockService(LicenseFacade, {
+    featureFlagData$: EMPTY,
+  });
+
+  const estimatesFacade = MockService(EstimatesFacade, {
+    selectedEstimate$: EMPTY,
+  });
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        SharedStylesFeatureStateService,
+        // { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+      ],
+    });
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(SharedStylesFeatureStateService);
+    expect(subject).toBeTruthy();
+  });
+
+  it('should provide the selected estimate', () => {
+    let result = undefined;
+    const subject = TestBed.inject(SharedStylesFeatureStateService);
+    subject.selectedEstimate$.subscribe((estimate) => (result = estimate));
+
+    expect(result).toEqual(undefined);
+  });
+});

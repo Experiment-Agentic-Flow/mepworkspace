@@ -1,30 +1,30 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
+import { LivecountConnectLicenseService } from '../../module-services/livecount-connect-license.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectGuard implements CanActivate {
+export class ProjectGuard  {
   constructor(
-    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade,
+    private livecountConnectLicenseService: LivecountConnectLicenseService,
     private router: Router
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return combineLatest([
-      this.licenseFacade.featureFlagData$.pipe(take(1)),
+      this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(take(1)),
       this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)),
       this.projectsFacade.selectedProjectId$.pipe(take(1)),
     ]).pipe(
-      map(([featureFlagData, isStandaloneBrowserApp, selectedProjectId]) => {
-        if (featureFlagData.LC_TrimbleConnectProjects && isStandaloneBrowserApp && !selectedProjectId) {
+      map(([enableTrimbleConnectProjects, isStandaloneBrowserApp, selectedProjectId]) => {
+        if (enableTrimbleConnectProjects && isStandaloneBrowserApp && !selectedProjectId) {
           return this.buildTree(route.data?.projectGuard?.redirectTo);
         }
 

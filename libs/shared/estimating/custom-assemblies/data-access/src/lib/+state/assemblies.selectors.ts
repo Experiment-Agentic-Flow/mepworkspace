@@ -35,6 +35,9 @@ const getSplitterConfigurationForAssemblies = createSelector(getSplitterConfigur
 const getSplitterConfigurationForAssemblyBuilder = createSelector(getSplitterConfigurations, (state) =>
   state.find((item) => item.name === 'AssemblyBuilder')
 );
+const getSelectedRootFolderName = createSelector(getAssembliesState, getRootFolders, (state, rootFolders) => {
+  return rootFolders.find((item) => item.id === state.selectedRootFolderId).folderName;
+});
 
 export const assembliesQuery = {
   getAllFolders,
@@ -57,4 +60,5 @@ export const assembliesQuery = {
   getSplitterConfigurationForAssemblyBuilder,
   getIsEditingAssemblyItem,
   getIsSavingAssembly,
+  getSelectedRootFolderName,
 };

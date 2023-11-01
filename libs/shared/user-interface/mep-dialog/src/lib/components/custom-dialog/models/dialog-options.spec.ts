@@ -1,5 +1,6 @@
 import {
   createDialogOptions,
+  defaultCancelWarningConfirmationDialog,
   defaultDeleteConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
@@ -48,6 +49,19 @@ describe('MEPDialogOptions', () => {
     expect(item.message).toEqual('warningQuit');
     expect(item.primaryButtonText).toEqual('yesQuit');
     expect(item.secondaryButtonText).toEqual('keepCreating');
+    expect(item.isCloseDisabled).toBeFalsy();
+    expect(item.dialogHeight).toEqual('auto');
+    expect(item.dialogMinHeight).toEqual('120px');
+    expect(item.dialogWidth).toEqual('auto');
+  });
+
+  it('should provide default configuration for cancel warning confirmation dialog', () => {
+    const item = defaultCancelWarningConfirmationDialog;
+
+    expect(item.title).toEqual('confirmation');
+    expect(item.message).toEqual('cancelWarningMessage');
+    expect(item.primaryButtonText).toEqual('yesCancel');
+    expect(item.secondaryButtonText).toEqual('no');
     expect(item.isCloseDisabled).toBeFalsy();
     expect(item.dialogHeight).toEqual('auto');
     expect(item.dialogMinHeight).toEqual('120px');

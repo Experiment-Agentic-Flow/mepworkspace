@@ -100,11 +100,6 @@
     },
     "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments."
   },
-  "sidebar": {
-    "itemLibrary": "Bibliothèque d'articles",
-    "assemblyLibrary": "Bibliothèque des assemblages",
-    "favoriteLists": "Listes préférées"
-  },
   "region":{
     "mechanical": "CVS",
     "electrical": "Électricité",

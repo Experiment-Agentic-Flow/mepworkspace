@@ -3,5 +3,14 @@
     "toastContent": "Sélectionner une annotation à associer à votre article de la liste",
     "linkButton": "Associer",
     "cancelButton": "Annuler"
+  },
+  "drawings": {
+    "manualRenameDrawing": "Renommer manuellement",
+    "autoRenameDrawing": "Renommer automatiquement",
+    "renameCurrentDrawing": "Renommer le dessin",
+    "nameRequired": "Le nom est requis",
+    "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
   }
 }

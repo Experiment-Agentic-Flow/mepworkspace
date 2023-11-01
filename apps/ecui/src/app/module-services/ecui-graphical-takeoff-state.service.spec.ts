@@ -1,13 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsFacade, linkAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EcuiGraphicalTakeoffStateService } from './ecui-graphical-takeoff-state.service';
 
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY, of } from 'rxjs';
 import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { Annotation, AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 
 describe('GraphicalTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -24,7 +28,7 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const estimatesFacade = {
-      get seletedEstimate$() {
+      get selectedEstimate$() {
         return EMPTY;
       },
     };
@@ -43,14 +47,6 @@ describe('GraphicalTakeoffStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
     expect(subject).toBeTruthy();
-  });
-
-  it('should cancel current takeoff', () => {
-    const service = TestBed.inject(EcuiGraphicalTakeoffStateService);
-
-    service.cancelCurrentTakeoff();
-
-    expect(annotationsFacadeStub.cancelTakeoff).toHaveBeenCalled();
   });
 
   it('selectedEstimateItem$ should return selected estimate item from estimate items store', () => {
@@ -125,7 +121,7 @@ describe('GraphicalTakeoffStateService', () => {
   it('selectedEstimate$ should return selected estimate id and name from store', () => {
     const estimate = { id: '1', name: 'Estimate 1' };
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'seletedEstimate$').and.returnValue(of(<any>estimate));
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>estimate));
     const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
     const result = [];
@@ -136,12 +132,12 @@ describe('GraphicalTakeoffStateService', () => {
 
   it('coverage', () => {
     const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
-    const a = { id: "1", area: 3, length: 2} as Annotation;
-    const ag = { id: "1", annotations: [a]} as AnnotationGroup;
+    const a = { id: '1', area: 3, length: 2 } as Annotation;
+    const ag = { id: '1', annotations: [a] } as AnnotationGroup;
 
     service.unlinkTakeoffs([]);
-    service.linkAnnotationGroup("1", "2");
-    service.setSelectedAnnotations("1", []);
+    service.linkAnnotationGroup('1', '2');
+    service.setSelectedAnnotations('1', []);
     let count = service.getAnnotationGroupCount(undefined);
     let length = service.getAnnotationGroupLength(undefined);
     let area = service.getAnnotationGroupArea(undefined);

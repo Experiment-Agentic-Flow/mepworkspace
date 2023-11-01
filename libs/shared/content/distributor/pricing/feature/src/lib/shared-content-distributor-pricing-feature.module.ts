@@ -4,7 +4,7 @@ import { DistributorPricingComponent } from './containers/distributor-pricing/di
 import { Route, RouterModule } from '@angular/router';
 import { PriceSettingsComponent } from './components/price-settings/price-settings.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -19,6 +19,12 @@ import { SharedContentDistributorPricingStatusModule } from './shared-content-di
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MenuTypeResolverService } from './services/menu-type-resolver.service';
 import { PricingBreadcrumbResolver } from './services/pricing-breadcrumb-resolver';
+import { DistributorStockCellTemplateComponent } from './templates/distributor-stock-cell-template.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { AlternatesGroupingTemplateComponent } from './components/pricing-results/templates/alternates-grouping-template.component';
+import { ItemDescriptionCellTemplateComponent } from './templates/item-description-cell-template.component';
+import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -63,26 +69,25 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedLegacyUtilsCommonModule,
     SharedContentDistributorPricingStatusModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceToggleButtonModule,
+    SharedUserInterfaceMepAlternateDialogModule
   ],
   declarations: [
     DistributorPricingComponent,
     PriceSettingsComponent,
     PricingResultsComponent,
     DistributorPriceCellTemplateComponent,
+    DistributorStockCellTemplateComponent,
+    AlternatesGroupingTemplateComponent,
+    ItemDescriptionCellTemplateComponent
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class SharedContentDistributorPricingFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedContentDistributorPricingFeatureModule {}

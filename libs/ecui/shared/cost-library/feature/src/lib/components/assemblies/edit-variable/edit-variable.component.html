@@ -33,57 +33,40 @@
             </text-input>
           </div>
         </div>
-        <div class="row justify-content-between" style="margin-right: 18px; margin-top: 10px; font-size: 15px;">
-          <div class="col ml-3 mr-3">
-            <div class="form-group mb-0">
-              <label class="text-area-label" for="exampleFormControlTextarea1">{{
-                tl('costLibrary.createAssembly.general.note')
-              }}</label>
-              <textarea
-                class="form-control text-area"
-                id="exampleFormControlTextarea1"
-                rows="10"
-                [title]="toolTipNote"
-                placeholder=""
-                [(ngModel)]="note"
-                [disabled]="isAssemblyNameHasError"
-                (focusout)="onNoteFocusOut()"
-              ></textarea>
-            </div>
-          </div>
+        <div class="row justify-content-between textinput">
+          <div class="col-6">
+            <auto-complete
+              rightIconIsMaterial="true"
+              [rightIcon]="'chevron_down'"
+              iconSize="20px"
+              height="37px"
+              inputDivHeight="38px"
+              width="100%"
+              menuWidth="100%"
+              [id]="'units-combo'"
+              label="{{ tl('costLibrary.createAssembly.unitsSettings.variableUnit') }}"
+              [title]="toolTipVariableUnitLogic"
+              [includeMagicLabel]="true"
+              [alwaysShowLabel]="true"
+              placeHolder="{{ tl('costLibrary.createAssembly.formulaHeader.unitSelect') }}"
+              [textInput]="variableUnitLogic"
+              [searchProvider]="unitSearchProvider"
+              [escapeKeyReverts]="unitEscapeKeyReverts"
+              [overrideCss]= "true"
+              [isBubbleErrorToolTip]="true"
+              [disabled]="isAssemblyNameHasError"
+              (focusEventAutoComplete)= "onFocus()"
+              (suggestionSelected)="onUnitSelected($event)"
+              (suggestionEntered)="onUnitEntered()"
+            >
+            </auto-complete>
+          </div>        
         </div>
       </twn-tab>
-      <twn-tab id="{{ id }}-tab2" [tabTitle]="tl('costLibrary.createAssembly.unitSettingsTab')">
+      <twn-tab id="{{ id }}-tab2" [tabTitle]="tl('costLibrary.createAssembly.detailsTab')">
         <div>
           <div class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;">
-            <div class="col-6">
-              <auto-complete
-                rightIconIsMaterial="true"
-                [rightIcon]="'chevron_down'"
-                iconSize="20px"
-                height="37px"
-                inputDivHeight="38px"
-                width="100%"
-                menuWidth="100%"
-                [id]="'units-combo'"
-                label="{{ tl('costLibrary.createAssembly.unitsSettings.variableUnit') }}"
-                [title]="toolTipVariableUnitLogic"
-                [includeMagicLabel]="true"
-                [alwaysShowLabel]="true"
-                placeHolder="{{ tl('costLibrary.createAssembly.formulaHeader.unitSelect') }}"
-                [textInput]="variableUnitLogic"
-                [searchProvider]="unitSearchProvider"
-                [escapeKeyReverts]="unitEscapeKeyReverts"
-                [overrideCss]= "true"
-                [isBubbleErrorToolTip]="true"
-                [disabled]="isAssemblyNameHasError"
-                (focusEventAutoComplete)= "onFocus()"
-                (suggestionSelected)="onUnitSelected($event)"
-                (suggestionEntered)="onUnitEntered()"
-              >
-              </auto-complete>
-            </div>
-            <div class="col-6" style="left:20px;">
+             <div class="col-6">
               <text-input
                 [id]="'minimum'"
                 [textInput]="minimumLogic"
@@ -98,6 +81,24 @@
                 [disabled]="isAssemblyNameHasError"
                 [maxLength]="maxLength + 1"
                 (editingComplete)="onMinimumChange()"
+              >
+              </text-input>
+            </div>
+            <div class="col-6" style="left:20px;">
+              <text-input
+                [id]="'maximum'"
+                [textInput]="maximumLogic"
+                [includeMagicLabel]="true"
+                label="{{ tl('costLibrary.createAssembly.unitsSettings.maximum') }}"
+                placeHolder=""
+                [title]="toolTipMaximum"
+                [isBubbleErrorToolTip]="true"
+                [isCssMedium]="true"
+                [alwaysShowLabel]="true"
+                [restoreFocusOnError]="false"
+                [disabled]="isAssemblyNameHasError"
+                [maxLength]="maxLength + 1"
+                (editingComplete)="onMaximumChange()"
               >
               </text-input>
             </div>
@@ -121,25 +122,26 @@
               >
               </text-input>
             </div>
-            <div class="col-6" style="left:20px;">
-              <text-input
-                [id]="'maximum'"
-                [textInput]="maximumLogic"
-                [includeMagicLabel]="true"
-                label="{{ tl('costLibrary.createAssembly.unitsSettings.maximum') }}"
-                placeHolder=""
-                [title]="toolTipMaximum"
-                [isBubbleErrorToolTip]="true"
-                [isCssMedium]="true"
-                [alwaysShowLabel]="true"
-                [restoreFocusOnError]="false"
-                [disabled]="isAssemblyNameHasError"
-                [maxLength]="maxLength + 1"
-                (editingComplete)="onMaximumChange()"
-              >
-              </text-input>
-            </div>
           </div>
+          <div class="row justify-content-between" style="margin-left: 10px; margin-top: 10px; font-size: 15px;">
+            <div class="col">
+              <div class="form-group mb-0">
+                <label class="text-area-label" for="exampleFormControlTextarea1">{{
+                  tl('costLibrary.createAssembly.general.note')
+                }}</label>
+                <textarea
+                  class="form-control text-area"
+                  id="exampleFormControlTextarea1"
+                  rows="10"
+                  [title]="toolTipNote"
+                  placeholder=""
+                  [(ngModel)]="note"
+                  [disabled]="isAssemblyNameHasError"
+                  (focusout)="onNoteFocusOut()"
+                ></textarea>
+              </div>
+            </div>
+          </div>          
         </div>
       </twn-tab>
     </twn-tabs>

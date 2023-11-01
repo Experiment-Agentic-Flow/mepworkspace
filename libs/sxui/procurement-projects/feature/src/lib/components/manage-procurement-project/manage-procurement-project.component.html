@@ -6,10 +6,12 @@
       formControlName="estimator"
       id="estimator"
       name="estimator"
-      class="theme-input input-with-clear"
+      class="theme-input custom-input-theme"
       mepClearButton
+      [placeholder]="t('placeholder.estimator')"
     />
-</div>
+  </div>
+
   <div class="form-group" [formGroup]="projectForm">
     <label class="theme-input-label">{{ t('projectManager') }}</label>
     <input
@@ -17,41 +19,53 @@
       formControlName="projectManager"
       id="projectManager"
       name="projectManager"
-      class="theme-input input-with-clear"
+      class="theme-input custom-input-theme"
       mepClearButton
-    />
-</div>
-
-  <div class="form-group" [formGroup]="projectForm">
-    <label class="theme-input-label">{{ t('internalProjectId') }}</label>
-    <input
-      #internalProjectId
-      formControlName="internalProjectId"
-      id="internalProjectId"
-      name="internalProjectId"
-      class="theme-input input-with-clear"
-      mepClearButton
+      [placeholder]="t('placeholder.projectManager')"
     />
   </div>
 
-  <div class="form-group" [formGroup]="projectForm">
-    <label class="theme-input-label">{{ t('accountProjectId') }}</label>
-    <input
-      #accountProjectId
-      formControlName="accountProjectId"
-      id="accountProjectId"
-      name="accountProjectId"
-      class="theme-input input-with-clear"
-      mepClearButton
-    />
+  <div class="fx-layout-column">
+    <div class="fx-layout-row  fx-layout-align-space-between-center">
+      <div class="fx-flex-47">
+        <div class="form-group" [formGroup]="projectForm">
+          <label class="theme-input-label">{{ t('internalProjectId') }}</label>
+          <input
+            #internalProjectId
+            formControlName="internalProjectId"
+            id="internalProjectId"
+            name="internalProjectId"
+            class="theme-input custom-input-theme"
+            mepClearButton
+            [placeholder]="t('placeholder.internalProjectId')"
+          />
+        </div>
+      </div>
+
+      <div class="fx-flex-47">
+        <div class="form-group" [formGroup]="projectForm">
+          <label class="theme-input-label">{{ t('accountProjectId') }}</label>
+          <input
+            #accountProjectId
+            formControlName="accountProjectId"
+            id="accountProjectId"
+            name="accountProjectId"
+            class="theme-input custom-input-theme"
+            mepClearButton
+            [placeholder]="t('placeholder.accountProjectId')"
+          />
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="form-group" [formGroup]="projectForm">
+  <div class="form-group" *ngIf="(isSendToERPEnabled$ | async)" [formGroup]="projectForm">
     <label class="theme-input-label">{{ t('erpJobCode') }}</label>
     <dx-select-box
       displayExpr="erpJobCode"
       valueExpr="erpJobCode"
       formControlName="erpJobCode"
+      id="erpJobCode"
       [elementAttr]="{id: 'dropDownErpJobCode'}"
       [inputAttr]="{id: 'inputErpJobCode'}"
       [dataSource] = "erpProjects"

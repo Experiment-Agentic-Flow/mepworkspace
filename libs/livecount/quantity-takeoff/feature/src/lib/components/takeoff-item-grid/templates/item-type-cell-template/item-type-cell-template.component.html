@@ -1,0 +1,17 @@
+<div
+  id="itemTypeLookup"
+  *dxTemplate="let cell of 'itemTypeLookupTemplate'"
+  [attr.data-test-group-header]="cell.column.datafield"
+  [attr.data-test-group-value]="cell.key"
+>
+  <dx-select-box
+    [dataSource]="getLookupDataSource(cell)"
+    valueExpr="id"
+    displayExpr="name"
+    [value]="cell.value"
+    [dropDownOptions]="{ maxHeight: 180 }"
+    (onValueChanged)="itemTypeChanged(cell, $event)"
+    [disabled]="hasAnnotation(cell.data)"
+  >
+  </dx-select-box>
+</div>

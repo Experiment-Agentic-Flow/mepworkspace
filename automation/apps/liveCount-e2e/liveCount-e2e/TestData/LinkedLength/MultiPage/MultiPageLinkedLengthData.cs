@@ -1,4 +1,3 @@
-
 namespace liveCount_e2e.TestData.LinkedLength.MultiPage
 {
   internal class MultiPageLinkedLengthData
@@ -7,21 +6,6 @@ namespace liveCount_e2e.TestData.LinkedLength.MultiPage
     public string TotalLength { get; set; }
     public string TotalSegments { get; set; }
 
-    public static MultiPageLinkedLengthData GetAnnotationImperialLinkedLength()
-    {
-      return new MultiPageLinkedLengthData
-      {
-        TotalLength = "31.22 ft",
-      };
-    }
-    public static MultiPageLinkedLengthData GetAnnotationMetriclLinkedLength()
-    {
-      return new MultiPageLinkedLengthData
-      {
-        TotalLength = "49.58 m",
-      };
-    }
-
     public static MultiPageLinkedLengthData GetAnnotationGeneralImperialMetricLinkedLength()
     {
       return new MultiPageLinkedLengthData
@@ -29,6 +13,22 @@ namespace liveCount_e2e.TestData.LinkedLength.MultiPage
         // Scenario : Basic MultiPage Length Run across 2 drawings
         TotalCount = "5 of 5",
         TotalSegments = "3 of 3",
+      };
+    }
+
+    public static MultiPageLinkedLengthData GetAnnotationImperialLinkedLength()
+    {
+      return new MultiPageLinkedLengthData
+      {
+        TotalLength = "18.93 ft",
+      };
+    }
+
+    public static MultiPageLinkedLengthData GetAnnotationMetriclLinkedLength()
+    {
+      return new MultiPageLinkedLengthData
+      {
+        TotalLength = "30.07 m",
       };
     }
   }

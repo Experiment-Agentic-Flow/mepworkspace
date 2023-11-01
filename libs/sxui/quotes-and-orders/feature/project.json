@@ -1,5 +1,6 @@
 {
   "name": "sxui-quotes-and-orders-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/sxui/quotes-and-orders/feature/src",
   "prefix": "mep",
@@ -7,7 +8,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/sxui/quotes-and-orders/feature/**/*.ts", "libs/sxui/quotes-and-orders/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/sxui/quotes-and-orders/feature/**/*.ts",
+          "libs/sxui/quotes-and-orders/feature/**/*.html"
+        ]
       }
     },
     "test": {

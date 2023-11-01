@@ -19,16 +19,6 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  describe('saveAnnotations', () => {
-    it('should dispatch an action to save annotations', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(GraphicalTakeoffFacade);
-      subject.saveAnnotations();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.saveAnnotations());
-    });
-  });
-
   describe('updateScale', () => {
     it('should dispatch an action to update scale', () => {
       const storeStub = TestBed.inject(Store);
@@ -127,8 +117,8 @@ describe('ItemManagerFacade', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
     const subject = TestBed.inject(GraphicalTakeoffFacade);
 
-    subject.initializeStateForSagaTakeoff();
+    subject.initializeStateForCreateLineItemsAnnotation();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForSagaTakeoff());
+    expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   });
 });

@@ -4,7 +4,7 @@
     padding: 0px !important;
   }
 }
-#ca-header {
+#caHeader {
   padding: 0 0.25rem;
   position: relative;
   display: flex;
@@ -17,9 +17,9 @@
   box-shadow: 0 2px 2px 0 rgb(0 0 0 / 10%);
   user-select: none;
 
-  div#header-button-menu,
-  div#header-button-profile,
-  div#header-button-logout
+  div#headerButtonMenu,
+  div#headerButtonProfile,
+  div#headerButtonLogout
   {
     flex-basis: 48px;
     flex-grow: 0;
@@ -40,7 +40,7 @@
     }
   }
 
-  div#header-logo {
+  div#headerLogo {
     flex-grow:1;
     padding-left: 8px;
     white-space: nowrap;

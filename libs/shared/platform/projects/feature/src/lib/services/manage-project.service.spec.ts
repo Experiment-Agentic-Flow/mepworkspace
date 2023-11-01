@@ -69,7 +69,7 @@ describe('ManageProjectService', () => {
         startDate: '1/02/2021',
         projectUsers: [],
       },
-    });
+    }, 'addressUuid');
 
     expect(project).toEqual(expectedProject);
   });

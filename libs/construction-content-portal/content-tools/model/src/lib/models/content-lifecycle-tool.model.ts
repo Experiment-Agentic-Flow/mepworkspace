@@ -5,6 +5,9 @@ export class ContentLifecycleTool {
   softDelete: boolean;
   discontinued: boolean;
   disabled: boolean;
+  isSoftDeleteChanged: boolean;
+  isDiscontinuedChanged: boolean;
+  isDisabledChanged: boolean;
   changeStatus: boolean;
   isType: string;
   childItems?: ContentLifecycleTool[];

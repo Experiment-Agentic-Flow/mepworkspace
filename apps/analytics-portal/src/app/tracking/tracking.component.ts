@@ -85,10 +85,11 @@ export class TrackingComponent implements OnInit {
     script += 'function gtag(){dataLayer.push(arguments);}\n';
     // eslint-disable-next-line @typescript-eslint/quotes
     script += "gtag('js', new Date());\n";
-    // script += "gtag('config', '" + environment.googleAnalyticsKey + "')\n";
+    // eslint-disable-next-line @typescript-eslint/quotes
+    script += "gtag('config', '" + environment.googleAnalyticsKey + "')\n";
 
     const scriptTag2 = document.createElement('script');
-    scriptTag1.type = 'text/javascript';
+    scriptTag2.type = 'text/javascript';
     scriptTag2.innerHTML = script;
     document.getElementsByTagName('head')[0].appendChild(scriptTag2);
   }

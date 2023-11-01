@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nx/angular/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -8,7 +8,17 @@ import { StoreModule, Store } from '@ngrx/store';
 import { LabEqDbsEffects } from './labeqdb.effects';
 import { LabEqDbsFacade, LabEqDbsFacadeStub } from './labeqdb.facade';
 
-import { RestoreLabEqDb, DuplicateLabEqDb, ClearLabEqDb, ClearLabEqDbUpdateError, ClearDeletedLabEqDb, ClearRestoredLabEqDb, LabEqDbHardDelete, ClearCreatedLabEqDb, ClearDuplicatedLabEqDb } from './labeqdb.actions';
+import {
+  RestoreLabEqDb,
+  DuplicateLabEqDb,
+  ClearLabEqDb,
+  ClearLabEqDbUpdateError,
+  ClearDeletedLabEqDb,
+  ClearRestoredLabEqDb,
+  LabEqDbHardDelete,
+  ClearCreatedLabEqDb,
+  ClearDuplicatedLabEqDb,
+} from './labeqdb.actions';
 import { LabEqDbsState, initialLabEqDbState, reducer, LABEQDBS_FEATURE_KEY } from './labeqdb.reducer';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -19,9 +29,14 @@ import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
-import { BaseRateColumn, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from '../models/dto/labeqratetabledto';
+import {
+  BaseRateColumn,
+  LabEqRateTableDto,
+  LabEqUserRateColumnType,
+  UserRateColumn,
+} from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
-import { forkJoin } from "rxjs";
+import { forkJoin } from 'rxjs';
 //import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
 
 interface TestSchema {
@@ -49,23 +64,23 @@ describe('LabEqDbsFacade', () => {
       name,
       type,
       isDeleted,
-      lastModified
+      lastModified,
     });
   });
   createLabeqTrade = (
-    id: string, 
+    id: string,
     databaseId: string,
     code: string = '',
     name: string = '',
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqTradeDto => ({
+  ): LabEqTradeDto => ({
     id,
     databaseId: databaseId,
     code,
     name,
     isDeleted,
-    lastModified
+    lastModified,
   });
 
   createLabeqCrew = (
@@ -76,14 +91,14 @@ describe('LabEqDbsFacade', () => {
     crewMembers: CrewMember[] = [],
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqCrewDto => ({
-      id,
-      databaseId,
-      code,
-      name,
-      crewMembers,
-      isDeleted,
-      lastModified
+  ): LabEqCrewDto => ({
+    id,
+    databaseId,
+    code,
+    name,
+    crewMembers,
+    isDeleted,
+    lastModified,
   });
   createLabEqRateTable = (
     id: string,
@@ -97,17 +112,17 @@ describe('LabEqDbsFacade', () => {
     userRateColumns: UserRateColumn[] = [],
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqRateTableDto => ({
-      id,
-      databaseId,
-      name,
-      currency,
-      multiplier,
-      notes,
-      baseRateColumns,
-      userRateColumns,
-      isDeleted,
-      lastModified
+  ): LabEqRateTableDto => ({
+    id,
+    databaseId,
+    name,
+    currency,
+    multiplier,
+    notes,
+    baseRateColumns,
+    userRateColumns,
+    isDeleted,
+    lastModified,
   });
 
   createBlendedRateTable = (
@@ -117,13 +132,13 @@ describe('LabEqDbsFacade', () => {
     rateTableBlends: RateTableBlend[] = [],
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqBlendedRateTableDto => ({
-      id,
-      databaseId,
-      name,
-      rateTableBlends,
-      isDeleted,
-      lastModified
+  ): LabEqBlendedRateTableDto => ({
+    id,
+    databaseId,
+    name,
+    rateTableBlends,
+    isDeleted,
+    lastModified,
   });
 
   createLabEqRateTableMember = (
@@ -136,16 +151,16 @@ describe('LabEqDbsFacade', () => {
     userRates: MemberUserRate[] = [],
     isDeleted: boolean = false,
     lastModified: Date = new Date()
-    ): LabEqRateTableMemberDto => ({
-      id,
-      databaseId,
-      rateTableId,
-      tradeId,
-      hidden,
-      memberBaseRates: baseRates,
-      memberUserRates: userRates,
-      isDeleted,
-      lastModified
+  ): LabEqRateTableMemberDto => ({
+    id,
+    databaseId,
+    rateTableId,
+    tradeId,
+    hidden,
+    memberBaseRates: baseRates,
+    memberUserRates: userRates,
+    isDeleted,
+    lastModified,
   });
 
   //TODO: Implementation in progress - Remove skip (x)describe when it has ready
@@ -154,19 +169,24 @@ describe('LabEqDbsFacade', () => {
       @NgModule({
         imports: [
           StoreModule.forFeature(LABEQDBS_FEATURE_KEY, reducer, { initialState: initialLabEqDbState }),
-          EffectsModule.forFeature([LabEqDbsEffects])
+          EffectsModule.forFeature([LabEqDbsEffects]),
         ],
-        providers: [LabEqDbsFacade, Store, 
-          { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
+        providers: [
+          LabEqDbsFacade,
+          Store,
+          {
+            provide: LaborEquipDatabasesConfig,
+            useValue: { laborEquipDatabasesURI: 'http://localhost:49792/laborequipdatabases' },
+          },
           //{ provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: "http://localhost:49792/laborequiptrades" } }
-        ]
+        ],
       })
-      class CustomFeatureModule { }
+      class CustomFeatureModule {}
 
       @NgModule({
-        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
       })
-      class RootModule { }
+      class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
 
       store = TestBed.inject(Store);
@@ -206,9 +226,7 @@ describe('LabEqDbsFacade', () => {
 
       const LabEqDb = createLabEqDb('Product-AAA');
       facade.createLabEqDb(LabEqDb);
-      expect(storeStub.dispatch).toHaveBeenCalledWith(
-        LabEqActions.CreateLabEqDb({ payload: LabEqDb })
-      );
+      expect(storeStub.dispatch).toHaveBeenCalledWith(LabEqActions.CreateLabEqDb({ payload: LabEqDb }));
     });
 
     it('updateLabEqDb should dispatch appropriate action', () => {
@@ -305,15 +323,13 @@ describe('LabEqDbsFacade', () => {
       const storeStub = TestBed.inject(Store);
       storeStub.dispatch = jasmine.createSpy('dispatch');
 
-      facade.setSelectedDbId("db-id-1");
-      expect(storeStub.dispatch).toHaveBeenCalledWith(
-        LabEqActions.SelectedDbIdChanged({ id: "db-id-1" })
-      );
+      facade.setSelectedDbId('db-id-1');
+      expect(storeStub.dispatch).toHaveBeenCalledWith(LabEqActions.SelectedDbIdChanged({ id: 'db-id-1' }));
     });
 
-    it("should LabEqDbsFacadeStub", () => {
+    it('should LabEqDbsFacadeStub', () => {
       const stub = new LabEqDbsFacadeStub();
-      
+
       forkJoin([
         stub.selectedDbId$,
         stub.selectedRateTableId$,
@@ -336,41 +352,35 @@ describe('LabEqDbsFacade', () => {
         stub.rateTableMemberError$,
         stub.blendedRateTableError$,
         stub.getUpdatedRateTable$,
-
-      ]).subscribe( reult => {
-
-      });
+      ]).subscribe((reult) => {});
 
       stub.loadAllLabEqDbs();
       stub.loadAllLabEqTrades();
       stub.loadAllCrews();
       stub.loadAllRateTables();
-      stub.loadAllRateTableMembers("1");
+      stub.loadAllRateTableMembers('1');
       stub.loadAllBlendedRateTables();
-      stub.setSelectedDbId("1");
-      stub.setSelectedRateTableId("1");
+      stub.setSelectedDbId('1');
+      stub.setSelectedRateTableId('1');
       stub.loadAllLabEqDbs();
 
       stub.createLabEqDb(undefined);
       stub.updateLabEqDb(undefined);
-      stub.deleteLabEqDb("1");
-        
+      stub.deleteLabEqDb('1');
+
       stub.createTrade(undefined);
       stub.updateTrade(undefined);
-      stub.deleteTrade("1");
-       
+      stub.deleteTrade('1');
       stub.createCrew(undefined);
       stub.updateCrew(undefined);
-      stub.deleteCrewById("1");
-       
+      stub.deleteCrewById('1');
       stub.createBlendedRateTable(undefined);
       stub.updateBlendedRateTable(undefined);
       stub.deleteBlendedRateTableById();
-       
       stub.createRateTable(undefined);
       stub.updateRateTable(undefined);
-      stub.updateRateTableMember (undefined);
-      stub.deleteRateTableById ("1");
+      stub.updateRateTableMember(undefined);
+      stub.deleteRateTableById('1');
 
       stub.addBaseRate('1', undefined);
       stub.removeBaseRate('1', undefined);
@@ -380,48 +390,49 @@ describe('LabEqDbsFacade', () => {
       expect(stub).toBeDefined();
     });
 
-
-    describe("Trades",()=>{
+    describe('Trades', () => {
       it('allTrades$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allTrades$);
         let isLoaded = await readFirst(facade.tradesLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
-  
-        store.dispatch(LabEqActions.TradesLoaded({ payload: [createLabeqTrade('trade1','DBID'), createLabeqTrade('trade2','DBID')] }));
-  
+
+        store.dispatch(
+          LabEqActions.TradesLoaded({
+            payload: [createLabeqTrade('trade1', 'DBID'), createLabeqTrade('trade2', 'DBID')],
+          })
+        );
+
         list = await readFirst(facade.allTrades$);
         isLoaded = await readFirst(facade.tradesLoaded$);
-  
+
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
       });
-  
+
       it('loadAllTrades should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
-        const databaseId = "DBID";
+        const databaseId = 'DBID';
         facade.loadAllTrades(databaseId);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadTrades({payload: databaseId}));
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadTrades({ payload: databaseId }));
       });
-  
+
       it('createTrade should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         storeStub.dispatch = jasmine.createSpy('dispatch');
-  
-        const LabEqTrade = createLabeqTrade('Trade1','DBID');
+
+        const LabEqTrade = createLabeqTrade('Trade1', 'DBID');
         facade.createTrade(LabEqTrade);
-        expect(storeStub.dispatch).toHaveBeenCalledWith(
-          LabEqActions.CreateTrade({ payload: LabEqTrade })
-        );
+        expect(storeStub.dispatch).toHaveBeenCalledWith(LabEqActions.CreateTrade({ payload: LabEqTrade }));
       });
-  
+
       it('updateTrade should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
-  
-        const LabEqTrade = createLabeqTrade('Trade1','DBID');
+
+        const LabEqTrade = createLabeqTrade('Trade1', 'DBID');
         const patch = new JsonPatch();
         facade.updateTrade(LabEqTrade);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.TradeUpdate({ payload: LabEqTrade }));
@@ -430,14 +441,13 @@ describe('LabEqDbsFacade', () => {
       it('deleteTrade should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
-  
+
         facade.deleteTrade('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.TradeDelete({ id: 'ID' }));
       });
-
     });
 
-    describe("Ratetables", () => {
+    describe('Ratetables', () => {
       it('allRatetables$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allRateTables$);
         let isLoaded = await readFirst(facade.rateTablesLoaded$);
@@ -445,7 +455,11 @@ describe('LabEqDbsFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(LabEqActions.RateTablesLoaded({ payload: [createLabEqRateTable('ratetable1', 'DBID'), createLabeqCrew('ratetable2', 'DBID')] }));
+        store.dispatch(
+          LabEqActions.RateTablesLoaded({
+            payload: [createLabEqRateTable('ratetable1', 'DBID'), createLabeqCrew('ratetable2', 'DBID')],
+          })
+        );
 
         list = await readFirst(facade.allRateTables$);
         isLoaded = await readFirst(facade.rateTablesLoaded$);
@@ -457,7 +471,7 @@ describe('LabEqDbsFacade', () => {
       it('loadAllRateTables should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
-        const databaseId = "DBID";
+        const databaseId = 'DBID';
         facade.loadAllRateTables(databaseId);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadRateTables({ payload: databaseId }));
       });
@@ -466,11 +480,9 @@ describe('LabEqDbsFacade', () => {
         const storeStub = TestBed.inject(Store);
         storeStub.dispatch = jasmine.createSpy('dispatch');
 
-        const LabEqRatetable= createLabEqRateTable('Ratetable', 'DBID');
+        const LabEqRatetable = createLabEqRateTable('Ratetable', 'DBID');
         facade.createRateTable(LabEqRatetable);
-        expect(storeStub.dispatch).toHaveBeenCalledWith(
-          LabEqActions.CreateRateTable({ payload: LabEqRatetable })
-        );
+        expect(storeStub.dispatch).toHaveBeenCalledWith(LabEqActions.CreateRateTable({ payload: LabEqRatetable }));
       });
 
       it('updateRatetable should dispatch appropriate action', () => {
@@ -489,10 +501,9 @@ describe('LabEqDbsFacade', () => {
         facade.deleteRateTableById('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RateTableDelete({ id: 'ID' }));
       });
-
     });
 
-    describe("Crews", () => {
+    describe('Crews', () => {
       it('allCrews$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allCrews$);
         let isLoaded = await readFirst(facade.crewsLoaded$);
@@ -500,7 +511,9 @@ describe('LabEqDbsFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(LabEqActions.CrewsLoaded({ payload: [createLabeqCrew('crew1', 'DBID'), createLabeqCrew('crew2', 'DBID')] }));
+        store.dispatch(
+          LabEqActions.CrewsLoaded({ payload: [createLabeqCrew('crew1', 'DBID'), createLabeqCrew('crew2', 'DBID')] })
+        );
 
         list = await readFirst(facade.allCrews$);
         isLoaded = await readFirst(facade.crewsLoaded$);
@@ -512,7 +525,7 @@ describe('LabEqDbsFacade', () => {
       it('loadAllCrews should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
-        const databaseId = "DBID";
+        const databaseId = 'DBID';
         facade.loadAllCrews(databaseId);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadCrews({ payload: databaseId }));
       });
@@ -523,9 +536,7 @@ describe('LabEqDbsFacade', () => {
 
         const LabEqCrew = createLabeqCrew('Crew', 'DBID');
         facade.createCrew(LabEqCrew);
-        expect(storeStub.dispatch).toHaveBeenCalledWith(
-          LabEqActions.CreateCrew({ payload: LabEqCrew })
-        );
+        expect(storeStub.dispatch).toHaveBeenCalledWith(LabEqActions.CreateCrew({ payload: LabEqCrew }));
       });
 
       it('updateCrew should dispatch appropriate action', () => {
@@ -544,10 +555,9 @@ describe('LabEqDbsFacade', () => {
         facade.deleteCrewById('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.CrewDelete({ id: 'ID' }));
       });
-
     });
 
-    describe("BlendedRateTable", () => {
+    describe('BlendedRateTable', () => {
       it('BlendedRateTable$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allBlendedRateTables$);
         let isLoaded = await readFirst(facade.blendedRateTablesLoaded$);
@@ -555,7 +565,11 @@ describe('LabEqDbsFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(LabEqActions.BlendedRateTablesLoaded({ payload: [createBlendedRateTable('crew1', 'DBID'), createBlendedRateTable('crew2', 'DBID')] }));
+        store.dispatch(
+          LabEqActions.BlendedRateTablesLoaded({
+            payload: [createBlendedRateTable('crew1', 'DBID'), createBlendedRateTable('crew2', 'DBID')],
+          })
+        );
 
         list = await readFirst(facade.allBlendedRateTables$);
         isLoaded = await readFirst(facade.blendedRateTablesLoaded$);
@@ -567,7 +581,7 @@ describe('LabEqDbsFacade', () => {
       it('BlendedRateTable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
-        const databaseId = "DBID";
+        const databaseId = 'DBID';
         facade.loadBlendedRateTable(databaseId);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadBlendedRateTable({ payload: databaseId }));
       });
@@ -599,10 +613,9 @@ describe('LabEqDbsFacade', () => {
         facade.deleteBlendedRateTableById('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.BlendedRateTableDelete({ id: 'ID' }));
       });
-
     });
 
-    describe("RateTableMembers", () => {
+    describe('RateTableMembers', () => {
       it('allRateTableMembers$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allRateTableMembers$);
         let isLoaded = await readFirst(facade.rateTableMembersLoaded$);
@@ -621,7 +634,7 @@ describe('LabEqDbsFacade', () => {
       it('loadAllRateTableMembers should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
-        const databaseId = "DBID";
+        const databaseId = 'DBID';
         facade.loadAllRateTableMembers(databaseId);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadRateTableMembers({ payload: databaseId }));
       });
@@ -653,39 +666,42 @@ describe('LabEqDbsFacade', () => {
         facade.deleteRateTableMembersById(['ID']);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RateTableMembersDelete({ ids: ['ID'] }));
       });
-
     });
 
     it('addBaseRate should dispatch BaseRateColumnAdd action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const rateTableId = "rt-1";
+      const rateTableId = 'rt-1';
       const baseRateColumn = new BaseRateColumn();
       baseRateColumn.id = 'br-1';
       baseRateColumn.name = 'br-name';
 
       facade.addBaseRate(rateTableId, baseRateColumn);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        LabEqActions.BaseRateColumnAdd({ rateTableId, payload: baseRateColumn })
+      );
     });
 
     it('removeBaseRate should dispatch BaseRateColumnRemove action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const rateTableId = "rt-1";
+      const rateTableId = 'rt-1';
       const baseRateColumn = new BaseRateColumn();
       baseRateColumn.id = 'br-1';
       baseRateColumn.name = 'br-name';
 
       facade.removeBaseRate(rateTableId, baseRateColumn);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        LabEqActions.BaseRateColumnRemove({ rateTableId, payload: baseRateColumn })
+      );
     });
 
     it('addUserRate should dispatch UserRateColumnAdd action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const rateTableId = "rt-1";
+      const rateTableId = 'rt-1';
       const userRateColumn = new UserRateColumn();
       userRateColumn.id = 'br-1';
       userRateColumn.name = 'br-name';
@@ -695,23 +711,27 @@ describe('LabEqDbsFacade', () => {
 
       facade.addUserRate(rateTableId, userRateColumn);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        LabEqActions.UserRateColumnAdd({ rateTableId, payload: userRateColumn })
+      );
     });
 
     it('removeUserRate should dispatch UserRateColumnRemove action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const rateTableId = "rt-1";
+      const rateTableId = 'rt-1';
       const userRateColumn = new UserRateColumn();
       userRateColumn.id = 'br-1';
       userRateColumn.name = 'br-name';
       userRateColumn.valueType = LabEqUserRateColumnType.Percent;
       userRateColumn.sumTo = [];
       userRateColumn.applyTo = '';
-      
+
       facade.removeUserRate(rateTableId, userRateColumn);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        LabEqActions.UserRateColumnRemove({ rateTableId, payload: userRateColumn })
+      );
     });
   });
 });

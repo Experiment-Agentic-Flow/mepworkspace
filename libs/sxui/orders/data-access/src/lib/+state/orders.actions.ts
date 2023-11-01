@@ -2,7 +2,6 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
-  OrderLineViewModel,
   OrderSummaryResponse,
   Paginated,
   ResolutionEnum,
@@ -28,7 +27,7 @@ export const syncOrder = createAction(
 
 export const syncOrderSuccess = createAction('[Orders] Sync Order Success', props<{ order: OrderResponse }>());
 
-export const syncOrderFailure = createAction('[Orders] Sync Order Failure');
+export const syncOrderFailure = createAction('[Orders] Sync Order Failure', props<{ reason: string }>());
 
 export const deleteOrder = createAction('[Orders] Delete Order', props<{ id: string }>());
 
@@ -51,6 +50,8 @@ export const loadOrderSuccess = createAction(
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
 
+export const refreshOrderSummaries = createAction('[Orders] Refresh Order Summaries');
+
 export const loadOrderSummaries = createAction(
   '[Orders] Load Order Summaries',
   props<{ pageNumber: number; pageSize: number }>()
@@ -68,6 +69,15 @@ export const saveOrder = createAction('[Orders] Save Order');
 export const saveOrderSuccess = createAction('[Orders] Save Order Success');
 
 export const saveOrderFailure = createAction('[Orders] Save Order Failure');
+
+export const saveOrderLines = createAction(
+  '[Orders] Save Order Lines',
+  props<{ orderLineIds: string[] }>()
+);
+
+export const saveOrderLinesSuccess = createAction('[Orders] Save Order Lines Success');
+
+export const saveOrderLinesFailure = createAction('[Orders] Save Order Lines Failure');
 
 export const sendOrder = createAction(
   '[Orders] Send Order',
@@ -117,6 +127,11 @@ export const setOrderLinesResolution = createAction(
   '[Orders] Set Order Lines Resolution',
   props<{ linesIds: string[]; resolution: ResolutionEnum }>()
 );
+
+export const setOrderLineResolution = createAction(
+  '[Orders] Set Order Line Resolution',
+  props<{ lineId: string; resolution: ResolutionEnum }>()
+)
 
 export const setOrdersBreadcrumbs = createAction(
   '[Orders] Set Orders BreadCrumbs',

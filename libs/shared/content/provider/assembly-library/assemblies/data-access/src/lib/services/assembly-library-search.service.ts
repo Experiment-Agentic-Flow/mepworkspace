@@ -5,33 +5,29 @@ import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/top
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { Observable } from 'rxjs';
-import { map, switchMap, take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
+import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
+import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
+import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
-  private folderId: string;
   constructor(
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
-    private discoverySearchService: DiscoverySearchService,
-    private state: StateService
+    private discoverySearchService: DiscoverySearchService
   ) {}
 
-  getAssembliesByKeywordSearch(resultSetsize: number, searchString: string): Observable<AssemblyLibrarySearchResponse> {
-    this.state.rootFolderId$.pipe(take(1)).subscribe((item) => {
-      this.folderId = item;
-    });
-
-    let params = new HttpParams()
+  getAssembliesByKeywordSearch(rootFolderPath: string, resultSetsize: number, searchString: string): Observable<AssemblyLibrarySearchResponse> {
+    return this.getRootFolders(rootFolderPath).pipe(switchMap(reponse => {
+      const params = new HttpParams()
       .set('searchString', searchString)
       .set('size', resultSetsize)
       .set('verbose', false)
-      .set('rootFolderId', this.folderId);
-    return this.httpClient
+      .set('rootFolderId', reponse[0].id);
+
+      return this.httpClient
       .get<any>(`${this.config.assetServiceURI}/files/search`, {
         params,
       })
@@ -45,6 +41,34 @@ export class AssemblyLibrarySearchService {
           return searchResponse;
         })
       );
+    })) 
+  }
+
+  getRootFolders(rootFolderPath: string): Observable<AssemblyLibraryFolderResponse[]> {
+    let params = new HttpParams();
+    params = params.append('SubFolders', rootFolderPath);
+
+    return this.httpClient.get<AssemblyLibraryFolderResponse[]>(`${this.config.assetServiceURI}/folders/root-folders`, {
+      params,
+    });
+  }
+
+  getFoldersByParentId(parentId: string): Observable<AssemblyLibraryFolderResponse[]> {
+    return this.httpClient.get<AssemblyLibraryFolderResponse[]>(`${this.config.assetServiceURI}/folders/${parentId}`);
+  }
+
+  getAssemblies(folderId: string, pageNumber: number, pageSize: number): Observable<AssemblyLibrarySearchResponse> {
+    return this.httpClient.get(`${this.config.assetServiceURI}/files/folder/${folderId}`).pipe(
+      map((files: any[]) => {
+        const index = (pageNumber - 1) * pageSize;
+        const searchResponse: AssemblyLibrarySearchResponse = {
+          totalItems: files.length,
+          items: files.splice(index, pageSize).map((fileItem) => this.mapFileToAssembly(fileItem)),
+        };
+
+        return searchResponse;
+      })
+    );
   }
 
   private mapFileToAssembly(file): LengthCountAssemblyDetail {

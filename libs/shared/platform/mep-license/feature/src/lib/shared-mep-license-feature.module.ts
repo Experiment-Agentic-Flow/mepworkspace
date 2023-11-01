@@ -9,6 +9,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxValidatorModule } from 'devextreme-angular';
 import { InvalidLicenseComponent } from './components/invalid-license/invalid-license.component';
 import { MepCustomerComponent } from './components/mep-customer/mep-customer.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   declarations: [MepCustomerComponent, InvalidLicenseComponent],
@@ -25,6 +26,7 @@ import { MepCustomerComponent } from './components/mep-customer/mep-customer.com
     TranslocoModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepInfographicModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   exports: [MepCustomerComponent],
 })

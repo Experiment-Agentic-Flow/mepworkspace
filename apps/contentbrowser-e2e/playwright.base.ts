@@ -5,13 +5,11 @@
 import { test as base } from '@playwright/test';
 
 export type TestOptions = {
-  username: string;
-  password: string;
   url: string;
+  environment: string;
 };
 
 export const test = base.extend<TestOptions>({
-  username: ['', { option: true }],
-  password: ['', { option: true }],
   url: ['', { option: true }],
+  environment: ['', { option: true }],
 });

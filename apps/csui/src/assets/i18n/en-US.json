@@ -13,7 +13,7 @@
     "signOut": "Sign Out",
     "signOutConfirm": "Are you sure you want to sign out?",
     "signOutCancel": "Cancel",
-    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "manageAccount": "Manage Account",
     "tooltip": {
       "mainMenu": "Main menu",
       "home": "Home",
@@ -31,11 +31,14 @@
   "yesDelete": "Yes, Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "cancelButton": "Cancel",
+  "importButton": "Import",
   "createButton": "Create",
+  "addButton": "Add",
   "saveButton": "Save",
   "calendar": {
     "today": "Today"
   },
+  "allText": "All",
   "contacts": {
     "oneOrMoreContactsHasInvalidEmail": "One or more email addresses are invalid"
   },

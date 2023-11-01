@@ -17,13 +17,15 @@ describe('OrderListGridColumnDefinition', () => {
   describe('configure order list grid columns', () => {
     const cases = [
       {
-        propertyName: 'po',
+        propertyName: 'id',
         expectec: {
           dataField: 'number',
           name: 'number',
           allowResizing: true,
           minWidth: 100,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting: true,
+          sortOrder: 'desc'
         }
       },
       {
@@ -32,7 +34,20 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'supplier',
           name: 'supplier',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
+        }
+      },
+      {
+        propertyName: 'type',
+        expectec: {
+          dataField: 'phaseType',
+          name: 'type',
+          allowResizing: true,
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       },
       {
@@ -41,7 +56,9 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'projectName',
           name: 'projectName',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       },
       {
@@ -50,7 +67,9 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'bomName',
           name: 'bomName',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       },
       {
@@ -59,7 +78,8 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'requiredByDate',
           name: 'needByDate',
           allowResizing: true,
-          dataType: 'date'
+          dataType: 'date',
+          allowSorting:true
         }
       },
       {
@@ -68,7 +88,8 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'lastModifiedDate',
           name: 'lastModifiedDate',
           allowResizing: true,
-          dataType: 'date'
+          dataType: 'date',
+          allowSorting:true
         }
       },
       {
@@ -76,7 +97,8 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'totalCost',
           name: 'totalOrderAmount',
-          allowResizing: true
+          allowResizing: true,
+          alignment: 'right'
         }
       },
       {
@@ -84,25 +106,30 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'totalQuantity',
           name: 'totalOfItems',
-          allowResizing: true
+          allowResizing: true,
+          alignment: 'right'
         }
       },
       {
         propertyName: 'erpSyncStatus',
         expectec: {
-          dataField: 'erpSyncStatus',
+          dataField: 'erpSyncStatus.value',
           name: 'erpSyncStatus',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       },
       {
         propertyName: 'status',
         expectec: {
-          dataField: 'status',
+          dataField: 'status.value',
           name: 'status',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       }
     ];
@@ -119,5 +146,57 @@ describe('OrderListGridColumnDefinition', () => {
         });
       })
     });
+  });
+
+  describe('onSortingMethod', () => {
+    const cases = [
+      {
+        value1: null,
+        value2: 'SX431',
+        expected: -1
+      },
+      {
+        value1: 'SX123',
+        value2: null,
+        expected: 1
+      },
+      {
+        value1: null,
+        value2: null,
+        expected: 0
+      },
+      {
+        value1: 'SX123',
+        value2: 'SX431',
+        expected: -308
+      },
+      {
+        value1: 'SX623',
+        value2: 'SX431',
+        expected: 192
+      },
+      {
+        value1: 'SX1234',
+        value2: 'SX124',
+        expected: 1110
+      },
+      {
+        value1: 'SX124',
+        value2: 'SX1234',
+        expected: -1110
+      },
+      {
+        value1: 'SX124',
+        value2: 'SX124',
+        expected: 0
+      },
+    ];
+    cases.forEach((testData) => {
+    it(`should sort orders by PurchaseOrderNumber`, () => {
+      const component = TestBed.inject(OrderListGridColumnDefinition);
+
+      expect(component.id.sortingMethod(testData.value1,testData.value2)).toEqual(testData.expected);
+    });
+  })
   });
 });

@@ -12,24 +12,40 @@ export class ColumnFactory {
   getColumns(): Observable<MEPColumnOptions[]> {
     const columns = [
       createColumnOptions({
-        dataField: 'catalogNumber',
-        caption: this.translocoService.translate(`${this.baseTranslationSelector}.catalogNumber`),
+        dataField: 'productName',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.productName`),
       }),
       createColumnOptions({
-        dataField: 'itemDescription',
-        caption: this.translocoService.translate(`${this.baseTranslationSelector}.itemDescription`),
+        dataField: 'class',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.class`),
       }),
       createColumnOptions({
-        dataField: 'size',
-        caption: this.translocoService.translate(`${this.baseTranslationSelector}.size`),
+        dataField: 'type',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.type`),
       }),
       createColumnOptions({
-        dataField: 'itemType',
-        caption: this.translocoService.translate(`${this.baseTranslationSelector}.itemType`),
+        dataField: 'manufactureName',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.manufactureName`),
       }),
       createColumnOptions({
-        dataField: 'manufacturer',
-        caption: this.translocoService.translate(`${this.baseTranslationSelector}.manufacturer`),
+        dataField: 'description',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.description`),
+      }),
+      createColumnOptions({
+        dataField: 'componentGroup',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.componentGroup`),
+      }),
+      createColumnOptions({
+        dataField: 'continentCode',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.continentCode`),
+      }),
+      createColumnOptions({
+        dataField: 'countryCode',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.countryCode`),
+      }),
+      createColumnOptions({
+        dataField: 'tradeDiscipline',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.tradeDiscipline`),
       })
     ];
 

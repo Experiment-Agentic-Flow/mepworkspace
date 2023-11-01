@@ -3,6 +3,10 @@ import { SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
+import { CanvasSettingsComponent } from './canvas-settings.component';
+import { ColorPickerModule } from 'ngx-color-picker';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 import {
   CanvasSettings,
   PointTexts,
@@ -14,10 +18,7 @@ import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { CanvasSettingsComponent } from './canvas-settings.component';
+import { MockModule, MockComponent } from 'ng-mocks';
 
 describe('CanvasSettingsComponent', () => {
   let component: CanvasSettingsComponent;
@@ -49,6 +50,7 @@ describe('CanvasSettingsComponent', () => {
         HttpClientTestingModule,
         StoreModule.forRoot({}),
         DxTabPanelModule,
+        MockModule(ColorPickerModule),
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule,

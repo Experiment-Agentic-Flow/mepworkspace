@@ -42,7 +42,7 @@ describe('SharedContentPricingStateService', () => {
           provide: LicenseFacade,
           useFactory: () =>
             MockService(LicenseFacade, {
-              featureFlagData$: EMPTY
+              featureFlagData$: EMPTY,
             }),
         },
       ],
@@ -76,17 +76,18 @@ describe('SharedContentPricingStateService', () => {
     expect(emits[0]).toEqual({ accessToken: 'Access Token' });
   });
 
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
-      const subject = TestBed.inject(SharedContentPricingStateService);
+  describe('isAlternatesVisible$', () => {
+    [true, false].forEach((testcase) =>
+      it(`should provide value (${testcase}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacade.featureFlagData$ = of({ SX_DEV_Alternates: testcase } as FeatureToggleData);
+        const subject = TestBed.inject(SharedContentPricingStateService);
 
-      const emits = [];
-      subject.featureDevBreadcrumbs$.subscribe((featureDevBreadcrumbs) => emits.push(featureDevBreadcrumbs));
+        const emits = [];
+        subject.isAlternatesVisible$.subscribe((isAlternatesVisible)=> emits.push(isAlternatesVisible));
 
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toEqual(testcase);
-    });
+        expect(emits[0]).toEqual(testcase);
+      })
+    );
   });
 });

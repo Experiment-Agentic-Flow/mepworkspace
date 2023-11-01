@@ -1,20 +1,24 @@
-import { SharedUserInterfaceXngBreadcrumbModule } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceXngBreadcrumbModule } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepSpinnerModule } from 'libs/shared/user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
 import { AppMenuComponent } from './components/app-menu/app-menu.component';
 import { GainsightHelpCenterComponent } from './components/gainsight-help-center/gainsight-help-center.component';
 import { LeftNavigationComponent } from './components/left-navigation/left-navigation.component';
+import { XngBreadcrumbTemplateComponent } from './components/xng-breadcrumb-template/xng-breadcrumb-template.component';
 import { LayoutComponent } from './containers/layout/layout.component';
 import { TopNavigationComponent } from './containers/top-navigation/top-navigation.component';
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
-import { XngBreadcrumbTemplateComponent } from './components/xng-breadcrumb-template/xng-breadcrumb-template.component';
+
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 
 @NgModule({
   imports: [
@@ -24,9 +28,16 @@ import { XngBreadcrumbTemplateComponent } from './components/xng-breadcrumb-temp
     TranslocoLocaleModule.forRoot(),
     DxTooltipModule,
     HotkeyModule.forRoot(),
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
     SharedLegacyUiModule,
     SharedUserInterfaceXngBreadcrumbModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     LayoutComponent,

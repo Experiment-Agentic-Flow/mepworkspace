@@ -1,0 +1,151 @@
+import { Inject, Injectable } from '@angular/core';
+import { Observable, of } from 'rxjs';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Models3DConfig } from '../config/models.config';
+import {
+  LibraryResponse,
+  DefinitionResponse,
+  PSetResponse,
+  CreateLibraryRequest,
+  CreateDefinitionRequest,
+  ListPSetsResponse,
+  PSetRequest,
+} from 'trimble-connect-sdk';
+import * as TC from 'trimble-connect-sdk';
+import { switchMap } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ModelsService {
+  constructor(@Inject(Models3DConfig) private models3DConfig: Models3DConfig, private httpClient: HttpClient) {}
+
+  loadModels(estimateId: string, projectId: string): Observable<ListPSetsResponse> {
+    return this.httpClient.get<ListPSetsResponse>(
+      `${this.models3DConfig.psetsURI}libs/${projectId}/defs/${estimateId}/psets`
+    );
+  }
+
+  createLibrary(projectId: string, customerId: string): Observable<TC.ServiceResponse<LibraryResponse>> {
+    return this.httpClient.post<TC.ServiceResponse<LibraryResponse>>(
+      `${this.models3DConfig.psetsURI}libs/`,
+      this.psetLibrary(projectId, customerId)
+    );
+  }
+
+  createDefinition(projectId: string, estimateId: string): Observable<TC.ServiceResponse<DefinitionResponse>> {
+    return this.httpClient.post<TC.ServiceResponse<DefinitionResponse>>(
+      `${this.models3DConfig.psetsURI}libs/${projectId}/defs`,
+      this.psetDefinition(projectId, estimateId)
+    );
+  }
+
+  addOrUpdateModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
+    return this.httpClient.patch<TC.ServiceResponse<PSetResponse>>(
+      `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`,
+      this.psetToCreate(model3D)
+    );
+  }
+
+  deleteModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
+    return this.httpClient.delete<TC.ServiceResponse<PSetResponse>>(
+      `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`
+    );
+  }
+
+  private psetLibrary(id: string, accountId: string): CreateLibraryRequest {
+    let payload: CreateLibraryRequest = {
+      id: id,
+      name: `3DModels_Library_${id}`,
+      description: `3D Models Library ${id}`,
+      policy: {
+        id: '3DModels_Library',
+        version: '2020-04-06',
+        statements: [
+          {
+            id: 'admin',
+            effect: 'Allow',
+            resource: '*',
+            action: '*',
+            principal: {
+              any: [`account:${accountId}`],
+            },
+          },
+        ],
+      },
+    };
+
+    return payload;
+  }
+
+  private psetDefinition(libraryId: string, id: string): CreateDefinitionRequest {
+    let payload: CreateDefinitionRequest = {
+      id: id,
+      name: `3DModel_Definition ${id}`,
+      description: `3D Models Definition ${id}`,
+      schema: {
+        open: false,
+        props: {
+          id: {
+            type: 'string',
+          },
+          name: {
+            type: 'string',
+          },
+          thumbnailPath: {
+            type: 'string',
+          },
+          status: {
+            type: 'string',
+          },
+          createdDate: {
+            type: 'string',
+          },
+          estimateId: {
+            type: 'string',
+          },
+          projectId: {
+            type: 'string',
+          },
+          customerId: {
+            type: 'string',
+          },
+          connectFileId: {
+            type: 'string',
+          },
+        },
+      },
+    };
+    return payload;
+  }
+
+  private psetToCreate(model3D: Model3D): PSetRequest {
+    let modelToAdd: PSetRequest = {};
+    modelToAdd.props = {
+      id: model3D.id,
+      name: model3D.name,
+      thumbnailPath: model3D.thumbnailPath,
+      status: model3D.status,
+      createdDate: model3D.createdDate,
+      estimateId: model3D.estimateId,
+      projectId: model3D.projectId,
+      customerId: model3D.customerId,
+      connectFileId: model3D.connectFileId,
+    };
+    return modelToAdd;
+  }
+
+  loadConnectFileThumbnail(fileId: string): Promise<Blob> {
+    return this.httpClient
+      .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
+        `${this.models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`
+      )
+      .pipe(
+        switchMap((file) => {
+          return fetch(file.thumbnailUrl[0]).then((response) => response.blob());
+        })
+      )
+      .toPromise();
+  }
+}

@@ -1,5 +1,6 @@
 {
   "name": "shared-hvac-standards-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/hvac/standards/feature/src",
   "prefix": "mep",

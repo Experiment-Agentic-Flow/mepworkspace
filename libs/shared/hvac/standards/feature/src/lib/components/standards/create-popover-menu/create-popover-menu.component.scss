@@ -41,5 +41,10 @@
     &.active {
       border: none;
     }
+
+    &.disabled {
+      pointer-events: none;
+      color: $col_gray_2;
+    }
   }
 }

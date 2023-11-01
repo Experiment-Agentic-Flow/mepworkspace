@@ -1,3 +1,5 @@
+using analyticsPortal_e2e.Pages;
+using analyticsPortal_e2e.Pages.Reports;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -15,8 +17,10 @@ namespace analyticsPortal_e2e.Hooks
   [Binding]
   public sealed class HookInitialization
   {
+    static int seq;
     public HookInitialization()
     {
+      seq = 0;
     }
 
     public enum RegionIndustry
@@ -40,18 +44,21 @@ namespace analyticsPortal_e2e.Hooks
       }
       else
       {
+        seq = seq + 1;
+        scenarioContext.Add("Sequence", seq);             // makes the variable for Test execution sequence number available to the TEST being executed
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
+        outputHelper.WriteLine(" ~~~~~ Sequence= " + seq);
         webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {scenarioContext.ScenarioInfo.Title} ");
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-          new Helper.CALoginHelper(webDriverManager, outputHelper).StartByClickingSigninButton();
+          new Helper.CALoginHelper(webDriverManager).StartByClickingSigninButton();
           new LoginHelper(webDriverManager).LoginToSite(
             login.UserName,
             login.Password);
-          new Helper.CALoginHelper(webDriverManager, outputHelper).WaitForLoginToFinish();
+          new Helper.CALoginHelper(webDriverManager).WaitForLoginToFinish();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
@@ -60,9 +67,8 @@ namespace analyticsPortal_e2e.Hooks
           if(featureContext.FeatureInfo.Title == "Visit Each CA Page")
           {
             outputHelper.WriteLine(" >>> For this test - start at Default page");
-            new Helper.ModusNavHelper(webDriverManager, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
+            new Helper.CANavHelper(webDriverManager, scenarioContext, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
           }
-
         }
       }
 
@@ -74,6 +80,7 @@ namespace analyticsPortal_e2e.Hooks
     {
       if (scenarioContext.StepContext.Status.ToString() != "OK")
       {
+        new ReportFiltersAndDataPage(webDriverManager).SwitchToParentFrame();
         string scenarioTitle = scenarioContext.ScenarioInfo.Title;
         scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
         var fileName = Path.ChangeExtension(scenarioTitle, "png");
@@ -87,6 +94,9 @@ namespace analyticsPortal_e2e.Hooks
     [AfterScenario]
     public static void OnError(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
     {
+      int sequenceCount = scenarioContext.ScenarioInfo.Arguments.Count;
+      scenarioContext.ScenarioInfo.Arguments.Add("sequenceCount", 1);
+      specFlowOutputHelper.WriteLine(" AfterScenario[] - ScenarioContext.ScenarioInfo.Arguments.Count = " + sequenceCount.ToString());
       if (scenarioContext.TestError == null)
       {
         return;
@@ -98,6 +108,7 @@ namespace analyticsPortal_e2e.Hooks
       specFlowOutputHelper.AddAttachment(fileName);
       specFlowOutputHelper.WriteLine("An error was encountered: " + scenarioContext.TestError.Message);
       specFlowOutputHelper.WriteLine("Error was of type: " + scenarioContext.TestError.GetType().Name);
+      new UICommonPage(webDriverManager).PressEscKey();                 // in Error condition: closes any modals remaining open
     }
 
     [AfterTestRun]

@@ -6,6 +6,7 @@
     [value]="isFittingGenerationEnabled$ | async"
     [labelValue]="t('automaticFittingsLabel')"
     (valueChanged)="onGeAutoFittingsToggleChanged($event)"
+    [isDisabled]="isToggleDisabled$ | async"
   >
   </mep-toggle-button>
 </ng-container>

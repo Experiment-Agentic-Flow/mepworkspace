@@ -9,4 +9,3 @@ export * from './lib/config/assemblies-config.service';
 export * from './lib/config/assetmanager-config.service';
 export * from './lib/application-services/state.service';
 export * from './lib/util/constants';
-export * from './lib/util/assemblies-helper';

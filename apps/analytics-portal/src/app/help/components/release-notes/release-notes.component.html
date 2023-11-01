@@ -1,12 +1,12 @@
-<div class="modal-header">
-  <h5 class="modal-title" id="releasenotes-title">Release Notes</h5>
-  <button type="button" class="close" aria-label="Close" (click)="close()">
+<div class="modal-header" id="releaseNotesHeader">
+  <h5 class="modal-title" id="releaseNotesTitleModal">Release Notes</h5>
+  <button type="button" class="close" id="releaseNotesCloseButton" aria-label="Close" (click)="close()">
     <span aria-hidden="true">×</span>
   </button>
 </div>
 <div class="row release-notes-row" id="currentReleaseNotes" *ngIf="currentReleaseNotes !== undefined" >
   <div class="col-sm release-note">
-    <a href="{{ currentReleaseNotes.url }}" target="_blank" rel="noopener noreferrer">
+    <a href="{{ currentReleaseNotes.url }}" target="_blank" rel="noopener noreferrer" id="releaseNotesAnchor">
       <img src="{{ currentReleaseNotes.img }}" class="thumbnail-img" alt="release notes thumbnail"/><br />
       <span class="desc" style="font-size: 120%;">{{ currentReleaseNotes.title }} - {{currentReleaseNotes.date}}</span>
     </a>
@@ -16,7 +16,7 @@
   <div class="card">
     <div class="card-header" [ngClass]="{'collapsed' : !isOpen}" id="accordionHeadingOne"  toggle="collapse" data-target="#codeCollapseOne"
       aria-expanded="false" aria-controls="codeCollapseOne" (click)="toggle()">
-      <h6 class="mb-0">
+      <h6 class="mb-0" id="previousReleaseNotes">
         Previous Release Notes
       </h6>
     </div>
@@ -37,7 +37,7 @@
   </div>
 </div>
 <div *ngIf="historicalReleaseNotes.length === 0 && currentReleaseNotes === undefined">
-  <h3 id="relaseNotesNotPresentText">
+  <h3 id="releaseNotesNotPresent">
     No release notes available for {{userRole.toLowerCase()}} users yet!
   </h3>
 </div>

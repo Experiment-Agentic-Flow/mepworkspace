@@ -4,6 +4,7 @@ import { Observable, of } from 'rxjs';
 import { AuthExchangeResponseModel } from '../../app/models/responses/auth-exchange-response-model.model';
 import { UserViewModel } from '../../../src/app/models/user-view-model';
 import { MockFactory } from '../mock-factory';
+import { AccountViewModel } from '../../app/models/responses/account-view-model';
 
 
 @Injectable({
@@ -64,5 +65,13 @@ export class MockIdentityService {
 
   public getUserRelationsList() {
     return new GetUserRelationsResponseModel();
+  }
+
+  public createLicenseRequest(accountNumber: string, sku: string): Observable<boolean> {
+    return of(true);
+  }
+
+  public setContractorLicense(company: AccountViewModel): number{
+    return company.snowflakeId;
   }
 }

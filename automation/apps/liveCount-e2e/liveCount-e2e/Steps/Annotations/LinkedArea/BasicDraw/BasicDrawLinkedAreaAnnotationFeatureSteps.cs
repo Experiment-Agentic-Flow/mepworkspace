@@ -1,19 +1,14 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.LinkedArea;
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
+using liveCount_e2e.TestData.UnlinkedArea;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
-using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 {
@@ -22,159 +17,179 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
     [Binding]
     internal class BasicDrawUnlinkedAreaAnnotationFeatureSteps
     {
-      //Coordinate Data
-      CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-      CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-      CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+      #region Data
 
-      private CanvasLayerHelper _canvasLayerHelper;
+      private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+      private static CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+      private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+      private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+
+      #endregion Data
+
+      #region Private Variables
+
+      private static List<LinkedAreaData> _linkedAreaDataAll;
+      private static List<UnlinkedAreaData> _unlinkedAreaDataAll;
+      private static LinkedAreaData _imperialLinkedAreaData;
+      private static LinkedAreaData _metricLinkedAreaData;
+      private static UnlinkedAreaData _imperialUnlinkedAreaData;
+      private static UnlinkedAreaData _metricUnlinkedAreaData;
+      private static LinkedAreaData _customLinkedAreaStyleData;
+      private static LinkedAreaData _defaultLinkedAreaStyleData;
+      private static UnlinkedAreaData _customUnlinkedAreaStyleData;
+      private static UnlinkedAreaData _defaultUnlinkedAreaStyleData;
+      private static LinkedAreaData _expectedLinkedAreaLengthData;
+      private static LinkedAreaData _expectedLinkedAreaStyleData;
+      private static UnlinkedAreaData _expectedUnlinkedAreaLengthData;
+      private static UnlinkedAreaData _expectedUnlinkedAreaStyleData;
+      private LC_AssertHelper _assertHelper;
       private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
       private CanvasSetupHelper _canvasSetupHelper;
-      private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-      private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
       private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
-      private HeaderPage _headerPage;
+      private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
       private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-      private SettingsStyleHelper _settingsStyleHelper;
-      private WaitHelper _waitHelper;
+      private bool _isMetric;
+
+      #endregion Private Variables
+
+      #region Constructor
 
       public BasicDrawUnlinkedAreaAnnotationFeatureSteps
        (
-       CanvasLayerHelper canvasLayerHelper,
-       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-       CanvasSetupHelper canvasSetupHelper,
-       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
-       HeaderPage headerpage,
+       ScenarioContext scenarioContext,
        LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-       SettingsStyleHelper settingsStyleHelper,
-       WaitHelper waitHelper
+       LC_AssertHelper assertHelper,
+       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
+       CanvasSetupHelper canvasSetupHelper,
+       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage
        )
       {
-        _canvasLayerHelper = canvasLayerHelper;
+        _assertHelper = assertHelper;
         _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
         _canvasSetupHelper = canvasSetupHelper;
-        _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-        _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
         _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
-        _headerPage = headerpage;
+        _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
         _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-        _settingsStyleHelper = settingsStyleHelper;
-        _waitHelper = waitHelper;
+        _isMetric = scenarioContext.IsMetric();
+        _linkedAreaDataAll = JsonConvert.DeserializeObject<List<LinkedAreaData>>(File.ReadAllText(@"TestData/LinkedArea/LinkedAreaData.json"));
+        _unlinkedAreaDataAll = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"));
+        _imperialLinkedAreaData = _linkedAreaDataAll[0];
+        _metricLinkedAreaData = _linkedAreaDataAll[1];
+        _defaultLinkedAreaStyleData = _linkedAreaDataAll[2];
+        _customLinkedAreaStyleData = _linkedAreaDataAll[3];
+        _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
+        _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
+        _defaultUnlinkedAreaStyleData = _unlinkedAreaDataAll[2];
+        _customUnlinkedAreaStyleData = _unlinkedAreaDataAll[3];
       }
 
-      [When(@"the estimator draws an linked area annotation on default layer with default style")]
-      public void WhenTheEstimatorDrawsAnLinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+      #endregion Constructor
+
+      [When(@"the estimator upload a single page drawing and draws a linked area annotation on default layer with default style")]
+      public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+      {
+        _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+        DrawDefaultLinkedArea();
+      }
+
+      private void DrawDefaultLinkedArea()
       {
         int[] xyCoords = {
-        //xy coordonates
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,
-        xy250CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord,
-        xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
 
-        _canvasSetupHelper.LaunchCanvasSetActualSize();
+        _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
+        _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
+        _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
+        _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
+
+        if (_isMetric)
+        {
+          _expectedLinkedAreaLengthData = _metricLinkedAreaData;
+          _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
+          _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
+          _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
+        }
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
         _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
 
-      [Then(@"the estimator validates the linked area annotation drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
-      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelForImperialFeetInches(string unitOfMeasure)
+      [When(@"the estimator uploads a multi page drawing and draws a linked area annotation on default layer with default style")]
+      public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
       {
-        var expectedDefaultLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesGeneralImperialMetricLinkedArea();
-        var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
-
-        LinkedAreaDrawData expectedLinkedAreaData;
-        switch (unitOfMeasure)
-        {
-          case "Imperial (feet, inches)":
-            expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesImperialLinkedArea();
-            break;
-
-          case "Metric (centimeters, meters)":
-            expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesMetriclLinkedArea();
-            break;
-
-          default:
-            Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-            return;
-        }
-
-        Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-        Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-        Assert.Equal(expectedDefaultLinkedAreaData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-        Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-        Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-        Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-        Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-        Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-        Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-        Assert.Equal(expectedDefaultLinkedAreaData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-        Assert.Equal(expectedLinkedAreaData.Area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-        Assert.Equal(expectedLinkedAreaData.Perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
+        _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+        DrawDefaultLinkedArea();
       }
 
-      [When(@"the estimator draws an linked area annotation on custom layer with custom style")]
-      public void WhenTheEstimatorDrawsAnLinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+      [Then(@"the estimator validates the linked area annotation drawn on default layer and style")]
+      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnDefaultLayerAndStyle()
+      {
+        _assertHelper.LinkedAreaAssertHelper(_expectedLinkedAreaStyleData, area: _expectedLinkedAreaLengthData.area, perimeter: _expectedLinkedAreaLengthData.perimeter);
+      }
+
+      [Then(@"the estimator validates the linked area annotation copy drawn on default layer and style")]
+      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationCopyDrawnOnDefaultLayerAndStyle()
+      {
+        _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
+      }
+
+      [When(@"the estimator upload a single page drawing and draws a linked area annotation on custom layer with custom style")]
+      public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+      {
+        _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+        DrawCustomLinkedArea();
+      }
+
+      private void DrawCustomLinkedArea()
       {
         int[] xyCoords = {
-        //xy coordonates
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,
-        xy250CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord,
-        xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
+
+        _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
+        _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;
+        _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
+        _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
+
+        if (_isMetric)
+        {
+          _expectedLinkedAreaLengthData = _metricLinkedAreaData;
+          _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;
+          _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
+          _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
+        }
+        _leftHandNavigationPanelPage.ClickDrawingsLink();
         _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
         _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
 
-      [Then(@"the estimator validates the linked area annotation drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
-      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelForImperialFeetInches(string unitOfMeasure)
+      [When(@"the estimator uploads a multi page drawing and draws a linked area annotation on custom layer with custom style")]
+      public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
       {
-        var expectedDefaultLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesGeneralImperialMetricLinkedArea();
-        var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
+        _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+        DrawCustomLinkedArea();
+      }
 
-        LinkedAreaDrawData expectedLinkedAreaData;
-        switch (unitOfMeasure)
-        {
-          case "Imperial (feet, inches)":
-            expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesImperialLinkedArea();
-            break;
+      [Then(@"the estimator validates the linked area annotation drawn on custom layer and style")]
+      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnCustomLayerAndStyle()
+      {
+        _assertHelper.LinkedAreaAssertHelper(_expectedLinkedAreaStyleData, area: _expectedLinkedAreaLengthData.area, perimeter: _expectedLinkedAreaLengthData.perimeter);
+      }
 
-          case "Metric (centimeters, meters)":
-            expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesMetriclLinkedArea();
-            break;
-
-          default:
-            Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-            return;
-        }
-
-        Assert.Equal(expectedCustomData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-        Assert.Equal(expectedCustomData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-        Assert.Equal(expectedDefaultLinkedAreaData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-        Assert.Equal(expectedCustomData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-        Assert.Equal(expectedCustomData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-        Assert.Equal(expectedCustomData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-        Assert.Equal(expectedCustomData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-        Assert.Equal(expectedCustomData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-        Assert.Equal(expectedCustomData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-        Assert.Equal(expectedDefaultLinkedAreaData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-        Assert.Equal(expectedLinkedAreaData.Area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-        Assert.Equal(expectedLinkedAreaData.Perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      [Then(@"the estimator validates the linked area annotation copy drawn on custom layer and style")]
+      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationCopyDrawnOnCustomLayerAndStyle()
+      {
+        _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
       }
     }
   }

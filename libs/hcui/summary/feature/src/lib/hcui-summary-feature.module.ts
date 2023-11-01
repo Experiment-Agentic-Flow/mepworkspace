@@ -3,9 +3,6 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SummaryComponent } from './containers/summary.component';
-import { SummaryNewComponent } from './containers/summary-new.component';
-import { PricedItemsComponent } from './components/priced-items/priced-items.component';
-import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import {
   DxDataGridModule,
   DxCheckBoxModule,
@@ -21,16 +18,9 @@ import {
   DxToolbarModule,
 } from 'devextreme-angular';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { SummaryResolverService } from './services/summary-resolver.service';
-import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
-import { PricedItemsOrderService } from './services/priced-items-order.service';
-import { MissingInformationWarningBoxComponent } from './components/priced-items/missing-information-warning-box/missing-information-warning-box.component';
-import { GroupingComponent } from './components/priced-items/grouping/grouping.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { PriceUpdateInformationBoxComponent } from './components/priced-items/price-update-information-box/price-update-information-box.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
@@ -38,6 +28,7 @@ import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-co
 
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
@@ -55,8 +46,11 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
 import { SendToProcurementComponent } from './components/send-to-procurement/send-to-procurement.component';
-import { featureScopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SummaryBreadcrumbResolver } from './services/summary-breadcrumb.resolver';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SummaryDescriptionCellTemplateComponent } from './components/summary-grid/templates/summary-description-template/summary-description-template.component';
+import { SharedUserInterfaceMepItemInfoModule } from '@hcworkspace/shared/user-interface/mep-item-info';
 
 export const summaryRoutes: Route[] = [
   {
@@ -69,12 +63,12 @@ export const summaryRoutes: Route[] = [
         label: (breadcrumb, activatedRouteSnapshot) => {
           return activatedRouteSnapshot.data.breadcrumbData;
         },
-        showBreadcrumb: true
+        showBreadcrumb: true,
       },
-      breadcrumbInformation: [{ key: 'summary', path: 'summary' }]
+      breadcrumbInformation: [{ key: 'summary', path: 'summary' }],
     },
     resolve: {
-      SummaryResolverService, breadcrumbData: SummaryBreadcrumbResolver
+      breadcrumbData: SummaryBreadcrumbResolver,
     },
   },
   {
@@ -94,10 +88,13 @@ export const summaryRoutes: Route[] = [
           return null;
         },
       },
-      breadcrumbInformation: [{ key: 'summary', path: 'summary' }, { key: 'pickSuppliers', path: 'summary/pricing' }]
+      breadcrumbInformation: [
+        { key: 'summary', path: 'summary' },
+        { key: 'pickSuppliers', path: 'summary/pricing' },
+      ],
     },
     resolve: {
-      breadcrumbData: SummaryBreadcrumbResolver
+      breadcrumbData: SummaryBreadcrumbResolver,
     },
   },
 ];
@@ -133,19 +130,14 @@ export const summaryRoutes: Route[] = [
     SharedContentDistributorPricingStatusModule,
     SharedPlatformProjectsFeatureModule,
     SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepItemInfoModule
   ],
   declarations: [
     SummaryComponent,
-    SummaryNavigationComponent,
-    PricedItemsComponent,
-    ApplyDiscountComponent,
-    MissingInformationWarningBoxComponent,
-    GroupingComponent,
-    PriceUpdateInformationBoxComponent,
     SendToProcurementComponent,
     SendQuoteComponent,
     UniqueQuoteNameValidatorDirective,
-    SummaryNewComponent,
     SummaryGridComponent,
     SummaryNotificationsComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
@@ -153,32 +145,25 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
-    SummarySupplierGroupingTemplateComponent
+    SummarySupplierGroupingTemplateComponent,
+    SummaryDescriptionCellTemplateComponent
   ],
   exports: [
     SummaryComponent,
-    PricedItemsComponent,
-    SummaryNavigationComponent,
-    ApplyDiscountComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
-    SummarySupplierGroupingTemplateComponent
+    SummarySupplierGroupingTemplateComponent,
   ],
   providers: [
-    SummaryResolverService,
-    PricedItemsOrderService,
     NotificationService,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class HcuiSummaryFeatureModule { }
+export class HcuiSummaryFeatureModule {}

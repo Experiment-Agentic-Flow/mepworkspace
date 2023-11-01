@@ -23,6 +23,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffDuplicateAssemblyItemComponent } from './takeoff-duplicate-assembly-item.component';
+import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -52,6 +53,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       calculateLengthCountAssemblyPriceLabor() {
         return EMPTY;
       },
+    });
+    const assemblyTakeoffServiceStub = MockService(AssemblyTakeoffService, {
       getAssemblyContents() {
         return of([]);
       },
@@ -86,6 +89,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
+        { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -123,6 +127,14 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       .nativeElement as HTMLHeadingElement;
 
     expect(panelTitle.textContent).toContain('translated-title');
+  });
+
+  it('should notify that the panel is open when the component is initialized', () => {
+    let spy = spyOn(component.isOpenChange, 'emit');
+
+    component.ngOnInit();
+
+    expect(spy).toHaveBeenCalledOnceWith(true);
   });
 
   describe('Panel visibility', () => {
@@ -209,7 +221,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
   describe('Assembly contents', () => {
     it('should call getAssemblyContents using estimateId and lineItemId if the selected line item has no children', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <any>{
@@ -223,7 +235,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         assemblyLength: 0,
       };
       component.isOpen = true;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
+      const spygetAssemblyContents = spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(of([]));
 
       fixture.componentInstance.ngOnChanges({
         duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
@@ -291,7 +303,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       },
     ].forEach((testCase) => {
       it('should update duplicating line item children with assembly contents', () => {
-        const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+        const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
         component = fixture.componentInstance;
         component.duplicateItem = <any>{
@@ -307,7 +319,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         };
         component.isOpen = true;
         const assemblyContents = testCase.children as any;
-        spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of(assemblyContents));
+        spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(of(assemblyContents));
 
         fixture.componentInstance.ngOnChanges({
           duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
@@ -319,7 +331,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     });
 
     it('should update duplicating line item assembly type and assembly count quantity when selecting old assembly', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <any>{
@@ -347,7 +359,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
           measureType: ItemMeasureType.Count,
         },
       ] as any;
-      spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of(assemblyContents));
+      spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(of(assemblyContents));
 
       fixture.componentInstance.ngOnChanges({
         duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
@@ -374,9 +386,9 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       };
       fixture.detectChanges();
 
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       const errorMessage = { message: 'Server error' };
-      estimateItemService.getAssemblyContents = jasmine
+      assemblyTakeoffService.getAssemblyContents = jasmine
         .createSpy('getAssemblyContents')
         .and.returnValue(throwError(errorMessage));
 
@@ -405,9 +417,9 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         isAssembly: true,
       };
 
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       const errorMessage = { message: 'Server error' };
-      estimateItemService.getAssemblyContents = jasmine
+      assemblyTakeoffService.getAssemblyContents = jasmine
         .createSpy('getAssemblyContents')
         .and.returnValue(throwError(errorMessage));
 
@@ -420,6 +432,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
   describe('Assembly price labor calculation', () => {
     it('should NOT be called if duplicating assembly details fetching failed', () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
@@ -434,7 +447,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       fixture.detectChanges();
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.getAssemblyContents = jasmine
+      assemblyTakeoffService.getAssemblyContents = jasmine
         .createSpy('getAssemblyContents')
         .and.returnValue(throwError(errorMessage));
 
@@ -1178,7 +1191,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       expect(drawingSelection.isDisabled).toBeFalsy();
     });
 
-    it('should set drawingId and drawingName of duplicate item and its children when selection changes', () => {
+    it('should set drawingId of duplicate item and its children when selection changes', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243', children: [{}, {}] } as any;
@@ -1193,11 +1206,10 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
       expect(component.duplicateItem).toEqual(
         jasmine.objectContaining({
-          drawingName: 'drawingName',
           drawingId: 'drawingId',
           children: [
-            { drawingName: 'drawingName', drawingId: 'drawingId' },
-            { drawingName: 'drawingName', drawingId: 'drawingId' },
+            { drawingId: 'drawingId' },
+            { drawingId: 'drawingId' },
           ],
         })
       );
@@ -1206,7 +1218,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
   describe('itemChange$', () => {
     it('should fetch assembly contents if it is not already fetched while duplicating', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       component = fixture.componentInstance;
       component.duplicateItem = {
         estimateId: 'estimateId',
@@ -1215,7 +1227,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         drawingId: '1243',
         isAssembly: true,
       } as any;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
+      const spygetAssemblyContents = spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(of([]));
 
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
@@ -1224,7 +1236,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     });
 
     it('should NOT fetch assembly contents if it is already fetched', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       component = fixture.componentInstance;
       component.duplicateItem = {
         estimateId: 'estimateId',
@@ -1234,7 +1246,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         isAssembly: true,
         children: [{}],
       } as any;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
+      const spygetAssemblyContents = spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(of([]));
 
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();

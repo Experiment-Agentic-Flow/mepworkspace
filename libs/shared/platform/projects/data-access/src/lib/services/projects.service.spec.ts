@@ -1,5 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { FSObject } from 'trimble-connect-sdk';
 
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProjectsService } from '../services/projects.service';
@@ -165,7 +166,37 @@ describe('ProjectsService', () => {
     });
   });
 
-  describe('getUsersConnectLicenses', () => {
+  describe('getFilesAndFolders', () => {
+    it('should return the licenses associated with the current user', () => {
+      const filesAndFolders = [
+        { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+        { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+      ] as FSObject[];
+      const projectId = 'project-id';
+
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+
+      const results = [];
+      subject.getFilesAndFolders(projectId).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(
+        `http://projects.service/files/fs/snapshot?projectId=${projectId}`
+      );
+      request.flush(filesAndFolders);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(filesAndFolders);
+
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(`http://projects.service/files/fs/snapshot?projectId=${projectId}`);
+    });
+  });
+
+  describe('getConnectLicenses', () => {
     it('should return the licenses associated with the currrent user', () => {
       const licenses = [
         { id: '564798', accounts: [{ accountId: 'ACC_248' }] },
@@ -181,7 +212,7 @@ describe('ProjectsService', () => {
       const subject: ProjectsService = TestBed.inject(ProjectsService);
 
       const results = [];
-      subject.getUsersConnectLicenses().subscribe((result) => results.push(result));
+      subject.getConnectLicenses().subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne('http://licenses.service/users/licenses');
       request.flush(licenses);

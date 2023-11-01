@@ -65,15 +65,16 @@ namespace MEP.automation.core
             "--disable-browser-side-navigation",
             "--disable-gpu",
             "--disable-setuid-sandbox",
-            "--ignore-certificate-errors");
-          options.BinaryLocation = "/usr/bin/google-chrome";
+            "--ignore-certificate-errors",
+            "--remote-debugging-port=9222");
+          options.BinaryLocation = "/opt/chrome/chrome";
 
           string driverPath = "/opt/selenium";
           string driverExecutableFileName = "chromedriver";
           ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
           webDriver = new ChromeDriver(service, options);
-          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);   
+          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
         }
         else
         {

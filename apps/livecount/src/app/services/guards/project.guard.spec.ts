@@ -1,24 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
+import { LivecountConnectLicenseService } from '../../module-services/livecount-connect-license.service';
 import { ProjectGuard } from './project.guard';
 
 describe('ProjectGuard', () => {
   let guard: ProjectGuard;
-  let licenseFacade: LicenseFacade;
+  let livecountConnectLicenseService: LivecountConnectLicenseService;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let projectsFacade: ProjectsFacade;
   let router: Router;
 
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of({ LC_TrimbleConnectProjects: true } as FeatureToggleData),
+    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
+      enableTrimbleConnectProjects$: of(true),
     });
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
@@ -31,7 +30,7 @@ describe('ProjectGuard', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
       ],

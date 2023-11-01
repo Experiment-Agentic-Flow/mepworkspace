@@ -43,7 +43,6 @@ describe('QCEffects', () => {
       imports: [HttpClientTestingModule, TranslocoTestingModule, EffectsModule.forRoot([])],
       providers: [
         QCEffects,
-        SolutionService,
         ErrorHandlerService,
         provideMockStore({ initialState: state }),
         provideMockActions(() => actions$),
@@ -133,7 +132,7 @@ describe('QCEffects', () => {
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.directConnectionSolution }),
     });
-    
+
     const service = TestBed.inject(DiscoveryService);
 
     spyOn(service, 'getComponents').and.returnValue(cold('b|', { b: [] }));
@@ -145,7 +144,6 @@ describe('QCEffects', () => {
         }),
       })
     );
-  
   });
 
   it('loadEntitites throw error', () => {
@@ -206,23 +204,19 @@ describe('QCEffects', () => {
     );
   });
 
-  using
-    .cases(
-      [actions.loadSolutions()]
-    )
-    .it('retrievingSolutionsShowLoading', (action) => {
-      actions$ = hot('-a', {
-        a: action,
-      });
-
-      expect(qcEffects.retrievingSolutionsShowLoading$).toBeObservable(
-        hot('-a', {
-          a: actions.retrievingSolutionsShowLoadingScreen({
-            showRetrievingSolutionsLoading: true,
-          }),
-        })
-      );
+  using.cases([actions.loadSolutions()]).it('retrievingSolutionsShowLoading', (action) => {
+    actions$ = hot('-a', {
+      a: action,
     });
+
+    expect(qcEffects.retrievingSolutionsShowLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.retrievingSolutionsShowLoadingScreen({
+          showRetrievingSolutionsLoading: true,
+        }),
+      })
+    );
+  });
 
   it('retrievingSolutionsHideLoading', () => {
     actions$ = hot('-a', {

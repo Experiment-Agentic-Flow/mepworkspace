@@ -1,16 +1,19 @@
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { TestBed } from '@angular/core/testing';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AnnotationGroup,
+  LengthTakeoffAnnotation,
+  LengthTakeoffCircleAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { AutomaticFittingsSolverService } from './automatic-fittings-solver.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { StateService } from '../application-services/state.service';
-import { MockService } from 'ng-mocks';
 
 describe('AutomaticFittingsSolverService', () => {
-  const translocoServiceStub: TranslocoService = <any>{
+  const translocoServiceStub = {
     translate(item) {
       return item;
     },
@@ -20,7 +23,7 @@ describe('AutomaticFittingsSolverService', () => {
       reRenderOnLangChange: false,
     },
     langChanges$: of(),
-  };
+  } as TranslocoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -39,9 +42,9 @@ describe('AutomaticFittingsSolverService', () => {
   });
 
   describe('getAnnotationDetails', () => {
-    it('should return a bend of 45 degrees if the angle between the line annotations is inside <22.5; 67.5> degrees inverval - assure beggining of the interval', () => {
+    it('should return a bend of 45 degrees if the angle between the line annotations is inside <22.5; 67.5> degrees interval - assure beginning of the interval', () => {
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const annotationGroup = <any>{
+      const annotationGroup = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         annotations: [
           {
@@ -63,15 +66,15 @@ describe('AutomaticFittingsSolverService', () => {
             counted: true,
           },
         ],
-      };
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
 
-      const connectorPoint = <any>{
+      const connectorPoint = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         connectionIds: [
           { lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8' },
           { lineId: '99f85dac-312a-322c-7c82-4f7dae2204B2' },
         ],
-      };
+      } as LengthTakeoffCircleAnnotation;
 
       const result = automaticFittingsSolverService.getAnnotationDetails(connectorPoint, annotationGroup);
       expect(result).toEqual({ jsonNode: jsonNode45, connectorId: connectorPoint.id, bendAngle: 45 });
@@ -79,7 +82,7 @@ describe('AutomaticFittingsSolverService', () => {
 
     it('should return a bend of 45 degrees if the angle between the line annotations is inside <22.5; 67.5> degrees inverval - assure end of the interval', () => {
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const annotationGroup = <any>{
+      const annotationGroup = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         annotations: [
           {
@@ -101,15 +104,15 @@ describe('AutomaticFittingsSolverService', () => {
             counted: true,
           },
         ],
-      };
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
 
-      const connectorPoint = <any>{
+      const connectorPoint = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         connectionIds: [
           { lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8' },
           { lineId: '99f85dac-312a-322c-7c82-4f7dae2204B2' },
         ],
-      };
+      } as LengthTakeoffCircleAnnotation;
 
       const result = automaticFittingsSolverService.getAnnotationDetails(connectorPoint, annotationGroup);
       expect(result).toEqual({ jsonNode: jsonNode45, connectorId: connectorPoint.id, bendAngle: 45 });
@@ -117,7 +120,7 @@ describe('AutomaticFittingsSolverService', () => {
 
     it('should return a 90 degrees bend if the angle between the line annotations is higher than 67.5 degrees', () => {
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const annotationGroup = <any>{
+      const annotationGroup = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         annotations: [
           {
@@ -139,15 +142,15 @@ describe('AutomaticFittingsSolverService', () => {
             counted: true,
           },
         ],
-      };
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
 
-      const connectorPoint = <any>{
+      const connectorPoint = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         connectionIds: [
           { lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8' },
           { lineId: '99f85dac-312a-322c-7c82-4f7dae2204B2' },
         ],
-      };
+      } as LengthTakeoffCircleAnnotation;
 
       const result = automaticFittingsSolverService.getAnnotationDetails(connectorPoint, annotationGroup);
       expect(result).toEqual({ jsonNode: jsonNode90, connectorId: connectorPoint.id, bendAngle: 90 });
@@ -155,7 +158,7 @@ describe('AutomaticFittingsSolverService', () => {
 
     it('should not return jsonNode and bendAngle if line annotations are not counted', () => {
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const annotationGroup = <any>{
+      const annotationGroup = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         annotations: [
           {
@@ -177,15 +180,15 @@ describe('AutomaticFittingsSolverService', () => {
             counted: false,
           },
         ],
-      };
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
 
-      const connectorPoint = <any>{
+      const connectorPoint = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         connectionIds: [
           { lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8' },
           { lineId: '99f85dac-312a-322c-7c82-4f7dae2204B2' },
         ],
-      };
+      } as LengthTakeoffCircleAnnotation;
 
       const result = automaticFittingsSolverService.getAnnotationDetails(connectorPoint, annotationGroup);
       expect(result).toEqual({ jsonNode: null, connectorId: connectorPoint.id, bendAngle: null });
@@ -193,7 +196,7 @@ describe('AutomaticFittingsSolverService', () => {
 
     it('should not return a bend if the angle between the line annotations is lower than 22.5 degrees', () => {
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const annotationGroup = <any>{
+      const annotationGroup = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         annotations: [
           {
@@ -215,15 +218,15 @@ describe('AutomaticFittingsSolverService', () => {
             y2: 0,
           },
         ],
-      };
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
 
-      const connectorPoint = <any>{
+      const connectorPoint = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         connectionIds: [
           { lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8' },
           { lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea' },
         ],
-      };
+      } as LengthTakeoffCircleAnnotation;
 
       const result = automaticFittingsSolverService.getAnnotationDetails(connectorPoint, annotationGroup);
       expect(result).toEqual({ jsonNode: null, connectorId: connectorPoint.id, bendAngle: 0 });
@@ -231,7 +234,7 @@ describe('AutomaticFittingsSolverService', () => {
 
     it('should not return a bend if the angle between the line annotations is 180 degrees', () => {
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const annotationGroup = <any>{
+      const annotationGroup = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         annotations: [
           {
@@ -253,15 +256,15 @@ describe('AutomaticFittingsSolverService', () => {
             y2: 1,
           },
         ],
-      };
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
 
-      const connectorPoint = <any>{
+      const connectorPoint = {
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
         connectionIds: [
           { lineId: 'ac99f85d-3a12-c322-782c-4f746e2204c8' },
           { lineId: '925f2683-ddc2-49e0-c909-7d37e4b7f3ea' },
         ],
-      };
+      } as LengthTakeoffCircleAnnotation;
 
       const result = automaticFittingsSolverService.getAnnotationDetails(connectorPoint, annotationGroup);
       expect(result).toEqual({ jsonNode: null, connectorId: connectorPoint.id, bendAngle: 0 });
@@ -308,7 +311,6 @@ describe('AutomaticFittingsSolverService', () => {
     {
       lineItem: <any>{
         drawingId: 'drawingId',
-        drawingName: 'drawingName',
         estimateId: 'estimateId',
         sizeString: 'sizeString',
         wbsMetadata: {},
@@ -323,7 +325,6 @@ describe('AutomaticFittingsSolverService', () => {
     {
       lineItem: <any>{
         drawingId: 'drawingId',
-        drawingName: 'drawingName',
         estimateId: 'estimateId',
         wbsMetadata: {},
         workBreakdown1: {},
@@ -337,7 +338,6 @@ describe('AutomaticFittingsSolverService', () => {
     {
       lineItem: <any>{
         drawingId: 'drawingId',
-        drawingName: 'drawingName',
         estimateId: 'estimateId',
         wbsMetadata: {},
         workBreakdown1: {},
@@ -353,6 +353,11 @@ describe('AutomaticFittingsSolverService', () => {
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
       const lineItem = testCase.lineItem;
 
+      const getLineItemPartialSolutionSpy = spyOn(
+        automaticFittingsSolverService,
+        'getLineItemPartialSolution'
+      ).and.callThrough();
+
       const result = automaticFittingsSolverService.getLineItemBendSolution(
         45,
         'annotationGroupId',
@@ -366,7 +371,6 @@ describe('AutomaticFittingsSolverService', () => {
         catalog: Catalog.Custom,
         discountMultiplier: 1,
         drawingId: lineItem.drawingId,
-        drawingName: lineItem.drawingName,
         estimateId: lineItem.estimateId,
         isAutomaticFitting: true,
         isAssembly: false,
@@ -396,7 +400,49 @@ describe('AutomaticFittingsSolverService', () => {
       const { id, ...actualResult } = result;
 
       expect(actualResult).toEqual(expectedResult);
+      expect(getLineItemPartialSolutionSpy).toHaveBeenCalledWith(45,
+        'annotationGroupId',
+        'annotationId',)
     });
+  });
+
+  it('should return a partial the line item bend solution on getLineItemPartialSolution()', () => {
+    const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
+
+    const result = automaticFittingsSolverService.getLineItemPartialSolution(
+      45,
+      'annotationGroupId',
+      'annotationId'
+    );
+
+    const expectedResult = {
+      annotationGroupId: 'annotationGroupId',
+      annotationId: 'annotationId',
+      catalog: Catalog.Custom,
+      discountMultiplier: 1,
+      isAutomaticFitting: true,
+      isAssembly: false,
+      itemDescription: 'takeoffAutomaticFittings.automaticFittings.bend 45 takeoffAutomaticFittings.automaticFittings.degree',
+      itemId: null,
+      itemType: '',
+      labor: 0,
+      laborTotal: 0,
+      manufacturer: '',
+      material: '',
+      measureType: ItemMeasureType.Count,
+      netPrice: 0,
+      origin: Origin.Automatic,
+      priceQuantity: 1,
+      laborQuantity: 1,
+      priceTotal: 0,
+      quantity: 1,
+      sizeString: null,
+      sizes: [],
+      unitPrice: 0
+    };
+    const { id, ...actualResult } = result;
+
+    expect(actualResult).toEqual(expectedResult);
   });
 
   describe('getConnectorPoints', () => {
@@ -462,9 +508,9 @@ describe('AutomaticFittingsSolverService', () => {
       it('should get the connector points', () => {
         const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
 
-        const annotationGroup = <any>{
+        const annotationGroup = {
           annotations: testCase.annotations,
-        };
+        } as AnnotationGroup<LengthTakeoffAnnotation>;
 
         const result = automaticFittingsSolverService.getConnectorPoints(annotationGroup);
         expect(result).toEqual([
@@ -489,9 +535,9 @@ describe('AutomaticFittingsSolverService', () => {
     it('should return empty array when annotations list is null or empty', () => {
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
 
-      const annotationGroup = <any>{
+      const annotationGroup = {
         annotations: testCase.annotations,
-      };
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
 
       const result = automaticFittingsSolverService.getConnectorPoints(annotationGroup);
       expect(result).toEqual([]);

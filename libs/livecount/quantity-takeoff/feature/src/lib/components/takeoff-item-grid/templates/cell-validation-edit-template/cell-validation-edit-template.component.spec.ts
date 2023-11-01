@@ -1,0 +1,129 @@
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { CellValidationEditTemplateComponent } from './cell-validation-edit-template.component';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { Component, Directive, Input } from '@angular/core';
+import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { DxDataGridModule, DxNumberBoxComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
+
+@Component({
+  template: `
+    <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+    	<mep-cell-validation-edit-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied"></mep-cell-validation-edit-template>
+    </dx-data-grid>`,
+})
+class WrapperComponent {
+  dataSource = [];
+  columns = [];
+  extensionMethods: MEPExtensionMethods;
+  isGroupingApplied: boolean;
+}
+@Component({ selector: 'svg-icon', template: '' })
+class SvgIconComponentStub {}
+
+@Directive({
+  selector: '[ngbTooltip]',
+})
+class MockNgbTooltip {
+  @Input() ngbTooltip;
+}
+
+describe('CellValidationEditTemplateComponent', () => {
+  let component: WrapperComponent;
+  let fixture: ComponentFixture<WrapperComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, DxDataGridModule],
+      declarations: [
+        CellValidationEditTemplateComponent,
+        DxTemplateTestDoubleDirective,
+        WrapperComponent,
+        SvgIconComponentStub,
+        MockNgbTooltip,
+        MockComponent(DxNumberBoxComponent),
+      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(WrapperComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should display the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationEditTemplate',
+      },
+    ];
+
+    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const annotationIcon = fixture.debugElement.nativeElement.querySelector(
+      '#takeoffQuantityAnnotationIcon'
+    ) as HTMLDivElement;
+
+    expect(annotationIcon.attributes.getNamedItem('tooltipclass').value).toContain('takeoff-quantity-floating-tooltip');
+    expect(annotationIcon).toBeDefined();
+  }));
+
+  it('should set read-only-cell ngClass when isReadOnly is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const cellLookupData = { cellText: 3, isReadOnly: true };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationEditTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector(
+      '.takeoff-quantity-edit-template'
+    ) as HTMLDivElement;
+
+    expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
+  }));
+
+  it('onDataChange() should  call setValue()', () => {
+    const fixture = TestBed.createComponent(CellValidationEditTemplateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const cellInfo: any = { value: ['1', '2', '3'], data: { sizes: ['1', '2', '3'] }, setValue: () => {} };
+    const setSpy = spyOn(cellInfo, 'setValue');
+    component.onDataChange({ value: 2 }, cellInfo);
+
+    expect(setSpy).toHaveBeenCalled();
+  });
+});

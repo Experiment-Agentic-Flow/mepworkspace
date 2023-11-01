@@ -17,7 +17,6 @@ import { environment } from '../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
-  applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
@@ -30,11 +29,10 @@ export class EstimatesStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
-  featureCreateJobs$: Observable<boolean>;
-
   selectedProject$ = this.projectsFacade.selectedProject$;
   selectedProjectId$ = this.projectsFacade.selectedProjectId$;
   allUserProjects$ = this.projectsFacade.allUserProjects$;
+  userId$: Observable<string>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -44,7 +42,7 @@ export class EstimatesStateService extends StateService {
     private projectsFacade: ProjectsFacade
   ) {
     super();
-    const environmentFeatures = environment.features;
+
     this.isUkLicense$ = of(false);
     this.isCHLicense$ = of(false);
     this.featureMCAALabor$ = of(false);
@@ -54,10 +52,6 @@ export class EstimatesStateService extends StateService {
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.applicationSettings$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
-    this.featureCreateJobs$ = licenseFacade.featureFlagData$.pipe(
-      map((data) => data.LC_CreateJobs || environmentFeatures.createJobs)
-    );
-    this.applicationId$ = of(environment.applicationId);
   }
 
   setProjectId(projectId: string) {

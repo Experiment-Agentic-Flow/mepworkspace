@@ -1,0 +1,126 @@
+import { TestBed } from '@angular/core/testing';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockModule } from 'ng-mocks';
+import { ModelGridColumnDefinition } from './model-grid-column-definition';
+
+describe('ModelGridColumnDefinition', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [MockModule(NgSelectModule), TranslocoTestingModule],
+      providers: [
+        ModelGridColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    });
+  });
+
+  describe('configure model grid columns', () => {
+    const cases = [
+      {
+        propertyName: 'selection',
+        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '7%' },
+      },
+      {
+        propertyName: 'thumbnailPath',
+        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
+      },
+      {
+        propertyName: 'name',
+        expected: {
+          dataField: 'name',
+          alignment: 'left',
+          allowSorting: true,
+          cssClass: 'read-only-cell',
+          width: '20%',
+          validationRules: [{ type: 'required', message: 'caption' }],
+        },
+      },
+          {
+        propertyName: 'status',
+        expected: {
+          dataField: 'status',
+          alignment: 'left',
+          showEditorAlways: false,
+          cssClass: 'editable-dropdown-cell',
+          width: '15%',
+        },
+      },
+      {
+        propertyName: 'uploaded',
+        expected: {
+          dataField: 'createdDate',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          dataType: 'date',
+          width: '10%',
+        },
+      },
+    ];
+    cases.forEach((testData) => {
+      it(`should provide the ${testData.propertyName} column`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = <T>() => {
+          return <any>'caption';
+        };
+
+        const definitions = TestBed.inject(ModelGridColumnDefinition);
+        Object.keys(testData.expected).forEach((key) => {
+          switch (key) {
+            case 'validationRules':
+              const rules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type !== 'async');
+              expect(rules).toEqual(testData.expected.validationRules);
+              break;
+
+            default:
+              expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          }
+        });
+      });
+    });
+  });
+  describe('sortingMethod', () => {
+    it('should return -1 when value1 is undefine', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      const result = definitions.sortingMethod(undefined, 'test-2');
+      expect(result).toBe(-1);
+    });
+
+    it('should return 0 when value 1 & value2 are undefine', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      const result = definitions.sortingMethod(undefined, undefined);
+      expect(result).toBe(0);
+    });
+
+    it('should return 1 when value2 is undefine', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      const result = definitions.sortingMethod('test-1', undefined);
+      expect(result).toBe(1);
+    });
+
+    it('should return zero if two strings are equal', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      const result = definitions.sortingMethod('test-1', 'test-1');
+      expect(result).toBe(0);
+    });
+
+    it('should return -1 if values are different by numeric ascending', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      const result = definitions.sortingMethod('test 1', 'test 2');
+      expect(result).toBe(-1);
+    });
+
+    it('should return 1 if values are different by numeric descending', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      const result = definitions.sortingMethod('test 2', 'test 1');
+      expect(result).toBe(1);
+    });
+  });
+
+});

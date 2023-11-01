@@ -1,5 +1,6 @@
-<div *transloco="let t; read: translationBaseSelector">
-  <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
+<div class="job-transformation-container" *transloco="let t; read: translationBaseSelector">
+  <div class="job-transformation-border">
+      <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
     <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
   <div class="job-transformation">
@@ -18,14 +19,14 @@
       </div>
     </div>
     <div class="row job-transform-grid">
-      <div class="col-xl-4">
+      <div class="col-xl-4 margin-left-13">
         <mep-derived-header-grid [derivedHeader]="derivedHeader"></mep-derived-header-grid>
       </div>
-      <div class="col-xl-4 mlNegetive">
-        <mep-derived-value-grid [derivedValue]="derivedValue"></mep-derived-value-grid>
+      <div class="col-xl-4 margin-left-negetive">
+        <mep-derived-value-grid [derivedValue]="derivedValue" [derivedHeader]="derivedHeader"></mep-derived-value-grid>
       </div>
-      <div class="col-xl-4 mlNegetive">
-        <mep-derived-uom-grid [derivedUom]="derivedUom"></mep-derived-uom-grid>
+      <div class="col-xl-4 margin-left-negetive">
+        <mep-derived-uom-grid [derivedUom]="derivedUom" [derivedValue]="derivedValue"></mep-derived-uom-grid>
       </div>
     </div>
     <div class="job-transform-footer">
@@ -48,5 +49,6 @@
         </div>
       </div>
     </div>
+  </div>
   </div>
 </div>

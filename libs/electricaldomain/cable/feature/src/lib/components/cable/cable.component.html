@@ -1,0 +1,51 @@
+<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen>
+    <div style="width:100%">
+        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+            <span class="common-toolbar-text">Cable Settings</span>
+            <span class="common-toolbar-spacer"></span>
+        </mat-toolbar>
+    </div>
+
+    <div class="common-contentarea" style="width:100%">
+        <mat-sidenav-container class="common-side-nav">
+            <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
+                <mat-nav-list>
+                    <mat-list-item routerLink="overview" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Overview
+                    </mat-list-item>
+                    <mat-list-item routerLink="details" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Details
+                    </mat-list-item>
+                    <mat-list-item routerLink="grouping" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Grouping
+                    </mat-list-item>
+                    <mat-list-item routerLink="protection" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Protection
+                    </mat-list-item>
+                </mat-nav-list>
+            </mat-sidenav>
+        </mat-sidenav-container>
+        <mat-sidenav-container class="common-nav-content-area" style="width:100%">
+            <mat-sidenav-content opened="true" style="width:100%">
+                <router-outlet></router-outlet>
+            </mat-sidenav-content>
+        </mat-sidenav-container>
+    </div>
+
+    <div class="common-footer-button-area">
+        <div class="common-footer-button-container">
+            <button class="common-footer-button" style="width: 100%;" (click)="saveCable(projectId,cableId,cable)"
+                [disabled]="!isLoaded">
+                <span *ngIf="!isLoaded">
+                    <modus-spinner color="white" size=".5rem"></modus-spinner>
+                    &nbsp;Applying...
+                </span>
+                <span *ngIf="isLoaded">Apply</span>
+            </button>
+        </div>
+    </div>
+</div>

@@ -31,7 +31,7 @@
         </div>
       </div>
 
-      <div class="row" *ngIf="isIndustrySelectionEnabled$ | async">
+      <div class="row">
         <div class="form-group col">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('industry') }}</label>
           <dx-tag-box
@@ -162,9 +162,8 @@
             class="theme-input"
             formControlName="strokeWidth"
             placeholder="{{ t('enterStrokeWidth') }}"
-            min="1"
+            min="0.1"
             max="50"
-            onkeydown="return event.keyCode !== 190"
           />
           <label
             class="theme-input-error-message"
@@ -201,9 +200,8 @@
             class="theme-input"
             formControlName="highlighterWidth"
             placeholder="{{ t('enterHighlighterWidth') }}"
-            min="1"
+            min="0.1"
             max="50"
-            onkeydown="return event.keyCode !== 190"
           />
           <label
             class="theme-input-error-message"
@@ -310,6 +308,7 @@
         (colorPickerChange)="styleForm.get(item).setValue($event)"
         [style.background]="styleForm.get(item).value"
         [cpPosition]="position"
+        [cpAlphaChannel]="'disabled'"
       />
     </ng-template>
   </div>

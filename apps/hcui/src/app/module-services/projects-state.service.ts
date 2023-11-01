@@ -3,8 +3,9 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService as HcuiStateService } from '@hcworkspace/hcui/projects/feature';
 import { HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsFeatureStateService extends HcuiStateService {
@@ -12,6 +13,7 @@ export class ProjectsFeatureStateService extends HcuiStateService {
   estimatesForProjectStatus$: Observable<HcuiProjectStatus>;
   hasEstimatesWithoutAProject$: Observable<boolean>;
   userId$: Observable<string>;
+  isProjectAddressVisible$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade, private hcuiEstimatesFacade: HcuiEstimatesFacade) {
     super();
@@ -20,6 +22,7 @@ export class ProjectsFeatureStateService extends HcuiStateService {
     this.hasEstimatesWithoutAProject$ = this.hcuiEstimatesFacade.hasEstimatesWithoutAProject$;
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
+    this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
   }
 
   clearSelectedEstimate() {

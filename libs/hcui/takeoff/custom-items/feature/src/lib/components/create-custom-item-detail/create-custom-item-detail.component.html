@@ -1,11 +1,19 @@
-<form autocomplete="off" [formGroup]="takeoffForm">
+<form autocomplete="off" [formGroup]="takeoffForm" *transloco="let t; read: 'takeoffCustomItemsFeature'">
   <div class="theme-form-group">
     <mep-item-description
       formControlName="description"
       [isEditable]="true"
       [isMultiLine]="true"
       [isRequired]="true"
+      [isFocused]="true"
     ></mep-item-description>
+    <div
+      class="theme-input-error-message"
+      data-test-error="notUniqueDescriptionSize"
+      *ngIf="takeoffForm.controls.description.errors?.notUniqueDescriptionSize"
+    >
+      {{ t('itemDescriptionAndSizeMustBeUniqueShort') }}
+    </div>
   </div>
 
   <div class="theme-form-group">
@@ -14,5 +22,17 @@
 
   <div class="theme-form-group">
     <mep-takeoff-measure [takeoffForm]="takeoffForm"></mep-takeoff-measure>
+  </div>
+
+  <div class="theme-form-group">
+    <mep-item-size formControlName="sizeDimensions" [isEditable]="true"></mep-item-size>
+  </div>
+
+  <div class="theme-form-group">
+    <mep-item-type formControlName="itemType" [isEditable]="true"></mep-item-type>
+  </div>
+
+  <div class="theme-form-group">
+    <mep-item-manufacturer formControlName="manufacturer" [isEditable]="true"></mep-item-manufacturer>
   </div>
 </form>

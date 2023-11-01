@@ -140,7 +140,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     for (let i = folderInfo.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
         name: folderInfo.parentFolders[i].name,
-        path: i == folderInfo.parentFolders.length - 1 ? '/mycontent/' : '/mycontent/' + folderInfo.parentFolders[i].id, // Path to root uses base path instead of id path
+        path: i == folderInfo.parentFolders.length - 1 ? '/mycontent/item-library/' : '/mycontent/item-library/folders/' + folderInfo.parentFolders[i].id, // Path to root uses base path instead of id path
       });
     }
 
@@ -185,13 +185,13 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     // Activated by double-clicking the folder or item list
     if (this.getActiveElementType() === 'folder') {
       this.resetActiveElement(true);
-      this.router.navigate(['/mycontent/', id]);
+      this.router.navigate(['/mycontent/item-library/folders/', id]);
       return;
     }
     if (this.getActiveElementType() === 'itemList') {
       this.resetActiveElement(true);
       this.activeArea = { id: id, isItemList: true, type: AreaType.ItemLists };
-      this.router.navigate(['/mycontent/lists', id]);
+      this.router.navigate(['/mycontent/item-library/lists', id]);
       return;
     }
   }

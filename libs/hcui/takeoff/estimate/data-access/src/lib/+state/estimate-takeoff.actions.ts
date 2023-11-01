@@ -1,18 +1,7 @@
 import { createAction, props, union } from '@ngrx/store';
-import { AssemblyType, ContentItemSize } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
-import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
+import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-
-export const calculateAssemblyPriceLaborSuccess = createAction(
-  '[EstimateTakeoff] Assembly Price Labor Calculation Success',
-  props<{ calculated: AssemblyPriceLabor }>()
-);
-
-export const calculateAssemblyPriceLaborFailed = createAction(
-  '[EstimateTakeoff] Assembly Price Labor Calculation Failed'
-);
 
 export const clearSelectedLineItem = createAction('[EstimateTakeoff] Clear Selected Line Item');
 
@@ -89,34 +78,9 @@ export const duplicateEstimateLineItemSuccess = createAction(
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
-export const graphicalQuantityChanged = createAction(
-  '[EstimateTakeoff] Graphical Quantity Changed',
-  props<{ priceLaborQuantity: PriceLaborTotalResponse }>()
-);
-
 export const setSelectedLineItem = createAction(
   '[EstimateTakeoff] Set Selected Line Item',
   props<{ item: EstimateLineItem }>()
-);
-
-export const setSelectedLineItemMeasureType = createAction(
-  '[EstimateTakeoff] Set Selected Line Item Measure Type',
-  props<{ measureType: string }>()
-);
-
-export const updateSelectedLineItemDescription = createAction(
-  '[EstimateTakeoff] Update Selected Line Item Description',
-  props<{ description: string }>()
-);
-
-export const updateSelectedLineItemQuantity = createAction(
-  '[EstimateTakeoff] Update Selected Line Item Quantity',
-  props<{ quantity: number }>()
-);
-
-export const updateSelectedAssemblyQuantities = createAction(
-  '[EstimateTakeoff] Update Selected Assembly Quantities',
-  props<{ assemblyLength: number; assemblyCount: number }>()
 );
 
 export const updateLineItemQuantity = createAction(
@@ -152,51 +116,17 @@ export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is 
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
 
-export const setIsAutoFittingsToggled = createAction(
-  '[EstimateTakeoff] Set Is Auto Fittings Toggled',
-  props<{ isAutoFittingsToggled: boolean }>()
-);
-
 export const generateAutoFittingsWithLineItems = createAction(
   '[EstimateTakeoff] Generate Auto Fittings With Line Items',
   props<{ estimateLineItem: EstimateLineItem }>()
 );
 
-export const createLineItems = createAction(
-  '[EstimateTakeoff] Create Line Items',
+export const saveLineItemsSuccess = createAction(
+  '[EstimateTakeoff] Save Line Item Success',
   props<{ lineItems: EstimateLineItem[] }>()
 );
 
-export const createLineItemsSuccess = createAction(
-  '[EstimateTakeoff] Create Line Items Success',
-  props<{ lineItems: EstimateLineItem[] }>()
-);
-
-export const addAssemblyComponentItem = createAction(
-  '[EstimateTakeoff] Add an Assembly Component Item',
-  props<{ updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType } }>()
-);
-
-export const deleteAssemblyComponentItem = createAction(
-  '[EstimateTakeoff] Delete Assembly Component Item',
-  props<{ updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType } }>()
-);
-
-export const updateAssemblyComponentItem = createAction(
-  '[EstimateTakeoff] Update Assembly Component Item',
-  props<{ updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType } }>()
-);
-
-export const saveLineItemsBySagaSuccess = createAction(
-  '[EstimateTakeoff] Save Line Item By Saga Success',
-  props<{ lineItems: EstimateLineItem[] }>()
-);
-
-export const saveTakeoffBySagaError = createAction('[EstimateTakeoff] Save Takeoff By Saga Error');
-
-export const initializeStateForSagaTakeoff = createAction('[EstimateTakeoff] Initialize State For Saga Takeoff');
-
-export const retryStateForSagaTakeoff = createAction('[EstimateTakeoff] Retry State For Saga Takeoff');
+export const saveTakeoffError = createAction('[EstimateTakeoff] Save Takeoff Error');
 
 export const replaceEstimateLineItem = createAction(
   '[EstimateTakeoff] Replace Estimate Line Item',
@@ -211,8 +141,6 @@ export const replaceEstimateLineItem = createAction(
 export const replaceEstimateLineItemSuccess = createAction('[EstimateTakeoff] Replace Estimate Line Item Success');
 
 const estimateTakeoffActions = union({
-  calculateAssemblyPriceLaborSuccess,
-  calculateAssemblyPriceLaborFailed,
   clearSelectedLineItem,
   createLineItem,
   createLineItemSuccess,
@@ -229,34 +157,21 @@ const estimateTakeoffActions = union({
   duplicateEstimateLineItem,
   duplicateEstimateLineItemSuccess,
   estimateTakeoffError,
-  graphicalQuantityChanged,
   setSelectedLineItem,
-  setSelectedLineItemMeasureType,
-  updateLineItemQuantities,
-  updateLineItemQuantitiesSuccess,
-  updateSelectedLineItemDescription,
-  updateSelectedLineItemQuantity,
-  updateSelectedAssemblyQuantities,
   updateLineItemQuantity,
+  updateLineItemQuantitiesSuccess,
   updateLineItemQuantitySuccess,
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
-  setIsLineItemDescriptionUniqueError,
   resetIsAuditTrailLoaded,
   auditTrailLoadedSuccess,
-  setIsAutoFittingsToggled,
   generateAutoFittingsWithLineItems,
-  createLineItems,
-  createLineItemsSuccess,
-  addAssemblyComponentItem,
-  deleteAssemblyComponentItem,
-  updateAssemblyComponentItem,
-  saveLineItemsBySagaSuccess,
-  saveTakeoffBySagaError,
-  initializeStateForSagaTakeoff,
-  retryStateForSagaTakeoff,
+  saveLineItemsSuccess,
+  saveTakeoffError,
   replaceEstimateLineItem,
-  replaceEstimateLineItemSuccess
+  replaceEstimateLineItemSuccess,
+  setIsLineItemDescriptionUniqueError,
+  updateLineItemQuantities
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

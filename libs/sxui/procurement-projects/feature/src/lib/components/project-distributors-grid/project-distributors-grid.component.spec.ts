@@ -4,7 +4,6 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import * as dialog from 'devextreme/ui/dialog';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService as ProjectFeatureStateServiceInterface } from '../../application-services/state.service';

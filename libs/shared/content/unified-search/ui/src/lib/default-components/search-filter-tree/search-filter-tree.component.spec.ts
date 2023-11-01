@@ -1,0 +1,406 @@
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SearchFilterTreeComponent } from './search-filter-tree.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { FilterCategory } from '../../models/filter-category';
+import { Node } from 'devextreme/ui/tree_list';
+
+describe('SearchFilterTreeComponent', () => {
+  let component: SearchFilterTreeComponent;
+  let fixture: ComponentFixture<SearchFilterTreeComponent>;
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [SearchFilterTreeComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DevextremeTestDoublesModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
+
+  it('should create', () => {
+    fixture = TestBed.createComponent(SearchFilterTreeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component).toBeTruthy();
+  });
+
+  describe('Filters Data source', () => {
+    it('should show the entire list of filters when there are no currently selected categories', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      const filters: FilterCategory[] = [
+        { filterKey: 'parent-filter-id-a', filterHeading: 'category-heading-a', hasChildren: false },
+        { filterKey: 'parent-filter-id-b', filterHeading: 'category-heading-b', hasChildren: false },
+      ];
+      component = fixture.componentInstance;
+      component.filters = filters;
+      fixture.detectChanges();
+
+      const items = [];
+      component.dataSource
+        .store()
+        .load()
+        .then((rows) => items.push(...(rows as FilterCategory[])));
+
+      expect(component.dataSource.store().key()).toEqual('id');
+      expect(items).toEqual(filters);
+      expect(component.expandedNodeKeys.length).toEqual(0);
+    });
+
+    it('should update the selected node keys list with the receiving selectedFilterIds', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key, hasChildren: true };
+          },
+          navigateToRow() {},
+        },
+      };
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [{ filterKey: 'child-filter-id', filterHeading: 'child-heading', hasChildren: true, children: [] }],
+        },
+      ];
+      component.selectedFilterIds = ['parent-filter-id', 'child-filter-id'];
+      fixture.detectChanges();
+
+      expect(component.expandedNodeKeys.length).toEqual(2);
+      expect(component.expandedNodeKeys[0]).toEqual('parent-filter-id');
+      expect(component.expandedNodeKeys[1]).toEqual('child-filter-id');
+    });
+
+    it('should remove the last element from the selected node keys list if the receiving selectedFilterIds has its last item a leaf node (has no children)', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key, hasChildren: false };
+          },
+          navigateToRow() {},
+        },
+      };
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            { filterKey: 'child-filter-id-a', filterHeading: 'child-heading-a', hasChildren: false },
+            { filterKey: 'child-filter-id-b', filterHeading: 'child-heading-b', hasChildren: false },
+          ],
+        },
+      ];
+      component.selectedFilterIds = ['parent-filter-id', 'child-filter-id-a'];
+      fixture.detectChanges();
+
+      expect(component.expandedNodeKeys.length).toEqual(1);
+      expect(component.expandedNodeKeys[0]).toEqual('parent-filter-id');
+    });
+  });
+
+  describe('On Cell Click', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key: key, hasChildren: false };
+          },
+          navigateToRow() {},
+          collapseRow: () => {},
+          expandRow: () => {},
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [{ filterKey: 'child-filter-id', filterHeading: 'child-heading', hasChildren: true, children: [] }],
+        },
+      ];
+    });
+
+    it('should expand the current row on click if is currently collapsed', () => {
+      const expandRowSpy = spyOn(component.treeList.instance, 'expandRow');
+      component.onCellClick({ key: 'child-filter-id' } as Node);
+      fixture.detectChanges();
+
+      expect(expandRowSpy).toHaveBeenCalledOnceWith('child-filter-id');
+    });
+
+    it('should collapse the current row on click if is currently expanded', () => {
+      const collapseRowSpy = spyOn(component.treeList.instance, 'collapseRow');
+      component.onCellClick({ key: 'parent-filter-id' } as Node);
+      fixture.detectChanges();
+
+      expect(collapseRowSpy).toHaveBeenCalledOnceWith('parent-filter-id');
+    });
+
+    it('should emit the expanded node keys list plus current node key if current clicked node has no children', () => {
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [{ filterKey: 'child-filter-id', filterHeading: 'child-heading', hasChildren: false }],
+        },
+      ];
+
+      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      component.onCellClick({ key: 'child-filter-id' } as Node);
+      fixture.detectChanges();
+
+      expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id', 'child-filter-id']);
+    });
+
+    it('should not add again a leaf node if we click on it more than once consecutively', () => {
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [{ filterKey: 'child-filter-id', filterHeading: 'child-heading', hasChildren: false }],
+        },
+      ];
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id'];
+
+      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      component.onCellClick({ key: 'child-filter-id' } as Node);
+      fixture.detectChanges();
+
+      expect(selectionChangedSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('On Row Collapsed', () => {
+    it('should update and emit the expanded node keys list by removing the current node and its descendant nodes', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key: key, parent: { key: 'parent-filter-id' } };
+          },
+          navigateToRow() {},
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-b'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            {
+              filterKey: 'child-filter-id-a',
+              filterHeading: 'child-heading-a',
+              hasChildren: true,
+              children: [
+                { filterKey: 'child-filter-id-b', filterHeading: 'child-heading-b', hasChildren: true, children: [] },
+              ],
+            },
+          ],
+        },
+      ];
+
+      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      component.onRowCollapsed({ key: 'child-filter-id-a' } as Node);
+      fixture.detectChanges();
+
+      expect(component.expandedNodeKeys).toEqual(['parent-filter-id']);
+      expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id']);
+    });
+  });
+
+  describe('On row Expanded', () => {
+    it('should update the expanded node keys list by finding its ancestor and removing the descendant nodes of it', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key: key, parent: { key: 'parent-filter-id' } };
+          },
+          navigateToRow() {},
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-a1'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            {
+              filterKey: 'child-filter-id-a',
+              filterHeading: 'child-heading-a',
+              hasChildren: true,
+              children: [{ filterKey: 'child-filter-id-a1', filterHeading: 'child-heading-a1', hasChildren: true }],
+            },
+            {
+              filterKey: 'child-filter-id-b',
+              filterHeading: 'child-heading-b',
+              hasChildren: false,
+            },
+          ],
+        },
+      ];
+
+      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      fixture.detectChanges();
+
+      expect(component.expandedNodeKeys).toEqual(['parent-filter-id', 'child-filter-id-b']);
+    });
+
+    it('should auto expand single children rows', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return {
+              key: key,
+              parent: { key: 'parent-filter-id' },
+              hasChildren: true,
+              children: [
+                {
+                  key: 'child-filter-id-b1',
+                  parent: { key: key },
+                  hasChildren: false,
+                },
+              ],
+            };
+          },
+          navigateToRow() {},
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-a1'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            {
+              filterKey: 'child-filter-id-a',
+              filterHeading: 'child-heading-a',
+              hasChildren: true,
+              children: [{ filterKey: 'child-filter-id-a1', filterHeading: 'child-heading-a1', hasChildren: true }],
+            },
+            {
+              filterKey: 'child-filter-id-b',
+              filterHeading: 'child-heading-b',
+              hasChildren: true,
+              children: [
+                {
+                  filterKey: 'child-filter-id-b1',
+                  filterHeading: 'child-heading-b1',
+                  hasChildren: false,
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      fixture.detectChanges();
+
+      expect(component.expandedNodeKeys).toEqual(['parent-filter-id', 'child-filter-id-b', 'child-filter-id-b1']);
+    });
+
+    it('should emit the updated expanded node keys list', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key: key, parent: { key: 'parent-filter-id' } };
+          },
+          navigateToRow() {},
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            {
+              filterKey: 'child-filter-id-a',
+              filterHeading: 'child-heading-a',
+              hasChildren: false,
+            },
+            {
+              filterKey: 'child-filter-id-b',
+              filterHeading: 'child-heading-b',
+              hasChildren: false,
+            },
+          ],
+        },
+      ];
+
+      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      fixture.detectChanges();
+
+      expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id', 'child-filter-id-b']);
+    });
+
+    describe('navigateToRow', () => {
+      it('should navigate to last expanded row', fakeAsync(() => {
+        fixture = TestBed.createComponent(SearchFilterTreeComponent);
+        component = fixture.componentInstance;
+        component.treeList = <any>{
+          instance: <any>{
+            getNodeByKey(key: any) {
+              return { key: key, parent: { key: 'parent-filter-id' } };
+            },
+            navigateToRow() {},
+          },
+        };
+        component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-a1'];
+        component.filters = [
+          {
+            filterKey: 'parent-filter-id',
+            filterHeading: 'parent-category-heading',
+            hasChildren: true,
+            children: [
+              {
+                filterKey: 'child-filter-id-a',
+                filterHeading: 'child-heading-a',
+                hasChildren: true,
+                children: [{ filterKey: 'child-filter-id-a1', filterHeading: 'child-heading-a1', hasChildren: true }],
+              },
+              {
+                filterKey: 'child-filter-id-b',
+                filterHeading: 'child-heading-b',
+                hasChildren: false,
+              },
+            ],
+          },
+        ];
+        component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+
+        spyOn(component.treeList.instance, 'navigateToRow');
+
+        component.selectedFilterIds = ['parent-filter-id', 'child-filter-id-b'];
+        tick();
+
+        expect(component.treeList.instance.navigateToRow).toHaveBeenCalledWith('child-filter-id-b');
+      }));
+    });
+  });
+});

@@ -1,4 +1,4 @@
-import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -13,10 +13,10 @@ import {
   AssemblyItemView,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
-import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
+import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
+import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -225,6 +225,30 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([]);
     });
 
+    it('should reselect the dataGrid current selection', () => {
+      const expectedSelection = [{ data: 'Some' }];
+      const topazItems = new Subject<TopazItem[]>();
+      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
+
+      assembliesFacadeStub.assemblyItems$ = of([
+        { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+      ]);
+      assembliesFacadeStub.topazItems$ = topazItems;
+
+      initComponent();
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          selectRows: (param1: any[], param2: any) => Promise.resolve([]),
+        },
+      };
+      spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+      component.onSelectionChanged({ selectedRowsData: expectedSelection });
+
+      topazItems.next([{} as TopazItem]);
+
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledOnceWith(expectedSelection, true);
+    });
+
     describe('Update status Assembly Items Grid', () => {
       it('should stop editing and put status on updateCompleted if no data in the grid has changed', () => {
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
@@ -362,37 +386,6 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-    it('should provide translated tooltip of delete button when row is selected', () => {
-      initComponent();
-      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([
-        { id: '11', topazId: '1' },
-        { id: '11', topazId: '2' },
-      ] as AssemblyItem[]);
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
-
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '11' }] } as any);
-
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.deleteButtonTooltip');
-    });
-
-    it('should provide translated tooltip of delete button when NO row is selected', () => {
-      initComponent();
-      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([{ id: '1' }, { id: '2' }] as AssemblyItem[]);
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
-
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
-
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip');
-    });
-
     it('should provide empty tooltip of delete button when NO rows in grid', () => {
       initComponent();
       (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([] as AssemblyItem[]);
@@ -408,7 +401,7 @@ describe('AssemblyDetailsGridComponent', () => {
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(translateSpy).not.toHaveBeenCalled();
-      expect(result[0]).toEqual('');
+      expect(result[0]).toEqual(undefined);
     });
 
     it('should disabled delete button if NO row is selected', () => {
@@ -479,6 +472,17 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(event.data.quantity.oldValue).toEqual(event.data.quantity.value);
     });
   });
+
+  describe('onEditingStart', () => {
+    it('should call setIsEditingAssemblyItem with true', () => {
+      initComponent();
+
+      component.onEditingStart();
+
+      expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledWith(true);
+    });
+  });
+
   describe('onKeyDown', () => {
     it('should emit a validateAssembly event on KeyDown when the key is Escape', () => {
       initComponent();

@@ -4,6 +4,7 @@ import { StateService } from '@hcworkspace/sxui/manage-contractors/feature';
 import { Observable, of, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { MenuDefinition } from './menu-definition';
+import { SearchStateService } from '@hcworkspace/sxui/search/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +15,11 @@ export class MenuHomeConfig implements OnDestroy {
   menuTopItems: Menu[] = [];
   menuBottomItems: Menu[] = [];
 
-  constructor(private menuDefinition: MenuDefinition, private stateService: StateService) {
+  constructor(
+    private menuDefinition: MenuDefinition,
+    private stateService: StateService,
+    private searchStateService: SearchStateService
+  ) {
     this.getMenuItems();
     this.stateService.isDistributorPortalEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
       const contractorManagement = this.menuDefinition.contractorManagement();
@@ -33,7 +38,12 @@ export class MenuHomeConfig implements OnDestroy {
 
   private getMenuItems() {
     this.menuTopItems.push(this.menuDefinition.projects());
-    this.menuTopItems.push(this.menuDefinition.myOrders());
+    this.menuTopItems.push(this.menuDefinition.myQuotesAndOrders());
+    this.searchStateService.isSearchItemEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((isEnable) => {
+      if (isEnable && this.menuDuplicateChecker(this.menuDefinition.search())) {
+        this.menuTopItems.push(this.menuDefinition.search());
+      }
+    });
     this.menuBottomItems.push(this.menuDefinition.myDistributors());
 
     const menuOptions: MenuOptions = {

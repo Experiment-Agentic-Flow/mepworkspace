@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -69,16 +68,16 @@ describe('AppMenuComponent', () => {
     const component = fixture.componentInstance;
     component.activeMenu = ['menuEstimateTakeoff'];
     component.shouldChangeExpanded = true;
-    component.isSubMenuExpanded = true;
+    component.expandedMenu = 'menu';
 
     const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement');
 
-    component.toggleSubMenu();
+    component.toggleSubMenu('sub-menu');
     fixture.detectChanges();
 
     setTimeout(() => {
       expect(setDefaultActiveElementSpy).toHaveBeenCalled();
-      expect(component.isSubMenuExpanded).toBeFalsy();
+      expect(component.expandedMenu).toBeFalsy();
       done();
     }, 300);
   });
@@ -97,44 +96,44 @@ describe('AppMenuComponent', () => {
       expect(component.element).toEqual(expectedActiveMenu);
     });
 
-    it('should set active element with first value if activeMenu array has two values and the submenu is explanded', () => {
+    it('should set active element with first value if activeMenu array has two values and the submenu is expanded', () => {
       const expectedActiveMenu = document.createElement('menuLabor');
       document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(expectedActiveMenu);
 
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
       component.activeMenu = ['menuLabor', 'menuCloseout'];
-      component.isSubMenuExpanded = true;
+      component.expandedMenu = 'menuCloseout';
 
       component.setDefaultActiveElement();
 
       expect(component.element).toEqual(expectedActiveMenu);
     });
 
-    it('should set active element with second value if activeMenu array has two values and the submenu is not explanded', () => {
+    it('should set active element with second value if activeMenu array has two values and the submenu is not expanded', () => {
       const expectedActiveMenu = document.createElement('menuCloseout');
       document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(expectedActiveMenu);
 
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
       component.activeMenu = ['menuLabor', 'menuCloseout'];
-      component.isSubMenuExpanded = false;
+      component.expandedMenu = undefined;
 
       component.setDefaultActiveElement();
 
       expect(component.element).toEqual(expectedActiveMenu);
     });
 
-    it('should change isSubMenuExpanded if the state notifies that the expanded menu should change', () => {
+    it('should change expandedMenu if the state notifies that the expanded menu should change', () => {
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
       component.activeMenu = ['menuEstimateTakeoff'];
       component.shouldChangeExpanded = true;
-      component.isSubMenuExpanded = true;
+      component.expandedMenu = 'menu';
 
       component.setDefaultActiveElement();
 
-      expect(component.isSubMenuExpanded).toBeFalsy();
+      expect(component.expandedMenu).toBeFalsy();
     });
 
     it('should not set active element if activeItem is undefined', () => {
@@ -158,7 +157,7 @@ describe('AppMenuComponent', () => {
     component.navigateTo(url);
 
     expect(router.navigate).toHaveBeenCalledWith([url]);
-    expect(component.isSubMenuExpanded).toBeFalsy();
+    expect(component.expandedMenu).toBeFalsy();
   });
 
   it('ngOnDestroy should set shouldChangeExpanded to false', () => {
@@ -166,16 +165,26 @@ describe('AppMenuComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     component.ngOnDestroy();
-    expect(component.isSubMenuExpanded).toBeFalsy();
+    expect(component.expandedMenu).toBeFalsy();
   });
 
-  it('toggleSubMenu should toggle isSubMenuExpanded', () => {
+  it('toggleSubMenu should set expandedMenu to the toggled menu if they are different', () => {
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
-    component.isSubMenuExpanded = true;
-    component.toggleSubMenu();
+    component.expandedMenu = 'menu';
+    component.toggleSubMenu('sub-menu');
 
-    expect(component.isSubMenuExpanded).toBeFalsy();
+    expect(component.expandedMenu).toEqual('sub-menu');
+  });
+
+  it('toggleSubMenu should set expandedMenu to undefined if the toggled menu is the same as the expandedMenu', () => {
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    const toggledMenu = 'menu'
+    component.expandedMenu = toggledMenu;
+    component.toggleSubMenu(toggledMenu);
+
+    expect(component.expandedMenu).toBeFalsy();
   });
 
   it('should set clickedInside to true when clickedInside() is called', () => {
@@ -196,18 +205,18 @@ describe('AppMenuComponent', () => {
     expect(component.clickedInside).toBeFalsy();
   });
 
-  it('should set clickedInside to false and isSidebarExpanded to false when clickout() is called and isSidebarExpanded is false and isSubMenuExpanded is true ', () => {
+  it('should set clickedInside to false and isSidebarExpanded to false when clickout() is called and isSidebarExpanded is false and expandedMenu is true ', () => {
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
     component.clickedInside = false;
     component.isSidebarExpanded = false;
-    component.isSubMenuExpanded = true;
+    component.expandedMenu = 'menu';
     component.clickout();
     expect(component.isSidebarExpanded).toBeFalsy();
     expect(component.clickedInside).toBeFalsy();
   });
 
-  it('subMenuNavigateTo should call router navigate and set isSubMenuExpanded to false when isSidebarExpanded is false', () => {
+  it('subMenuNavigateTo should call router navigate and set expandedMenu to false when isSidebarExpanded is false', () => {
     const router = TestBed.inject(Router);
 
     const url = '/estimates';
@@ -217,7 +226,7 @@ describe('AppMenuComponent', () => {
     component.subMenuNavigateTo(url);
 
     expect(router.navigate).toHaveBeenCalledWith([url]);
-    expect(component.isSubMenuExpanded).toBeFalsy();
+    expect(component.expandedMenu).toBeFalsy();
   });
 
   it('should call setDefaultActiveElement when clickout is called', (done) => {
@@ -226,7 +235,7 @@ describe('AppMenuComponent', () => {
     component.activeMenu = ['menuEstimateTakeoff'];
     component.clickedInside = false;
     component.isSidebarExpanded = false;
-    component.isSubMenuExpanded = true;
+    component.expandedMenu = 'menu';
     const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement');
 
     component.clickout();
@@ -234,7 +243,7 @@ describe('AppMenuComponent', () => {
 
     setTimeout(() => {
       expect(setDefaultActiveElementSpy).toHaveBeenCalled();
-      expect(component.isSubMenuExpanded).toBeFalsy();
+      expect(component.expandedMenu).toBeFalsy();
       done();
     }, 300);
   });

@@ -1,0 +1,20 @@
+@import 'trimbleThemes/theme.scss';
+
+.select-drawings-content {
+  height: 400px;
+  position: relative;
+
+  .mep-spinner-background {
+    position: absolute;
+  }
+}
+
+.select-drawings-buttons {
+  display: flex;
+  justify-content: flex-end;
+
+  & .th-button {
+    padding: 0 16px;
+    margin: 16px 0 0 8px;
+  }
+}

@@ -8,7 +8,6 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 export class DrawingRotationComponent implements OnInit {
   @Input() activeDrawing: any;
   @Input() canRotate: boolean;
-  @Input() iconStyle: 'trimble' | 'fa' = 'fa';
   @Output() rotationChangedEvent = new EventEmitter<number>();
   @Input() stackVertical: boolean;
   constructor(private drawingsFacade: DrawingsFacade) {}

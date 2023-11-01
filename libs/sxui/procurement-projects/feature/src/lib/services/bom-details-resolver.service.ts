@@ -2,14 +2,14 @@ import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { Injectable } from "@angular/core";
-import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from "@angular/router";
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from "@angular/router";
 import { SxuiProjectsActions, SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 
 @Injectable({
   providedIn: 'root'
 })
 
-export class BomDetailsResolverService implements Resolve<boolean> {
+export class BomDetailsResolverService  {
   constructor(private projectsFacade: SxuiProjectsFacade, private actions$: Actions) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {

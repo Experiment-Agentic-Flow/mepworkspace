@@ -3,7 +3,7 @@ Feature: Favourites_TakeOff
 Scenario: Create a Favorite item and take off
 
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates an item in an item list
+  When the estimator creates a count based item in an item list
   And the estimator adds the item to the favourites list from Item Library
   And the estimator take off a favorite item
   Then the favorite item is displayed in the audit trail
@@ -37,7 +37,7 @@ Examples:
 Scenario: Create a length based item in the favorites and take off
 
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates a Length Based item in an item list
+  When the estimator creates a length based item in an item list
   And the estimator adds the item to the favourites list from Item Library
   And the estimator take off a favorite item
   Then the Length Based item is displayed in the audit trail

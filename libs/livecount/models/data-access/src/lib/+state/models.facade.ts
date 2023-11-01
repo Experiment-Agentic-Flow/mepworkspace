@@ -1,0 +1,41 @@
+import { Injectable } from '@angular/core';
+import { Store, select } from '@ngrx/store';
+import * as ModelsActions from './models.actions';
+import { ModelsQuery } from './models.selectors';
+import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ModelsFacade {
+  models$ = this.store.pipe(select(ModelsQuery.getAllModels));
+  modelsLoaded$ = this.store.pipe(select(ModelsQuery.getModelsLoaded));
+  modelsLoadError$ = this.store.pipe(select(ModelsQuery.getModelsLoadError));
+  selectedConnectFileId$ = this.store.select(ModelsQuery.getSelectedConnectFileId);
+
+  constructor(private store: Store<any>) {}
+
+  loadModels(psetParams: PsetParams) {
+    this.store.dispatch(ModelsActions.loadModels({ psetParams }));
+  }
+
+  addModel(model: Model3D) {
+    this.store.dispatch(ModelsActions.addModel({ model }));
+  }
+
+  updateModel(model: Model3D) {
+    this.store.dispatch(ModelsActions.updateModel({ model }));
+  }
+
+  selectedModel(connectFileId: string) {
+    this.store.dispatch(ModelsActions.selectedModel({ connectFileId }));
+  }
+
+  clearSelectedModel() {
+    this.store.dispatch(ModelsActions.clearSelectedModel());
+  }
+
+  deleteModel(model: Model3D) {
+    this.store.dispatch(ModelsActions.deleteModel({ model }));
+  }
+}

@@ -1,5 +1,6 @@
 {
   "name": "hcui-content-provider-luckins-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/content-provider/luckins/model/src",
   "prefix": "mep",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/hcui/content-provider/luckins/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/content-provider/luckins/model/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-content-provider-luckins-model"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-content-provider-luckins-model"]
     }
   },
   "generators": {

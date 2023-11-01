@@ -17,6 +17,8 @@ import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src
 import { BehaviorSubject } from 'rxjs';
 import { StorageService } from 'apps/analytics-portal/src/app/services/storage.service';
 import { MockStorageService } from 'apps/analytics-portal/src/testing/mocks/mock-storage.service';
+import { MockCustomerService } from '../../../testing/mocks/mock-customer.service';
+import { CustomerService } from '../../services/customer.service';
 
 describe('AuthGuard', () => {
     let authenticationGuard: AuthenticationGuard;
@@ -59,7 +61,8 @@ describe('AuthGuard', () => {
                 { provide: UserService, useClass: MockUserService},
                 { provide: ModalService, useClass: MockModalService},
                 { provide: ProfilesService, useClass: MockProfilesService},
-                { provide: StorageService, useClass: MockStorageService}
+                { provide: StorageService, useClass: MockStorageService},
+                { provide: CustomerService, useClass: MockCustomerService}
             ]
         })
         .compileComponents(); // compile template and css

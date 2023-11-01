@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, 
 import { WbsAttribute } from '../models/wbs-attribute';
 import { WbsDto, WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { ChangeType, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 import { Subscription } from "rxjs";
@@ -31,7 +31,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
   private _selectedTakeoffItem: AddEstimateTakeoffItem[] = [];
   
   @Input() isTextFieldFocus : boolean = false;
-  @Input() set set_selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
+  @Input("selectedTakeoffItems") set set_selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this.setSelectedTakeoffItems(items);
   }  
     
@@ -160,19 +160,24 @@ export class AttributeComponent implements OnInit, OnDestroy {
     }
   }
   
-  wbsHierarchyNotifierItemsUpdated(changeType: ChangeType, wbsHierarchyId: string, fieldName?: string, oldValue?: any, newValue?: any) {
+  wbsHierarchyNotifierItemsUpdated(changeType: ChangeType, wbsHierarchyId: string, fieldName?: string, oldValue?: any, newValue?: any): boolean {
+    let updated = false;
     if (this.attribute.wbsHierarchy.id === wbsHierarchyId) {
       if (changeType == ChangeType.Update && fieldName == FieldPath.nameof<WbsHierarchy>('name')) {
         const oldWbsName = oldValue;
         const newWbsName = newValue;
         if (oldWbsName != newWbsName) {
           this.attribute.wbsHierarchy.name = newWbsName;
+          updated = true;
         }
       }
     }    
+
+    return updated;
   }
 
-  wbsTypeNotifierItemsUpdated(changeType: ChangeType, wbsTypeId: string, fieldName?: string, oldValue?: any, newValue?: any) {
+  wbsTypeNotifierItemsUpdated(changeType: ChangeType, wbsTypeId: string, fieldName?: string, oldValue?: any, newValue?: any): boolean {
+    let updated = false;
     let wbsTypeOrHierarchy: {id: string, name: string};
     if (this.attribute.wbsHierarchy.id === wbsTypeId)
       wbsTypeOrHierarchy = this.attribute.wbsHierarchy;
@@ -185,12 +190,16 @@ export class AttributeComponent implements OnInit, OnDestroy {
         const newWbsName = newValue;
         if (oldWbsName != newWbsName) {
           wbsTypeOrHierarchy.name = newWbsName;
+          updated = true;
         }
       }
     }
+
+    return updated;
   }
 
-  wbsItemNotifierItemsUpdated(changeType: ChangeType, wbsTypeId: string, wbsItemId: string, fieldName?: string, oldValue?: any, newValue?: any) {
+  wbsItemNotifierItemsUpdated(changeType: ChangeType, wbsTypeId: string, wbsItemId: string, fieldName?: string, oldValue?: any, newValue?: any): boolean {
+    let updated = false;
     let wbsItemsList: WbsDto[];
     if (this.attribute.wbsHierarchy.id === wbsTypeId)
       wbsItemsList = this.attribute.wbsItemsList;
@@ -202,6 +211,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
     if (wbsItemsList) {
       if (changeType == ChangeType.Update) {
         if (fieldName && oldValue != newValue) {
+          updated = true;
           wbsItemsList.forEach(wbsItem => {
             if (wbsItem.id === wbsItemId) {
               wbsItem[fieldName] = newValue;
@@ -217,6 +227,8 @@ export class AttributeComponent implements OnInit, OnDestroy {
         }
       }
     }
+
+    return updated;
   }
 
   ngOnInit() {

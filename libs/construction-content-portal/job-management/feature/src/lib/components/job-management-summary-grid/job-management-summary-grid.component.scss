@@ -1,12 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
 #jobSummaryTreeList {
-  max-height: calc(100vh - 40px) !important;
+  max-height: calc(100vh - 72px) !important;
   min-width: 100%;
+  padding: 16px;
+  background-color: $col-white;
 }
 
 .job-management-grid {
-  background-color: $col_gray_12;
   .job-management-header-name {
     font-family: 'Open Sans';
     font-style: normal;
@@ -53,7 +54,8 @@
 
   .dx-treelist-header-panel {
     padding: 5px;
-    background-color: $col_gray_12;
+    background-color: #f5f5f5;
+    border: 1px solid #ddd;
   }
 
   .dx-row {

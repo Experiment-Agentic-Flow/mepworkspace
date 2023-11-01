@@ -1,19 +1,17 @@
 import { Injectable } from '@angular/core';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationBaseFilter,
   AnnotationFilterState,
   AnnotationGroup,
-  AnnotationUser,
+  AnnotationGroupUser,
   DEFAULT_LAYER,
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject } from 'rxjs';
-import { take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -21,18 +19,13 @@ import { StateService } from '../application-services/state.service';
 export class AnnotationFiltersService {
   private filterTakeoffIds: string[] = null;
   private hasAnnotationFiltersInUse: boolean;
-  private isUnlinkedEnabled: boolean;
   private isEstimatingFilteringEnabled: boolean;
 
   constructor(
     private translocoService: TranslocoService,
-    private stateService: StateService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsFacade: AnnotationsFacade
   ) {
-    this.stateService.enableUnlinkedFeature$.pipe(take(1)).subscribe((enableUnlinkedFeature) => {
-      this.isUnlinkedEnabled = enableUnlinkedFeature;
-    });
     this.annotationsFacade.isEstimatingFilteringEnabled$.subscribe((isEstimationFilteringToggled) => {
       this.isEstimatingFilteringEnabled = isEstimationFilteringToggled;
     });
@@ -101,14 +94,12 @@ export class AnnotationFiltersService {
     };
     annotationTypes.push(showNonTakeoff);
 
-    if (this.isUnlinkedEnabled) {
-      const showUnlinked: AnnotationBaseFilter = {
-        id: 'showUnlinked',
-        name: this.translocoService.translate('sharedAnnotations.filters.unlinked'),
-        isChecked: true,
-      };
-      annotationTypes.push(showUnlinked);
-    }
+    const showUnlinked: AnnotationBaseFilter = {
+      id: 'showUnlinked',
+      name: this.translocoService.translate('sharedAnnotations.filters.unlinked'),
+      isChecked: true,
+    };
+    annotationTypes.push(showUnlinked);
 
     const showLinked: AnnotationBaseFilter = {
       id: 'showLinked',
@@ -121,7 +112,7 @@ export class AnnotationFiltersService {
 
   updateAnnotationFilterCategories(annotationGroups: AnnotationGroup[], layers: LayerNode[], reset: boolean) {
     if (annotationGroups) {
-      const foundUsers: AnnotationUser[] = [];
+      const foundUsers: AnnotationGroupUser[] = [];
       const foundLayers: LayerNode[] = [];
       const newStateUsers: AnnotationBaseFilter[] = [];
       const newStateLayers: AnnotationBaseFilter[] = [];

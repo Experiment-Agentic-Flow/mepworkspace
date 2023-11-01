@@ -6,6 +6,7 @@ import { expect } from '@playwright/test';
 import { AppPage } from '../support/app.po';
 import { test } from '../../playwright.base';
 import { ClassNames } from '../support/class-constants';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider';
 
 test.describe('Element Selector advanced tests', () => {
   let pageObject: AppPage;
@@ -13,8 +14,9 @@ test.describe('Element Selector advanced tests', () => {
   const fittingsOpenMode = 'forfittings';
   const localhost = 'http://localhost:4200/';
 
-  test.beforeAll(async ({ url, username, password }) => {
-    pageObject = new AppPage(url, username, password);
+  test.beforeAll(async ({ environment, url}) => {
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
+    pageObject = new AppPage(environment, url);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
   });

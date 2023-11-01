@@ -23,6 +23,10 @@ export const loadFeatureFlagsByGroup = createAction(
   '[License] Load Feature Flags By Group',
   props<{ region: Region }>()
 );
+export const loadFeatureFlagsByGroups = createAction(
+  '[License] Load Feature Flags By Groups',
+  props<{ groups: string[] }>()
+);
 export const loadFeatureFlagsByGroupSuccess = createAction(
   '[License] Load Feature Flags By Group Success',
   props<{ flags: FeatureToggleData }>()

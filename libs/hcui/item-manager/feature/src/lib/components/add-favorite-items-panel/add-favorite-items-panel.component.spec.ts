@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FavoritesService } from '@hcworkspace/hcui/item-manager/data-access';
-import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { AddFavoriteItemsPanelComponent } from './add-favorite-items-panel.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -26,22 +26,18 @@ describe('AddFavoriteItemsPanelComponent', () => {
       assembliesContentProviders$: of(<any>[
         { id: '3', contentSearchConfig: { providerKey: 'assembly1' } },
         { id: '4', contentSearchConfig: { providerKey: 'assembly2' } },
-      ])
+      ]),
     });
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [
-        AddFavoriteItemsPanelComponent,
-        MockComponent(ContentSearchComponent)
-      ],
+      declarations: [AddFavoriteItemsPanelComponent, MockComponent(ContentSearchComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FavoritesService, useFactory: () => MockService(FavoritesService) },
         { provide: StateService, useFactory: () => stateService },
-      ]
-    })
-    .compileComponents();
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -54,7 +50,7 @@ describe('AddFavoriteItemsPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('activeFavoriteToolbarOption input',() => {
+  describe('activeFavoriteToolbarOption input', () => {
     it('should set the active content serach to assemblies when the assemblies tab is open', async () => {
       spyOn(component, 'onActiveToolbarOptionChanged').and.returnValue();
       component.activeFavoriteToolbarOption = FavoriteToolbarOptions.Assemblies;
@@ -78,23 +74,29 @@ describe('AddFavoriteItemsPanelComponent', () => {
     });
   });
 
-  describe('ngOnInit', () =>{
+  describe('ngOnInit', () => {
     it('should set the content search add buttons text', () => {
-     expect(component.contentSearchOptions.actions.addSearchItem.text).toEqual('en.en.itemManagerFeature.favorites.addToListButton');
+      expect(component.contentSearchOptions.actions.addSearchItem.text).toEqual(
+        'en.en.itemManagerFeature.favorites.addToListButton'
+      );
     });
   });
 
   describe('onActiveToolbarOptionChanged', () => {
-
     describe('current tab is library', () => {
       it('should set the content search content providers to the favoriteItemContentProviders', () => {
         component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Library);
 
-        expect(component.contentSearchOptions.providers).toEqual(<any>[ { providerKey: 'library1' },{ providerKey: 'library2' } ]);
+        expect(component.contentSearchOptions.providers).toEqual(<any>[
+          { providerKey: 'library1' },
+          { providerKey: 'library2' },
+        ]);
       });
 
-      [ <any>[ { providerKey: 'library1' },{ providerKey: 'library2' } ], <any>[] ].forEach(providers => {
-        it(`should set showLibrarySearch to ${providers.length > 0} after loading providers: ${JSON.stringify(providers)}`, () => {
+      [<any>[{ providerKey: 'library1' }, { providerKey: 'library2' }], <any>[]].forEach((providers) => {
+        it(`should set showLibrarySearch to ${providers.length > 0} after loading providers: ${JSON.stringify(
+          providers
+        )}`, () => {
           const stateService = TestBed.inject(StateService);
           stateService.favoriteItemsContentProviders$ = of(providers);
 
@@ -102,18 +104,23 @@ describe('AddFavoriteItemsPanelComponent', () => {
 
           expect(component.showLibrarySearch).toEqual(providers.length > 0);
         });
-      })
+      });
     });
 
     describe('current tab is assemblies', () => {
       it('should set the content search content providers to the assembliesContentProviders', () => {
         component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Assemblies);
 
-        expect(component.contentSearchOptions.providers).toEqual(<any>[ { providerKey: 'assembly1' },{ providerKey: 'assembly2' } ]);
+        expect(component.contentSearchOptions.providers).toEqual(<any>[
+          { providerKey: 'assembly1' },
+          { providerKey: 'assembly2' },
+        ]);
       });
 
-      [ <any>[ { providerKey: 'assembly1' },{ providerKey: 'assembly2' } ], <any>[] ].forEach(providers => {
-        it(`should set showAssembliesSearch to ${providers.length > 0} after loading providers: ${JSON.stringify(providers)}`, () => {
+      [<any>[{ providerKey: 'assembly1' }, { providerKey: 'assembly2' }], <any>[]].forEach((providers) => {
+        it(`should set showAssembliesSearch to ${providers.length > 0} after loading providers: ${JSON.stringify(
+          providers
+        )}`, () => {
           const stateService = TestBed.inject(StateService);
           stateService.assembliesContentProviders$ = of(providers);
 
@@ -121,7 +128,7 @@ describe('AddFavoriteItemsPanelComponent', () => {
 
           expect(component.showAssembliesSearch).toEqual(providers.length > 0);
         });
-      })
+      });
     });
   });
 
@@ -131,32 +138,33 @@ describe('AddFavoriteItemsPanelComponent', () => {
       const addfavoriteItemSpy = spyOn(favoritesService, 'addFavoriteListItemFromContentSearch').and.callFake(() => {});
 
       component.selectedFavorite = <any>{
-        id: "123456",
-        items:<any>[{id: "123456"}, {id: "6789474"}]
+        id: '123456',
+        items: <any>[{ id: '123456' }, { id: '6789474' }],
       };
 
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemsAdded$: addItemSubject.asObservable()
-        }
+          searchItemsAdded$: addItemSubject.asObservable(),
+        },
       };
 
       const searchItemAdded = {
         providerKey: '',
-          data: [{
+        data: [
+          {
             id: 'id',
-          }],
-        };
+          },
+        ],
+      };
 
       component.onContentSearchReady(options);
       fixture.detectChanges();
 
-      addItemSubject.next(searchItemAdded)
+      addItemSubject.next(searchItemAdded);
 
-      expect(addfavoriteItemSpy).toHaveBeenCalledWith("123456", searchItemAdded, 2);
+      expect(addfavoriteItemSpy).toHaveBeenCalledWith('123456', searchItemAdded, 2);
     });
   });
-
 });

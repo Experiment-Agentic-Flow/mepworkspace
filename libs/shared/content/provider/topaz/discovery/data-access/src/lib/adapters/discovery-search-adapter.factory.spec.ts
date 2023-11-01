@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DiscoverySearchService } from '../services/discovery-search.service';
 import { DiscoverySearchAdapterFactory } from './discovery-search-adapter.factory';
 import { DiscoverySearchAdapter } from './discovery-search.adapter';
@@ -40,7 +40,7 @@ describe('DiscoverySearchAdapter', () => {
     const searchService = TestBed.inject(DiscoverySearchService);
     const toastService = TestBed.inject(MepToastService);
 
-    const filters = [ { property: 'filter-key', values: ['filter-value'] }];
+    const filters = [{ property: 'filter-key', values: ['filter-value'] }];
     const adapter = subject.createAdapter(filters);
 
     expect(adapter).toEqual(new DiscoverySearchAdapter(searchService, toastService, filters, []));
@@ -51,7 +51,7 @@ describe('DiscoverySearchAdapter', () => {
     const searchService = TestBed.inject(DiscoverySearchService);
     const toastService = TestBed.inject(MepToastService);
 
-    const filters = [ { filterProperty: 'filter-key', filterHeading: 'filter-heading' }];
+    const filters = [{ filterProperty: 'filter-key', filterHeading: 'filter-heading' }];
     const adapter = subject.createAdapter([], filters);
 
     expect(adapter).toEqual(new DiscoverySearchAdapter(searchService, toastService, [], filters));

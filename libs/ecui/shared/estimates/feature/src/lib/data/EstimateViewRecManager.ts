@@ -3,7 +3,7 @@ import { iif, Subject, Subscription } from 'rxjs';
 import { Estimate } from './Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
 import { EstimatingEntity } from './TwineRec';
-import { ConversionUnitKey, CostItem } from './CostItem';
+import { ConversionUnitKey, CostItem, CostItemValueToTextMaps } from './CostItem';
 import { TotalsPageEngine } from './TotalsPageEngine';
 import {
   EstimateComponent,
@@ -23,7 +23,8 @@ import {
   TrackableChange,
   TrackableChangeAddRecord,
   FieldUtils,
-  FormatParse
+  FormatParse,
+  ValueToText
 } from '@hcworkspace/ecui/utils-common';
 import { ViewRec, ViewRecParent, ViewGroupRec, ViewRecGroupType, ViewRow } from '@hcworkspace/ecui/ui-common';
 import { DataType, FormatValue } from '@hcworkspace/ecui/utils-common';
@@ -50,7 +51,8 @@ export class EstimateViewRecManager implements ViewRecManager {
     value: any,
     fieldName: string,
     dataType: DataType,
-    format: string
+    format: string,
+    valueToTextMap: ValueToText[]
   ) => string;
 
   public fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
@@ -107,7 +109,7 @@ export class EstimateViewRecManager implements ViewRecManager {
     this.fieldChangeCheckerRequiresRetotal = (dataItem: EstimatingEntity, fieldName: string) => dataItem.fieldChangeRequiresRecalc(fieldName);
     this.batchChangeBegin = (arg1, arg2) => this.doBatchChangeBegin(arg1, arg2);
     this.batchChangeEnd = (arg1, arg2) => this.doBatchChangeEnd(arg1, arg2);
-    this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString) => this.formatFieldValue(dataItem, value, fieldName, dataType, formatString);
+    this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString, valueToTextMap) => this.formatFieldValue(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
     this.fieldValueStyler = (row, value, fieldName, dataType) => this.styleFieldValue(row, value, fieldName, dataType);
   }
 
@@ -144,7 +146,8 @@ export class EstimateViewRecManager implements ViewRecManager {
     value: any,
     fieldName: string,
     dataType: DataType,
-    formatString: string
+    formatString: string,
+    valueToTextMap: ValueToText[]
   ): string {
     let text: string = undefined;
 
@@ -220,25 +223,32 @@ export class EstimateViewRecManager implements ViewRecManager {
         }
       }
 
-      if (dataType === DataType.Number && this.totalsPageEngine?.isCalculating) {
-          if ((value ?? 0) !== 0 && fieldName.indexOf("gross") >= 0 && this.estimate.showGrossColumnDashesWhileRecalculating)
-              text = FormatParse.getFormattedNumberText(NaN, "");
-      }
+      if (dataType === DataType.Number && EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("costAdjustmentMethod"))) {
+        const vtt = valueToTextMap?.firstOrDefault(vtt => vtt.value === value);
+        if (vtt)
+          text = vtt.text;
+      } else {   
 
-      if (dataItem.hasTakeoffQuantity) {
-        //handle Productivity Unit
-        const conversionUnitName = CostItem.nameof("conversionUnit");
-        if (dataType === DataType.String && EstimateItem.isCostItemFieldName(fieldName, conversionUnitName)) {
-          text = "";
-          const cifn = dataItem.getCostItemAndFieldName(fieldName);
-          if (cifn && cifn.fieldName === conversionUnitName && value != undefined) {
-            if (cifn.costItem && cifn.costItem.costType.hasHours && cifn.costItem.conversion)
-              text = cifn.costItem.conversionUnitText(
-                value,
-                dataItem.takeoffUnit,
-                this.prodUnitHourText,
-                this.prodUnitUnitText
-              );
+        if (dataType === DataType.Number && this.totalsPageEngine?.isCalculating) {
+            if ((value ?? 0) !== 0 && fieldName.indexOf("gross") >= 0 && this.estimate.showGrossColumnDashesWhileRecalculating)
+                text = FormatParse.getFormattedNumberText(NaN, "");
+        }
+
+        if (dataItem.hasTakeoffQuantity) {
+          //handle Productivity Unit
+          const conversionUnitName = CostItem.nameof("conversionUnit");
+          if (dataType === DataType.String && EstimateItem.isCostItemFieldName(fieldName, conversionUnitName)) {
+            text = "";
+            const cifn = dataItem.getCostItemAndFieldName(fieldName);
+            if (cifn && cifn.fieldName === conversionUnitName && value != undefined) {
+              if (cifn.costItem && cifn.costItem.costType.hasHours && cifn.costItem.conversion)
+                text = cifn.costItem.conversionUnitText(
+                  value,
+                  dataItem.takeoffUnit,
+                  this.prodUnitHourText,
+                  this.prodUnitUnitText
+                );
+            }
           }
         }
       }

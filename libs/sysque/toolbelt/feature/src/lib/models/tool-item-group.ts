@@ -1,0 +1,17 @@
+export interface ToolGroup {
+    key: string,
+    keyIcon: string,
+    apps: string[],
+    items: ToolItem[]
+}
+
+export interface ToolItem {
+    itemName: string,
+    itemIcon: string,
+    items: MenuItem[]
+}
+
+export interface MenuItem {
+    itemName: string,
+    itemIcon: string,
+}

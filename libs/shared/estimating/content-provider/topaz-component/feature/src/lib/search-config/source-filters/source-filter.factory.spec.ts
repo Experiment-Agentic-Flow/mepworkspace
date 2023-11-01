@@ -34,6 +34,13 @@ describe('SourceFilterFactory', () => {
       ],
     },
     {
+      provider: TopazComponentProvider.MechanicalNA,
+      expectedFilters: [
+        { property: 'ContinentCode', values: [ContinentCode.NA] },
+        { property: 'TradeDisciplines', values: [TradeDiscipline.Piping, TradeDiscipline.Plumbing] },
+      ],
+    },
+    {
       provider: TopazComponentProvider.MechanicalUK,
       expectedFilters: [
         { property: 'ContinentCode', values: [ContinentCode.EU] },
@@ -53,7 +60,7 @@ describe('SourceFilterFactory', () => {
   it(`should throw an error when no filters have been configured for the given provider`, () => {
     const subject = TestBed.inject(SourceFilterFactory);
     const getFiltersWithError = () => subject.getFilters("unconfigured" as TopazComponentProvider);
-    
+
     expect(getFiltersWithError).toThrowError();
   });
 });

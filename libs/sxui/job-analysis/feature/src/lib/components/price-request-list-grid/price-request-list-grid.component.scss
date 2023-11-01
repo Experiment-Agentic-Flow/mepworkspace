@@ -29,6 +29,8 @@
   }
 
   .dx-template-wrapper {
+    font-size: $font-size-14;
+
     .dx-header-filter-menu {
       .dx-overlay-content {
         padding-bottom: 16px;
@@ -47,9 +49,17 @@
       border-right: 1px solid $col_gray_11;
     }
   }
+
+  .dx-datagrid-header-panel{
+    border-left: 1px solid $col_gray_11;
+    border-right: 1px solid $col_gray_11;
+  }
 }
 
 :host ::ng-deep .price-request-outer-wrapper {
+  padding: 16px;
+  background-color: $col_white;
+  height: calc(100vh - 60px);
   .header {
     font-family: $sans-serif;
     font-style: normal;
@@ -69,6 +79,7 @@
   .header-row {
     padding: 24px 32px;
     background-color: #f1f1f6;
+    border: 1px solid $col_gray_11;;
   }
 
   .margin-right-24 {
@@ -164,11 +175,11 @@
   }
 
   .dx-header-row td {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid-text-content {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
     color: #464b52;
   }
 

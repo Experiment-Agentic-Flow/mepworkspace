@@ -59,7 +59,7 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
 
       spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(
-        of(<PublishItemsForDistributorPricingResponse>{ pricingRequestId : '1' })
+        of(<PublishItemsForDistributorPricingResponse>{ pricingRequestId: '1' })
       );
 
       const effects = TestBed.inject(DistributorPricingEffects);
@@ -115,7 +115,7 @@ describe('DistributorPricingEffects', () => {
       distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       spyOn(distributorPricingService, 'publishDistributors')
-        .withArgs('1', dummyDistributors)
+        .withArgs('1', dummyDistributors, false)
         .and.returnValue(of(true));
       const effects = TestBed.inject(DistributorPricingEffects);
       const emits = [];
@@ -123,7 +123,35 @@ describe('DistributorPricingEffects', () => {
 
       actions$.next(
         DistributorPricingActions.publishDistributors({
-          payload: dummyDistributors,
+          distributors: dummyDistributors,
+          includeAlternates: false,
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsSuccess());
+    });
+
+    it('should emit a success action on publish distributors with accepting alternates got success', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+      ];
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'publishDistributors')
+        .withArgs('1', dummyDistributors, true)
+        .and.returnValue(of(true));
+      const effects = TestBed.inject(DistributorPricingEffects);
+      const emits = [];
+      effects.publishDistributors$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorPricingActions.publishDistributors({
+          distributors: dummyDistributors,
+          includeAlternates: true,
         })
       );
 
@@ -141,7 +169,7 @@ describe('DistributorPricingEffects', () => {
       distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       spyOn(distributorPricingService, 'publishDistributors')
-        .withArgs('1', dummyDistributors)
+        .withArgs('1', dummyDistributors, false)
         .and.returnValue(throwError('Error'));
       const emits = [];
       const effects = TestBed.inject(DistributorPricingEffects);
@@ -149,7 +177,8 @@ describe('DistributorPricingEffects', () => {
 
       actions$.next(
         DistributorPricingActions.publishDistributors({
-          payload: dummyDistributors,
+          distributors: dummyDistributors,
+          includeAlternates: false,
         })
       );
 
@@ -162,16 +191,12 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'applyPricingSelections')
-        .withArgs('1')
-        .and.returnValue(of(true));
+      spyOn(distributorPricingService, 'applyPricingSelections').withArgs('1').and.returnValue(of(true));
       const effects = TestBed.inject(DistributorPricingEffects);
       const emits = [];
       effects.applyPricingSelections$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        DistributorPricingActions.applyPricingSelections()
-      );
+      actions$.next(DistributorPricingActions.applyPricingSelections());
 
       expect(emits[0]).toEqual(DistributorPricingActions.applyPricingSelectionsSuccess());
     });
@@ -182,18 +207,14 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'selectLowestPrice')
-        .withArgs('1')
-        .and.returnValue(of(100));
+      spyOn(distributorPricingService, 'selectLowestPrice').withArgs('1').and.returnValue(of(100));
       const effects = TestBed.inject(DistributorPricingEffects);
       const emits = [];
       effects.selectLowestPrice$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        DistributorPricingActions.selectLowestPrice()
-      );
+      actions$.next(DistributorPricingActions.selectLowestPrice());
 
       expect(emits[0]).toEqual(DistributorPricingActions.selectLowestPriceSuccess({ payload: 100 }));
     });
-  });  
+  });
 });

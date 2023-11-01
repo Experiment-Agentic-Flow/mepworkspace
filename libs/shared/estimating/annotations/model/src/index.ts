@@ -1,25 +1,38 @@
+export * from './lib/client/annotation-base-filter.model';
+export * from './lib/client/annotation-filter-state.model';
+export * from './lib/client/calibration-known-length.model';
+export * from './lib/client/detached-message.model';
+export * from './lib/client/drawing-compare-config';
+export * from './lib/client/drawing-compare-image';
+export * from './lib/client/drawing-compare-mode';
+export * from './lib/client/snackbar-names.enum';
+export * from './lib/client/ungrouped-annotation';
+export * from './lib/client/utils';
+export * from './lib/legacy/legacy-annotation-group.model';
+export * from './lib/legacy/legacy-annotation.model';
+export * from './lib/server/annotation-domain/annotation';
+export * from './lib/server/annotation-domain/annotation-group';
+export * from './lib/server/annotation-domain/annotations/area-takeoff-annotation';
+export * from './lib/server/annotation-domain/annotations/arrow-annotation';
+export * from './lib/server/annotation-domain/annotations/auto-count-takeoff-annotation';
+export * from './lib/server/annotation-domain/annotations/circle-annotation';
+export * from './lib/server/annotation-domain/annotations/common-annotation-props';
+export * from './lib/server/annotation-domain/annotations/dimension-annotation';
+export * from './lib/server/annotation-domain/annotations/freehand-highlighter-annotation';
+export * from './lib/server/annotation-domain/annotations/length-takeoff-annotation';
+export * from './lib/server/annotation-domain/annotations/line-highlighter-annotation';
+export * from './lib/server/annotation-domain/annotations/linked-view-annotation';
+export * from './lib/server/annotation-domain/annotations/manual-count-takeoff-annotation';
+export * from './lib/server/annotation-domain/annotations/note-annotation';
+export * from './lib/server/annotation-domain/annotations/polygon-annotation';
+export * from './lib/server/annotation-domain/annotations/polygon-workspace-annotation';
+export * from './lib/server/annotation-domain/annotations/rectangle-annotation';
+export * from './lib/server/annotation-domain/annotations/rectangular-workspace-annotation';
+export * from './lib/server/annotation-domain/enums/annotation-group-type';
+export * from './lib/server/annotation-domain/enums/annotation-type';
+export * from './lib/server/annotation-domain/enums/circle-style';
+export * from './lib/server/requests/description-by-takeoffIds.model';
+export * from './lib/server/requests/measurement-report-request.model';
+export * from './lib/server/requests/takeoffIds-by-drawingId.model';
+export * from './lib/server/requests/unlink-takeoffId.model';
 export * from './lib/shared-annotations-model.module';
-
-export * from './lib/annotation-base-filter.model';
-export * from './lib/annotation-group.model';
-export * from './lib/annotation.model';
-export * from './lib/annotation-filter-state.model';
-
-export * from './lib/calibration-known-length.model';
-
-export * from './lib/drawing-compare-config';
-export * from './lib/drawing-compare-image';
-export * from './lib/detached-message.model';
-
-export * from './lib/multi-page-run-properties.model';
-export * from './lib/manual-align-mode';
-export * from './lib/drawing-compare-mode';
-
-export * from './lib/takeoffIds-by-drawingId.model';
-export * from './lib/unlink-takeoffId.model';
-export * from './lib/description-by-takeoffIds.model';
-
-export * from './lib/snackbar-names.enum';
-export * from './lib/measurement-report-request.model';
-
-export * from './lib/rename-menu-options.enum';

@@ -1,5 +1,6 @@
 {
   "name": "shared-user-interface-mep-snackbar",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/mep-snackbar/src",
   "prefix": "mep",

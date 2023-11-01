@@ -20,6 +20,17 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
     private By _byFolderNameDisplayed = By.CssSelector("[class=\"folder-text sort-order-1\"]");
+    private By _byGridCatalogueNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byGridItemDecription = By.CssSelector("[data-test-field='description']");
+    private By _byGridItemType = By.CssSelector("[data-test-field='itemType']");
+    private By _byGridLabor = By.CssSelector("[data-test-field='labor']");
+    private By _byGridLaborUnit = By.CssSelector("[data-test-field='laborQuantity']");
+    private By _byGridManufacturer = By.CssSelector("[data-test-field='manufacturer']");
+    private By _byGridMaterial = By.CssSelector("[data-test-field='material']");
+    private By _byGridPrice = By.CssSelector("[data-test-field='price']");
+    private By _byGridPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
+    private By _byGridQuantityIs = By.CssSelector("[data-test-field='quantityIs']");
+    private By _byGridSize = By.CssSelector("[data-test-field='sizeString']");
     private By _byItemDescription = By.Id("txtItemDescription");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
     private By _byItemType = By.CssSelector("ng-select[id='txtItemType'] input[type='text']");
@@ -33,6 +44,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
     private By _byPriceUnit = By.Id("txtPriceQuantity");
     private By _byQuantityIs = By.Id("quantity-is");
+    private By _bySecondItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-2\"]");
     private By _bySizeOne = By.Id("txtSizeOne");
     private By _bySizeThree = By.Id("txtSizeThree");
     private By _bySizeTwo = By.Id("txtSizeTwo");
@@ -42,6 +54,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     #endregion By locators
 
     #region Methods
+
+    public string CatalogNumberDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridCatalogueNumber, index: elementNo);
 
     public void ClickAddNewCustomItemButton() => ActionsHelper.Click(_byCreateNewCustomItembutton);
 
@@ -61,6 +75,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void DoubleClickFolderDisplayed() => ActionsHelper.DoubleClick(_byFolderNameDisplayed);
 
     public void DoubleClickItemListDisplayed() => ActionsHelper.DoubleClick(_byItemListNameDisplayed);
+
+    public void DoubleClickSecondItemListDisplayed() => ActionsHelper.DoubleClick(_bySecondItemListNameDisplayed);
 
     public void EnterCatalogueNumber(string catalogueNumber)
     {
@@ -105,7 +121,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void EnterMaterial(string Material)
     {
       ActionsHelper.Click(_byMaterial);
-      ActionsHelper.SendKeys(_byMaterial, Material + Keys.Tab);
+      ActionsHelper.SendKeys(_byMaterial, Material + Keys.Enter);
     }
 
     public void EnterPrice(string Price)
@@ -137,6 +153,26 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.Clear(_bySizeTwo);
       ActionsHelper.SendKeys(_bySizeTwo, Size);
     }
+
+    public string ItemDescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridItemDecription, index: elementNo);
+
+    public string ItemItemTypeDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridItemType, index: elementNo);
+
+    public string ItemLaborDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridLabor, index: elementNo);
+
+    public string ItemLaborUnitDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridLaborUnit, index: elementNo);
+
+    public string ItemManufacturerDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridManufacturer, index: elementNo);
+
+    public string ItemMaterialDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridMaterial, index: elementNo);
+
+    public string ItemPriceDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridPrice, index: elementNo);
+
+    public string ItemPriceUnitDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridPriceUnit, index: elementNo);
+
+    public string ItemQuantityIsDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridQuantityIs, index: elementNo);
+
+    public string ItemSizeDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridSize, index: elementNo);
 
     public void SelectCountQuantityIs(string CountBasedQuantityIs)
     {

@@ -1,11 +1,11 @@
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { LayerNode } from '../models/layerNode';
-import { LAYERS_FEATURE_KEY, LayersState, LayersPartialState } from './layers.reducer';
+import { LAYERS_FEATURE_KEY, LayersPartialState, LayersState } from './layers.reducer';
 
 // Lookup the 'Layers' feature state managed by NgRx
 const getLayersState = createFeatureSelector<LayersPartialState, LayersState>(LAYERS_FEATURE_KEY);
 
-const getCurrentForestId = createSelector(getLayersState, (state: LayersState) => state.customerForestId);
+const getCurrentForestId = createSelector(getLayersState, (state: LayersState) => state.customerLayerForestId);
 
 const getCurrentTreeId = createSelector(getLayersState, (state: LayersState) => state.estimateTreeId);
 
@@ -21,7 +21,10 @@ const getActiveLayers = createSelector(getAllSortedLayers, (sortedLayers: LayerN
   sortedLayers.filter((layer) => !layer.deleted)
 );
 
-const isPopupVisible = createSelector(getLayersState, (state: LayersState) => state.createLayerPopupVisible);
+const isCreateOrEditLayerPopupVisible = createSelector(
+  getLayersState,
+  (state: LayersState) => state.isCreateOrEditLayerPopupVisible
+);
 
 const isManageLayersVisible = createSelector(getLayersState, (state: LayersState) => state.manageLayersVisible);
 
@@ -45,6 +48,17 @@ const getActiveLayer = createSelector(getLayersState, (state) => {
 
 const getActiveLayerId = createSelector(getActiveLayer, (layer) => layer?.id);
 
+const getLayerTemplates = createSelector(getLayersState, (state) => state.layerTemplates);
+
+const getIsSaveTemplateDialogOpen = createSelector(getLayersState, (state) => state.isSaveTemplateDialogOpen);
+
+const getLayerTemplatesForestId = createSelector(getLayersState, (state) => state.customerLayerTemplateForestId);
+
+const isImportLayerTemplatePopupVisible = createSelector(
+  getLayersState,
+  (state: LayersState) => state.isImportLayerTemplatePopupVisible
+);
+
 export const layersQuery = {
   getLayersState,
   getCurrentForestId,
@@ -52,7 +66,7 @@ export const layersQuery = {
   getCurrentTree,
   getAllSortedLayers,
   getActiveLayers,
-  isPopupVisible,
+  isCreateOrEditLayerPopupVisible,
   isManageLayersVisible,
   isLayerSaveInProgress,
   getSelectedLayerId,
@@ -60,4 +74,8 @@ export const layersQuery = {
   isBusy,
   getActiveLayer,
   getActiveLayerId,
+  getLayerTemplates,
+  getIsSaveTemplateDialogOpen,
+  getLayerTemplatesForestId,
+  isImportLayerTemplatePopupVisible,
 };

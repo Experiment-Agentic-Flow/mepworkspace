@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { FmsconnectFacade } from '@hcworkspace/fmsconnect/data-access';
 import { ExplorerConfig } from '@hcworkspace/fmsconnect/model';
 
@@ -10,7 +10,7 @@ import { ExplorerConfig } from '@hcworkspace/fmsconnect/model';
  * The purpose of this class is not to block the access to any route, but to
  * store the projectid passed in as an argument to the load url (when the app is called from the desktop app browser)
  */
-export class ProjectIdGuard implements CanActivate {
+export class ProjectIdGuard  {
   public window = window;
   constructor(private fmsconnectFacade: FmsconnectFacade){
     

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { BaseCellTemplateComponent } from './base-cell-template.component';
 
-export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwoCell' | 'precisionThreeCell';
+export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwoCell' | 'precisionThreeCell' | 'imageCell';
 
 @Component({
   selector: 'mep-common-cell-templates',

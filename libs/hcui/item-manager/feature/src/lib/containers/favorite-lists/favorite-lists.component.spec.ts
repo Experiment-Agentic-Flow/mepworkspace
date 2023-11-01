@@ -5,7 +5,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
@@ -17,6 +17,13 @@ import { using } from 'jasmine-test-cases';
 import { Component, Input, Directive } from '@angular/core';
 import { skip, take } from 'rxjs/operators';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { FavoriteListModalComponent } from '../../components/favorite-list-modal/favorite-list-modal.component';
+import { 
+  defaultCreateToolbarItem, 
+  defaultDeleteToolbarItem, 
+  defaultEditToolbarItem, 
+  defaultSecondaryButtonToolbarItem
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({ selector: 'mep-no-items', template: '' })
 class NoItemsStub {
@@ -43,6 +50,7 @@ describe('FavoriteListsComponent', () => {
       }),
       importFavourites$: of(false),
       customerId$: of('testId123'),
+      hvacFeatureEnabled$: of(false)
     };
 
     const favouritesGridConfigStub = {
@@ -53,8 +61,6 @@ describe('FavoriteListsComponent', () => {
           },
           scrolling: {
             showScrollbar: '',
-            rowRenderingMode: '',
-            mode: '',
           },
           paging: {
             pageSize: 0,
@@ -62,6 +68,10 @@ describe('FavoriteListsComponent', () => {
           remoteOperations: false,
           wordWrapEnabled: true,
           hoverStateEnabled: false,
+          toolbarOptions: {
+            visible: false,
+            elementAttr: {},
+          },
         };
       },
     };
@@ -112,6 +122,7 @@ describe('FavoriteListsComponent', () => {
         FavoriteListsComponent,
         ItemManagerModalComponent,
         MockComponent(MEPGridComponent),
+        MockComponent(FavoriteListModalComponent),
         UniqueItemNameStubDirective,
         NoItemsStub,
         MepSpinnerDirectiveStub,
@@ -170,43 +181,60 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should set the gridoptions', () => {
-      const gridConfigFactory = TestBed.inject(FavouritesGridConfig);
-      spyOn(gridConfigFactory, 'getGridOptions').and.returnValue(<any>{
-        editing: {
-          mode: '',
-        },
-        scrolling: {
-          showScrollbar: '',
-          rowRenderingMode: '',
-          mode: '',
-        },
-        paging: {
-          pageSize: 0,
-        },
-        remoteOperations: false,
-        wordWrapEnabled: true,
-        hoverStateEnabled: false,
-      });
+      const translocoStub = TestBed.inject(TranslocoService);
+      fixture.detectChanges();
 
-      TestBed.createComponent(FavoriteListsComponent);
-      expect(gridConfigFactory.getGridOptions).toHaveBeenCalled();
-      expect(component.gridOptions).toEqual(<any>{
-        editing: {
-          mode: 'cell',
-        },
-        scrolling: {
-          showScrollbar: 'onHover',
-          rowRenderingMode: '',
-          mode: '',
-        },
-        paging: {
-          pageSize: 100,
-        },
-        remoteOperations: true,
-        wordWrapEnabled: false,
-        hoverStateEnabled: true,
-        onRowDblClick: component.onRowDblClick,
-      });
+      expect(component.gridOptions).toEqual(
+        jasmine.objectContaining({
+          editing: {
+            mode: 'cell',
+          },
+          scrolling: {
+            showScrollbar: 'onHover',
+          },
+          paging: {
+            pageSize: 100,
+          },
+          remoteOperations: true,
+          wordWrapEnabled: false,
+          hoverStateEnabled: true,
+          onRowDblClick: component.onRowDblClick,
+          toolbarOptions: {
+            visible: true,
+            elementAttr: { id: 'favoriteListsGridToolbar' },
+            items: [
+              {
+                ...defaultDeleteToolbarItem,
+                id: 'deleteFavoriteList',
+                disableItem$: component.menuItemDisabled$,
+                itemClicked: jasmine.any(Function)
+              },
+              {
+                ...defaultEditToolbarItem,
+                id: 'editFavoriteList',
+                disableItem$: component.menuItemDisabled$,
+                itemClicked: jasmine.any(Function)
+              },
+              {
+                ...defaultSecondaryButtonToolbarItem,
+                id: 'importListButton',
+                disableItem$: jasmine.any(Observable),
+                text: translocoStub.translate('toolbarTemplates.importList'),
+                template: 'secondaryButtonAction',
+                hideItem$: component.importFavouritesHidden$,
+                itemClicked: jasmine.any(Function)
+              },
+              {
+                ...defaultCreateToolbarItem,
+                id: 'createFavoriteList',
+                disableItem$: jasmine.any(Observable),
+                text: translocoStub.translate('itemManagerFeature.favorites.createList'),
+                itemClicked: jasmine.any(Function)
+              },
+            ],
+          },
+        })
+      );
     });
 
     it('should set isDataLoaded', () => {
@@ -283,40 +311,38 @@ describe('FavoriteListsComponent', () => {
       ]);
     });
 
-    it('should set hasFavourites to true if the favourites list is greater or equal to one', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.favoriteLists$ = of(<any>[{ id: '12346', industry: 'Electrical' }]);
-      const fixture = TestBed.createComponent(FavoriteListsComponent);
-      const component = fixture.componentInstance;
-      component.hasFavourites = false;
+    it('shouldnt show HVAC in the industry list if the feature flag is false even if a selected industry', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of(<any>{
+        region: 'CA',
+        industry: 'Electrical',
+        selectedIndustries: ['Electrical', 'Mechanical', 'HVAC'],
+      });
 
-      fixture.detectChanges();
+      component.ngOnInit();
 
-      expect(component.hasFavourites).toBe(true);
+      expect(component.industryList).toEqual([
+        { industry: 'Mechanical', localisedIndustry: 'itemManagerFeature.region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'itemManagerFeature.region.electrical' },
+      ]);
     });
 
-    it('should set hasFavourites to false if the favourites list is empty', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.favoriteLists$ = of(<any>[]);
+    it('should show HVAC in the industry list if the feature flag is true and it is a selectedIndustry', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of(<any>{
+        region: 'CA',
+        industry: 'Electrical',
+        selectedIndustries: ['Electrical', 'Mechanical', 'HVAC'],
+      });
+      stateService.hvacFeatureEnabled$ = of(true);
 
-      const fixture = TestBed.createComponent(FavoriteListsComponent);
-      const component = fixture.componentInstance;
-      component.hasFavourites = true;
+      component.ngOnInit();
 
-      fixture.detectChanges();
-      expect(component.hasFavourites).toBe(false);
-    });
-
-    it('should set hasFavourites to false if the favourites list is null', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.favoriteLists$ = of(null);
-
-      const fixture = TestBed.createComponent(FavoriteListsComponent);
-      const component = fixture.componentInstance;
-      component.hasFavourites = true;
-
-      fixture.detectChanges();
-      expect(component.hasFavourites).toBe(false);
+      expect(component.industryList).toEqual([
+        { industry: 'Mechanical', localisedIndustry: 'itemManagerFeature.region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'itemManagerFeature.region.electrical' },
+        { industry: 'HVAC', localisedIndustry: 'itemManagerFeature.region.hvac' },
+      ]);
     });
 
     it('should set gridOptions datasource to the favoriteLists and isDataLoaded to true', () => {
@@ -324,7 +350,6 @@ describe('FavoriteListsComponent', () => {
       itemManagerFacade.favoriteLists$ = of(<any>[{ id: '12346', industry: 'Electrical' }]);
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
-      component.hasFavourites = false;
 
       fixture.detectChanges();
 
@@ -347,7 +372,6 @@ describe('FavoriteListsComponent', () => {
         selectedIndustries: ['Electrical'],
       });
       component.companyRegion = 'UK';
-      component.hasFavourites = false;
 
       fixture.detectChanges();
 
@@ -365,72 +389,11 @@ describe('FavoriteListsComponent', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.companyRegion = 'UK';
-      component.hasFavourites = false;
 
       fixture.detectChanges();
 
       expect(component.isDataLoaded).toBe(true);
       expect(component.gridOptions.dataSource).toEqual(<any>[]);
-    });
-  });
-
-  describe('setToolbarItems', () => {
-    it('should get the seed tooltip for edit if isSeedData is true', () => {
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.selectedFavoriteList = { isSeedData: true } as any;
-
-      component.setToolbarItems();
-
-      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.seed.editItemTooltip');
-    });
-
-    it('should get the non-seed tooltip for edit if isSeedData is false', () => {
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.selectedFavoriteList = { isSeedData: false } as any;
-
-      component.setToolbarItems();
-
-      expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.editItemTooltip');
-    });
-
-    it('should get the seed tooltip for delete if isSeedData is true', () => {
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.selectedFavoriteList = { isSeedData: true } as any;
-
-      component.setToolbarItems();
-
-      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.seed.deleteItemTooltip');
-    });
-
-    it('should get the non-seed tooltip for delete if isSeedData is false', () => {
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.selectedFavoriteList = { isSeedData: false } as any;
-
-      component.setToolbarItems();
-
-      expect(translateSpy).toHaveBeenCalledWith('toolbarTemplates.deleteItemTooltip');
-    });
-
-    it('should set disableItem$ on delete and edit to a reference of menuItemDisabled and to of(false) on add item', (done) => {
-      component.selectedFavoriteList = { isSeedData: true } as any;
-
-      component.setToolbarItems();
-
-      expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
-      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
-
-      component.toolbarItems[2].disableItem$.pipe(take(1)).subscribe((result) => {
-        expect(result).toEqual(false);
-        done();
-      });
     });
   });
 
@@ -480,10 +443,10 @@ describe('FavoriteListsComponent', () => {
       ];
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
 
-      component.addItem('');
+      component.gridOptions.toolbarOptions.items[3].itemClicked(component.addItem('favoriteList'));
 
       expect(component.modalParameters.action).toEqual('create');
-      expect(component.modalParameters.type).toEqual('');
+      expect(component.modalParameters.type).toEqual('favoriteList');
       expect(component.modalParameters.title).toEqual('itemManagerFeature.favorites.createList');
       expect(component.modalParameters.name.label).toEqual('name');
       expect(component.modalParameters.name.placeholder).toEqual('itemManagerFeature.itemManager.namePlaceholder');
@@ -505,33 +468,29 @@ describe('FavoriteListsComponent', () => {
     });
 
     it(`should set companyIndustry to the 1st value in industryList AND not found in local storage`, () => {
-      const appSettingsStateService = TestBed.inject(StateService);
-
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.industryList = [
         { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
         { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
       ];
-      fixture.detectChanges();
-      component.addItem('');
+      component.gridOptions.toolbarOptions.items[3].itemClicked(component.addItem('favoriteList'));
 
       expect(component.companyIndustry).toEqual('Electrical');
     });
 
     it(`should set companyIndustry to the previously used industry`, () => {
-      const appSettingsStateService = TestBed.inject(StateService);
-
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Mechanical');
+      fixture.detectChanges();
       component.industryList = [
         { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
         { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
       ];
-
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Mechanical');
-      fixture.detectChanges();
-      component.addItem('');
+      component.gridOptions.toolbarOptions.items[3].itemClicked(component.addItem('favoriteList'));
 
       expect(component.companyIndustry).toEqual('Mechanical');
     });
@@ -548,7 +507,7 @@ describe('FavoriteListsComponent', () => {
 
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Another');
       fixture.detectChanges();
-      component.addItem('');
+      component.gridOptions.toolbarOptions.items[3].itemClicked(component.addItem('favoriteList'));
 
       expect(component.companyIndustry).toEqual('Electrical');
     });
@@ -567,7 +526,7 @@ describe('FavoriteListsComponent', () => {
         { industry: 'Mechanical', localisedIndustry: 'CVS' },
       ];
 
-      component.editItem();
+      component.gridOptions.toolbarOptions.items[1].itemClicked(component.editItem());
       fixture.detectChanges();
 
       expect(component.modalParameters.action).toEqual('edit');
@@ -727,7 +686,7 @@ describe('FavoriteListsComponent', () => {
       component.selectedFavoriteList = null;
       const deleteSpy = spyOn(dialogService, 'deleteConfirmation');
 
-      component.deleteItem();
+      component.gridOptions.toolbarOptions.items[0].itemClicked(component.deleteItem());
       fixture.detectChanges();
 
       await fixture.whenStable();
@@ -739,7 +698,7 @@ describe('FavoriteListsComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const deleteFavoriteSpy = spyOn(itemManagerFacade, 'deleteFavoriteList');
 
-      component.deleteItem();
+      component.gridOptions.toolbarOptions.items[0].itemClicked(component.deleteItem());
       fixture.detectChanges();
 
       await fixture.whenStable();
@@ -751,7 +710,7 @@ describe('FavoriteListsComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const clearSpy = spyOn(component, 'clearSelectedItem');
 
-      component.deleteItem();
+      component.gridOptions.toolbarOptions.items[0].itemClicked(component.deleteItem());
       fixture.detectChanges();
 
       await fixture.whenStable();
@@ -763,7 +722,7 @@ describe('FavoriteListsComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       const deleteFavoriteSpy = spyOn(itemManagerFacade, 'deleteFavoriteList');
 
-      component.deleteItem();
+      component.gridOptions.toolbarOptions.items[0].itemClicked(component.deleteItem());
       fixture.detectChanges();
 
       await fixture.whenStable();
@@ -775,7 +734,7 @@ describe('FavoriteListsComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       const clearSpy = spyOn(component, 'clearSelectedItem');
 
-      component.deleteItem();
+      component.gridOptions.toolbarOptions.items[0].itemClicked(component.deleteItem());
       fixture.detectChanges();
 
       await fixture.whenStable();
@@ -1072,7 +1031,7 @@ describe('FavoriteListsComponent', () => {
       };
       const clickSpy = spyOn(component.importFilePicker.nativeElement, 'click');
 
-      component.importFiles();
+      component.gridOptions.toolbarOptions.items[2].itemClicked(component.importFiles());
 
       expect(clickSpy).toHaveBeenCalled();
     });
@@ -1526,6 +1485,50 @@ describe('FavoriteListsComponent', () => {
         expect(component.modalHeight).toBeTruthy();
         expect(translateSpy).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('selectedRows should contain the selected row', () => {
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.selectedRows.subscribe(value => emits.push(value));
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      expect(component.selectedRows.getValue()).toEqual([{ id: '1' }] as any);
+    });
+
+    it('selectedRows should be empty if no row selected', () => {
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.selectedRows.subscribe(value => emits.push(value));
+      component.gridOptions.onSelectionChanged({ selectedRowData: [] } as any);
+
+      expect(component.selectedRows.getValue()).toEqual([] as any)
+    });
+  });
+
+  describe('importFavourites FF', () => {
+    it('should show import toolbar if true', () => {
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.importFavouritesHidden$.next(false);
+
+      expect(component.gridOptions.toolbarOptions.items[2].hideItem$).toEqual(new BehaviorSubject<boolean>(false));
+    });
+
+    it('should hide import toolbar if false', () => {
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.importFavouritesHidden$.next(true);
+
+      expect(component.gridOptions.toolbarOptions.items[2].hideItem$).toEqual(new BehaviorSubject<boolean>(true));
     });
   });
 });

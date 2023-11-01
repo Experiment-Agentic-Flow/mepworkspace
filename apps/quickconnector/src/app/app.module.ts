@@ -27,7 +27,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
     BrowserModule,
     TeklamepQuickconnectorShellModule,
     TeklamepSharedErrorModule,
-    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot([], {}),
     EffectsModule.forRoot([]),
     StoreModule.forRoot(
       {},

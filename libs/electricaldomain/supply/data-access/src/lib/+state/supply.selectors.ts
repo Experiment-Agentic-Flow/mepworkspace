@@ -10,8 +10,15 @@ export const fetchedSupply = createSelector(getSupplyState, (state: SupplyState)
 export const fetchedPhaseOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phase);
 export const fetchedFrequencyOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);
 export const isLoaded = createSelector(getSupplyState, (state: SupplyState) => state.loaded);
-export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
 export const fetchedNominalThreePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalThreePhaseVoltage);
 export const fetchedNominalSinglePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalSinglePhaseVoltage);
 export const fetchedPhaseConductorSizingModeOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseConductorSizingMode);
+export const fetchedVoltageDropSettingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.voltageDropSettings);
 export const fetchedNumberInParallelOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.numberInParallel);
+export const fetchedNumberInParallel = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.numberInParallel);
+export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
+export const fetchedPhaseFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseFaultLevels);
+export const fetchedEarthFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.earthFaultLevels);
+
+// "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
+// export const fetchedTnEarthingSettingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.tnEarthingSettings);

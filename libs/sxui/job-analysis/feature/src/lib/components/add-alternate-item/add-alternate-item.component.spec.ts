@@ -5,9 +5,10 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { MockComponent } from 'ng-mocks';
 import { Router } from '@angular/router';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 describe('AddAlternateItemComponent', () => {
   let component: AddAlternateItemComponent;
@@ -16,7 +17,7 @@ describe('AddAlternateItemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
-      declarations: [AddAlternateItemComponent, MockComponent(ContentSearchComponent)],
+      declarations: [AddAlternateItemComponent, MockComponent(ContentSearchComponent), MockComponent(MepBreadcrumbComponent)],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 

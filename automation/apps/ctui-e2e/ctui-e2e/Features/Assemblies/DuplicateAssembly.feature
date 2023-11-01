@@ -2,7 +2,6 @@ Feature: DuplicateAssembly
 
 Duplicate assembly
 
-@Ignore
 Scenario: Duplicate Assembly 
   Given the estimator for <regionIndustry> has logged in
   And the assemblies page has loaded

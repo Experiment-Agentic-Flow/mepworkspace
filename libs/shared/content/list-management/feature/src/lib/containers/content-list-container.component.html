@@ -1,0 +1,24 @@
+<div class="content-search-container">
+  <as-split direction="horizontal" class="horizontal-splitter-container">
+    <as-split-area [size]="25" [minSize]="25">
+      <as-split direction="vertical">
+        <as-split-area>
+          <mep-content-list-tree class="content-list-tree" [categories]="categories"></mep-content-list-tree>
+        </as-split-area>
+      </as-split>
+    </as-split-area>
+
+    <as-split-area [size]="75" [minSize]="25">
+      <mep-content-list-grid
+        (openAddListItem)="onOpenAddListItem()"
+        id="contentListGrid"
+        class="content-list-grid"
+      ></mep-content-list-grid>
+    </as-split-area>
+  </as-split>
+</div>
+<mep-add-list-item
+  [isOpen]="isAddListItemOpened"
+  [searchOptions]="searchOptions"
+  (isClosed)="onCloseAddListItem()"
+></mep-add-list-item>

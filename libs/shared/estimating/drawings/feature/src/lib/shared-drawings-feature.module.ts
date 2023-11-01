@@ -1,4 +1,6 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
@@ -9,9 +11,10 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -20,6 +23,7 @@ import {
   DxCheckBoxModule,
   DxContextMenuModule,
   DxDataGridModule,
+  DxDropDownBoxModule,
   DxFileUploaderModule,
   DxListModule,
   DxLoadIndicatorModule,
@@ -31,22 +35,21 @@ import {
   DxTooltipModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
+import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
-import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
-import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
-import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
-import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
-import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
-import { FileUploadServerlessComponent } from './components/file-upload-serverless/file-upload-serverless.component';
-import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
+import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
+import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
+import { featureScopeFactory } from './transloco.scope';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -57,76 +60,70 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     CommonModule,
     TranslocoModule,
     FormsModule,
+    ScrollingModule,
+    DxButtonModule,
+    DxCheckBoxModule,
+    DxContextMenuModule,
+    DxDataGridModule,
+    DxDropDownBoxModule,
+    DxFileUploaderModule,
+    DxListModule,
     DxLoadIndicatorModule,
-    DxTemplateModule,
     DxPopupModule,
     DxScrollViewModule,
-    DxListModule,
     DxSelectBoxModule,
-    DxButtonModule,
+    DxTemplateModule,
     DxTextBoxModule,
     DxTooltipModule,
     NgbTooltipModule,
-    DxFileUploaderModule,
-    DxCheckBoxModule,
     NgSelectModule,
-    SharedLegacyUtilsCommonModule,
-    DxDataGridModule,
-    SharedUserInterfaceMepGridModule,
-    SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceAutoSelectModule,
     SharedDrawingsUiModule,
     SharedLegacyUiModule,
-    DxContextMenuModule,
+    SharedLegacyUtilsCommonModule,
+    SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceDirectivesModule,
     SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepInfographicModule,
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
+    SharedUserInterfaceMepSpinnerModule,
+    SharedPlatformProjectFilesFeatureModule,
   ],
   declarations: [
-    DrawingScaleComponent,
     DrawingRotationComponent,
-    DrawingListActionsComponent,
-    UniqueDrawingNameValidatorDirective,
-    DrawingListComponent,
-    DrawingListItemComponent,
     DrawingTabComponent,
-    FileUploadServerlessComponent,
     DrawingGridComponent,
-    DrawingSelectComponent,
     DrawingSelectionComponent,
     DrawingComponent,
-    ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    ConnectDrawingsDropdownFoldersComponent,
+    DrawingFolderOptionsComponent,
   ],
   exports: [
-    DrawingScaleComponent,
     DrawingRotationComponent,
-    DrawingListActionsComponent,
-    UniqueDrawingNameValidatorDirective,
-    DrawingListComponent,
     DrawingTabComponent,
-    FileUploadServerlessComponent,
     DrawingGridComponent,
-    DrawingSelectComponent,
     DrawingSelectionComponent,
     DrawingComponent,
-    ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    ConnectDrawingsDropdownFoldersComponent,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
+    DropdownUtilitiesService,
   ],
 })
-export class SharedDrawingsFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedDrawingsFeatureModule {}

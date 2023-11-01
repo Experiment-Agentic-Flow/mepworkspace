@@ -1,8 +1,14 @@
 @import 'trimbleThemes/core/colors.scss';
+
 #estimatesContainer {
-  height: calc(100% - 34px);
-   background-color: $col_white;
-   padding: 16px 16px 0;
+  height: 100%;
+  overflow: hidden;
+  background-color: $col_white;
+  padding: 16px 16px 0;
+
+  &.hasBreadcrumbs {
+    height: calc(100% - 35px);
+  }
 }
 
 .logout-container {

@@ -6,6 +6,7 @@
 
 .item-manager {
   height: 100%;
+  overflow: hidden;
   background-color: $col_white;
 }
 
@@ -71,13 +72,7 @@
 .item-manager-content {
   display: flex;
   width: 100%;
-  height: calc(100% - 56px);
-}
-
-.nav-sidebar {
-  width: 175px;
-  border-right: 1px solid $col_gray_2;
-  height: 100%;
+  height: calc(100% - 72px);
 }
 
 .nav-pane {
@@ -115,5 +110,5 @@
 }
 
 .item-manager-content-item-list {
-  height: calc(100% - 86px);
+  height: calc(100% - 102px);
 }

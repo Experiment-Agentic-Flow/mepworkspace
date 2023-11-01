@@ -13,7 +13,7 @@ namespace MEP.automation.core.Pages
 
     private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byBigOrangerSpinner = By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
-    private By _byContentSearchSpinner = By.CssSelector(".mep-spinner-background[_ngcontent-bjn-c412]");
+    private By _bySpinnerBackground = By.CssSelector(".mep-spinner-background[style='display: block;']");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byWhiteBlueSpinner = By.ClassName("dx-loadpanel-content-wrapper");
 
@@ -21,32 +21,32 @@ namespace MEP.automation.core.Pages
 
     #region Methods
 
-    public void WaitForBigBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
+    public void WaitForBackgroundSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_bySpinnerBackground, maxWaitMs);
 
-    public void WaitForBigBlueSpinnerToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byBigBlueSpinner);
+    public void WaitForBigBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner, maxWaitMs);
 
-    public void WaitForBigOrangerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
-
-    public void WaitForContentSearchSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byContentSearchSpinner);
-
-    public void WaitUntilContentSearchSpinnerToBeVisible()
+    public void WaitForBigBlueSpinnerToBeVisible(double maxWaitMs = Times.ONE_SECOND)
     {
       try
       {
-        WaitHelper.WaitUntilElementIsVisible(_byContentSearchSpinner, Times.TEN_SECONDS);
+        WaitHelper.WaitUntilElementIsVisible(_byBigBlueSpinner, maxWaitMs);
       }
       catch (System.Exception)
       {
-        // do nothing because it does not matter it cannot find the content search spinner
+        // do nothing because it does not matter it cannot find the big blue spinner
         // only that it waits just in case it does appear
       }
     }
 
-    public void WaitForTinyBlueSpinnerToBeVisible()
+    public void WaitForBigOrangerSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner, maxWaitMs);
+
+    public void WaitForTinyBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner, maxWaitMs);
+
+    public void WaitForTinyBlueSpinnerToBeVisible(double maxWaitMs = Times.TEN_SECONDS)
     {
       try
       {
-        WaitHelper.WaitUntilElementIsVisible(_byTinyBlueSpinner, Times.TEN_SECONDS);
+        WaitHelper.WaitUntilElementIsVisible(_byTinyBlueSpinner, maxWaitMs);
       }
       catch (System.Exception)
       {
@@ -55,15 +55,13 @@ namespace MEP.automation.core.Pages
       }
     }
 
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
+    public void WaitForWhiteBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byWhiteBlueSpinner, maxWaitMs);
 
-    public void WaitForWhiteBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byWhiteBlueSpinner);
-
-    public void WaitForWhiteBlueSpinnerToBeVisible()
+    public void WaitForWhiteBlueSpinnerToBeVisible(double maxWaitMs = Times.TEN_SECONDS)
     {
       try
       {
-        WaitHelper.WaitUntilElementIsVisible(_byWhiteBlueSpinner, Times.TEN_SECONDS);
+        WaitHelper.WaitUntilElementIsVisible(_byWhiteBlueSpinner, maxWaitMs);
       }
       catch (System.Exception)
       {

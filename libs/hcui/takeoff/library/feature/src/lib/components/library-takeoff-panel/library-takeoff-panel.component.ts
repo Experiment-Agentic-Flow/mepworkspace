@@ -1,13 +1,13 @@
 import { Component, Input, OnDestroy } from '@angular/core';
-import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { Observable, Subject } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-libary-takeoff-panel',
+  selector: 'mep-library-takeoff-panel',
   templateUrl: './library-takeoff-panel.component.html',
   styleUrls: ['./library-takeoff-panel.component.scss'],
+  providers: [LibraryTakeoffPanelFacade]
 })
 export class LibraryTakeoffPanelComponent implements OnDestroy {
   @Input() isAutoFittingsEnabled = false;
@@ -16,7 +16,7 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
   currency$: Observable<string>;
 
   constructor(
-    private libraryFacade: LibraryTakeoffFacade,
+    private libraryTakeoffPanelFacade: LibraryTakeoffPanelFacade,
     private stateService: HcuiTakeoffLibraryFeatureStateService
   ) {}
 
@@ -25,7 +25,7 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
   }
 
   onTakeoffCommitted() {
-    this.libraryFacade.takeoffComitted();
+    this.libraryTakeoffPanelFacade.takeoffCommitted();
   }
 
   ngOnDestroy() {

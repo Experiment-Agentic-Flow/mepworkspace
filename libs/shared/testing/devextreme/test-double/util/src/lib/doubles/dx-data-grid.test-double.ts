@@ -72,6 +72,10 @@ export class DxDataGridTestDoubleComponent {
     },
     beginUpdate() {},
     endUpdate() {},
+    repaint() {},
+    element() {
+      return { querySelector() {} };
+    },
   };
 
   summary = {};

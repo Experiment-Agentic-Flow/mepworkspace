@@ -22,8 +22,9 @@ export class OrderListGridConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.po,
+      this.columnDefinitions.id,
       this.columnDefinitions.supplier,
+      this.columnDefinitions.type,
       this.columnDefinitions.projectName,
       this.columnDefinitions.bomName,
       this.columnDefinitions.needByDate,

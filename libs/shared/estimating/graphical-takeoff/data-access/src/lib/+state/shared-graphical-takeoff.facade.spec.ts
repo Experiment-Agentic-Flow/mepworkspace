@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { initSharedGraphicalTakeoff } from './shared-graphical-takeoff.actions';
+import { initSharedGraphicalTakeoff, toggleRenameCurrentDrawingForm } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 
 describe('SharedGraphicalTakeoffFacade', () => {
@@ -28,6 +28,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.init();
 
       expect(store.dispatch).toHaveBeenCalledWith(initSharedGraphicalTakeoff());
+    });
+  });
+
+  describe('toggleRenameCurrentDrawingForm', () => {
+    it('should dispatch action to toggle rename current drawing form', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleRenameCurrentDrawingForm(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(toggleRenameCurrentDrawingForm(true));
     });
   });
 });

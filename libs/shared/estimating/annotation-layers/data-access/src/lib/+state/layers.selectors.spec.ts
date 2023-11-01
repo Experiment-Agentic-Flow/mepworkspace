@@ -1,6 +1,10 @@
+import {
+  LayerMetadata,
+  LayerNode,
+  LayerTemplate,
+  LayerTreeResponse,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { layersQuery } from './layers.selectors';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
-import { LayerMetadata, LayerNode } from '../models/layerNode';
 
 describe('Layers Selectors', () => {
   let storeState;
@@ -17,8 +21,8 @@ describe('Layers Selectors', () => {
     storeState = {
       layers: {
         id: 'test-id',
-        customerForestId: 'customer_forest',
-        estimateTreeId: 'customer_tree',
+        customerLayerForestId: 'customer_layer_forest',
+        estimateTreeId: 'customer_layer_tree',
         currentTree: <LayerTreeResponse>{
           forestId: 'f-id',
           name: 'tree-name',
@@ -54,28 +58,32 @@ describe('Layers Selectors', () => {
         ],
         treeLoaded: true,
         nodesLoaded: true,
-        createLayerPopupVisible: false,
+        isCreateOrEditLayerPopupVisible: false,
         manageLayersVisible: false,
         isLayerSaveInProgress: false,
         isLayerDeleteInProgress: false,
         selectedLayerId: null,
         activeLayerId: null,
+        customerLayerTemplateForestId: 'customer_layer_template_forest',
+        layerTemplates: <LayerTemplate[]>[{ name: 'Layer Template 1' }, { name: 'Layer Template 2' }],
+        isSaveTemplateDialogOpen: false,
+        isImportLayerTemplatePopupVisible: false,
       },
     };
   });
 
   describe('Layers Selectors', () => {
-    it('getCurrentForestId() should return the current customer forest id', () => {
+    it('getCurrentForestId() should return the current customer forest id for layers', () => {
       const result = layersQuery.getCurrentForestId(storeState);
-      expect(result).toEqual('customer_forest');
+      expect(result).toEqual('customer_layer_forest');
     });
 
-    it('getCurrentTreeId() should return the current estiamte tree id', () => {
+    it('getCurrentTreeId() should return the current tree id for layers', () => {
       const result = layersQuery.getCurrentTreeId(storeState);
-      expect(result).toEqual('customer_tree');
+      expect(result).toEqual('customer_layer_tree');
     });
 
-    it('getCurrentTree() should return the current estiamte tree id', () => {
+    it('getCurrentTree() should return the current estimate tree id', () => {
       const result = layersQuery.getCurrentTree(storeState);
       const expected = <LayerTreeResponse>{
         forestId: 'f-id',
@@ -134,8 +142,8 @@ describe('Layers Selectors', () => {
       expect(result).toEqual(expected);
     });
 
-    it('isPopupVisible() should return current state of create layer popup dialog', () => {
-      const result = layersQuery.isPopupVisible(storeState);
+    it('isCreateOrEditLayerPopupVisible() should return current state of create layer popup dialog', () => {
+      const result = layersQuery.isCreateOrEditLayerPopupVisible(storeState);
       expect(result).toEqual(false);
     });
 
@@ -217,6 +225,27 @@ describe('Layers Selectors', () => {
       };
       const result = layersQuery.getActiveLayer(storeState);
       expect(result).toEqual(null);
+    });
+
+    it('getLayerTemplatesForestId() should return the current customer forest id for layer templates', () => {
+      const result = layersQuery.getLayerTemplatesForestId(storeState);
+      expect(result).toEqual('customer_layer_template_forest');
+    });
+
+    it('getLayerTemplates() should return the layer templates', () => {
+      const result = layersQuery.getLayerTemplates(storeState);
+      expect(result.length).toBe(2);
+      expect(result[0].name).toBe('Layer Template 1');
+      expect(result[1].name).toBe('Layer Template 2');
+    });
+
+    it('getCreateEditLayerTemplateDialogOpenState() should return the current opening state for create/edit layer template dialog', () => {
+      const result = layersQuery.getIsSaveTemplateDialogOpen(storeState);
+      expect(result).toBeFalse();
+    });
+    it('isImportLayerTemplatePopupVisible() should return the current opening state for import layer template dialog', () => {
+      const result = layersQuery.isImportLayerTemplatePopupVisible(storeState);
+      expect(result).toBeFalse();
     });
   });
 });

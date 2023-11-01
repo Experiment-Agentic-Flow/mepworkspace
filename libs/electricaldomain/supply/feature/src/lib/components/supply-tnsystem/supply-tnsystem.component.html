@@ -1,0 +1,86 @@
+<div *ngIf="phase == Phase.Three; else SinglePhaseTn">
+    <div class="row">
+        <div class="col">
+            <label>Supply Cable:</label>
+        </div>
+        <div class="col">
+            <label>Service Cable:</label>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <input type="radio" [(ngModel)]="tnEarthingSettings!.earthingSupply" name="EarthingSupplyMode" id="rd_dstmain"
+            [value]="earthingSupply.ThreePhaseLowVoltageDistributionMain" 
+            [checked]="earthingSupply.ThreePhaseLowVoltageDistributionMain == tnEarthingSettings!.earthingSupply" (change)="onEarthingSupplyChange()" />
+            <label for="rd_dstmain">{{getEarthingModeOption(earthingSupply.ThreePhaseLowVoltageDistributionMain).displayValue}}</label>
+        </div>
+        <div class="col">
+            <label class="textrightalign">Size</label>
+        </div>
+        <div class="col">
+            <select id='cblSize' name='cableSize' [(ngModel)]="tnEarthingSettings!.cableSize" (change)="onUpdateCableSize()"
+                [disabled]="isCableLengthZero">
+                <option *ngFor="let item of tnEarthingSettingsOptions!.cableSize.availableOptions" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.cableSize">
+                    {{item.displayValue}}
+                </option>    
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <input type="radio" [(ngModel)]="tnEarthingSettings!.earthingSupply" name="EarthingSupplyMode" id="rd_substn"
+            [value]="earthingSupply.ThreePhaseLowVoltageSubStation" 
+            [checked]="earthingSupply.ThreePhaseLowVoltageSubStation == tnEarthingSettings!.earthingSupply" (change)="onEarthingSupplyChange()" />
+            <label for="rd_substn">{{getEarthingModeOption(earthingSupply.ThreePhaseLowVoltageSubStation).displayValue}}</label>
+        </div>
+        <div class="col">
+            <label class="textrightalign">Length</label>
+        </div>
+        <div class="col">
+            <select id='cblLen' name='cableLength' [(ngModel)]="tnEarthingSettings!.cableLength" (change)="onUpdateCableLength()">
+                <option *ngFor="let item of tnEarthingSettingsOptions!.cableLength.availableOptions" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.cableLength">
+                    {{item.displayValue}}
+                </option>    
+            </select>
+        </div>
+    </div>
+</div>
+<ng-template #SinglePhaseTn>
+    <div>
+        <div class="row">
+            <div class="col">
+                <label>Service Cable:</label>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <label class="textrightalign">Type</label>
+            </div>
+            <div class="col">
+                <select id='earSupply' name='earthingSupply' [(ngModel)]="tnEarthingSettings!.earthingSupply" (change)="onEarthingSupplyChange()"
+                [disabled]="isCableLengthZero">
+                    <option *ngFor="let item of getEarthingSupplyAvailableOptions()" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.earthingSupply">
+                        {{item.displayValue}}
+                    </option>    
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <label class="textrightalign">Length</label>
+            </div>
+            <div class="col">
+                <select id='cblLen' name='cableLength' [(ngModel)]="tnEarthingSettings!.cableLength" (change)="onUpdateCableLength()">
+                    <option *ngFor="let item of tnEarthingSettingsOptions!.cableLength.availableOptions" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.cableLength">
+                        {{item.displayValue}}
+                    </option>    
+                </select>
+            </div>
+        </div>
+    </div>
+    <div>
+        <label>NOTE: Calculated values are only valid for supplies up to 100A.</label>
+    </div>
+</ng-template>
+<br/>
+<button type="button" (click)="calcFaultLevelBySupplyParams()" [disabled]="!isApplyFLFromSupplyParams()">Apply</button>

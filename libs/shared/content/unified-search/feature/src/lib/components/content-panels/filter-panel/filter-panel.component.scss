@@ -1,0 +1,23 @@
+@import 'trimbleThemes/theme.scss';
+
+#filter-panel-view {
+  display: flex;
+  height: 100%;
+  font-family: 'Open Sans', Arial, sans-serif;
+  max-width: 100%;
+  background-color: $col_neutral_gray_light;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.panel-content {
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.mep-spinner-background {
+  position: absolute;
+}

@@ -31,11 +31,15 @@ describe('EditComponentService', () => {
       const mockData = subject.mockEditComponentsData(1, 10);
       expect(mockEditComponentsDataSpy).toHaveBeenCalled();
       expect(mockData[0].id).toBeDefined();
-      expect(mockData[0].itemDescription).toBeDefined();
-      expect(mockData[0].manufacturer).toEqual('manufacturer-10-1');
-      expect(mockData[0].catalogNumber).toEqual('EMTELB1-1/2X30-10-1');
-      expect(mockData[0].itemType).toEqual('item-10-1');
-      expect(mockData[0].size).toBeDefined();
+      expect(mockData[0].productName).toEqual('product-10-1');
+      expect(mockData[0].class).toEqual('class-10-1');
+      expect(mockData[0].type).toEqual('type-10-1');
+      expect(mockData[0].manufactureName).toEqual('manufacture-10-1');
+      expect(mockData[0].description).toEqual('description-10-1');
+      expect(mockData[0].componentGroup).toEqual('componentGroup-10-1');
+      expect(mockData[0].continentCode).toEqual('continentCode-10-1');
+      expect(mockData[0].countryCode).toEqual('countryCode-10-1');
+      expect(mockData[0].tradeDiscipline).toEqual('tradeDiscipline-10-1');
     });
   });
 

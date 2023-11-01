@@ -134,12 +134,12 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
-    public List<string> GetReportsData(string role)
+    public List<string> GetReportsData(string reportPage)
     {
       List<string> result;
       ReportsDataRoot rdata = ReadReportsData();
 
-      switch (role)
+      switch (reportPage)
       {
         case "Manufacturer":
         case "ManufacturerBasic":
@@ -151,12 +151,145 @@ namespace analyticsPortal_e2e.Helper
         case "InternalUser":
           result = rdata.ReportsPageTabs.Internaluser;
           break;
+        case "ManufacturerUrls":
+        case "ManufacturerBasicUrls":
+          result = rdata.ReportsPageUrls.Manufacturer;
+          break;
+        case "ContractorUrls":
+          result = rdata.ReportsPageUrls.Contractor;
+          break;
+        case "InternalUserUrls":
+          result = rdata.ReportsPageUrls.Internaluser;
+          break;
         default:
           _output.WriteLine("~~~~ Invalid request for Reports data");
           result = new List<string>();
           break;
       }
       return result;
+    }
+
+    public List<string> GetManufacturerReportsData(string reportName)
+    {
+      List<string> result;
+      var jsondata = File.ReadAllText(@"TestData/ManufacturerReportsData.json");
+      ReportsDataRoot reportsdata = JsonConvert.DeserializeObject<ReportsDataRoot>(jsondata);
+
+      switch (reportName)
+      {
+        case "ItemSearchSummary":
+          result = reportsdata.ItemSearch.SummaryStatistics;
+          break;
+        case "ItemSearchFilters":
+          result = reportsdata.ItemSearch.Filters;
+          break;
+        case "ContentHealthSummary":
+          result = reportsdata.ContentHealth.SummaryStatistics;
+          break;
+        case "ContentHealthFilters":
+          result = reportsdata.ContentHealth.Filters;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid request for Reports data");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
+
+    public List<string> GetInternalUserReportsData(string reportName)
+    {
+      List<string> result;
+      var jsondata = File.ReadAllText(@"TestData/InternalUserReportsData.json");
+      ReportsDataRoot reportsdata = JsonConvert.DeserializeObject<ReportsDataRoot>(jsondata);
+
+      switch (reportName)
+      {
+        case "TCCSummary":
+          result = reportsdata.TrimbleConstructionContent.SummaryStatistics;
+          break;
+        case "TCCFilters":
+          result = reportsdata.TrimbleConstructionContent.Filters;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid request for Reports data");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
+
+    public List<string> GetProfileData(string profile)
+    {
+      List<string> result;
+      var jsondata = File.ReadAllText(@"TestData/MyProfileData.json");
+      MyProfileDataRoot profiledata = JsonConvert.DeserializeObject<MyProfileDataRoot>(jsondata);
+      var test = profile;
+      switch (profile)
+      {
+        case "ChooseCustomerMFG":
+          result = profiledata.ChooseCustomer.Manufacturer;
+          break;
+        case "ChooseCustomerMFGbasic":
+          result = profiledata.ChooseCustomer.ManufacturerBasic;
+          break;
+        case "MyProfileMFG":
+          result = profiledata.MyProfile.Manufacturer;
+          break;
+        case "MyProfileMFGbasic":
+          result = profiledata.MyProfile.ManufacturerBasic;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid request for MyProfile data");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
+
+    public string ReadAlertsDataByKey(string testName, string settingRequested)
+    {
+      AlertsDataRoot adata = JsonConvert.DeserializeObject<AlertsDataRoot>(File.ReadAllText(@"TestData/AlertsData.json"));
+      string result = adata.ItemSearchCount[testName].GetType().GetProperty(settingRequested).GetValue(adata.ItemSearchCount[testName], null).ToString();
+      return result;
+    }
+
+    public Dictionary<string, string> ReadAlertsData(string alertType, string testName)
+    {
+      AlertsDataRoot adata = JsonConvert.DeserializeObject<AlertsDataRoot>(File.ReadAllText(@"TestData/AlertsData.json"));
+      Dictionary<string, string> newDict = new Dictionary<string, string>();
+
+      if(alertType.Contains("ItemSearch"))
+      {
+        newDict.Add("Monitor", adata.ItemSearchCount[testName].Monitor);
+        newDict.Add("Trigger", adata.ItemSearchCount[testName].Trigger);
+        newDict.Add("FilterStates", adata.ItemSearchCount[testName].FilterStates);
+        newDict.Add("FilterCounties", adata.ItemSearchCount[testName].FilterCounties);
+        newDict.Add("FilterCatalogs", adata.ItemSearchCount[testName].FilterCatalogs);
+        newDict.Add("AlertName", adata.ItemSearchCount[testName].AlertName);
+        newDict.Add("NotifEndDate", adata.ItemSearchCount[testName].NotifEnddate);
+        newDict.Add("NotifEmail", adata.ItemSearchCount[testName].NotifEmail);
+      }
+      else if (alertType.Contains("AdClick"))
+      {
+        newDict.Add("Monitor", adata.AdClick[testName].Monitor);
+        newDict.Add("Trigger", adata.AdClick[testName].Trigger);
+        newDict.Add("Ads", adata.AdClick[testName].Ads);
+        newDict.Add("AlertName", adata.AdClick[testName].AlertName);
+        newDict.Add("NotifEndDate", adata.AdClick[testName].NotifEnddate);
+        newDict.Add("NotifEmail", adata.AdClick[testName].NotifEmail);
+      }
+      else
+      {
+        newDict.Add("Monitor", adata.AdImpression[testName].Monitor);
+        newDict.Add("Trigger", adata.AdImpression[testName].Trigger);
+        newDict.Add("Ads", adata.AdImpression[testName].Ads);
+        newDict.Add("AlertName", adata.AdImpression[testName].AlertName);
+        newDict.Add("NotifEndDate", adata.AdImpression[testName].NotifEnddate);
+        newDict.Add("NotifEmail", adata.AdImpression[testName].NotifEmail);
+      }
+
+      return newDict;
     }
   }
 }

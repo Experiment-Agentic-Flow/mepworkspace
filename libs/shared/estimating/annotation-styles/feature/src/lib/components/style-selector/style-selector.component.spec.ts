@@ -10,7 +10,6 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { StyleSelectorComponent } from './style-selector.component';
 
 describe('StyleSelectorComponent', () => {
@@ -21,12 +20,8 @@ describe('StyleSelectorComponent', () => {
 
   beforeEach(async () => {
     stylesFacade = MockService(StylesFacade, {
-      companyStyles$: of(),
-      jobStyles$: of(),
-    });
-
-    const stateService = MockService(StateService, {
-      isIndustrySelectionEnabled$: EMPTY,
+      companyStyles$: EMPTY,
+      jobStyles$: EMPTY,
     });
 
     router = {
@@ -45,7 +40,6 @@ describe('StyleSelectorComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StylesFacade, useValue: stylesFacade },
-        { provide: StateService, useValue: stateService },
         { provide: Router, useValue: router },
       ],
     }).compileComponents();
@@ -64,10 +58,8 @@ describe('StyleSelectorComponent', () => {
 
   describe('ngOnChanges()', () => {
     it('should set _selectedStyle for the input selectedStyle', () => {
-      const COMPANY_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(false);
-      stylesFacade.companyStyles$ = of(COMPANY_STYLES_MOCK);
+      const JOB_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
+      stylesFacade.jobStyles$ = of(JOB_STYLES_MOCK);
 
       createComponent();
       component.selectedStyleId = null;
@@ -86,23 +78,8 @@ describe('StyleSelectorComponent', () => {
     });
   });
 
-  it('setupStyles() should set company styles if industry selection feature is not enabled', () => {
-    const COMPANY_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
-    const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(false);
-    stylesFacade.companyStyles$ = of(COMPANY_STYLES_MOCK);
-
-    fixture = TestBed.createComponent(StyleSelectorComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.filteredStyles).toEqual(COMPANY_STYLES_MOCK);
-  });
-
-  it('setupStyles() should set job styles if industry selection feature is enabled', () => {
+  it('setupStyles() should set job styles', () => {
     const JOB_STYLES_MOCK = <any>[{ id: '1', jobId: 'job-id-1', name: 'job-style-1' }];
-    const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(true);
     stylesFacade.jobStyles$ = of(JOB_STYLES_MOCK);
 
     fixture = TestBed.createComponent(StyleSelectorComponent);
@@ -112,11 +89,33 @@ describe('StyleSelectorComponent', () => {
     expect(component.filteredStyles).toEqual(JOB_STYLES_MOCK);
   });
 
-  it('onStyleSelectionChanged should emit styleSelectionChanged event', () => {
-    createComponent();
-    spyOn(component.styleSelectionChanged, 'emit');
-    component.onStyleSelectionChanged(<any>{ id: 'style1' });
-    expect(component.styleSelectionChanged.emit).toHaveBeenCalledWith('style1');
+  describe('onStyleSelectionChanged', () => {
+    it('should emit styleSelectionChanged event', () => {
+      createComponent();
+      spyOn(component.styleSelectionChanged, 'emit');
+      component.onStyleSelectionChanged(<any>{ id: 'style1' });
+      expect(component.styleSelectionChanged.emit).toHaveBeenCalledWith('style1');
+    });
+
+    it('should lose focus from the input when style selected', () => {
+      createComponent();
+
+      component.searchField = { nativeElement: { blur: jasmine.createSpy() } };
+      component.onStyleSelectionChanged({ id: 'style-id' } as Style);
+
+      expect(component.searchField.nativeElement.blur).toHaveBeenCalled();
+    });
+
+    it('should NOT emit styleSelectionChanged event and NOT lose focus from input when event is not instance of style', () => {
+      createComponent();
+
+      spyOn(component.styleSelectionChanged, 'emit');
+      component.searchField = { nativeElement: { blur: jasmine.createSpy() } };
+      component.onStyleSelectionChanged({} as any);
+
+      expect(component.styleSelectionChanged.emit).not.toHaveBeenCalled();
+      expect(component.searchField.nativeElement.blur).not.toHaveBeenCalled();
+    });
   });
 
   it('should call onManageStyleClicked', () => {
@@ -132,10 +131,8 @@ describe('StyleSelectorComponent', () => {
   });
 
   it('openStyleSelector() should open styleComponent', () => {
-    const COMPANY_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
-    const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(false);
-    stylesFacade.companyStyles$ = of(COMPANY_STYLES_MOCK);
+    const JOB_STYLES_MOCK = <any>[{ id: '1', name: 'company-style-1' }];
+    stylesFacade.jobStyles$ = of(JOB_STYLES_MOCK);
 
     createComponent();
     const styleSpy = spyOn(component.styleComponent, 'open');
@@ -156,10 +153,7 @@ describe('StyleSelectorComponent', () => {
 
   describe('style filtering', () => {
     it('should filter styles based on filter text and return filtered list', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(false);
-
-      stylesFacade.companyStyles$ = of([
+      stylesFacade.jobStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
         { id: 'styleId3', name: 'style3' },
@@ -177,16 +171,13 @@ describe('StyleSelectorComponent', () => {
 
     [null, undefined, ''].forEach((value) => {
       it(`should not filter styles if filter text is ${value === '' ? 'empty string' : value}`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(false);
-
         const stylesArray = [
           { id: 'styleId1', name: 'style1' },
           { id: 'styleId2', name: 'style2' },
           { id: 'styleId3', name: 'style3' },
           { id: 'styleId4', name: 'style4' },
         ] as Style[];
-        stylesFacade.companyStyles$ = of(stylesArray);
+        stylesFacade.jobStyles$ = of(stylesArray);
 
         createComponent();
 
@@ -199,10 +190,7 @@ describe('StyleSelectorComponent', () => {
     });
 
     it('should reset filter when clear is called', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(false);
-
-      stylesFacade.companyStyles$ = of([
+      stylesFacade.jobStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },
         { id: 'styleId3', name: 'style3' },

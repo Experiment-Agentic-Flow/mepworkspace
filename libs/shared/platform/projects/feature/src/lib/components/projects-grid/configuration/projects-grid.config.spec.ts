@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { ProjectsGridColumnDefinition } from './projects-grid-column-definition';
 
 import { ProjectsGridConfig } from './projects-grid.config';
+import { StateService } from '../../../application-services/state.service';
+import { ReplaySubject } from 'rxjs';
 
 describe('ProjectsGridConfig', () => {
   const projectsGridColumnDefinitionMock = {
@@ -31,11 +33,18 @@ describe('ProjectsGridConfig', () => {
     },
   };
 
+  let userIdSubject: ReplaySubject<string> = new ReplaySubject(1);
+
+  const stateServiceStub = {
+    userId$: userIdSubject.asObservable(),
+  } as StateService;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         ProjectsGridColumnDefinition,
         { provide: ProjectsGridColumnDefinition, useValue: projectsGridColumnDefinitionMock },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -68,6 +77,12 @@ describe('ProjectsGridConfig', () => {
       const gridOptions = config.getGridOptions();
 
       expect(gridOptions).toEqual(config.options);
+    });
+
+    it('should provide a storage key for saving grid state that is unique to the user and projects grid', () => {
+      const config = TestBed.inject(ProjectsGridConfig);
+      userIdSubject.next('user-id-1');
+      expect(config.options.stateStoring.storageKey).toEqual('projects-grid-user-state-user-id-1');
     });
   });
 });

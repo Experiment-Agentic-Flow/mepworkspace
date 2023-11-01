@@ -1,7 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, DetachedMessage } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
@@ -11,12 +10,13 @@ import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
+import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
-import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -25,7 +25,7 @@ import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/anno
 })
 export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
-  @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
+  @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   activeDrawing: Drawing = null;
@@ -35,8 +35,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
   drawingChanged = false;
-  drawings$: Observable<any>;
-  drawingAndScale$: Observable<Drawing>;
   private selectedSubJob: SubJob;
 
   filterAndViewsPanelTitleText: string;
@@ -51,7 +49,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     },
   ];
   readonly unsubscribe = new Subject();
-  displayCanvasToolbar = false;
   isScaleNotSetOrIso = true;
 
   constructor(
@@ -70,7 +67,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.startSubscriptions();
-    this.defineObservables();
   }
 
   startSubscriptions() {
@@ -148,36 +144,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
-  }
-
-  defineObservables() {
-    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
-      map(([allDrawings, searchText]) => {
-        let sortedFiltered = [];
-        if (allDrawings && allDrawings.length > 0) {
-          if (searchText === '') {
-            sortedFiltered = allDrawings;
-          } else {
-            sortedFiltered = allDrawings.filter((drawing) =>
-              drawing.name.toLowerCase().includes(searchText.toLowerCase())
-            );
-          }
-        }
-        return sortedFiltered;
-      })
-    );
-
-    this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
-      map(([drawings, oldScales]) => {
-        return drawings.map((drawing) => {
-          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
-            const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
-            return { ...drawing, scale: oldScale };
-          }
-          return drawing;
-        });
-      })
-    );
   }
 
   processCommand(command: CanvasCommand) {

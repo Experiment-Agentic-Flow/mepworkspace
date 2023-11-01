@@ -18,6 +18,7 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   selectedSymbolPointIds$;
   enableAddersElevationFeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
+  enableLayerTemplatesFeature$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   userSettings$: Observable<any>;
@@ -81,6 +82,9 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     );
     this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
+    );
+    this.enableLayerTemplatesFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_LayerTemplates || environmentFeatures.layerTemplates)
     );
     this.isEUContent$ = of(true);
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;

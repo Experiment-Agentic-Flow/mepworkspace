@@ -4,13 +4,13 @@
 
 import {
   Component,
-  Input,
-  TemplateRef,
   ContentChildren,
-  QueryList,
   EventEmitter,
+  Input,
   Output,
-  forwardRef
+  QueryList,
+  TemplateRef,
+  forwardRef,
 } from '@angular/core';
 import { DxPopupComponent } from 'devextreme-angular';
 
@@ -28,17 +28,20 @@ import { DxPopupComponent } from 'devextreme-angular';
   providers: [
     {
       provide: DxPopupComponent,
-      useExisting: forwardRef(() => DxPopupTestDoubleComponent)
-    }
-  ]
+      useExisting: forwardRef(() => DxPopupTestDoubleComponent),
+    },
+  ],
 })
 export class DxPopupTestDoubleComponent {
+  @Input() container: any;
   @Input() title: any;
   @Input() width;
   @Input() height;
+  @Input() maxHeight;
   @Input() showTitle;
   @Input() visible;
   @Input() dragEnabled;
+  @Input() closeOnOutsideClick;
   @Input() hideOnOutsideClick;
   @Input() resizeEnabled;
   @Input() shading;

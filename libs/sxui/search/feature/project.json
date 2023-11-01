@@ -1,0 +1,30 @@
+{
+  "name": "sxui-search-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/search/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxui/search/feature/**/*.ts", "libs/sxui/search/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/search/feature/src/test.ts",
+        "tsConfig": "libs/sxui/search/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/search/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxui-search-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:feature"]
+}

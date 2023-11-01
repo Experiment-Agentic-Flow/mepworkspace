@@ -1,22 +1,10 @@
-<div class="px-0 h-100" id="hvacSearchAndTakeoffContainer">
-  <mep-content-search
+<div id="hvacSearchAndTakeoffContainer">
+  <mep-takeoff-search
     id="hvacTakeoffSearch"
     data-test="hvac-search"
-    [options]="contentSearchOptions"
-    (searchReady)="onContentSearchReady($event)"
-  ></mep-content-search>
+    [providerConfigs]="providerConfigs$ | async"
+    (takeoffClicked)="onTakeoffClicked($event)"
+  ></mep-takeoff-search>
 
-  <mep-takeoff-panel
-    id="hvacTakeoffPanel"
-    [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
-  >
-    <div *mepFormTemplate="let form of 'details'">
-      <div class="theme-form-group">
-        <mep-item-description [description]="description"></mep-item-description>
-      </div>
-      <div class="theme-form-group">
-        <mep-takeoff-measure [takeoffForm]="form"></mep-takeoff-measure>
-      </div>
-    </div>
-  </mep-takeoff-panel>
+  <mep-hvac-takeoff-panel> </mep-hvac-takeoff-panel>
 </div>

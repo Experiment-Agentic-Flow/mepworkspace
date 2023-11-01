@@ -55,12 +55,12 @@ describe('ReportsService', () => {
   });
 
   it('should return an Observable<EmbedReport> getEmbedReport()', () => {
-    service.getEmbedReport(customerId, reportId).subscribe(embedReport => {
+    service.getEmbedReport(reportId).subscribe(embedReport => {
       expect(embedReport).toEqual(expectedEmbedReport);
     });
 
     const req = httpMock.expectOne(
-      service.getUrlForEmbedReport(customerId, reportId)
+      service.getUrlForEmbedReport(reportId)
     );
 
     expect(req.request.method).toBe('GET');
@@ -68,12 +68,12 @@ describe('ReportsService', () => {
   });
 
   it('should return an Observable<EmbedReport> getChildEmbedReport()', () => {
-    service.getChildEmbedReport(customerId, '123', reportId).subscribe(embedReport => {
+    service.getChildEmbedReport( reportId).subscribe(embedReport => {
       expect(embedReport).toEqual(expectedEmbedReport);
     });
 
     const req = httpMock.expectOne(
-      service.getUrlForChildEmbedReport(customerId, '123', reportId)
+      service.getUrlForChildEmbedReport(reportId)
     );
 
     expect(req.request.method).toBe('GET');
@@ -107,7 +107,7 @@ describe('ReportsService', () => {
   });
 
   it('should throw an error if HttpStatus code is not 200', () => {
-    service.getEmbedReport(customerId, reportId).subscribe(
+    service.getEmbedReport(reportId).subscribe(
       () => { },
       errorResponse => {
         expect(errorResponse).toBe(data);
@@ -117,7 +117,7 @@ describe('ReportsService', () => {
     const data = 'Invalid Request';
     const mockErrorResponse = { status: 400, statusText: 'Bad Request' };
     const req = httpMock.expectOne(
-      service.getUrlForEmbedReport(customerId, reportId)
+      service.getUrlForEmbedReport(reportId)
     );
 
     expect(req.request.method).toBe('GET');
@@ -125,16 +125,18 @@ describe('ReportsService', () => {
   });
 
   it('should return correct embed report endpoint url', () => {
-    const url = service.getUrlForEmbedReport(customerId, reportId);
+    const url = service.getUrlForEmbedReport(reportId);
 
     expect(url).toMatch(
-      `/Customers/${customerId}/${reportId}$`
+      `/Customers/${reportId}$`
     );
   });
 
+  /*
   it('should run #getAllReports()', () => {
     const url = service.getAllReports('MANUFACTURER', true);
-  });
+  });*/
+
 
   it('should return correct internal embed report endpoint url', () => {
     const url = service.getUrlForInternalEmbedReport(customerId, reportId, 'Manufacturer');

@@ -12,7 +12,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
@@ -165,7 +165,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   describe('selectedAnnotationGroup$', () => {
     [
       null,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
     ].forEach((annotationGroup) =>
@@ -180,7 +179,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     let mockAnnotationGroup = {
       id: 'ag-123',
-      annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }],
+      annotations: [{ groupType: undefined }],
     } as AnnotationGroup;
 
     it('should select annotation and value when previous annotation group defined and current annotation group undefined', () => {
@@ -276,7 +275,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         };
     messageSpy.and.returnValue(of(message));
     component.estimateItemAddInProgress = true;
-    component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup;
+    component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: undefined }] } as AnnotationGroup;
     component.ngOnInit();
 
     message = {
@@ -386,7 +385,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     sharedTakeoffCalulatorFeatureStateService.annotationsSaved$ = of(mockAnnotationsSaved);
 
     component.takeoffCalculator = new TakeoffCalculatorComponent(translocoService, null, formulaRepository, null, null, null, sharedTakeoffCalulatorFeatureStateService, unitRepositoryStub);
-    component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup;
+    component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: undefined }] } as AnnotationGroup;
 
     const variable = new Variable();
     variable.id = '1';

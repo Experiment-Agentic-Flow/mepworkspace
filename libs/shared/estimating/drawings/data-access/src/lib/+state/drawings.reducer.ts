@@ -7,6 +7,7 @@ import {
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
+import isEqual from 'lodash/isEqual';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -42,7 +43,6 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
-  isDownloadDrawingOverlayInProgress: boolean;
 }
 
 export const initialState: DrawingsState = {
@@ -71,14 +71,23 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
-  isDownloadDrawingOverlayInProgress: false
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
-    // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
     case DrawingsActionTypes.EffectsInit: {
+      // Remove any converting items when ngrx bootstraps
+      // (otherwise stale data may be restored from local storage)
       state = { ...state, busy: false, convertingList: [] };
+
+      // restore initial values for keys that are not already in state
+      // (otherwise state restored from local storage may not contain those properties leading to runtime errors)
+      Object.keys(initialState).forEach((key) => {
+        if (!(key in state)) {
+          state[key] = initialState[key];
+        }
+      });
+
       break;
     }
     case DrawingsActionTypes.SaveDocumentToConvert: {
@@ -425,11 +434,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.EditMultipleDrawingsScaleSuccess:
-    case DrawingsActionTypes.EditMultipleDrawingsScaleError:
-    case DrawingsActionTypes.DownloadDrawingsSuccess:
-    case DrawingsActionTypes.DownloadDrawingsError:
-    case DrawingsActionTypes.DownloadDrawingWithAnnotationsSuccess:
-    case DrawingsActionTypes.DownloadActiveDrawingError: {
+    case DrawingsActionTypes.EditMultipleDrawingsScaleError: {
       state = {
         ...state,
         busy: false,
@@ -529,10 +534,11 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         };
       });
 
+      const drawingsListHasChanges = !isEqual(drawingsList, state.drawingsList);
       state = {
         ...state,
+        drawingsList: drawingsListHasChanges ? drawingsList : state.drawingsList,
         idsOfDrawingsWithAnnotations,
-        drawingsList,
         isLoadDrawingsWithAnnotationsSuccess: true,
       };
       break;
@@ -679,15 +685,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
 
-    case DrawingsActionTypes.DownloadDrawings:
-    case DrawingsActionTypes.DownloadDrawingWithAnnotations: {
-      state = {
-        ...state,
-        busy: true,
-      };
-      break;
-    }
-
     case DrawingsActionTypes.SetDrawingsListFilterText: {
       state = {
         ...state,
@@ -719,12 +716,33 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const overlayList = [...state.drawingOverlayList];
 
       const filteredArray = overlayList.filter((overlay) => {
-        return overlay.initialDrawingId !== action.overlay.initialDrawingId && overlay.revisedDrawingId !== action.overlay.revisedDrawingId;
-      })
+        return (
+          overlay.initialDrawingId !== action.overlay.initialDrawingId &&
+          overlay.revisedDrawingId !== action.overlay.revisedDrawingId
+        );
+      });
 
       state = {
         ...state,
-        drawingOverlayList: [...filteredArray, action.overlay]
+        drawingOverlayList: [...filteredArray, action.overlay],
+      };
+      break;
+    }
+    case DrawingsActionTypes.UpdateDrawingOverlaySuccess: {
+      const overlayList = [...state.drawingOverlayList];
+      const id = action.overlay.id;
+
+      // put the new one back in the same spot (so order does not change)
+      for (let index = 0; index < overlayList.length; ++index) {
+        if (overlayList[index].id === id) {
+          overlayList[index] = action.overlay;
+          break;
+        }
+      }
+
+      state = {
+        ...state,
+        drawingOverlayList: overlayList,
       };
       break;
     }
@@ -755,24 +773,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         drawingOverlayList: [],
       };
-      break;
-    }
-    case DrawingsActionTypes.DownloadDrawingOverlay:
-    case DrawingsActionTypes.DownloadMultipleDrawingOverlays: {
-      state = {
-        ...state,
-        isDownloadDrawingOverlayInProgress: true
-      }
-      break;
-    }
-    case DrawingsActionTypes.DownloadDrawingOverlayError:
-    case DrawingsActionTypes.DownloadDrawingOverlaySuccess:
-    case DrawingsActionTypes.DownloadMultipleDrawingOverlaysError:
-    case DrawingsActionTypes.DownloadMultipleDrawingOverlaysSuccess:   {
-      state = {
-        ...state,
-        isDownloadDrawingOverlayInProgress: false
-      }
       break;
     }
   }

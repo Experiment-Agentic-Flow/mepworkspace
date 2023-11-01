@@ -102,22 +102,6 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { TermsStateService } from './module-services/terms-state.service';
 // import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import {
-  ApplicationSettingsFacade,
-  windowProvider,
-  WindowToken,
-} from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
-import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
-import {
-  NAVIGATION_STATE_SERVICE,
-  SharedApplicationNavigationFeatureModule,
-} from '@hcworkspace/shared/application/navigation/feature';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { gainsightConfig } from './module-configs/gainsight.config';
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
-import { NavigationStateService } from './module-services/navigation-state.service';
-
-import {
   EcuiGraphicalTakeoffFeatureModule,
   StateService as GraphicalTakeoffStateServiceInterface,
 } from '@hcworkspace/ecui/graphical-takeoff/feature';
@@ -130,16 +114,27 @@ import {
   StateService as EcuiSharedTakeoffCalculatorStateServiceInterface,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import {
+  ApplicationSettingsFacade,
+  windowProvider,
+  WindowToken,
+} from '@hcworkspace/shared/application-settings/data-access';
+import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedApplicationNavigationFeatureModule,
+} from '@hcworkspace/shared/application/navigation/feature';
+import {
   SharedCanvasFrameworkFeatureModule,
   StateService as SharedCanvasFrameworkFeatureStateServiceInterface,
 } from '@hcworkspace/shared/canvas-framework/feature';
-import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import {
   LayersStateService as layersStateServiceInterface,
   SharedLayersDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -148,9 +143,9 @@ import {
   SharedAnnotationsFeatureModule,
   StateService as SharedAnnotationsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/feature';
-import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -166,9 +161,10 @@ import {
   StateService as SharedDrawingsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
+import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -178,15 +174,17 @@ import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { annotationsConfig } from './module-configs/annotations.config';
-import { autocountConfig } from './module-configs/autocount.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
+import { gainsightConfig } from './module-configs/gainsight.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { patternConfig } from './module-configs/pattern.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
+import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
 import { EcuiSharedComponentsStateService } from './module-services/ecui-shared-components-state.service';
@@ -196,19 +194,24 @@ import { EcuiSharedTakeoffCalculatorStateService } from './module-services/ecui-
 import { EcuiUiCommonStateService } from './module-services/ecui-shared-ui-common-state.service';
 import { EcuiUtilsCommonStateService } from './module-services/ecui-shared-utils-common-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
+import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
-import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
-import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
+import { SharedQuickcountFeatureStateService } from './module-services/shared-quickcount-feature-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
-import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
+import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
+import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
+import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -250,15 +253,15 @@ const env = browserWindow['__environment'] || {};
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
+    { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
       useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
-      provide: SharedCanvasFrameworkUtilStateServiceInterface,
-      useExisting: SharedCanvasFrameworkUtilStateService,
+      provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
     },
     { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     { provide: EcuiSharedTakeoffCalculatorStateServiceInterface, useExisting: EcuiSharedTakeoffCalculatorStateService },
@@ -284,6 +287,7 @@ const env = browserWindow['__environment'] || {};
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
+    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
     BrowserModule,
@@ -295,7 +299,7 @@ const env = browserWindow['__environment'] || {};
     SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
     SharedFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
-    SharedAutocountDataAccessModule.forRoot(autocountConfig),
+    SharedAutocountDataAccessModule.forRoot(patternConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
@@ -370,6 +374,7 @@ const env = browserWindow['__environment'] || {};
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],
   bootstrap: [AppComponent],
 })

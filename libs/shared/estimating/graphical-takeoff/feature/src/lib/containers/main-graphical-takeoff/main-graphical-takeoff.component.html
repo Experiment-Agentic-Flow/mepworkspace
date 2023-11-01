@@ -2,24 +2,22 @@
   <mep-drawing-tab
     #drawingTab
     *ngFor="let tab of tabs"
-    [drawingsAndScales]="drawingAndScale$ | async"
     [selectedDrawing]="activeDrawing"
-    [isDisabled]="isActiveTakeoff"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-drawing-tab>
+  <mep-detach-primary-drawing-button [activeDrawing]="activeDrawing"></mep-detach-primary-drawing-button>
 </div>
-
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
-  <mep-canvas-toolbar
-    #canvasToolbar
+  <mep-main-graphical-takeoff-toolbar
+    #mainToolbar
     [activeDrawing]="activeDrawing"
     [availableScales]="scales$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing || isReviewOnDrawing"
+    [disabled]="graphicalTakeoffToolsDisabled$ | async"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     [isAutomateTakeoffPanelOpen]="isAutomateTakeoffPanelOpen"
     (toolSelected)="onToolSelected($event)"
@@ -31,7 +29,7 @@
     [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
     mepSpinnerSize="large"
   >
-  </mep-canvas-toolbar>
+  </mep-main-graphical-takeoff-toolbar>
 
   <mep-adder-elevation-pane
     #adderElevationPane
@@ -43,7 +41,34 @@
   </mep-adder-elevation-pane>
 </div>
 
-<div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
+<dx-popup
+  id="renameDrawingMenuDropdown"
+  height="auto"
+  width="auto"
+  #renameDrawingMenuDropdown
+  *ngIf="showRenameCurrentDrawingForm"
+  container="#{{ renameCurrentDrawingToolId }}"
+  [shading]="false"
+  [showCloseButton]="false"
+  [showTitle]="false"
+  [visible]="true"
+  [wrapperAttr]="{ id: 'renameDrawingMenuDropdown', class: 'graphical-takeoff-dialog rename-drawing-menu-dropdown' }"
+>
+  <div *dxTemplate="let data of 'content'">
+    <div *ngIf="showRenameMenu" class="rename-drawing-menu-container">
+      <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
+    </div>
+    <div *ngIf="showManualRename" class="rename-drawing-container">
+      <mep-rename-drawing></mep-rename-drawing>
+    </div>
+  </div>
+</dx-popup>
+
+<div
+  id="calibrationContainer"
+  *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'"
+  [class]="isFilterAndViewsPanelOpen ? 'left-panel-open-calibrate-drawing' : ''"
+>
   <mep-calibrate-drawing-pane
     #calibratePane
     *ngIf="isCalibratePaneVisible"
@@ -60,16 +85,6 @@
     (inputChanged)="onCalibrateInputChanged($event)"
   >
   </mep-calibrate-drawing-pane>
-</div>
-<div *ngIf="showRenameCurrentDrawingForm" id="renameDrawingContainer">
-  <div *ngIf="showRenameMenu; else renameManual" class="rename-drawing-menu-container">
-    <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
-  </div>
-  <ng-template #renameManual>
-    <div class="rename-drawing-container">
-      <mep-rename-drawing></mep-rename-drawing>
-    </div>
-  </ng-template>
 </div>
 <div
   id="takeoffMasterContainer"
@@ -133,7 +148,7 @@
     id="{{ autoCountSearchResultPopupId }}"
     [visible]="isAutoCountSearchResultVisible$ | async"
     [width]="'calc(100% - 56px)'"
-    [height]="'calc(100% - 112px)'"
+    [height]="'calc(100% - 128px)'"
     [showTitle]="false"
     [hideOnOutsideClick]="false"
     (onContentReady)="onContentReady($event)"
@@ -184,7 +199,9 @@
     </mep-canvas-alert>
   </div>
 
-  <mep-link-takeoff class="action-bar"></mep-link-takeoff>
+  <div>
+    <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
+  </div>
 
   <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
 
@@ -220,7 +237,7 @@
     </ng-template>
   </mep-slider-panel>
 
-  <mep-drawing-view-toolbar
+  <mep-canvas-navigation-toolbar
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
@@ -232,7 +249,7 @@
     (filterSelected)="onFilterSelected($event)"
     (viewsSelected)="onViewsSelected($event)"
     (drawingsSelected)="onDrawingsSelected($event)"
-  ></mep-drawing-view-toolbar>
+  ></mep-canvas-navigation-toolbar>
 
   <div id="annotation-flyout-container" [class]="(isAnnotationPropertiesOpen$ | async) ? 'properties-panel-open' : ''">
     <mep-annotation-flyout></mep-annotation-flyout>
@@ -244,7 +261,6 @@
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="this.defaultUserSettings"
     [canvasCommand]="activeCommand"
-    [runValid]="true"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
     (dataChangedEvent)="onDataChanged($event)"
@@ -336,6 +352,7 @@
 <mep-automate-takeoff-side-panel
   [isOpen]="isAutomateTakeoffPanelOpen"
   (automateTakeoffPanelCancelled)="onAutomateTakeoffPanelCancelled()"
+  (automateTakeoffDrawResults)="onDrawQuickCountResults($event)"
 >
 </mep-automate-takeoff-side-panel>
 
@@ -346,6 +363,8 @@
   (currentOverlayChange)="currentOverlayChanged($event)"
 >
 </mep-drawing-compare-side-panel>
+
+<mep-auto-rename-drawings-container></mep-auto-rename-drawings-container>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"
@@ -419,7 +438,7 @@
 ></mep-scale-change-notification-pop-up>
 
 <dx-popup
-  *ngIf="isStylePopupVisible$ | async"
+  *ngIf="isCreateStylePopupVisible$ | async"
   [width]="450"
   [height]="'auto'"
   [showTitle]="true"
@@ -428,7 +447,7 @@
   [hideOnOutsideClick]="false"
   [showCloseButton]="true"
   (onHiding)="onCreateStyleCanceled()"
-  [visible]="isStylePopupVisible$ | async"
+  [visible]="isCreateStylePopupVisible$ | async"
   [mepSpinner]="isStyleSaving$ | async"
   mepSpinnerSize="large"
 >

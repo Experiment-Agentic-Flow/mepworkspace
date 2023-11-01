@@ -3,27 +3,30 @@ import { TranslocoService } from '@ngneat/transloco';
 import { AssemblyMember, AssemblyDto, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { Variable, FormulaTools, Formula, FormulaMetaData} from '@hcworkspace/ecui/shared/formulas/model';
+import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { BsComponentModalComponent, FormulaDefinitionChanges, SuggestionSelection, TextInputLogic, UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 @Component({
   // tslint:disable-next-line: component-selector
-  selector: 'edit-member',
+  selector: 'edit-assembly-member',
   templateUrl: './edit-member.component.html',
   styleUrls: ['./edit-member.component.scss']
 })
-export class EditMemberComponent implements OnInit, OnDestroy {
+export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
   @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
+  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
   @Input() id: string;
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
     this.initializeFromAssemblyMember(event);
   }
-  @Input("variables") set setVariables(event: Variable[]) {
+  @Input("variables") set set_variables(event: Variable[]) {
     this.variables = event;
+    this.formulaForCalculator = this.getFormulaForCalculator();    
   }
   @Input() library: LibraryData;
   @Input("selectGeneralTab") set autoSelectGeneralTab(event: boolean) {
@@ -33,19 +36,20 @@ export class EditMemberComponent implements OnInit, OnDestroy {
   @Input() isAssemblyNameHasError = false;
 
   assemblyMember: AssemblyMember;
-  variables: Variable[];
+  variables: Variable[] = [];
   itemLogic: TextInputLogic = new TextInputLogic();
   itemDescriptionLogic: TextInputLogic = new TextInputLogic();
-
+  formulaForCalculator: Formula;
+  
   showAddItemScreen: boolean;
   attributeWbsTypeIds: string[] = [];
-
 
   backgroundColor = "#FFFFFF";
   itemDescriptionMax = AssemblyDto.constraints.itemDescription.maxLength;
   hasErrorInitially = false;
   setActiveTabIndex = -1;
   units: UnitWithCode[];
+  unitByCodeRepository: RepositoryByKey<UnitWithCode>;
   private _warningMessage: string;
 
   addItemFromDialog: boolean = false;
@@ -54,6 +58,8 @@ export class EditMemberComponent implements OnInit, OnDestroy {
   @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
   private translationLanguageChanged: TranslationLanguageChanged;
+  private testCalculationLabel = "";
+
 
   constructor(
     private translation: TranslocoService,
@@ -63,9 +69,12 @@ export class EditMemberComponent implements OnInit, OnDestroy {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.itemDescriptionLogic.validatorBlur = () => this.validateItemDescriptionBlur();
     this.itemDescriptionLogic.validatorKey = () => this.validateItemDescriptionKey();
+    this.languageChanged();
   }
 
-  languageChanged() {}
+  languageChanged() {
+    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
+  }
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
@@ -74,15 +83,29 @@ export class EditMemberComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.unitRepository.getUnits().subscribe(units => {
       this.units = units;
+      this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
     });
   }
 
+  getFormulaForCalculator() {
+    const formulaForCalculator = new Formula();
+    formulaForCalculator.id = this.assemblyMember.id;
+    formulaForCalculator.formulaDefinition = this.assemblyMember.formulaDefinition;
+    formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);
+    formulaForCalculator.unit = this.assemblyMember.unit;
+    formulaForCalculator.variables = this.variables ? [...this.variables] : [];
+    
+    formulaForCalculator.name = this.testCalculationLabel;
+    return formulaForCalculator;
+  }
+ 
   initializeFromAssemblyMember(assemblyMember: AssemblyMember) {
     this.assemblyMember = assemblyMember;
     this.itemLogic.value = assemblyMember.code ?? "";
     this.itemDescriptionLogic.errorCode = "";
     this._warningMessage = "";
     this.itemDescriptionLogic.setInitialValue(assemblyMember.description);
+    this.formulaForCalculator = this.getFormulaForCalculator();
   }
 
 

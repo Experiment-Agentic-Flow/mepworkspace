@@ -55,6 +55,18 @@ export class SourceFilterFactory {
             values: [TradeDiscipline.Electrical],
           },
         ];
+
+      case TopazComponentProvider.MechanicalNA:
+        return [
+          {
+            property: 'ContinentCode',
+            values: [ContinentCode.NA],
+          },
+          {
+            property: 'TradeDisciplines',
+            values: [TradeDiscipline.Piping, TradeDiscipline.Plumbing],
+          },
+        ];
       default:
         throw new Error(`Unable to provide source filters for the specified provider: ${provider}`);
     }

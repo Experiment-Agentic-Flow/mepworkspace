@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffCustomItemsDataAccessModule } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -13,15 +13,20 @@ import { CustomItemGridConfigFactory } from './components/custom-item-grid/confi
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemsTakeoffDetailComponent } from './components/custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
-import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/custom-items-takeoff.component';
-import { featureScopeLoader, scopeName } from './transloco.scope';
+import { CustomItemsTakeoffSearchComponent } from './components/containers/custom-items-takeoff-search/custom-items-takeoff-search.component';
+import { featureScopeFactory } from './transloco.scope';
 import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
+import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
-    path: 'takeoff',
-    component: CustomItemsTakeoffComponent,
+    path: 'customtakeoff',
+    component: CustomItemsTakeoffSearchComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
 ];
 
@@ -33,15 +38,17 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     TranslocoModule,
     DxDataGridModule,
     SharedUserInterfaceMepGridModule,
-    HcuiTakeoffSharedFeatureModule,
+    HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffCustomItemsDataAccessModule,
     ReactiveFormsModule,
     SharedEstimatingUserInterfaceContentModule,
     TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(takeoffCustomItemsFeatureRoutes),
+    HcuiTakeoffAutomaticFittingsFeatureModule,
+    HcuiWbsFeatureModule,
   ],
   declarations: [
-    CustomItemsTakeoffComponent,
+    CustomItemsTakeoffSearchComponent,
     CustomItemGridComponent,
     CustomItemsTakeoffPanelComponent,
     CreateCustomItemPanelComponent,
@@ -52,13 +59,10 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     CustomItemGridConfigFactory,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
-  exports: [CustomItemsTakeoffComponent, CustomItemGridComponent],
+  exports: [CustomItemsTakeoffSearchComponent, CustomItemGridComponent],
 })
 export class HcuiTakeoffCustomItemsFeatureModule {}

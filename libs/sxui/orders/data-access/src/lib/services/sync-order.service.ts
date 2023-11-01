@@ -7,13 +7,11 @@ import {
   Delivery,
   Distributor,
   OrderLineResponse,
-  OrderLineViewModel,
   OrderResponse,
-  Paginated,
-  Pricing,
   Project,
   PurchaseOrderItem,
   SyncOrder,
+  SyncPricing,
   WorkBreakDown } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
@@ -91,16 +89,16 @@ export class SyncOrderService {
     syncOrder.items[index] = new PurchaseOrderItem();
     syncOrder.items[index].componentName = item.componentName;
     syncOrder.items[index].manufacturerName = item.manufacturerName;
-    syncOrder.items[index].quantity = item.quantity;
-    syncOrder.items[index].totalCost = item.totalCost;
+    syncOrder.items[index].quantity = item.requestPricing.quantity;
+    syncOrder.items[index].totalCost = item.requestPricing.totalPrice;
 
     // Items Pricing Fields
-    syncOrder.items[index].pricing = new Pricing();
+    syncOrder.items[index].pricing = new SyncPricing();
     syncOrder.items[index].pricing.currency = "USD";
-    syncOrder.items[index].pricing.unitPrice = item.unitPrice;
-    syncOrder.items[index].pricing.uom = item.uomQuantity === 1000 ? "M" : item.uomQuantity === 100 ? "C": "E"
-    syncOrder.items[index].pricing.uomQuantity = item.uomQuantity;
-    syncOrder.items[index].pricing.uomType = item.uomQuantity === 1000 ? "M" : item.uomQuantity === 100 ? "C": "E"
+    syncOrder.items[index].pricing.unitPrice = item.requestPricing.unitPrice;
+    syncOrder.items[index].pricing.uom = item.requestPricing.uomQuantity === 1000 ? "M" : item.requestPricing.uomQuantity === 100 ? "C": "E"
+    syncOrder.items[index].pricing.uomQuantity = item.requestPricing.uomQuantity;
+    syncOrder.items[index].pricing.uomType = item.requestPricing.uomQuantity === 1000 ? "M" : item.requestPricing.uomQuantity === 100 ? "C": "E"
 
     // Items WorkBreakDown Fields
     syncOrder.items[index].workBreakDown = new WorkBreakDown();

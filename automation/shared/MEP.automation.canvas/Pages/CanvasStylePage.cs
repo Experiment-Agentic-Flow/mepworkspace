@@ -5,9 +5,10 @@ using System.Linq;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
-  class CanvasStylePage : BasePageModel
+  internal class CanvasStylePage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+
     public CanvasStylePage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
@@ -18,13 +19,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byStyleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
-    public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown, index: 5);
+    public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown, index: 4);
+
     public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
 
-    #endregion
+    #endregion Methods
   }
 }

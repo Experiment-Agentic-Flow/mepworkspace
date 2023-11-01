@@ -19,9 +19,6 @@ import { SandBoxComponent } from "./sandbox.component";
     ],
     exports: [
         SandBoxComponent
-    ],
-    // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
-    entryComponents: [
     ]
 })
 export class SandBoxModule {}

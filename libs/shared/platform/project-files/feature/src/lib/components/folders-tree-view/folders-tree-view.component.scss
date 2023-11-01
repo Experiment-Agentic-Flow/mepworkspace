@@ -1,0 +1,32 @@
+@import 'trimbleThemes/theme.scss';
+.tree-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  .name-icon-container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    .root-folder {
+      font-weight: 700;
+    }
+  }
+  .check-icon {
+    font-size: 20px;
+  }
+}
+
+:host ::ng-deep {
+  .dx-widget .dx-checkbox {
+    top: 9px;
+  }
+  .dx-checkbox-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .dx-treeview-item-without-checkbox.dx-state-focused > .dx-treeview-item {
+    background-color: $col_white;
+    color: $col_black;
+  }
+}

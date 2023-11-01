@@ -133,4 +133,21 @@ describe('StylesService', () => {
       });
     });
   });
+
+  describe('addCompanyStylesToJob', () => {
+    it('should call the styles service POST endpoint', (done) => {
+      service.addCompanyStylesToJob(['company-style-id'], 'job-id').subscribe((data) => {
+        expect(data).toEqual([STYLE_MOCK]);
+        done();
+      });
+
+      const req = httpTestingController.expectOne({
+        url: 'http://styles.service/styles/addCompanyStylesToJob',
+        method: 'POST',
+      });
+      expect(req.request.body).toEqual({ companyStyleIds: ['company-style-id'], jobId: 'job-id' });
+      expect(req.request.method).toEqual('POST');
+      req.flush([STYLE_MOCK]);
+    });
+  });
 });

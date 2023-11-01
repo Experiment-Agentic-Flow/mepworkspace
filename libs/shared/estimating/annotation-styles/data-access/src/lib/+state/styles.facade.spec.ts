@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { stylesQuery } from './styles.selectors';
 import * as StylesActions from './styles.actions';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('StylesFacade', () => {
   beforeEach(() => {
@@ -86,23 +87,34 @@ describe('StylesFacade', () => {
 
   it('loadJobStyles() should dispatch an action to load the job styles ', () => {
     const JOB_ID = 'job-id';
-    const action = StylesActions.loadJobStyles({ jobId: JOB_ID });
+    const action = StylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
 
     const subject = TestBed.inject(StylesFacade);
-    subject.loadJobStyles(JOB_ID);
+    subject.loadJobStyles(JOB_ID, DiscriminatorIndustry.Electrical);
 
     expect(mockStore.dispatch).toHaveBeenCalledOnceWith(action);
   });
 
   it('toggleCreateStyleDialog() should dispatch the action toggleCreateStyleDialog', () => {
-    const action = StylesActions.toggleCreateStyleDialog({ payload: true });
+    const action = StylesActions.toggleCreateStyleDialog();
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
 
     const subject = TestBed.inject(StylesFacade);
-    subject.toggleCreateStyleDialog(true);
+    subject.toggleCreateStyleDialog();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('toggleAddCompanyStylesDialog() should dispatch the action toggleAddCompanyStylesDialog', () => {
+    const action = StylesActions.toggleAddCompanyStylesDialog();
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.toggleAddCompanyStylesDialog();
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
@@ -110,14 +122,24 @@ describe('StylesFacade', () => {
   it('toggleCreateStyleForLayerDialog() should dispatch the action toggleCreateStyleForLayerDialog', () => {
     const action = StylesActions.toggleCreateStyleForLayerDialog({
       layerId: 'layer-id',
-      layerName: 'layer-name',
-      toggleDialog: true,
+      layerName: 'layer-name'
     });
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
 
     const subject = TestBed.inject(StylesFacade);
-    subject.toggleCreateStyleForLayerDialog(true, 'layer-id', 'layer-name');
+    subject.toggleCreateStyleForLayerDialog('layer-id', 'layer-name');
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('forceClosePopupDialogs() should dispatch the action forceClosePopupDialogs', () => {
+    const action = StylesActions.forceClosePopupDialogs();
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.forceClosePopupDialogs();
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
@@ -287,6 +309,18 @@ describe('StylesFacade', () => {
 
     const subject = TestBed.inject(StylesFacade);
     subject.deleteJobStyle();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('addCompanyStylesToJob() should dispatch the action addCompanyStylesToJob', () => {
+    const mockInput = <any>{ styleIds: ["test"], jobId: "test"};
+    const action = StylesActions.addCompanyStylesToJob(mockInput);
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.addCompanyStylesToJob(["test"], "test");
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });

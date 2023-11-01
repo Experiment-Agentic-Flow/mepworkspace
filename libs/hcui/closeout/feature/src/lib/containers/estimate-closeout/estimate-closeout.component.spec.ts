@@ -9,7 +9,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { EstimateCloseoutComponent } from './estimate-closeout.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective } from 'ng-mocks';
 import { Router, Routes } from '@angular/router';
 import { Component } from '@angular/core';
@@ -354,22 +354,7 @@ describe('EstimateCloseoutComponent', () => {
     expect(component.alive).toEqual(false);
   });
 
-  it('closeout-wrapper should not have hasBreadcrumbs class if featureDevBreadcrumbs is false', () => {
-    const stateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-    stateService.featureDevBreadcrumbs$ = of(false);
-
-    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
-    fixture.detectChanges();
-
-    const container = fixture.debugElement.query(By.css('.hasBreadcrumbs'));
-
-    expect(container).toBeNull();
-  });
-
-  it('closeout-wrapper should have hasBreadcrumbs class if featureDevBreadcrumbs is true', () => {
-    const stateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-    stateService.featureDevBreadcrumbs$ = of(true);
-
+  it('closeout-wrapper should have hasBreadcrumbs class', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     fixture.detectChanges();
 

@@ -7,6 +7,7 @@ export class OrderResponse {
   id: string;
   accountNumber: string;
   billing: CivicAddress;
+  bomId: string;
   bomName: string;
   contactEmails: string[];
   internalNotes: string;
@@ -24,4 +25,5 @@ export class OrderResponse {
   totalCost: number;
   totalQuantity: number;
   erpSync: ErpSync;
+  phaseType: string;
 }

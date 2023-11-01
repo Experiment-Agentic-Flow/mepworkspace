@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
-import { ContentCatalog } from '@hcworkspace/hcui/takeoff/shared/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
@@ -69,7 +69,7 @@ export class CustomItemDataSourceBuilderService {
 
   private onErrorHandler(method: any, error: Error) {
     if (method === 'update') {
-      this.toastService.error(this.translocoService.translate('takeoffCustomItemsFeature.changeNotSavedMessage'));
+      this.toastService.error(this.translocoService.translate('takeoffCustomItemsDataAccess.changeNotSavedMessage'));
     } else {
       this.toastService.error(error.message);
     }

@@ -28,34 +28,61 @@ import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
   ],
 })
 export class PurchaseOrderCellTemplateComponent {
-  constructor(private router: Router, private stateService: StateService, private translocoService: TranslocoService) {}
+  private currentRoute: string;
+  constructor(private router: Router, private stateService: StateService, private translocoService: TranslocoService) {
+    this.currentRoute = this.router.url;
+  }
 
   public navigateToOrders(orderSummary: OrderSummaryResponse) {
     this.stateService.selectProject(orderSummary.projectId);
-
     this.stateService.selectedProject$
       .pipe(
         map((selectedProject) => {
-          return [
-            {
-              name: this.translocoService.translateObject('orders.projects'),
-              path: '/projects',
-            },
-            {
-              name: selectedProject.name,
-              path: '/projects/' + selectedProject?.id,
-            },
-            {
-              name: this.translocoService.translateObject('orders.orders'),
-              path: '/orders/orderlist',
-            },
-          ];
+          switch(this.currentRoute) {
+            case '/orders/myquotesandorders':
+              return [
+                {
+                  name: this.translocoService.translateObject('orders.myQuotesAndOrders'),
+                  path: '/orders/myquotesandorders',
+                },
+              ];
+
+            case '/orders/quoteandorderlist':
+              return [
+                {
+                  name: this.translocoService.translateObject('orders.projects'),
+                  path: '/projects',
+                },
+                {
+                  name: selectedProject.name,
+                  path: '/projects/' + selectedProject?.id,
+                },
+                {
+                  name: this.translocoService.translateObject('orders.quotesAndOrders'),
+                  path: '/orders/quoteandorderlist',
+                },
+              ];
+
+            default:
+              return [
+                {
+                  name: this.translocoService.translateObject('orders.projects'),
+                  path: '/projects',
+                },
+                {
+                  name: selectedProject.name,
+                  path: '/projects/' + selectedProject?.id,
+                },
+              ]
+          }
         }),
         take(1)
       )
       .subscribe((breadCrumbs) => {
+        const previousRoute = { route: this.currentRoute };
+        sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
         this.router.navigate(['/orders'], {
-          queryParams: { orderIds: [orderSummary.id] },
+          queryParams: { ids: [orderSummary.id] },
           state: {
             breadCrumbs: [...breadCrumbs],
           },

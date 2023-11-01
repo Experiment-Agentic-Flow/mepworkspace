@@ -1,0 +1,85 @@
+import { TestBed } from '@angular/core/testing';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { SxuiColumnFactory } from './column.factory';
+import { BehaviorSubject, of } from 'rxjs';
+import { featureScopeName } from '../../transloco.scope';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+
+describe('SxuiColumnFactory', () => {
+  beforeEach(() => {
+    const scopes = [];
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        SxuiColumnFactory,
+        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    });
+  });
+
+  [
+    {
+      dataField: 'catalogNumber',
+      caption: 'a',
+    },
+    {
+      dataField: 'itemDescription',
+      caption: 'b',
+    },
+    {
+      dataField: 'size',
+      caption: 'c',
+    },
+    {
+      dataField: 'itemType',
+      caption: 'd'
+    },
+    {
+      dataField: 'manufacturerName',
+      caption: 'e'
+    },
+  ].forEach((expectedColumn) => {
+    it(`should provide the component column ${expectedColumn.dataField} definition including a translated caption`, () => {
+      const validTranslationKey = `columns.${expectedColumn.dataField}`;
+      const transloco = TestBed.inject(TranslocoService);
+
+      spyOn(transloco, 'selectTranslate')
+        .withArgs(jasmine.anything(), jasmine.anything(), undefined)
+        .and.returnValue(of(''))
+        .withArgs(validTranslationKey, jasmine.anything(), undefined)
+        .and.returnValue(of(expectedColumn.caption));
+
+      const subject = TestBed.inject(SxuiColumnFactory);
+      let columns: MEPColumnOptions[];
+      subject.getColumns().subscribe((result) => (columns = result));
+
+      expect(columns).toEqual(jasmine.arrayContaining([jasmine.objectContaining(expectedColumn)]));
+    });
+  });
+
+  it(`should not leave any active translation subscriptions`, () => {
+    const translateSubject = new BehaviorSubject('');
+    const transloco = TestBed.inject(TranslocoService);
+    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+
+    const subject = TestBed.inject(SxuiColumnFactory);
+    subject.getColumns().subscribe();
+
+    expect(translateSubject.observers.length).toBe(0);
+  });
+
+  it(`should lazily load translations for the current feature scope`, () => {
+    const expectedScope = { scope: featureScopeName };
+    let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+    translocoScopes.push({ scope: 'other-feature-scope'}, expectedScope);
+
+    const transloco = TestBed.inject(TranslocoService);
+    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+
+    const subject = TestBed.inject(SxuiColumnFactory);
+    subject.getColumns().subscribe();
+
+    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+  });
+});

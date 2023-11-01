@@ -12,13 +12,31 @@
     .action-items {
       display: flex;
       height: 100%;
+      min-height: 39px;
       justify-content: flex-end;
     }
     .action-item {
       min-width: 100px;
       margin-left: 6px;
     }
+    .alternates-toggle-container {
+      display: flex;
+    }
   }
+  .alternates-container {
+    display: flex;
+    align-items: flex-start;
+  }
+}
+
+:host ::ng-deep .toggle-wrapper {
+  .toggle-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 40px;
+  }
+
 }
 
 .btn-disabled {

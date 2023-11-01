@@ -1,21 +1,4 @@
 {
-  "assemblyDetails": {
-    "header": "Assembly Details",
-    "noItems": "No assembly items found",
-    "deleteAssemblyItem": "Delete Assembly Item",
-    "listCannotBeEmpty": "Assembly item list cannot be empty",
-    "selectRowToDelete": "To delete an item, select a row first",
-    "addAssemblyItem": "Add Assembly Item",
-    "description": "Assembly Description",
-    "size": "Size",
-    "base": "Base",
-    "howMany": "How Many",
-    "howOften": "How Often",
-    "quantity": "Quantity",
-    "count": "Count",
-    "length": "Length",
-    "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than 0"
-  },
   "duplicateAssembly": {
     "duplicateAssemblyItem": "Duplicate Assembly",
     "drawing": "Drawing",
@@ -26,19 +9,11 @@
     "assemblyDetailsRetrievalError": "Assembly details were not retrieved successfully. Please try again",
     "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
   },
-  "addTakeoffButton": "Takeoff",
-  "deleteButtonTooltip": "Delete Item",
-  "selectItemToDeleteAuditTrailButtonTooltip": "To delete an item, select a row first",
   "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
-  "discountMultiplierARequiredValue": "Discount multiplier is a required value",
   "netPrice": "Net price must be between 0.00 and 99999.00",
   "laborGreater": "Labor must be a value of 0.000 or greater",
   "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
   "assemblyQuantityMessage": "Quantity cannot be 0",
-  "itemDescriptionRequired": "Description is required",
-  "itemDescriptionAndSizeMustBeUnique": "The combination of the Item description and Size must be unique. Please enter a different item description or size",
-  "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",
-  "priceLaborValidationMessage": "Price/Labor Unit must be a number greater than 0",
   "changeNotSavedMessage": "Changes could not be saved",
   "duplicateButtonTooltip": "Duplicate Selection",
   "DisabledDuplicateButtonTooltip": "To duplicate selection, select a row",
@@ -52,7 +27,8 @@
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
   "linkButtonTooltip": "Link item to annotation",
   "disabledLinkButtonTooltip": "To link item to annotation, select an unlinked item",
-  "automaticFittingsLabel": "Automatically Generate Fittings",
+  "editAssemblyButtonTooltip": "Edit assembly",
+  "disabledEditAssemblyButtonTooltip": "To edit an assembly, select a row first",
   "takeoff": "Takeoff",
   "grid": {
     "source": "Source",
@@ -88,45 +64,8 @@
     "attachments": "Attachments",
     "origin": "Origin"
   },
-  "addItem": {
-    "takeoffItem": "Takeoff Item",
-    "takeoffAssembly": "Takeoff Assembly",
-    "assemblyDescription": "Assembly Description",
-    "assemblyDetails": "Assembly Details",
-    "assemblyItemDescription": "Item Description",
-    "commit": "Commit",
-    "cancel": "Cancel",
-    "itemDescription": "Item Description",
-    "size": "Size",
-    "sizePlaceHolder": "Select size",
-    "catalogNumber": "Catalog Number",
-    "noAssemblyItems": "No assembly items found",
-    "itemIs": "Item Is",
-    "assemblyIs": "Assembly Is",
-    "sizeRequired": "Size is required",
-    "addAssemblyItem": "Add Assembly Item",
-    "deleteAssemblyItem": "Delete Assembly Item",
-    "selectRowToDelete": "To delete an item, select a row first",
-    "listCannotBeEmpty": "Assembly item list cannot be empty",
-    "deleteItemFromAssembly": "Delete item from assembly?",
-    "delete": "Yes, Delete",
-    "descriptionRequired": "Description is required",
-    "assemblyDescriptionNotUnique": "Assembly Description must be unique",
-    "assemblyAddItemSuccess": "Successfully added item to the assembly",
-    "assemblyAddItemFailure": "Failed to add item to the assembly",
-    "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
-    "takeoffFavoritesLuckinsError":"Unable to takeoff from Favorites, please re-add/replace this item in the Favorite List"
-  },
   "auditTrailAttachments": {
     "title": "Attachments"
-  },
-  "customItem": {
-    "customItemTitle": "Create and Takeoff Item",
-    "commit": "Create and Commit",
-    "cancel": "Cancel",
-    "itemIs": "Item Is",
-    "takeoff": "Takeoff",
-    "createItem": "Create Item"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -173,19 +112,17 @@
     "nextSummary": "Next: Summary"
   },
   "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
-  "assemblyItemSearch": {
-    "title": "Add Item to Assembly",
-    "add": "Add"
+  "unlinkAnnotation": {
+    "successUnlink": "Successfully unlinked item from annotation",
+    "failedUnlink": "Failed to unlink item from annotation"
+  },
+  "linkAnnotation": {
+    "successLink": "Successfully linked item to annotation",
+    "failedLink": "Failed to link item to annotation"
   },
   "takeoffItemBasicDetail": {
     "description": "Item Description",
     "catalogNumber": "Catalog Number",
     "size": "Size"
-  },
-  "unlinkAnnotation": {
-    "successUnlink": "Successfully unlinked item from annotation"
-  },
-  "linkAnnotation": {
-    "successLink": "Successfully linked item to annotation"
   }
 }

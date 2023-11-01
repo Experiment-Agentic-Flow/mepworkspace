@@ -1,5 +1,6 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
@@ -14,10 +15,11 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import {
   DxDataGridModule,
   DxListModule,
@@ -33,25 +35,20 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from './components/annotation-color/annotation-color.component';
+import { AnnotationDetailsStyleCreator } from './components/annotation-details-style-creator/annotation-details-style-creator.component';
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
-import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { AnnotationStyleInputsComponent } from './components/annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
-import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
-import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -81,37 +78,37 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
     DxTextBoxModule,
     DxListModule,
     SharedUserInterfaceMepInfographicModule,
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
     SharedLegacyUiModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
   ],
   declarations: [
     CanvasAlertComponent,
-    CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
-    DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
     AnnotationStyleComponent,
     AdderElevationPaneComponent,
-    LinkTakeoffComponent,
     AnnotationDetailsComponent,
-    AnnotationPointTextComponent,
     QuantityPopupComponent,
     AnnotationAdderElevationComponent,
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
-    RenameDrawingComponent,
-    RenameDrawingMenuComponent,
     AnnotationFlyoutComponent,
+    AnnotationDetailsStyleCreator,
   ],
   exports: [
     CanvasAlertComponent,
-    CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     AdderElevationPaneComponent,
     AnnotationDetailsComponent,
@@ -119,24 +116,18 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
     CreateWorkspacePopupComponent,
-    LinkTakeoffComponent,
     DebugToolsPanelComponent,
     AnnotationFlyoutComponent,
     QuantityPopupComponent,
-    DrawingViewToolbarComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
-    RenameDrawingComponent,
-    RenameDrawingMenuComponent
+    AnnotationDetailsStyleCreator,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

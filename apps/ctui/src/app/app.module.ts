@@ -69,7 +69,6 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { assembliesFeatureConfig } from './module-configs/assemblies-feature.config';
 import { assembliesConfig } from './module-configs/assemblies.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
@@ -91,6 +90,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 @NgModule({
   declarations: [AppComponent],
@@ -126,13 +126,14 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
-    SharedAssembliesFeatureModule.forRoot(assembliesFeatureConfig),
+    SharedAssembliesFeatureModule,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     CtuiContentProvidersFeatureModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingContentProviderTopazComponentFeatureModule,
+    SharedEstimatingUtilitiesRegionsIndustriesModule,
   ],
   providers: [
     {

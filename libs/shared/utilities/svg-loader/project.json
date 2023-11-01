@@ -1,0 +1,33 @@
+{
+  "name": "shared-utilities-svg-loader",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/utilities/svg-loader/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/utilities/svg-loader/**/*.ts",
+          "libs/shared/utilities/svg-loader/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/utilities/svg-loader/src/test.ts",
+        "tsConfig": "libs/shared/utilities/svg-loader/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/utilities/svg-loader/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-svg-loader"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

@@ -23,24 +23,23 @@ describe('Service: MenuDefinition', () => {
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.companyHVAC();
 
-    expect(data.link).toEqual('');
+    expect(data.link).toEqual('/home');
     expect(data.icon).toEqual('icon-company-hvac.svg');
     expect(data.items.length).toEqual(2);
     expect(data.id).toEqual('menuCompanyHVAC');
   });
 
-  // Enable when projects is added
-  // it(`should provide the Projects menu item`, () => {
-  //   const transloco = TestBed.inject(TranslocoService);
-  //   transloco.translate = <T>() => {
-  //     return <any>'caption';
-  //   };
+  it(`should provide the Projects menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
 
-  //   const definitions = TestBed.inject(MenuDefinition);
-  //   const data = definitions.projects();
-  //   expect(data.link).toEqual('/projects');
-  //   expect(data.icon).toEqual('icon-project.svg');
-  //   expect(data.items.length).toEqual(0);
-  //   expect(data.id).toEqual('menuProjects');
-  // });
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.projects();
+    expect(data.link).toEqual('/projects');
+    expect(data.icon).toEqual('icon-project.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuProjects');
+  });
 });

@@ -1,0 +1,25 @@
+{
+  "name": "electricaldomain-cable-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/electricaldomain/cable/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/electricaldomain/cable/model/**/*.ts", "libs/electricaldomain/cable/model/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/cable/model/src/test.ts",
+        "tsConfig": "libs/electricaldomain/cable/model/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/cable/model/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-cable-model"]
+    }
+  },
+  "tags": ["scope:electricaldomain", "type:model"]
+}

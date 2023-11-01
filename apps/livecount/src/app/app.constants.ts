@@ -4,6 +4,7 @@ export const ROUTE_PATHS = {
   JOBS: 'jobs',
   SET_JOB: 'job',
   DRAWINGS: 'drawings',
+  MODELS: 'models',
   GRAPHICAL_TAKEOFF: 'graphical-takeoff',
   TAKEOFF: 'takeoff',
   REGION: 'region',
@@ -17,4 +18,7 @@ export const ROUTE_PATHS = {
   INVALID_LICENSE: 'invalidLicense',
   SET_PROJECT: 'set-project',
   ATTACHMENTS: 'attachments',
+  MANAGE_PROJECT: 'manage-project',
+  QUANTITY_TAKEOFF: 'quantity-takeoff',
+  QUANTITY_TAKEOFF_3D_MODEL: 'quantity-takeoff/:modelId',
 };

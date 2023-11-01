@@ -13,7 +13,7 @@ export class MenuDefinition {
     return {
       id: 'menuCompanyHVAC',
       text: this.translocoService.translate('leftNavigation.companyHVAC'),
-      link: '',
+      link: '/home',
       icon: 'icon-company-hvac.svg',
       items: [
         {
@@ -33,15 +33,13 @@ export class MenuDefinition {
       ],
     };
   }
-
-  // Enable when projects are added
-  // projects(): Menu {
-  //   return {
-  //     id: 'menuProjects',
-  //     text: this.translocoService.translate('leftNavigation.projects'),
-  //     link: '/projects',
-  //     icon: 'icon-project.svg',
-  //     items: [],
-  //   };
-  // }
+  projects(): Menu {
+    return {
+      id: 'menuProjects',
+      text: this.translocoService.translate('leftNavigation.projects'),
+      link: '/projects',
+      icon: 'icon-project.svg',
+      items: [],
+    };
+  }
 }

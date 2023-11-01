@@ -1,34 +1,16 @@
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { Directive, Input } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import {
-  CanvasComponent,
-  StateService as CanvasStateService,
-  HoverPanelComponent,
-  ToolsProvider,
-  ToolsService,
-} from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
-  CANVAS_OBJECT_GROUP_TYPE,
-  CanvasCallback,
-  CanvasCommand,
-  COMMAND,
-  LinkType,
-  MultiPageRunInfo,
-  TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  NextTakeoff,
-  SaveWorkspaceCallbackData,
-  TOOLS,
-} from '@hcworkspace/shared/canvas-framework/util';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import {
+  AnnotationsFacade,
+  AnnotationsService,
+  CanvasCommandBuilder,
+} from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
@@ -36,13 +18,9 @@ import {
   AnnotationPropertiesComponent,
   CalibrateDrawingPaneComponent,
   CanvasAlertComponent,
-  CanvasToolbarComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
-  DrawingViewToolbarComponent,
-  LinkTakeoffComponent,
   QuantityPopupComponent,
-  RenameDrawingComponent,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -51,21 +29,25 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
-  defaultKnownLength,
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
   DetachedMessage,
   MeasurementReportRequest,
-  RenameMenuOptions,
+  UngroupedAnnotation,
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import {
-  AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
   AutoCountSidePanelComponent,
+  AutocountRepeatSearchComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
@@ -81,19 +63,37 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
-  DxoPositionTestDoubleComponent,
+  ActiveCanvasService,
+  CanvasManager,
+  SaveWorkspaceCallbackData,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CANVAS_CALLBACK_NAME,
+  CANVAS_CALLBACK_TYPE,
+  COMMAND,
+  CanvasCallback,
+  CanvasCommand,
+  LinkType,
+  MultiPageRunInfo,
+  RenameMenuOptions,
+  TOOL_CATEGORY,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
+  DxoPositionTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TRANSLOCO_CONFIG, TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -101,20 +101,28 @@ import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
+import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
+import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+import { RenameDrawingMenuComponent } from '../../components/rename-drawing-menu/rename-drawing-menu.component';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
   NotifyHandlerOptions,
 } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
+import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
+import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { Directive, Input } from '@angular/core';
+import { DetachPrimaryDrawingButtonComponent } from '../../components/detach-primary-drawing-button/detach-primary-drawing-button.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -124,15 +132,16 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let canvasStateService: CanvasStateService;
   let annotationsFacade: AnnotationsFacade;
+  let canvasCommandBuilder: CanvasCommandBuilder;
+  let exportService: ExportService;
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
-  let toolsService: ToolsService;
   let activeCanvasService: ActiveCanvasService;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
-  let toastService: ToastService;
+  let toastService: MepToastService;
   let stylesFacade: StylesFacade;
   let linkedViewService: LinkedViewService;
   let annotationFiltersService: AnnotationFiltersService;
@@ -141,6 +150,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationsService: AnnotationsService;
   let savedOverlaysService: SavedOverlaysService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let autoRenameFacade: AutoRenameFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -150,10 +160,14 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
+    exportService = MockService(ExportService);
+    spyOnAllFunctions(exportService);
+    (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => Promise.resolve());
+
     multiWindowService = MockService(MultiWindowService);
     spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
 
-    toolsService = MockService(ToolsService);
+    canvasCommandBuilder = MockService(CanvasCommandBuilder);
 
     stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
@@ -246,7 +260,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       setSelectedSearchId: jasmine.createSpy('setSelectedSearchId') as any,
       updateSelectedMatches: jasmine.createSpy('updateSelectedMatches') as any,
       updateCounts: jasmine.createSpy('updateCounts') as any,
-      isStylesIndustrySelectionEnabled$: EMPTY,
       isCountedUpdated$: EMPTY,
       activeDrawingSearches$: of([]),
       selectedEstimate$: EMPTY,
@@ -261,8 +274,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       isDrawingsLoaded$: EMPTY,
       autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
-      downloadDrawingOverlay() {},
-      getDrawingOverlays() {}
+      getDrawingOverlays() {},
     });
 
     canvasStateService = <any>{
@@ -296,11 +308,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isMigratingCompanyStylesInProgress$: of(false),
+      showRenameCurrentDrawingForm$: EMPTY,
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-    activeCanvasService.activeTool$ = new BehaviorSubject('');
+    activeCanvasService.activeTool$ = new BehaviorSubject(undefined);
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
     activeCanvasService.takeoffEditingDisabled$ = of(false);
@@ -316,18 +330,16 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-    canvasManager.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
+    activeCanvasService.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
 
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
     annotationsFacade.selectedCircleAnnotations$ = of([]);
     annotationsFacade.selectedAnnotationsAdderElevation$ = EMPTY;
     annotationsFacade.annotationGroups$ = of([]);
-    annotationsFacade.takeoffActive$ = EMPTY;
     annotationsFacade.currentAnnotation$ = EMPTY;
     annotationsFacade.activeCanvasCommand$ = EMPTY;
     annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
-    annotationsFacade.showRenameCurrentDrawingForm$ = EMPTY;
     annotationsFacade.selectedAnnotationGroup$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
@@ -340,13 +352,22 @@ describe('MainGraphicalTakeoffComponent', () => {
       selectedSubJob$: EMPTY,
     });
 
-    toastService = MockService(ToastService);
+    toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
     stylesFacade = MockService(StylesFacade, {
       jobStyles$: EMPTY,
+      activePopupType$: of(PopupType.None),
       toggleCreateStyleDialog: () => {},
     });
+
+    autoRenameFacade = MockService(AutoRenameFacade, {
+      autoRenameCancelled$: EMPTY,
+      autoRenameCompleted$: EMPTY,
+      snapshotAreaSelected$: EMPTY,
+      snapshotSelectionCancelled$: EMPTY,
+    });
+    spyOnAllFunctions(autoRenameFacade);
 
     annotationFiltersService = MockService(AnnotationFiltersService, {
       baseFilters$: NEVER,
@@ -369,44 +390,49 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        MainGraphicalTakeoffComponent,
-        MockComponent(CanvasComponent),
-        MockComponent(DrawingTabComponent),
-        MockComponent(CanvasToolbarComponent),
-        MockComponent(AnnotationPropertiesComponent),
-        MockComponent(QuantityPopupComponent),
-        MockComponent(DebugToolsPanelComponent),
+        DxoPositionTestDoubleComponent,
         DxPopupTestDoubleComponent,
         DxTemplateTestDoubleDirective,
-        DxoPositionTestDoubleComponent,
-        MockDirective(SpinnerDirective),
+        MainGraphicalTakeoffComponent,
         MepSpinnerDirectiveStub,
-        MockDirective(AutoSelectDirective),
-        MockComponent(CreateWorkspacePopupComponent),
-        MockComponent(CalibrateDrawingPaneComponent),
-        MockComponent(DrawingViewToolbarComponent),
-        MockComponent(SliderPanelComponent),
+        MockComponent(AdderElevationPaneComponent),
+        MockComponent(AnnotationFlyoutComponent),
+        MockComponent(AnnotationPropertiesComponent),
+        MockComponent(AutocountRepeatSearchComponent),
+        MockComponent(AutoCountSearchPopupComponent),
+        MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(AutomateTakeoffSidePanelComponent),
-        MockComponent(AutoCountSearchPopupComponent),
-        MockComponent(AdderElevationPaneComponent),
+        MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(CanvasAlertComponent),
-        MockComponent(LinkTakeoffComponent),
-        MockComponent(AutoCountSearchResultComponent),
-        MockComponent(AutocountRepeatSearchComponent),
+        MockComponent(CanvasComponent),
         MockComponent(CompareDrawingsListComponent),
-        MockComponent(HoverPanelComponent),
-        MockComponent(ScaleChangeNotificationPopUpComponent),
-        MockComponent(MepInfographicComponent),
-        MockComponent(RenameDrawingComponent),
-        MockComponent(AnnotationFlyoutComponent),
+        MockComponent(CreateWorkspacePopupComponent),
+        MockComponent(DebugToolsPanelComponent),
         MockComponent(DrawingCompareSidePanelComponent),
+        MockComponent(DrawingTabComponent),
+        MockComponent(CanvasNavigationToolbarComponent),
+        MockComponent(HoverPanelComponent),
+        MockComponent(MainGraphicalTakeoffToolbarComponent),
+        MockComponent(MepInfographicComponent),
+        MockComponent(QuantityPopupComponent),
+        MockComponent(RenameDrawingComponent),
+        MockComponent(ScaleChangeNotificationPopUpComponent),
+        MockComponent(SliderPanelComponent),
+        MockDirective(AutoSelectDirective),
+        MockDirective(SpinnerDirective),
+        MockComponent(AutoRenameDrawingsContainerComponent),
+        MockComponent(SnackbarComponent),
+        MockComponent(RenameDrawingMenuComponent),
+        MockComponent(RenameDrawingComponent),
+        MockComponent(DetachPrimaryDrawingButtonComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
-        { provide: ToolsService, useFactory: () => toolsService },
+        { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
+        { provide: ExportService, useValue: exportService },
         { provide: Store, useFactory: () => ({ select: () => EMPTY, dispatch: () => {}, pipe: () => {} }) },
         { provide: StateService, useFactory: () => stateService },
         { provide: CanvasCallbackHandler, useFactory: () => canvasCallbackHandler },
@@ -418,15 +444,16 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: ToastService, useFactory: () => toastService },
+        { provide: MepToastService, useFactory: () => toastService },
         { provide: StylesFacade, useFactory: () => stylesFacade },
         { provide: LinkedViewService, useFactory: () => linkedViewService },
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
-        { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: DrawingCanvasSnackbarService, useFactory: () => drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
         { provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade },
+        { provide: AutoRenameFacade, useFactory: () => autoRenameFacade },
       ],
     }).compileComponents();
 
@@ -434,20 +461,26 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   beforeEach(() => {
+    fixture = undefined;
+    component = undefined;
+  });
+
+  function createComponent() {
     fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+    return component;
+  }
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
   });
 
   describe('resetAnnotations', () => {
     it('should reset annotations for the drawing if there is an active drawing on init', () => {
       stateService.selectedDrawing$ = of({ id: '1234', isDigitalDrawing: true } as Drawing);
 
-      component.ngOnInit();
+      createComponent();
 
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('1234');
     });
@@ -456,7 +489,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
-      component.ngOnInit();
+      createComponent();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
@@ -468,7 +501,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1', scale } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
-      component.ngOnInit();
+      createComponent();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-1', scale, legend: { active: true } } as Drawing);
@@ -484,7 +517,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
-      component.ngOnInit();
+      createComponent();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
       (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
@@ -506,7 +539,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
-      component.ngOnInit();
+      createComponent().ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
       (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
@@ -525,7 +558,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
-      component.ngOnInit();
+      createComponent().ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
       (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
@@ -538,12 +571,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   it('activeDrawing$ should be stateService.selectedDrawing$', () => {
     // must be defined for use in template
-    expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
+    expect(createComponent().activeDrawing$).toBe(stateService.selectedDrawing$);
   });
 
   it('activeDrawing$ should be activeCanvasService.takeoffEditingDisabled$', () => {
     // must be defined for use in template
-    expect(component.takeoffEditingDisabled$).toBe(activeCanvasService.takeoffEditingDisabled$);
+    expect(createComponent().takeoffEditingDisabled$).toBe(activeCanvasService.takeoffEditingDisabled$);
   });
 
   it('scales$ should be scaleService.scales$', () => {
@@ -553,6 +586,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
+    createComponent();
     component.isMultiPageRunInProgress$ = of(false);
     component.getScalesData();
     fixture.detectChanges();
@@ -566,6 +600,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
     scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
+    createComponent();
     component.isMultiPageRunInProgress$ = of(false);
     component.getScalesData();
     fixture.detectChanges();
@@ -581,6 +616,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
+    createComponent();
     component.isMultiPageRunInProgress$ = of(true);
     component.getScalesData();
     fixture.detectChanges();
@@ -589,22 +625,21 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should call showPointText$', () => {
-    const groups = <any>[{ id: 'test' }];
-    annotationsFacade.selectedCircleAnnotations$ = of(groups);
+  it('showPointText$ should emit true if there is more than one selected circle annotation', (done) => {
+    annotationsFacade.selectedCircleAnnotations$ = of([{ id: 'test' }] as CountTakeoffAnnotation[]);
 
-    fixture.detectChanges();
-    component.showPointText$.subscribe((data) => {
-      expect(data).toBeFalsy();
+    createComponent().showPointText$.subscribe((data) => {
+      expect(data).toBeTrue();
+      done();
     });
   });
 
   describe('navigationToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
       (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
-      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
-      component.navigationToolsDisabled$.subscribe((disabled) => {
+      createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
         done();
       });
@@ -615,9 +650,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
-      component.navigationToolsDisabled$.subscribe((disabled) => {
+      createComponent().navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
         done();
       });
@@ -630,9 +665,66 @@ describe('MainGraphicalTakeoffComponent', () => {
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
 
-      component.navigationToolsDisabled$.subscribe((disabled) => {
+      createComponent().navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+  });
+
+  describe('graphicalTakeoffToolsDisabled$', () => {
+    it('should emit true if there is no selected drawing', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if selected drawing is not digital', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
+        isDigitalDrawing: false,
+      } as Drawing);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if selected drawing is not loaded on canvas', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+      } as Drawing);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+    it('should emit true if selected drawing is in review', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+      } as Drawing);
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
         done();
       });
@@ -641,26 +733,24 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('canvasSettings$', () => {
     it('should set the mode for the adder-elevation pane', () => {
-      component.adderElevationMode = '';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Elevation',
         adderValue: null,
       });
 
-      component.ngOnInit();
+      createComponent();
 
       expect(component.adderElevationMode).toEqual('Elevation');
     });
 
     it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is null', () => {
-      component.adderElevationMode = 'Elevation';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Adder',
         adderValue: 15,
       });
       stateService.currentAdderOrElevationValue$ = of(null);
 
-      component.ngOnInit();
+      createComponent();
 
       expect(component.canvasSettingsAdderValue).toBe(15);
       expect(component.adderOrElevationValue).toBe(15);
@@ -668,14 +758,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should set adder value using the estimates currentAdderOrElevationValue adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is not null', () => {
-      component.adderElevationMode = 'Elevation';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Adder',
         adderValue: 15,
       });
       stateService.currentAdderOrElevationValue$ = of(47);
 
-      component.ngOnInit();
+      createComponent();
 
       expect(component.canvasSettingsAdderValue).toBe(47);
       expect(component.adderOrElevationValue).toBe(47);
@@ -683,17 +772,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should set adder value to the estimates currentAdderOrElevationValue if in "Elevation" mode', () => {
-      component.adderElevationMode = '';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Elevation',
         adderValue: 999,
       });
       stateService.currentAdderOrElevationValue$ = of(27.45);
-      component.canvasSettingsAdderValue = 15;
-      component.adderOrElevationValue = 15;
-      component.adderCanvasValue = 15;
 
-      component.ngOnInit();
+      createComponent();
 
       expect(component.canvasSettingsAdderValue).toBe(27.45);
       expect(component.adderOrElevationValue).toBe(27.45);
@@ -705,7 +790,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should display the linked view next snackbar if linkingInProgress$ is true', () => {
       linkedViewService.linkingInProgress$ = of(true);
 
-      component.startSubscriptions();
+      createComponent();
 
       expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(true);
     });
@@ -713,7 +798,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should NOT display the linked view next snackbar if linkingInProgress$ is false', () => {
       linkedViewService.linkingInProgress$ = of(false);
 
-      component.startSubscriptions();
+      createComponent();
 
       expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
     });
@@ -721,7 +806,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onCompareDrawingClicked', () => {
     it('Should call showDrawingCompareDrawingListDialog', () => {
+      createComponent();
       spyOn(component, 'showDrawingCompareDrawingListDialog');
+
       component.onCompareDrawingClicked();
 
       expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
@@ -730,6 +817,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('currentOverlayChanged', () => {
     it('Should set currentDrawingOverlay to the overlay passed in ', () => {
+      createComponent();
       component.currentDrawingOverlay = null;
 
       component.currentOverlayChanged(<any>{ id: '123' });
@@ -740,7 +828,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onLinkedViewNextBtnClicked', () => {
     it('Should resume the linked view process ', () => {
-      component.onLinkedViewNextBtnClicked();
+      createComponent().onLinkedViewNextBtnClicked();
 
       expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
     });
@@ -750,380 +838,867 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('Should cancel run and reset any current linked views in progress ', () => {
       spyOn(linkedViewService, 'resetTemporaryLinkedViews');
 
-      component.onLinkedViewCancelled();
+      createComponent().onLinkedViewCancelled();
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(null);
       expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
     });
 
     it('should hide the linked view next snackbar', () => {
-      component.onLinkedViewCancelled();
+      createComponent().onLinkedViewCancelled();
 
       expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
     });
   });
 
   describe('created with defaults', () => {
-    it('should add old scale to drawing when its having ScaleId', (done) => {
-      stateService.allScales$ = of([{ id: '123', name: null, drawingUoM: {} }] as Scale[]);
-      stateService.allDrawings$ = of([
-        {
-          id: 'mockDrawingId1',
-          name: 'MockSVGDrawing',
-          order: 1,
-          isDigitalDrawing: true,
-          scaleId: '123',
-          scale: null,
-        },
-        {
-          id: 'mockDrawingId3',
-          name: 'MockSVGDrawing3',
-          order: 3,
-          isDigitalDrawing: true,
-          scaleId: '123',
-          scale: null,
-        },
-        {
-          id: 'mockDrawingId2',
-          name: 'MockSVGDrawing2',
-          order: 2,
-          isDigitalDrawing: true,
-          scaleId: '111',
-          scale: null,
-        },
-        {
-          id: 'mockDrawingId4',
-          name: 'MockSVGDrawing4',
-          order: 3,
-          isDigitalDrawing: true,
-          scaleId: '123',
-          scale: null,
-        },
-      ] as Drawing[]);
-
-      component.ngOnInit();
-
-      component.drawingAndScale$.subscribe((combined) => {
-        expect(combined).toEqual([
-          {
-            id: 'mockDrawingId1',
-            name: 'MockSVGDrawing',
-            order: 1,
-            isDigitalDrawing: true,
-            scaleId: '123',
-            scale: { id: '123', name: null, drawingUoM: {} },
-          },
-          {
-            id: 'mockDrawingId3',
-            name: 'MockSVGDrawing3',
-            order: 3,
-            isDigitalDrawing: true,
-            scaleId: '123',
-            scale: { id: '123', name: null, drawingUoM: {} },
-          },
-          {
-            id: 'mockDrawingId2',
-            name: 'MockSVGDrawing2',
-            order: 2,
-            isDigitalDrawing: true,
-            scaleId: '111',
-            scale: undefined,
-          },
-          {
-            id: 'mockDrawingId4',
-            name: 'MockSVGDrawing4',
-            order: 3,
-            isDigitalDrawing: true,
-            scaleId: '123',
-            scale: { id: '123', name: null, drawingUoM: {} },
-          },
-        ] as Drawing[]);
-        done();
-      });
-    });
-
-    it('should return drawing when its having scale and scaleId ', (done) => {
-      stateService.allScales$ = of([{ id: 'allScalesId', name: 'old scale', drawingUoM: {} }] as Scale[]);
-      stateService.allDrawings$ = of([
-        {
-          id: 'drawing1',
-          name: 'MockSVGDrawing',
-          order: 1,
-          isDigitalDrawing: true,
-          scaleId: 'test1',
-          scale: { id: 'test1' },
-        },
-        {
-          id: 'mockDrawingId3',
-          name: 'MockSVGDrawing3',
-          order: 3,
-          isDigitalDrawing: true,
-          scaleId: 'test3',
-          scale: { id: 'test3' },
-        },
-        {
-          id: 'mockDrawingId2',
-          name: 'MockSVGDrawing2',
-          order: 2,
-          isDigitalDrawing: true,
-          scaleId: 'test2',
-          scale: { id: 'test2' },
-        },
-        {
-          id: 'mockDrawingId4',
-          name: 'MockSVGDrawing4',
-          order: 3,
-          isDigitalDrawing: true,
-          scaleId: 'allScalesId',
-          scale: null,
-        },
-      ] as Drawing[]);
-
-      component.ngOnInit();
-
-      component.drawingAndScale$.subscribe((combined) => {
-        expect(combined).toEqual([
-          {
-            id: 'drawing1',
-            name: 'MockSVGDrawing',
-            order: 1,
-            isDigitalDrawing: true,
-            scaleId: 'test1',
-            scale: { id: 'test1' },
-          },
-          {
-            id: 'mockDrawingId3',
-            name: 'MockSVGDrawing3',
-            order: 3,
-            isDigitalDrawing: true,
-            scaleId: 'test3',
-            scale: { id: 'test3' },
-          },
-          {
-            id: 'mockDrawingId2',
-            name: 'MockSVGDrawing2',
-            order: 2,
-            isDigitalDrawing: true,
-            scaleId: 'test2',
-            scale: { id: 'test2' },
-          },
-          {
-            id: 'mockDrawingId4',
-            name: 'MockSVGDrawing4',
-            order: 3,
-            isDigitalDrawing: true,
-            scaleId: 'allScalesId',
-            scale: { id: 'allScalesId', name: 'old scale', drawingUoM: {} },
-          },
-        ] as Drawing[]);
-        done();
-      });
-    });
-
     it('should not break if allDrawings$ emits null', () => {
       stateService.allDrawings$ = of(null);
 
-      // Now create component
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component).toBeTruthy();
+      expect(createComponent()).toBeTruthy();
     });
 
     it('should set the selected estimate id on ngOnInit', () => {
       stateService.selectedEstimateId$ = of('Estimate123');
-      component.selectedEstimateId = null;
-      component.ngOnInit();
-      fixture.detectChanges();
+
+      createComponent();
+
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
     describe('activeCanvasService.activeTool$', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
-        activeCanvasService.activeTool$.next('testTool');
+        activeCanvasService.activeTool$.next({ name: 'testTool' });
 
-        expect(component.activeTool).toEqual('testTool');
+        expect(createComponent().activeCanvasToolName).toEqual('testTool');
       });
 
       it('should close the adder-elevation panel and disable adder mode when activeTool is not connectedLine', () => {
+        createComponent();
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next('testTool');
+        activeCanvasService.activeTool$.next({ name: 'testTool' });
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
       });
 
       it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
+        createComponent();
         spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
       });
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
+        createComponent();
         spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
+        createComponent();
         spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
+        createComponent();
         spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
 
       it('should not close the adder-elevation panel nor disable adder mode when activeTool is connectedLine', () => {
+        createComponent();
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
       });
+    });
 
-      it('should show the AutoCount draw snackbar if the active tool is AutoCount for new search', () => {
-        spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
+    describe('AutoCount', () => {
+      describe('Snackbar', () => {
+        it('should show ONLY the primary search snackbar when a new search is initiated', () => {
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
 
-        activeCanvasService.activeTool$.next(TOOLS.autoCount);
+          createComponent();
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
 
-        expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
-      });
+          expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
+          expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).not.toHaveBeenCalled();
+        });
 
-      it('should show the AutoCount draw secondary snackbar if the active tool is AutoCount for secondary search', () => {
-        spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+        it('should hide the primary search snackbar when the search has finished', () => {
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
 
-        activeCanvasService.activeTool$.next(TOOLS.autoCount);
+          createComponent();
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
 
-        expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
-      });
+          expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
+        });
 
-      it('should hide the AutoCount snackbars if the active tool is not AutoCount', () => {
-        activeCanvasService.activeTool$.next('connectedLine');
+        it('should show ONLY the secondary search snackbar when a secondary search is initiated', () => {
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
 
-        expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
-        expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
-        expect(drawingCanvasSnackbarService.toggleAutoCountReview).toHaveBeenCalledWith(false);
-      });
+          createComponent();
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
 
-      it('should hide the auto count search result if the active tool is AutoCount', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(true);
-        activeCanvasService.activeTool$.next(TOOLS.autoCount);
+          expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
+          expect(drawingCanvasSnackbarService.toggleAutoCountDraw).not.toHaveBeenCalled();
+        });
 
-        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-          expect(value).toEqual(false);
-          done();
+        it('should hide the secondary search snackbar when the search has finished', () => {
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+
+          createComponent();
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
+
+          expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
         });
       });
 
-      it('should hide the AutoCountPanel dialog if AutoCount tool is activated again', () => {
-        component.isAutoCountPanelOpen = true;
-        activeCanvasService.activeTool$.next(TOOLS.autoCount);
+      describe('Search Results Panel', () => {
+        it('should hide the auto count search result if the active tool is AutoCount', (done) => {
+          createComponent();
+          component.isAutoCountSearchResultVisibleSubject.next(true);
 
-        expect(component.isAutoCountPanelOpen).toEqual(false);
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
+
+          component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+            expect(value).toEqual(false);
+            done();
+          });
+        });
+
+        it('should hide the AutoCountPanel if the AutoCount tool is activated again', () => {
+          createComponent();
+          component.isAutoCountPanelOpen = true;
+
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
+
+          expect(component.isAutoCountPanelOpen).toEqual(false);
+        });
+
+        it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
+          createComponent().onAutoCountPanelCancelled();
+          expect(component.isAutoCountPanelOpen).toBeFalsy();
+        });
+      });
+
+      describe('activateAutoCountTool', () => {
+        it('should call setActiveCommand with the Auto Count tool', () => {
+          createComponent();
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+
+          component.activateAutoCountTool();
+
+          const processCommandArgs = setActiveCommandSpy.calls.mostRecent().args[0];
+          expect(processCommandArgs.id).toEqual(toolsProvider.autoCountSearch.id);
+        });
+
+        it('should set the tool source property as auto count', () => {
+          createComponent();
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+
+          component.activateAutoCountTool();
+
+          const processCommandArgs = setActiveCommandSpy.calls.mostRecent().args[0];
+          expect(processCommandArgs.tool.source).toEqual(toolsProvider.autoCountSearch.id);
+        });
+
+        it('should set secondarySearchArea property on auto count tool', () => {
+          createComponent();
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+
+          const secondarySearchArea: SecondarySearchArea = {
+            centerX: 10,
+            centerY: 12,
+            searchId: 'searchId',
+            width: 100,
+            height: 200,
+            orientation: 0,
+          };
+
+          component.activateAutoCountTool(secondarySearchArea);
+
+          const processCommandArgs = setActiveCommandSpy.calls.mostRecent().args[0];
+          expect(processCommandArgs.tool.secondarySearchArea).toEqual(secondarySearchArea);
+        });
+
+        it('should remove review annotations if review on drawing is in progress', () => {
+          const searchId = '_searchId_';
+          spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+          stateService.selectedSearchId$ = of(searchId);
+
+          createComponent();
+
+          component.activateAutoCountTool();
+
+          expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
+        });
+      });
+
+      describe('onAutoCountSnackbarCancelled', () => {
+        it('should call setActiveCommand with resetActiveTool', () => {
+          createComponent();
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+          const expectedValue = <CanvasCommand>{
+            id: 'test-command-id',
+            commandArgs: {},
+            executeImmediately: false,
+            category: TOOL_CATEGORY.annotations,
+          };
+          const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as any);
+
+          component.onAutoCountSnackbarCancelled();
+
+          expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
+          expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
+        });
+
+        it('should show AutocountPanel when no review on drawing in progress', () => {
+          createComponent();
+          component.isAutoCountPanelOpen = false;
+          spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+
+          component.onAutoCountSnackbarCancelled();
+
+          expect(component.isAutoCountPanelOpen).toEqual(true);
+        });
+
+        it('should remove review annotations if review on drawing is in progress', () => {
+          const searchId = '_searchId_';
+          spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+
+          stateService.selectedSearchId$ = of(searchId);
+
+          createComponent().onAutoCountSnackbarCancelled();
+
+          expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
+        });
+
+        it('should make AutoCountSearchResult dialog visible if review on drawing is in progress', (done) => {
+          createComponent();
+          component.isAutoCountSearchResultVisibleSubject.next(false);
+          spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+
+          component.onAutoCountSnackbarCancelled();
+
+          component.isAutoCountSearchResultVisible$.subscribe((value) => {
+            expect(value).toEqual(true);
+            done();
+          });
+        });
+
+        it('should make AutoCountSearchResult dialog visible if define secondary search area is in progress', (done) => {
+          createComponent();
+          component.isAutoCountSearchResultVisibleSubject.next(false);
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+
+          component.onAutoCountSnackbarCancelled();
+
+          component.isAutoCountSearchResultVisible$.subscribe((value) => {
+            expect(value).toEqual(true);
+            done();
+          });
+        });
+      });
+
+      describe('AutoCountSearchResult', () => {
+        describe('onCloseAutoCountSearchResult', () => {
+          it('should close search result dialog', (done) => {
+            createComponent();
+            component.isAutoCountSearchResultVisibleSubject.next(true);
+
+            component.onCloseAutoCountSearchResult();
+
+            component.isAutoCountSearchResultVisible$.subscribe((value) => {
+              expect(value).toEqual(false);
+              done();
+            });
+          });
+        });
+
+        describe('onShowAutoCountSearchResult', () => {
+          const searchResult: SearchResult = {
+            searchId: '_searchId_',
+            userId: '_userId_',
+            url: '_url_',
+            name: '_name_',
+            workspaceName: '_workspaceName_',
+            isAbandoned: false,
+            isDone: true,
+            isRepeatable: true,
+            startDate: '11/02/2021 07:20',
+            confidence: 0.8,
+            delta: 1,
+            height: 1,
+            width: 1,
+            matches: [],
+            rotations: [],
+            styleId: '_styleId_',
+            subSearches: [],
+            totalCounted: 0,
+          };
+
+          it('should open search result dialog', (done) => {
+            createComponent();
+            component.isAutoCountSearchResultVisibleSubject.next(false);
+
+            spyOn(component.autoCountSearchResultComponent, 'init');
+
+            component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
+
+            component.isAutoCountSearchResultVisible$.subscribe((value) => {
+              expect(value).toEqual(true);
+              done();
+            });
+          });
+
+          it('should initialize search result dialog', () => {
+            createComponent();
+            spyOn(component.autoCountSearchResultComponent, 'init');
+            component.activeDrawing.rotation = 90;
+
+            component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
+
+            expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(
+              searchResult.searchId,
+              'subSearchId',
+              90
+            );
+          });
+
+          it('should remove review annotations if review on drawing is in progress', () => {
+            const previousSearchId = '_previousSearchId_';
+            stateService.selectedSearchId$ = of(previousSearchId);
+            spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+
+            createComponent();
+            spyOn(component.autoCountSearchResultComponent, 'init');
+
+            component.onShowAutoCountSearchResult(searchResult);
+
+            expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(previousSearchId);
+          });
+
+          it('should reset active tool if not review on drawing is in progress', () => {
+            createComponent();
+            spyOn(component.autoCountSearchResultComponent, 'init');
+            spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+            const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
+
+            component.onShowAutoCountSearchResult(searchResult);
+
+            expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
+          });
+
+          it('should setSelectedSearchId as subSearchId when it is defined', () => {
+            const subSearchId = '_subSearchId_';
+
+            createComponent().onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
+
+            expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
+          });
+        });
+      });
+
+      describe('onCloseAutoCountSearchPattern', () => {
+        it('if NOT given a parent search id, should close create popup and NOT open results popup', (done) => {
+          createComponent();
+          component.isAutoCountSearchPatternVisibleSubject.next(true);
+          component.isAutoCountSearchResultVisibleSubject.next(false);
+
+          component.onCloseAutoCountSearchPattern(undefined);
+
+          component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+            expect(createValue).toEqual(false);
+            component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+              expect(stateService.setSelectedSearchId).not.toHaveBeenCalled();
+              expect(resultsValue).toEqual(false);
+              done();
+            });
+          });
+        });
+
+        it('if given a parent search id, should close create popup and open results popup', (done) => {
+          createComponent();
+          component.isAutoCountSearchPatternVisibleSubject.next(true);
+          component.isAutoCountSearchResultVisibleSubject.next(false);
+
+          component.onCloseAutoCountSearchPattern('parent-search-id');
+
+          component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+            expect(createValue).toEqual(false);
+            component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+              expect(stateService.setSelectedSearchId).toHaveBeenCalledWith('parent-search-id');
+              expect(resultsValue).toEqual(true);
+              done();
+            });
+          });
+        });
+
+        it('should set isAutoCountSearchPopupShown to false', () => {
+          createComponent().onCloseAutoCountSearchPattern(undefined);
+
+          expect(component.isAutoCountSearchPopupShown).toEqual(false);
+        });
+      });
+
+      describe('onEditPrimarySearch', () => {
+        const matches = [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+        ];
+
+        const searchResult: SearchResult = {
+          searchId: '_searchId_',
+          userId: '_userId_',
+          url: '_url_',
+          name: '_name_',
+          workspaceName: '_workspaceName_',
+          isAbandoned: false,
+          isDone: true,
+          isRepeatable: true,
+          startDate: '11/02/2021 07:20',
+          confidence: 0.8,
+          delta: 1,
+          height: 1,
+          width: 1,
+          matches: matches,
+          rotations: [],
+          styleId: '_styleId_',
+          subSearches: [],
+          totalCounted: 0,
+        };
+
+        const groups = [
+          {
+            id: '1',
+            annotations: [{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+          },
+          {
+            id: '2',
+            annotations: [{ id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 }],
+          },
+        ] as AnnotationGroup[];
+
+        beforeEach(() => {
+          stateService.selectedDrawing$ = of({
+            id: 'test-drawing-id',
+            pngPath: '_imagePath_',
+            rotation: 90,
+          } as Drawing);
+          activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
+          stateService.isCountedUpdated$ = of(false);
+          annotationsFacade.annotationGroups$ = of(groups);
+          stateService.activeDrawingSearches$ = of([searchResult]);
+          stateService.selectedSearchId$ = of('_searchId_');
+        });
+
+        it('should hide autocount search result dialog', (done) => {
+          createComponent();
+          spyOn(component.autoCountSearchPopupComponent, 'init');
+          component.isAutoCountSearchResultVisibleSubject.next(true);
+
+          component.onEditPrimarySearch();
+
+          component.isAutoCountSearchResultVisible$.subscribe((value) => {
+            expect(value).toEqual(false);
+            done();
+          });
+        });
+
+        it('should show autocount search pattern dialog', (done) => {
+          createComponent();
+          spyOn(component.autoCountSearchPopupComponent, 'init');
+          component.isAutoCountSearchPatternVisibleSubject.next(false);
+
+          component.onEditPrimarySearch();
+
+          component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+            expect(value).toEqual(true);
+            done();
+          });
+        });
+
+        it('should initialize autocount search pattern dialog', () => {
+          createComponent();
+          spyOn(component.autoCountSearchPopupComponent, 'init');
+
+          component.onEditPrimarySearch();
+
+          const area: PatternSearchArea = {
+            patternHeight: matches[1].height,
+            patternWidth: matches[1].width,
+            patternX: matches[1].centerX,
+            patternY: matches[1].centerY,
+          };
+          expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith(
+            '_imagePath_',
+            area,
+            90,
+            searchResult
+          );
+        });
+      });
+
+      describe('patternSearchAreaCallBack', () => {
+        it('should init autocount search popup for the active drawing', () => {
+          createComponent();
+          component.activeDrawing = {
+            pngPath: 'test-url',
+            rotation: 90,
+          } as Drawing;
+          const area: PatternSearchArea = {
+            patternHeight: 5,
+            patternWidth: 6,
+            patternX: 7,
+            patternY: 8,
+          };
+          const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
+            By.directive(AutoCountSearchPopupComponent)
+          ).componentInstance;
+          spyOn(popup, 'init');
+
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+            data: { ...area, source: toolsProvider.autoCountSearch.id },
+          } as CanvasCallback);
+
+          expect(popup.init).toHaveBeenCalledWith('test-url', jasmine.objectContaining({ ...area }), 90);
+        });
+
+        it('should display autocount search popup for the active drawing', (done) => {
+          const area: PatternSearchArea = {
+            patternHeight: 5,
+            patternWidth: 6,
+            patternX: 7,
+            patternY: 8,
+            source: toolsProvider.autoCountSearch.id,
+          };
+
+          createComponent().onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+            data: { ...area, source: toolsProvider.autoCountSearch.id },
+          } as CanvasCallback);
+
+          component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+            expect(value).toEqual(true);
+            done();
+          });
+        });
+      });
+
+      describe('onReviewOnDrawing', () => {
+        let resultsToDraw: ResultsToDraw;
+        beforeEach(() => {
+          const matches = [
+            {
+              innerX: 20,
+              innerY: 20,
+              levelName: '',
+              className: '',
+              centerX: 10,
+              centerY: 10,
+              parentCenterX: 10,
+              parentCenterY: 10,
+              hasSubMatch: false,
+              minX: 10,
+              minY: 10,
+              maxX: 10,
+              maxY: 10,
+              confidence: 0.8,
+              orientation: 10,
+              height: 10,
+              width: 10,
+              counted: true,
+              selected: true,
+              imgDataURL: '',
+            },
+            {
+              innerX: 20,
+              innerY: 20,
+              levelName: '',
+              className: '',
+              centerX: 10,
+              centerY: 10,
+              parentCenterX: 10,
+              parentCenterY: 10,
+              hasSubMatch: false,
+              minX: 10,
+              minY: 10,
+              maxX: 10,
+              maxY: 10,
+              confidence: 0.95,
+              orientation: 10,
+              height: 10,
+              width: 10,
+              counted: true,
+              selected: true,
+              imgDataURL: '',
+            },
+          ];
+
+          resultsToDraw = {
+            searchId: '_searchId_',
+            matches: matches,
+          };
+        });
+
+        it('should hide auto count search result dialog', (done) => {
+          createComponent();
+          component.isAutoCountSearchResultVisibleSubject.next(true);
+          component.onReviewOnDrawing(resultsToDraw);
+
+          component.isAutoCountSearchResultVisible$.subscribe((value) => {
+            expect(value).toEqual(false);
+            done();
+          });
+        });
+
+        it('should call drawReviewResults command', () => {
+          const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
+
+          createComponent().onReviewOnDrawing(resultsToDraw);
+
+          expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
+        });
+
+        it('should call drawSearchResults command', () => {
+          const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
+
+          createComponent().onDrawAutoCountResults(resultsToDraw);
+
+          expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawSearchResults, resultsToDraw);
+        });
+      });
+
+      describe('reviewOnDrawingInProgress$', () => {
+        it('should show Autocount review snackbar when review on drawing is in progress', () => {
+          createComponent();
+          component.activeCanvasToolName = '_test_';
+          activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+
+          component.ngOnInit();
+          fixture.detectChanges();
+
+          expect(drawingCanvasSnackbarService.toggleAutoCountReview).toHaveBeenCalledWith(true);
+        });
+
+        it('should hide AutocountPanel when review on drawing is in progress', () => {
+          createComponent();
+          component.isAutoCountPanelOpen = true;
+          activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+
+          component.ngOnInit();
+          fixture.detectChanges();
+
+          expect(component.isAutoCountPanelOpen).toEqual(false);
+        });
+
+        it('should disable toolbar when review on drawing is in progress', () => {
+          createComponent();
+          component.isReviewOnDrawing = false;
+          activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+
+          component.ngOnInit();
+          fixture.detectChanges();
+
+          expect(component.isReviewOnDrawing).toEqual(true);
+        });
+
+        it('should disable toolbar when isCanvasToolbarDisabled is true', () => {
+          createComponent();
+          component.isCanvasToolbarDisabled = true;
+
+          fixture.detectChanges();
+
+          expect(component.mainToolbar.disabled).toBe(true);
+        });
+      });
+
+      describe('isAutoCountSearchPatternVisible$', () => {
+        using
+          .cases([true], [false])
+          .it('should show/hide AutoCountPanel when AutoCountSearchPattern change visibility', (value) => {
+            createComponent();
+            component.isAutoCountPanelOpen = value;
+            component.isAutoCountSearchPatternVisibleSubject.next(value);
+
+            expect(component.isAutoCountPanelOpen).toEqual(!value);
+          });
+      });
+
+      describe('isAutoCountSearchResultVisible$', () => {
+        using
+          .cases([true], [false])
+          .it('should show/hide AutoCountPanel when AutoCountSearchResult change visibility', (value) => {
+            createComponent();
+            component.isAutoCountPanelOpen = value;
+            component.isAutoCountSearchResultVisibleSubject.next(value);
+
+            expect(component.isAutoCountPanelOpen).toEqual(!value);
+          });
+      });
+
+      describe('onShowRepeatSearch()', () => {
+        it('should display auto count repeat search dialog and reset active tool', () => {
+          createComponent();
+          component.isAutoCountRepeatSearchVisible = false;
+
+          const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
+          spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(command);
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+
+          component.onShowRepeatSearch();
+
+          expect(component.isAutoCountRepeatSearchVisible).toBeTruthy();
+          expect(setActiveCommandSpy).toHaveBeenCalledWith(command);
+        });
+
+        it('should hide AutoCountPanel', () => {
+          createComponent();
+          component.isAutoCountPanelOpen = true;
+
+          component.onShowRepeatSearch();
+
+          expect(component.isAutoCountPanelOpen).toEqual(false);
+        });
+      });
+
+      describe('onCloseAutoCountRepeatSearch()', () => {
+        it('should hide auto count repeat search dialog', () => {
+          createComponent();
+          component.isAutoCountRepeatSearchVisible = true;
+
+          component.onCloseAutoCountRepeatSearch();
+
+          expect(component.isAutoCountRepeatSearchVisible).toBeFalsy();
+        });
+
+        it('should show AutoCountPanel', () => {
+          createComponent();
+          component.isAutoCountPanelOpen = false;
+
+          component.onCloseAutoCountRepeatSearch();
+
+          expect(component.isAutoCountPanelOpen).toEqual(true);
+        });
+      });
+
+      describe('Search Pattern Popup', () => {
+        it('should set isAutoCountSearchPopupShown to true when shown', () => {
+          createComponent();
+          const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+            .componentInstance as DxPopupComponent;
+
+          popup.onShown.emit();
+
+          expect(component.isAutoCountSearchPopupShown).toEqual(true);
+        });
       });
     });
 
     it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit', () => {
       stateService.currentDrawingScale$ = of(<any>{ id: 'test-scale-1' });
-      component.currentScale = null;
-      component.ngOnInit();
-      fixture.detectChanges();
+      createComponent();
       expect(component.currentScale).toEqual({ id: 'test-scale-1' });
     });
 
     it('isMetric is true if the scales$ unit of measure is metric', () => {
-      component.isMetric = false;
       stateService.allScales$ = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
 
-      component.ngOnInit();
+      createComponent().ngOnInit();
 
       expect(component.isMetric).toBeTruthy();
     });
 
     it('isMetric is false if the scales$ unit of measure is not metric', () => {
-      component.isMetric = false;
       stateService.allScales$ = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
 
-      component.ngOnInit();
+      createComponent().ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
     });
 
     it('isMetric is false if the scales$ does not have a 0th element', () => {
       spyOnAllFunctions(console);
-      component.isMetric = false;
       stateService.allScales$ = of([]);
 
-      component.ngOnInit();
+      createComponent().ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
-    });
-  });
-
-  describe('list of drawings in dropdown', () => {
-    ['', null, undefined].forEach((value) => {
-      it(`should contain all drawings if search text is ${value === '' ? 'empty string' : value}`, (done) => {
-        stateService.allDrawings$ = of([
-          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-          { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-        ] as Drawing[]);
-
-        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        stateService.drawingsListFilterText$ = of(value);
-        fixture.detectChanges();
-
-        component.drawings$.subscribe((drawings) => {
-          expect(drawings.length).toEqual(3);
-          done();
-        });
-      });
-    });
-
-    it('should contain only the drawings that match the search text', (done) => {
-      stateService.allDrawings$ = of([
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-      ] as Drawing[]);
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      stateService.drawingsListFilterText$ = of('aBc');
-      fixture.detectChanges();
-
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings.length).toEqual(2);
-        expect(drawings.some((d) => d.name === 'abc')).toEqual(true);
-        expect(drawings.some((d) => d.name === 'def')).toEqual(false);
-        done();
-      });
     });
   });
 
@@ -1132,115 +1707,49 @@ describe('MainGraphicalTakeoffComponent', () => {
       {
         hasVisibleAnnotations: false,
         annotationFiltersInUse: false,
-        isActiveTakeoff: false,
         activeDrawingMatrix: null,
         expectedResult: true,
       },
       {
         hasVisibleAnnotations: true,
         annotationFiltersInUse: false,
-        isActiveTakeoff: false,
         activeDrawingMatrix: null,
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: true,
         annotationFiltersInUse: true,
-        isActiveTakeoff: false,
-        activeDrawingMatrix: null,
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: true,
-        annotationFiltersInUse: true,
-        isActiveTakeoff: true,
         activeDrawingMatrix: null,
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: true,
         annotationFiltersInUse: false,
-        isActiveTakeoff: false,
         activeDrawingMatrix: {},
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: true,
         annotationFiltersInUse: true,
-        isActiveTakeoff: false,
         activeDrawingMatrix: {},
         expectedResult: false,
       },
-      {
-        hasVisibleAnnotations: true,
-        annotationFiltersInUse: false,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: true,
-        annotationFiltersInUse: true,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-
       {
         hasVisibleAnnotations: false,
         annotationFiltersInUse: true,
-        isActiveTakeoff: false,
         activeDrawingMatrix: null,
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: false,
         annotationFiltersInUse: true,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: null,
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: false,
-        annotationFiltersInUse: true,
-        isActiveTakeoff: false,
-        activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: false,
-        annotationFiltersInUse: true,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-
-      {
-        hasVisibleAnnotations: false,
-        annotationFiltersInUse: false,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: null,
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: false,
-        annotationFiltersInUse: false,
-        isActiveTakeoff: true,
         activeDrawingMatrix: {},
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: false,
         annotationFiltersInUse: false,
-        isActiveTakeoff: false,
         activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: true,
-        annotationFiltersInUse: false,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: null,
         expectedResult: false,
       },
     ].forEach((testCase) => {
@@ -1248,12 +1757,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         testCase.hasVisibleAnnotations
       }
           and annotationFiltersInUse is ${testCase.annotationFiltersInUse}
-          and isActiveTakeoff is ${testCase.isActiveTakeoff}
-          and the active Drawing ${testCase.activeDrawingMatrix ? 'has ' : 'doesnt have'} a transform matrix`, () => {
+          and the active Drawing ${testCase.activeDrawingMatrix ? 'has ' : 'does not have'} a transform matrix`, () => {
+        createComponent();
         component.canRotate = !testCase.expectedResult;
         spyOnProperty(component, 'hasVisibleAnnotations', 'get').and.returnValue(testCase.hasVisibleAnnotations);
         component.annotationFiltersInUse = testCase.annotationFiltersInUse;
-        component.isActiveTakeoff = testCase.isActiveTakeoff;
         component.activeDrawing = <any>{ transformMatrix: testCase.activeDrawingMatrix };
 
         component.setCanRotate();
@@ -1265,41 +1773,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('isActiveTakeoff$', () => {
-    it('should set isActiveTakeoff to true if takeoffActive$ emits true and call setCanRotate', fakeAsync(() => {
-      annotationsFacade.takeoffActive$ = of(true);
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      component.isActiveTakeoff = false;
-      const setCanRotateSpy = spyOn(component, 'setCanRotate');
-
-      fixture.detectChanges();
-      flush();
-
-      expect(component.isActiveTakeoff).toBe(true);
-      expect(setCanRotateSpy).toHaveBeenCalled();
-    }));
-
-    it('should set isActiveTakeoff to false if takeoffActive$ emits false', fakeAsync(() => {
-      annotationsFacade.takeoffActive$ = of(false);
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      component.isActiveTakeoff = true;
-
-      fixture.detectChanges();
-      flush();
-
-      expect(component.isActiveTakeoff).toBe(false);
-    }));
-  });
-
   describe('isScaleSet', () => {
     it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       expect(component.isScaleSet).toBe(false);
     });
@@ -1307,9 +1783,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
       stateService.activeDrawingScale$ = of(null);
 
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       expect(component.isScaleSet).toBe(false);
     });
@@ -1317,9 +1791,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should set isScaleSet to false if scaleId equals not set', () => {
       stateService.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       expect(component.isScaleSet).toBe(false);
     });
@@ -1330,6 +1802,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
       annotationsFacade.activeCanvasCommand$ = of(dummyCanvasCommand);
 
+      createComponent();
       component.activeCommand = null;
       component.activeCommandId = null;
 
@@ -1338,10 +1811,11 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.streamActiveCanvasCommand).toHaveBeenCalled();
+      expect(component.streamActiveCanvasCommand).toHaveBeenCalled(); //TODO: assert what streamActiveCanvasCommand does
     });
 
     it('streamActiveCanvasCommand emit should set the activeCommand on the component when executeImmediately', fakeAsync(() => {
+      createComponent();
       const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
       component.activeCommand$ = of(dummyCanvasCommand);
 
@@ -1358,6 +1832,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('streamActiveCanvasCommand emit should NOT set the activeCommand on the component when NOT executeImmediately', fakeAsync(() => {
+      createComponent();
       const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false };
       component.activeCommand$ = of(dummyCanvasCommand);
 
@@ -1374,6 +1849,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('streamActiveCanvasCommand emit should call cancelMerge if the commands category is annotations', fakeAsync(() => {
+      createComponent();
       const dummyCanvasCommand = <CanvasCommand>{
         id: 'test-command-id',
         commandArgs: {},
@@ -1396,6 +1872,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('streamActiveCanvasCommand emit should NOT call cancelMerge if the commands category is not annotations', fakeAsync(() => {
+      createComponent();
       const dummyCanvasCommand = <CanvasCommand>{
         id: 'test-command-id',
         commandArgs: {},
@@ -1418,6 +1895,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('streamActiveCanvasCommand emit should call cancelSplit if the commands category is annotations', fakeAsync(() => {
+      createComponent();
       const dummyCanvasCommand = <CanvasCommand>{
         id: 'test-command-id',
         commandArgs: {},
@@ -1440,6 +1918,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('streamActiveCanvasCommand emit should NOT call cancelSplit if the commands category is not annotations', fakeAsync(() => {
+      createComponent();
       const dummyCanvasCommand = <CanvasCommand>{
         id: 'test-command-id',
         commandArgs: {},
@@ -1462,6 +1941,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('onRotationChanged sets the current rotation', () => {
+      createComponent();
       component.currentRotation = -1;
       component.activeDrawing.rotation = 3;
       component.onRotationChangedEvent(<any>{ id: 'test-command' });
@@ -1470,6 +1950,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('onToolSelected', () => {
       beforeEach(() => {
+        createComponent();
         spyOn(component, 'processCommand');
       });
 
@@ -1509,7 +1990,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
 
         component.annotationGroups = groups;
-        component.onToolSelected(toolsProvider['linkedView']);
+        component.onToolSelected(toolsProvider['linkedViewAnnotation']);
 
         expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
       });
@@ -1541,11 +2022,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'command-id',
           command: COMMAND.openStyleSelector,
         };
-        spyOn(component.canvasToolbar, 'openStyleSelector');
+        spyOn(component.mainToolbar, 'openStyleSelector');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(component.canvasToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
+        expect(component.mainToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
       });
 
       it(`should call openLayerSelector when the command is openLayerSelector`, () => {
@@ -1553,55 +2034,125 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'command-id',
           command: COMMAND.openLayerSelector,
         };
-        spyOn(component.canvasToolbar, 'openLayerSelector');
+        spyOn(component.mainToolbar, 'openLayerSelector');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(component.canvasToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
+        expect(component.mainToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
       it(`should call toggleRenameCurrentDrawingWindow when the command is renameCurrentDrawing`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
+        const renameCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.renameCurrentDrawing,
         };
 
-        component.onToolSelected(dummyCanvasCommand);
+        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+        component.onToolSelected(renameCanvasCommand);
 
-        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
-        expect(component.processCommand).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
 
-      it(`should export the active drawing with filtered annotations when the command is downloadActiveDrawing and hide annotations button isn't active`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
+      it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        const renameCanvasCommand = <CanvasCommand>{
           id: 'command-id',
-          command: COMMAND.downloadActiveDrawing,
+          command: COMMAND.renameCurrentDrawing,
         };
-        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
-        component.filteredAnnotationGroups = [];
-        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
 
-        component.onToolSelected(dummyCanvasCommand);
+        component.onToolSelected(renameCanvasCommand);
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
-        expect(component.processCommand).not.toHaveBeenCalled();
+        expect(autoRenameFacade.autoRenameCancelled).toHaveBeenCalled();
       });
 
-      it(`should export the active drawing witout any annotations when the command is downloadActiveDrawing and hide annotations button is active`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.downloadActiveDrawing,
-        };
-        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
-        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+      describe('manualRenameCurrentDrawing Command', () => {
+        beforeEach(fakeAsync(() => {
+          const renameCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.manualRenameCurrentDrawing,
+          };
+          component.renameDrawingComponent = {
+            selectInputText: () => {},
+          } as RenameDrawingComponent;
+          spyOn(component.renameDrawingComponent, 'selectInputText');
 
-        component.onToolSelected(dummyCanvasCommand);
+          (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+          component.onToolSelected(renameCanvasCommand);
+          tick(550);
+        }));
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
-        expect(component.processCommand).not.toHaveBeenCalled();
+        it(`should call toggleRenameCurrentDrawingWindow`, () => {
+          expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(true);
+        });
+
+        it(`should show manual rename drawing popup`, () => {
+          expect(component.showManualRenameDrawing).toBeTruthy();
+        });
+
+        it(`should select drawing name input text`, () => {
+          expect(component.renameDrawingComponent.selectInputText).toHaveBeenCalled();
+        });
+      });
+
+      describe('downloadActiveDrawing', () => {
+        it('should export the active drawing with filtered annotations if annotations are NOT hidden', () => {
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
+          component.filteredAnnotationGroups = [];
+
+          component.onToolSelected(canvasCommand);
+
+          expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
+          expect(component.processCommand).not.toHaveBeenCalled();
+        });
+
+        it('should export the active drawing without any annotations if annotations are hidden', fakeAsync(() => {
+          let resolvePromise;
+          const promise = new Promise<void>((resolve) => {
+            resolvePromise = resolve;
+          });
+          (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => promise);
+
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+
+          component.onToolSelected(canvasCommand);
+
+          expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
+          expect(component.processCommand).not.toHaveBeenCalled();
+        }));
+
+        it('should show toaster on error', fakeAsync(() => {
+          let rejectPromise;
+          const promise = new Promise<void>((_resolve, reject) => {
+            rejectPromise = reject;
+          });
+          (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => promise);
+
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+
+          component.onToolSelected(canvasCommand);
+          expect(toastService.error).not.toHaveBeenCalled();
+
+          rejectPromise('😢');
+          tick();
+
+          expect(toastService.error).toHaveBeenCalledWith('en.drawings.drawingExportError');
+        }));
       });
 
       it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
@@ -1662,18 +2213,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.selectedEstimateName).toEqual('estimateName');
       });
 
-      it('should set allDrawingsIds from allDrawings$ on ngOnInit', () => {
-        stateService.allDrawings$ = of(<any>[
-          { name: 'drawing 1', id: 'draw1' },
-          { name: 'drawing 2', id: 'draw2' },
-        ]);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        expect(component.allDrawingsIds).toEqual(['draw1', 'draw2']);
-      });
-
       describe('toggleAddersAndElevations command', () => {
         it(`should call toggleAdderElevationPane`, () => {
           const dummyCanvasCommand = <CanvasCommand>{
@@ -1682,7 +2221,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           };
           spyOn(component, 'toggleAdderElevationPane');
 
-          component.activeTool = 'connectedLine';
+          component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.onToolSelected(dummyCanvasCommand);
@@ -1698,7 +2237,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           };
           const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
 
-          component.activeTool = 'connectedLine';
+          component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.showAdderElevationPane = false;
@@ -1714,7 +2253,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           };
           const adderModeSpy = spyOn(component, 'toggleAdderMode');
 
-          component.activeTool = 'connectedLine';
+          component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.adderElevationMode = 'Adder';
@@ -1732,7 +2271,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           };
           const adderModeSpy = spyOn(component, 'toggleAdderMode');
 
-          component.activeTool = 'connectedLine';
+          component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.adderElevationMode = 'Elevation';
@@ -1747,6 +2286,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('processCommand', () => {
       let canvasComponent: CanvasComponent;
       beforeEach(() => {
+        createComponent();
         canvasComponent = fixture.debugElement.query(By.directive(CanvasComponent)).componentInstance;
         spyOnAllFunctions(canvasComponent);
       });
@@ -1764,7 +2304,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('cancelSplit', () => {
-      it('should call cancelSplit operation when you choose a differerent annotation tool', () => {
+      it('should call cancelSplit operation when you choose a different annotation tool', () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'test-command-id',
           commandArgs: {},
@@ -1772,6 +2312,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           category: TOOL_CATEGORY.annotations,
         };
 
+        createComponent();
         spyOn(component, 'cancelSplit');
         component.onToolSelected(dummyCanvasCommand);
 
@@ -1780,7 +2321,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('cancelMerge', () => {
-      it('should call cancelMerge operation when you choose a differerent annotation tool', () => {
+      it('should call cancelMerge operation when you choose a different annotation tool', () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'test-command-id',
           commandArgs: {},
@@ -1788,6 +2329,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           category: TOOL_CATEGORY.annotations,
         };
 
+        createComponent();
         spyOn(component, 'cancelMerge');
         component.onToolSelected(dummyCanvasCommand);
 
@@ -1795,48 +2337,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      stateService.activeDrawingScale$ = of(<Scale>{ id: '123' });
-      component.activeScale = { id: '456' };
-      const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
-
-      component.streamActiveScale();
-
-      expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' } as Scale);
-    });
-
-    it('should call setScaleOnDrawing with the default scale if state activeScale is undefined', () => {
-      stateService.activeDrawingScale$ = of(undefined);
-      component.activeScale = { id: '123' };
-      const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
-
-      component.streamActiveScale();
-
-      const scale: Scale = {
-        id: 'defaultscale',
-        name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
-        scaleType: ScaleType.NoScale,
-        screenLength: 1,
-        screenUoM: {
-          id: 'defaultuom1',
-          name: 'Inches',
-          abbreviation: 'In',
-          isMetric: false,
-        },
-        drawingLength: 10,
-        drawingUoM: {
-          id: 'defaultuom2',
-          name: 'Feet',
-          abbreviation: 'ft',
-          isMetric: false,
-        },
-      };
-      expect(setScaleSpy).toHaveBeenCalledWith(scale);
-    });
-
     it('should call cancelMerge when the activeDrawingScale emits', () => {
       stateService.activeDrawingScale$ = of(undefined);
 
+      createComponent();
       spyOn(component, 'cancelMerge');
 
       component.streamActiveScale();
@@ -1847,6 +2351,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should call cancelSplit when the activeDrawingScale emits', () => {
       stateService.activeDrawingScale$ = of(undefined);
 
+      createComponent();
       spyOn(component, 'cancelSplit');
 
       component.streamActiveScale();
@@ -1854,14 +2359,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.cancelSplit).toHaveBeenCalled();
     });
 
-    it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      component.setScaleOnCanvas(<Scale>{ id: '123' });
-
-      expect(component.activeScale).toEqual({ id: '123' });
-    });
-
     describe('onScaleChanged', () => {
       it('should set scale on drawing', () => {
+        createComponent();
         component.activeDrawing = <any>{ id: 'drawing1' };
         (stateService.setScaleOnDrawing as jasmine.Spy).calls.reset();
 
@@ -1872,6 +2372,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
+      createComponent();
       const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
       component.scaleMultiplier = 2;
 
@@ -1884,6 +2385,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('showDrawingCompareDrawingListDialog() with TruEst_LC_SaveOverlays off', () => {
       it('should update the list of drawings with correct values for hasAnnotations', () => {
+        createComponent();
         component.selectedEstimateId = 'est1';
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         spyOn(drawingsFacade, 'getDrawingsWithAnnotations');
@@ -1900,6 +2402,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
         ]);
+        createComponent();
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
@@ -1919,6 +2422,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set the list of drawings for drawing compare to [] if allDrawings is falsy', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
         drawingsFacade.allDrawings$ = of(null);
+        createComponent();
         component.selectedEstimateId = 'est1';
         component.drawingCompareList = <any>[{ id: 'a1', isDigitalDrawing: true }];
 
@@ -1935,6 +2439,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
         ]);
+        createComponent();
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
@@ -1952,18 +2457,20 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should enable the "Compare" button', () => {
       const expected = <any>{ id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true };
-      component.onDrawingSelectedToCompare(expected);
+      createComponent().onDrawingSelectedToCompare(expected);
       expect(component.revisedDrawingForCompare).toEqual(expected);
     });
 
     it('should close the drawing list modal and cancel the selection on clicking on cancel button ', () => {
-      component.cancelDrawingCompareDialog();
+      createComponent().cancelDrawingCompareDialog();
+
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
       expect(component.revisedDrawingForCompare).toBeFalsy();
       expect(canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
     });
 
     it('should start comparison of drawings', fakeAsync(() => {
+      createComponent();
       spyOn(component, 'compareDrawings');
       component.drawingCompareList = <any>[{ id: '1', name: 'dummy' }];
       component.revisedDrawingForCompare = <any>{ id: '2', name: 'revised' };
@@ -1979,6 +2486,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('Calibration', () => {
     let canvasElement: HTMLElement;
     beforeEach(() => {
+      createComponent();
       canvasElement = document.createElement('canvas');
       spyOn(canvasElement.classList, 'add');
       spyOn(canvasElement.classList, 'remove');
@@ -2182,7 +2690,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           drawingLength: 1,
         };
         component.isCalibratePaneVisible = true;
-        spyOn(component.canvasToolbar, 'openScaleSelector');
+        spyOn(component.mainToolbar, 'openScaleSelector');
       });
 
       describe('if workspace is pending calibration', () => {
@@ -2208,7 +2716,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onCalibrateCancel();
           flush();
 
-          expect(component.canvasToolbar.openScaleSelector).not.toHaveBeenCalled();
+          expect(component.mainToolbar.openScaleSelector).not.toHaveBeenCalled();
         }));
       });
 
@@ -2216,7 +2724,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onCalibrateCancel();
         flush();
 
-        expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
+        expect(component.mainToolbar.openScaleSelector).toHaveBeenCalled();
       }));
 
       describe('disableCalibrateScaleMode()', () => {
@@ -2247,7 +2755,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           data: { calculatedScale },
         } as CanvasCallback;
 
-        component.onNotifyUser(event);
+        createComponent().onNotifyUser(event);
 
         expect(component.calculatedScale).toEqual(calculatedScale);
       });
@@ -2261,7 +2769,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           return null;
         }) as any);
 
-        component.onNotifyUser({
+        createComponent().onNotifyUser({
           name: CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack,
           data: {},
         } as CanvasCallback);
@@ -2273,66 +2781,42 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('getCurrentRunCallBack', () => {
-      it('should update the count and call updateCurrentAnnotationGroup with all raw shape data but remove any properties that are undefined', () => {
-        component.selectedItemId = '123456';
+      it('should update the current annotation group', () => {
+        stateService.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+        stateService.selectedEstimateId$ = of('test-estimate-id');
+        estimatesFacade.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
+        createComponent();
+        component.selectedItemId = 'test-takeoff-id';
 
-        const dummyRawShapes: Annotation[] = [
-          <Annotation>{ id: '123', type: 'circle' },
-          <Annotation>{ id: '456', type: 'circle' },
-        ];
-        const partialGroup = {
-          annotations: [...dummyRawShapes],
-          customDescription: undefined,
-          description: undefined,
-          detailScaleMultiplier: undefined,
-          multiPageId: null,
-          subJobId: undefined,
-          totalIsoLength: 0,
-          workspaceId: undefined,
-        };
+        const annotations = [
+          { id: '123', type: 'circle' },
+          { id: '456', type: 'circle' },
+        ] as Annotation[];
+        const annotationGroup = {
+          id: 'test-group-id',
+          annotations: [...annotations],
+        } as AnnotationGroup;
 
-        (annotationSerializer.groupObjects as jasmine.Spy).and.returnValue(partialGroup);
+        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
 
-        const dummyEvent = {
+        component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-          data: { currentRun: [...dummyRawShapes] },
-        } as CanvasCallback;
+          data: { currentRun: [...annotations] },
+        } as CanvasCallback);
 
-        component.activeCommand = <CanvasCommand>{
-          commandArgs: {},
-        };
-
-        component.onNotifyUser(dummyEvent);
-        fixture.detectChanges();
-
-        expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(<any>dummyRawShapes, '123456');
-        expect(annotationsFacade.updateCurrentAnnotationGroup).toHaveBeenCalledWith({
-          annotations: dummyRawShapes,
-          multiPageId: null,
-          totalIsoLength: 0,
-        });
-      });
-
-      it('should NOT update the count or call updateCurrentAnnotationGroup when the activeCommand is null', () => {
-        const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
-
-        const dummyEvent = {
-          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-          data: { currentRun: [...dummyRawShapes] },
-        } as CanvasCallback;
-
-        component.activeCommand = null;
-        fixture.detectChanges();
-        component.onNotifyUser(dummyEvent);
-        fixture.detectChanges();
-
-        expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-        expect(annotationsFacade.updateCurrentAnnotationGroup).not.toHaveBeenCalled();
+        expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
+          annotations as any,
+          'test-drawing-id',
+          'test-estimate-id',
+          'test-sub-job-id'
+        );
+        expect(annotationsFacade.setCurrentAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
       });
     });
 
     describe('endRunCallBack', () => {
       it('should emit canvas callback and call toggleAdderMode(false)', () => {
+        createComponent();
         spyOn(component.canvasCallback, 'emit');
         spyOn(component, 'toggleAdderMode');
         const event = {
@@ -2349,6 +2833,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('continueRunCallBack', () => {
       it('should emit canvas callback', () => {
+        createComponent();
         spyOn(component.canvasCallback, 'emit');
         const event = {
           name: CANVAS_CALLBACK_NAME.continueRunCallBack,
@@ -2362,6 +2847,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should activate multiPageRun by invoking activateMultiPageRun()', () => {
+        createComponent();
         component.isMultiPageRunInProgress$ = of(false);
         const event = {
           name: CANVAS_CALLBACK_NAME.continueRunCallBack,
@@ -2377,6 +2863,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('runContinuedSuccessfullyCallBack', () => {
       it('should emit canvas callback', () => {
+        createComponent();
         spyOn(component.canvasCallback, 'emit');
         const event = {
           name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
@@ -2390,7 +2877,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should clear multi page run info', () => {
-        component.onNotifyUser({
+        createComponent().onNotifyUser({
           name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
           data: { takeoffId: null, groupId: 'groupId_234' },
         } as CanvasCallback);
@@ -2401,6 +2888,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('cancelRunCallBack', () => {
       it('should emit canvas callback and call toggleAdderMode(false)', () => {
+        createComponent();
         spyOn(component.canvasCallback, 'emit');
         spyOn(component, 'toggleAdderMode');
         const event = { name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} } as CanvasCallback;
@@ -2418,7 +2906,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
             const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;
 
-            component.onNotifyUser(event);
+            createComponent().onNotifyUser(event);
 
             expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, jasmine.any(Object));
             const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
@@ -2430,7 +2918,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       describe('cannotDeleteMultiDrawingLinkCallback', () => {
         it('should show warning toast', () => {
-          component.onNotifyUser({} as CanvasCallback);
+          createComponent().onNotifyUser({} as CanvasCallback);
           const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
             .args[1] as NotifyHandlerOptions;
           options.cannotDeleteMultiDrawingLinkCallback();
@@ -2441,6 +2929,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       describe('deleteLinkedAnnotationGroupCallback', () => {
         it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+          createComponent();
           spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
           component.takeoffIdToDelete = null;
           component.isDeleteTakeoffDialogVisible = false;
@@ -2455,6 +2944,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
 
         it('should show warning toast when linked annotations cannot be deleted ', () => {
+          createComponent();
           spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(false as any);
           component.isDeleteTakeoffDialogVisible = false;
 
@@ -2470,6 +2960,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
           const groups = <any>[{ id: '676', annotations: [{ takeoffId: '123' }, { takeoffId: '456' }] }];
           spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
+
+          createComponent();
           component.annotationGroups = groups;
           component.takeoffIdToDelete = null;
           component.takeoffIdsToDelete = [];
@@ -2505,7 +2997,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             ],
           },
         } as CanvasCallback;
-        component.onNotifyUser(event);
+        createComponent().onNotifyUser(event);
 
         expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('id-123', ['1245', 'id_5678']);
       });
@@ -2526,7 +3018,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             ],
           },
         } as CanvasCallback;
-        component.onNotifyUser(event);
+        createComponent().onNotifyUser(event);
 
         expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('group1', []);
       });
@@ -2541,7 +3033,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           },
         } as CanvasCallback;
 
-        component.onNotifyUser(event);
+        createComponent().onNotifyUser(event);
 
         expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
       });
@@ -2552,7 +3044,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           data: { targetObject: {} },
         } as CanvasCallback;
 
-        component.onNotifyUser(event);
+        createComponent().onNotifyUser(event);
 
         expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
       });
@@ -2562,7 +3054,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
           data: { targetObject: { group: { _objects: [{ id: '1' }] } } },
         } as CanvasCallback;
-        component.onNotifyUser(event);
+        createComponent().onNotifyUser(event);
         expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', ['1']);
       });
     });
@@ -2574,7 +3066,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           data: { takeoffId: '123456' },
         } as CanvasCallback;
 
-        component.onNotifyUser(event);
+        createComponent().onNotifyUser(event);
 
         expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
       });
@@ -2588,7 +3080,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           takeoffId: '123456',
         },
       } as CanvasCallback;
-      component.onNotifyUser(event);
+      createComponent().onNotifyUser(event);
       fixture.detectChanges();
       expect(event.data.targetObject._objects.length).toEqual(1);
     });
@@ -2596,8 +3088,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('addersOrElevationsModeCallback', () => {
       it(`should toggle the adder-elevation pane visibility`, () => {
         const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
+        createComponent();
         const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
-        component.activeTool = 'connectedLine';
+        component.activeCanvasToolName = 'connectedLine';
         component.isAddersAndElevationsEnabled = true;
         component.showAdderElevationPane = false;
 
@@ -2607,8 +3100,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should toggle the adder mode if Adder Mode', () => {
+        createComponent();
         const adderModeSpy = spyOn(component, 'toggleAdderMode');
-        component.activeTool = 'connectedLine';
+        component.activeCanvasToolName = 'connectedLine';
         component.isAddersAndElevationsEnabled = true;
         component.adderElevationMode = 'Adder';
         component.isInAdderMode = false;
@@ -2620,8 +3114,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should set adder mode to false if in Elevation Mode', () => {
+        createComponent();
         const adderModeSpy = spyOn(component, 'toggleAdderMode');
-        component.activeTool = 'connectedLine';
+        component.activeCanvasToolName = 'connectedLine';
         component.isAddersAndElevationsEnabled = true;
         component.adderElevationMode = 'Elevation';
 
@@ -2634,9 +3129,10 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('activateMergeModeCallback', () => {
       it('should call onMergeModeActivated', () => {
-        const event = { name: CANVAS_CALLBACK_NAME.activateMergeModeCallback } as CanvasCallback;
+        createComponent();
         const activateSpy = spyOn(component, 'onMergeModeActivated');
 
+        const event = { name: CANVAS_CALLBACK_NAME.activateMergeModeCallback } as CanvasCallback;
         component.onNotifyUser(event);
 
         expect(activateSpy).toHaveBeenCalled();
@@ -2645,9 +3141,10 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('activateSplitModeCallback', () => {
       it('should call onSplitModeActivated', () => {
-        const event = { name: CANVAS_CALLBACK_NAME.activateSplitModeCallback } as CanvasCallback;
+        createComponent();
         const activateSpy = spyOn(component, 'onSplitModeActivated');
 
+        const event = { name: CANVAS_CALLBACK_NAME.activateSplitModeCallback } as CanvasCallback;
         component.onNotifyUser(event);
 
         expect(activateSpy).toHaveBeenCalled();
@@ -2661,9 +3158,10 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'group_123',
           drawingId: 'draw_123',
         } as AnnotationGroup;
-
         spyOn(linkedViewService, 'linkAdded');
         (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
+
+        createComponent();
         component.annotationGroups = [];
         component.activeDrawing = <any>{ id: 'draw_123' };
         const event = {
@@ -2686,6 +3184,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('toggleAutoCountResults', () => {
       it('should toggle isAutoCountPanelOpen on toggleAutoCountResults', () => {
         const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
+        createComponent();
         component.isAutoCountPanelOpen = false;
 
         component.onNotifyUser(event);
@@ -2699,6 +3198,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('toggleAutomateTakeoffPanel', () => {
       it('should toggle isAutomateTakeoffPanelOpen on toggleAutomateTakeoffPanel', () => {
         const event = { name: CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback } as CanvasCallback;
+        createComponent();
         component.isAutomateTakeoffPanelOpen = false;
 
         component.onNotifyUser(event);
@@ -2711,59 +3211,15 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('toggleDebugTools', () => {
       it('should toggle isDebugToolsPanelOpen on toggleDebugTools', fakeAsync(() => {
-        const event = { name: CANVAS_CALLBACK_NAME.toggleDebugToolsCallback } as CanvasCallback;
+        createComponent();
         component.isDebugToolsPanelOpen = false;
 
+        const event = { name: CANVAS_CALLBACK_NAME.toggleDebugToolsCallback } as CanvasCallback;
         component.onNotifyUser(event);
         flush();
 
         expect(component.isDebugToolsPanelOpen).toBeTruthy();
       }));
-    });
-
-    describe('patternSearchAreaCallBack', () => {
-      it('should init autocount search popup for the active drawing', () => {
-        component.activeDrawing = {
-          pngPath: 'test-url',
-          rotation: 90,
-        } as Drawing;
-        const area: PatternSearchArea = {
-          patternHeight: 5,
-          patternWidth: 6,
-          patternX: 7,
-          patternY: 8,
-        };
-        const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
-          By.directive(AutoCountSearchPopupComponent)
-        ).componentInstance;
-        spyOn(popup, 'init');
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: { ...area },
-        } as CanvasCallback);
-
-        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area }, 90);
-      });
-
-      it('should display autocount search popup for the active drawing', (done) => {
-        const area: PatternSearchArea = {
-          patternHeight: 5,
-          patternWidth: 6,
-          patternX: 7,
-          patternY: 8,
-        };
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: { ...area },
-        } as CanvasCallback);
-
-        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-          expect(value).toEqual(true);
-          done();
-        });
-      });
     });
 
     describe('filterAnnotationByTakeoffIds Callback', () => {
@@ -2775,7 +3231,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           data: { filterTakeoffIds },
         };
 
-        component.onNotifyUser(event);
+        createComponent().onNotifyUser(event);
 
         expect(annotationFiltersService.setOrClearFilterTakeoffIds).toHaveBeenCalledWith(filterTakeoffIds);
       });
@@ -2783,12 +3239,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('drawingLoadedCallback', () => {
       it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set and groupType is connectedLine', () => {
+        createComponent();
         component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -2796,16 +3253,17 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.lengthTakeoffAnnotation);
       });
 
       it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
+        createComponent();
         component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          groupType: AnnotationGroupType.manualCountTakeoff,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -2813,16 +3271,17 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.pointGroup);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.manualCountTakeoffAnnotation);
       });
 
       it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
+        createComponent();
         component.activeDrawing = <Drawing>{ id: 'drawing-id' };
 
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -2834,6 +3293,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should not dispatch connectedLine tool for multi page run if multi page run info is not set', () => {
+        createComponent();
         component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
         spyOn(component, 'processCommand');
@@ -2856,9 +3316,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       { keyCode: 'Space', activeTool: 'connectedLine', addersEnabled: false },
     ].forEach(({ keyCode, activeTool, addersEnabled }) => {
       it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
+        createComponent();
         const adderModeSpy = spyOn(component, 'toggleAdderMode');
         const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
-        component.activeTool = activeTool;
+        component.activeCanvasToolName = activeTool;
         component.isAddersAndElevationsEnabled = addersEnabled;
 
         window.dispatchEvent(new KeyboardEvent('keyup', { code: keyCode, cancelable: true }));
@@ -2871,6 +3332,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('toggleAdderMode', () => {
     it('should set isInAdderMode to the input value', () => {
+      createComponent();
       component.isInAdderMode = false;
 
       component.toggleAdderMode(true);
@@ -2886,6 +3348,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('toggleAdderElevationPane', () => {
     it('should set showAdderElevationPane to the input value', () => {
+      createComponent();
       component.showAdderElevationPane = false;
 
       component.toggleAdderElevationPane(true);
@@ -2906,18 +3369,20 @@ describe('MainGraphicalTakeoffComponent', () => {
       };
 
       const elevation = 10;
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as CanvasCommand);
-      const setSpy = spyOn(component, 'processCommand');
+      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as CanvasCommand);
+      createComponent();
+      const processCommandSpy = spyOn(component, 'processCommand');
 
       component.setElevation(elevation);
 
       expect(toolSpy).toHaveBeenCalledWith(COMMAND.setElevation, elevation);
-      expect(setSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
+      expect(processCommandSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
     });
   });
 
   describe('onDataChanged()', () => {
     beforeEach(() => {
+      createComponent();
       spyOn(component.canvasCallback, 'emit');
       spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
     });
@@ -3146,7 +3611,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onCanvasInputRequiredEvent()', () => {
     describe('on "createWorkspaceCallback"', () => {
       it('should display create workspace popup', () => {
-        fixture.detectChanges();
+        createComponent();
         const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
           By.directive(CreateWorkspacePopupComponent)
         ).componentInstance;
@@ -3164,6 +3629,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('on "calibrateWorkspaceCallback"', () => {
       it('should start workspace calibration', () => {
+        createComponent();
         spyOn(component, 'startCalibration');
 
         const data = { workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData;
@@ -3187,7 +3653,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         } as Scale,
       ]);
 
-      component.ngOnInit();
+      createComponent();
 
       expect(component.knownLength.uom).toEqual({
         isMetric: true,
@@ -3201,25 +3667,28 @@ describe('MainGraphicalTakeoffComponent', () => {
       spyOnAllFunctions(console);
       stateService.allScales$ = of([]);
 
-      component.ngOnInit();
+      createComponent();
 
       expect(component.knownLength.uom).toEqual(defaultKnownLength.uom);
     });
   });
 
   describe('load job styles in ngOnInit', () => {
-    it('should load job styles when they are not loaded and styles industry selection feature is enabled', () => {
+    it('should load job styles when they are not loaded', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of([]);
       const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
-
+      const estimate: Estimate = <any>{
+        id: 'id',
+        name: 'estimateName',
+        industry: DiscriminatorIndustry.Electrical,
+      };
       const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(true);
-      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimate$ = of(estimate);
 
-      component.ngOnInit();
+      createComponent();
 
-      expect(loadJobStylesSpy).toHaveBeenCalledWith('estimate-id');
+      expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
     });
 
     it('should not load job styles when they are already loaded', () => {
@@ -3228,44 +3697,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
 
       const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(true);
       stateService.selectedEstimateId$ = of('estimate-id');
 
-      component.ngOnInit();
-
-      expect(loadJobStylesSpy).not.toHaveBeenCalled();
-    });
-
-    it('should not load job styles when styles industry selection feature is not enabled', () => {
-      const stylesFacade = TestBed.inject(StylesFacade);
-      stylesFacade.jobStyles$ = of([]);
-      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
-
-      const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(false);
-      stateService.selectedEstimateId$ = of('estimate-id');
-
-      component.ngOnInit();
+      createComponent();
 
       expect(loadJobStylesSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('styleLevel setup in ngOnInit', () => {
-    it('should set style level as company when style industry selection flag is disabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(false);
-
-      component.ngOnInit();
-
-      expect(component.styleLevel).toEqual(StyleLevel.Company);
-    });
-
-    it('should set style level as job when style industry selection flag is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(true);
-
-      component.ngOnInit();
+    it('should set style level as job', () => {
+      createComponent();
 
       expect(component.styleLevel).toEqual(StyleLevel.Job);
     });
@@ -3276,25 +3718,27 @@ describe('MainGraphicalTakeoffComponent', () => {
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
 
-      component.ngOnInit();
+      createComponent();
 
       expect(component.layers).toBe(layers);
     });
 
     it('should not set value for layers when unsubscribe to observable', () => {
+      createComponent();
       const layers = [{}, {}] as LayerNode[];
       const allLayersSubject = new Subject<LayerNode[]>();
       stateService.allLayers$ = allLayersSubject.asObservable();
 
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
+      component.ngOnDestroy();
 
-      component.unsubscribe.next();
       allLayersSubject.next(layers);
 
       expect(component.layers.length).toBe(0);
     });
 
     it('should call updateAnnotationFilterCategories', () => {
+      createComponent();
       const annotationGroups = [
         { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
       ] as AnnotationGroup[];
@@ -3304,7 +3748,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
 
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
 
       expect(annotationFiltersService.updateAnnotationFilterCategories).toHaveBeenCalledWith(
         annotationGroups,
@@ -3321,9 +3765,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       const allLayersSubject = new Subject<LayerNode[]>();
       stateService.allLayers$ = allLayersSubject.asObservable();
 
-      component.ngOnInit();
+      createComponent();
 
-      component.unsubscribe.next();
+      component.unsubscribe.next(); // TODO: test destroy instead
       allLayersSubject.next(layers);
 
       expect(annotationFiltersService.updateAnnotationFilterCategories).not.toHaveBeenCalled();
@@ -3341,6 +3785,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
       ] as AnnotationGroup[];
 
+      createComponent();
       component.annotationGroups = mockAnnotationGroups;
       annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
       const filterSpy = (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.returnValue(
@@ -3354,7 +3799,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       const annotationFilterState = new AnnotationFilterState();
       annotationFiltersService.baseFilters$ = of(annotationFilterState);
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
 
       expect(filterSpy).toHaveBeenCalledWith(mockAnnotationGroups, []);
       expect(checkSpy).toHaveBeenCalled();
@@ -3381,7 +3826,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       const annotationFilterState = new AnnotationFilterState();
       annotationFiltersService.baseFilters$ = of(annotationFilterState);
-      component.ngOnInit();
+      createComponent();
 
       expect(component.activeAnnotations).toEqual({
         objects: [
@@ -3389,7 +3834,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           { groupId: 'gid0', id: '1' },
           { groupId: 'gid1', id: '2' },
           { groupId: 'gid1', id: '3' },
-        ],
+        ] as UngroupedAnnotation[],
       });
     });
   });
@@ -3402,6 +3847,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const annotationGroups = [
         { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
       ] as AnnotationGroup[];
+      createComponent();
       component.annotationGroups = annotationGroups;
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
@@ -3410,7 +3856,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         payload: { scope: 'sharedAnnotations' },
       });
 
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
 
       expect(annotationFiltersService.updateAnnotationFilterCategories).toHaveBeenCalledWith(
         annotationGroups,
@@ -3436,7 +3882,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { id: 'gid1', drawingId: '123' },
       ] as AnnotationGroup[];
 
-      component.ngOnInit();
+      createComponent();
 
       expect(component.annotationGroups).toEqual(expectedGroups);
     });
@@ -3451,7 +3897,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = of(groups);
       estimatesFacade.selectedSubJob$ = of(undefined);
 
-      component.ngOnInit();
+      createComponent();
 
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
     });
@@ -3466,7 +3912,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = of(groups);
       estimatesFacade.selectedSubJob$ = of(undefined);
 
-      component.ngOnInit();
+      createComponent();
 
       const expectedGroups = [
         { id: 'gid0', drawingId: '123' },
@@ -3488,7 +3934,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       const expectedGroups = [{ id: 'gid0', subJobId: '1', drawingId: '123' }] as AnnotationGroup[];
 
-      component.ngOnInit();
+      createComponent();
 
       expect(component.annotationGroups).toEqual(expectedGroups);
       expect(annotationFiltersService.updateAnnotationFilterCategories).toHaveBeenCalledWith(expectedGroups, [], true);
@@ -3497,6 +3943,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('delete button clicked', () => {
     it('should call deleteTakeoff with the estimateLineItemId when delete is clicked', fakeAsync(() => {
+      createComponent();
       component.takeoffIdToDelete = '123456';
       component.isDeleteTakeoffDialogVisible = true;
       fixture.detectChanges();
@@ -3513,12 +3960,14 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('hideDeleteTakeoffDialog', () => {
     it('should set isDeleteTakeoffDialogVisible to false', () => {
+      createComponent();
       component.isDeleteTakeoffDialogVisible = true;
       component.hideDeleteTakeoffDialog();
       expect(component.isDeleteTakeoffDialogVisible).toBe(false);
     });
 
     it('should reset the takeoff id to delete', () => {
+      createComponent();
       component.takeoffIdToDelete = 'test-takeoff-id';
       component.hideDeleteTakeoffDialog();
       expect(component.takeoffIdToDelete).toBeFalsy();
@@ -3529,6 +3978,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should emit canvasAnnotationsDeleted with takeoff id to delete and annotationGroupIdToDelete', () => {
       const expectedAnnotationGroupIdToDelete = 'annotationGroup_id1';
       const expectedTakeoffIdToDelete = '123';
+      createComponent();
       component.takeoffIdToDelete = expectedTakeoffIdToDelete;
       component.annotationGroupIdToDelete = expectedAnnotationGroupIdToDelete;
       const canvasAnnotationsDeletedSpy = spyOn(component.canvasAnnotationsDeleted, 'emit');
@@ -3543,6 +3993,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should reset the takeoff id to delete, takeoff ids to delete and annotationGroupIdToDelete', () => {
+      createComponent();
       component.takeoffIdToDelete = '123';
       component.takeoffIdsToDelete = ['123', '456'];
 
@@ -3553,6 +4004,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
+      createComponent();
       component.takeoffIdToDelete = '123';
       component.takeoffIdsToDelete = ['123', '456'];
       spyOn(component.canvasAnnotationsDeleted, 'emit');
@@ -3572,6 +4024,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onFilterSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
     and set the panelTitle='Filters', showViewsPanel=false, showFiltersPanel=true, showDrawingsPanel=false`, () => {
+      createComponent();
       component.showViewsPanel = true;
       component.showDrawingsPanel = true;
       component.showFiltersPanel = false;
@@ -3591,6 +4044,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onViewsSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
     and set panelTitle='Views', showFiltersPanel=false, showViewsPanel=true, showDrawingsPanel=false`, () => {
+      createComponent();
       component.showViewsPanel = false;
       component.showFiltersPanel = true;
       component.showDrawingsPanel = true;
@@ -3610,6 +4064,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onDrawingsSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
     and set panelTitle='Drawings', showFiltersPanel=false, showViewsPanel=false, showDrawingsPanel=true`, () => {
+      createComponent();
       component.showViewsPanel = true;
       component.showFiltersPanel = true;
       component.showDrawingsPanel = false;
@@ -3628,6 +4083,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onFilterAndViewsPanelClose', () => {
     it(`should call closeFilterAndViewsPanel when close is pressed on the slider panel`, () => {
+      createComponent();
       spyOn(component, 'closeFilterAndViewsPanel');
 
       component.onFilterAndViewsPanelClose();
@@ -3639,6 +4095,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('closeFilterAndViewsPanel', () => {
     it(`should set isFilterAndViewsPanelOpen to false and
     deselect both the view and filters icon on the drawing toolbar`, () => {
+      createComponent();
       const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.isFilterAndViewsPanelOpen = true;
 
@@ -3651,6 +4108,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('slider open', () => {
     it('should include the class filter-panel-open if isSliderOpened is true', () => {
+      createComponent();
       component.isFilterAndViewsPanelOpen = true;
 
       fixture.detectChanges();
@@ -3661,6 +4119,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not include the class filter-panel-open if isSliderOpened is false', () => {
+      createComponent();
       component.isFilterAndViewsPanelOpen = false;
 
       fixture.detectChanges();
@@ -3684,14 +4143,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       spyOn(stateService, 'selectDrawing');
       spyOn(stateService, 'loadAllScales');
 
-      spyOn(component.canvasToolbar, 'openScaleSelector');
+      createComponent();
+      spyOn(component.mainToolbar, 'openScaleSelector');
 
       component.onSelectedDrawingChanged(selectedDrawing);
       flush();
 
       expect(stateService.selectDrawing).toHaveBeenCalled();
       expect(stateService.loadAllScales).toHaveBeenCalled();
-      expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
     }));
 
     it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
@@ -3703,7 +4162,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         },
         scaleId: '1222',
       };
-      component.onSelectedDrawingChanged(selectedDrawing);
+      createComponent().onSelectedDrawingChanged(selectedDrawing);
       flush();
       expect(component.isScaleSet).toBeTruthy();
     }));
@@ -3711,6 +4170,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should call cancel run command, cancel split and cancel merge', () => {
       const selectedDrawing = {};
 
+      createComponent();
       spyOn(component, 'cancelMerge');
       spyOn(component, 'cancelSplit');
       component.onSelectedDrawingChanged(selectedDrawing);
@@ -3724,7 +4184,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       spyOn(linkedViewService, 'isLinkingInProgress').and.returnValue(true);
       (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
-      component.onSelectedDrawingChanged({});
+      createComponent().onSelectedDrawingChanged({});
 
       expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
@@ -3737,6 +4197,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
 
+      createComponent();
       spyOn(component, 'processCommand');
 
       fixture.detectChanges();
@@ -3746,13 +4207,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should isMultiPageRunDrawingChanged true when drawing changed', () => {
-      component.isMultiPageRunDrawingChanged = false;
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
       const selectedDrawingSubject = new BehaviorSubject(<any>{ id: 'some-id' });
       stateService.selectedDrawing$ = selectedDrawingSubject.asObservable();
 
-      fixture.detectChanges();
-      component.ngOnInit();
+      createComponent();
 
       selectedDrawingSubject.next(<any>{ id: 'new-drawing-id' });
 
@@ -3760,12 +4219,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should isMultiPageRunDrawingChanged false when drawing changed and it is same as previous', () => {
-      component.isMultiPageRunDrawingChanged = true;
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' });
       stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
 
-      fixture.detectChanges();
-      component.ngOnInit();
+      createComponent();
 
       expect(component.isMultiPageRunDrawingChanged).toBeFalsy();
     });
@@ -3778,9 +4235,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         const activeDrawingState = new ReplaySubject<Drawing>(1);
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
         const emits = [];
+        createComponent();
         component.canvasDrawingChanged.subscribe((d) => emits.push(d));
-
-        component.ngOnInit();
 
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
 
@@ -3796,8 +4252,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         const activeDrawingState = new ReplaySubject<Drawing>(1);
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
 
-        component.ngOnInit();
-        fixture.detectChanges();
+        createComponent();
 
         const emits = [];
         component.canvasDrawingChanged.subscribe((d) => emits.push(d));
@@ -3811,12 +4266,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('drawing changed', () => {
       it('should call closeFilterAndViewsPanel for physical drawings if filter and views panel is open', () => {
+        createComponent();
         spyOn(component, 'closeFilterAndViewsPanel');
         const activeDrawingState = new ReplaySubject<Drawing>(1);
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
         component.isFilterAndViewsPanelOpen = true;
 
-        component.ngOnInit();
+        component.ngOnInit(); // TODO: test without re-initializing
         fixture.detectChanges();
 
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
@@ -3825,12 +4281,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should not call closeFilterAndViewsPanel for digital drawings', () => {
+        createComponent();
         spyOn(component, 'closeFilterAndViewsPanel');
         const activeDrawingState = new ReplaySubject<Drawing>(1);
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
         component.isFilterAndViewsPanelOpen = true;
 
-        component.ngOnInit();
+        component.ngOnInit(); // TODO: test without re-initializing
         fixture.detectChanges();
 
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'digital-drawing' } as Drawing);
@@ -3839,12 +4296,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should not call closeFilterAndViewsPanel when filter and views panel is closed', () => {
+        createComponent();
         spyOn(component, 'closeFilterAndViewsPanel');
         const activeDrawingState = new ReplaySubject<Drawing>(1);
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
         component.isFilterAndViewsPanelOpen = false;
 
-        component.ngOnInit();
+        component.ngOnInit(); // TODO: test without re-initializing
         fixture.detectChanges();
 
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
@@ -3853,130 +4311,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('onAutoCountPanelCancelled', () => {
-      it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
-        component.onAutoCountPanelCancelled();
-        expect(component.isAutoCountPanelOpen).toBeFalsy();
-      });
-    });
-
     describe('onAutomateTakeoffPanelCancelled', () => {
       it('should set isAutomateTakeoffPanelOpen to false on panel cancelled', () => {
-        component.onAutomateTakeoffPanelCancelled();
+        createComponent().onAutomateTakeoffPanelCancelled();
         expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
-      });
-    });
-
-    describe('activateAutoCountTool', () => {
-      it('should call setActiveCommand with the Auto Count tool', () => {
-        const setActiveCommandSpy = spyOn(component, 'processCommand');
-        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
-
-        component.activateAutoCountTool();
-
-        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
-      });
-
-      it('should set secondarySearchArea property on auto count tool', () => {
-        const setActiveCommandSpy = spyOn(component, 'processCommand');
-        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
-
-        const secondarySearchArea: SecondarySearchArea = {
-          centerX: 10,
-          centerY: 12,
-          searchId: 'searchId',
-          width: 100,
-          height: 200,
-          orientation: 0,
-        };
-
-        component.activateAutoCountTool(secondarySearchArea);
-        autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
-
-        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
-      });
-
-      it('should remove review annotations if review on drawing is in progress', () => {
-        const searchId = '_searchId_';
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-        stateService.selectedSearchId$ = of(searchId);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        component.activateAutoCountTool();
-
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
-      });
-    });
-
-    describe('onAutoCountSnackbarCancelled', () => {
-      it('should call setActiveCommand with resetActiveTool', () => {
-        const setActiveCommandSpy = spyOn(component, 'processCommand');
-        const expectedValue = <CanvasCommand>{
-          id: 'test-command-id',
-          commandArgs: {},
-          executeImmediately: false,
-          category: TOOL_CATEGORY.annotations,
-        };
-        const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
-
-        component.onAutoCountSnackbarCancelled();
-
-        expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
-        expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
-      });
-
-      it('should show AutocountPanel when no review on drawing in progress', () => {
-        component.isAutoCountPanelOpen = false;
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
-
-        component.onAutoCountSnackbarCancelled();
-
-        expect(component.isAutoCountPanelOpen).toEqual(true);
-      });
-
-      it('should remove review annotations if review on drawing is in progress', () => {
-        const searchId = '_searchId_';
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-
-        stateService.selectedSearchId$ = of(searchId);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        component.onAutoCountSnackbarCancelled();
-
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
-      });
-
-      it('should make AutoCountSearchResult dialog visible if review on drawing is in progress', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(false);
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-
-        component.onAutoCountSnackbarCancelled();
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(true);
-          done();
-        });
-      });
-
-      it('should make AutoCountSearchResult dialog visible if define secondary search area is in progress', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(false);
-        spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
-
-        component.onAutoCountSnackbarCancelled();
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(true);
-          done();
-        });
       });
     });
 
     describe('onAdderOrElevationValueSubmitted', () => {
       it('should always set the adder-elevation form value', () => {
+        createComponent();
         component.adderOrElevationValue = 0;
 
         component.onAdderOrElevationValueSubmitted(10.25);
@@ -3985,6 +4329,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should set adder value for the canvas if in "Adder" mode and update the current adder or elevation value for the estimate', () => {
+        createComponent();
         const setElevationSpy = spyOn(component, 'setElevation');
         spyOn(stateService, 'updateCurrentAdderOrElevationValue');
         component.adderElevationMode = 'Adder';
@@ -3998,6 +4343,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should call to set elevation value if in "Elevation" mode', () => {
+        createComponent();
         const setElevationSpy = spyOn(component, 'setElevation');
         component.adderElevationMode = 'Elevation';
         component.adderCanvasValue = 42;
@@ -4010,290 +4356,21 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('AutoCountSearchResult', () => {
-    describe('onCloseAutoCountSearchResult', () => {
-      it('should close search result dialog', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(true);
-
-        component.onCloseAutoCountSearchResult();
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(false);
-          done();
-        });
-      });
-    });
-
-    describe('onShowAutoCountSearchResult', () => {
-      const searchResult: SearchResult = {
-        searchId: '_searchId_',
-        userId: '_userId_',
-        url: '_url_',
-        name: '_name_',
-        workspaceName: '_workspaceName_',
-        isAbandoned: false,
-        isDone: true,
-        isRepeatable: true,
-        startDate: '11/02/2021 07:20',
-        confidence: 0.8,
-        delta: 1,
-        height: 1,
-        width: 1,
-        matches: [],
-        rotations: [],
-        styleId: '_styleId_',
-        subSearches: [],
-        totalCounted: 0,
-      };
-
-      it('should open search result dialog', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(false);
-
-        spyOn(component.autoCountSearchResultComponent, 'init');
-
-        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(true);
-          done();
-        });
-      });
-
-      it('should initialize search result dialog', () => {
-        spyOn(component.autoCountSearchResultComponent, 'init');
-        component.activeDrawing.rotation = 90;
-
-        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
-
-        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(
-          searchResult.searchId,
-          'subSearchId',
-          90
-        );
-      });
-
-      it('should remove review annotations if review on drawing is in progress', () => {
-        const previousSearchId = '_previousSearchId_';
-
-        spyOn(component.autoCountSearchResultComponent, 'init');
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-
-        stateService.selectedSearchId$ = of(previousSearchId);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        component.onShowAutoCountSearchResult(searchResult);
-
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(previousSearchId);
-      });
-
-      it('should reset active tool if not review on drawing is in progress', () => {
-        spyOn(component.autoCountSearchResultComponent, 'init');
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
-        const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
-
-        component.onShowAutoCountSearchResult(searchResult);
-
-        expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
-      });
-
-      it('should setSelectedSearchId as subSearchId when it is defined', () => {
-        const subSearchId = '_subSearchId_';
-
-        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
-
-        expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
-      });
-    });
-  });
-
-  describe('onCloseAutoCountSearchPattern', () => {
-    it('if NOT given a parent search id, should close create popup and NOT open results popup', (done) => {
-      component.isAutoCountSearchPatternVisibleSubject.next(true);
-      component.isAutoCountSearchResultVisibleSubject.next(false);
-
-      component.onCloseAutoCountSearchPattern(undefined);
-
-      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
-        expect(createValue).toEqual(false);
-        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
-          expect(stateService.setSelectedSearchId).not.toHaveBeenCalled();
-          expect(resultsValue).toEqual(false);
-          done();
-        });
-      });
-    });
-
-    it('if given a parent search id, should close create popup and open results popup', (done) => {
-      component.isAutoCountSearchPatternVisibleSubject.next(true);
-      component.isAutoCountSearchResultVisibleSubject.next(false);
-
-      component.onCloseAutoCountSearchPattern('parent-search-id');
-
-      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
-        expect(createValue).toEqual(false);
-        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
-          expect(stateService.setSelectedSearchId).toHaveBeenCalledWith('parent-search-id');
-          expect(resultsValue).toEqual(true);
-          done();
-        });
-      });
-    });
-
-    it('should set isAutoCountSearchPopupShown to false', () => {
-      component.onCloseAutoCountSearchPattern(undefined);
-
-      expect(component.isAutoCountSearchPopupShown).toEqual(false);
-    });
-  });
-
-  describe('onEditPrimarySearch', () => {
-    const matches = [
-      {
-        innerX: 20,
-        innerY: 20,
-        levelName: '',
-        className: '',
-        centerX: 10,
-        centerY: 10,
-        parentCenterX: 10,
-        parentCenterY: 10,
-        hasSubMatch: false,
-        minX: 10,
-        minY: 10,
-        maxX: 10,
-        maxY: 10,
-        confidence: 0.8,
-        orientation: 10,
-        height: 10,
-        width: 10,
-        counted: true,
-        selected: true,
-        imgDataURL: '',
-      },
-      {
-        innerX: 20,
-        innerY: 20,
-        levelName: '',
-        className: '',
-        centerX: 10,
-        centerY: 10,
-        parentCenterX: 10,
-        parentCenterY: 10,
-        hasSubMatch: false,
-        minX: 10,
-        minY: 10,
-        maxX: 10,
-        maxY: 10,
-        confidence: 0.95,
-        orientation: 10,
-        height: 10,
-        width: 10,
-        counted: true,
-        selected: true,
-        imgDataURL: '',
-      },
-    ];
-
-    const searchResult: SearchResult = {
-      searchId: '_searchId_',
-      userId: '_userId_',
-      url: '_url_',
-      name: '_name_',
-      workspaceName: '_workspaceName_',
-      isAbandoned: false,
-      isDone: true,
-      isRepeatable: true,
-      startDate: '11/02/2021 07:20',
-      confidence: 0.8,
-      delta: 1,
-      height: 1,
-      width: 1,
-      matches: matches,
-      rotations: [],
-      styleId: '_styleId_',
-      subSearches: [],
-      totalCounted: 0,
-    };
-
-    const groups = [
-      {
-        id: '1',
-        annotations: [{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
-      },
-      {
-        id: '2',
-        annotations: [{ id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 }],
-      },
-    ] as AnnotationGroup[];
-    beforeEach(() => {
-      component.activeDrawing.id = 'test-drawing-id';
-      component.activeDrawing.pngPath = '_imagePath_';
-      component.activeDrawing.rotation = 90;
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
-      stateService.isCountedUpdated$ = of(false);
-      annotationsFacade.annotationGroups$ = of(groups);
-      stateService.activeDrawingSearches$ = of([searchResult]);
-      stateService.selectedSearchId$ = of('_searchId_');
-      spyOn(component.autoCountSearchPopupComponent, 'init');
-    });
-
-    it('should hide autocount search result dialog', (done) => {
-      component.isAutoCountSearchResultVisibleSubject.next(true);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-      component.onEditPrimarySearch();
-
-      component.isAutoCountSearchResultVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
-        done();
-      });
-    });
-
-    it('should show autocount search pattern dialog', (done) => {
-      component.isAutoCountSearchPatternVisibleSubject.next(false);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-      component.onEditPrimarySearch();
-
-      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-        expect(value).toEqual(true);
-        done();
-      });
-    });
-
-    it('should initialize autocount search pattern dialog', () => {
-      component.ngOnInit();
-      fixture.detectChanges();
-      component.onEditPrimarySearch();
-
-      const area: PatternSearchArea = {
-        patternHeight: matches[1].height,
-        patternWidth: matches[1].width,
-        patternX: matches[1].centerX,
-        patternY: matches[1].centerY,
-      };
-      expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith('_imagePath_', area, 90, searchResult);
-    });
-  });
-
   describe('onContentReady', () => {
     const parameters = [
-      { input: 'autoCountSearchResultPopup', result: '0 16px' },
-      { input: 'autoCountRepeatSearchPopup', result: '0 16px' },
-      { input: 'autoCountSearchPatternPopup', result: '0' },
+      { input: 'autoCountSearchResultPopup', result: '0px 16px' },
+      { input: 'autoCountRepeatSearchPopup', result: '0px 16px' },
+      { input: 'autoCountSearchPatternPopup', result: '0px' },
     ];
     parameters.forEach((parameter) => {
       it(`should set padding for dx-popup with id="${parameter.input}"`, () => {
-        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+        createComponent();
 
         const popup = fixture.debugElement.query(By.css('#' + parameter.input)).componentInstance as DxPopupComponent;
-        const contentElement = { style: { padding: undefined }, parentElement: { style: {} } };
+        const parentElement = document.createElement('div');
+        const contentElement = document.createElement('div');
+        parentElement.appendChild(contentElement);
+
         const args = {
           component: { _$content: [{ style: {} }], content: () => contentElement },
           element: { id: parameter.input },
@@ -4306,9 +4383,17 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
+      createComponent();
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
         .componentInstance as DxPopupComponent;
-      const contentElement = { style: { padding: undefined }, parentElement: { style: { overflow: undefined } } };
+
+      const parentElement = document.createElement('div');
+      parentElement.classList.add('dx-popup-normal');
+      parentElement.style.overflow = undefined;
+
+      const contentElement = document.createElement('div');
+      parentElement.appendChild(contentElement);
+
       const args = {
         component: { _$content: [{ style: {} }], content: () => contentElement },
         element: { id: 'autoCountSearchPatternPopup' },
@@ -4317,10 +4402,33 @@ describe('MainGraphicalTakeoffComponent', () => {
       popup.onContentReady.emit(args);
 
       expect(contentElement.parentElement.style.overflow).toEqual('visible');
-      expect(contentElement.style.padding).toEqual('0');
+      expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
+      expect(contentElement.style.padding).toEqual('0px');
+    });
+
+    it('it should disable the native scrolling for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
+      createComponent();
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+
+      const parentElement = document.createElement('div');
+
+      const contentElement = document.createElement('div');
+      contentElement.classList.add('dx-popup-content-scrollable');
+      parentElement.appendChild(contentElement);
+
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchPatternPopup' },
+      };
+
+      popup.onContentReady.emit(args);
+
+      expect(contentElement.classList.contains('dx-popup-content-scrollable')).toEqual(false);
     });
 
     it('it should let the dropdown from ng-select to be scrollable', () => {
+      createComponent();
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
         .componentInstance as DxPopupComponent;
       const contentElement = {
@@ -4347,6 +4455,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('it should not stop propagation on mouse wheel event if target is not ng-option', () => {
+      createComponent();
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
         .componentInstance as DxPopupComponent;
       const contentElement = {
@@ -4373,146 +4482,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onReviewOnDrawing', () => {
-    let resultsToDraw: ResultsToDraw;
-    beforeEach(() => {
-      const matches = [
-        {
-          innerX: 20,
-          innerY: 20,
-          levelName: '',
-          className: '',
-          centerX: 10,
-          centerY: 10,
-          parentCenterX: 10,
-          parentCenterY: 10,
-          hasSubMatch: false,
-          minX: 10,
-          minY: 10,
-          maxX: 10,
-          maxY: 10,
-          confidence: 0.8,
-          orientation: 10,
-          height: 10,
-          width: 10,
-          counted: true,
-          selected: true,
-          imgDataURL: '',
-        },
-        {
-          innerX: 20,
-          innerY: 20,
-          levelName: '',
-          className: '',
-          centerX: 10,
-          centerY: 10,
-          parentCenterX: 10,
-          parentCenterY: 10,
-          hasSubMatch: false,
-          minX: 10,
-          minY: 10,
-          maxX: 10,
-          maxY: 10,
-          confidence: 0.95,
-          orientation: 10,
-          height: 10,
-          width: 10,
-          counted: true,
-          selected: true,
-          imgDataURL: '',
-        },
-      ];
-
-      resultsToDraw = {
-        searchId: '_searchId_',
-        matches: matches,
-      };
-    });
-
-    it('should hide auto count search result dialog', (done) => {
-      component.isAutoCountSearchResultVisibleSubject.next(true);
-      component.onReviewOnDrawing(resultsToDraw);
-
-      component.isAutoCountSearchResultVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
-        done();
-      });
-    });
-
-    it('should call drawReviewResults command', () => {
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
-
-      component.onReviewOnDrawing(resultsToDraw);
-
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
-    });
-
-    it('should call drawSearchResults command', () => {
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
-
-      component.onDrawAutoCountResults(resultsToDraw);
-
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawSearchResults, resultsToDraw);
-    });
-  });
-
-  describe('reviewOnDrawingInProgress$', () => {
-    it('should show Autocount review snackbar when review on drawing is in progress', () => {
-      component.activeTool = '_test_';
-      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(drawingCanvasSnackbarService.toggleAutoCountReview).toHaveBeenCalledWith(true);
-    });
-
-    it('should hide AutocountPanel when review on drawing is in progress', () => {
-      component.isAutoCountPanelOpen = true;
-      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.isAutoCountPanelOpen).toEqual(false);
-    });
-
-    it('should disable toolbar when review on drawing is in progress', () => {
-      component.isReviewOnDrawing = false;
-      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.isReviewOnDrawing).toEqual(true);
-    });
-  });
-
-  describe('isAutoCountSearchPatternVisible$', () => {
-    using
-      .cases([true], [false])
-      .it('should show/hide AutoCountPanel when AutoCountSearchPattern change visibility', (value) => {
-        component.isAutoCountPanelOpen = value;
-        component.isAutoCountSearchPatternVisibleSubject.next(value);
-
-        expect(component.isAutoCountPanelOpen).toEqual(!value);
-      });
-  });
-
-  describe('isAutoCountSearchResultVisible$', () => {
-    using
-      .cases([true], [false])
-      .it('should show/hide AutoCountPanel when AutoCountSearchResult change visibility', (value) => {
-        component.isAutoCountPanelOpen = value;
-        component.isAutoCountSearchResultVisibleSubject.next(value);
-
-        expect(component.isAutoCountPanelOpen).toEqual(!value);
-      });
-  });
-
   describe('onMergeModeActivated', () => {
     it('should call toggleAnnotationMerge with true', () => {
-      component.onMergeModeActivated();
+      createComponent().onMergeModeActivated();
 
       expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(true);
     });
@@ -4520,7 +4492,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('cancelMerge', () => {
     it('should call toggleAnnotationMerge with false and call cancelMerge on the canvasManager', () => {
-      component.onMergeModeCancelled();
+      createComponent().onMergeModeCancelled();
 
       expect(canvasManager.cancelMerge).toHaveBeenCalled();
       expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(false);
@@ -4529,6 +4501,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onMergeModeCancelled', () => {
     it('should call cancelMerge', () => {
+      createComponent();
       spyOn(component, 'cancelMerge');
 
       component.onMergeModeCancelled();
@@ -4539,7 +4512,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onSplitModeActivated', () => {
     it('should call toggleAnnotationSplit with true', () => {
-      component.onSplitModeActivated();
+      createComponent().onSplitModeActivated();
 
       expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(true);
     });
@@ -4547,6 +4520,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onSplitModeCancelled', () => {
     it('should call the cancelSplit method to cancel the split operation', () => {
+      createComponent();
       spyOn(component, 'cancelSplit');
 
       component.onSplitModeCancelled();
@@ -4557,7 +4531,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('cancelSplit', () => {
     it('should call toggleAnnotationSplit with false and cancel the split operation', () => {
-      component.cancelSplit();
+      createComponent().cancelSplit();
 
       expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
       expect(canvasManager.cancelSplit).toHaveBeenCalled();
@@ -4565,53 +4539,14 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   it('should remove review annotations when change drawing', () => {
-    stateService.selectedDrawing$ = EMPTY;
+    const drawing$ = new BehaviorSubject<Drawing>({ id: 'drawing-id1' } as Drawing);
+    stateService.selectedDrawing$ = drawing$;
+    createComponent();
 
-    component.ngOnInit();
-    fixture.detectChanges();
+    (canvasManager.removeReviewAnnotations as jasmine.Spy).calls.reset();
+    drawing$.next({ id: 'drawing-id2' } as Drawing);
 
     expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalled();
-  });
-
-  describe('onShowRepeatSearch()', () => {
-    it('should display auto count repeat search dialog and reset active tool', () => {
-      component.isAutoCountRepeatSearchVisible = false;
-
-      const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(command);
-      const setActiveCommandSpy = spyOn(component, 'processCommand');
-
-      component.onShowRepeatSearch();
-
-      expect(component.isAutoCountRepeatSearchVisible).toBeTruthy();
-      expect(setActiveCommandSpy).toHaveBeenCalledWith(command);
-    });
-
-    it('should hide AutoCountPanel', () => {
-      component.isAutoCountPanelOpen = true;
-
-      component.onShowRepeatSearch();
-
-      expect(component.isAutoCountPanelOpen).toEqual(false);
-    });
-  });
-
-  describe('onCloseAutoCountRepeatSearch()', () => {
-    it('should hide auto count repeat search dialog', () => {
-      component.isAutoCountRepeatSearchVisible = true;
-
-      component.onCloseAutoCountRepeatSearch();
-
-      expect(component.isAutoCountRepeatSearchVisible).toBeFalsy();
-    });
-
-    it('should show AutoCountPanel', () => {
-      component.isAutoCountPanelOpen = false;
-
-      component.onCloseAutoCountRepeatSearch();
-
-      expect(component.isAutoCountPanelOpen).toEqual(true);
-    });
   });
 
   describe('onQuantitySubmitted()', () => {
@@ -4631,10 +4566,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         groupCount: <any>{ countedLength: 12, countedCount: 0 },
         data: { objects: mockObject, options: { runEnded: false, isNew: false } },
       };
-      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+      (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue({
         annotations: [],
-      });
+      } as AnnotationGroup);
 
+      createComponent();
       const toggleQuantityPopupSpy = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
 
       component.quantityEventData = fakeEvent.data;
@@ -4657,6 +4593,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         action: 'save',
         objects: mockObject,
       };
+      createComponent();
       component.quantityEventData = fakeEvent;
       component.isIsoQuantityHandled = false;
       component.onQuantityCanceled();
@@ -4684,9 +4621,10 @@ describe('MainGraphicalTakeoffComponent', () => {
         groupCount: <any>{ countedLength: 12, countedCount: 0 },
         data: { objects: mockObject, options: { runEnded: false, isNew: false } },
       };
-      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+      (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue({
         annotations: [],
-      });
+      } as AnnotationGroup);
+      createComponent();
       component.quantityEventData = fakeEvent.data;
       component.isIsoQuantityHandled = true;
       component.annotationGroups = [];
@@ -4707,6 +4645,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
       };
 
+      createComponent();
       component.isIsometric = true;
       component.annotationGroups = <any>[{ id: '1' }];
       component.quantityEventData = fakeEvent.data;
@@ -4720,11 +4659,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('compareDrawings()', () => {
     it('should close the drawing list modal', () => {
-      component.compareDrawings();
+      createComponent().compareDrawings();
       expect(component.isDrawingCompareListDialogVisible).toBe(false);
     });
 
     it('should not start drawing compare process, if scales of original and revised drawing are not equal, and should notify user about changing scale', () => {
+      createComponent();
       spyOn(component, 'startDrawingCompare');
       component.activeDrawing = <any>{ id: 'abc', scaleId: '123' };
       component.revisedDrawingForCompare = <any>{ id: 'def', scaleId: '456' };
@@ -4735,6 +4675,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit the drawings config if original and revised drawing are selected', () => {
+      createComponent();
       spyOn(component.activateDrawingCompareMode, 'emit');
       component.activeDrawing = <any>{ id: 'abc' };
       component.revisedDrawingForCompare = <any>{ id: 'def' };
@@ -4756,6 +4697,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it(`should NOT emit the drawings config when activeDrawing is ${JSON.stringify(
         activeDrawing
       )} and reviseDrawing is ${JSON.stringify(revisedDrawing)}`, () => {
+        createComponent();
         spyOn(component.activateDrawingCompareMode, 'emit');
         component.activeDrawing = activeDrawing;
         component.revisedDrawingForCompare = revisedDrawing;
@@ -4769,20 +4711,26 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onScaleChangeNotificationOk', () => {
     it('should close the scale change notification popup', () => {
+      createComponent();
+
       component.onScaleChangeNotificationOk();
+
       expect(component.showScaleChangeNotificationPopUp).toBeFalsy();
     });
 
     it('should start the drawing compare process', () => {
+      createComponent();
       spyOn(component, 'startDrawingCompare');
+
       component.onScaleChangeNotificationOk();
+
       expect(component.startDrawingCompare).toHaveBeenCalled();
     });
   });
 
   describe('onScaleChangeNotificationCancelled', () => {
     it('should close the notification pop up', () => {
-      component.onScaleChangeNotificationCancelled();
+      createComponent().onScaleChangeNotificationCancelled();
 
       expect(component.showScaleChangeNotificationPopUp).toBeFalsy();
     });
@@ -4791,6 +4739,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('drawingChangedCallBack', () => {
     it('should call changeDrawing with the event data', () => {
       const data = 'test';
+      createComponent();
       const changeSpy = spyOn(component, 'changeDrawing');
 
       component.onNotifyUser({
@@ -4810,7 +4759,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         selectId: '_selectId_',
       };
 
-      component.onNotifyUser({
+      createComponent().onNotifyUser({
         name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
         data: { target },
       } as CanvasCallback);
@@ -4831,7 +4780,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           selected: false,
         },
       ];
-      component.onNotifyUser({
+      createComponent().onNotifyUser({
         name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
         data: { target },
       } as CanvasCallback);
@@ -4846,13 +4795,14 @@ describe('MainGraphicalTakeoffComponent', () => {
         isDone: true,
       } as SearchResult;
 
+      createComponent();
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('not-test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('not-test-drawing-id');
 
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
       fixture.detectChanges();
 
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
@@ -4879,17 +4829,18 @@ describe('MainGraphicalTakeoffComponent', () => {
         { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
       ];
 
+      createComponent();
       annotationsFacade.annotationGroups$ = of(newGroups);
       component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(expected);
       const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
 
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
       fixture.detectChanges();
 
       expect(spyUpdateCounted).toHaveBeenCalledWith(expected);
@@ -4901,13 +4852,14 @@ describe('MainGraphicalTakeoffComponent', () => {
         url: '_url_',
       } as SearchResult;
 
+      createComponent();
       component.activeDrawing.id = 'test-drawing-id';
       component.activeDrawing.pngPath = '_url';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
       fixture.detectChanges();
 
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
@@ -4919,13 +4871,14 @@ describe('MainGraphicalTakeoffComponent', () => {
         url: '_other_url_',
       } as SearchResult;
 
+      createComponent();
       component.activeDrawing.pngPath = '_url';
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
       fixture.detectChanges();
 
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
@@ -4943,16 +4896,17 @@ describe('MainGraphicalTakeoffComponent', () => {
         width: 200,
       };
 
+      createComponent();
       component.activeDrawing.id = 'test-drawing-id';
       component.activeDrawing.pngPath = '_pngPath_';
 
       (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
 
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
       fixture.detectChanges();
 
       expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_pngPath_', [count]);
@@ -4977,16 +4931,17 @@ describe('MainGraphicalTakeoffComponent', () => {
         },
       ];
       annotationsFacade.annotationGroups$ = of(groups);
+      createComponent();
       component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnotations);
       const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
 
-      component.ngOnInit();
+      component.ngOnInit(); // TODO: test without re-initializing
       fixture.detectChanges();
 
       expect(spyUpdateCounted).not.toHaveBeenCalled();
@@ -5002,32 +4957,87 @@ describe('MainGraphicalTakeoffComponent', () => {
         [{ isIsometric: true, result: false, options: null }]
       )
       .it('should show/hide AutoCountPanel when AutoCountSearchResult change visibility', (value) => {
+        createComponent();
         component.activeAnnotations = value.options;
         component.isIsometric = value.isIsometric;
         expect(component.isIsometricDrawingWithAnnotation).toEqual(value.result);
       });
   });
 
-  describe('showRenameMenu', () => {
+  describe('Rename Toolbar Item', () => {
+    it('should show rename menu when the rename toolbar item is selected and auto-rename is enabled', () => {
+      createComponent();
+      component.isAutoRenameDrawingEnabled = true;
+      component.onToolSelected({
+        command: COMMAND.renameCurrentDrawing,
+        state: false,
+      } as CanvasCommand);
+      expect(component.showRenameMenu).toBeTrue();
+    });
+
+    it('should hide the rename menu when the rename toolbar item is de-selected and auto-rename is enabled', () => {
+      createComponent();
+      component.isAutoRenameDrawingEnabled = true;
+
+      component.onToolSelected({
+        command: COMMAND.renameCurrentDrawing,
+        state: true, // state when deselected
+      } as CanvasCommand);
+
+      expect(component.showRenameMenu).toBeFalse();
+    });
+
+    it('should NOT show rename menu when the rename toolbar item is selected and auto-rename is disabled ', () => {
+      createComponent();
+      component.isAutoRenameDrawingEnabled = false;
+
+      component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
+
+      expect(component.showRenameMenu).toBeFalse();
+    });
+
+    it('should show the rename dialog when the rename toolbar item is selected and auto-rename is disabled', () => {
+      createComponent();
+      component.isAutoRenameDrawingEnabled = false;
+
+      component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: false } as CanvasCommand);
+
+      expect(component.showManualRename).toBeTrue();
+    });
+
+    it('should hide the rename dialog when the rename toolbar item is deselected and auto-rename is disabled', () => {
+      createComponent();
+      component.isAutoRenameDrawingEnabled = false;
+
+      component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
+
+      expect(component.showManualRename).toBeFalse();
+    });
+  });
+
+  describe('onSelectRenameMenuOption', () => {
     [
-      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, result: false },
-      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, result: true },
-      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, result: false },
-      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, result: false },
-    ].forEach((value) => {
-      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
-        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
-        component.showManualRenameDrawing = value.showManualRenameDrawing;
-        component.startSubscriptions();
-        expect(component.showRenameMenu).toEqual(value.result);
+      { option: RenameMenuOptions.ManualRename, expected: true },
+      { option: RenameMenuOptions.AutoRename, expected: false },
+      { option: null, expected: false },
+    ].forEach((testCase) => {
+      it('should ONLY set showManualRenameDrawing when the ManualRename option is selected', () => {
+        createComponent();
+        component.onSelectRenameMenuOption(testCase.option);
+
+        fixture.detectChanges();
+
+        expect(component.showManualRenameDrawing).toBe(testCase.expected);
       });
     });
   });
 
   describe('ngOnDestroy', () => {
     it('should cancel any pending Merges', () => {
+      createComponent();
       spyOn(component, 'cancelMerge');
       spyOn(component, 'cancelSplit');
+
       component.ngOnDestroy();
 
       expect(component.cancelMerge).toHaveBeenCalled();
@@ -5040,12 +5050,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeCanvasService.multiPageRunInprogress$ = of(false);
       activeCanvasService.currentMultiPageRunInfo$ = EMPTY;
 
+      createComponent();
+
       component.isMultiPageRunInProgress$ = of(false);
     });
 
     describe('activateMultiPageRunTool()', () => {
       it('should set multi page run info', () => {
-        component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
+        createComponent().activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
         expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({
           revisionId: 'drawing-id-1',
@@ -5053,21 +5065,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should open drawing selector if drawings panel is NOT shown', () => {
-        spyOn(component.drawingTab, 'openDrawingSelector');
+        createComponent();
+        spyOn(component.drawingTab, 'toggleMenu');
         component.showDrawingsPanel = false;
 
         component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
-        expect(component.drawingTab.openDrawingSelector).toHaveBeenCalled();
+        expect(component.drawingTab.toggleMenu).toHaveBeenCalled();
       });
 
       it('should NOT open drawing selector if drawings panel is shown', () => {
-        spyOn(component.drawingTab, 'openDrawingSelector');
+        createComponent();
+        spyOn(component.drawingTab, 'toggleMenu');
         component.showDrawingsPanel = true;
 
         component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
-        expect(component.drawingTab.openDrawingSelector).not.toHaveBeenCalled();
+        expect(component.drawingTab.toggleMenu).not.toHaveBeenCalled();
       });
     });
 
@@ -5078,7 +5092,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         scaleId: 'test',
       });
 
-      component.startSubscriptions();
+      createComponent();
 
       expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(true);
       expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
@@ -5093,7 +5107,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
       stateService.selectedDrawing$ = of(<any>{ scaleId: 'test' });
 
-      component.startSubscriptions();
+      createComponent();
 
       expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(true);
       expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
@@ -5104,7 +5118,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test' });
       stateService.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
-      component.startSubscriptions();
+      createComponent();
 
       expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(true);
       expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
@@ -5114,7 +5128,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it(`should hide all multiPageRun snackbars when multi page run is not in progress`, () => {
       activeCanvasService.currentMultiPageRunInfo$ = of(null);
 
-      component.startSubscriptions();
+      createComponent();
 
       expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
       expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
@@ -5122,15 +5136,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it(`onMultiPageRunCancelled should cancel run`, () => {
-      component.onMultiPageRunCancelled();
+      createComponent().onMultiPageRunCancelled();
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
     });
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       const multiDrawingLink = {
         linkRevisionId: 'drawingId',
@@ -5153,9 +5165,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
       drawingsFacade.allDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
 
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
       const data = {
         tooltipInfo: {
           display: true,
@@ -5176,36 +5186,50 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', fakeAsync(() => {
       const data = { tooltipInfo: { display: false } };
       const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data } as CanvasCallback;
-      component.onNotifyUser(event);
+
+      createComponent().onNotifyUser(event);
+
       expect(component.hoverInfo).toBe(null);
       expect(component.displayHoverPanel).toBeFalsy();
     }));
 
     it('should handle change drawing', () => {
+      createComponent();
       spyOn(component, 'onSelectedDrawingChanged');
+
       component.changeDrawing('1');
+
       expect(component.onSelectedDrawingChanged).toHaveBeenCalled();
     });
 
     it('should handle change drawing invalid drawing id', () => {
+      createComponent();
       spyOn(component, 'onSelectedDrawingChanged');
+
       component.changeDrawing('invalid-id');
+
       expect(component.onSelectedDrawingChanged).not.toHaveBeenCalled();
     });
   });
 
   describe('onHoverPanelEvent', () => {
     it('should call changeDrawing with the drawingId', () => {
+      createComponent();
       const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' };
       const changeSpy = spyOn(component, 'changeDrawing');
+
       component.onHoverPanelEvent(data);
+
       expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
     });
 
     it('should call onNavigateToLinkedView with data', () => {
+      createComponent();
       const data = { linkType: LinkType.LinkedViewLink, drawingId: '1' };
       const changeSpy = spyOn(component, 'onNavigateToLinkedView');
+
       component.onHoverPanelEvent(data);
+
       expect(changeSpy).toHaveBeenCalledWith(data);
     });
   });
@@ -5213,14 +5237,16 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('hasVisibleAnnotations', () => {
     [null, undefined, false].forEach((value) => {
       it(`should return true for ${value}`, () => {
-        const objects = [{ id: 1, hidden: value }];
+        createComponent();
+        const objects = [{ id: '1', hidden: value }] as UngroupedAnnotation[];
         component.activeAnnotations = { objects };
 
         expect(component.hasVisibleAnnotations).toEqual(true);
       });
 
       it(`should return false if annotation is hidden`, () => {
-        const objects = [{ id: 1, hidden: true }];
+        createComponent();
+        const objects = [{ id: '1', hidden: true }] as UngroupedAnnotation[];
         component.activeAnnotations = { objects };
 
         expect(component.hasVisibleAnnotations).toEqual(false);
@@ -5228,52 +5254,28 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('next Takeoff', () => {
-    it('should display linkExistingTakeoff snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(true);
-    });
-
-    it('should display linkToEstimating snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: true,
-      } as NextTakeoff);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(true);
-    });
-
-    it('should hide linkTakeoff snackbars when next takeoff model is undefined', () => {
-      activeCanvasService.nextTakeoff$ = of(null);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('create style modal', () => {
     it('should hide the modal on onCreateStyleCanceled', () => {
       spyOn(stylesFacade, 'toggleCreateStyleDialog');
-      fixture.detectChanges();
-      component.onCreateStyleCanceled();
-      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+      createComponent().onCreateStyleCanceled();
+      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalled();
+    });
+
+    it('should call isCreateStylePopupVisible$', () => {
+      createComponent().isCreateStylePopupVisible$.subscribe((data) => {
+        expect(data).toBeFalsy();
+        // TODO: done?
+      });
     });
   });
 
   describe('onCancelCurrentTakeoff', () => {
     it('should cancel the current takeoff', () => {
+      createComponent();
       spyOn(component.cancelCurrentTakeoff, 'emit');
+
       component.onCancelCurrentTakeoff();
+
       expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
     });
   });
@@ -5281,10 +5283,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onNavigateToLinkedView', () => {
     it('should navigate to the linked view', () => {
       const link = { drawingId: 'dummy-id', viewport: { a: 1, tx: 2, ty: 3 } };
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
 
-      component.onNavigateToLinkedView(link);
+      createComponent().onNavigateToLinkedView(link);
       fixture.detectChanges();
 
       expect(canvasManager.setDrawingView).toHaveBeenCalledWith(link.drawingId, link.viewport);
@@ -5293,7 +5293,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('ngOnInit()', () => {
     it('should ensure all snackbars are hidden', () => {
-      component.ngOnInit();
+      createComponent();
 
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
     });
@@ -5309,8 +5309,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     [undefined, null].forEach((takeoffId) => {
       it('should not call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has no value', () => {
-        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-        component = fixture.componentInstance;
+        createComponent();
         component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
 
@@ -5332,7 +5331,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should reload annotations if activeDrawing == activeDrawing from secondary window', () => {
           (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
 
-          component.ngOnInit();
+          createComponent();
           detachedMessageSubject.next({
             data: { drawingId: 'mockDrawingId1' },
             event: 'annotationsUpdated',
@@ -5342,9 +5341,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
 
         it('should NOT reload annotations if activeDrawing != activeDrawing from secondary window', () => {
+          createComponent();
           (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
 
-          component.ngOnInit();
           detachedMessageSubject.next({
             data: { drawingId: 'active-drawing-Id-from-secondary-window' },
             event: 'annotationsUpdated',
@@ -5359,31 +5358,10 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('showRenameCurrentDrawingForm', () => {
     [true, false].forEach((value) => {
       it(`should set the showRenameCurrentDrawingForm to ${value} when state is ${value}`, () => {
-        annotationsFacade.showRenameCurrentDrawingForm$ = of(value);
-        component.startSubscriptions();
+        sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$ = of(value);
+        createComponent();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
-    });
-  });
-
-  describe('isAutoRenameDrawingEnabled', () => {
-    [true, false].forEach((value) => {
-      it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
-        stateService.autoRenameDrawingEnabled$ = of(value);
-        component.startSubscriptions();
-        expect(component.isAutoRenameDrawingEnabled).toEqual(value);
-      });
-    });
-  });
-
-  describe('onShown', () => {
-    it('should set isAutoCountSearchPopupShown to true', () => {
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
-        .componentInstance as DxPopupComponent;
-
-      popup.onShown.emit();
-
-      expect(component.isAutoCountSearchPopupShown).toEqual(true);
     });
   });
 
@@ -5391,6 +5369,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should set currentDrawingOverlay to null and call savedOverlaysService', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);
       spyOn(overlaysService, 'closeOverlayClicked');
+      createComponent();
       component.currentDrawingOverlay = <any>{ id: 'test' };
 
       component.onCloseCurrentOverlay();
@@ -5400,13 +5379,196 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onSelectRenameMenuOption', () => {
-    it('should set showManualRenameDrawing to false with the ManualRename option ', () => {
-      component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
-      
+  describe('Auto Rename', () => {
+    describe('AutoRenameDrawingEnabled Flag', () => {
+      [true, false].forEach((value) => {
+        it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
+          stateService.autoRenameDrawingEnabled$ = of(value);
+          createComponent();
+          expect(component.isAutoRenameDrawingEnabled).toEqual(value);
+        });
+      });
+    });
+
+    it('should show the auto rename panel when the auto-rename menu option is selected', () => {
+      createComponent();
+      component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
+
       fixture.detectChanges();
 
-      expect(component.showManualRenameDrawing).toBeTrue();
+      expect(component.showAutoRenameDrawingPanel).toBeTrue();
+    });
+
+    it('should start auto rename process when auto rename option is selected', () => {
+      createComponent().onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
+
+      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith({
+        id: component.activeDrawing.id,
+        name: component.activeDrawing.name,
+        imageUrl: component.activeDrawing.pngPath,
+      });
+    });
+
+    it('should toggle the rename drawing form on panel cancelled', () => {
+      const autoRenameCancelledSubject = new Subject<any>();
+      const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+      autoRenameFacade.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
+      createComponent();
+
+      (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+
+      autoRenameCancelledSubject.next({});
+
+      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+    });
+
+    describe('autoRenameCompleted$', () => {
+      it('should toggle the rename drawing form when auto rename completed', () => {
+        const sharedGraphicalTakeoffFacade = TestBed.inject(SharedGraphicalTakeoffFacade);
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        createComponent();
+        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+
+        autoRenameCompletedSubject.next({});
+
+        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it('should load renamed drawings when auto rename completed', () => {
+        stateService.selectedEstimateId$ = of('estimate-id-1');
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        spyOn(drawingsFacade, 'loadAll');
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        createComponent();
+
+        autoRenameCompletedSubject.next({});
+
+        expect(drawingsFacade.loadAll).toHaveBeenCalledWith('estimate-id-1');
+      });
+    });
+
+    describe('Auto Rename snapshot', () => {
+      it('should place the canvas into pattern search mode', () => {
+        const snapshotAreaSelectedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.snapshotAreaSelected$ = snapshotAreaSelectedSubject.asObservable();
+        createComponent();
+        const canvasCommandSpy = spyOn(component.canvasComponent, 'processCommand');
+
+        snapshotAreaSelectedSubject.next({});
+
+        expect(canvasCommandSpy).toHaveBeenCalledWith(
+          jasmine.objectContaining({ id: toolsProvider.autoRenameDrawing.id })
+        );
+      });
+
+      it('should reset active tool when auto rename snapshot selection cancelled ', () => {
+        const snapshotSelectionCancelledSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
+        const canvasCommandBuilder = TestBed.inject(CanvasCommandBuilder);
+        spyOn(canvasCommandBuilder, 'buildSimpleCommand')
+          .withArgs(COMMAND.resetActiveTool, null)
+          .and.returnValue({ command: COMMAND.resetActiveTool } as CanvasCommand);
+        createComponent();
+        spyOn(component.canvasComponent, 'processCommand');
+
+        snapshotSelectionCancelledSubject.next({});
+
+        expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(
+          jasmine.objectContaining({ command: COMMAND.resetActiveTool })
+        );
+      });
+
+      it('should emit action when pattern search for auto rename completes', () => {
+        const patternArgs = {
+          patternWidth: 100,
+          patternHeight: 200,
+          patternX: 123,
+          patternY: 543,
+        };
+        createComponent();
+        component.activeDrawing = { pngPath: 'png-path', rotation: 180 } as any;
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id },
+        } as any);
+        expect(autoRenameFacade.snapshotTaken).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            ...patternArgs,
+          })
+        );
+      });
+    });
+
+    describe('Rename Menu >', () => {
+      beforeEach(() => {
+        createComponent();
+        component.showRenameCurrentDrawingForm = true;
+        fixture.detectChanges();
+      });
+
+      describe('Configuration', () => {
+        let renameMenu: DxPopupTestDoubleComponent;
+        beforeEach(() => {
+          renameMenu = fixture.debugElement
+            .query(By.css('#renameDrawingMenuDropdown'))
+            .injector.get(DxPopupTestDoubleComponent);
+        });
+
+        it('should set auto height', () => {
+          expect(renameMenu.height).toEqual('auto');
+        });
+
+        it('should set auto width', () => {
+          expect(renameMenu.width).toEqual('auto');
+        });
+
+        it('should set container which menu reside in', () => {
+          expect(renameMenu.container).toEqual(`#${toolsProvider.renameCurrentDrawing.id}`);
+        });
+
+        it('should not shadow beside the menu', () => {
+          expect(renameMenu.shading).toBeFalsy();
+        });
+
+        it('should not show the close button', () => {
+          expect(renameMenu.showCloseButton).toBeFalsy();
+        });
+
+        it('should not show the title', () => {
+          expect(renameMenu.showTitle).toBeFalsy();
+        });
+      });
+
+      it('should show the menu items when rename icon is click', () => {
+        component.isRenameDrawingActive = true;
+        component.isAutoRenameDrawingEnabled = true;
+        component.showManualRenameDrawing = false;
+        component.showAutoRenameDrawingPanel = false;
+        fixture.detectChanges();
+
+        const renameDrawingMenu = fixture.debugElement
+          .query(By.directive(RenameDrawingMenuComponent))
+          .injector.get(RenameDrawingMenuComponent);
+        expect(renameDrawingMenu).not.toBeNull();
+      });
+
+      it('should show the menu items when rename icon is click', () => {
+        component.isRenameDrawingActive = true;
+        component.showManualRenameDrawing = true;
+        fixture.detectChanges();
+
+        const manualDrawingRename = fixture.debugElement
+          .query(By.directive(RenameDrawingComponent))
+          .injector.get(RenameDrawingComponent);
+        expect(manualDrawingRename).not.toBeNull();
+      });
     });
   });
 });

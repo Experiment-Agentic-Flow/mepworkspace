@@ -1,5 +1,6 @@
 {
   "name": "shared-utilities-retry-strategy",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/utilities/retry-strategy/src",
   "prefix": "mep",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/shared/utilities/retry-strategy/tsconfig.spec.json",
         "karmaConfig": "libs/shared/utilities/retry-strategy/karma.conf.js"
       },
-      "outputs": ["testreports/shared-utilities-retry-strategy"]
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-retry-strategy"]
     }
   },
   "generators": {

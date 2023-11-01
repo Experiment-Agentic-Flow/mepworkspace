@@ -11,9 +11,10 @@ import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distribut
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { MyOrdersComponent, OrderListComponent } from '@hcworkspace/sxui/orders/feature';
-import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { ProjectsResolverService, projectRoutes } from '@hcworkspace/sxui/procurement-projects/feature';
 import { menuType } from './menu/menu-type';
+import { searchFeatureRoutes } from '@hcworkspace/sxui/search/feature';
+import { ordersFeatureRoutes } from '@hcworkspace/sxui/orders/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -64,8 +65,7 @@ const routes: Routes = [
   },
   {
     path: 'projects',
-    loadChildren: () =>
-      import('@hcworkspace/sxui/procurement-projects/feature').then((m) => m.SxuiProcurementProjectsFeatureModule),
+    children: [...projectRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService },
     data: {
@@ -76,10 +76,19 @@ const routes: Routes = [
   {
     path: 'orders',
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    loadChildren: () => import('@hcworkspace/sxui/orders/feature').then((m) => m.SxuiOrdersFeatureModule),
+    children: [...ordersFeatureRoutes],
     data: {
       menuType: menuType.home,
-      menuItemIds: ['menuMyOrders'],
+      menuItemIds: ['menuMyQuotesAndOrders'],
+    },
+  },
+   {
+    path: 'search',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    children: [...searchFeatureRoutes],
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuSearch'],
     },
   },
   {
@@ -196,7 +205,7 @@ const routes: Routes = [
 @NgModule({
   providers: [RedirectGuard],
   declarations: [RedirectGuard],
-  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
+  imports: [BrowserModule, RouterModule.forRoot(routes, {})],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

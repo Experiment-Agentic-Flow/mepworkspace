@@ -1,5 +1,6 @@
 {
   "name": "electricaldomain-supply-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/supply/model/src",
   "prefix": "mep",
@@ -20,9 +21,13 @@
         "tsConfig": "libs/electricaldomain/supply/model/tsconfig.spec.json",
         "karmaConfig": "libs/electricaldomain/supply/model/karma.conf.js"
       },
-      "outputs": ["testreports/electricaldomain-supply-model"]
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-supply-model"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:electricaldomain", "type:model"]
 }

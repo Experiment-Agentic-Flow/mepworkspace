@@ -59,6 +59,8 @@
     "totalCount": "Total Count",
     "of": "of",
     "totalSegments": "Total Segments",
+    "adders": "Adders",
+    "totalLengthWithoutAdders": "Total Length without Adders",
     "area": "Area",
     "perimeter": "Perimeter",
     "includeInCount": "Include in Count",
@@ -112,14 +114,7 @@
       "labelMetric": "Distance In Metres",
       "placeholder": "Enter Distance",
       "setScale": "Set Scale"
-    },
-    "renameCurrentDrawing": "Rename Drawing",
-    "nameRequired": "Name is required",
-    "duplicateDrawingName": "Please enter a unique drawing name",
-    "cancel": "Cancel",
-    "save": "Save",
-    "manualRenameDrawing": "Manual Rename",
-    "autoRenameDrawing": "Auto Rename"
+    }
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",
@@ -140,7 +135,10 @@
   "drawingCompare": {
     "title": "Drawing Compare",
     "savedOverlays": "Saved Overlays",
-    "overlaySettings": "Overlay Settings",    
+    "overlaySettings": "Overlay Settings",
+    "color": "Colour",
+    "hide": "Hide",
+    "transparency": "Transparency",
     "compareButton": "Compare",
     "cancelButton": "Cancel",
     "exitButton": "Exit",
@@ -227,5 +225,13 @@
     "noScale": "No Scale",
     "drawingHasAnnotations": "This drawing contains takeoff annotations",
     "detachedWindowTooltip": "Open in new tab"
+  },
+  "saveNewStyle": {
+    "saveAsNewStyle": "Save as New Style",
+    "jobStyleName": "Job Style Name",
+    "enterName": "Enter Name",
+    "cancel": "Cancel",
+    "saveChanges": "Save Changes",
+    "pleaseEnterAUniqueStyleName": "Please enter a unique style name"
   }
 }

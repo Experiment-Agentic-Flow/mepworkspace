@@ -33,5 +33,12 @@
   "projectPlaceholder": "Select Project",
   "createNewProject": "Create New Project",
   "send": "Send",
-  "projectOwnership": "Project Ownership"
+  "projectOwnership": "Project Ownership",
+  "tab": {
+    "projectDetails": "PROJECT DETAILS",
+    "projectAddress": "PROJECT ADDRESS",
+    "projectTeam": "Project Team"
+  },
+  "createProjectFailed": "The project was not successfully created",
+  "searchProject": "Search"
 }

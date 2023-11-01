@@ -69,6 +69,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   clientLocationMaxLength: number = ProjectDto.constraints.clientLocation.maxLength;
   architectNameMaxLength: number = ProjectDto.constraints.architectName.maxLength;
   locationMaxLength: number = ProjectDto.constraints.location.maxLength;
+  sizeMaxLength: number = ProjectDto.constraints.size.maxLength;
 
   locationEscapeKeyReverts = true;
 

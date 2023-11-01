@@ -11,7 +11,7 @@ import { RibbonColorPickerComponent } from "../ribbon-color/ribbon-color.compone
     styleUrls: [],
 })
 export class RibbonItemComponent implements OnInit {
-    private static cmdCompMap = RibbonItemComponent.createMap();
+    private static cmdCompMap = RibbonItemComponent?.createMap();
 
     @Input()
     data: BaseRibbonCommand;

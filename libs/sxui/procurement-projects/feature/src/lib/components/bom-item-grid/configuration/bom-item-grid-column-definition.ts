@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BomLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
-import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
 import { BomSupplierGroupingTemplateComponent } from '../templates/bom-supplier-grouping-template.component';
-import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
+import { QuoteAndOrderNotificationCellTemplateComponent } from '../templates/quote-and-order-notification-cell-template.component';
 import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
+import { ItemDescriptionCellTemplateComponent } from '../templates/item-description-cell-template.component';
 
 @Injectable()
 export class BomGridColumnDefinition {
@@ -46,6 +46,10 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.itemDescription'),
     dataField: 'description',
     name: 'description',
+    customCellTemplate: {
+      templateName: 'itemDescriptionCellTemplate',
+      component: ItemDescriptionCellTemplateComponent,
+    }
   });
 
   commodity = createColumnOptions({
@@ -55,10 +59,21 @@ export class BomGridColumnDefinition {
     allowGrouping: true,
   });
 
+  costCode = createColumnOptions({
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.costCode'),
+    dataField: 'costCode',
+    name: 'costCode',
+    allowGrouping: true,
+    allowEditing: true,
+    dataType: 'string',
+    minWidth: 100
+  });
+
   sourcePrice = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.estimatePrice'),
     dataField: 'sourcePrice',
     name: 'sourcePrice',
+    alignment: 'right',
     customCellTemplate: {
       templateName: 'supplierPriceCellTemplate',
       component: SupplierPriceCellTemplateComponent,
@@ -124,8 +139,8 @@ export class BomGridColumnDefinition {
     dataField: 'orderedQuantity',
     name: 'orderedQuantity',
     alignment: 'right',
-    calculateCellValue: (rowData: BomLineModel) => {
-      return this.bomOrderCalculationService.calculateOrderedQuantity(rowData);
+    calculateCellValue: (rowData) => {
+      return this.bomOrderCalculationService.calculateOrderedQuantity(rowData.orders);
     },
   });
 
@@ -134,18 +149,19 @@ export class BomGridColumnDefinition {
     dataField: 'outstandingQuantity',
     name: 'outstandingQuantity',
     alignment: 'right',
-    calculateCellValue: (rowData: BomLineModel) => {
-      return this.bomOrderCalculationService.calculateOutstandingQuantity(rowData);
+    calculateCellValue: (rowData) => {
+      return this.bomOrderCalculationService.calculateOutstandingQuantity(rowData.requiredQuantity, rowData.orders);
     },
   });
 
   order = createColumnOptions({
-    caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.Order#'),
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.Quote/Order#'),
+    minWidth: 120,
     dataField: 'orders',
     name: 'order',
     customCellTemplate: {
-      templateName: 'orderNotificationCellTemplate',
-      component: OrderNotificationCellTemplateComponent,
+      templateName: 'quoteAndOrderNotificationCellTemplate',
+      component: QuoteAndOrderNotificationCellTemplateComponent,
     },
   });
 

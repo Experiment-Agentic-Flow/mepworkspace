@@ -717,6 +717,11 @@ describe('Autocount Reducer', () => {
       expect(result.activeDrawingSearches[1]).toEqual(updateCountedResult[0] as SearchResult);
     });
 
+    it('should do nothing if searchResults is not defined', () => {
+      const result = autocountReducer(state, updateCountsSuccess({ searchResults: null }));
+      expect(result).toEqual({ ...state, isCountedUpdated: true });
+    });
+
     it('should not change activeDrawingSearches if search result with counted cannot be found', () => {
       updateCountedResult = [
         {

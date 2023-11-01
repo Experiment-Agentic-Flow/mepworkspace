@@ -1,31 +1,27 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { Guid } from 'guid-typescript';
-import { MockService } from 'ng-mocks';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { StateService } from '../application-services/state.service';
-import { take } from 'rxjs/operators';
-import { AnnotationFiltersService } from './annotation-filters.service';
-import { Subject } from 'rxjs';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationBaseFilter,
   AnnotationFilterState,
   AnnotationGroup,
+  TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
+import { MockService } from 'ng-mocks';
+import { Subject } from 'rxjs';
+import { take } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
+import { AnnotationFiltersService } from './annotation-filters.service';
 
 describe('AnnotationFiltersService', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
 
   beforeEach(() => {
-    stateService = MockService(StateService);
-    stateService.enableUnlinkedFeature$ = new Subject<boolean>();
-    spyOnAllFunctions(stateService);
-
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
     annotationsFacade.isEstimatingFilteringEnabled$ = new Subject<boolean>();
@@ -35,7 +31,6 @@ describe('AnnotationFiltersService', () => {
       providers: [
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
       ],
     });
@@ -393,7 +388,6 @@ describe('AnnotationFiltersService', () => {
       });
 
       it('should preserve any existing state values for annotation types when is called without reset', (done) => {
-        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(true);
         const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
         annotationTypes[0].isChecked = false;
         annotationFilterState.annotationTypes = annotationTypes;
@@ -408,8 +402,6 @@ describe('AnnotationFiltersService', () => {
       });
 
       it('should set default values for annotation types when is called with reset', (done) => {
-        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(true);
-
         const expectedAnnotationTypes = annotationTypes.map((item) => ({ ...item }));
         const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
         annotationTypes[0].isChecked = false;
@@ -424,25 +416,10 @@ describe('AnnotationFiltersService', () => {
         });
       });
 
-      it('should not have `showUnlinked` annotation types if enableUnlinkedFeature is false', (done) => {
-        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(false);
-
-        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
-
-        annotationFiltersService.baseFilters$.subscribe((item) => {
-          expect(item.annotationTypes.length).toEqual(2);
-          expect(item.annotationTypes).toContain(jasmine.objectContaining(showNonTakeoff));
-          expect(item.annotationTypes).not.toContain(jasmine.objectContaining(showUnlinked));
-          expect(item.annotationTypes).toContain(jasmine.objectContaining(showLinked));
-          done();
-        });
-      });
-
       it('should translate the annotation types', () => {
         const translocoService = TestBed.inject(TranslocoService);
         const translationSpy = spyOn(translocoService, 'translate');
 
-        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(true);
         annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
 
         expect(translationSpy).toHaveBeenCalledTimes(3);
@@ -588,7 +565,7 @@ describe('AnnotationFiltersService', () => {
 
       expect(result).toEqual(expectedAnnotationGroups);
     });
-    
+
     describe('doAnnotationFiltering', () => {
       let annotationTypes: AnnotationBaseFilter[];
       let annotationFilterState: AnnotationFilterState;
@@ -655,14 +632,14 @@ describe('AnnotationFiltersService', () => {
         annotationFilterState.users = userBaseFilters;
         annotationFilterState.annotationTypes = annotationTypes;
 
-        spyOn(annotationObjectInfo, 'isTakeoffType').and.callFake((annotation) => {
+        spyOn(annotationObjectInfo, 'isTakeoffType').and.callFake((annotation): annotation is TakeoffAnnotation => {
           return annotation.groupType === 'connectedLine' ? true : false;
         });
         spyOn(annotationObjectInfo, 'isWorkspace').and.callFake((annotation) => {
           return annotation.groupType === 'rectangleWorkspace' ? true : false;
         });
         spyOn(annotationObjectInfo, 'isLinked').and.callFake((annotation) => {
-          return annotation.takeoffId ? true : false;
+          return 'takeoffId' in annotation && annotation.takeoffId ? true : false;
         });
       });
 
@@ -677,8 +654,7 @@ describe('AnnotationFiltersService', () => {
         expect(result).toEqual(annotationGroups);
       });
 
-      it('should do annotation filtering when filter takeoffs are set but estimatingfilters are disabled', () => {
-        
+      it('should do annotation filtering when filter takeoffs are set but estimating filters are disabled', () => {
         annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
         const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
 

@@ -1,0 +1,106 @@
+/*
+ * Copyright © 2023 Trimble Inc. All rights reserved.
+ */
+
+import { MockStore } from '@ngrx/store/testing';
+import { ToolBeltState, toolbeltReducer, initialState  } from './tool-belt.reducer';
+import { InitializeHangerSpecificationsSuccess, InitializeSystemDefSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction, showAddFittingResultPanelAction } from './toolbelt.actions';
+import { SystemDef } from '../../../../data-access/src/lib/domain/system-def';
+import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
+import { ToolGroup } from '../models/tool-item-group';
+
+
+describe('ToolBelt Reducer', () => {
+  let store: MockStore<ToolBeltState>;
+  let state: ToolBeltState;
+
+
+  beforeEach(() => {
+    state = initialState;
+    
+  });
+
+  it('should return the previous state', () => {
+
+    const result = toolbeltReducer(state,{type:'NO ACTION'});
+
+    expect(result).toBe(state);
+  });
+
+
+  
+  it('should handle InitializeSystemDefSuccess', () => {
+    const systemDef: SystemDef[] = [{
+      name: '',
+      unit: '',
+      id: '',
+      systemShape: '',
+      systemUniqueId: '',
+      hangerDisabledFor: '',
+      isClearence: '',
+      fittings: []
+    }];
+    const action = InitializeSystemDefSuccess(
+        {systemDef:  systemDef });
+    const result = toolbeltReducer(state, action);
+    expect(result.systemDef).toEqual(systemDef);
+  });
+
+  it('should handle InitializeHangerSpecificationsSuccess', () => {
+    const hangerSpecifications:HangerSpecification[] = [{
+      specId: '',
+      id: '',
+      type: '',
+      unit: '',
+      path: '',
+      name: '',
+      systemName: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCoupling: '',
+      distFromBeam: '',
+      errHangRodLen: '',
+      errHangColor: '',
+      rodDia: '',
+      noOverride: ''
+    }];
+    const action = InitializeHangerSpecificationsSuccess(
+          { hangerSpecifications:hangerSpecifications });
+    const result = toolbeltReducer(state, action);
+
+    expect(result.hangerSpecifications).toEqual(hangerSpecifications);
+  });
+
+  it('should handle InitializeToolbeltAccordionGroupsSuccess', () => {
+    const gr = {
+      key: "workspace",
+      keyIcon: "icon",
+      apps:["electrical"],
+      items:[]
+    }
+    const accordionGroups:ToolGroup[] = [gr];
+    const action = InitializeToolbeltAccordionGroupsSuccess({ accordionGroups });
+    const result = toolbeltReducer(state, action);
+
+    expect(result.accordionGroups).toEqual(accordionGroups);
+  });
+
+
+  it('should handle ShowSysquePopupAction', () => {
+    const comp = null
+    const action = ShowSysquePopupAction({ sysquePopupConfig:null });
+    const result = toolbeltReducer(state, action);
+
+    expect(result.sysquePopupConfig).toEqual(null);
+  });
+
+  it('should show a fitting result panel', () => {
+    const action = showAddFittingResultPanelAction({ mode:true });
+    const result = toolbeltReducer(state, action);
+    expect(result.showAddFittingResultPanel).toEqual(true);
+  });
+
+});

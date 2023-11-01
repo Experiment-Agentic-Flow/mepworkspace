@@ -1,41 +1,52 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
-import { TranslocoService } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
-import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
-  createGridOptions,
-  MEPGridOptions,
   MEPGridComponent,
+  MEPGridOptions,
   addOrRemoveReadOnlyCSS,
+  createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take, takeUntil } from 'rxjs/operators';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 
 @Component({
   selector: 'mep-assembly-items',
   templateUrl: './assembly-items-grid.component.html',
   styleUrls: ['./assembly-items-grid.component.scss'],
+  providers: [AssemblyItemsFacade]
 })
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  gridOptions: MEPGridOptions;
-  assemblyItems: ContentItem[];
+  @Output() addItemClicked = new EventEmitter<void>();
 
+  gridOptions: MEPGridOptions;
+  tooltipText$: Observable<string>;
   unsubscribe$ = new Subject();
+  itemArrayStore: ArrayStore;
+  itemsLoaded = false;
+  private selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
+  selectedRow$ = this.selectedRow.asObservable();
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private dialogService: MepDialogService
   ) {}
 
   ngOnInit() {
+    this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
+
     this.gridOptions = createGridOptions({
       columns: [
         this.columnDefinitions.itemDescription,
@@ -45,35 +56,25 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.columnDefinitions.howOften,
         this.columnDefinitions.totalQuantity,
       ],
-      dataSource: new DataSource({
-        load: (options) => {
-          return this.assemblyItemsFacade.assemblyItems$
-            .pipe(
-              map((assemblyItem) => {
-                return assemblyItem;
-              }),
-              take(1)
-            )
-            .toPromise();
-        },
-      }),
-      keyExpr: 'itemId',
+      showColumnHeaderTooltips: true,
+      dataSource: new DataSource({ store: this.itemArrayStore, reshapeOnPush: true }),
     });
 
+    this.configureDeleteTooltipText();
     this.setupGridOptions();
 
-    this.assemblyItemsFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      (this.gridOptions.dataSource as DataSource).reload();
+    this.assemblyItemsFacade.assemblyItems$.pipe(
+      takeUntil(this.unsubscribe$)).subscribe((items) => {
+        this.gridOptions.dataSource = items;
     });
 
-    this.sharedTakeoffFacade.measureReadOnly$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((result) => {
-        this.handleIsMeasureReadonlyChanged(result);
-      });
+    this.coreTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      this.handleIsMeasureReadonlyChanged(result);
+    });
   }
 
   private setupGridOptions() {
+    
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -81,25 +82,75 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
-    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
+    this.gridOptions.onSaving = this.onSaving.bind(this);
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.deleteAssemblyItem'),
-        disableItem$: this.sharedTakeoffFacade.measureReadOnly$,
+        tooltipText$: this.tooltipText$,
+        disableItem$: this.selectedRow$.pipe(map((row) => !row || (<any>this.mepGrid.dxGrid.dataSource).length < 2)),
+        itemClicked: () => {
+          this.deleteSelectedAssemblyItem(this.selectedRow.value.assemblyItemId);
+        },
       },
       {
         ...defaultAddToolbarItem,
         tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.addAssemblyItem'),
-        disableItem$: this.sharedTakeoffFacade.measureReadOnly$,
+        itemClicked: () => {
+          this.addItemClicked.emit();
+        },
       },
     ];
   }
 
-  onToolbarPreparing = (event) => {
-    event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
-  };
+  onSelectionChanged(e) {
+    this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
+  }
+
+  configureDeleteTooltipText() {
+    this.tooltipText$ = this.selectedRow$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((row) => {
+        let tooltipText = '';
+        if (row) {
+          if ((<any>this.mepGrid.dxGrid.dataSource).length < 2) {
+            tooltipText = this.translocoService.translate(
+              'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty'
+            );
+          }
+        }
+
+        return tooltipText;
+      })
+    );
+  }
+
+  onSaving(e: { cancel: boolean; changes: { key: {assemblyItemId: string }; data: Partial<AssemblyItem>}[]}) {
+    const change = e.changes[0];
+
+    if (change) {
+      e.cancel = true;
+      if (Object.keys(change.data).includes(this.columnDefinitions.howOften.dataField)) {
+        this.assemblyItemsFacade.itemFrequencyChanged(change.key.assemblyItemId, change.data.frequency);
+      } else if (Object.keys(change.data).includes(this.columnDefinitions.howMany.dataField)) {
+        this.assemblyItemsFacade.itemCountChanged(change.key.assemblyItemId, change.data.quantity);
+      } else if (change.data.measureType) {
+        this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType);
+      }
+    }
+  }
+
+  deleteSelectedAssemblyItem(assemblyItemId: string) {
+    const deleteDialog = this.dialogService.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.assemblyItemsFacade.itemDeleted(assemblyItemId);
+        this.selectedRow.next(undefined);
+      }
+    });
+  }
 
   private handleIsMeasureReadonlyChanged(readonly: boolean) {
     if (!this.mepGrid || !this.mepGrid.dxGrid) {
@@ -110,7 +161,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       .getVisibleColumns()
       .find((column) => column.name === 'measureType');
 
-    if (!measureTypeColumn) {      
+    if (!measureTypeColumn) {
       return;
     }
 
@@ -119,7 +170,13 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       'measureType',
       'cssClass',
       addOrRemoveReadOnlyCSS(!readonly, measureTypeColumn.cssClass)
-    );    
+    );
+
+    if (this.gridOptions?.toolbarOptions?.items) {
+      this.gridOptions.toolbarOptions.items.forEach((toolbarItem) => {
+        toolbarItem.disabled = readonly;
+      });
+    }
   }
 
   ngOnDestroy(): void {

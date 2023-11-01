@@ -2,10 +2,10 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -13,7 +13,6 @@ import { EMPTY, of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
-import { AnnotationPointTextComponent } from '../annotation-point-text/annotation-point-text.component';
 import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
@@ -22,9 +21,6 @@ describe('AnnotationPropertiesComponent', () => {
   let component: AnnotationPropertiesComponent;
   let fixture: ComponentFixture<AnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
-
-  const { GROUP_TYPE } = AnnotationsConstants;
-
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
@@ -38,7 +34,6 @@ describe('AnnotationPropertiesComponent', () => {
         SliderPanelTestDoubleComponent,
         MockComponent(AnnotationStyleComponent),
         MockComponent(AnnotationColorComponent),
-        MockComponent(AnnotationPointTextComponent),
         MockComponent(AnnotationLayerComponent),
         MockComponent(AnnotationDetailsComponent),
         MockComponent(AnnotationAdderElevationComponent),
@@ -64,7 +59,6 @@ describe('AnnotationPropertiesComponent', () => {
   describe('isAnnotationPropertiesOpen', () => {
     [
       null,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
     ].forEach((annotationGroup) =>
@@ -84,9 +78,7 @@ describe('AnnotationPropertiesComponent', () => {
         expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
         expect(emits.length).toEqual(1);
         expect(emits[0]).toBe(
-          annotationGroup &&
-            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
-            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
+          annotationGroup && annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
         );
       })
     );
@@ -155,56 +147,47 @@ describe('AnnotationPropertiesComponent', () => {
       expect(emits[0]).toBe(true);
     });
 
-    [
-      null,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
-    ].forEach((annotationGroup) =>
-      it(`isAnnotationPropertiesOpen returns true and displays a panel message to user when pin is true, panel is open, and selection is invalid`, (done) => {
-        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
-        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
-        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
+    [null, { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup].forEach(
+      (annotationGroup) =>
+        it(`isAnnotationPropertiesOpen returns true and displays a panel message to user when pin is true, panel is open, and selection is invalid`, (done) => {
+          annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+          annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+          annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
 
-        createComponent();
-        component.ngOnInit();
+          createComponent();
+          component.ngOnInit();
 
-        const emits = [];
-        component.isOpen$.subscribe((value) => {
-          emits.push(value);
-          done();
-        });
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
-        expect(component.showNoSelectedAnnotationMessage).toBe(true);
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBe(true);
-      })
+          const emits = [];
+          component.isOpen$.subscribe((value) => {
+            emits.push(value);
+            done();
+          });
+          expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+          expect(component.showNoSelectedAnnotationMessage).toBe(true);
+          expect(emits.length).toEqual(1);
+          expect(emits[0]).toBe(true);
+        })
     );
   });
 
   describe('canApplyFillColor$', () => {
     [
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
-      { groupType: GROUP_TYPE.rectangle, expected: true },
-      { groupType: GROUP_TYPE.circle, expected: true },
-      { groupType: GROUP_TYPE.pointGroup, expected: true },
-      { groupType: GROUP_TYPE.searchResults, expected: true },
-      { groupType: GROUP_TYPE.connectedLine, expected: true },
-      { groupType: GROUP_TYPE.arrow, expected: true },
-      { groupType: GROUP_TYPE.stickyNote, expected: true },
-      { groupType: GROUP_TYPE.calibrationLine, expected: false },
-      { groupType: GROUP_TYPE.polygonCircle, expected: false },
-      { groupType: GROUP_TYPE.highlighter, expected: false },
-      { groupType: GROUP_TYPE.highlighterLine, expected: false },
-      { groupType: GROUP_TYPE.linkedView, expected: false },
-      { groupType: GROUP_TYPE.searchBox, expected: false },
-      { groupType: GROUP_TYPE.legend, expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
-      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
-      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
-      { groupType: GROUP_TYPE.dimensionLine, expected: false },
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: true },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: true },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: true },
+      { groupType: AnnotationGroupType.polygon, expected: true },
+      { groupType: AnnotationGroupType.rectangle, expected: true },
+      { groupType: AnnotationGroupType.circle, expected: true },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
+      { groupType: AnnotationGroupType.arrow, expected: true },
+      { groupType: AnnotationGroupType.note, expected: true },
+
+      { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: false },
+      { groupType: AnnotationGroupType.linkedView, expected: false },
+      { groupType: AnnotationGroupType.dimension, expected: false },
     ].forEach((testCase) => {
       it(`canApplyFillColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
         annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
@@ -218,28 +201,22 @@ describe('AnnotationPropertiesComponent', () => {
 
   describe('canApplyOutlineColor$', () => {
     [
-      { groupType: GROUP_TYPE.circle, expected: true },
-      { groupType: GROUP_TYPE.pointGroup, expected: true },
-      { groupType: GROUP_TYPE.searchResults, expected: true },
-      { groupType: GROUP_TYPE.connectedLine, expected: true },
-      { groupType: GROUP_TYPE.arrow, expected: true },
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
-      { groupType: GROUP_TYPE.rectangle, expected: true },
-      { groupType: GROUP_TYPE.calibrationLine, expected: false },
-      { groupType: GROUP_TYPE.polygonCircle, expected: false },
-      { groupType: GROUP_TYPE.highlighter, expected: false },
-      { groupType: GROUP_TYPE.highlighterLine, expected: false },
-      { groupType: GROUP_TYPE.linkedView, expected: false },
-      { groupType: GROUP_TYPE.searchBox, expected: false },
-      { groupType: GROUP_TYPE.stickyNote, expected: false },
-      { groupType: GROUP_TYPE.legend, expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
-      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
-      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
-      { groupType: GROUP_TYPE.dimensionLine, expected: false },
+      { groupType: AnnotationGroupType.circle, expected: true },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
+      { groupType: AnnotationGroupType.arrow, expected: true },
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: true },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: true },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: true },
+      { groupType: AnnotationGroupType.polygon, expected: true },
+      { groupType: AnnotationGroupType.rectangle, expected: true },
+
+      { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: false },
+      { groupType: AnnotationGroupType.linkedView, expected: false },
+      { groupType: AnnotationGroupType.note, expected: false },
+      { groupType: AnnotationGroupType.dimension, expected: false },
     ].forEach((testCase) => {
       it(`canApplyOutlineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
         annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
@@ -253,28 +230,22 @@ describe('AnnotationPropertiesComponent', () => {
 
   describe('canApplyLineColor$', () => {
     [
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: false },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: false },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: false },
-      { groupType: GROUP_TYPE.rectangle, expected: false },
-      { groupType: GROUP_TYPE.connectedLine, expected: true },
-      { groupType: GROUP_TYPE.arrow, expected: true },
-      { groupType: GROUP_TYPE.dimensionLine, expected: true },
-      { groupType: GROUP_TYPE.highlighter, expected: true },
-      { groupType: GROUP_TYPE.highlighterLine, expected: true },
-      { groupType: GROUP_TYPE.circle, expected: false },
-      { groupType: GROUP_TYPE.pointGroup, expected: false },
-      { groupType: GROUP_TYPE.calibrationLine, expected: false },
-      { groupType: GROUP_TYPE.polygonCircle, expected: false },
-      { groupType: GROUP_TYPE.linkedView, expected: false },
-      { groupType: GROUP_TYPE.searchBox, expected: false },
-      { groupType: GROUP_TYPE.stickyNote, expected: false },
-      { groupType: GROUP_TYPE.legend, expected: false },
-      { groupType: GROUP_TYPE.searchResults, expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
-      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
-      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
+      { groupType: AnnotationGroupType.arrow, expected: true },
+      { groupType: AnnotationGroupType.dimension, expected: true },
+      { groupType: AnnotationGroupType.freehandHighlighter, expected: true },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: true },
+
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: false },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: false },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: false },
+      { groupType: AnnotationGroupType.polygon, expected: false },
+      { groupType: AnnotationGroupType.rectangle, expected: false },
+      { groupType: AnnotationGroupType.circle, expected: false },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: false },
+      { groupType: AnnotationGroupType.linkedView, expected: false },
+      { groupType: AnnotationGroupType.note, expected: false },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: false },
     ].forEach((testCase) => {
       it(`canApplyLineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
         annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
@@ -288,28 +259,25 @@ describe('AnnotationPropertiesComponent', () => {
 
   describe('getLineLabel$', () => {
     [
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.rectangle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.connectedLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.arrow, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.dimensionLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.circle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.pointGroup, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.calibrationLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.polygonCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.highlighter, expected: 'en.sharedAnnotations.sidebar.highlighter-label' },
-      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.sharedAnnotations.sidebar.highlighter-label' },
-      { groupType: GROUP_TYPE.linkedView, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.searchBox, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.stickyNote, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.legend, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.searchResults, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.polygon, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.rectangle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.arrow, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.dimension, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.circle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.linkedView, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.note, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'en.sharedAnnotations.sidebar.line-label' },
+
+      {
+        groupType: AnnotationGroupType.freehandHighlighter,
+        expected: 'en.sharedAnnotations.sidebar.highlighter-label',
+      },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: 'en.sharedAnnotations.sidebar.highlighter-label' },
     ].forEach((testCase) => {
       it(`getLineLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
         annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });

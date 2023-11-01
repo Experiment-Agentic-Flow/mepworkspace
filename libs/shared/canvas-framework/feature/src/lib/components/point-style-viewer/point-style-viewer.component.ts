@@ -8,7 +8,7 @@ import {
   OnChanges,
   ViewChild,
 } from '@angular/core';
-import { PointStyleRenderer, PointStyleToRender } from '@hcworkspace/shared/canvas-framework/util';
+import { PointStyleRenderer, PointStyleToRender } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Component({
   selector: 'mep-point-style-viewer',

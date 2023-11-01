@@ -1,0 +1,161 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { ViewOptionsComponent } from './view-options.component';
+import { DxMenuModule, DxButtonModule } from 'devextreme-angular';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { StateService } from '../../application-services/state.service';
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+
+describe('ViewOptionsComponent', () => {
+  let component: ViewOptionsComponent;
+  let fixture: ComponentFixture<ViewOptionsComponent>;
+  let toastService: MepToastService;
+  let mepDialogService: MepDialogService;
+  let stateService: StateService;
+  let mepGridViewsFacade: MepGridViewsFacade;
+  
+  beforeEach(async () => {
+    toastService = MockService(MepToastService);
+    spyOnAllFunctions(toastService);
+
+    mepDialogService = MockService(MepDialogService);
+    spyOnAllFunctions(mepDialogService);
+
+    stateService = MockService(StateService, {
+      isGridEdited$: EMPTY,
+      viewSettingsGroupKey$: EMPTY,
+      setGridEdited: () => {},
+    });
+    spyOnAllFunctions(stateService);
+
+    mepGridViewsFacade = MockService(MepGridViewsFacade, {
+      views$: EMPTY,
+      selectedView$: EMPTY,
+      deletedView$: EMPTY,
+    });
+    spyOnAllFunctions(mepGridViewsFacade);
+
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, DxMenuModule, DxButtonModule],
+      declarations: [ViewOptionsComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: stateService },
+        { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
+        { provide: MepDialogService, useValue: mepDialogService },
+        { provide: MepToastService, useValue: toastService },
+      ],
+    }).compileComponents();
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(ViewOptionsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  it('should create', () => {
+    createComponent();
+    expect(component).toBeTruthy();
+  });
+
+  it('should set menuItemsShown to true', () => {
+    createComponent();
+    component.onSubmenuShown();
+
+    expect(component.menuItemsShown).toBeTrue();
+  });
+
+  it('should set menuItemsShown to false', () => {
+    createComponent();
+    component.onSubmenuHidden();
+
+    expect(component.menuItemsShown).toBeFalse();
+  });
+
+  it('on Save as option Click', () => {
+    createComponent();
+    component.onItemClick({ itemData: { id: component.optionsIds.saveAs } });
+
+    expect(mepGridViewsFacade.showCreateViewDialog).toHaveBeenCalledWith(true);
+  });
+
+  it('on discard changes option Click', () => {
+    (mepDialogService.customDialog as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+
+    createComponent();
+
+    const discardChangesSpy = spyOn(component.discardViewChanges, 'emit');
+    component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
+
+    component.onItemClick({ itemData: { id: component.optionsIds.discardChanges } });
+
+    expect(stateService.setGridEdited).toHaveBeenCalledWith(false);
+    expect(discardChangesSpy).toHaveBeenCalled();
+  });
+
+  it('should set enable save as flag accordingly on grid edit change', () => {
+    stateService.isGridEdited$ = of(true);
+
+    createComponent();
+    expect(component.disableSaveAndDiscard).toBeFalsy();
+  });
+
+  it('should set disable save as flag accordingly on grid edit change', () => {
+    stateService.isGridEdited$ = of(false);
+
+    createComponent();
+    expect(component.disableSaveAndDiscard).toBeTruthy();
+  });
+
+  it('should assign selected view from grid view service and set current view', () => {
+    const view: View = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
+    mepGridViewsFacade.selectedView$ = of(view);
+
+    createComponent();
+    expect(component.currentView).toBe(view);
+  });
+
+  it('on save changes option Click', () => {
+    createComponent();
+    const saveViewChangesSpy = spyOn(component.saveViewChanges, 'emit');
+
+    component.onItemClick({ itemData: { id: component.optionsIds.saveChanges } });
+
+    expect(saveViewChangesSpy).toHaveBeenCalled();
+  });
+
+  it('should set viewSettingsGroupKey from stateService', () => {
+    stateService.viewSettingsGroupKey$ = of('test-key');
+
+    createComponent();
+
+    expect(component.viewSettingsGroupKey).toEqual('test-key');
+  });
+
+  it('deletedView$ should remove edited tag from views selector and display success toast message', () => {
+    const deletedView = { id: 'view-id', name: 'view-name' };
+    mepGridViewsFacade.deletedView$ = of(deletedView);
+
+    createComponent();
+
+    expect(stateService.setGridEdited).toHaveBeenCalledWith(false);
+    expect(toastService.success).toHaveBeenCalledWith('en.mepGridViewsFeature.deleteDialog.viewDeleted');
+  });
+
+  it('should delete view when user click delete view option', () => {
+    (mepDialogService.customDialog as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+    stateService.viewSettingsGroupKey$ = of('test-key');
+
+    createComponent();
+
+    component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
+    component.onItemClick({ itemData: { id: component.optionsIds.deleteView } });
+
+    expect(mepGridViewsFacade.deleteMepGridView).toHaveBeenCalledWith('test-key', component.currentView.id);
+  });
+});

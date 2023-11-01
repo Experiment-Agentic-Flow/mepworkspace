@@ -1,4 +1,4 @@
-<form autocomplete="off" [formGroup]="takeoffForm">
+<form autocomplete="off" [formGroup]="takeoffForm" *transloco="let t; read: 'assembliesTakeoffFeature.takeoffPanel'">
   <div class="theme-form-group">
     <mep-item-description
       formControlName="description"
@@ -6,6 +6,13 @@
       [isMultiLine]="true"
       [isRequired]="true"
     ></mep-item-description>
+    <div
+      class="theme-input-error-message"
+      data-test-error="notUniqueDescription"
+      *ngIf="takeoffForm.controls.description.errors?.notUniqueDescription"
+    >
+      {{ t('assemblyDescriptionNotUnique') }}
+    </div>
   </div>
   <div class="theme-form-group">
     <mep-takeoff-measure
@@ -17,6 +24,7 @@
       [minLengthValue]="0.01"
       (countChanged)="countChanged($event)"
       (lengthChanged)="lengthChanged($event)"
+      [isFocused]="true"
     ></mep-takeoff-measure>
   </div>
 </form>

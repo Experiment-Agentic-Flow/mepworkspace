@@ -1,0 +1,76 @@
+import { Inject, Injectable } from "@angular/core";
+import { Observable } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { CableDataAccessConfig } from "../config/cable.config";
+import { CableEntity, ViewCable, EuroClass, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest,
+    CiCalculationRequest, CaCalculationRequest} from "../+state/cable.models";
+import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
+
+const CABLE_ENDPOINT = 'cable';
+const CALC_ENDPOINT = "calculation"
+@Injectable({
+    providedIn: 'root'
+})
+export class CableService{
+
+constructor(private httpClient: HttpClient, @Inject(CableDataAccessConfig) private env: CableDataAccessConfig) {}
+
+getCableOptions(projectId: string, cableId: string): Observable<CableEntity> {
+    console.log('%cGetCableOptions URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/${projectId}/${cableId}`;
+    console.log(url);
+    return this.httpClient.get<CableEntity>(url);
+}
+
+getCableOptionsWithCurrentState(projectId: string, cableId: string, currentState: ViewCable): Observable<CableEntity> {
+    console.log('%cGetCableOptionsWithCurrentState URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/${projectId}/${cableId}`;
+    console.log(url);
+    return this.httpClient.post<CableEntity>(url, currentState);
+}
+
+applyCableChanges(projectId: string, cableId: string, proposedState: ViewCable): Observable<ApplyResponse> {
+    console.log('%cApplyCableChanges URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/apply/${projectId}/${cableId}`;
+    console.log(url);
+    return this.httpClient.post<ApplyResponse>(url, proposedState);
+}
+
+getCableEuroClassificationOptions(euroClass: EuroClass): Observable<CableEuroClassificationOptions> {
+    console.log('%cGetCableEuroClassificationOptions URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/cableEuroClassificationOptions/${euroClass}`;
+    console.log(url);
+    return this.httpClient.get<CableEuroClassificationOptions>(url);
+}
+
+getCalculatedCd(cdCalculationRequest: CdCalculationRequest): Observable<number | undefined>{
+    console.log('%cGetCalculatedCd URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CALC_ENDPOINT}/getCalculatedCd`;
+    return this.httpClient.post<number | undefined>(url, cdCalculationRequest);
+}
+
+getCalculatedCs(csCalculationRequest: CsCalculationRequest): Observable<number | undefined>{
+    console.log('%cGetCalculatedCs URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CALC_ENDPOINT}/getCalculatedCs`;
+    return this.httpClient.post<number | undefined>(url, csCalculationRequest);
+}
+
+getCalculatedCi(ciCalculationRequest: CiCalculationRequest): Observable<number | undefined>{
+    console.log('%cGetCalculatedCi URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CALC_ENDPOINT}/getCalculatedCi`;
+    return this.httpClient.post<number | undefined>(url, ciCalculationRequest);
+}
+
+getCalculatedCa(caCalculationRequest: CaCalculationRequest): Observable<number | undefined>{    
+    console.log('%cGetCalculatedCa URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CALC_ENDPOINT}/getCalculatedCa`;
+    return this.httpClient.post<number | undefined>(url, caCalculationRequest);
+}
+
+getCalculatedCtg(caCalculationRequest: CaCalculationRequest): Observable<number | undefined>{
+    console.log('%cGetCalculatedCtg URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CALC_ENDPOINT}/getCalculatedCtg`;
+    return this.httpClient.post<number | undefined>(url, caCalculationRequest);
+}
+
+}

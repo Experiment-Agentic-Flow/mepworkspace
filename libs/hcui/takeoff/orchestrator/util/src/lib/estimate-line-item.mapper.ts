@@ -1,14 +1,24 @@
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Guid } from 'guid-typescript';
 
-const mapToEstimateLineItem = (takeoff: ActiveTakeoff): Partial<EstimateLineItem> => {
+export const mapToEstimateLineItem = (
+  takeoff: ActiveTakeoff,
+  drawing: Drawing,
+  estimateId,
+  estimateLineItem: Partial<EstimateLineItem>
+): Partial<EstimateLineItem> => {
   return {
-    id: takeoff.id,
-    catalog: takeoff.catalog as any,
+    catalog: estimateLineItem.catalog,
     catalogNumber: takeoff.catalogNumber,
+    children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
     discountMultiplier: 1,
-    isAssembly: false,
+    drawingId: drawing?.id,
+    estimateId: estimateId,
+    id: takeoff.id,
+    isAssembly: estimateLineItem.isAssembly,
     itemDescription: takeoff.description,
     itemId: takeoff.itemId,
     itemType: takeoff.itemType,
@@ -26,6 +36,15 @@ const mapToEstimateLineItem = (takeoff: ActiveTakeoff): Partial<EstimateLineItem
   };
 };
 
-export const estimateLineItemMapper = {
-  mapToEstimateLineItem,
+const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineItem): EstimateLineItem[] => {
+  return estimateLineItem.children.map((childItem: EstimateLineItem) => {
+    return {
+      ...childItem,
+      id: Guid.create().toString(),
+      drawingId: drawing?.id,
+      estimateId: estimateId,
+      discountMultiplier: 1,
+      origin: Origin.Manual,
+    };
+  });
 };

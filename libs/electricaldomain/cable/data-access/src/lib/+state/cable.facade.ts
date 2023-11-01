@@ -1,0 +1,44 @@
+import { Injectable, inject } from '@angular/core';
+import { select, Store } from '@ngrx/store';
+
+import * as CableActions from './cable.actions';
+import * as CableSelectors from './cable.selectors';
+
+@Injectable()
+export class CableFacade {
+  private readonly store = inject(Store);
+
+  /**
+   * Combine pieces of state using createSelector,
+   * and expose them as observables through the facade.
+   */
+  fetchedProjectId$ = this.store.pipe(select(CableSelectors.fetchedProjectId));
+  fetchedCableId$ = this.store.pipe(select(CableSelectors.fetchedCableId));
+  isLoaded$ = this.store.pipe(select(CableSelectors.isLoaded));
+  fetchedCable$ = this.store.pipe(select(CableSelectors.fetchedCable));
+  fetchedCableTypeOptions$ = this.store.pipe(select(CableSelectors.fetchedCableTypeOptions));
+  fetchedEuroClassificationOptions$ = this.store.pipe(select(CableSelectors.fetchedEuroClassificationOptions));
+  fetchedLengthOptions$ = this.store.pipe(select(CableSelectors.fetchedLengthOptions));
+  fetchedInstallationMethodOptions$ = this.store.pipe(select(CableSelectors.fetchedInstallationMethodOptions));
+  fetchedInGroundPropertiesOptions$ = this.store.pipe(select(CableSelectors.fetchedInGroundPropertiesOptions));
+  fetchedCalculatedCd$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCd));
+  fetchedCalculatedCs$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCs));
+  fetchedConfigurationOptions$ = this.store.pipe(select(CableSelectors.fetchedConfigurationOptions));
+  fetchedPhaseOptions$ = this.store.pipe(select(CableSelectors.fetchedPhaseOptions));
+  fetchedthermalInsulationOptions$ = this.store.pipe(select(CableSelectors.fetchedthermalInsulationOptions));
+  fetchedCalculatedCi$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCi));
+  fetchedCalculatedCa$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCa));
+  fetchedSizeOptions$ = this.store.pipe(select(CableSelectors.fetchedSizeOptions));
+  fetchedCableThermalSettingsOptions$ = this.store.pipe(select(CableSelectors.fetchedCableThermalSettingsOptions));
+  fetchedCableNeutralSettingOptions$ = this.store.pipe(select(CableSelectors.fetchedCableNeutralSettingOptions));
+  fetchedComplianceRulesOptions$ = this.store.pipe(select(CableSelectors.fetchedComplianceRulesOptions));
+  fetchedEarthFaultDisconnectionTimeOptions$ = this.store.pipe(select(CableSelectors.fetchedEarthFaultDisconnectionTimeOptions));
+  fetchedParallelCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.fetchedParallelCablesSettingsOptions));
+
+  groupedCablesSettings$ = this.store.pipe(select(CableSelectors.groupedCablesSettings));
+  groupedCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.groupedCablesSettingsOptions));
+
+  applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
+  applying$= this.store.pipe(select(CableSelectors.isApplying));
+
+}

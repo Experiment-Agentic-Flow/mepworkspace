@@ -17,20 +17,27 @@ namespace liveCount_e2e.Steps.DrawingCompare
   [Binding]
   internal class AutoAlignmentFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+
+    private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
+
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+
+    private CanvasSetupHelper _canvasSetupHelper;
+
+    private DrawingCompareHelper _drawingCompareHelper;
+
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+
+    private WaitHelper _waitHelper;
 
     //Annotation Properties Data - Common
-    DrawingCompareCommon drawingCompareCommon = JsonConvert.DeserializeObject<List<DrawingCompareCommon>>(File.ReadAllText(@"TestData/DrawingCompare/Common/Common.json"))[0];
+    private DrawingCompareCommon drawingCompareCommon = JsonConvert.DeserializeObject<List<DrawingCompareCommon>>(File.ReadAllText(@"TestData/DrawingCompare/Common/Common.json"))[0];
 
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
-    private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CanvasSetupHelper _canvasSetupHelper;
-    private DrawingCompareHelper _drawingCompareHelper;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private WaitHelper _waitHelper;
+    //Coordinate Data
+    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
 
     public AutoAlignmentFeatureSteps
     (
@@ -54,36 +61,6 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _waitHelper = waitHelper;
     }
 
-    [When(@"the estimator performs a drawing compare with auto alignment")]
-    public void WhenTheEstimatorPerformsADrawingCompareWithAutoAlignment()
-    {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");
-    }
-
-    [Then(@"the estimator validates the first drawing used in compare obtains _old prefix")]
-    public void ThenTheEstimatorValidatesTheFirstDrawingUsedInCompareObtains_OldPrefix()
-    {
-      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
-      Assert.Equal(drawingCompareCommon.oldDrawingName, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
-    }
-
-    [Then(@"the estimator switches to the first drawing used in compare")]
-    public void ThenTheEstimatorSwitchesToTheFirstDrawingUsedInCompare()
-    {
-      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
-    }
-
-    [When(@"the estimator selects the annotation on resulting compare to drawing")]
-    public void WhenTheEstimatorSelectsTheAnnotationOnResultingCompareToDrawing()
-    {
-      int[] xyCoords = {
-        205,227
-      };
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
-
     [Then(@"the estimator selects the annotation on old drawing revision")]
     public void ThenTheEstimatorSelectsTheAnnotationOnOldDrawingRevision()
     {
@@ -94,6 +71,29 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
+    [Then(@"the estimator switches to the first drawing used in compare")]
+    public void ThenTheEstimatorSwitchesToTheFirstDrawingUsedInCompare()
+    {
+      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
+    }
 
+    [Then(@"the estimator validates the first drawing used in compare obtains _old prefix")]
+    public void ThenTheEstimatorValidatesTheFirstDrawingUsedInCompareObtains_OldPrefix()
+    {
+      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
+      Assert.Equal(drawingCompareCommon.oldDrawingName, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
+    }
+
+    [When(@"the estimator performs a drawing compare with auto alignment")]
+    public void WhenTheEstimatorPerformsADrawingCompareWithAutoAlignment()
+    {
+      _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");
+    }
+
+    [When(@"the estimator selects the annotation on resulting compare to drawing")]
+    public void WhenTheEstimatorSelectsTheAnnotationOnResultingCompareToDrawing()
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+    }
   }
 }

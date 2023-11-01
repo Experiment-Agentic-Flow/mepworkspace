@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace sxui_e2e.Pages
@@ -11,15 +12,24 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _byBOMComponentIdGouping = By.Id("bomComponentIdGrouping");
+    private By _byBOMName = By.Id("bomName");
+    private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
+    private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byColumnGrouping = By.Id("columnGrouping");
     private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
+    private By _byItemDescription = By.CssSelector("[data-test-field='description']");
+    private By _byManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
     private By _byOrderButton = By.Id("bom-open-order-page");
     private By _byOrderedQuantity = By.CssSelector("[data-test-field='orderedQuantity']");
     private By _byOutstandingQuantity = By.CssSelector("[data-test-field='outstandingQuantity']");
+    private By _byProjectName = By.Id("projectName");
     private By _byRequiredQuantity = By.CssSelector("[data-test-field='requiredQuantity']");
+    private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
+    private By _byStatusBackground = By.CssSelector(".status-background");
+    private By _bySupplierName = By.CssSelector("[data-test-field='supplierName']");
+    private By _bySupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
 
     #endregion By Locators
 
@@ -31,19 +41,41 @@ namespace sxui_e2e.Pages
 
     public void ClickOrderButton() => ActionsHelper.Click(_byOrderButton);
 
+    public void MoveScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
+
+    public string ReturnBOMName() => ActionsHelper.ReturnText(_byBOMName);
+
+    public string ReturnCatalogNumber() => ActionsHelper.ReturnText(_byCatalogNumber);
+
+    public int ReturnItemCount() => ActionsHelper.ReturnCount(_byCatalogNumber, Times.FIVE_SECONDS);
+
+    public string ReturnItemDescription() => ActionsHelper.ReturnText(_byItemDescription);
+
+    public string ReturnManufacturerName() => ActionsHelper.ReturnText(_byManufacturerName);
+
     public string ReturnNumberOfOrders() => ActionsHelper.ReturnText(_byNumberOfOrders);
 
     public string ReturnOrderedQuantity() => ActionsHelper.ReturnText(_byOrderedQuantity);
 
     public string ReturnOutstandingQuantity() => ActionsHelper.ReturnText(_byOutstandingQuantity);
 
+    public string ReturnProjectName() => ActionsHelper.ReturnText(_byProjectName);
+
     public string ReturnRequiredQuantity() => ActionsHelper.ReturnText(_byRequiredQuantity);
 
-    public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byBOMComponentIdGouping);
+    public string ReturnSupplierName() => ActionsHelper.ReturnText(_bySupplierName);
+
+    public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_bySupplierPrice);
+
+    public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
+
+    public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byButtonDisabled);
 
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
+
+    public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
 
     #endregion Methods
   }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -9,7 +9,7 @@ import { ROUTE_PATHS } from '../../app.constants';
 @Injectable({
   providedIn: 'root',
 })
-export class CustomerSelectionGuard implements CanActivate {
+export class CustomerSelectionGuard  {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,

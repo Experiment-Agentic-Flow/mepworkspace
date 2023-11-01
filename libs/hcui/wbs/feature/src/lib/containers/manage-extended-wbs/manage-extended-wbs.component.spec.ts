@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -156,7 +156,6 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.gridOptions.onSaving).toBeDefined();
       expect(component.gridOptions.onSaved).toBeDefined();
       expect(component.gridOptions.onSelectionChanged).toBeDefined();
-      expect(component.gridOptions.onToolbarPreparing).toBeDefined();
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.extensionMethods).toBeDefined();
       expect((component.gridOptions.extensionMethods as WBSGridExtensionMethods).customerForestId).toEqual(
@@ -607,7 +606,6 @@ describe('ManageExtendedWbsComponent', () => {
         disableItemResult.push(disableItem);
       });
 
-      expect(result[0]).toEqual('deleteTagDisabled');
       expect(disableItemResult[0]).toEqual(true);
 
       expect(emit[0]).toEqual(null);
@@ -658,7 +656,6 @@ describe('ManageExtendedWbsComponent', () => {
         disableItemResult.push(disableItem);
       });
 
-      expect(result[0]).toEqual('deleteTagEnabled');
       expect(disableItemResult[0]).toEqual(false);
 
       expect(emit[0]).toEqual(null);
@@ -701,26 +698,6 @@ describe('ManageExtendedWbsComponent', () => {
     expect(component.gridOptions.toolbarOptions.items[0]).toBeDefined();
     expect(component.gridOptions.toolbarOptions.items[0].location).toEqual('after');
     expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');
-  });
-
-  it('onToolbarPreparing should set id and class for toolbar', () => {
-    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    mepGrid.gridOptions.onToolbarPreparing = (event) => component.onToolbarPreparing(event);
-
-    const event = <any>{
-      toolbarOptions: {
-        elementAttr: null,
-      },
-    };
-
-    mepGrid.gridOptions.onToolbarPreparing(event);
-
-    expect(event.toolbarOptions.elementAttr.id).toEqual('manageWbsActionToolBar');
-    expect(event.toolbarOptions.elementAttr.class).toEqual('mep-toolbar-compact');
   });
 
   it('should call deleteSelectedNode when the deleteAction item clicked is called', () => {

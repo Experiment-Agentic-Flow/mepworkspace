@@ -63,7 +63,7 @@ export const environment = {
   portalVersionUrl: 'https://constructionanalytics.trimble.com/version.json',
   notificationVersionUrl: 'https://analyticsnotificationservice.trimbleplatform.net/Service/Health',
   userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
-  reportsVersionUrl: 'https://analyticsreportservice.trimbleplatform.net/Service/Health',
+  reportsVersionUrl: 'https://analyticsreportservice.trimbleplatform.net/connected/ping',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:eea6379d-c800-4959-8f4b-0972d0e5aab5',
@@ -77,7 +77,7 @@ export const environment = {
 
   // 3rd Party Keys
   gainsightTagKey: 'AP-M7YDAYZDRIWI-2',
-  googleAnalyticsKey: 'UA-164176717-1',
+  googleAnalyticsKey: 'G-K0HB39XR85',
   logRocketKey: '60xrnx/trimble-analytics-prod',
 
   // Report IDs for Home Components
@@ -106,12 +106,13 @@ export const environment = {
     },
     contractor: {
       sysque: '2b9ae69f-f055-4e3d-b93a-439132b80a2e',
-      mepContent: '7691055a-c933-49f7-a220-a690875a5a1f',
-      fabShop: 'b9d40ee5-a2c2-4d93-8680-23ed69e95554'
+      fabShop: 'b9d40ee5-a2c2-4d93-8680-23ed69e95554',
+      accubid: '3ee03f46-24de-4c67-b140-8ea9e349f72b'
     },
     internal: {
       trimbleConstructionContent: '7feb83fc-9384-433b-88f8-d7ebe79810cf',
       trimbleComponents: 'b6ad9f4b-76f5-48f8-9721-f0b0d8ab2004',
+      priceHistory: '855132a6-58ae-4a45-949b-31507d969507',
       accountUtility: 'fcb4e11c-e0dc-4a46-8d5e-5ddb54034c63',
       siteAnalytics: 'f01366fc-5829-41dd-bf39-49a2c8f73dc6',
       loginData: '159e5f7a-89ef-45c5-b72c-fb3806f91aa1',
@@ -119,7 +120,8 @@ export const environment = {
       rawContribution: 'fafc0d8d-ec5e-42e1-a9d3-a80619cdacbc',
       manufacturersGap: '8303ef0a-867b-411f-b388-9154cfe4b7c9',
       manufacturerSegmentation: '131e6558-77a0-4c24-be70-f698fac5a3d2',
-      qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60'
+      qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60',
+      sellerMap: 'a46d3c4d-ee21-43df-90d2-75d68175bfb0'
     }
   }
 };

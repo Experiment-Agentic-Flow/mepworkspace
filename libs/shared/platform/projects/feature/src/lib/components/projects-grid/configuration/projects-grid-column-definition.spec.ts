@@ -19,7 +19,8 @@ describe('ProjectsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
-          width: '50%'
+          width: '25%',
+          allowSearch: true,
         },
       },
       {
@@ -29,12 +30,12 @@ describe('ProjectsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
-          width: '20%',
+          width: '10%',
         },
       },
       {
         propertyName: 'endDate',
-        expected: { dataField: 'endDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: '20%' },
+        expected: { dataField: 'endDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: '10%' },
       },
       {
         propertyName: 'lastVisited',
@@ -43,7 +44,7 @@ describe('ProjectsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
-          width: '20%',
+          width: '10%',
         },
       },
       {
@@ -53,7 +54,7 @@ describe('ProjectsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
-          width: '20%',
+          width: '10%',
         },
       },
       {
@@ -63,8 +64,8 @@ describe('ProjectsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
-          width: '30%',
-          calculateCellValue: () => 'calculateCellValue'
+          width: '15%',
+          allowSearch: true,
         },
       },
       {
@@ -84,8 +85,8 @@ describe('ProjectsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
-          width: '30%',
-          calculateCellValue: () => 'calculateCellValue'
+          width: '15%',
+          allowSearch: true,
         },
       },
     ];
@@ -99,7 +100,7 @@ describe('ProjectsGridColumnDefinition', () => {
         const definitions = TestBed.inject(ProjectsGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
-          if (key !== 'calculateCellValue') {
+          if (key !== ('calculateDisplayValue' || 'calculateCellValue')) {
             expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
           }
         });
@@ -107,7 +108,7 @@ describe('ProjectsGridColumnDefinition', () => {
     });
   });
 
-  it(`should return the right value for modifiedBy calculateCellValue`, () => {
+  it(`should return the right value for modifyByDisplayValue`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
       return <any>'caption';
@@ -120,10 +121,11 @@ describe('ProjectsGridColumnDefinition', () => {
         lastName: 'testLastName',
       },
     };
-    expect(definitions['modifiedBy'].calculateCellValue(testRowData)).toEqual('testFirstName testLastName');
+
+    expect(definitions.modifyByDisplayValue(testRowData)).toEqual('testFirstName testLastName');
   });
 
-  it(`should return the right value for projectOwnership calculateCellValue`, () => {
+  it(`should return the right value for projectOwnershipDisplayValue`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
       return <any>'caption';
@@ -140,6 +142,6 @@ describe('ProjectsGridColumnDefinition', () => {
         ],
       },
     };
-    expect(definitions['projectOwnership'].calculateCellValue(testRowData)).toEqual('testName | testSource');
+    expect(definitions.projectOwnershipDisplayValue(testRowData)).toEqual('testName | testSource');
   });
 });

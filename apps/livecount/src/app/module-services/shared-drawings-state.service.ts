@@ -1,17 +1,18 @@
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ROUTE_PATHS } from '../app.constants';
+import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -31,15 +32,19 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = ROUTE_PATHS.SET_PROJECT;
   enableOrganizeDrawings$: Observable<boolean>;
+  enableTrimbleConnectProjects$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
+  filesAndFolders$ = this.projectsFacade.filesAndFolders$;
+  documentManagerRouteLink = `/${ROUTE_PATHS.ATTACHMENTS}`;
 
   constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private estimatesFacade: HcuiEstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
+    private exportService: ExportService,
     private licenseFacade: LicenseFacade,
-    private projectsFacade: ProjectsFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private projectsFacade: ProjectsFacade,
+    private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -60,6 +65,7 @@ export class SharedDrawingsStateService extends StateService {
     this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
     );
+    this.enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -72,12 +78,17 @@ export class SharedDrawingsStateService extends StateService {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }
 
-  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
+  updateEstimateItemsScale(_drawingId: string, _scaleMultiplierRatio: number) {
+    // updateEstimateItemsScale is not implemented in LiveCount;
+    // Accubid/CM will be notified of changes as a result of annotations being saved
   }
 
   clearSession() {
     this.mepAuthenticateFacade.clearSession();
+  }
+
+  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
+    return this.exportService.exportDrawings(drawingIds, estimateName);
   }
 
   saveEstimate(estimate: Estimate) {
@@ -94,5 +105,9 @@ export class SharedDrawingsStateService extends StateService {
 
   getProject(projectId: string) {
     this.projectsFacade.getProject(projectId);
+  }
+
+  getFilesAndFolders() {
+    this.projectsFacade.getFilesAndFolders();
   }
 }

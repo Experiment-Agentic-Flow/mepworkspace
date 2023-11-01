@@ -21,7 +21,7 @@ class WrapperComponent {
       needByDate: '2020-04-30T02:15:12.356Z',
       shipTo: '15092 Avenue',
       lineCount: '20',
-      totalCost: '$3463.75',
+      totalCost: '3463.75',
       submittedOn: '2020-05-30T02:15:12.356Z',
       submittedBy: 'Melisa Glundberg',
       status: 'Approved',
@@ -74,13 +74,6 @@ describe('CustomTemplateComponent', () => {
       expectedText: '20',
       expectedRow: '0',
       expectField: 'lineCount',
-    },
-    {
-      dataField: 'totalCost',
-      caption: 'Total Cost',
-      expectedText: '$3463.75',
-      expectedRow: '0',
-      expectField: 'totalCost',
     },
     {
       dataField: 'submittedBy',

@@ -14,12 +14,11 @@ namespace liveCount_e2e.Steps.NamedViews
   [Binding]
   public class CreateNamedViewsFeatureSteps
   {
-    Common namedViewCommonTestValues = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/NamedViews/Common/Common.json"))[0];
-
     private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private WaitHelper _waitHelper;
+    private Common namedViewCommonTestValues = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/NamedViews/Common/Common.json"))[0];
 
     public CreateNamedViewsFeatureSteps
      (
@@ -35,45 +34,9 @@ namespace liveCount_e2e.Steps.NamedViews
       _waitHelper = waitHelper;
     }
 
-    [When(@"the estimator launches takeoff")]
-    public void WhenTheEstimatorLaunchesTakeoff()
-    {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-    }
-
-    [When(@"the estimator creates a named view")]
-    public void WhenTheEstimatorCreatesANamedView()
-    {
-      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsButton();
-      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsTextField();
-      _canvasLeftHandNavigationToolbarPage.SendKeysNamedViewsTextField(namedViewCommonTestValues.namedView1);
-      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsSaveButton();
-      _waitHelper.PowerNap();
-    }
-    [Then(@"the estimator validates the named view is added to the side panel list")]
-    public void ThenTheEstimatorValidatesTheNamedViewIsAddedToTheSidePanelList()
-    {
-      Assert.Equal(namedViewCommonTestValues.namedView1, _canvasLeftHandNavigationToolbarPage.ReturnTextSavedNamedView(0));
-    }
-
-    [When(@"the estimator sets canvas view to Fit to Window")]
-    public void WhenTheEstimatorSetsCanvasViewToFitToWindow()
-    {
-      _canvasSetupHelper.LaunchCanvasSetFitToWindow();
-    }
-
     [Then(@"the estimator clicks on the saved named view")]
     public void ThenTheEstimatorClicksOnTheSavedNamedView()
     {
-      _canvasLeftHandNavigationToolbarPage.ClickSavedNamedViewText(0);
-      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsCloseButton();
-    }
-
-    [Then(@"the estimator switches to drawing two and retrieves the saved view")]
-    public void ThenTheEstimatorSwitchesToDrawingTwoAndRetrievesTheSavedView()
-    {
-      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickSavedNamedViewText(0);
       _canvasLeftHandNavigationToolbarPage.ClickNamedViewsCloseButton();
     }
@@ -88,12 +51,47 @@ namespace liveCount_e2e.Steps.NamedViews
       _waitHelper.PowerNap();
     }
 
+    [Then(@"the estimator switches to drawing two and retrieves the saved view")]
+    public void ThenTheEstimatorSwitchesToDrawingTwoAndRetrievesTheSavedView()
+    {
+      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(1);
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickSavedNamedViewText(0);
+      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsCloseButton();
+    }
+
+    [Then(@"the estimator validates the named view is added to the side panel list")]
+    public void ThenTheEstimatorValidatesTheNamedViewIsAddedToTheSidePanelList()
+    {
+      Assert.Equal(namedViewCommonTestValues.namedView1, _canvasLeftHandNavigationToolbarPage.ReturnTextSavedNamedView(0));
+    }
+
     [Then(@"the estimator validates the named view warning message")]
     public void ThenTheEstimatorValidatesTheNamedViewWarningMessage()
     {
       Assert.Equal(namedViewCommonTestValues.duplicateNamedViewWarning, _canvasLeftHandNavigationToolbarPage.ReturnTextDuplicatedNamedViewWarning());
     }
 
+    [When(@"the estimator creates a named view")]
+    public void WhenTheEstimatorCreatesANamedView()
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsButton();
+      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsTextField();
+      _canvasLeftHandNavigationToolbarPage.SendKeysNamedViewsTextField(namedViewCommonTestValues.namedView1);
+      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsSaveButton();
+      _waitHelper.PowerNap("large");
+    }
 
+    [When(@"the estimator launches takeoff")]
+    public void WhenTheEstimatorLaunchesTakeoff()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+    }
+
+    [When(@"the estimator sets canvas view to Fit to Window")]
+    public void WhenTheEstimatorSetsCanvasViewToFitToWindow()
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
+    }
   }
 }

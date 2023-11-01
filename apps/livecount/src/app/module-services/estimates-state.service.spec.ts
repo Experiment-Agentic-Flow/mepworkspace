@@ -7,9 +7,9 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
@@ -67,17 +67,6 @@ describe('EstimatesStateService', () => {
 
       expect(projectsFacade.selectProject).toHaveBeenCalledOnceWith('test');
     });
-  });
-
-  describe('featureCreateJobs$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { LC_CreateJobs: value } });
-        const subject = TestBed.inject(EstimatesStateService);
-        expect(subject.featureCreateJobs$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   it('should set "isEUContent$" value as false by default', () => {

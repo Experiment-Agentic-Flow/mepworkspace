@@ -9,6 +9,7 @@
     "disableDeleteTooltipOnSubmittedStatus": "Les fournisseurs soumis ne peuvent pas être supprimés",
     "distributorId": "ID de fournisseur",
     "distributorName": "Nom du fournisseur",
+    "vendorCode": "ERP Vendor Code",
     "distributorAddress": "Adresse du fournisseur",
     "statusChangeDate": "Date de changement du statut",
     "status": "Statut",
@@ -45,7 +46,13 @@
     "within5Miles": "dans un rayon de 5 km",
     "within10Miles": "dans un rayon de 10 km",
     "within15Miles": "dans un rayon de 15 km",
-    "anyDistance": "toute distance",
+    "within20Miles": "dans un rayon de 20 km",
+    "within50Miles": "dans un rayon de 50 km",
+    "within100Miles": "dans un rayon de 100 km",
+    "within150Miles": "dans un rayon de 150 km",
+    "within200Miles": "dans un rayon de 200 km",
+    "within350Miles": "dans un rayon de 350 km",
+    "within500Miles": "dans un rayon de 500 km",
     "companyInfo": "Informations sur la société",
     "companyName": "Nom de la société",
     "branch": "Succursale",
@@ -96,5 +103,6 @@
     "available": "Disponible",
     "failed": "Failed",
     "unknown": "Inconnu"
-  }
+  },
+  "erpVendrCodePlaceholder": "Select ERP Vendor Code"
 }

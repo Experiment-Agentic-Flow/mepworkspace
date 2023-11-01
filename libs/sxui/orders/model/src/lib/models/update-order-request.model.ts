@@ -5,9 +5,12 @@ export class UpdateOrderRequest {
   status: string;
   isEmailToSupplier: boolean;
   contactEmails: string[];
-  requiredByDate: string;
+  requiredByDate: Date;
   shipping: CivicAddress;
   billing: CivicAddress;
   internalNotes: string;
   erpSync: ErpSync;
+  supplierId: string;
+  supplierName: string;
+  isDigital: boolean;
 }

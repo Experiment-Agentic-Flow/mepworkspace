@@ -1,5 +1,6 @@
 {
   "name": "construction-content-portal-job-management-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/construction-content-portal/job-management/feature/src",
   "prefix": "mep",

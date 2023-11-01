@@ -90,7 +90,7 @@ describe('ManageProcurementProjectService', () => {
         accountProjectId: 'accountProjectId',
         erpJobCode: "erpJobCode"
       },
-    } as any);
+    } as any, 'test');
 
     expect(project).toEqual(expectedProject);
   });
@@ -132,7 +132,7 @@ describe('ManageProcurementProjectService', () => {
         accountProjectId: null,
         erpJobCode: null
       } as any,
-    } as any);
+    } as any, 'test');
 
     expect(project).toEqual(expectedProject);
   });

@@ -1,10 +1,8 @@
 using ctui_e2e.Pages.AssemblyBuilder;
-using ctui_e2e.TestData.AssemblyBuilder;
+using ctui_e2e.TestData.AssembliesData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using Newtonsoft.Json;
-using System.IO;
 
 namespace ctui_e2e.Helpers.AssemblyBuilder
 {
@@ -15,7 +13,7 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     private Spinners _spinner;
     private AssemblyBuilderPage _assemblybuilderpage;
 
-    private AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
+    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
 
     public AssemblyBuilderHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner, AssemblyBuilderPage assemblybuilderpage) : base(webDriverManager)
     {
@@ -33,11 +31,19 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     public void AddItem(string itemName)
     {
       _assemblybuilderpage.SearchItem(itemName);
-      _spinner.WaitUntilContentSearchSpinnerToBeVisible();
-      _spinner.WaitForContentSearchSpinnerToBeInvisible();
-      _assemblybuilderpage.SelectItemByDescription(_assemblyBuilderData.catalogNumber);
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assemblybuilderpage.SelectItemByDescription(_assembliesData.catalogNumber);
       _assemblybuilderpage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void CancelCreateAssembly()
+    {
+      _assemblybuilderpage.ClickCloseAssembly();
+      _assemblybuilderpage.ClickLeaveButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -54,6 +60,12 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _assemblybuilderpage.ClickCloseAssembly();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void CloseAssemblyDialog()
+    {
+      _assemblybuilderpage.ClickCloseAssembly();
+      _assemblybuilderpage.ClickCloseDialogAssemblyButton();
     }
 
     public void DeleteItem()
@@ -76,6 +88,12 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _waitHelper.PowerNap("large");
       _assemblybuilderpage.ClickSaveAssembly();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void StayOnAssembly()
+    {
+      _assemblybuilderpage.ClickCloseAssembly();
+      _assemblybuilderpage.ClickStayButton();
     }
   }
 }

@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/spdui/projects/feature';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +13,7 @@ export class ProcurementProjectsStateService extends StateService {
   license$: undefined; // Not used, needed only by the shared Project Resolver (which is not in use)
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
+  isProjectAddressVisible$: Observable<boolean>;
 
   constructor(
     private readonly mepAuthenticateFacade: MepAuthenticateFacade,
@@ -19,5 +21,6 @@ export class ProcurementProjectsStateService extends StateService {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
+    this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
   }
 }

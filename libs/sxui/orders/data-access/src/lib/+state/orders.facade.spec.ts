@@ -22,79 +22,86 @@ import {
 
 describe('OrdersFacade', () => {
   let actions$: ReplaySubject<any>;
+  let mockAddress: CivicAddress;
+  let mockOrder1, mockOrder2: OrderResponse;
+  let mockOrderViews: OrderResponse[];
+  let mockOrderLine: OrderLineResponse;
+  let mockProjectInfo: ProjectInfo;
 
-  const mockAddress = {
-    address1: 'address-1-test',
-    address2: 'address-2-test',
-    city: 'city-test',
-    country: 'country-test',
-    stateProvince: 'state-test',
-    postalCode: 'postal-code-test'
-  } as CivicAddress;
+  beforeEach(() => {
+    mockAddress = {
+      address1: 'address-1-test',
+      address2: 'address-2-test',
+      city: 'city-test',
+      country: 'country-test',
+      stateProvince: 'state-test',
+      postalCode: 'postal-code-test'
+    } as CivicAddress;
 
-  const mockOrder1 = {
-    accountNumber: 'account-no-1',
-    billing: mockAddress,
-    bomName: 'bom-name-1',
-    contactEmails: ['contact-email-1'],
-    id: 'id-1',
-    internalNotes: 'internal-notes-1',
-    isDigital: false,
-    isEmailToSupplier: false,
-    projectName: 'project-name-1',
-    number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Draft },
-    supplierName: 'supplier-name-1',
-    totalCost: 1000,
-    totalQuantity: 10,
-  } as OrderResponse;
+    mockOrder1 = {
+      accountNumber: 'account-no-1',
+      billing: mockAddress,
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      number: 'purchase-order-no-1',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.Draft },
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+    } as OrderResponse;
 
-  const mockOrder2 = {
-    accountNumber: 'account-no-2',
-    billing: mockAddress,
-    bomName: 'bom-name-2',
-    contactEmails: ['contact-email-2'],
-    id: 'id-2',
-    internalNotes: 'internal-notes-2',
-    isDigital: false,
-    isEmailToSupplier: false,
-    projectName: 'project-name-2',
-    number: 'purchase-order-no-2',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Draft },
-    supplierName: 'supplier-name-2',
-    totalCost: 1000,
-    totalQuantity: 10,
-  } as OrderResponse;
+    mockOrder2 = {
+      accountNumber: 'account-no-2',
+      billing: mockAddress,
+      bomName: 'bom-name-2',
+      contactEmails: ['contact-email-2'],
+      id: 'id-2',
+      internalNotes: 'internal-notes-2',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-2',
+      number: 'purchase-order-no-2',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.Draft },
+      supplierName: 'supplier-name-2',
+      totalCost: 1000,
+      totalQuantity: 10,
+    } as OrderResponse;
 
-  const mockOrderViews = [mockOrder1, mockOrder2] as OrderResponse[];
+    mockOrderViews = [mockOrder1, mockOrder2] as OrderResponse[];
 
-  const mockOrderLine = {
+    mockOrderLine = {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
-      currency: 'USD',
       componentName: 'component-name-1',
       id: 'id-1',
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
-      quantity: 10,
       size: 'size-1',
-      totalCost: 100,
-      unitPrice: 10,
-      uomQuantity: 1,
-      isDeleted: false
+      isDeleted: false,
+      requestPricing: {
+        currency: 'USD',
+        unitPrice: 10,
+        uomQuantity: 1,
+        quantity: 10,
+        totalPrice: 100
+      }
     } as OrderLineResponse;
 
-  const mockProjectInfo = {
-    id: 'test-id',
-    name: 'test-name'
-  } as ProjectInfo;
+    mockProjectInfo = {
+      id: 'test-id',
+      name: 'test-name'
+    } as ProjectInfo;
 
-  beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [OrdersFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
@@ -206,15 +213,17 @@ describe('OrdersFacade', () => {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catlog-number-1',
             componentId: 'component-id-1',
-            currency: 'USD',
             componentName: 'component-name-1',
             manufacturerName: 'manufacturer-name-1',
-            quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            unitPrice: 10,
-            uomQuantity: 1,
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 10
+            }
           },
         ],
       };
@@ -301,11 +310,12 @@ describe('OrdersFacade', () => {
     it('should capture sync order failure action', () => {
       const subject = TestBed.inject(OrdersFacade);
       const emits = [];
+      const reason = 'Sync order failed';
       subject.isSyncOrderFailure$.subscribe((failure) => emits.push(failure));
 
-      actions$.next(OrdersActions.syncOrderFailure());
+      actions$.next(OrdersActions.syncOrderFailure({ reason: reason }));
 
-      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure());
+      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure({ reason: reason }));
     });
   });
 
@@ -507,6 +517,18 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('refreshOrderSummaries', () => {
+    it('should dispatch an action to refresh order summaries from state', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.refreshOrderSummaries();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.refreshOrderSummaries());
+    });
+  });
+
   describe('loadOrdersByOrderIds', () => {
     it('should dispatch an action to load orders by order ids', () => {
       const storeMock = TestBed.inject(Store);
@@ -599,6 +621,23 @@ describe('OrdersFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         OrdersActions.setOrderLinesResolution({
           linesIds: ['id-1', 'id-2'],
+          resolution: ResolutionEnum.Accepted,
+        })
+      );
+    });
+  });
+
+  describe('setOrderLineResolution', () => {
+    it('should dispatch an action to set the resolution of order line', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.setOrderLineResolution('id-1', ResolutionEnum.Accepted);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.setOrderLineResolution({
+          lineId: 'id-1',
           resolution: ResolutionEnum.Accepted,
         })
       );

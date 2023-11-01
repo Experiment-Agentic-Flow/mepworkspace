@@ -1,0 +1,34 @@
+<div class="selection-container" *transloco="let t; read: 'sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel'">
+  <div id="selectionPreviewName">{{ title }}</div>
+  <div id="selectionPreviewDescription">
+    {{ description }}
+  </div>
+  <div class="selection-content">
+    <div class="image-container-green-border" *ngIf="!!snapshotImageURL; else seletionBoxImage">
+      <img [src]="snapshotImageURL" class="image-content" />
+      <img
+        src="/assets/estimation/images/auto-rename-selection-box-green-circle-check.svg"
+        class="green-circle-check"
+      />
+    </div>
+    <ng-template #seletionBoxImage>
+      <div *ngIf="isSnapshotAreaSelected">
+        <img
+          [src]="ACTIVE_SELECTION_BOX_IMAGE"
+          class="image-content"
+        />
+      </div>
+      <div *ngIf="!isSnapshotAreaSelected" (click)="onSelectSnapshotBoxArea()">
+        <img
+          [src]="NON_ACTIVE_SELECTION_BOX_IMAGE"
+          class="image-content clickable"
+        />
+      </div>
+    </ng-template>
+    <div class="edit-container">
+      <button class="theme-button-outline" [disabled]="!snapshotImageURL" (click)="onEditSelectionClicked()">
+        {{ t('edit') }}
+      </button>
+    </div>
+  </div>
+</div>

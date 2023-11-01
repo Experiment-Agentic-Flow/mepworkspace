@@ -1,0 +1,123 @@
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
+import { map, take, withLatestFrom } from 'rxjs/operators';
+import { ContentSearchOptions } from '../../models/content-search-options';
+import {
+  ResultFilterEffects,
+  ResultFilterFacade,
+  ScopedStore,
+  ScopeService,
+  SearchEffects,
+  SearchFacade,
+  SearchFilterEffects,
+  SearchFilterFacade,
+  SearchProviderFacade,
+} from '@hcworkspace/shared/content/unified-search/data-access';
+import { EventPublisherService } from '../../services/event-publisher.service';
+import { ContentSearchService } from '../../services/content-search.service';
+import { ContentSearchEventKeys } from '../../models/events/content-search-event-keys';
+import { IOutputData } from 'angular-split';
+
+@Component({
+  selector: 'mep-content-search',
+  templateUrl: './content-search.component.html',
+  styleUrls: ['./content-search.component.scss'],
+  providers: [
+    ContentSearchService,
+    EventPublisherService,
+    ScopedStore,
+    ScopeService,
+    SearchFacade,
+    SearchFilterFacade,
+    SearchProviderFacade,
+    SearchFilterEffects,
+    SearchEffects,
+    ResultFilterFacade,
+    ResultFilterEffects,
+  ],
+})
+export class ContentSearchComponent implements OnInit {
+  @Input() options: ContentSearchOptions = new ContentSearchOptions();
+  @Output() searchReady = new EventEmitter<any>();
+
+  showSearchFilterPanel$: Observable<boolean>;
+  showBreadcrumb$: Observable<boolean>;
+  showSearchPanel$: Observable<boolean>;
+  showAppliedFilterPanel$: Observable<boolean>;
+  isResultFilterPanelOpen$: Observable<boolean>;
+  isFeatureScopeAdded = false;
+  minSliderWidth = '285';
+  maxSliderWidth = '855';
+  currentSliderWidth = '285';
+  localStorageName = 'mep-content-search-slider-width';
+
+  constructor(
+    private contentSearchService: ContentSearchService,
+    private eventPublisherService: EventPublisherService,
+    private scopeService: ScopeService,
+    private searchEffects: SearchEffects,
+    private filterEffects: SearchFilterEffects,
+    private searchProviderFacade: SearchProviderFacade,
+    private searchFacade: SearchFacade,
+    private resultFilterFacade: ResultFilterFacade,
+    private resultFilterEffects: ResultFilterEffects
+  ) {
+    this.showSearchPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
+      map((provider) => provider.searchAdapter.keywordSearchSupported)
+    );
+
+    this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
+
+    this.showSearchFilterPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
+      map((provider) => provider.searchAdapter.filterCategoriesSupported)
+    );
+
+    this.showAppliedFilterPanel$ = this.resultFilterFacade.selectedFilterCategories$.pipe(
+      map((filterCategories) => filterCategories?.length > 0)
+    );
+  }
+
+  ngOnInit() {
+    this.currentSliderWidth = localStorage.getItem(this.localStorageName) ?? this.currentSliderWidth;
+    this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects, this.resultFilterEffects]);
+    this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
+    this.isFeatureScopeAdded = true;
+  }
+
+  ngAfterViewInit() {
+    this.options.api = this.contentSearchService;
+    this.searchReady.emit(this.options);
+  }
+
+  onAddItem() {
+    this.publishAddSearchItem();
+  }
+
+  onCreateItem() {
+    this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.createNewItem, null);
+  }
+
+  onItemSelected = (e: { actionKey: string; args: any }) => {
+    this.eventPublisherService.publishEvent(e.actionKey, e.args);
+  };
+
+  onRowDblClicked(e) {
+    this.publishAddSearchItem();
+  }
+
+  private publishAddSearchItem() {
+    this.searchFacade.selectedSearchResults$
+      .pipe(withLatestFrom(this.searchProviderFacade.selectedSearchProvider$), take(1))
+      .subscribe(([selectedResults, selectedProvider]) => {
+        this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItems, {
+          providerKey: selectedProvider.key,
+          data: selectedResults,
+        });
+      });
+  }
+
+  onDragEnd(e: IOutputData) {
+    this.currentSliderWidth = e.sizes[0].toString();
+    localStorage.setItem(this.localStorageName, this.currentSliderWidth);
+  }
+}

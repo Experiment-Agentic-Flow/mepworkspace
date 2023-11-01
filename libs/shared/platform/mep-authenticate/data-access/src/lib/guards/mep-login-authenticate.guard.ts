@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 import { MepCredentialService } from '../services/mep-credential.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class MepLoginAuthenticateGuard implements CanActivate {
+export class MepLoginAuthenticateGuard  {
   public window = window;
 
   constructor(

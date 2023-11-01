@@ -1,10 +1,12 @@
-<div class="property-value-tool" *transloco="let t; read: translationBaseSelector">
-  <div class="row property-value-tool-value">
+<div class="property-value-container" *transloco="let t; read: translationBaseSelector">
+  <div class="property-value-border">
+    <div class="property-value-tool">
+      <div class="row property-value-tool-value">
     <div class="col-xl-12 property-value-tool-value-text">{{t('propertyValueEditingTool')}}
     </div>
-  </div>
+      </div>
 
-  <div class="row">
+      <div class="row main-content">
     <div class="left-content">
       <dx-list
         id="propertyValueToolContentList"
@@ -65,7 +67,10 @@
         <dxi-column [width]="60" [alignment]="'left'" caption="{{t('id')}}" dataField="id" [allowEditing]="false"></dxi-column>
         <dxi-column caption={{currentPropertyValue.detailsHeader}} dataField="value"></dxi-column>
         <dxi-column caption="{{t('status')}}" dataField="status" cellTemplate="statusTemplate" [allowEditing]="false"></dxi-column>
-        
+        <dxi-column caption="{{t('edit')}}" type="buttons">
+          <dxi-button id="editBtn" name="edit" [disabled]="isEditIconDisabled"></dxi-button>
+        </dxi-column>
+
         <div *dxTemplate="let cell of 'statusTemplate'">
           <mep-chip
             id="relationshipStatusValue"
@@ -78,9 +83,9 @@
       </div>
 
     </div>
-  </div>
+      </div>
 
-  <dx-popup
+      <dx-popup
   id="addNewValuePopup"
   [position]="'top'"
   [width]="360"
@@ -99,8 +104,8 @@
           <div class="dx-field-label">{{t('propertyValue')}}<span class="mandatory-field">*</span></div>
           <div class="dx-field-value">
             <dxi-item>
-            <dx-text-box 
-              id="propertyValueText" 
+            <dx-text-box
+              id="propertyValueText"
               (change)="newPropertyChangeEvent($event)"
               [(value)]="newPropertyValue"
               placeholder="{{t('enter')}}"
@@ -115,7 +120,7 @@
           <div class="dx-field-value">
             <dxi-item>
             <dx-text-area
-              id="propertyValueDescription" 
+              id="propertyValueDescription"
               [maxLength]="maxLength"
               [(value)]="newPropertyDescription"
               valueChangeEvent="keyup"
@@ -125,6 +130,7 @@
             </dxi-item>
           </div>
         </div>
+        <p id="propValueDuplicate" *ngIf="duplicateIndicator" class="duplicateMessage">{{t('duplicateMessage')}}</p>
       </div>
       <div>
         <div class="add-new-value-footer">
@@ -155,6 +161,7 @@
       </div>
     </div>
   </dx-scroll-view>
-</dx-popup>
-
+      </dx-popup>
+    </div>
+  </div>
 </div>

@@ -1,13 +1,16 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxTemplateModule } from 'devextreme-angular';
-import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail-cell-template/thumbnail-cell-template.component';
-import { HasAnnotationsCellTemplateComponent } from './components/templates/has-annotations-cell-template/has-annotations-cell-template.component';
+import { HttpClient } from '@angular/common/http';
+import { NgModule } from '@angular/core';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
+import { DxTemplateModule } from 'devextreme-angular';
+import { HasAnnotationsCellTemplateComponent } from './components/templates/has-annotations-cell-template/has-annotations-cell-template.component';
 import { ScalesWithoutDropdownCellTemplateComponent } from './components/templates/scales-without-dropdown-cell-template/scales-without-dropdown-cell-template.component';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail-cell-template/thumbnail-cell-template.component';
 
 @NgModule({
   imports: [
@@ -16,7 +19,14 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     ThumbnailCellTemplateComponent,

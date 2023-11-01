@@ -1,6 +1,20 @@
 @import 'trimbleThemes/theme.scss';
+::ng-deep .alt-item-outer-wrapper{
+  padding: 16px;
+  background-color: $col-white;
+  height: calc(100vh - 40px);
+  .content-search-view .side-panel{
+    border-left: 1px solid $col_gray_11;
+    border-bottom: 1px solid $col_gray_11;
+  }
+
+  .dx-datagrid-pager{
+    border: 1px solid $col_gray_11;
+  }
+}
+
 ::ng-deep .add-alternate-item-wrapper {
-  border-bottom: 1px solid #B7B9C3;
+  border: 1px solid $col_gray_11;
   .add-alternate-item-breadcrumb {
     height: 49px;
     padding: 12px 24px;
@@ -26,4 +40,33 @@
 
 ::ng-deep .colored-chip i.ticons-cancel:before {
   color: rgb(54, 53, 69) !important;
+}
+
+// To Display filter and column chooser side by side
+::ng-deep #testAltItemsSearch {
+  .dx-toolbar .dx-toolbar-items-container {
+    height: 0px;
+  }
+
+  .dx-toolbar .dx-toolbar-item {
+    padding: 0;
+    position: fixed;
+    z-index: 1;
+    margin-top: -40px;
+    margin-left: 40px;
+  }
+
+  .content-search-view .main-panel .applied-result-filter-panel {
+    position: fixed;
+    margin-left: 90px;
+  }
+  .applied-result-filter .title {
+    min-width: 75px;
+    line-height: 23px;
+  }
+  .applied-result-filter .content {
+    max-height: 25px;
+    overflow: auto;
+    width: 74%;
+  }
 }

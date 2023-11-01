@@ -1,12 +1,18 @@
 import { createReducer, Action, on } from '@ngrx/store';
 import * as AutomaticFittingsAction from './automatic-fittings.actions';
 import * as AutomaticFittingToggleAction from './automatic-fittings-toggle/automatic-fittings-toggle.actions';
+import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 export const AUTOMATIC_FITTINGS_FEATURE_KEY = 'automaticFittings';
 
 export interface AutomaticFittingsState {
   isFittingGenerationEnabled: boolean | undefined;
   nodeSolverResults: any[];
+  connectors: LengthTakeoffCircleAnnotation[];
+  lineSegments: LengthTakeoffLineAnnotation[];
+  connectorToSolve: LengthTakeoffCircleAnnotation;
+  partialFittingSolutions: Partial<EstimateLineItem>[];
 }
 
 export interface AutomaticFittingsPartialState {
@@ -16,6 +22,10 @@ export interface AutomaticFittingsPartialState {
 export const initialState: AutomaticFittingsState = {
   isFittingGenerationEnabled: undefined,
   nodeSolverResults: [],
+  connectors: [],
+  lineSegments: [],
+  connectorToSolve: undefined,
+  partialFittingSolutions: []
 };
 
 const automaticFittingsReducer = createReducer(
@@ -30,11 +40,42 @@ const automaticFittingsReducer = createReducer(
   })),
   on(AutomaticFittingToggleAction.generateFittingsToggleInit, (state) => ({
     ...state,
-    isFittingGenerationEnabled: state.isFittingGenerationEnabled === undefined ? true : state.isFittingGenerationEnabled
+    isFittingGenerationEnabled:
+      state.isFittingGenerationEnabled === undefined ? true : state.isFittingGenerationEnabled,
   })),
   on(AutomaticFittingToggleAction.generateFittingsToggled, (state) => ({
     ...state,
     isFittingGenerationEnabled: !state.isFittingGenerationEnabled,
+  })),
+  on(AutomaticFittingsAction.addConnector, (state, action) => ({
+    ...state,
+    connectors: [...state.connectors, action.connector],
+    lineSegments: [...state.lineSegments, action.lineSegment],
+  })),
+  on(AutomaticFittingsAction.removeLastConnector, (state) => {
+    const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
+    return {
+      ...state,
+      connectors: connectorsAfterUndo,
+      lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
+      connectorToSolve: connectorsAfterUndo[connectorsAfterUndo.length - 1],
+      partialFittingSolutions: state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length-1)
+    };
+  }),
+  on(AutomaticFittingsAction.setNextConnector, (state, action) => ({
+    ...state,
+    connectorToSolve: action.nextConnector,
+  })),
+  on(AutomaticFittingsAction.clearSolutions, (state) => ({
+    ...state,
+    connectors: [],
+    lineSegments: [],
+    connectorToSolve: undefined,
+    partialFittingSolutions: []
+  })),
+  on(AutomaticFittingsAction.generateCustomSolutionSuccess, (state, action) => ({
+    ...state,
+    partialFittingSolutions: [...state.partialFittingSolutions, action.partialLineItemFittingSolution]
   }))
 );
 

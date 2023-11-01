@@ -34,4 +34,50 @@ describe('Manage Contractors Actions', () => {
       '[ManageContractors/API] Close Edit Relationship Popup'
     );
   });
+
+  it('should return all relationships action', () => {
+    expect(ManageContractorsActions.loadAllRelationships.type).toEqual(
+      '[ManageContractors/API] Get All Relationships'
+    );
+  });
+  it('should return all relationships success action', () => {
+    expect(ManageContractorsActions.loadAllRelationshipsSuccess.type).toEqual(
+      '[ManageContractors/API] Get All Relationships Success'
+    );
+  });
+  it('should return all relationships failure action', () => {
+    expect(ManageContractorsActions.loadAllRelationshipsFailure.type).toEqual(
+      '[ManageContractors/API] Get All Relationships Failure'
+    );
+  });
+  it('should return load contractor details action', () => {
+    expect(ManageContractorsActions.loadContractorDetails.type).toEqual(
+      '[ManageContractors/API] Get Contractor Details'
+    );
+  });
+  it('should return load contractor details success action', () => {
+    expect(ManageContractorsActions.loadContractorDetailsSuccess.type).toEqual(
+      '[ManageContractors/API] Get Contractor Details Success'
+    );
+  });
+  it('should return load contractor details failure action', () => {
+    expect(ManageContractorsActions.loadContractorDetailsFailure.type).toEqual(
+      '[ManageContractors/API] Get Contractor Details Failure'
+    );
+  });
+  it('should return all distributor branches success action', () => {
+    expect(ManageContractorsActions.loadDistributorBranchesSuccess.type).toEqual(
+      '[ManageContractors/API] Get Distributor Branches Success'
+    );
+  });
+  it('should return all distributor branches action', () => {
+    expect(ManageContractorsActions.loadDistributorBranches.type).toEqual(
+      '[ManageContractors/API] Get Distributor Branches'
+    );
+  });
+  it('should return all distributor branches failure action', () => {
+    expect(ManageContractorsActions.loadDistributorBranchesFailure.type).toEqual(
+      '[ManageContractors/API] Get Distributor Branches Failure'
+    );
+  });
 });

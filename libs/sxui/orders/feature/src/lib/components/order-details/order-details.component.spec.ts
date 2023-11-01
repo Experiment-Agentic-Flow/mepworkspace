@@ -1,23 +1,26 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, PhaseTypeEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { MatTabsModule } from '@angular/material/tabs';
+import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { OrderCivicAddressComponent } from '../order-civic-address/order-civic-address.component';
+import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { provideMockStore } from '@ngrx/store/testing';
+import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -25,51 +28,65 @@ describe('OrderDetailsComponent', () => {
   let orderBehaviorSubject$: Subject<OrderResponse>;
   let selectedProjectBehaviorSubject$: Subject<ProcurementProjectResponse>;
 
-  const mockEmptyAddress = {
-    address1: "",
-    address2: "",
-    stateProvince: "",
-    city: "",
-    postalCode: "",
-    country: ""
-  } as CivicAddress;
+  let mockEmptyAddress: CivicAddress
+  let mockBillingAddress: CivicAddress;
+  let mockDeliveryAddress: CivicAddress;
+  let mockSameAddress: CivicAddress;
+  let mockErp: ErpSync;
+  let mockOrder: OrderResponse;
+  let mockCustomOrder: OrderResponse;
+  let mockSelectedProject: ProcurementProjectResponse;
+  let mockDistributors: MyDistributor[];
 
-  const mockBillingAddress = {
-    address1: "billing-address-1",
-    address2: "billing-address-2",
-    stateProvince: "billing-state",
-    city: "billing-city",
-    postalCode: "billing-postalCode",
-    country: "billing-country"
-  } as CivicAddress;
+  const currentDate = new Date();
+  const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
 
-  const mockDeliveryAddress = {
-    address1: "delivery-address-1",
-    address2: "delivery-address-2",
-    stateProvince: "delivery-state",
-    city: "delivery-city",
-    postalCode: "delivery-postalCode",
-    country: "delivery-country"
-  } as CivicAddress;
+  beforeEach(waitForAsync(() => {
+    mockEmptyAddress = {
+      address1: "",
+      address2: "",
+      stateProvince: "",
+      city: "",
+      postalCode: "",
+      country: ""
+    } as CivicAddress;
 
-  const mockSameAddress = {
-    address1: "address-1",
-    address2: "address-2",
-    stateProvince: "state",
-    city: "city",
-    postalCode: "postalCode",
-    country: "country"
-  } as CivicAddress;
+     mockBillingAddress = {
+      address1: "billing-address-1",
+      address2: "billing-address-2",
+      stateProvince: "billing-state",
+      city: "billing-city",
+      postalCode: "billing-postalCode",
+      country: "billing-country"
+    } as CivicAddress;
 
-  const mockErp = {
-    status: { value: ProgressStatusEnum.Completed },
-    vendorCode: "vendorCode",
-    glCode: "glCode",
-    erpJobCode: "erpJobCode",
-    syncDateTime: new Date()
-  } as ErpSync;
+     mockDeliveryAddress = {
+      address1: "delivery-address-1",
+      address2: "delivery-address-2",
+      stateProvince: "delivery-state",
+      city: "delivery-city",
+      postalCode: "delivery-postalCode",
+      country: "delivery-country"
+    } as CivicAddress;
 
-  const mockOrder = {
+     mockSameAddress = {
+      address1: "address-1",
+      address2: "address-2",
+      stateProvince: "state",
+      city: "city",
+      postalCode: "postalCode",
+      country: "country"
+    } as CivicAddress;
+
+     mockErp = {
+      status: { value: ProgressStatusEnum.Completed },
+      vendorCode: "vendorCode",
+      glCode: "glCode",
+      erpJobCode: "erpJobCode",
+      syncDateTime: new Date()
+    } as ErpSync;
+
+    mockOrder = {
     accountNumber: 'account-no-1',
     billing: mockBillingAddress,
     bomName: 'bom-name-1',
@@ -82,7 +99,7 @@ describe('OrderDetailsComponent', () => {
     projectName: 'project-name-1',
     projectId: 'project-id-1',
     number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
+    requiredByDate: futureDate,
     delivery: mockDeliveryAddress,
     status: { value: OrderStatusEnum.Ordered },
     supplierId: 'supplier-id',
@@ -90,9 +107,9 @@ describe('OrderDetailsComponent', () => {
     totalCost: 1000,
     totalQuantity: 10,
     lastModified: new Date()
-  } as OrderResponse;
+   } as OrderResponse;
 
-  const mockCustomOrder = {
+    mockCustomOrder = {
     accountNumber: 'account-no-1',
     billing: mockBillingAddress,
     bomName: 'bom-name-1',
@@ -103,26 +120,38 @@ describe('OrderDetailsComponent', () => {
     projectName: 'project-name-1',
     projectId: 'project-id-1',
     number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
+    requiredByDate: futureDate,
     delivery: mockDeliveryAddress,
     status: { value: OrderStatusEnum.Ordered },
-  } as OrderResponse;
+   } as OrderResponse;
 
-  const mockSelectedProject = {
-    id: "id",
-    name: "name",
-    rootId: "rootId",
-    procurement: {
-      erpJobCode: "erpJobCode",
-      estimator: "estimator",
-      projectManager: "projectManager",
-      accountProjectId: "accountProjectId",
-      internalProjectId: "internalProjectId",
-      suppliers: []
-    }
-  } as ProcurementProjectResponse
+     mockSelectedProject = {
+      id: "id",
+      name: "name",
+      rootId: "rootId",
+      procurement: {
+        erpJobCode: "erpJobCode",
+        estimator: "estimator",
+        projectManager: "projectManager",
+        accountProjectId: "accountProjectId",
+        internalProjectId: "internalProjectId",
+        suppliers: []
+      }
+    } as ProcurementProjectResponse
 
-  beforeEach(waitForAsync(() => {
+    mockDistributors = [
+      {
+        distributorId: 'id-1',
+        name: 'Distributor 1',
+        relationshipId: '1'
+      },
+      {
+        distributorId: 'id-2',
+        name: 'Distributor 2',
+        relationshipId: '2'
+      }
+    ] as MyDistributor[]
+
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
       isTranslationLoaded$: of(true),
     });
@@ -132,6 +161,41 @@ describe('OrderDetailsComponent', () => {
       isSaveOrderSuccess$: EMPTY,
       isSendOrderSuccess$: EMPTY,
     });
+
+    const projectsFacadeStub = MockService(SxuiProjectsFacade, {
+      approvedDistributors$: of([
+        {
+          distributorId: "1",
+          name: "Distributor 1",
+          address: {
+            address1: "123 blue street",
+            address2: "456 red ave",
+            city: "knoxville",
+            stateProvince: "TN",
+            country: "United States",
+            postalCode: "12345"
+          },
+          status: DistributorStatus.Approved,
+          relationshipId: "23456",
+          statusUtc: "34567"
+        },
+        {
+          distributorId: "2",
+          name: "Distributor 2",
+          address: {
+            address1: "987 blue street",
+            address2: "654 red ave",
+            city: "knoxville",
+            stateProvince: "TN",
+            country: "United States",
+            postalCode: "12345"
+          },
+          status: DistributorStatus.Approved,
+          relationshipId: "34567",
+          statusUtc: "67890"
+        }
+      ])
+    })
 
     const orderStatusServiceStub = MockService(OrderStatusService, {
       getOrderStatuses() {
@@ -149,12 +213,14 @@ describe('OrderDetailsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       isSendToERPEnabled$: EMPTY,
       selectedProject$: EMPTY,
+      approvedDistributors$: EMPTY,
       getProject: () => mockSelectedProject,
-      selectProject: () => { }
+      selectProject: () => { },
+      loadMyDistributors:() => {}
     });
 
     TestBed.configureTestingModule({
-      declarations: [OrderDetailsComponent, MockComponent(OrderCivicAddressComponent)],
+      declarations: [OrderDetailsComponent, MockComponent(CivicAddressComponent)],
       imports: [
         FormsModule,
         TranslocoTestingModule,
@@ -165,7 +231,8 @@ describe('OrderDetailsComponent', () => {
         MockModule(SharedContactsUiModule),
         MockModule(MatTabsModule),
         MockModule(MatExpansionModule),
-        MockModule(DxTooltipModule)
+        MockModule(DxTooltipModule),
+        MockModule(DxSelectBoxModule)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -173,6 +240,8 @@ describe('OrderDetailsComponent', () => {
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderStatusService, useFactory: () => orderStatusServiceStub },
+        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+        provideMockStore({})
       ],
     }).compileComponents();
 
@@ -186,6 +255,7 @@ describe('OrderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
+    component.deliveryMethods = [];
     fixture.detectChanges();
     orderBehaviorSubject$.next(mockOrder);
     selectedProjectBehaviorSubject$.next(mockSelectedProject)
@@ -224,12 +294,12 @@ describe('OrderDetailsComponent', () => {
   it('should update form after order details have been received', () => {
     component.orderForm.patchValue = jasmine.createSpy('patchValue');
 
-    const requiredByDate = new Date();
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
       billing: {
         address1: 'address-1'
       } as CivicAddress,
+      bomId: 'bom-id-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
       id: 'id-1',
@@ -239,7 +309,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-1',
-      requiredByDate,
+      requiredByDate: futureDate,
       erpSync: mockErp,
       status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
@@ -249,7 +319,8 @@ describe('OrderDetailsComponent', () => {
       delivery: {
         address1: 'address-1'
       } as CivicAddress,
-      lastModified: new Date()
+      lastModified: new Date(),
+      phaseType: "Order"
     });
 
     selectedProjectBehaviorSubject$.next({
@@ -271,20 +342,33 @@ describe('OrderDetailsComponent', () => {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-1'],
-        requiredByDate,
+        requiredByDate: futureDate,
         internalNotes: 'internal-notes-1',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
+        supplier: 'supplier-name-1'
       },
       jasmine.anything()
     );
   });
 
+  [
+    null,
+    '',
+    undefined
+  ].forEach((erpJobCode) =>
   it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
-    component.orderForm.patchValue = jasmine.createSpy('patchValue');
-    orderBehaviorSubject$.next(mockOrder);
+    const fixture = TestBed.createComponent(OrderDetailsComponent);
+    const component = fixture.componentInstance;
 
+    fixture.detectChanges();
+
+    mockOrder.erpSync = {
+      erpJobCode: erpJobCode
+    } as ErpSync;
+
+    orderBehaviorSubject$.next(mockOrder);
     selectedProjectBehaviorSubject$.next({
       id: "id",
       name: "name",
@@ -299,17 +383,20 @@ describe('OrderDetailsComponent', () => {
       }
     })
 
-    fixture.detectChanges();
-
     expect(component.erpJobCode).toEqual('erpJobCode');
-  });
+  }));
 
   it('should update the erpJobCode value from form with the erpJobCode from database', () => {
-    component.orderForm.patchValue = jasmine.createSpy('patchValue');
-    mockOrder.erpSync.erpJobCode = '1234';
-    orderBehaviorSubject$.next(mockOrder);
+    const fixture = TestBed.createComponent(OrderDetailsComponent);
+    const component = fixture.componentInstance;
 
     fixture.detectChanges();
+
+    mockOrder.erpSync = {
+      erpJobCode: '1234'
+    } as ErpSync;
+
+    orderBehaviorSubject$.next(mockOrder);
 
     expect(component.erpJobCode).toEqual('1234');
   });
@@ -326,13 +413,13 @@ describe('OrderDetailsComponent', () => {
 
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
-    const requiredByDate = new Date();
     orderSubject.next({
       accountNumber: 'account-no-2',
       billing: {
         address1: 'address-1'
       } as CivicAddress,
       bomName: 'bom-name-1',
+      bomId: 'bom-id-1',
       contactEmails: ['contact-email-2'],
       id: 'id-1',
       internalNotes: 'internal-notes-2',
@@ -340,7 +427,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-2',
-      requiredByDate,
+      requiredByDate: futureDate,
       erpSync: mockErp,
       delivery: {
         address1: 'address-1'
@@ -351,7 +438,8 @@ describe('OrderDetailsComponent', () => {
       totalCost: 1000,
       totalQuantity: 10,
       isDigital: true,
-      lastModified: new Date()
+      lastModified: new Date(),
+      phaseType: "Order"
     });
 
     const statusElement = fixture.debugElement.query(By.css('.order-field-value'));
@@ -362,11 +450,12 @@ describe('OrderDetailsComponent', () => {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-2'],
-        requiredByDate,
+        requiredByDate: futureDate,
         internalNotes: 'internal-notes-2',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
+        supplier: 'Trimble Dev Testing - Distributor 4'
       },
       jasmine.anything()
     );
@@ -384,12 +473,12 @@ describe('OrderDetailsComponent', () => {
 
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
-    const requiredByDate = new Date();
     orderSubject.next({
       accountNumber: 'account-no-3',
       billing: {
         address1: 'address-1'
       } as CivicAddress,
+      bomId: 'bom-id-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-3'],
       id: 'id-1',
@@ -398,7 +487,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-3',
-      requiredByDate,
+      requiredByDate: futureDate,
       erpSync: mockErp,
       delivery: {
         address1: 'address-1'
@@ -409,7 +498,8 @@ describe('OrderDetailsComponent', () => {
       totalCost: 1000,
       totalQuantity: 10,
       isDigital: false,
-      lastModified: new Date()
+      lastModified: new Date(),
+      phaseType: "Order"
     });
 
     const statusElement = fixture.debugElement.query(By.css('#dropDownOrderStatus'));
@@ -420,11 +510,12 @@ describe('OrderDetailsComponent', () => {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-3'],
-        requiredByDate,
+        requiredByDate: futureDate,
         internalNotes: 'internal-notes-3',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
+        supplier: 'Trimble Dev Testing - Distributor 3'
       },
       jasmine.anything()
     );
@@ -436,10 +527,10 @@ describe('OrderDetailsComponent', () => {
       validateSelectedContacts: () => { },
     } as any;
 
-    const requiredByDate = new Date();
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
       billing: mockBillingAddress,
+      bomId: 'bom-id-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
       erpSync: mockErp,
@@ -450,14 +541,15 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-1',
-      requiredByDate,
+      requiredByDate: futureDate,
       delivery: mockDeliveryAddress,
       status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
       supplierName: 'supplier-name-1',
       totalCost: 1000,
       totalQuantity: 10,
-      lastModified: new Date()
+      lastModified: new Date(),
+      phaseType: "Order"
     });
 
     fixture.detectChanges();
@@ -489,7 +581,7 @@ describe('OrderDetailsComponent', () => {
       const emailToSupplier = fixture.debugElement
         .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
-      emailToSupplier.onValueChanged.emit(false);
+      emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
 
       expect(component.isSendSubmitted).toBeFalsy();
     });
@@ -500,7 +592,7 @@ describe('OrderDetailsComponent', () => {
       const emailToSupplier = fixture.debugElement
         .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
-      emailToSupplier.onValueChanged.emit(false);
+      emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
 
       expect(component.contactEmailsControl.updateValueAndValidity).toHaveBeenCalled();
     });
@@ -511,9 +603,20 @@ describe('OrderDetailsComponent', () => {
       const emailToSupplier = fixture.debugElement
         .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
-      emailToSupplier.onValueChanged.emit(false);
+      emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
 
       expect(component.requiredByDateControl.updateValueAndValidity).toHaveBeenCalled();
+    });
+
+    it('should validate supplier', () => {
+      spyOn(component.supplierControl, 'updateValueAndValidity');
+
+      const emailToSupplier = fixture.debugElement
+        .query(By.css('#emailOrderToSupplierCheckbox'))
+        .injector.get(DxCheckBoxComponent);
+      emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
+
+      expect(component.supplierControl.updateValueAndValidity).toHaveBeenCalled();
     });
   });
 
@@ -592,8 +695,6 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('Form Pristine', () => {
-    const order: OrderResponse = mockOrder;
-    const project: ProcurementProjectResponse = mockSelectedProject;
     let orderSubject$;
     let projectSubject$;
     let saveOrderSuccess$;
@@ -601,14 +702,14 @@ describe('OrderDetailsComponent', () => {
     beforeEach(() => {
       saveOrderSuccess$ = new Subject();
       sendOrderSuccess$ = new Subject();
-      orderSubject$ = new BehaviorSubject(order);
+      orderSubject$ = new BehaviorSubject(mockOrder);
       orderBehaviorSubject$ = new Subject<OrderResponse>();
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject$.asObservable();
       ordersFacade.isSaveOrderSuccess$ = saveOrderSuccess$.asObservable();
       ordersFacade.isSendOrderSuccess$ = sendOrderSuccess$.asObservable();
 
-      projectSubject$ = new BehaviorSubject(project);
+      projectSubject$ = new BehaviorSubject(mockSelectedProject);
       selectedProjectBehaviorSubject$ = new Subject<ProcurementProjectResponse>();
       const stateService = TestBed.inject(StateService);
       stateService.selectedProject$ = projectSubject$.asObservable();
@@ -617,14 +718,14 @@ describe('OrderDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      orderBehaviorSubject$.next(order);
-      selectedProjectBehaviorSubject$.next(project);
+      orderBehaviorSubject$.next(mockOrder);
+      selectedProjectBehaviorSubject$.next(mockSelectedProject);
     });
 
     it('should set submitted as false when order is changed', () => {
       component.isSendSubmitted = true;
 
-      orderSubject$.next({ ...order, id: '2' });
+      orderSubject$.next({ ...mockOrder, id: '2' });
 
       expect(component.isSendSubmitted).toBeFalsy();
     });
@@ -632,7 +733,7 @@ describe('OrderDetailsComponent', () => {
     it('should order form as pristine when order is changed', () => {
       spyOn(component.orderForm, 'markAsPristine');
 
-      orderSubject$.next({ ...order, id: '2' });
+      orderSubject$.next({ ...mockOrder, id: '2' });
 
       expect(component.orderForm.markAsPristine).toHaveBeenCalled();
     });
@@ -645,6 +746,28 @@ describe('OrderDetailsComponent', () => {
       expect(component.isSendSubmitted).toBeFalsy();
     });
 
+    it('should populate deliveryMethods array with correct translations', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+      const transloco = TestBed.inject(TranslocoService);
+
+      const translationMap = new Map<string, string>([
+        ['orders.delivery', 'Delivery'],
+        ['orders.pickup', 'Pickup'],
+      ]);
+
+      spyOn(transloco, 'translate').and.callFake((key: string) => {
+        return translationMap.get(key) || key as any;
+      });
+
+      fixture.detectChanges();
+      const deliveryMethods = component.deliveryMethods;
+
+      expect(deliveryMethods.length).toBe(2);
+      expect(deliveryMethods[0]).toBe('Delivery');
+      expect(deliveryMethods[1]).toBe('Pickup');
+    });
+
     it('should order form as pristine when save order got success', () => {
       spyOn(component.orderForm, 'markAsPristine');
 
@@ -654,8 +777,7 @@ describe('OrderDetailsComponent', () => {
     });
 
     it('should emit the saveBillingAddressEvent', () => {
-      let order: OrderResponse = mockOrder;
-      let orderSubject$ = new BehaviorSubject(order);
+      let orderSubject$ = new BehaviorSubject(mockOrder);
       let fixture = TestBed.createComponent(OrderDetailsComponent);
       let component = fixture.componentInstance;
 
@@ -771,6 +893,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -781,16 +904,18 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
       status: OrderStatusEnum.Draft,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -801,6 +926,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -811,16 +937,18 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -831,26 +959,29 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -861,6 +992,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -871,16 +1003,18 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
       status: OrderStatusEnum.Declined,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -891,26 +1025,29 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
       status: OrderStatusEnum.Declined,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
       status: OrderStatusEnum.Declined,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: true
     },
     {
@@ -921,6 +1058,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -931,16 +1069,18 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -951,16 +1091,29 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
       status: OrderStatusEnum.Ordered,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
+      valid: true
+    },
+    {
+      status: OrderStatusEnum.Ordered,
+      isEmailToSupplier: true,
+      contactEmails: ['a@test.com'],
+      requiredByDate: futureDate,
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: true
     },
     {
@@ -971,7 +1124,19 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
-      valid: true
+      supplier: null,
+      valid: false
+    },
+    {
+      status: OrderStatusEnum.Ordered,
+      isEmailToSupplier: true,
+      contactEmails: ['a@test.com'],
+      requiredByDate: new Date("2022, 01, 01"),
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
+      supplier: null,
+      valid: false
     },
   ].forEach((data) =>
     it('validationChanged event should emit the correct validation status of the order details form as form values are changed', () => {
@@ -1098,7 +1263,8 @@ describe('OrderDetailsComponent', () => {
           internalNotes: expected.internalNotes,
           glCode: expected.erpSync.glCode,
           vendorCode: expected.erpSync.vendorCode,
-          erpJobCode: expectedProject.procurement.erpJobCode
+          erpJobCode: expectedProject.procurement.erpJobCode,
+          supplier: expected.supplierName
         },
         jasmine.anything()
       );
@@ -1132,6 +1298,16 @@ describe('OrderDetailsComponent', () => {
         { id: 'contact-1@email.com', email: 'contact-1@email.com' },
         { id: 'contact-2@email.com', email: 'contact-2@email.com' },
       ]);
+    });
+
+    it('supplierWasChanged should be set to true when a new supplier was selected', () => {
+      const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
+
+      component.orderForm.markAsDirty();
+      component.supplierControl.setValue('new-supplier');
+
+      expect(statusChangeSpy).toHaveBeenCalled();
+      expect(component.supplierWasChanged).toEqual(true);
     });
   });
 
@@ -1237,8 +1413,7 @@ describe('OrderDetailsComponent', () => {
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
-                mockOrder.status.value = OrderStatusEnum.Draft;
-                orderSubject.next(mockOrder);
+                orderSubject.next({...mockOrder, status: {value: OrderStatusEnum.Draft}, requiredByDate: null, contactEmails: []});
                 fixture.detectChanges();
 
                 const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
@@ -1246,22 +1421,42 @@ describe('OrderDetailsComponent', () => {
                 expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
               });
 
-              it(`should display ${field} as required when the "email order" option has been checked`, () => {
+              it(`should display ${field} as required when the "email order" option has been checked and ${field} is empty`, () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
-                orderSubject.next(mockOrder);
+                orderSubject.next({...mockOrder, requiredByDate: null, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true, contactEmails: []});
+
                 spyOrderFormGetControl(fixture)
-                  .withArgs('isEmailToSupplier')
-                  .and.returnValue({ value: true } as any);
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
                 fixture.detectChanges();
 
                 const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
                   .nativeElement as HTMLLabelElement;
                 expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+              });
+
+              it(`should NOT display ${field} as required when the "email order" option has been checked and ${field} is not empty`, () => {
+                const orderSubject = new Subject<OrderResponse>();
+                const ordersFacade = TestBed.inject(OrdersFacade);
+                ordersFacade.order$ = orderSubject.asObservable();
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
+                fixture.detectChanges();
+
+                orderSubject.next({...mockOrder, requiredByDate: futureDate, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true, contactEmails: ["testEmail"]});
+
+                spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+                fixture.detectChanges();
+
+                const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                  .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
               });
             });
           });
@@ -1282,13 +1477,7 @@ describe('OrderDetailsComponent', () => {
                     fixture = TestBed.createComponent(OrderDetailsComponent);
                     fixture.detectChanges();
 
-                    mockOrder.status = { value: testOrderStatus };
-                    mockOrder.contactEmails = [];
-                    mockOrder.billing.address1 = '';
-                    mockOrder.delivery.address1 = '';
-                    mockOrder.requiredByDate = undefined
-
-                    orderSubject.next(mockOrder);
+                    orderSubject.next({...mockOrder, status: {value: testOrderStatus}, requiredByDate: undefined});
                     projetSubject.next(mockSelectedProject);
                     fixture.detectChanges();
 
@@ -1297,6 +1486,7 @@ describe('OrderDetailsComponent', () => {
                     expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
                   });
                 });
+                
 
                 it('should display contact-email field as required when the "email order" option has been checked', () => {
                   const orderSubject = new Subject<OrderResponse>();
@@ -1306,7 +1496,7 @@ describe('OrderDetailsComponent', () => {
                   fixture.detectChanges();
 
                   mockOrder.status = { value: testOrderStatus };
-                  orderSubject.next(mockOrder);
+                  orderSubject.next({...mockOrder, contactEmails: []});
                   spyOrderFormGetControl(fixture)
                     .withArgs('isEmailToSupplier')
                     .and.returnValue({ value: true } as any);
@@ -1335,8 +1525,68 @@ describe('OrderDetailsComponent', () => {
                     .nativeElement as HTMLLabelElement;
                   expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
                 });
+
+                it('should NOT display contact-email field as required when the "email-order" option has been checked and contact emails field is not empty', () => {
+                  const orderSubject = new Subject<OrderResponse>();
+                  const ordersFacade = TestBed.inject(OrdersFacade);
+                  ordersFacade.order$ = orderSubject.asObservable();
+                  fixture = TestBed.createComponent(OrderDetailsComponent);
+                  fixture.detectChanges();
+
+                  orderSubject.next({...mockOrder, contactEmails: ['testEmail']});
+                  spyOrderFormGetControl(fixture)
+                  .withArgs('isEmailToSupplier')
+                  .and.returnValue({ value: true } as any);
+                  fixture.detectChanges();
+
+                  const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='contact-email']`))
+                    .nativeElement as HTMLLabelElement;
+                  expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
+                })
               }
             );
+          });
+
+          describe('Quote >', () => {
+            ['contact-email', 'required-date', 'supplier'].forEach((field) => {
+              it(`should display ${field} as required when the "email quote" option has been checked and ${field} is empty`, () => {
+                const orderSubject = new Subject<OrderResponse>();
+                const ordersFacade = TestBed.inject(OrdersFacade);
+                ordersFacade.order$ = orderSubject.asObservable();
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
+                fixture.detectChanges();
+        
+                orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: null, isEmailToSupplier: true, contactEmails: [], supplierName: null});
+
+                spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+                fixture.detectChanges();
+
+                const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                  .nativeElement as HTMLLabelElement;
+                expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+              });
+
+              it(`should NOT display ${field} as required when the "email quote" option has been checked and ${field} is not empty`, () => {
+                const orderSubject = new Subject<OrderResponse>();
+                const ordersFacade = TestBed.inject(OrdersFacade);
+                ordersFacade.order$ = orderSubject.asObservable();
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
+                fixture.detectChanges();
+
+                orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: futureDate, isEmailToSupplier: true, contactEmails: ["testEmail"], supplierName: "supplierName"});
+
+                spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+                fixture.detectChanges();
+
+                const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                  .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
+              });
+            });
           });
         });
 
@@ -1369,7 +1619,7 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: ['email'],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
               fixture.detectChanges();
 
@@ -1450,10 +1700,69 @@ describe('OrderDetailsComponent', () => {
               expect(component.isDeliveryValid).toBe(true);
             });
           });
+
+          ['supplier'].forEach((selector) => {
+            it('should show validation errors when submitted and supplier required field is empty', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              // Act
+              component.isQuote = true;
+              component.orderForm.patchValue({
+                contactEmails: [],
+                requiredByDate: undefined,
+                supplier: ''
+              });
+              fixture.componentInstance.submit();
+              fixture.detectChanges();
+
+              // Assert
+              const supplierLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(supplierLabel).not.toBe(null);
+              expect(Object.values(supplierLabel.nativeElement.classList)).toContain('theme-input-error-message');
+            });
+
+            it('should NOT show validation errors when submitted and supplier required field is populated', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              // Act
+              component.isQuote = true;
+              component.orderForm.patchValue({
+                contactEmails: ['email'],
+                requiredByDate: futureDate,
+                supplier: "supplier"
+              });
+              fixture.detectChanges();
+
+              // Assert
+              const supplierLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(supplierLabel).toBe(null);
+            });
+          });
         });
 
         describe('Emit Status >', () => {
           describe('Draft Order >', () => {
+            it('should populate a dropdown list with all approved distributors', () => {
+              const fixture = TestBed.createComponent(OrderDetailsComponent);
+              const component = fixture.componentInstance;
+              const stateService = TestBed.inject(StateService);
+
+              spyOn(stateService, 'loadMyDistributors');
+              stateService.approvedDistributors$ = of(mockDistributors);
+
+              fixture.detectChanges();
+
+              const supplierList = component.suppliers;
+              expect(supplierList.length).toBe(2);
+              expect(supplierList[0].name).toBe("Distributor 1");
+              expect(supplierList[1].name).toBe("Distributor 2");
+
+            });
+
             it('should publish a validation passed if the email order option has not been checked and required fields are empty', () => {
               component.order.status.value = OrderStatusEnum.Draft;
               component.isBillingValid = component.isDeliveryValid = true;
@@ -1481,7 +1790,7 @@ describe('OrderDetailsComponent', () => {
               component.orderForm.patchValue({
                 isEmailToSupplier: true,
                 contactEmails: [],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
 
               component.submit();
@@ -1501,7 +1810,7 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: ['email'],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
 
               // Assert
@@ -1524,7 +1833,7 @@ describe('OrderDetailsComponent', () => {
                   // Act
                   component.orderForm.patchValue({
                     contactEmails: ['email'],
-                    requiredByDate: new Date()
+                    requiredByDate: futureDate
                   });
 
                   // Assert
@@ -1544,7 +1853,7 @@ describe('OrderDetailsComponent', () => {
                   component.orderForm.patchValue({
                     isEmailToSupplier: true,
                     contactEmails: [],
-                    requiredByDate: new Date()
+                    requiredByDate: futureDate
                   });
 
                   component.submit();
@@ -1697,11 +2006,6 @@ describe('OrderDetailsComponent', () => {
         expect(vendorCode.disabled).toBeTruthy();
       });
 
-      it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredByDate`)).injector.get(DxDateBoxComponent);
-        expect(requiredDate.disabled).toBeTruthy();
-      });
-
       it('should disable interanal notes input', () => {
         const internalNotes = fixture.debugElement.query(By.css(`textarea[name='internalNotes']`))
           .nativeElement as HTMLTextAreaElement;
@@ -1745,11 +2049,6 @@ describe('OrderDetailsComponent', () => {
         const vendorCode = fixture.debugElement.query(By.css(`input[name='vendorCode']`))
           .nativeElement as HTMLInputElement;
         expect(vendorCode.disabled).toBeTruthy();
-      });
-
-      it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredByDate`)).injector.get(DxDateBoxComponent);
-        expect(requiredDate.disabled).toBeTruthy();
       });
 
       it('should disable interanal notes input', () => {
@@ -1821,7 +2120,7 @@ describe('OrderDetailsComponent', () => {
             // Act
             component.orderForm.patchValue({
               contactEmails: ['email'],
-              requiredByDate: new Date()
+              requiredByDate: futureDate
             });
             fixture.detectChanges();
 
@@ -1830,6 +2129,42 @@ describe('OrderDetailsComponent', () => {
             expect(requiredDateLabel).toBe(null);
           });
         });
+
+        it('should show validation error when form is submited and required-date is in past', () => {
+
+          const orderSubject = new Subject<OrderResponse>();
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = orderSubject.asObservable();
+
+          fixture = TestBed.createComponent(OrderDetailsComponent);
+          fixture.detectChanges();
+
+          orderSubject.next({
+            isDigital: true,
+            status: { value: OrderStatusEnum.Draft },
+            billing: {
+              address1: ''
+            },
+            delivery: {
+              address1: ''
+            },
+            erpSync: {
+              glCode: 'glCode-test',
+              vendorCode: 'vendorCode-test',
+              erpJobCode: 'erpJobCode-test'
+            },
+            contactEmails: [],
+            requiredByDate: new Date('2022,01,01')
+          } as any);
+          fixture.detectChanges();
+
+          fixture.componentInstance.submit();
+          fixture.detectChanges();
+
+          const futureDateLabel = fixture.debugElement.query(By.css(`[data-test-error='required-future-date']`));
+          expect(futureDateLabel).not.toBe(null);
+          expect(Object.values(futureDateLabel.nativeElement.classList)).toContain('theme-input-error-message');
+        })
       });
 
       describe('Emit Status >', () => {
@@ -1848,7 +2183,7 @@ describe('OrderDetailsComponent', () => {
             component.orderForm.patchValue({
               isEmailToSupplier: true,
               contactEmails: [],
-              requiredByDate: new Date()
+              requiredByDate: futureDate
             });
 
             component.submit();
@@ -1868,7 +2203,7 @@ describe('OrderDetailsComponent', () => {
             // Act
             component.orderForm.patchValue({
               contactEmails: ['email'],
-              requiredByDate: new Date()
+              requiredByDate: futureDate
             });
 
             // Assert
@@ -1890,7 +2225,7 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: ['email'],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
 
               // Assert
@@ -1909,7 +2244,8 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: undefined,
-                requiredByDate: undefined
+                requiredByDate: undefined,
+                supplier: undefined
               });
 
               component.submit();
@@ -2165,6 +2501,58 @@ describe('OrderDetailsComponent', () => {
       component["changeTab"](false, true);
 
       expect(component.selectedTab).toEqual(1);
+    });
+  });
+
+  describe('IsQuote', () => {
+    it('should return true when the phaseType is Quote', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const orderFacade = TestBed.inject(OrdersFacade);
+      const component = fixture.componentInstance;
+
+      mockOrder.phaseType = PhaseTypeEnum.Quote;
+      orderFacade.order$ = of(mockOrder);
+
+      fixture.detectChanges();
+
+      expect(component.isQuote).toEqual(true);
+    });
+
+    it('should return false when the phaseType is Order', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const orderFacade = TestBed.inject(OrdersFacade);
+      const component = fixture.componentInstance;
+
+      mockOrder.phaseType = PhaseTypeEnum.Order;
+      orderFacade.order$ = of(mockOrder);
+
+      fixture.detectChanges();
+
+      expect(component.isQuote).toEqual(false);
+    });
+  });
+
+  describe('UpdateTextOfTooltip', () => {
+    it('should set the tooltipText to empty when no supplier was selected', () => {
+      const event = ({ selectedItem: { name: "" }});
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.updateTextOfTooltip(event);
+
+      expect(component.tooltipText).toEqual("");
+    });
+
+    it('should set the tooltipText to name of item selected by user from dropdown', () => {
+      const event = ({ selectedItem: {name:"test" }});
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.updateTextOfTooltip(event);
+
+      expect(component.tooltipText).toEqual("test");
     });
   });
 });

@@ -1,5 +1,5 @@
 <div *transloco="let tl" style="padding-left: 5px;">
-    <div class="row justify-content-between" style="margin-left: 10px; margin-top: 10px; margin-right: 30px;width:314px">
+    <div class="row justify-content-between" style="margin-left: 10px; margin-top: 10px; margin-right: 30px; width:200px">
       <div class="col">
         <auto-complete
           rightIconIsMaterial="true"
@@ -9,7 +9,7 @@
           inputDivHeight="38px"
           width="100%"
           menuWidth="100%"
-          [id]="elementID+'formula-combo'"
+          [id]="elementID+'unit-combo'"
           label="{{ tl('costLibrary.createAssembly.formulaHeader.unit') }}"
           [title]="toolTipFormulaUnitLogic"
           [includeMagicLabel]="true"
@@ -23,7 +23,7 @@
           [isBubbleErrorToolTip]="true"
           (suggestionEntered)="onUnitEntered()"
           [disabled]="isDisable"
-          (focusEventAutoComplete)= "onFocus()"         
+          (focusEventAutoComplete)= "onFocusUnit()"         
         >
         </auto-complete>
       </div>
@@ -38,7 +38,7 @@
 
     <div
       class="row justify-content-between"
-      style="margin-right: 18px; margin-top: 10px; font-size: 15px;"
+      style="margin-top: 10px; font-size: 15px;"
     >
       <div class="col ml-3 mr-3">
         <div class="form-group mb-3">
@@ -46,8 +46,7 @@
             tl('costLibrary.createAssembly.formulaHeader.formula')
           }}</label>
           <textarea #definitionTextArea
-            autosize [minRows]="5" 
-            [maxRows]="15"
+            spellcheck="false"
             class="form-control text-area scroll-panel"
             id="formulaFieldControlTextarea"
             style="overflow: auto;"
@@ -55,7 +54,8 @@
             [(ngModel)]="formulaDefinitionLogic.value"
             (keydown)="onDefinitionKeydown($event)"
             (focusout)="onDefinitionFocusOut()"
-            (focus)="onFocus()"
+            (focus)="onFocusDefinition()"
+            [rows]="definitionRowCount"
             [disabled]="isDisable"
           ></textarea>
         </div>

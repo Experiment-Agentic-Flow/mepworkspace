@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { estimateTakeoffRoutes, HcuiTakeoffEstimateFeatureModule } from './hcui-takeoff-estimate-feature.module';
+import { RouterTestingModule } from '@angular/router/testing';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('HcuiTakeoffEstimateFeatureModule', () => {
   beforeEach(() => {
@@ -12,7 +14,7 @@ describe('HcuiTakeoffEstimateFeatureModule', () => {
     expect(HcuiTakeoffEstimateFeatureModule).toBeDefined();
   });
 
-  ['favorites', 'search', 'audit-trail', 'assemblies', 'custom-item', 'hvac'].forEach((path) => {
+  ['favorite', 'audit-trail', 'library', 'assembly', 'custom-items', 'hvac'].forEach((path) => {
     it(`${path} path should NOT have a breadcrumb`, () => {
       const menuType = {
         estimates: 'Estimates',

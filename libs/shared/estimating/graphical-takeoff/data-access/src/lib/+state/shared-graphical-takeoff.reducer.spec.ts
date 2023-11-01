@@ -7,6 +7,7 @@ import {
   sharedGraphicalTakeoffReducer,
   SharedGraphicalTakeoffState,
 } from './shared-graphical-takeoff.reducer';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('SharedGraphicalTakeoff Reducer', () => {
   const createSharedGraphicalTakeoffEntity = (id: string, name = ''): SharedGraphicalTakeoffEntity => ({
@@ -34,7 +35,8 @@ describe('SharedGraphicalTakeoff Reducer', () => {
 
   describe('migrateCompanyStyles', () => {
     it('should set the progress indicator of migrating company styles', () => {
-      const action = SharedGraphicalTakeoffActions.migrateCompanyStyles();
+      const JOB_ID = 'job-id';
+      const action = SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
       const expectedState = {
         ...initialSharedGraphicalTakeoffState,
         isMigratingCompanyStylesInProgress: true,
@@ -72,5 +74,11 @@ describe('SharedGraphicalTakeoff Reducer', () => {
 
       expect(result).toBe(initialSharedGraphicalTakeoffState);
     });
+  });
+
+  it('toggleRenameCurrentDrawingForm should set showRenameCurrentDrawingForm to true', () => {
+    const action = SharedGraphicalTakeoffActions.toggleRenameCurrentDrawingForm(true);
+    const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+    expect(result.showRenameCurrentDrawingForm).toBe(true);
   });
 });

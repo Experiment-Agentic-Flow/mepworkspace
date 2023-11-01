@@ -5,7 +5,7 @@ import {
   PagedSearchResults,
   ResultFilterCategory,
   SearchFilterCategory,
-} from '@hcworkspace/shared/content-search/data-access';
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 export class AltItemsAdapter implements ContentSearchAdapter {
@@ -49,5 +49,4 @@ export class AltItemsAdapter implements ContentSearchAdapter {
   ): Observable<any[]> {
     return this.altItemsService.getSubCategoriesFilterData(categoryKey, parentCategories);
   }
-  
 }

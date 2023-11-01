@@ -5,6 +5,7 @@ import * as cloneDeep from 'lodash/cloneDeep';
 import { Observable } from 'rxjs';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
+  defaultCancelWarningConfirmationDialog,
   defaultDeleteConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
@@ -37,6 +38,11 @@ export class MepDialogService {
     return this.showDialog(mepDialogOptions);
   }
 
+  cancelWarningConfirmation() {
+    const mepDialogOptions = this.translateDialogOptions(defaultCancelWarningConfirmationDialog);
+    return this.showDialog(mepDialogOptions);
+  }
+
   private showDialog(dialogOptions: MEPDialogOptions): {
     afterClosed$: Observable<boolean>;
   } {
@@ -49,6 +55,7 @@ export class MepDialogService {
       data: {
         title: dialogOptions.title,
         message: dialogOptions.message,
+        icon: dialogOptions.icon,
         primaryButtonText: dialogOptions.primaryButtonText,
         secondaryButtonText: dialogOptions.secondaryButtonText,
         isCloseButtonDisabled: dialogOptions.isCloseDisabled,

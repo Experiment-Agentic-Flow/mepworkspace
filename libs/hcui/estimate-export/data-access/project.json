@@ -1,5 +1,6 @@
 {
   "name": "hcui-estimate-export-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/estimate-export/data-access/src",
   "prefix": "mep",
@@ -28,7 +29,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "style": "scss"
     }
   },

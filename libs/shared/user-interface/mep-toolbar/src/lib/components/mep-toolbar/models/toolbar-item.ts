@@ -22,6 +22,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   imageSrc?: string;
   iconOnly?: boolean;
   itemClicked?: (e: any) => void;
+  dataProductAttribute?: string;
 }
 
 const defaultToolbarItem: MEPToolbarItem = {
@@ -29,7 +30,7 @@ const defaultToolbarItem: MEPToolbarItem = {
   disableItem$: of(false),
   location: 'after',
   tooltipText$: of(undefined),
-  hideItem$: of(false)
+  hideItem$: of(false),
 };
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
@@ -74,4 +75,12 @@ export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({
 
 export const defaultLinkToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'linkAction',
+});
+
+export const defaultLinkWithImageToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'linkWithImageAction',
+});
+
+export const defaultLabelToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'labelToolbarItem',
 });

@@ -1,13 +1,22 @@
 @import 'trimbleThemes/theme.scss';
 
 #contentLifeCycleGrid {
-  max-height: calc(100vh - 96px) !important;
+  max-height: calc(100vh - 131px) !important;
   min-width: 100%;
 }
 
 .row {
   margin-left: 0px !important;
   margin-right: 0px !important;
+}
+
+.content-lifecycle-tool-container {
+  padding: 16px;
+  background-color: $col-white;
+}
+
+.content-lifecycle-tool-border {
+  border: 1px solid #ddd;
 }
 
 .content-lifecycle-tool{
@@ -38,9 +47,22 @@
 .mfrDetails {
   display: flex;
   &-icon {
-    font-size: 20px;
-    margin-top: 5px;
-    margin-left: 5px;
+    font-size: 10px;
+    margin-top: 10px;
+    margin-left: 10px;
+  }
+  .modus-icons{
+    color: $col_trimble_yellow;
+  }
+}
+
+.toggle-area{
+  display: flex;
+  padding-left: 45%;
+  &-icon {
+    font-size: 10px;
+    margin-top: 10px;
+    margin-left: 10px;
   }
   .modus-icons{
     color: $col_trimble_yellow;

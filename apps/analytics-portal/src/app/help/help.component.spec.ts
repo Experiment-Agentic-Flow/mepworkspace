@@ -109,13 +109,11 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.internal);
     fixture.detectChanges();
 
-    const manfGuideCard = fixture.debugElement.query(By.css('#help-card-manufguide'));
-    const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
-    const manfReleaseCard = fixture.debugElement.query(By.css('#help-card-manufrelease'));
-    const contCardTitle = fixture.debugElement.query(By.css('#help-card-contractorguide'));
+    const manfGuideCard = fixture.debugElement.query(By.css('#helpCardManufguide'));
+    const manfReleaseCard = fixture.debugElement.query(By.css('#helpCardManufrelease'));
+    const contCardTitle = fixture.debugElement.query(By.css('#helpCardContractorguide'));
 
     expect(manfGuideCard).toBeTruthy();
-    expect(scoreCard).toBeTruthy();
     expect(manfReleaseCard).toBeTruthy();
     expect(contCardTitle.nativeElement.innerHTML).toContain('Contractor');
   });
@@ -124,12 +122,10 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.manufacturer);
     fixture.detectChanges();
 
-    const manfGuideCard = fixture.debugElement.query(By.css('#help-card-manufguide'));
-    const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
-    const manfReleaseCard = fixture.debugElement.query(By.css('#help-card-manufrelease'));
+    const manfGuideCard = fixture.debugElement.query(By.css('#helpCardManufguide'));
+    const manfReleaseCard = fixture.debugElement.query(By.css('#helpCardManufrelease'));
 
     expect(manfGuideCard).toBeTruthy();
-    expect(scoreCard).toBeTruthy();
     expect(manfReleaseCard).toBeTruthy();
   });
 
@@ -137,13 +133,11 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.contractor);
     fixture.detectChanges();
 
-    const contGuideCard = fixture.debugElement.query(By.css('#help-card-contractorguide'));
-    const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
-    const contReleaseCard = fixture.debugElement.query(By.css('#help-card-contractorrelease'));
-    const contCardTitle = fixture.debugElement.query(By.css('#help-title-contractorguide'));
+    const contGuideCard = fixture.debugElement.query(By.css('#helpCardContractorguide'));
+    const contReleaseCard = fixture.debugElement.query(By.css('#helpCardContractorrelease'));
+    const contCardTitle = fixture.debugElement.query(By.css('#helpTitleContractorguide'));
 
     expect(contGuideCard).toBeTruthy();
-    expect(scoreCard).toBeFalsy();
     expect(contReleaseCard).toBeFalsy();
     expect(contCardTitle.nativeElement.innerHTML).not.toContain('Contractor');
   });

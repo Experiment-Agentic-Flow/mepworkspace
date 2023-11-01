@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { filter, switchMap, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class CustomerResolverService implements Resolve<boolean> {
+export class CustomerResolverService  {
   constructor(private customerFacade: CustomerFacade) {}
 
   //resolver used to load customer list on route navigation

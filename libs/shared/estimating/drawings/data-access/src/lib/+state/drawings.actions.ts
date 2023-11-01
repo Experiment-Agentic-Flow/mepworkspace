@@ -2,13 +2,14 @@ import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-sca
 import {
   Drawing,
   DrawingOverlay,
+  ConnectFileOrFolderItem,
   Legend,
   Page,
   TransformMatrix,
   UploadRequest,
   UploadRequestResponse,
+  DrawingsSelection,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Action } from '@ngrx/store';
 
 export enum DrawingsActionTypes {
@@ -69,6 +70,7 @@ export enum DrawingsActionTypes {
   EditDrawingRotationError = '[Drawings] Revert Drawing Scale Rotation',
   SelectDrawingIds = '[Drawings] Select Multiple Drawing Ids',
   ClearSelectedDrawingIds = '[Drawings] Clear Selected Drawing Ids',
+  SetCurrentDrawingsSelection = '[Drawing] Set Current Drawings Selection',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -119,14 +121,7 @@ export enum DrawingsActionTypes {
   SetDrawingHasAnnotations = '[Drawings] Set Drawing Has Annotations',
   SetDrawingHasNoAnnotations = '[Drawings] Set Drawing Has No Annotations',
 
-  DownloadDrawings = '[Drawings] Download Drawings',
-  DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
-  DownloadDrawingsError = '[Drawings] Download Drawings Error',
   SortDrawings = '[Drawings] Sort Drawings',
-
-  DownloadDrawingWithAnnotations = '[Drawings] Download Drawing With Annotations',
-  DownloadDrawingWithAnnotationsSuccess = '[Drawings] Download Drawing With Annotations Success',
-  DownloadActiveDrawingError = '[Drawings] Download Drawing With Annotations Error',
 
   SetDrawingsListFilterText = '[Drawings] Set Drawing List Filter Text',
 
@@ -137,6 +132,10 @@ export enum DrawingsActionTypes {
   ReplaceDrawingOverlay = '[Drawings] Replace Drawing Overlay',
   ReplaceDrawingOverlaySuccess = '[Drawings] Replace Drawing Overlay Success',
   ReplaceDrawingOverlayError = '[Drawings] Replace Drawing Overlay Error',
+
+  UpdateDrawingOverlay = '[Drawings] Update Drawing Overlay',
+  UpdateDrawingOverlaySuccess = '[Drawings] Update Drawing Overlay Success',
+  UpdateDrawingOverlayError = '[Drawings] Update Drawing Overlay Error',
 
   SaveAndSwapDrawingOverlay = '[Drawings] Copy Annotations Save Drawing Overlay',
   SaveAndSwapDrawingOverlaySuccess = '[Drawings] Copy Annotations Save Drawing Overlay Success',
@@ -149,14 +148,6 @@ export enum DrawingsActionTypes {
   DeleteDrawingOverlay = '[Drawings] Delete Drawing Overlay',
   DeleteDrawingOverlaySuccess = '[Drawings] Delete Drawing Overlay Success',
   DeleteDrawingOverlayError = '[Drawings] Delete Drawing Overlay Error',
-
-  DownloadDrawingOverlay = '[Drawings] Download Drawing Overlay',
-  DownloadDrawingOverlaySuccess = '[Drawings] Download Drawing Overlay Success',
-  DownloadDrawingOverlayError = '[Drawings] Download Drawing Overlay Error',
-
-  DownloadMultipleDrawingOverlays = '[Drawings] Download Multiple Drawing Overlays',
-  DownloadMultipleDrawingOverlaysSuccess = '[Drawings] Download Multiple Drawing Overlays Success',
-  DownloadMultipleDrawingOverlaysError = '[Drawings] Download Multiple Drawing Overlays Error'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -186,7 +177,12 @@ export class BeginConversionError implements Action {
 
 export class SaveDocumentToConvert implements Action {
   readonly type = DrawingsActionTypes.SaveDocumentToConvert;
-  constructor(public fileName: string, public estimateId: string, public drawingId: string) {}
+  constructor(
+    public fileName: string,
+    public estimateId: string,
+    public drawingId: string,
+    public connectFileId: string
+  ) {}
 }
 
 export class SaveDocumentToConvertError implements Action {
@@ -561,6 +557,13 @@ export class ClearSelectedDrawingIds implements Action {
   constructor() {}
 }
 
+export class SetCurrentDrawingsSelection implements Action {
+  readonly type = DrawingsActionTypes.SetCurrentDrawingsSelection;
+  constructor(
+    public currentDrawingsSelection: DrawingsSelection
+  ) {}
+}
+
 export class RefreshDrawings implements Action {
   readonly type = DrawingsActionTypes.RefreshDrawings;
   constructor(public estimateId: string) {}
@@ -574,32 +577,6 @@ export class LowPriorityRefreshDrawings implements Action {
 export class RefreshDrawingsSuccess implements Action {
   readonly type = DrawingsActionTypes.RefreshDrawingsSuccess;
   constructor(public payload: Drawing[]) {}
-}
-
-export class DownloadDrawings implements Action {
-  readonly type = DrawingsActionTypes.DownloadDrawings;
-  constructor(public drawingIds: string[], public estimateName: string = undefined) {}
-}
-
-export class DownloadDrawingsSuccess implements Action {
-  readonly type = DrawingsActionTypes.DownloadDrawingsSuccess;
-}
-
-export class DownloadDrawingsError implements Action {
-  readonly type = DrawingsActionTypes.DownloadDrawingsError;
-}
-
-export class DownloadDrawingWithAnnotations implements Action {
-  readonly type = DrawingsActionTypes.DownloadDrawingWithAnnotations;
-  constructor(public drawingId: string, public annotationGroups: AnnotationGroup[]) {}
-}
-
-export class DownloadDrawingWithAnnotationsSuccess implements Action {
-  readonly type = DrawingsActionTypes.DownloadDrawingWithAnnotationsSuccess;
-}
-
-export class DownloadDrawingWithAnnotationsError implements Action {
-  readonly type = DrawingsActionTypes.DownloadActiveDrawingError;
 }
 
 export class SortDrawings implements Action {
@@ -639,6 +616,21 @@ export class ReplaceDrawingOverlaySuccess implements Action {
 
 export class ReplaceDrawingOverlayError implements Action {
   readonly type = DrawingsActionTypes.ReplaceDrawingOverlayError;
+  constructor(public error) {}
+}
+
+export class UpdateDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.UpdateDrawingOverlay;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class UpdateDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.UpdateDrawingOverlaySuccess;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class UpdateDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.UpdateDrawingOverlayError;
   constructor(public error) {}
 }
 
@@ -683,34 +675,6 @@ export class DeleteDrawingOverlaySuccess implements Action {
 
 export class DeleteDrawingOverlayError implements Action {
   readonly type = DrawingsActionTypes.DeleteDrawingOverlayError;
-  constructor(public error) {}
-}
-
-export class DownloadDrawingOverlay implements Action {
-  readonly type = DrawingsActionTypes.DownloadDrawingOverlay;
-  constructor(public drawingOverlay: DrawingOverlay) {}
-}
-
-export class DownloadDrawingOverlaySuccess implements Action {
-  readonly type = DrawingsActionTypes.DownloadDrawingOverlaySuccess;
-}
-
-export class DownloadDrawingOverlayError implements Action {
-  readonly type = DrawingsActionTypes.DownloadDrawingOverlayError;
-  constructor(public error) {}
-}
-
-export class DownloadMultipleDrawingOverlays implements Action {
-  readonly type = DrawingsActionTypes.DownloadMultipleDrawingOverlays;
-  constructor(public drawingOverlays: DrawingOverlay[]) {}
-}
-
-export class DownloadMultipleDrawingOverlaysSuccess implements Action {
-  readonly type = DrawingsActionTypes.DownloadMultipleDrawingOverlaysSuccess;
-}
-
-export class DownloadMultipleDrawingOverlaysError implements Action {
-  readonly type = DrawingsActionTypes.DownloadMultipleDrawingOverlaysError;
   constructor(public error) {}
 }
 
@@ -766,6 +730,7 @@ export type DrawingsAction =
   | DrawingScalesLoadError
   | SelectDrawingScale
   | UnitsOfMeasurementLoaded
+  | SetCurrentDrawingsSelection
   // Conversion Serverless
   | RequestUploadDrawingBatch
   | RequestUploadDrawingBatchError
@@ -792,19 +757,10 @@ export type DrawingsAction =
   | RefreshDrawings
   | LowPriorityRefreshDrawings
   | RefreshDrawingsSuccess
-  | DownloadDrawings
-  | DownloadDrawingsSuccess
-  | DownloadDrawingsError
   | SortDrawings
   | RestoreDrawing
   | RestoreDrawingSuccess
   | RestoreDrawingError
-  | DownloadDrawings
-  | DownloadDrawingsSuccess
-  | DownloadDrawingsError
-  | DownloadDrawingWithAnnotations
-  | DownloadDrawingWithAnnotationsSuccess
-  | DownloadDrawingWithAnnotationsError
   | SetDrawingsListFilterText
   | SaveDrawingOverlay
   | SaveDrawingOverlaySuccess
@@ -812,6 +768,9 @@ export type DrawingsAction =
   | ReplaceDrawingOverlay
   | ReplaceDrawingOverlaySuccess
   | ReplaceDrawingOverlayError
+  | UpdateDrawingOverlay
+  | UpdateDrawingOverlaySuccess
+  | UpdateDrawingOverlayError
   | SaveAndSwapDrawingOverlay
   | SaveAndSwapDrawingOverlaySuccess
   | SaveAndSwapDrawingOverlayError
@@ -820,13 +779,7 @@ export type DrawingsAction =
   | GetDrawingOverlaysError
   | DeleteDrawingOverlay
   | DeleteDrawingOverlaySuccess
-  | DeleteDrawingOverlayError
-  | DownloadDrawingOverlay
-  | DownloadDrawingOverlaySuccess
-  | DownloadDrawingOverlayError
-  | DownloadMultipleDrawingOverlays
-  | DownloadMultipleDrawingOverlaysSuccess
-  | DownloadMultipleDrawingOverlaysError
+  | DeleteDrawingOverlayError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -888,6 +841,8 @@ export const fromDrawingsActions = {
 
   UnitsOfMeasurementLoaded,
 
+  SetCurrentDrawingsSelection,
+
   // Conversion Serverless
   RequestUploadDrawingBatch,
   RequestUploadDrawingBatchError,
@@ -903,18 +858,7 @@ export const fromDrawingsActions = {
   RefreshDrawings,
   LowPriorityRefreshDrawings,
   RefreshDrawingsSuccess,
-  DownloadDrawings,
-  DownloadDrawingsSuccess,
-  DownloadDrawingsError,
   SortDrawings,
 
   SetDrawingsListFilterText,
-
-  DownloadDrawingOverlay,
-  DownloadDrawingOverlaySuccess,
-  DownloadDrawingOverlayError,
-
-  DownloadMultipleDrawingOverlays,
-  DownloadMultipleDrawingOverlaysSuccess,
-  DownloadMultipleDrawingOverlaysError,
 };

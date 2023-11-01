@@ -1,4 +1,5 @@
 export interface Shop {
-  shopId: string;
+  id: string;
   name: string;
+  currency: string;
 }

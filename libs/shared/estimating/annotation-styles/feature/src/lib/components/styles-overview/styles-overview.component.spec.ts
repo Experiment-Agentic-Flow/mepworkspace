@@ -1,19 +1,20 @@
+import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { StylesOverviewComponent } from './styles-overview.component';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
-import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { StateService } from '../../application-services/state.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { Component, Input } from '@angular/core';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
+import { StylesOverviewComponent } from './styles-overview.component';
 
 @Component({ selector: 'modus-tabs', template: '' })
 export class ModusTabsComponentStub {
@@ -54,55 +55,52 @@ describe('StylesOverviewComponent', () => {
     },
   ];
 
-  const stylesFacadeStub = {
-    loadCompanyStyles: () => {},
-    loadJobStyles: (jobId) => {},
-    companyStyles$: of(),
-    jobStyles$: of(),
-    isStylesLoaded$: of(),
-    isPopupVisible$: of(),
-    toggleCreateStyleDialog(isOpened) {},
-    isStyleSaving$: of(),
-    clearSelectedStyle: () => {},
-    menuItemDisabled$: of(),
-    setSelectedStyle: () => {},
-    deleteCompanyStyle: () => {},
-    deleteJobStyle: () => {},
-  };
-
-  const stylesGridConfigMock = {
-    getGridOptions() {
-      return {
-        sorting: {
-          mode: '',
-        },
-        editing: {
-          mode: '',
-        },
-        scrolling: {
-          showScrollbar: '',
-        },
-        remoteOperations: false,
-        dataSource: {
-          data: [{ id: 'test' }],
-        },
-        columns: [{ dataField: 'name' }, { dataField: 'industries' }],
-        wordWrapEnabled: false,
-        hoverStateEnabled: false,
-      };
-    },
-  };
-
-  const dialogServiceStub: MepDialogService = <any>{
-    customDialog() {},
-  };
-
-  const stateServiceStub = MockService(StateService, {
-    isIndustrySelectionEnabled$: EMPTY,
-    estimateId$: of('estimateId'),
-  });
-
   beforeEach(async () => {
+    const stylesGridConfigMock = {
+      getGridOptions() {
+        return {
+          sorting: {
+            mode: '',
+          },
+          editing: {
+            mode: '',
+          },
+          scrolling: {
+            showScrollbar: '',
+          },
+          remoteOperations: false,
+          dataSource: {
+            data: [{ id: 'test' }],
+          },
+          columns: [{ dataField: 'name' }, { dataField: 'industries' }],
+          wordWrapEnabled: false,
+          hoverStateEnabled: false,
+          toolbarOptions: { items: [], showColumnGrouping: false, showColumnPicker: false },
+        };
+      },
+    };
+
+    const stateService = MockService(StateService, {
+      selectedEstimate$: of({ id: '' } as Estimate),
+    });
+
+    const dialogService = MockService(MepDialogService);
+
+    const stylesFacade = MockService(StylesFacade, {
+      companyStyles$: EMPTY,
+      jobStyles$: of([]),
+      isStylesLoaded$: EMPTY,
+      activePopupType$: EMPTY,
+      toggleCreateStyleDialog() {},
+      toggleAddCompanyStylesDialog() {},
+      forceClosePopupDialogs() {},
+      isStyleSaving$: EMPTY,
+      menuItemDisabled$: EMPTY,
+      toggleCreateStyleForLayerDialog: () => {},
+      loadJobStyles: () => {},
+    });
+    spyOnAllFunctions(stylesFacade);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -112,11 +110,11 @@ describe('StylesOverviewComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: StylesFacade, useValue: stylesFacade },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useFactory: () => stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: MepDialogService, useValue: dialogServiceStub },
+        { provide: MepDialogService, useValue: dialogService },
       ],
     }).compileComponents();
   });
@@ -157,42 +155,20 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should clear selected style', () => {
-      spyOn(stylesFacadeStub, 'clearSelectedStyle');
+      const stylesFacade = TestBed.inject(StylesFacade);
 
       createComponent();
 
-      expect(stylesFacadeStub.clearSelectedStyle).toHaveBeenCalled();
+      expect(stylesFacade.clearSelectedStyle).toHaveBeenCalled();
     });
 
     it('should close style dialog which remained opened from past interactions', () => {
-      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
 
       createComponent();
 
-      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+      expect(stylesFacadeStub.forceClosePopupDialogs).toHaveBeenCalled();
     });
-  });
-
-  it('should remove industry column from grid options when industry selection feature is not enabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(false);
-
-    const fixture = TestBed.createComponent(StylesOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.gridOptions.columns).toEqual([{ dataField: 'name' }]);
-  });
-
-  it('should not remove industry column from grid options when industry selection feature is enabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(true);
-
-    const fixture = TestBed.createComponent(StylesOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.gridOptions.columns).toEqual([{ dataField: 'name' }, { dataField: 'industries' }]);
   });
 
   it('should setup observables streams on ngOnInit()', () => {
@@ -224,8 +200,7 @@ describe('StylesOverviewComponent', () => {
 
   it('should assign job styles data to gridOptions dataSource when on Job Tab', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(true);
-    stateService.estimateId$ = of('estimate-id');
+    stateService.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
     const fixture = TestBed.createComponent(StylesOverviewComponent);
@@ -240,46 +215,15 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('onToolbarPreparing', () => {
-    it('should add the search panel to the beginning of the toolbar', () => {
-      const fixture = TestBed.createComponent(StylesOverviewComponent);
-      const component = fixture.componentInstance;
-
-      component.gridOptions.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: COMPANY_STYLES_MOCK,
-        },
-      });
-      fixture.detectChanges();
-
-      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onToolbarPreparing(args);
-      fixture.detectChanges();
-      expect(args.toolbarOptions.items[4]).toEqual({ location: 'before', name: 'searchPanel' });
-    });
-
     it('should call createStyle when create button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const createSpy = spyOn(component, 'createStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [
-            { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'createAction' },
-          ],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'createAction');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -289,22 +233,12 @@ describe('StylesOverviewComponent', () => {
     it('should call editStyle when edit button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const createSpy = spyOn(component, 'editStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [
-            { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'editAction' },
-          ],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'editAction');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -314,36 +248,54 @@ describe('StylesOverviewComponent', () => {
     it('should call duplicateStyle when duplicate button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const duplicateStyleSpy = spyOn(component, 'duplicateStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [{ location: 'before', name: 'searchPanel' }],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'customAction');
-      item.itemClicked();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'customAction');
+      item.itemClicked(undefined);
       fixture.detectChanges();
 
       expect(duplicateStyleSpy).toHaveBeenCalled();
     });
   });
 
+  it('should call addCompanyStyles when import styles button is clicked', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    const addCompanyStyleSpy = spyOn(component, 'addCompanyStyles');
+
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'secondaryButtonAction');
+    item.itemClicked(undefined);
+    fixture.detectChanges();
+
+    expect(addCompanyStyleSpy).toHaveBeenCalled();
+  });
+
   it('should call toggleCreateStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
     const stylesFacade = TestBed.inject(StylesFacade);
-    const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
     component.onCreateStyleCanceled();
     fixture.detectChanges();
 
-    expect(expectedSpy).toHaveBeenCalled();
+    expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
+  });
+
+  it('should call toggleAddCompanyStylesDialog() on style facade when onAddCompanyStylesCanceled emits', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    const stylesFacade = TestBed.inject(StylesFacade);
+
+    component.onAddCompanyStylesCanceled();
+    fixture.detectChanges();
+
+    expect(stylesFacade.toggleAddCompanyStylesDialog).toHaveBeenCalled();
   });
 
   describe('onRowClick', () => {
@@ -441,12 +393,11 @@ describe('StylesOverviewComponent', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
       component.createStyle();
       fixture.detectChanges();
 
-      expect(expectedSpy).toHaveBeenCalled();
+      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
       expect(component.isDuplicateStyle).toBeFalse();
       expect(component.styleTitle).toEqual('en.stylesFeature.style.createStyle');
     });
@@ -457,7 +408,6 @@ describe('StylesOverviewComponent', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -469,7 +419,7 @@ describe('StylesOverviewComponent', () => {
       component.editStyle();
       fixture.detectChanges();
 
-      expect(expectedSpy).toHaveBeenCalled();
+      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
       expect(component.isDuplicateStyle).toBeFalse();
       expect(component.styleTitle).toEqual('en.stylesFeature.style.editStyle');
     });
@@ -489,37 +439,22 @@ describe('StylesOverviewComponent', () => {
       stylesFacadeStub.setSelectedStyle = jasmine.createSpy('setSelectedStyle');
     });
 
-    [
-      {
-        isIndustrySelectionEnabled: true,
-        deleteCompanyDescription: 'en.stylesFeature.style.deleteCompanyStyleDescription',
-      },
-      {
-        isIndustrySelectionEnabled: false,
-        deleteCompanyDescription: 'en.stylesFeature.style.deleteGeneralStyleDescription',
-      },
-    ].forEach((testCase) => {
-      it(`should present user with delete company style confirmation message when a company style is deleted
-      and industry selection feature is ${testCase.isIndustrySelectionEnabled ? 'enabled' : 'disabled'} `, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(testCase.isIndustrySelectionEnabled);
-        const stylesFacade = TestBed.inject(StylesFacade);
-        stylesFacade.jobStyles$ = of([]);
+    it('should present user with delete company style confirmation message when a company style is deleted', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
 
-        const fixture = TestBed.createComponent(StylesOverviewComponent);
-        const component = fixture.componentInstance;
-        const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
-          afterClosed$: of(true),
-        });
-        component.activeTab = StyleLevel.Company;
-        fixture.detectChanges();
-
-        component.deleteStyle();
-
-        expect(deleteConfirmationSpy).toHaveBeenCalledWith(
-          jasmine.objectContaining({ message: testCase.deleteCompanyDescription })
-        );
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
       });
+      component.activeTab = StyleLevel.Company;
+      const expectedMessage = 'en.stylesFeature.style.deleteCompanyStyleDescription';
+      fixture.detectChanges();
+
+      component.deleteStyle();
+
+      expect(deleteConfirmationSpy).toHaveBeenCalledWith(jasmine.objectContaining({ message: expectedMessage }));
     });
 
     it('should present user with delete job style confirmation message when job style is deleted', () => {
@@ -539,12 +474,11 @@ describe('StylesOverviewComponent', () => {
 
     it('should call stylesFacade.deleteStyle if dialogResult is true', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteCompanyStyle');
 
       component.deleteStyle();
       fixture.detectChanges();
 
-      expect(deleteStyleSpy).toHaveBeenCalled();
+      expect(stylesFacadeStub.deleteCompanyStyle).toHaveBeenCalled();
     });
 
     it('should deselectAll if dialogResult is true', () => {
@@ -563,33 +497,22 @@ describe('StylesOverviewComponent', () => {
 
     it('should NOT call stylesFacade.deleteCompanyStyle with the selectedStyleId if dialogResult is false', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(false) });
-      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteCompanyStyle');
 
       component.deleteStyle();
       fixture.detectChanges();
 
-      expect(deleteStyleSpy).not.toHaveBeenCalled();
+      expect(stylesFacadeStub.deleteCompanyStyle).not.toHaveBeenCalled();
     });
 
     it('should call deleteStyle when delete button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const deleteStyleSpy = spyOn(component, 'deleteStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [
-            { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'deleteAction' },
-          ],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -601,7 +524,6 @@ describe('StylesOverviewComponent', () => {
   describe('duplicateStyle()', () => {
     it('should call toggleCreateStyleDialog on the styles facade', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
-      const toggleCreateStyleDialogSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
       const style: Style = {
         id: 'style-id',
@@ -622,14 +544,26 @@ describe('StylesOverviewComponent', () => {
       expect(component.style.fillColor).toEqual('fill-color');
       expect(component.isDuplicateStyle).toBeTrue();
       expect(component.styleTitle).toEqual('en.stylesFeature.style.duplicateStyle');
-      expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith(true);
+      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
+    });
+  });
+
+  describe('addCompanyStyle', () => {
+    it('should call toggleAddCompanyStylesDialog on the styles facade', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const stylesFacade = TestBed.inject(StylesFacade);
+
+      component.addCompanyStyles();
+      fixture.detectChanges();
+
+      expect(stylesFacade.toggleAddCompanyStylesDialog).toHaveBeenCalled();
+      expect(component.styleTitle).toEqual('en.stylesFeature.style.addCompanyStyles');
     });
   });
 
   describe('Styles tabs', () => {
-    it('should show company and job tabs when industry selection feature is enabled and job context is present', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+    it('should show company and job tabs and job context is present', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
 
@@ -642,44 +576,35 @@ describe('StylesOverviewComponent', () => {
       expect(component.tabs[1].id).toEqual(StyleLevel.Company);
     });
 
-    [
-      { isIndustrySelectionEnabled: true, jobStyles: [] },
-      { isIndustrySelectionEnabled: false, jobStyles: JOB_STYLES_MOCK },
-      { isIndustrySelectionEnabled: false, jobStyles: [] },
-    ].forEach((testCase) => {
-      it(`should show company tab only when industry selection feature is ${
-        testCase.isIndustrySelectionEnabled ? 'enabled' : 'disabled'
-      } and job context is ${testCase.jobStyles.length > 0 ? 'present' : 'not present'}`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(testCase.isIndustrySelectionEnabled);
-        const stylesFacade = TestBed.inject(StylesFacade);
-        stylesFacade.jobStyles$ = of(<any>testCase.jobStyles);
+    it('should show company tab only job context is not present', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
 
-        const fixture = TestBed.createComponent(StylesOverviewComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-        expect(component.tabs.length).toEqual(1);
-        expect(component.tabs[0].id).toEqual(StyleLevel.Company);
-      });
+      expect(component.tabs.length).toEqual(1);
+      expect(component.tabs[0].id).toEqual(StyleLevel.Company);
     });
-  });
 
-  describe('Styles Grid', () => {
-    it('should show the general styles grid when industry selection feature is disabled', () => {
+    it('should load job styles for selected estimate if it are not loaded', () => {
+      const estimate = { id: 'estimateId', industry: DiscriminatorIndustry.Electrical } as Estimate;
+
       const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(false);
+      stateService.selectedEstimate$ = of(estimate);
+
+      const stylesFacade = TestBed.inject(StylesFacade);
 
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       fixture.detectChanges();
 
-      const grid = fixture.debugElement.query(By.css(`#stylesGrid`))?.injector.get(MEPGridComponent);
-      expect(grid).toBeTruthy();
+      expect(stylesFacade.loadJobStyles).toHaveBeenCalledWith(estimate.id, estimate.industry);
     });
+  });
 
-    it('should show the company styles grid when industry selection feature is enabled and current tab is company', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+  describe('Styles Grid', () => {
+    it('should show the company styles grid when current tab is company', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of([]);
 
@@ -692,9 +617,7 @@ describe('StylesOverviewComponent', () => {
       expect(grid).toBeTruthy();
     });
 
-    it('should show the job styles grid when industry selection feature is enabled, job context is present, and current tab is job', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+    it('should show the job styles grid when job context is present, and current tab is job', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
 
@@ -705,6 +628,17 @@ describe('StylesOverviewComponent', () => {
 
       const grid = fixture.debugElement.query(By.css(`#jobStylesGrid`)).injector.get(MEPGridComponent);
       expect(grid).toBeTruthy();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should destroy the component and cancel popup dialogs', () => {
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
+
+      component.ngOnDestroy();
+
+      expect(component.alive).toEqual(false);
+      expect(stylesFacadeStub.forceClosePopupDialogs).toHaveBeenCalled();
     });
   });
 });

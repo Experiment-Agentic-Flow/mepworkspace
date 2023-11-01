@@ -1,23 +1,30 @@
 import { Injectable } from '@angular/core';
-import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { forkJoin, Observable, of } from 'rxjs';
-import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
+import { Action } from '@ngrx/store';
+import { Observable, forkJoin, of } from 'rxjs';
+import { catchError, concatMap, filter, map, switchMap, take } from 'rxjs/operators';
+import { ProfilesService } from '../services/profiles.service';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
 
 @Injectable()
-export class ProjectsEffects {
+export class ProjectsEffects implements OnInitEffects {
   constructor(
     protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected projectsService: ProjectsService,
+    protected profilesService: ProfilesService,
     protected projectsFacade: ProjectsFacade
   ) {}
+
+  ngrxOnInitEffects(): Action {
+    return { type: ProjectsActions.projectsEffectsInit.type };
+  }
 
   loadProjects$ = createEffect(() =>
     this.actions$.pipe(
@@ -72,7 +79,7 @@ export class ProjectsEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.setCustomersConnectLicenseId),
       switchMap((action) => {
-        return this.projectsService.getUsersConnectLicenses().pipe(
+        return this.projectsService.getConnectLicenses().pipe(
           map((result) => {
             let licenseId = '';
             result.forEach((license) => {
@@ -245,6 +252,118 @@ export class ProjectsEffects {
           }),
           catchError((error) => {
             return of(ProjectsActions.getProjectFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  getFilesAndFolders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getFilesAndFolders),
+      switchMap(() => {
+        return this.projectsFacade.selectedProjectId$.pipe(
+          filter((selectedProjectId) => Boolean(selectedProjectId)),
+          take(1),
+          switchMap((selectedProjectId) => {
+            return this.projectsService.getFilesAndFolders(selectedProjectId).pipe(
+              map((result) => {
+                return ProjectsActions.getFilesAndFoldersSuccess({ filesAndFolders: result.items });
+              }),
+              catchError((error) => {
+                return of(ProjectsActions.getFilesAndFoldersFailure({ error }));
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  createAddress$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.createAddress),
+      switchMap((action) => {
+        return this.profilesService.createAddress(action.createAddressRequest).pipe(
+          map((response) => {
+            return ProjectsActions.createAddressSuccess({ uuid: response.body['uuid'] });
+          }),
+          catchError((error) => {
+            return of(ProjectsActions.createAddressFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  createAddressSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.createAddressSuccess),
+      map((action) => {
+        return ProjectsActions.loadAddress({ uuid: action.uuid });
+      })
+    )
+  );
+
+  getAddress$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadAddress),
+      switchMap((action) => {
+        return this.profilesService.getAddressByUuid(action.uuid).pipe(
+          map((address) => {
+            return ProjectsActions.loadAddressSuccess({ addressResponse: address });
+          }),
+          catchError((error) => {
+            return of(ProjectsActions.loadAddressFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateAddress$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.updateAddress),
+      switchMap((action) => {
+        return this.profilesService.updateAddress(action.uuid, action.updateAddressRequest).pipe(
+          map((response) => {
+            if (response.status === 202) {
+              return ProjectsActions.updateAddressSuccess({ uuid: action.uuid });
+            } else {
+              return ProjectsActions.updateAddressFailure({ errorMessage: response.body });
+            }
+          }),
+          catchError((error) => {
+            return of(ProjectsActions.updateAddressFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateAddressSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.updateAddressSuccess),
+      map((action) => {
+        return ProjectsActions.loadAddress({ uuid: action.uuid });
+      })
+    )
+  );
+
+  deleteAddress$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.deleteAddress),
+      switchMap((action) => {
+        return this.profilesService.deleteAddress(action.uuid).pipe(
+          map((response) => {
+            if (response.status === 202) {
+              return ProjectsActions.deleteAddressSuccess({ uuid: action.uuid });
+            } else {
+              return ProjectsActions.deleteAddressFailure({ errorMessage: response.body });
+            }
+          }),
+          catchError((error) => {
+            return of(ProjectsActions.deleteAddressFailure({ errorMessage: error }));
           })
         );
       })

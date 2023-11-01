@@ -1,15 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -31,17 +28,18 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
-  enableOrganizeDrawings$: Observable<boolean>;
-  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
+  enableOrganizeDrawings$ = of(false);
+  enableTrimbleConnectProjects$ = of(false);
+  selectedProject$ = of(undefined);
+  filesAndFolders$ = of([]);
+  documentManagerRouteLink = undefined;
 
   constructor(
-    // private takeoffService: TakeoffService,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
-    private projectsFacade: ProjectsFacade,
+    private exportService: ExportService,
     private router: Router
   ) {
     super();
@@ -56,22 +54,13 @@ export class SharedDrawingsStateService extends StateService {
       ? this.estimatesFacade.allEstimates$.pipe(
           map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
         )
-      : this.estimatesFacade.seletedEstimate$;
+      : this.estimatesFacade.selectedEstimate$;
 
-    // this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
-    // this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    // this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
-    // this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
-    // this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ServerlessConversion)
     );
     this.isMetric$ = of(false);
-
-    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
-    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -85,11 +74,15 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
+   // this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
   }
 
   clearSession() {
     this.mepAuthenticateFacade.clearSession();
+  }
+
+  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
+    return this.exportService.exportDrawings(drawingIds, estimateName);
   }
 
   saveEstimate(estimate: MEPEstimateDto) {
@@ -105,6 +98,10 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   getProject(projectId: string) {
-    this.projectsFacade.getProject(projectId);
+    console.warn(`getProject(${projectId}) is not implemented`);
+  }
+
+  getFilesAndFolders() {
+    console.warn('getFilesAndFolders is not implemented');
   }
 }

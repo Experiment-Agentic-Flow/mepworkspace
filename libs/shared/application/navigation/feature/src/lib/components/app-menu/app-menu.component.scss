@@ -21,14 +21,16 @@
     height: 40px;
     width: 100%;
   }
-  a:hover,
-  .menu-children-container:hover {
+
+  a:hover {
     background: $col_trimble_brand_blue !important;
     text-decoration: none;
   }
+
   a:active {
     background: $col_blue_light !important;
   }
+
   .menu-active {
     background: $col_blue_light !important;
     border-bottom: 0;
@@ -53,6 +55,7 @@
     bottom: 0;
     width: 100%;
   }
+
   .menu-toggle-arrow {
     font-size: 24px;
     margin-left: 10px;
@@ -60,6 +63,7 @@
     margin-right: 10px;
     float: right;
   }
+
   .menu-icon {
     padding-right: 20px;
     width: 30px;
@@ -81,9 +85,6 @@
   }
   .expanded-container {
     cursor: pointer;
-  }
-  .menu-item-content.menu-active.menu-children-container {
-    padding-left: 16px;
   }
 
   .menu-separator {

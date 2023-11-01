@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { UrlTree, CanActivate, Router } from '@angular/router';
+import { UrlTree, Router } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -9,7 +9,7 @@ import { switchMap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class AccessGuard implements CanActivate {
+export class AccessGuard  {
   constructor(
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,

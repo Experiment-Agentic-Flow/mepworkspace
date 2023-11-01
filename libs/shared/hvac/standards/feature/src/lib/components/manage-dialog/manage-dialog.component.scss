@@ -3,8 +3,6 @@
 // Not using :host here because it will "box" the style into this child dialog component
 ::ng-deep .dx-edit-dialog .dx-popup-normal {
   padding: 0;
-  width: 308px;
-  max-width: 308px;
 
   & .dx-popup-content {
     padding: $spacing-03; // 16px
@@ -52,7 +50,6 @@
 
   & #dialogBody {
     margin-top: -15px;
-    width: 308px;
     display: flex;
     margin-bottom: $spacing-03; // 16px
     & .form-group {

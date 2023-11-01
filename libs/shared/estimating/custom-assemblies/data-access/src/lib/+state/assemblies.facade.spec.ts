@@ -84,6 +84,14 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadFolders({ parentFolderId: expectedParentId }));
   });
 
+  it('loadFoldersEmpty should dispatch a getRootFoldersEmpty action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.loadFoldersEmpty();
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getRootFoldersEmpty());
+  });
+
   describe('createFolder', () => {
     it(`should dispatch a createFolder action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -574,5 +582,21 @@ describe('AssembliesFacade', () => {
     subject.setIsSavingAssembly(true);
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.setIsSavingAssembly({ isSavingAssembly: true }));
+  });
+
+  describe('selectedRootFolderName$', () => {
+    it('should return the selected root folder name', () => {
+      const expectedSelectedIndustry = 'Mechanical';
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === assembliesQuery.getSelectedRootFolderName) {
+          return of(expectedSelectedIndustry);
+        }
+      });
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const emits = [];
+      subject.selectedRootFolderName$.subscribe((selectedIndustry) => emits.push(selectedIndustry));
+      expect(emits[0]).toEqual(expectedSelectedIndustry);
+    });
   });
 });

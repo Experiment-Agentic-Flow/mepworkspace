@@ -59,7 +59,8 @@
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
-    "message": "Cliquez sur «Télécharger les dessins» pour ajouter votre premier dessin à cette liste."
+    "messageAddDrawings": "Cliquez sur «Ajouter des dessins» pour ajouter votre premier dessin à cette liste.",
+    "messageUploadDrawings": "Cliquez sur «Télécharger les dessins» pour ajouter votre premier dessin à cette liste."
   },
   "newDrawingList": {
     "download": "Télécharger",
@@ -70,11 +71,21 @@
     "uploadDrawing": "Télécharger un dessin",
     "addDrawings": "Ajouter des dessins",
     "addDrawingsModalTitle": "Ajouter des dessins",
-    "addFromFile": "Ajouter à partir du fichier",
+    "addFromFile": "Gestionnaire de documents",
+    "allDrawings": "Tous les dessins",
+    "unmanagedDrawings": "Dessins non gérés",
     "upload": "Télécharger",
-    "addDrawingsTo": "Ajoutez des dessins à",
-    "canSelectMoreFiles": ". Ajoutez des dessins à",
-    "drawingName":"Nom du dessin",
+    "addDrawingsTo": "Ajoutez des dessins du gestionnaire de documents à",
+    "uploadDrawingsTo": "Téléchargez des dessins dans",
+    "uploadMore": "Télécharger plus",
+    "uploadAreaMessageTop": "Faites glisser les fichiers ici",
+    "uploadAreaMessageSplit": "...ou ",
+    "uploadAreaMessageBrowse": "parcourez-les",
+    "uploadAreaMessageBottom": " pour les télécharger.",
+    "close": "Fermer",
+    "canSelectMoreFiles": ". Vous pouvez sélectionner plusieurs fichiers à la fois.",
+    "afterUploading": ". Après le téléchargement, vous pouvez organiser ces dessins dans le gestionnaire de documents. Vous pouvez télécharger plus d'un fichier à la fois.",
+    "drawingName": "Nom du dessin",
     "drawingsSelected": "dessins sélectionnés",
     "cancel": "Annuler",
     "dateFormat": "dd/MM/yyyy",
@@ -101,10 +112,17 @@
     "cannotSetScaleMultipleDrawings": {
       "message": "Vous ne pouvez pas définir l'échelle pour le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez désélectionner les dessins qui contiennent des annotations afin de définir l'échelle pour plusieurs dessins",
       "OkButtonText": "Ok"
+    },
+    "addDrawingsToNotInvitedProjectWarning": {
+      "title": "Aucun accès au projet Trimble Connect",
+      "message": "Vous essayez d'ajouter des dessins à un travail qui a été lié à un projet Trimble Connect. Vous n'êtes actuellement pas autorisé à ajouter des fichiers à ce projet.",
+      "disclaimer": "Veuillez contacter les administrateurs du projet pour vous inviter à ce projet. Lorsque vous aurez été invité à ce projet, vous pourrez alors ajouter des dessins.",
+      "OkButtonText": "Ok"
     }
   },
   "graphicalTakeoff": {
     "filterList": "Filtrer la liste",
+    "searchDrawings": "Rechercher des dessins",
     "footer": {
       "scale": "Échelle"
     },

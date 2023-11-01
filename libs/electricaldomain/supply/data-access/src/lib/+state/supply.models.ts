@@ -3,7 +3,7 @@
  */
 
 import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings,
-PhaseConductorSizingMode} from "../../../../../common/data-access/src/lib/common.models"
+PhaseConductorSizingMode, VoltageDropSettings, VoltageDropSettingsOptions} from "../../../../../common/data-access/src/lib/common.models"
 
 export interface SupplyEntity {
   supplyId?: string; // Primary ID
@@ -31,6 +31,7 @@ export interface SupplyOptions{
     nonEditableProperties: string[];
     unrestrictedProperties: string[];
     phaseConductorSizingMode: SelectionOptions<PhaseConductorSizingMode>;
+    voltageDropSettings : VoltageDropSettingsOptions;
 }
 
 export interface ViewSupply{
@@ -49,12 +50,20 @@ export interface ViewSupply{
     systemEarthing?: SystemEarthing
     tnEarthingSettings?: TnEarthingSettings
     ttEarthingSettings?: TtEarthingSettings
-    voltageDropSettings?: object
+    voltageDropSettings?: VoltageDropSettings
     output?: string
     phaseConductorSizingMode?: PhaseConductorSizingMode
 }
 
-export interface ApplyResponse{
-  success: boolean
-  errors: Array<string>
+// Class used for the [FromBody] request of the GetFaultLevels service.
+export interface GetFaultLevelsRequest extends FaultLevels{
+  // The type: "Earth" for earth type or "Phase" for phase (line) type.
+  type: string;
+  //The property that is being changed by the user,
+  //can be either Phase, NominalVoltage, FaultCurrent, PowerFactor, Ze, Re or Xe.
+  changedProperty: string;
+  // The phase: 1 for Single Phase or 3 for Three Phase.
+  phase: number;
+  // The Nominal Voltage in V.
+  nominalVoltage: number;
 }

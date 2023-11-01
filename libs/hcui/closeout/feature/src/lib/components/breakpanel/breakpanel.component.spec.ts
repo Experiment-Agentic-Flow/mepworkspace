@@ -18,9 +18,6 @@ describe('BreakpanelComponent', () => {
   };
 
   const closeoutStateService: CloseoutStateService = <any>{
-    get hideSystems$() {
-      return of(false);
-    },
     get selectedEstimate$() {
       return of(<any>{});
     },
@@ -45,40 +42,36 @@ describe('BreakpanelComponent', () => {
   });
 
   describe('constructor', () => {
-    it('estimate with version 1 should set the breakdowntype to an array of system and drawing', () => {
+    it('estimate with version 1 should set the breakdowntype to an array of drawing', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
       spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 1 } as Estimate));
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
-      translocoServiceStub.translateObject = () => <any>{ system: 'System', drawing: 'Drawing' };
+      translocoServiceStub.translateObject = () => <any>{ drawing: 'Drawing' };
 
       const fixture = TestBed.createComponent(BreakpanelComponent);
       const component = fixture.componentInstance;
 
       expect(component.breakdownType).toEqual([
         { value: 'Drawing', text: 'Drawing' },
-        { value: 'System', text: 'System' },
       ]);
     });
 
-    it('estimate with version 2 should set the breakdowntype to an array of system, drawing and Work Breakdown', () => {
+    it('estimate with version 2 should set the breakdowntype to an array of drawing and Work Breakdown', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
       spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(
         of({ version: 2, workBreakdownTreeList: [{ name: 'Work Breakdown' }] } as HcuiEstimate)
       );
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
       translocoServiceStub.translateObject = () =>
-        <any>{ system: 'System', drawing: 'Drawing', workBreakdown: 'Work Breakdown' };
+        <any>{ drawing: 'Drawing', workBreakdown: 'Work Breakdown' };
 
       const fixture = TestBed.createComponent(BreakpanelComponent);
       const component = fixture.componentInstance;
 
       expect(component.breakdownType).toEqual([
         { value: 'Drawing', text: 'Drawing' },
-        { value: 'System', text: 'System' },
         { value: 'Work Breakdown', text: 'Work Breakdown' },
       ]);
     });
@@ -278,19 +271,8 @@ describe('BreakpanelComponent', () => {
   describe('getBreakdownTypes', () => {
     using
       .cases(
+        [ false, [], { drawing: 'Drawing' }, [{ value: 'Drawing', text: 'Drawing' }]],
         [
-          false,
-          false,
-          [],
-          { drawing: 'Drawing', system: 'System' },
-          [
-            { value: 'Drawing', text: 'Drawing' },
-            { value: 'System', text: 'System' },
-          ],
-        ],
-        [true, false, [], { drawing: 'Drawing' }, [{ value: 'Drawing', text: 'Drawing' }]],
-        [
-          true,
           true,
           [{ name: 'Work Breakdown' }],
           { drawing: 'Drawing', workBreakdown: 'Work Breakdown' },
@@ -300,30 +282,25 @@ describe('BreakpanelComponent', () => {
           ],
         ],
         [
-          false,
           true,
           [{ name: 'Work Breakdown' }],
-          { drawing: 'Drawing', system: 'System', workBreakdown: 'Work Breakdown' },
+          { drawing: 'Drawing', workBreakdown: 'Work Breakdown' },
           [
             { value: 'Drawing', text: 'Drawing' },
-            { value: 'System', text: 'System' },
             { value: 'Work Breakdown', text: 'Work Breakdown' },
           ],
         ],
         [
-          false,
           true,
           [{ name: 'WorkBreakdown2' }, { name: 'WorkBreakdown3' }, { name: 'WorkBreakdown4' }],
           {
             drawing: 'Drawing',
-            system: 'System',
             workBreakdown2: 'workBreakdown2',
             workBreakdown3: 'workBreakdown3',
             workBreakdown4: 'workBreakdown4',
           },
           [
             { value: 'Drawing', text: 'Drawing' },
-            { value: 'System', text: 'System' },
             { value: 'WorkBreakdown2', text: 'workBreakdown2' },
             { value: 'WorkBreakdown3', text: 'workBreakdown3' },
             { value: 'WorkBreakdown4', text: 'workBreakdown4' },
@@ -331,13 +308,13 @@ describe('BreakpanelComponent', () => {
         ]
       )
       .it(
-        'should return an array of localized Breakdown types based on hideSystems, isV2Estimate ',
-        (hideSystems, isV2Estimate, workBreakdownTreeList, translator, expected) => {
+        'should return an array of localized Breakdown types based on isV2Estimate ',
+        (isV2Estimate, workBreakdownTreeList, translator, expected) => {
           const fixture = TestBed.createComponent(BreakpanelComponent);
           const component = fixture.componentInstance;
 
           component.translator = translator;
-          const returnedLocalizedTypes = component.getBreakdownTypes(hideSystems, isV2Estimate, workBreakdownTreeList);
+          const returnedLocalizedTypes = component.getBreakdownTypes(isV2Estimate, workBreakdownTreeList);
 
           expect(returnedLocalizedTypes).toEqual(expected);
         }

@@ -9,12 +9,12 @@ using Xunit;
 namespace liveCount_e2e.TestData.UnlinkedManualCount.Uncount
 {
   [Binding]
-  class UncountUnlinkedManualCountFeatureSteps
+  internal class UncountUnlinkedManualCountFeatureSteps
   {
-    //Annotation Properties Data - Imperial / Metric
-    Imperial uncountUnlinkedManualPoint = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Uncount/ImperialMetric.json"))[0];
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+
+    //Annotation Properties Data - Imperial / Metric
+    private Imperial uncountUnlinkedManualPoint = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Uncount/ImperialMetric.json"))[0];
 
     public UncountUnlinkedManualCountFeatureSteps
     (
@@ -27,6 +27,7 @@ namespace liveCount_e2e.TestData.UnlinkedManualCount.Uncount
     [Then(@"the estimator validates the unlinked manual count point group with uncounted point via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheUnlinkedManualCountPointGroupWithUncountedPointViaTheAnnotationPropertiesSidePanel()
     {
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(uncountUnlinkedManualPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());

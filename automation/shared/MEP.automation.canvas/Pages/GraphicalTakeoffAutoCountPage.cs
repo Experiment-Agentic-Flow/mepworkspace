@@ -1,16 +1,17 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
-using Xunit.Sdk;
+using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
   public class GraphicalTakeoffAutoCountPage : BasePageModel
   {
-    private WebDriverManager _webDriverManager;
     private readonly Actions _actions;
     private readonly WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
     public GraphicalTakeoffAutoCountPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
@@ -26,8 +27,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byConfidenceSlider = By.Id("createSearchConfidence");
     private By _byCreateSearchButtonModalAutoCount = By.Id("createSearchButton");
     private By _byCreateSearchNameAutoCount = By.Id("createSearchNameInput");
-    private By _byCustomRotationEndSlider = By.CssSelector("div[aria-label='Till']");
-    private By _byCustomRotationStartSlider = By.CssSelector(".dx-rangeslider");
+    private By _byCustomRotationEndSlider = By.CssSelector("[aria-label='Till']");
+    private By _byCustomRotationStartSlider = By.CssSelector("[aria-label='From']");
     private By _byDeleteAutoCountButton = By.CssSelector(".searchItemDelete");
     private By _byIntervalSlider = By.Id("createSearchCustomRotationInterval");
     private By _byItemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
@@ -35,50 +36,124 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
-    
-    #endregion
+
+    #endregion By Locators
 
     #region Methods
 
     public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(_byCreateSearchButtonModalAutoCount);
-    public void ClickDeleteAutoCountButton() => ActionsHelper.Click(_byDeleteAutoCountButton);
+
+    public void ClickDeleteAutoCountButton()
+    {
+      try
+      {
+        ActionsHelper.Click(_byDeleteAutoCountButton);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byDeleteAutoCountButton);
+      }
+    }
+
     public void ClickLaunchRepeatSearchButton() => ActionsHelper.Click(_byLaunchRepeatSearchButton);
+
     public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(_byNewSearchAutoCountButton);
-    public void ClickRotationOptionDropdown() => ActionsHelper.Click(_byRotationOptions);
-    public void ClickRotationOption(string rotationOption) => ActionsHelper.ClickOnEqualText(_byItemToSelectInRotationOptionDropdown, rotationOption);
-    public void ClickRepeatSearchCheckbox(int index) => ActionsHelper.Click(_byRepeatSearchCheckBox, index: index);
+
     public void ClickRepeatSearchButton() => ActionsHelper.Click(_byCreateSearchButtonModalAutoCount, index: 1);
+
+    public void ClickRepeatSearchCheckbox(int index) => ActionsHelper.Click(_byRepeatSearchCheckBox, index: index);
+
+    public void ClickRotationOption(string rotationOption) => ActionsHelper.ClickOnEqualText(_byItemToSelectInRotationOptionDropdown, rotationOption);
+
+    public void ClickRotationOptionDropdown() => ActionsHelper.Click(_byRotationOptions);
+
     public void MoveConfidenceSliderToValue(int confidenceSliderValue)
     {
-      var confidenceSlider = _waitHelper.WaitUntilElementIsClickable(_byConfidenceSlider);
-      _actions.MoveToElement(confidenceSlider, 0, 14).ClickAndHold()
-        .MoveToElement(confidenceSlider, confidenceSliderValue, 14).Release().Perform();
+      string directionToMoveSlider = "right";
+      if (confidenceSliderValue == 50)
+      {
+        directionToMoveSlider = "left";
+        MoveSlider(_byConfidenceSlider, By.CssSelector("[aria-valuenow='" + confidenceSliderValue + "']"), directionToMoveSlider);
+      }
+      else
+      {
+        MoveSlider(_byConfidenceSlider, By.CssSelector("[aria-valuenow='" + confidenceSliderValue + "']"));
+      }
     }
-    public void MoveCustomRotationStartSliderToValue(int customRotationStartValue)
-    {
-      //default position for start slider handle is set at 0 degrees (value = 0)
-      var customRotationStartSlider = _waitHelper.WaitUntilElementIsClickable(_byCustomRotationStartSlider);
-      _actions.MoveToElement(customRotationStartSlider, 0, 0).ClickAndHold()
-        .MoveToElement(customRotationStartSlider, customRotationStartValue, 0).Release().Perform();
-    }
+
     public void MoveCustomRotationEndSliderToValue(int customRotationEndValue)
     {
-      // default position for end slider handle is set at 90 degrees (value = 79)
-      var customRotationEndSlider = _waitHelper.WaitUntilElementIsClickable(_byCustomRotationEndSlider);
-      _actions.MoveToElement(customRotationEndSlider, 79, 0).ClickAndHold()
-        .MoveToElement(customRotationEndSlider, customRotationEndValue, 0).Release().Perform();
+      MoveSlider(_byCustomRotationEndSlider, By.CssSelector("[aria-valuenow='" + customRotationEndValue + "']"));
     }
+
+    public void MoveCustomRotationStartSliderToValue(int customRotationStartValue)
+    {
+      MoveSlider(_byCustomRotationStartSlider, By.CssSelector("[aria-valuenow='" + customRotationStartValue + "']"));
+    }
+
     public void MoveIntervalDegreesSliderToValue(int intervalSliderValue)
     {
-      var intervalSlider = _waitHelper.WaitUntilElementIsClickable(_byIntervalSlider);
-      _actions.MoveToElement(intervalSlider, 0, 0).ClickAndHold()
-        .MoveToElement(intervalSlider, intervalSliderValue, 0).Release().Perform();
+      MoveSlider(_byIntervalSlider, By.CssSelector("[aria-valuenow='" + intervalSliderValue + "']"));
     }
-    public string ReturnTextAutoCountSearchName(int index) => ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchName, index: index);
-    public string ReturnTextAutoCountSearchCount(int index) => ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchCount, index: index);
+
+    public string ReturnTextAutoCountSearchCount(int index)
+    {
+      try
+      {
+        return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchCount, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchCount, index: index);
+      }
+    }
+
+    public string ReturnTextAutoCountSearchName(int index)
+    {
+      try
+      {
+        return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchName, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchName, index: index);
+      }
+    }
+
     public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount) => ActionsHelper.SendKeys(_byCreateSearchNameAutoCount, searchNameAutoCount);
+
     public void WaitForVisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
 
-    #endregion
+    private void MoveSlider(By locatorToClickOn, By locatorToStopOn, string directionToMoveSlider = "right")
+    {
+      ActionsHelper.Click(locatorToClickOn);
+
+      for (int i = 0; i < 100; i++)
+      {
+        _actions.Reset();
+
+        if (ActionsHelper.DoesElementExist(locatorToStopOn, Times.ONE_HUNDRED_MS))
+        {
+          // stop moving slider
+          break;
+        }
+
+        if (directionToMoveSlider == "left")
+        {
+          _actions.SendKeys(Keys.ArrowLeft).Perform();
+        }
+        else
+        {
+          _actions.SendKeys(Keys.ArrowRight).Perform();
+        }
+
+        if (i == 99)
+        {
+          throw new Exception($"The slider could not be moved to the appropriate location!");
+        }
+      }
+    }
+
+    #endregion Methods
   }
 }

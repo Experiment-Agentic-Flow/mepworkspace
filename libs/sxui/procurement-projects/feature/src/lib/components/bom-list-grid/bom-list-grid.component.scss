@@ -1,9 +1,27 @@
 @import 'trimbleThemes/theme.scss';
 
-#bomListContainer {
+#bomGridContainer {
   height: 100%;
 }
 
-:host ::ng-deep #bomListContainer mep-grid .dx-sort {
+:host ::ng-deep #bomGridContainer mep-grid .dx-sort {
   display: none !important;
+}
+
+:host ::ng-deep #bomGrid {
+  .dx-template-wrapper {
+    font-size: $font-size-14;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 175px;
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_light;
+  }
+
+  .dx-datagrid-text-content {
+    background-color: $col_gray_light;
+  }
 }

@@ -1,43 +1,43 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { FlatSheetPriceCellTemplateComponent } from './flat-sheet-price-cell-template.component';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('FlatSheetPriceCellTemplateComponent', () => {
-  const translocoLocaleServiceStub = <any>{
-    localizeNumber() {},
-    getLocale() {return 'en-US'},
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToLocaleNumberFormat() { return 0.0 },
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [FlatSheetPriceCellTemplateComponent],
+      imports: [FlatSheetPriceCellTemplateComponent],
       providers: [
         {
-          provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleServiceStub,
-        },
+          provide: UnitConversionService,
+          useFactory: () => unitConversionServiceStub,
+        }
       ],
     }).compileComponents();
+    
+    TestBed.overrideComponent(FlatSheetPriceCellTemplateComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   }));
 
   describe('formatFlatSheetPrice', () => {
-    it('Should not format the string value', () => {
+    it('Should call unitConversionService', () => {
       const fixture = TestBed.createComponent(FlatSheetPriceCellTemplateComponent);
+
+      const unitConversionService = TestBed.inject(UnitConversionService);
+      spyOn(unitConversionService, 'convertToLocaleNumberFormat');
       const component = fixture.componentInstance;
-
-      const result = component.formatFlatSheetPrice('Meter');
-
-      expect(result).toEqual('Meter');
-    });
-
-    it('Should format the number value based on the number of decimals', () => {
-      const fixture = TestBed.createComponent(FlatSheetPriceCellTemplateComponent);
-      const component = fixture.componentInstance;
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      spyOn(translocoLocaleService, 'localizeNumber');
 
       component.formatFlatSheetPrice(100);
 
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(100, 'decimal', 'en-US', { maximumFractionDigits: 4 });
+      expect(unitConversionService.convertToLocaleNumberFormat).toHaveBeenCalledWith(100, MeasurementType.UnitlessPerMass);
     });
   });
 });

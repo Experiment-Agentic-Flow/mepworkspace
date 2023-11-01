@@ -1,18 +1,68 @@
 import { createAction, props } from '@ngrx/store';
-import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, BatchResponse, ContactResponseItem, ContractorResponse, DistributorResponse, EditPopupRequest, Relationship, RelationshipResponse, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
-export const openAssignPopUp = createAction('[ManageContractors/API] Open Assign Point of Contact Popup', props<{ assignPopupRequest: AssignPopupRequest }>());
+export const loadAllRelationships = createAction(
+  '[ManageContractors/API] Get All Relationships',
+  props<{ pageNumber: number; pageSize: number, distributorIds: string[] }>()
+);
 
-export const closeAssignPopUp = createAction('[ManageContractors/API] Close Assign Point of Contact Popup', props<{ assignPopupRequest: AssignPopupRequest }>());
+export const loadAllRelationshipsSuccess = createAction(
+  '[ManageContractors/API] Get All Relationships Success',
+  props<{ relationships: Paginated<Relationship> }>()
+);
 
-export const openUploadPopUp = createAction('[ManageContractors/API] Open Upload Price File Popup', props<{ uploadPopupRequest: UploadPopupRequest }>());
-
-export const closeUploadPopUp = createAction('[ManageContractors/API] Close Upload Price File Popup', props<{ uploadPopupRequest: UploadPopupRequest }>());
-
-export const openEditPopUp = createAction('[ManageContractors/API] Open Edit Relationship Popup', props<{ editPopupRequest: EditPopupRequest }>());
-
-export const closeEditPopUp = createAction('[ManageContractors/API] Close Edit Relationship Popup', props<{ editPopupRequest: EditPopupRequest }>());
-
-
+export const loadAllRelationshipsFailure = createAction('[ManageContractors/API] Get All Relationships Failure');
 
 
+export const loadContractorDetails = createAction('[ManageContractors/API] Get Contractor Details',
+props<{contractorIds: string[] }>());
+
+export const loadContractorDetailsSuccess = createAction('[ManageContractors/API] Get Contractor Details Success',
+props<{ contractorDetails: BatchResponse<ContactResponseItem> }>());
+
+export const loadContractorDetailsFailure = createAction('[ManageContractors/API] Get Contractor Details Failure')
+
+
+export const loadDistributorBranches = createAction(
+  '[ManageContractors/API] Get Distributor Branches',
+  props<{ pageNumber: number, pageSize: number}>()
+);
+
+export const loadDistributorBranchesSuccess = createAction(
+  '[ManageContractors/API] Get Distributor Branches Success',
+  props<{ distributorBranches: Paginated<DistributorResponse> }>()
+);
+
+export const loadDistributorBranchesFailure = createAction('[ManageContractors/API] Get Distributor Branches Failure');
+
+
+export const openAssignPopUp = createAction(
+  '[ManageContractors/API] Open Assign Point of Contact Popup',
+  props<{ assignPopupRequest: AssignPopupRequest }>()
+);
+
+export const closeAssignPopUp = createAction(
+  '[ManageContractors/API] Close Assign Point of Contact Popup',
+  props<{ assignPopupRequest: AssignPopupRequest }>()
+);
+
+export const openUploadPopUp = createAction(
+  '[ManageContractors/API] Open Upload Price File Popup',
+  props<{ uploadPopupRequest: UploadPopupRequest }>()
+);
+
+export const closeUploadPopUp = createAction(
+  '[ManageContractors/API] Close Upload Price File Popup',
+  props<{ uploadPopupRequest: UploadPopupRequest }>()
+);
+
+export const openEditPopUp = createAction(
+  '[ManageContractors/API] Open Edit Relationship Popup',
+  props<{ editPopupRequest: EditPopupRequest }>()
+);
+
+export const closeEditPopUp = createAction(
+  '[ManageContractors/API] Close Edit Relationship Popup',
+  props<{ editPopupRequest: EditPopupRequest }>()
+);

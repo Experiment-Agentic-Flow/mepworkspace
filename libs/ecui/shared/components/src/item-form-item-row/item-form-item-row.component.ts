@@ -72,6 +72,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   public columnInfos: any[]; //ColumnInfo[];
   //public includeJcc = true;
   public dataEntryLogics: DataEntryLogic[] = [];
+  public dataEntryLogicBlocks: DataEntryLogic[][];
   public label: string;
   public iconName: string;
   public logicItemCode: DataEntryLogic;
@@ -79,7 +80,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   private itemKeyFieldName: string;
   private unsubscribe = new Subject<void>();
   private translationLanguageChanged: TranslationLanguageChanged;
-  private booleanComboBoxEntries = [{ id: false.toString(), name: 'No' }, { id: true.toString(), name: 'Yes' }];
+  private booleanComboBoxEntries = [{ id: false.toString(), name: "" }, { id: true.toString(), name: "" }];
 
   /*
       // this seems to be subsumed under isExpanded
@@ -255,9 +256,22 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     return this.itemRow ? this.itemRow.item : undefined;
   }
 
+    // for rows of data
+    nextDataLogicBlock(fieldName: string): boolean {
+      if (fieldName === EstimateItem.nameof("takeoffQuantity"))
+        return true;
+
+      return false;
+    }
+
+
   // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
   // it is not enough to do this just on ngInit.
   initFromInputs() {
+    let blockIndex = 0;
+    this.dataEntryLogicBlocks = [];
+    this.dataEntryLogicBlocks[blockIndex] = [];
+
     if (!this.itemRow.collections.formulas) 
       this.itemRow.collections.formulas = [];
     
@@ -458,6 +472,14 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
          }
 
           this.dataEntryLogics.push(logic);
+
+          if (this.nextDataLogicBlock(entry.fieldName)) {
+            ++blockIndex;
+            this.dataEntryLogicBlocks[blockIndex] = [];                      
+          }
+
+          this.dataEntryLogicBlocks[blockIndex].push(logic);
+
         }
       });
     }
@@ -1239,7 +1261,7 @@ interface ColumnInfo {
   fieldDisplayName: string;
   dataType: DataType;
   align: string;
-  width: string;
+  width: number;
   format: string;
   dataEntryMode: DataEntryMode;
   rules?: TextInputRules;
@@ -1256,7 +1278,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: '12%',
+      width: 150,
       dataEntryMode: DataEntryMode.TextInput,
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
       required: true
@@ -1267,7 +1289,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: '30%',
+      width: 350,
       dataEntryMode: DataEntryMode.TextInput,
       rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength)
     }, //500
@@ -1277,7 +1299,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'center',
-      width: '8%',
+      width: 150,
       dataEntryMode: DataEntryMode.AutoComplete,
       rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength)
     },
@@ -1287,7 +1309,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'center',
-      width: '12%',
+      width: 150,
       dataEntryMode: DataEntryMode.AutoComplete,
       rules: new TextInputRules(ItemDto.constraints.keyQuantityType.minLength, ItemDto.constraints.keyQuantityType.maxLength)
     },
@@ -1297,7 +1319,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: '12%',
+      width: 150,
       dataEntryMode: DataEntryMode.AutoComplete
     }, //250
     {
@@ -1306,7 +1328,7 @@ class ItemFormRowColumns {
       dataType: DataType.Boolean,
       format: '',
       align: 'center',
-      width: '8%',
+      width: 150,
       dataEntryMode: DataEntryMode.CustomCheckBox
     },
     /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
@@ -1316,7 +1338,7 @@ class ItemFormRowColumns {
       dataType: DataType.Object,
       format: '',
       align: 'left',
-      width: '18%',
+      width: 350,
       dataEntryMode: DataEntryMode.CheckboxComboBox
     }
   ];
@@ -1328,7 +1350,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: '12%',
+      width: 150,
       dataEntryMode: DataEntryMode.TextInput,
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
       required: true
@@ -1339,17 +1361,36 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: '32%',
+      width: 600,
       dataEntryMode: DataEntryMode.TextInput,
       rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength)
     }, //500
+    {
+      fieldDisplayName: 'Part Number',
+      fieldName: FieldPath.nameof<EstimateItem>('partNumber'),
+      dataType: DataType.String,
+      format: '',
+      align: 'left',
+      width: 150,
+      dataEntryMode: DataEntryMode.TextInput
+    },    
+    /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
+    {
+      fieldDisplayName: 'Cost Types',
+      fieldName: ItemFieldNames.costTypes,
+      dataType: DataType.Object,
+      format: '',
+      align: 'left',
+      width: 300,
+      dataEntryMode: DataEntryMode.CheckboxComboBox
+    },
     {
       fieldDisplayName: 'Takeoff Quantity',
       fieldName: FieldPath.nameof<EstimateItem>('takeoffQuantity'),
       dataType: DataType.Number,
       format: 'V8',
-      align: 'left',
-      width: '15%',
+      align: 'right',
+      width: 150,
       dataEntryMode: DataEntryMode.TextInput
     },
     {
@@ -1357,8 +1398,8 @@ class ItemFormRowColumns {
       fieldName: FieldPath.nameof<EstimateItem>('takeoffQuantityMultiplier'),
       dataType: DataType.Number,
       format: 'V8',
-      align: 'left',
-      width: '12%',
+      align: 'right',
+      width: 150,
       dataEntryMode: DataEntryMode.TextInput
     },
     {
@@ -1366,18 +1407,9 @@ class ItemFormRowColumns {
       fieldName: FieldPath.nameof<EstimateItem>('takeoffQuantityAdjusted'),
       dataType: DataType.Number,
       format: 'V8',
-      align: 'left',
-      width: '16%',
+      align: 'right',
+      width: 150,
       dataEntryMode: DataEntryMode.TextInput
-    },
-    {
-      fieldDisplayName: 'Taxable',
-      fieldName: FieldPath.nameof<EstimateItem>('isTaxable'),
-      dataType: DataType.Boolean,
-      format: '',
-      align: 'center',
-      width: '10%',
-      dataEntryMode: DataEntryMode.ComboBox
     },
     {
       fieldDisplayName: 'Unit',
@@ -1385,7 +1417,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'center',
-      width: '12%',
+      width: 150,
       dataEntryMode: DataEntryMode.AutoComplete,
       rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength)
     },
@@ -1395,7 +1427,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'center',
-      width: '12%',
+      width: 150,
       dataEntryMode: DataEntryMode.AutoComplete,
       rules: new TextInputRules(ItemDto.constraints.keyQuantityType.minLength, ItemDto.constraints.keyQuantityType.maxLength)
     },
@@ -1405,19 +1437,19 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: '19%',
+      width: 250,
       dataEntryMode: DataEntryMode.AutoComplete
     }, //250
-    /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
     {
-      fieldDisplayName: 'Cost Types',
-      fieldName: ItemFieldNames.costTypes,
-      dataType: DataType.Object,
+      fieldDisplayName: 'Taxable',
+      fieldName: FieldPath.nameof<EstimateItem>('isTaxable'),
+      dataType: DataType.Boolean,
       format: '',
-      align: 'left',
-      width: '19%',
-      dataEntryMode: DataEntryMode.CheckboxComboBox
-    }
+      align: 'center',
+      width: 100,
+      dataEntryMode: DataEntryMode.ComboBox
+    },
+
     // {
     //   fieldDisplayName: 'WBS',
     //   fieldName: ItemFieldNames.wbsTypes,

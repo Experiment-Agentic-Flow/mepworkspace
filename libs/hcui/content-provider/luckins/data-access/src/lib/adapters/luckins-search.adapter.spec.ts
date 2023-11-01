@@ -9,7 +9,7 @@ import {
   TSIUniqueIdentifierPair,
 } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { CategoryFilterKeys } from '../models/category-filter-keys';
-import { PagedSearchParams, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { PagedSearchParams, SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 describe('LuckinsSearchAdapter', () => {
   const luckinsSearchServiceStub = <LuckinsSearchService>{

@@ -1,5 +1,6 @@
 {
   "name": "hcui-mcaa-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/mcaa/data-access/src",
   "prefix": "mep",
@@ -21,7 +22,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "style": "scss"
     }
   },

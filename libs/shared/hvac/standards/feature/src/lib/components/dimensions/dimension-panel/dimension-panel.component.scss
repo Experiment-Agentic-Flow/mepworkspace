@@ -1,0 +1,68 @@
+@import 'trimbleThemes/theme.scss';
+
+$header_height: 44px;
+
+#dimensionsPanel {
+  .title {
+    background-color: $col_gray_light;
+    // this color is being overridden by the legacy theme, so we must set it explicitly
+    color: #6A6976; //$col_gray_8;
+    padding: 8px 16px;
+    height: $header_height;
+    line-height: 28px;
+  }
+
+  .theme-input-label.theme-input-required-asterisk.error {
+    color: $col_red;
+  }
+
+  // we have to use ng-deep for the selectors defined directly in the shared component
+  ::ng-deep .side-panel-title {
+    height: $header_height;
+  }
+
+  ::ng-deep #closePanel {
+    background-color: $col_gray_light;
+    height: $header_height;
+  }
+
+  ::ng-deep .side-panel {
+    border-right: none;
+    border-top: none;
+  }
+
+  ::ng-deep .panel-content {
+    padding: 6px 16px;
+  }
+
+  ::ng-deep .panel-footer {
+    border-top: 1px solid $col_neutral_gray_1;
+    box-shadow: 0px 0px 2px rgba(54, 53, 69, 0.3);
+    min-height: 48px;
+    height: 48px;
+  }
+
+  #panelSubmitButton {
+    margin-left: 8px;
+  }
+
+  & .text-danger {
+    height: 0px;
+    font-size: 0.625rem;
+  }
+
+  .error {
+    border-bottom-color: $col_red;
+  }
+
+  // hide the spin buttons on number inputs
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button,
+  input[type='number'] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+  
+}

@@ -1,17 +1,29 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { Observable, Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
   templateUrl: './create-custom-item-panel.component.html',
   styleUrls: ['./create-custom-item-panel.component.scss'],
+  providers: [CreateCustomItemPanelFacade],
 })
 export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
+  @Input() isAutoFittingsEnabled = false;
 
-  constructor() {}
+  currency$: Observable<string>;
 
-  ngOnInit(): void {}
+  constructor(private takeoffStateService: StateService, private customItemsPanelFacade: CreateCustomItemPanelFacade) {}
+
+  ngOnInit() {
+    this.currency$ = this.takeoffStateService.currencySymbol$;
+  }
+
+  onTakeoffCommitted() {
+    this.customItemsPanelFacade.takeoffCommitted();
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();

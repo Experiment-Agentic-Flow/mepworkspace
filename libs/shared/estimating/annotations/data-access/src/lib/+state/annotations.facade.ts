@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   AnnotationGroup,
@@ -19,9 +17,10 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Store } from '@ngrx/store';
-import { Guid } from 'guid-typescript';
-import { filter, map, withLatestFrom } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { annotationsQuery } from './annotations.selectors';
@@ -69,38 +68,24 @@ export class AnnotationsFacade {
     filter((result) => result.changedAnnotationGroupIds.length > 0)
   );
 
-  currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
+  currentAnnotationLinkedQty$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
     map((group) => {
       if (!group?.estimateLineItemId || !group.annotations) {
         return undefined;
       }
 
-      const { countedLength, countedCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
-
-      const isLengthBased = group.measureType === 'length';
-      return isLengthBased ? countedLength : countedCount;
+      return this.annotationQuantityProcessor.getGroupQuantities(group);
     })
   );
-  currentAnnotationQuantities$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
-    map((group) => {
-      if (!group?.estimateLineItemId || !group.annotations) {
-        return undefined;
-      }
 
-      const { countedLength, countedCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
-
-      return { countedLength, countedCount };
-    })
-  );
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
-  takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(annotationsQuery.getAnnotationGroupType);
-  currentAdderOrElevationValue$ = this.store.select(annotationsQuery.getcurrentAdderOrElevationValue);
+  currentAdderOrElevationValue$ = this.store.select(annotationsQuery.getCurrentAdderOrElevationValue);
 
   annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
@@ -125,6 +110,32 @@ export class AnnotationsFacade {
     })
   );
 
+  selectedGroupAdderInfo$ = this.store.select(annotationsQuery.getSelectedGroupAdders).pipe(
+    switchMap(
+      (
+        adders
+      ): Observable<{
+        adders: { value: number; count: number }[];
+        countedLengthWithoutAdders: number;
+      }> => {
+        if (adders.length < 1) {
+          return of(undefined);
+        }
+
+        return this.annotationLength$.pipe(
+          map((countedLength) => {
+            const addersTotal = adders.reduce((total, adder) => total + adder.value * adder.count, 0);
+            const countedLengthWithoutAdders = countedLength - addersTotal;
+            return {
+              adders,
+              countedLengthWithoutAdders,
+            };
+          })
+        );
+      }
+    )
+  );
+
   selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
       if (annotationGroup?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
@@ -139,10 +150,10 @@ export class AnnotationsFacade {
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
+  selectedAnnotation$ = this.store.select(annotationsQuery.getSelectedAnnotation);
   selectedAnnotationIds$ = this.store.select(annotationsQuery.getSelectedAnnotationIds);
   selectedCountAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
-  selectedConnectedLineCircleAnnotation$ = this.store.select(annotationsQuery.getSelectedConnectedLineCircleAnnotation);
   selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
   selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
@@ -150,12 +161,12 @@ export class AnnotationsFacade {
   selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentDetails);
   isCloneAndUnlinkAnnotationsComplete$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete);
   isCloneAndUnlinkAnnotationsError$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsError);
-  showRenameCurrentDrawingForm$ = this.store.select(annotationsQuery.getShowRenameCurrentDrawingForm);
   isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
   isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
   isAutoAlignComplete$ = this.store.select(annotationsQuery.getIsAutoAlignComplete);
+  isDrawingAlignError$ = this.store.select(annotationsQuery.getIsDrawingAlignError);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -163,36 +174,16 @@ export class AnnotationsFacade {
     private store: Store<AnnotationsPartialState>
   ) {}
 
-  createAnnotationGroup(payload: any) {
-    if (payload) {
-      const groupId = Guid.create().toString();
-      payload.id = groupId;
-    }
-    this.store.dispatch(AnnotationActions.createAnnotationGroup(payload));
+  setCurrentAnnotationGroup(group: AnnotationGroup) {
+    this.store.dispatch(AnnotationActions.setCurrentAnnotationGroup(group));
   }
 
-  updateCurrentAnnotationGroup(partialGroup: Partial<AnnotationGroup>) {
-    this.store.dispatch(AnnotationActions.updateCurrentAnnotationGroup(partialGroup));
+  resetCurrentAnnotationGroup() {
+    this.store.dispatch(AnnotationActions.resetCurrentAnnotationGroup());
   }
 
   updateAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.updateAnnotationGroup(annotationGroup));
-  }
-
-  cancelTakeoff() {
-    this.store.dispatch(AnnotationActions.cancelTakeoff());
-  }
-
-  cancelRun() {
-    this.store.dispatch(AnnotationActions.cancelRun());
-  }
-
-  persistAnnotation(annotation: AnnotationGroup) {
-    this.store.dispatch(AnnotationActions.saveAnnotationGroupSuccess(annotation));
-  }
-
-  resetCurrentTakeoff() {
-    this.store.dispatch(AnnotationActions.resetCurrentTakeoff());
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
@@ -206,7 +197,6 @@ export class AnnotationsFacade {
   deleteAnnotationGroupById(id: string) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
   }
-
   saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup));
   }
@@ -243,10 +233,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotations());
   }
 
-  selectedAnnotationCompanyStyleChanged(styleId: string) {
-    this.store.dispatch(AnnotationActions.annotationCompanyStyleChanged(styleId));
-  }
-
   selectedAnnotationJobStyleChanged(styleId: string) {
     this.store.dispatch(AnnotationActions.annotationJobStyleChanged(styleId));
   }
@@ -263,9 +249,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
   }
 
-  selectedAnnotationPointTextChanged(pointText: string) {
-    this.store.dispatch(AnnotationActions.annotationPointTextChanged(pointText));
-  }
   selectedAnnotationWorkspaceLabelChanged(label: string) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));
   }
@@ -348,10 +331,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds));
   }
 
-  toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm: boolean) {
-    this.store.dispatch(AnnotationActions.toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm));
-  }
-
   pinAnnotationDetailsPanel(isAnnotationDetailsPanelPinned: boolean) {
     this.store.dispatch(AnnotationActions.pinAnnotationDetailsPanel(isAnnotationDetailsPanelPinned));
   }
@@ -381,5 +360,8 @@ export class AnnotationsFacade {
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.store.dispatch(AnnotationActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue));
+  }
+  deleteAnnotationGroupsByItemIds(itemIds: string[]) {
+    this.store.dispatch(AnnotationActions.deleteAnnotationGroupsByItemIds(itemIds));
   }
 }

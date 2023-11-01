@@ -6,7 +6,7 @@ import { ProjectItemDto } from '../models/dto/project-item';
 import { FolderItems } from '../models/dto/folder-items';
 import { ConnectFolderItem } from '../models/dto/connect-folder-item';
 
-export const PROJECTS_FEATURE_KEY = 'projects';
+export const ECUI_PROJECTS_FEATURE_KEY = 'ecui-projects';
 
 /**
  * Interface for the 'Projects' data used in
@@ -36,7 +36,7 @@ export interface ProjectsState {
 }
 
 export interface ProjectsPartialState {
-  readonly [PROJECTS_FEATURE_KEY]: ProjectsState;
+  readonly [ECUI_PROJECTS_FEATURE_KEY]: ProjectsState;
 }
 
 export const initialProjectsState: ProjectsState = {

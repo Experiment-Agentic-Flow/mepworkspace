@@ -67,7 +67,7 @@ export const environment = {
   portalVersionUrl: 'https://stg-analyticsportal.mepdevelopment.net/version.json',
   notificationVersionUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/Service/Health',
-  reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/connected/ping',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:062ccbaf-28de-49ef-9f94-a5c0b5f29e96',
@@ -81,7 +81,7 @@ export const environment = {
 
   // 3rd Party Keys
   gainsightTagKey: 'AP-M7YDAYZDRIWI-2-2',
-  googleAnalyticsKey: 'UA-164176717-2',
+  googleAnalyticsKey: 'G-0YCV9FRF5L',
   logRocketKey: '60xrnx/trimble-analytics-stage',
 
   // Report IDs for Home Components
@@ -110,12 +110,13 @@ export const environment = {
     },
     contractor: {
       sysque: '487e8ae1-413e-46f8-a93c-9d2bd0a5acd2',
-      mepContent: '5939eee7-9c72-47a7-9f85-21d299025448',
-      fabShop: '9ff081fb-f85c-4767-9bd6-2f279025f842'
+      fabShop: '9ff081fb-f85c-4767-9bd6-2f279025f842',
+      accubid: '3ee03f46-24de-4c67-b140-8ea9e349f72b'
     },
     internal: {
       trimbleConstructionContent: '55bcc5d3-1606-4e20-890c-adec04920a0a',
       trimbleComponents: '79dbcd0f-ddb1-48bc-a8ef-dad95f9f2b6f',
+      priceHistory: '74c2b069-e0ef-4e44-9c5c-3d2dd6c81a88',
       accountUtility: '7948db61-c093-4508-a657-fcd29e10511b',
       siteAnalytics: '23ea3b9d-827f-49e1-ba8e-6fd819fa5153',
       loginData: '5d6b24d7-4b18-4b97-a1ef-b1f2dd203b01',
@@ -123,7 +124,8 @@ export const environment = {
       rawContribution: 'cf3bf054-ad7b-4100-9ba5-241fda4a90bc',
       manufacturersGap: 'c96d3c0a-6d9e-4c25-a13e-1b85c4c6ac0d',
       manufacturerSegmentation: '388acf4a-bd33-4b3e-88f0-31733c9e4957',
-      qbr: '7d3c8e6f-586d-40c1-b776-a15c61fa1131'
+      qbr: '7d3c8e6f-586d-40c1-b776-a15c61fa1131',
+      sellerMap: 'be4f9a92-acdf-42d1-be69-c29195d7d744'
     }
   }
 };

@@ -1,12 +1,36 @@
-<div class="pressure-classes" *transloco="let t; read: 'hvacStandards'"
-  [mepSpinner]="isSpinnerVisible$ | async"
-  mepSpinnerSize="medium"
->
-  <div id="pressureClassesDescription">
-    {{ t('standards.pressureClass.description') }}
+<div class="pressure-classes" *transloco="let t; read: 'hvacStandards.standards.shapes'">
+  <div class="shape-label">
+    {{ t('label') }}
   </div>
+  <ng-select
+    [clearable]="false"
+    [searchable]="false"
+    [disabled]="isSelectShapeDisabled"
+    bindLabel="name"
+    bindValue="shape"
+    name="selectShape"
+    id="selectShape"
+    [(ngModel)]="selectedShape"
+  >
+    <ng-option [value]="shape" *ngFor="let shape of shapes">
+      <span id="{{ shape }}">
+        {{ t(shape.toLowerCase()) }}
+      </span>
+    </ng-option>
+  </ng-select>
 
-  <div id="pressureClassesGridContainer" class="mep-grid mep-grid-compact">
-    <mep-grid id="pressureClassesGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true" #mepGrid></mep-grid>
-  </div>
+  <mep-hvac-standards-dimensions
+    id="dimensionsRectangular"
+    [shape]="shapes[0]"
+    *ngIf="selectedShape === shapes[0]"
+    (openPanelEvent)="onPanelOpened()"
+    (closePanelEvent)="onPanelClosed()"
+  ></mep-hvac-standards-dimensions>
+  <mep-hvac-standards-dimensions
+    id="dimensionsRound"
+    [shape]="shapes[1]"
+    *ngIf="selectedShape === shapes[1]"
+    (openPanelEvent)="onPanelOpened()"
+    (closePanelEvent)="onPanelClosed()"
+  ></mep-hvac-standards-dimensions>
 </div>

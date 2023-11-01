@@ -23,17 +23,16 @@
 }
 
 .settings-container {
-    height: 100%;
-    width: 100%;
-    background-color: $col_white;
+  height: 100%;
+  width: 100%;
+  background-color: $col_white;
 }
 
 .settings-content-container {
   display: flex;
   flex-direction: row;
-  height: calc(100vh - 94px);
+  height: calc(100vh - 110px);
   width: 100%;
-
 }
 
 .settings-content-panel {
@@ -41,4 +40,12 @@
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
+
+  #layer-templates-settings {
+    height: 100%;
+    .layer-templates {
+      display: block;
+      height: 100%;
+    }
+  }
 }

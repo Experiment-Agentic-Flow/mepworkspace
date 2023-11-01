@@ -1,7 +1,7 @@
 import { Component } from "@angular/core";
 import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { OrderProjectNameCellTemplateComponent } from "./order-project-name-cell-template.component";
-import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
 import { RouterTestingModule } from "@angular/router/testing";
 
 @Component({
@@ -29,7 +29,7 @@ describe('OrderProjectNameCellTemplateComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule],
-        declarations: [OrderProjectNameCellTemplateComponent, WrapperComponent]
+        declarations: [OrderProjectNameCellTemplateComponent, DxTooltipComponent, WrapperComponent]
       }).compileComponents();
     })
   );

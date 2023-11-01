@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { AltItem, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { AltItemsSearchConfigFactory } from '../../search-config/alt-items-search-config.factory';
 @Component({
   selector: 'mep-add-alternate-item',
@@ -11,7 +11,6 @@ import { AltItemsSearchConfigFactory } from '../../search-config/alt-items-searc
   styleUrls: ['./add-alternate-item.component.scss'],
 })
 export class AddAlternateItemComponent implements OnInit {
-
   breadcrumbList: Breadcrumb[];
   jobRequestDetailsData: PriceRequestDetails;
   contentSearchOptions = new ContentSearchOptions();

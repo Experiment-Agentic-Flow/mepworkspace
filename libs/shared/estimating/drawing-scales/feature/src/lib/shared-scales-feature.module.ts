@@ -19,8 +19,9 @@ import {
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -43,22 +44,16 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     DxNumberBoxModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [ScalesSettingsComponent, NewScaleComponent],
   exports: [ScalesSettingsComponent, NewScaleComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class SharedScalesFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedScalesFeatureModule {}

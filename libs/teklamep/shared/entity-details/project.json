@@ -1,5 +1,6 @@
 {
   "name": "teklamep-shared-entity-details",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/entity-details/src",
   "prefix": "mep",

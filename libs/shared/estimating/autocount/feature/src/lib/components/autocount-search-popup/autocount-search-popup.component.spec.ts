@@ -1,10 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import {
-  DxoTooltipTestDoubleComponent,
-  DxPopupTestDoubleComponent,
-  DxSliderTestDoubleComponent,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   PatternSearchArea,
@@ -13,40 +8,52 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  DxoTooltipTestDoubleComponent,
+  DxPopupTestDoubleComponent,
+  DxSliderTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import {
+  ProviderScope,
+  TranslocoConfig,
+  TranslocoService,
+  TranslocoTestingModule,
+  TRANSLOCO_CONFIG,
+  TRANSLOCO_SCOPE,
+} from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { CropImageService } from '../../application-services/crop-image.service';
-import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
+import { EMPTY, of, Subject } from 'rxjs';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
-import { of } from 'rxjs';
+import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
 
 describe('AutocountSearchPopupComponent', () => {
   let component: AutoCountSearchPopupComponent;
   let fixture: ComponentFixture<AutoCountSearchPopupComponent>;
 
   let autocountFacade: AutocountFacade;
-  let cropImageService: CropImageService;
+  let autocountImageService: AutocountImageService;
+  let translocoService: TranslocoService;
   const dataUrls = ['__test__'];
+  const scopes = [];
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
     autocountFacade.isTranslationLoaded$ = of(false);
 
-    cropImageService = MockService(CropImageService);
-    spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(dataUrls));
+    autocountImageService = MockService(AutocountImageService);
+    spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(dataUrls));
 
-    const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
-      translate(item) {
-        return item;
-      },
+    translocoService = MockService(TranslocoService, {
       config: {
         reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
+      } as TranslocoConfig,
+      langChanges$: EMPTY,
+    });
+    spyOn(translocoService, 'selectTranslate').and.returnValue(of('autoCount.search'));
+    spyOn(translocoService, 'translate').and.callFake((key) => `${key}` as any);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
@@ -57,63 +64,85 @@ describe('AutocountSearchPopupComponent', () => {
         AutoCountSearchPopupComponent,
       ],
       providers: [
+        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TranslocoService, useValue: translocoService },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,
         },
         {
-          provide: CropImageService,
-          useValue: cropImageService,
+          provide: AutocountImageService,
+          useValue: autocountImageService,
         },
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
+    // making sure we don't reuse values from a previous test
+    fixture = undefined;
+    component = undefined;
+  });
+
+  function createComponent() {
     fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+    return component;
+  }
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
   });
 
   describe('constructor', () => {
-    it('should setTranslationLoaded', () => {
+    it('should setTranslationLoaded if selectTranslate emits', () => {
+      const selectTranslateSubject = new Subject<any>();
+      (translocoService.selectTranslate as jasmine.Spy).and.returnValue(selectTranslateSubject);
+
+      expect(autocountFacade.setTranslationLoaded).not.toHaveBeenCalled();
+      createComponent();
+
+      selectTranslateSubject.next('autoCount.search');
       expect(autocountFacade.setTranslationLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it('should lazily load translations for the current feature scope', () => {
+      const expectedScope = { scope: featureScopeName };
+      let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+      translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
+
+      const selectTranslateSpy = (translocoService.selectTranslate as jasmine.Spy).and.returnValue(of(''));
+
+      createComponent();
+
+      expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
     });
 
     it('should call translation if translation is loaded', () => {
       const autoCountFacadeStub = TestBed.inject(AutocountFacade);
       autoCountFacadeStub.isTranslationLoaded$ = of(true);
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      const spy = spyOn(translocoServiceStub, 'translate');
 
-      TestBed.createComponent(AutoCountSearchPopupComponent);
+      createComponent();
 
-      expect(spy).toHaveBeenCalledTimes(3);
+      expect(translocoService.translate).toHaveBeenCalledTimes(3);
     });
 
     it('should not call translation if translation is not loaded', () => {
       const autoCountFacadeStub = TestBed.inject(AutocountFacade);
       autoCountFacadeStub.isTranslationLoaded$ = of(false);
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      const spy = spyOn(translocoServiceStub, 'translate');
 
-      TestBed.createComponent(AutoCountSearchPopupComponent);
+      createComponent();
 
-      expect(spy).not.toHaveBeenCalled();
+      expect(translocoService.translate).not.toHaveBeenCalled();
     });
 
     it('should select default rotation', () => {
       const autoCountFacadeStub = TestBed.inject(AutocountFacade);
       autoCountFacadeStub.isTranslationLoaded$ = of(true);
 
-      fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
-      component = fixture.componentInstance;
+      createComponent();
 
       expect(component.selectedRotation).not.toBeNull();
       expect(component.selectedRotation.value).toEqual('original');
@@ -122,42 +151,61 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('init()', () => {
     it('should call getDataUrls', () => {
+      createComponent();
+
       component.init('', {} as PatternSearchArea, 0);
 
-      expect(cropImageService.getDataUrls).toHaveBeenCalled();
+      expect(autocountImageService.getCroppedImageDataURLs).toHaveBeenCalled();
     });
 
     it('should set image data url', async () => {
+      createComponent();
+
       await component.init('', {} as PatternSearchArea, 0);
 
       expect(component.imgDataURL).toEqual(dataUrls[0]);
     });
 
     it('should set searchInWorkspace = "true" if the search area has the points of workspace', () => {
+      createComponent();
+
       component.init('', { points: [{ x: 1, y: 2 }] } as PatternSearchArea, 0);
+
       expect(component.searchInWorkspace).toBeTruthy();
     });
 
     it('should set searchInWorkspace = "false" if the search area has not the points of workspace', () => {
+      createComponent();
+
       component.init('', {} as PatternSearchArea, 0);
+
       expect(component.searchInWorkspace).toBeFalsy();
     });
 
     describe('is not secondary search', () => {
       it('should set showSearchInWorkspace = "true" if the search area has the points of workspace', () => {
+        createComponent();
+
         component.init('', { points: [{ x: 1, y: 2 }] } as PatternSearchArea, 0);
+
         expect(component.showSearchInWorkspace).toBeTruthy();
       });
 
       it('should set showSearchInWorkspace = "false" if the search area has not the points of workspace', () => {
+        createComponent();
+
         component.init('', {} as PatternSearchArea, 0);
+
         expect(component.showSearchInWorkspace).toBeFalsy();
       });
     });
 
     describe('is secondary search', () => {
       it('should set showSearchInWorkspace = "false"', () => {
+        createComponent();
+
         component.init('', { secondarySearchArea: {} } as PatternSearchArea, 0);
+
         expect(component.showSearchInWorkspace).toBeFalsy();
       });
     });
@@ -227,6 +275,8 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('isSecondary()', () => {
     it('should return true if area has secondary area', () => {
+      createComponent();
+
       component.init(
         '',
         {
@@ -241,6 +291,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should return false if area does NOT have secondary area', () => {
+      createComponent();
+
       component.init(
         '',
         {
@@ -255,6 +307,8 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('search()', () => {
     it('should emit close event without parent search id', () => {
+      createComponent();
+
       component.init(
         '',
         {
@@ -270,6 +324,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should create primary pattern search', () => {
+      createComponent();
+
       component.searchName = 'My Fixture';
       component.selectedConfidence = 65;
 
@@ -301,6 +357,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should create primary pattern search including the points of workspace', () => {
+      createComponent();
+
       component.searchName = 'My Fixture';
       component.selectedConfidence = 65;
 
@@ -309,6 +367,7 @@ describe('AutocountSearchPopupComponent', () => {
         { x: 3, y: 4 },
         { x: 5, y: 6 },
       ];
+
       component.init(
         'test-url',
         {
@@ -343,6 +402,8 @@ describe('AutocountSearchPopupComponent', () => {
       { height: 15, width: 60, expectedDelta: 60 },
     ].forEach((testDouble) =>
       it('should create secondary pattern search and set delta correctly', () => {
+        createComponent();
+
         component.searchName = 'My Fixture';
         component.selectedConfidence = 65;
 
@@ -383,6 +444,8 @@ describe('AutocountSearchPopupComponent', () => {
     );
 
     it('should reset image data url', () => {
+      createComponent();
+
       component.init('', {} as PatternSearchArea, 0);
       component.imgDataURL = '_Test_Image_URL_';
 
@@ -392,6 +455,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should reset name', () => {
+      createComponent();
+
       component.init('', {} as PatternSearchArea, 0);
       component.searchName = 'My Fixture';
 
@@ -404,8 +469,7 @@ describe('AutocountSearchPopupComponent', () => {
       const autoCountFacadeStub = TestBed.inject(AutocountFacade);
       autoCountFacadeStub.isTranslationLoaded$ = of(true);
 
-      fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
-      component = fixture.componentInstance;
+      createComponent();
 
       const searchResult: SearchResult = {
         searchId: '_searchId_',
@@ -453,6 +517,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should set shouldSelectNameInput to false', () => {
+      createComponent();
+
       component.init('', {} as PatternSearchArea, 0);
       component.search();
 
@@ -462,6 +528,8 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('cancel()', () => {
     it('if primary, should emit close event with no id', () => {
+      createComponent();
+
       const closedSpy = spyOn(component.close, 'emit');
 
       component.cancel();
@@ -470,6 +538,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('if secondary, it should emit close event with parent search id', () => {
+      createComponent();
+
       const closedSpy = spyOn(component.close, 'emit');
 
       component.init(
@@ -485,6 +555,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should reset name', () => {
+      createComponent();
+
       component.searchName = 'My Fixture';
 
       component.cancel();
@@ -493,6 +565,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should reset image data url', () => {
+      createComponent();
+
       component.imgDataURL = '_Test_Image_URL_';
 
       component.cancel();
@@ -501,6 +575,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should set shouldSelectNameInput to false', () => {
+      createComponent();
+
       component.cancel();
 
       expect(component.shouldSelectNameInput).toEqual(false);
@@ -509,18 +585,24 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('formatConfidence()', () => {
     it('result should contain %', () => {
+      createComponent();
+
       expect(component.formatConfidence(80)).toEqual('80%');
     });
   });
 
   describe('formatDegrees()', () => {
     it('result should contain degrees char', () => {
+      createComponent();
+
       expect(component.formatDegrees(10)).toEqual('10°');
     });
   });
 
   describe('formatRangeSliderLabel()', () => {
     it('should return "Start" if the value = 0', () => {
+      createComponent();
+
       const value = 0;
       const result = component.formatRangeSliderLabel(value);
 
@@ -528,6 +610,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should return "End" if the value = 360', () => {
+      createComponent();
+
       const value = 360;
       const result = component.formatRangeSliderLabel(value);
 
@@ -535,6 +619,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should return the value as string if value !== 0 or value !==360', () => {
+      createComponent();
+
       const value = 10;
       const result = component.formatRangeSliderLabel(value);
 
@@ -544,6 +630,8 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('editSelection()', () => {
     it('should emit close event without parent search id', () => {
+      createComponent();
+
       component.init(
         '',
         {
@@ -559,6 +647,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('if primary, should emit editSearchArea event without secondary area', () => {
+      createComponent();
+
       spyOn(component.editSearchArea, 'emit');
 
       component.editSelection();
@@ -567,6 +657,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('if secondary, should emit editSearchArea event with secondary area', () => {
+      createComponent();
+
       spyOn(component.editSearchArea, 'emit');
       const secondarySearchArea: SecondarySearchArea = {
         searchId: 'parent-search-id',
@@ -584,6 +676,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should reset image data url', () => {
+      createComponent();
+
       component.imgDataURL = '_Test_Image_URL_';
 
       component.editSelection();
@@ -592,6 +686,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should reset name', () => {
+      createComponent();
+
       component.searchName = 'My Fixture';
 
       component.editSelection();
@@ -602,6 +698,8 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('onChangeRotation()', () => {
     it('should set rotations list for original rotation', () => {
+      createComponent();
+
       component.selectedRotation = { value: 'original', label: 'original' };
       component.onChangeRotation();
 
@@ -610,6 +708,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should set rotations list for cardinal rotation', () => {
+      createComponent();
+
       component.selectedRotation = { value: '90', label: '90' };
       component.onChangeRotation();
 
@@ -618,6 +718,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should set rotations list for custom rotation', fakeAsync(() => {
+      createComponent();
+
       component.selectedRotation = { value: 'custom', label: 'custom' };
       component.customRotationStart = 15;
       component.customRotationEnd = 85;
@@ -633,6 +735,8 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('onChangedInterval()', () => {
     it('should set custom rotation results', fakeAsync(() => {
+      createComponent();
+
       component.selectedRotation = { value: 'custom', label: 'custom' };
       component.customRotationStart = 12;
       component.customRotationEnd = 90;

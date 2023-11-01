@@ -20,9 +20,19 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
-  describe('getAssemblyTtype', () => {
+  describe('getAssemblyCatalog', () => {
+    it('should return the assembly catalog', () => {
+      featureState.contentCatalog = 'Assemblies';
+
+      const result = AssemblyTakeoffSelectors.getAssemblyCatalog(storeState);
+
+      expect(result).toEqual('Assemblies');
+    });
+  });
+
+  describe('getAssemblyType', () => {
     it('should return the assembly type', () => {
-      featureState.assemblyType = AssemblyType.LengthAndCount
+      featureState.assemblyType = AssemblyType.LengthAndCount;
 
       const result = AssemblyTakeoffSelectors.getAssemblyType(storeState);
 
@@ -37,6 +47,26 @@ describe('Assembly Takeoff Selectors', () => {
       const result = AssemblyTakeoffSelectors.getAssemblyItems(storeState);
 
       expect(result).toEqual(items);
+    });
+  });
+
+  describe('getAssemblyCount', () => {
+    it('should return the assembly count', () => {
+      featureState.assemblyCount = 42;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyCount(storeState);
+
+      expect(result).toEqual(42);
+    });
+  });
+
+  describe('getAssemblyLength', () => {
+    it('should return the assembly length', () => {
+      featureState.assemblyLength = 84;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyLength(storeState);
+
+      expect(result).toEqual(84);
     });
   });
 });
