@@ -21,5 +21,6 @@ export interface AssemblyItem {
     size?: string;
     totalQuantity: number;
     unitPrice: number;
+    labor?: number;
   }
   

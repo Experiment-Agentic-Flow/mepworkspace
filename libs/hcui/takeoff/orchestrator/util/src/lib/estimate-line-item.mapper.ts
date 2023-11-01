@@ -40,7 +40,7 @@ const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineIte
   return estimateLineItem.children.map((childItem: EstimateLineItem) => {
     return {
       ...childItem,
-      id: Guid.create().toString(),
+      id: childItem.id ?? Guid.create().toString(),
       drawingId: drawing?.id,
       estimateId: estimateId,
       discountMultiplier: 1,
