@@ -2,6 +2,7 @@
 <div [ngClass]="{'inline' : props.inline}">
   <dx-number-box id="id" #inputField [readOnly]="props.isReadOnly" [min]="props.min" [max]="props.max"
     [height]="props.height" [width]="props.width" class="number-input" [format]="numberFormat"
-    [formControl]="formControl" [formlyAttributes]="field" (onInput)="onInput($event)">
+    [formControl]="formControl" [formlyAttributes]="field" (onInput)="onInput($event)"
+    (onValueChanged)="props.change($event, key)" (onFocusIn)="props.focus(inputField, key)">
   </dx-number-box>
 </div>

@@ -40,6 +40,7 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -83,6 +84,7 @@ export const takeoffRoutes: Route[] = [
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceMepSpinnerModule,
     LivecountMepGridViewsFeatureModule,
+    SharedUserInterfaceMepDynamicFormModule
   ],
   declarations: [
     TakeoffManagerOverviewComponent,

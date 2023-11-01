@@ -41,6 +41,7 @@ import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Guid } from 'guid-typescript';
+import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
 
 @Component({
   selector: 'mep-quantity-takeoff-item-grid',
@@ -91,7 +92,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private toastService: MepToastService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
@@ -307,7 +309,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     const takeoffQuantity: QuantityValue = cell.data[columnName];
     showAnnotation = takeoffQuantity && !!takeoffQuantity.annotationId;
 
-    let isExists = this.gridConfig.getValues(QuantityTakeoffItemType[itemType])?.includes(columnName);
+    let isExists = this.itemTypesQuantitiesMapping[itemType]?.includes(columnName);
     isReadOnlyCell = !isExists || (isExists && showAnnotation);
 
     return [isReadOnlyCell, showAnnotation];
@@ -457,7 +459,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (uniqueItemTypes) {
       let tempCol = [];
       uniqueItemTypes.forEach((itemType) => {
-        let columnNames = this.gridConfig.getValues(QuantityTakeoffItemType[itemType]);
+        let columnNames = this.itemTypesQuantitiesMapping[itemType];
         tempCol.push(...columnNames);
       });
       let result = this.removeDuplicateColumns(tempCol);

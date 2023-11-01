@@ -11,7 +11,7 @@ import { DxNumberBoxModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ColumnNames } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
+import { ColumnNames } from '../../assets/default-data/grid-column-names';
 import { AddTakeoffItemQuantitiesComponent } from './add-takeoff-item-quantities.component';
 import { Guid } from 'guid-typescript';
 
@@ -324,7 +324,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     fixture.detectChanges();
 
     const event = { element: { nativeElement: { id: ColumnNames.count } } };
-    component.quantityFocusIn(event);
+    component.quantityFocusIn(event,"count");
     fixture.detectChanges();
     expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
       ColumnNames.count,
