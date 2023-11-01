@@ -14,6 +14,7 @@
   "deliveryDetails": "Lieferdetails",
   "deliveryMethod": "Delivery Method",
   "delivery": "Delivery",
+  "deliveryPlaceholder": "Select delivery method",
   "pickup": "Pickup",
   "requiredDate": "Erforderlich-bis-Datum",
   "datePlaceholder": "TT.MM.JJJJ",
@@ -234,9 +235,9 @@
   "vendorCode": "Vendor Code",
   "erpJobCode": "ERP Job Code",
   "sameAddress": "Same address as billing",
-  "orderDetailsTab": "Order Details",
+  "orderDetailsTab": "ORDER DETAILS",
   "quoteDetailsTab": "Quote Details",
-  "deliveryDetailsTab": "Delivery Details",
+  "deliveryDetailsTab": "DELIVERY DETAILS",
   "convertToOrder": {
     "buttonLabel": "Convert Quote to Order",
     "noResolutionTooltip": "All changes must be resolved to convert to order",
@@ -252,7 +253,7 @@
   "convertToOrderFailure": "The quote {{number}} was not successfully converted to order",
   "comparisonItem": {
     "title": "Item Comparison",
-    "itemOrigin": "Item Origin",
+    "itemOrigin": "Origin",
     "catalogNumber": "Catalog Number",
     "description": "Description",
     "manufacturer": "Manufacturer",

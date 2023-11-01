@@ -20,9 +20,15 @@
     .dx-dropdowneditor-icon {
       max-height: 28px;
     }
+
     .dx-texteditor-input {
       padding: 2px 9px 8px;
     }
+  }
+
+  .custom-border-theme {
+    border: 1px solid #e0e1e9;
+    border-bottom: 1px solid #6a6e79;
   }
 
   .order-status-select.ng-select .ng-select-container {
@@ -34,8 +40,12 @@
     border-color: white transparent transparent;
   }
 
-  .order-status-select.ng-select.ng-select-opened > .ng-select-container .ng-arrow {
+  .order-status-select.ng-select.ng-select-opened>.ng-select-container .ng-arrow {
     border-color: white transparent;
+  }
+
+  .dx-widget input {
+    color: #464b52;
   }
 }
 
@@ -51,17 +61,26 @@
   .mat-tab-header .mat-tab-label:last-child {
     margin-left: auto;
     justify-content: end;
-    .mat-tab-label-content{
+
+    .mat-tab-label-content {
       color: #252A2E;
     }
   }
+
+  .theme-input {
+    font-size: 12px;
+    border: 1px solid #e0e1e9;
+    border-bottom: 1px solid #6a6e79;
+  }
 }
 
-.order-details-content-container, .delivery-details-header-container {
+.order-details-content-container,
+.delivery-details-header-container {
   margin-top: 16px;
 }
 
-#orderDetailsHeader, #deliveryDetailsHeader {
+#orderDetailsHeader,
+#deliveryDetailsHeader {
   margin-bottom: 5px;
 }
 
@@ -77,7 +96,7 @@
   margin-bottom: 0;
 }
 
-.orders-toolbar{
+.orders-toolbar {
   margin-top: 10px;
   margin-left: 7px;
 }
@@ -136,31 +155,31 @@
   margin-top: 22px;
 }
 
-.margin-right-10{
+.margin-right-10 {
   margin-right: 10px;
 }
 
-.fx-flex-15{
+.fx-flex-15 {
   @include fx-flex-width(15%);
 }
 
-.fx-flex-18{
+.fx-flex-18 {
   @include fx-flex-width(18%);
 }
 
-.fx-flex-19{
+.fx-flex-19 {
   @include fx-flex-width(19%);
 }
 
-.fx-flex-24{
+.fx-flex-24 {
   @include fx-flex-width(24%);
 }
 
-.fx-flex-27{
+.fx-flex-27 {
   @include fx-flex-width(27%);
 }
 
-.fx-flex-28{
+.fx-flex-28 {
   @include fx-flex-width(28%);
 }
 
@@ -256,7 +275,7 @@
   height: 30px !important;
 }
 
-.mat-expansion-panel{
+.mat-expansion-panel {
   box-shadow: none !important;
 }
 
@@ -276,6 +295,6 @@
   margin-bottom: 5px !important;
 }
 
-::ng-deep .mat-expansion-panel-body{
+::ng-deep .mat-expansion-panel-body {
   padding: 0px !important;
 }
