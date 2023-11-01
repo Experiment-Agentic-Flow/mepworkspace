@@ -24,4 +24,5 @@ export interface ContentItem {
   unitPrice: number;
   quantity?: number;
   totalQuantity?: number;
+  labor?: number;
 }
