@@ -35,4 +35,8 @@ export class AssemblyFacade {
   takeoffCommitted() {
     this.store.dispatch(AssemblyAction.takeoffCommitted());
   }
+
+  takeoffSaveChanges() {
+    this.store.dispatch(AssemblyAction.takeoffSaveChanges());
+  }
 }

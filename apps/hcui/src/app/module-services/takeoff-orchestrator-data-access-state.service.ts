@@ -17,6 +17,7 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
   selectedDrawing$: Observable<Drawing>;
   currentAnnotation$: Observable<AnnotationGroup>;
   selectedNodesExtended$: Observable<WbsNodeExtended[]>;
+  selectedAnnotationGroup$
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -32,5 +33,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.selectedNodesExtended$ = this.wbsFacade.selectedNodesExtended$;
+    this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
   }
 }

@@ -22,7 +22,7 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpenForEdit: false,
   })),
-  on(TakeoffPanelAction.panelCommitted, (state) => ({
+  on(TakeoffPanelAction.panelCommitted,TakeoffPanelAction.panelSaveChanges, (state) => ({
     ...state,
     isTakeoffPanelBusy: true,
   })),
