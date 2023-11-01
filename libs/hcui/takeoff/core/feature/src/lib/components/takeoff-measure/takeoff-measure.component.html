@@ -1,5 +1,5 @@
-<form autocomplete="off" [formGroup]="measureForm">
-  <div class="measure-form-container" *transloco="let t; read: 'coreTakeoffFeature.takeoffMeasure'">
+<form autocomplete="off" [formGroup]="measureForm" *transloco="let t; read: 'coreTakeoffFeature.takeoffMeasure'">
+  <div class="measure-form-container">
     <div class="measure-type-div" *ngIf="isMeasureTypeVisible">
       <label class="theme-input-label">{{ t('itemIs') }}</label>
       <ng-select
@@ -82,4 +82,5 @@
       </div>
     </div>
   </div>
+  <label *ngIf="isMeasureTypeReadOnly" class="theme-input-label">{{ t('theseValuesAreLinked') }}</label>
 </form>
