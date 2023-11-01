@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { SplitCanvasFacade } from '@hcworkspace/hcui/split-canvas/data-access';
+import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -69,7 +69,7 @@ describe('GraphicalTakeoffComponent', () => {
   let router: Router;
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
-  let splitCanvasFacade: SplitCanvasFacade;
+  let primaryDrawingFacade: PrimaryDrawingFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -89,8 +89,8 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
-    splitCanvasFacade = MockService(SplitCanvasFacade, {
-      isCanvasDetached$: isCanvasDetachedSubject.asObservable(),
+    primaryDrawingFacade = MockService(PrimaryDrawingFacade, {
+      isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
     });
 
     stateService = MockService(StateService, {
@@ -246,7 +246,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
-        { provide: SplitCanvasFacade, useValue: splitCanvasFacade },
+        { provide: PrimaryDrawingFacade, useValue: primaryDrawingFacade },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
