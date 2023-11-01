@@ -15,21 +15,152 @@
       {{ t('newDrawingList.upload') }}
     </div>
   </div>
-  <div id="container">
-    <div id="addDrawingsContainer" *ngIf="activeTabId === addFromFileTabId">
+  <div id="tabs-container">
+    <ng-container *ngIf="activeTabId === addFromFileTabId">
       <div id="addDrawingsDescription">
         {{ t('newDrawingList.addDrawingsTo') }} <b>{{ selectedEstimateName }}</b
         >{{ t('newDrawingList.canSelectMoreFiles') }}
       </div>
+      <mep-project-files-selector
+        [filesOrFolders]="drawingsFilesOrFolders$ | async"
+        [rootFolderId]="rootFolderId"
+        [fileName]="fileName"
+        [documentManagerRouteLink]="documentManagerRouteLink"
+        (selectionChanged)="onFileSelectionChanged($event)"
+      ></mep-project-files-selector>
+      <div class="add-drawings-modal-buttons">
+        <span id="selected-drawings-counter">
+          {{ (selectedFileIds$ | async).length }} {{ t('newDrawingList.drawingsSelected') }}
+        </span>
+        <button id="add-drawings-cancel" class="theme-button-outline" (click)="cancelAddDrawingsModal()">
+          {{ t('newDrawingList.cancel') }}
+        </button>
+        <button
+          id="add-drawings-confirm"
+          class="theme-button-primary btn-primary"
+          [disabled]="(selectedFileIds$ | async).length < 1"
+          (click)="addDrawings()"
+          *ngIf="activeTabId === addFromFileTabId"
+        >
+          {{ t('newDrawingList.addDrawings') }}
+        </button>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="activeTabId === uploadTabId">
+      <div id="uploadDrawingsDescription">
+        {{ t('newDrawingList.uploadDrawingsTo') }} <b>{{ selectedEstimateName }}</b
+        >{{ t('newDrawingList.afterUploading') }}
+      </div>
+      <div id="uploadContainer">
+        <div class="upload-area" *ngIf="!uploadInProgress">
+          <div
+            id="dropzone-external"
+            class="flex-box"
+            [ngClass]="
+              isDropZoneActive ? ['dx-theme-accent-as-border-color', 'dropzone-active'] : ['dx-theme-border-color']
+            "
+          >
+            <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
+            <div id="dropzone-text" class="flex-box">
+              <span>{{ t('newDrawingList.uploadAreaMessageTop') }}</span>
+              <span>
+                {{ t('newDrawingList.uploadAreaMessageSplit') }}
+                <span class="browse-button">{{ t('newDrawingList.uploadAreaMessageBrowse') }}</span>
+                {{ t('newDrawingList.uploadAreaMessageBottom') }}
+              </span>
+            </div>
+          </div>
+          <dx-file-uploader
+            #fileUploader
+            dialogTrigger="#dropzone-external"
+            dropZone="#dropzone-external"
+            multiple="true"
+            [allowedFileExtensions]="['.pdf', '.png', '.tif', '.tiff', '.jpeg', '.jpg']"
+            [visible]="false"
+            [uploadChunk]="uploadDrawings"
+            chunkSize="524288000"
+            maxFileSize="524288000"
+            (onDropZoneEnter)="onDropZoneEnter($event)"
+            (onDropZoneLeave)="onDropZoneLeave($event)"
+          ></dx-file-uploader>
+        </div>
+        <dx-scroll-view class="scroll-view" [ngClass]="!uploadInProgress ? ['collapse-scroll-view'] : ['']">
+          <div class="upload-status" *ngIf="uploadInProgress">
+            <div class="file-to-upload" *ngFor="let file of filesToUpload">
+              <img
+                *ngIf="file.uploadInProgress"
+                class="uploadInProgressSpinner"
+                src="assets/shared/images/blueSpinner.gif"
+              />
+              <i
+                *ngIf="!file.uploadInProgress && file.uploadSuccessIcon"
+                class="input-check-icon ticons ticons-check_circle upload-icon upload-icon-completed"
+              ></i>
+              <i
+                *ngIf="!file.uploadInProgress && !file.uploadSuccessIcon"
+                class="input-check-icon ticons ticons-cancel upload-icon upload-icon-failed"
+              ></i>
+              <span>
+                {{ file.name }}
+              </span>
+            </div>
+          </div>
+        </dx-scroll-view>
+      </div>
+      <div class="add-drawings-modal-buttons">
+        <button
+          id="add-drawings-cancel"
+          class="theme-button-outline"
+          (click)="cancelAddDrawingsModal()"
+          *ngIf="!uploadMoreEnabled"
+        >
+          {{ t('newDrawingList.cancel') }}
+        </button>
+        <button
+          id="upload-more-drawings"
+          class="theme-button-outline"
+          (click)="addMoreDrawings()"
+          *ngIf="uploadMoreEnabled"
+        >
+          {{ t('newDrawingList.uploadMore') }}
+        </button>
+        <button
+          id="add-drawings-close"
+          class="theme-button-primary btn-primary"
+          (click)="cancelAddDrawingsModal()"
+          *ngIf="uploadMoreEnabled"
+        >
+          {{ t('newDrawingList.close') }}
+        </button>
+      </div>
+    </ng-container>
+  </div>
+  <dx-popup
+    id="not-invited-to-project-dialog"
+    [height]="'auto'"
+    [width]="'550px'"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="true"
+    [showCloseButton]="true"
+    [showTitle]="true"
+    [title]="t('newDrawingList.addDrawingsToNotInvitedProjectWarning.title')"
+    [(visible)]="isNotInvitedToProjectDialogVisible"
+    (onHidden)="toggleNotInvitedToProjectDialog(false)"
+    [wrapperAttr]="{ id: 'not-invited-to-project-dialog-content' }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <div class="dialog-message">
+        {{ t('newDrawingList.addDrawingsToNotInvitedProjectWarning.message') }}
+      </div>
+      <div class="dialog-message">
+        {{ t('newDrawingList.addDrawingsToNotInvitedProjectWarning.disclaimer') }}
+      </div>
+      <div class="dialog-buttons">
+        <button class="theme-button-primary btn-primary" (click)="toggleNotInvitedToProjectDialog(false)">
+          {{ t('newDrawingList.addDrawingsToNotInvitedProjectWarning.OkButtonText') }}
+        </button>
+      </div>
     </div>
-    <div id="uploadContainer" *ngIf="activeTabId === uploadTabId">Content for upload drawings tab</div>
-  </div>
-  <div class="add-drawings-modal-buttons">
-    <button class="theme-button-outline" (click)="cancelAddDrawingsModal()">
-      {{ t('newDrawingList.cancel') }}
-    </button>
-    <button class="theme-button-primary btn-primary">
-      {{ t('newDrawingList.addDrawings') }}
-    </button>
-  </div>
+  </dx-popup>
 </div>

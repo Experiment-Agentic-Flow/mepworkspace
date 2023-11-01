@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
@@ -9,7 +9,7 @@ import { mapTo, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectDetailsResolverService implements Resolve<boolean> {
+export class ProjectDetailsResolverService  {
   constructor(private projectsFacade: SxuiProjectsFacade, private actions$: Actions) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {

@@ -2,10 +2,21 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
+import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import {
+  ClearCreatedEstimate,
+  ClearDeletedEstimate,
+  ClearEstimatesState,
+  ClearUpdatedEstimate,
+  CreateEstimate,
+  DeleteEstimate,
+  LoadEstimates,
+  OpeningCanvasTab,
+  SelectEstimate,
+  UpdateEstimate,
+} from './estimates.actions';
 import { EstimatesPartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate, ClearCreatedEstimate, OpeningCanvasTab } from './estimates.actions';
-import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 
 // DEV: Please sync up with EstimatesFacadeStub (in spec) whenever you change EstimatesFacade
 @Injectable()
@@ -13,7 +24,7 @@ export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
   allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
   error$ = this.store.pipe(select(estimatesQuery.getError));
-  seletedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
+  selectedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
   deletedEstimate$ = this.store.pipe(select(estimatesQuery.getDeletedEstimateId));
   createdEstimate$ = this.store.pipe(select(estimatesQuery.getCreatedEstimateId));
@@ -21,7 +32,7 @@ export class EstimatesFacade {
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
   isCanvasTabOpening$ = this.store.pipe(select(estimatesQuery.getCanvasTabOpening));
 
-  constructor(private store: Store<EstimatesPartialState>) { }
+  constructor(private store: Store<EstimatesPartialState>) {}
 
   loadAll() {
     this.store.dispatch(new LoadEstimates());
@@ -39,19 +50,19 @@ export class EstimatesFacade {
     this.store.dispatch(new DeleteEstimate(id));
   }
 
-  selectEstimate(id: string){
+  selectEstimate(id: string) {
     this.store.dispatch(new SelectEstimate(id));
   }
 
-  clearUpdatedEstimate(){
+  clearUpdatedEstimate() {
     this.store.dispatch(new ClearUpdatedEstimate());
   }
 
-  clearDeletedEstimate(){
+  clearDeletedEstimate() {
     this.store.dispatch(new ClearDeletedEstimate());
   }
 
-  clearEstimatesState(){
+  clearEstimatesState() {
     this.store.dispatch(new ClearEstimatesState());
   }
 

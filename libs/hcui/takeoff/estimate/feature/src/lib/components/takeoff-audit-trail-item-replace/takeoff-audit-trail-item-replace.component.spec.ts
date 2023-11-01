@@ -1,52 +1,29 @@
-import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
-import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ContentChildren,
-  EventEmitter,
-  forwardRef,
-  Input,
-  Output,
-  QueryList,
-  TemplateRef,
-} from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  SliderPanelComponent,
+  SliderPanelTestDoubleComponent,
+} from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
-import { By } from '@angular/platform-browser';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import DataSource from 'devextreme/data/data_source';
-import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
-import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-
-
-
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
+import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
+import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
+import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { cold, getTestScheduler } from 'jasmine-marbles';
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({ template: '', selector: 'mep-content-search' })
@@ -57,6 +34,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
   let component: TakeoffReplaceItemComponent;
   let fixture: ComponentFixture<TakeoffReplaceItemComponent>;
+  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
@@ -67,8 +45,22 @@ describe('TakeoffReplaceItemComponent', () => {
         },
       ]),
       contentProviders$: of([
-        <ContentProvider>{ providerKey: Catalog.BuildingData, contentSearchConfig: { providerKey: Catalog.BuildingData } },
-        <ContentProvider>{ providerKey: Catalog.ItemLibrary, contentSearchConfig: { providerKey: Catalog.ItemLibrary } },
+        <ContentProvider>{
+          providerKey: Catalog.BuildingData,
+          contentSearchConfig: { providerKey: Catalog.BuildingData },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.ItemLibrary,
+          contentSearchConfig: { providerKey: Catalog.ItemLibrary },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.BuildingData,
+          contentSearchConfig: { providerKey: Catalog.BuildingData },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.ItemLibrary,
+          contentSearchConfig: { providerKey: Catalog.ItemLibrary },
+        },
         <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
@@ -76,10 +68,13 @@ describe('TakeoffReplaceItemComponent', () => {
       featureTopazDiscoveryUK$: of(false),
     });
 
+    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
+    customItemsTakeoffFacade.replaceItem$ = new Subject();
+
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-      getDataSourceConfiguration() { },
-      addAssemblyItem() { },
-      replaceEstimateLineItem() { },
+      getDataSourceConfiguration() {},
+      addAssemblyItem() {},
+      replaceEstimateLineItem() {},
       getItemsCount() {
         return EMPTY;
       },
@@ -87,15 +82,15 @@ describe('TakeoffReplaceItemComponent', () => {
 
     const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any>{
       selectedLineItem$: EMPTY,
-      setSelectedLineItem() { },
-      clearSelectedLineItem() { },
-      replaceEstimateLineItem() { },
+      setSelectedLineItem() {},
+      clearSelectedLineItem() {},
+      replaceEstimateLineItem() {},
       isLineItemReplaced$: EMPTY,
       isLineItemError$: EMPTY,
     };
 
     const takeoffContentServiceStub: TakeoffContentService = <any>{
-      prepareContentForTakeoff() { },
+      prepareContentForTakeoff() {},
     };
 
     const mepToastServiceStub = MockService(MepToastService);
@@ -104,7 +99,7 @@ describe('TakeoffReplaceItemComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         TakeoffReplaceItemComponent,
-        SliderPanelMockComponent,
+        SliderPanelTestDoubleComponent,
         MockComponent(TakeoffToolbarComponent),
         mockContentSearchComponent,
         MockComponent(CustomItemGridComponent),
@@ -120,7 +115,8 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
-        { provide: MepToastService, useFactory: () => mepToastServiceStub }
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
+        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     });
   });
@@ -143,13 +139,12 @@ describe('TakeoffReplaceItemComponent', () => {
     let sliderPanelComponent: SliderPanelComponent;
 
     beforeEach(() => {
+      component.isOpen = true;
+      fixture.detectChanges();
+
       sliderPanelComponent = fixture.debugElement
         .query(By.directive(SliderPanelComponent))
         .injector.get(SliderPanelComponent);
-    });
-
-    it('should open slider panel from bottom', () => {
-      expect(sliderPanelComponent.slideDirection).toEqual('bottom');
     });
 
     it('should open slider panel from bottom', () => {
@@ -184,6 +179,8 @@ describe('TakeoffReplaceItemComponent', () => {
   describe('clickOnOutsideOfSliderPanel', () => {
     it('should close the slider panel if user click outside of slider panel', () => {
       spyOn(component.closeReplaceItemSlider, 'emit');
+      component.isOpen = true;
+      fixture.detectChanges();
 
       const assemblyItemSearchContainer = fixture.debugElement.query(By.css('.replace-item-container'))
         .nativeElement as HTMLDivElement;
@@ -194,6 +191,8 @@ describe('TakeoffReplaceItemComponent', () => {
 
     it('should not close the slider panel if user click inside of slider panel', () => {
       spyOn(component.closeReplaceItemSlider, 'emit');
+      component.isOpen = true;
+      fixture.detectChanges();
 
       const sliderPanelComponent = fixture.debugElement.query(By.directive(SliderPanelComponent)).nativeElement;
       sliderPanelComponent.click();
@@ -213,6 +212,7 @@ describe('TakeoffReplaceItemComponent', () => {
         id: 'test',
         itemId: 'test',
       };
+      component.isOpen = true;
       fixture.detectChanges();
       takeoffToolbarComponent = fixture.debugElement
         .query(By.directive(TakeoffToolbarComponent))
@@ -221,6 +221,19 @@ describe('TakeoffReplaceItemComponent', () => {
 
     it('should show the favorites tab', () => {
       expect(takeoffToolbarComponent.showFavoritesTakeoff).toEqual(true);
+    });
+
+    describe('constructor', () => {
+      it('should set the estimate Id', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimateId$ = of('1234');
+        const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+
+        expect(component.estimateId).toEqual('1234');
+      });
     });
 
     it('should not show the audit trail tab', () => {
@@ -263,11 +276,16 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(clearSelectionLineItemSpy).toHaveBeenCalled();
   });
 
-  it('should call setSelectedLineItem with selected custom item and enable the replace button', () => {
+  it('should call setSelectedLineItem with selected custom item and enable the replace button when a custom item is selected', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+    const selectedCustomItems: EstimateLineItem[] = [{ id: '1', sizeString:'size' } as EstimateLineItem];
+    estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: (selectedCustomItems[0]) });
+    estimateTakeoffFacade.setSelectedLineItem = jasmine
+      .createSpy('setSelectedLineItem');
+
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    fixture.componentInstance.isOpen = true;
     fixture.detectChanges();
 
     const takeoffToolbarComponent = fixture.debugElement
@@ -276,12 +294,12 @@ describe('TakeoffReplaceItemComponent', () => {
     takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
     fixture.detectChanges();
 
-    const selectedCustomItems: any = [{ id: 1 }];
     const customItemGridComponent = fixture.debugElement
       .query(By.directive(CustomItemGridComponent))
       .injector.get(CustomItemGridComponent);
 
     customItemGridComponent.selectionChanged.emit(selectedCustomItems);
+    getTestScheduler().flush();
     fixture.detectChanges();
 
     const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
@@ -290,12 +308,45 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(replaceItem.disabled).toEqual(false);
   });
 
+  it('should call setSelectedLineItem with undefined and disable the replace button when a custom item is deselected', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const selectedCustomItems: EstimateLineItem[] = [];
+    estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: (selectedCustomItems[0]) });
+    estimateTakeoffFacade.setSelectedLineItem = jasmine
+      .createSpy('setSelectedLineItem');
+
+
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    fixture.componentInstance.isOpen = true;
+    fixture.detectChanges();
+
+    const takeoffToolbarComponent = fixture.debugElement
+      .query(By.directive(TakeoffToolbarComponent))
+      .injector.get(TakeoffToolbarComponent);
+    takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+    fixture.detectChanges();
+
+    const customItemGridComponent = fixture.debugElement
+      .query(By.directive(CustomItemGridComponent))
+      .injector.get(CustomItemGridComponent);
+
+    customItemGridComponent.selectionChanged.emit(selectedCustomItems);
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
+    expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(undefined);
+    expect(replaceItem.disabled).toEqual(true);
+  });
+
   it('should call setSelectedLineItem with null and disable the replace button when onTakeoffToolbarItemClick is called', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
+    component.isOpen = true;
     fixture.detectChanges();
 
     const toolbarItem: any = { id: 1 };
@@ -305,19 +356,6 @@ describe('TakeoffReplaceItemComponent', () => {
 
     expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
     expect(replaceItem.disabled).toEqual(true);
-  });
-
-  it('constructor should set itemsDataSource', () => {
-    const dataSource: DataSource = <any>{};
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('id');
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
-    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.itemsDataSource).toEqual(dataSource);
   });
 
   it('should set addSearchItem.isVisible on false in constructor', () => {
@@ -360,6 +398,7 @@ describe('TakeoffReplaceItemComponent', () => {
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.componentInstance.isOpen = true;
       const selectedItemSubject = new Subject();
       const searchOptions = <any>{
         api: {
@@ -371,7 +410,7 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.detectChanges();
 
       fixture.componentInstance.onContentSearchReady(searchOptions);
-      selectedItemSubject.next({ data: undefined });
+      selectedItemSubject.next({ data: null });
       fixture.detectChanges();
 
       const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
@@ -517,8 +556,10 @@ describe('TakeoffReplaceItemComponent', () => {
 
       expect(contentService.prepareContentForTakeoff).not.toHaveBeenCalled();
       expect(toastServiceSpy).toHaveBeenCalled();
-      expect(transolocoServiceSpy).toHaveBeenCalledWith('estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError');
-    })
+      expect(transolocoServiceSpy).toHaveBeenCalledWith(
+        'estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError'
+      );
+    });
 
     it('should call prepareContentForTakeoff with the selected item id and provider key when a search result item is defined and the current provider key is not Favorites', () => {
       const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
@@ -564,7 +605,6 @@ describe('TakeoffReplaceItemComponent', () => {
         origin: Origin.Manual,
         priceTotal: 0,
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
 
@@ -575,12 +615,41 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(component.selectedReplacementItem).toEqual(selectedLineItem);
     });
 
+    it('should set the itemToReplace, isOpen and isReplaceOnCustomItem when the customItemFacades repalceItem emits', () => {
+      const selectedLineItem = <any>{
+        id: '345667',
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        sizeString: 'No Size',
+      };
+
+      const estimateTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+      estimateTakeoffFacade.replaceItem$ = of(selectedLineItem);
+      component.ngOnInit();
+
+      expect(component.itemToReplace).toEqual(selectedLineItem);
+      expect(component.isReplaceOnCustomItem).toEqual(true);
+      expect(component.isOpen).toEqual(true);
+    });
+
     [{ sizeString: '' }, { sizeString: null }, { sizeString: undefined }].forEach((sizeString) => {
       it('should enable replace item button when selectedLineItem$ is defined and it does not have sizes', () => {
         const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: sizeString, sizes: [] });
 
         const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        fixture.componentInstance.isOpen = true;
         fixture.detectChanges();
 
         const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
@@ -589,11 +658,25 @@ describe('TakeoffReplaceItemComponent', () => {
       });
     });
 
+    it('should enable replace item button when selectedLineItem$ is defined and sizeString is empty string', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '' });
+
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.componentInstance.isOpen = true;
+      fixture.detectChanges();
+
+      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
+      expect(replaceItem.disabled).toEqual(false);
+    });
+
     it('should enable replace item button when selectedLineItem$ is defined and size is selected', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '2' });
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.componentInstance.isOpen = true;
       fixture.detectChanges();
 
       const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
@@ -625,6 +708,7 @@ describe('TakeoffReplaceItemComponent', () => {
         estimateTakeoffFacade.selectedLineItem$ = of(<any>selectedLineItem);
 
         const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        fixture.componentInstance.isOpen = true;
         fixture.detectChanges();
 
         const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
@@ -667,7 +751,6 @@ describe('TakeoffReplaceItemComponent', () => {
         itemType: 'Count',
         manufacturer: 'manufacturer',
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: '#469 2',
       };
       component.selectedReplacementItem = replacementItem;
@@ -708,7 +791,6 @@ describe('TakeoffReplaceItemComponent', () => {
         origin: Origin.Manual,
         priceTotal: 0,
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
       component.selectedReplacementItem = selectedReplacementItem;
@@ -749,7 +831,6 @@ describe('TakeoffReplaceItemComponent', () => {
         origin: Origin.Manual,
         priceTotal: 0,
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -791,7 +872,6 @@ describe('TakeoffReplaceItemComponent', () => {
         origin: Origin.Manual,
         priceTotal: 0,
         priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         sizeString: 'No Size',
       };
 
@@ -836,6 +916,7 @@ describe('TakeoffReplaceItemComponent', () => {
     it('should display the checkbox when the count of line item is greater than 0', () => {
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
+      component.isOpen = true;
 
       component.itemToReplace = <any>{
         id: '1234',
@@ -854,6 +935,7 @@ describe('TakeoffReplaceItemComponent', () => {
     it('should display text without the checkbox when the count of line item is greater than 0 and is replace on custom item', () => {
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
+      component.isOpen = true;
 
       component.itemToReplace = <any>{
         id: '1234',
@@ -949,6 +1031,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
+    component.isOpen = true;
     component.isTooltipVisible = true;
 
     fixture.detectChanges();

@@ -1,6 +1,15 @@
+import {
+  LayerNode,
+  LayerTemplate,
+  LayerTemplateToCreate,
+  LayerTemplateToUpdate,
+  LayerToImport,
+  LayerTreeResponse,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createAction, props, union } from '@ngrx/store';
-import { LayerNode } from '../models/layerNode';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
+import { LayerNodeChange } from 'libs/shared/estimating/annotation-layers/model/src/lib/models/layerNodeChange';
+
+export const layersEffectsInit = createAction('[Layers][Layer Templates] Init');
 
 export const initializeLayersForest = createAction('[Layers] Initialize Customer Layer Forest');
 
@@ -127,7 +136,123 @@ export const deleteLayerFailure = createAction('[Layers] Delete Layer Failure', 
 
 export const setActiveLayer = createAction('[Layers] Set Active Layer', props<{ layerId: string }>());
 
+//-------LAYER TEMPLATES------
+export const initializeLayerTemplatesForest = createAction(
+  '[LayerTemplates] Initialize Customer Layer Template Forest'
+);
+
+export const initializeLayerTemplatesForestSuccess = createAction(
+  '[LayerTemplates] Initialize Customer Layer Template Forest Success',
+  props<{ forestId: string }>()
+);
+
+export const loadLayerTemplates = createAction(
+  '[LayerTemplates] Load layer templates for customer',
+  props<{ forestId: string }>()
+);
+
+export const loadLayerTemplatesSuccess = createAction(
+  '[LayerTemplates] Load layer templates for customer Success',
+  props<{ layerTemplates: LayerTemplate[] }>()
+);
+
+export const loadLayerTemplatesFailure = createAction(
+  '[LayerTemplates] Load layer templates for customer Failure',
+  props<{ error: any }>()
+);
+
+export const createLayerTemplate = createAction(
+  '[LayerTemplates] Create Layer Template for a customer',
+  props<{
+    layerTemplateToCreate: LayerTemplateToCreate;
+  }>()
+);
+export const createLayerTemplateSuccess = createAction(
+  '[LayerTemplates] Create layer template for a customer with Success',
+  props<{ layerTemplate: LayerTemplate }>()
+);
+export const createLayerTemplateFailure = createAction(
+  '[LayerTemplates] Create layer template for a customer Failure',
+  props<{ error: any }>()
+);
+
+export const loadLayerTemplateLayerNodes = createAction(
+  '[LayerTemplates] Load layer nodes for a layer template',
+  props<{ layerTemplateId: string }>()
+);
+export const loadLayerTemplateLayerNodesSuccess = createAction(
+  '[LayerTemplates] Load layer nodes for a layer template Success',
+  props<{ layerTemplateId: string; layerNodes: LayerNode[] }>()
+);
+export const loadLayerTemplateLayerNodesFailure = createAction(
+  '[LayerTemplates] Load layer nodes for a layer template Failure',
+  props<{ error: any }>()
+);
+
+export const updateLayerTemplate = createAction(
+  '[LayerTemplates] Update Layer Template for a customer',
+  props<{
+    layerTemplateToUpdate: LayerTemplateToUpdate;
+  }>()
+);
+export const updateLayerTemplateSuccess = createAction(
+  '[LayerTemplates] Update layer template for a customer with Success',
+  props<{ layerTemplate: LayerTemplate }>()
+);
+export const updateLayerTemplateFailure = createAction(
+  '[LayerTemplates] Update layer template for a customer Failure',
+  props<{ error: any }>()
+);
+
+export const changeLayerTemplateLayerNodes = createAction(
+  '[LayerTemplates] Change layer nodes for a layer template',
+  props<{ layerTemplateId: string; templateLayerNodesChanges: LayerNodeChange[] }>()
+);
+export const changeLayerTemplateLayerNodesSuccess = createAction(
+  '[LayerTemplates] Change layer nodes for a layer template Success',
+  props<{ layerTemplateId: string; layerNodes: LayerNode[] }>()
+);
+export const changeLayerTemplateLayerNodesFailure = createAction(
+  '[LayerTemplates] Change layer nodes for a layer template Failure',
+  props<{ error: any }>()
+);
+
+export const deleteLayerTemplate = createAction(
+  '[LayerTemplates] Delete Layer Template ',
+  props<{
+    layerTemplateId: string;
+  }>()
+);
+
+export const deleteLayerTemplateSuccess = createAction(
+  '[LayerTemplates] Delete Layer Template Success',
+  props<{ deletedLayerTemplateId: string }>()
+);
+
+export const deleteLayerTemplateFailure = createAction(
+  '[LayerTemplates] Delete Layer Template Failure',
+  props<{ error: any }>()
+);
+
+export const importLayersFromLayerTemplate = createAction(
+  '[Layers] Import Layers From Layer Template',
+  props<{ layersToImport: LayerToImport[] }>()
+);
+export const importLayersFromLayerTemplateSuccess = createAction(
+  '[Layers] Import Layers From Layer Template Success',
+  props<{ importedLayers: LayerNode[] }>()
+);
+
+export const importLayersFromLayerTemplateFailure = createAction(
+  '[Layers] Import Layers From Layer Template Failure',
+  props<{ error: any }>()
+);
+
+export const toggleSaveLayerTemplateDialog = createAction('[LayerTemplates] Toggle create/edit layer template dialog');
+export const toggleImportLayerTemplateDialog = createAction('[LayerTemplates] Toggle import layer template dialog');
+
 const layersActions = union({
+  layersEffectsInit,
   initializeLayersForest,
   initializeLayersForestSuccess,
   initializeLayersForestFailure,
@@ -157,6 +282,23 @@ const layersActions = union({
   bulkUpdateLayerNodesStyles,
   bulkUpdateLayerNodesStylesSuccess,
   bulkUpdateLayerNodesStylesFailure,
+  initializeLayerTemplatesForest,
+  initializeLayerTemplatesForestSuccess,
+  loadLayerTemplates,
+  loadLayerTemplatesSuccess,
+  toggleSaveLayerTemplateDialog,
+  createLayerTemplate,
+  createLayerTemplateSuccess,
+  createLayerTemplateFailure,
+  loadLayerTemplateLayerNodes,
+  loadLayerTemplateLayerNodesSuccess,
+  loadLayerTemplateLayerNodesFailure,
+  updateLayerTemplate,
+  updateLayerTemplateSuccess,
+  updateLayerTemplateFailure,
+  changeLayerTemplateLayerNodes,
+  changeLayerTemplateLayerNodesSuccess,
+  changeLayerTemplateLayerNodesFailure,
 });
 
 export type layersActionsUnion = typeof layersActions;

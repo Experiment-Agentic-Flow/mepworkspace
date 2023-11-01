@@ -1,0 +1,141 @@
+import { Store } from '@ngrx/store';
+import { ModelsService } from './models.service';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ListPSetsResponse } from 'trimble-connect-sdk';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { Models3DConfig } from '../config/models.config';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+
+describe('ModelsService', () => {
+  const models3DConfig: Models3DConfig = <any>{
+    psetsURI: 'https://pset-test.uri.comlibs/',
+  };
+  beforeEach(() => {
+    const store: Store<any> = <any>{
+      select: () => {},
+    };
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        ModelsService,
+        { provide: Store, useFactory: () => store },
+        { provide: Models3DConfig, useFactory: () => models3DConfig },
+      ],
+    });
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(ModelsService);
+    expect(subject).toBeTruthy();
+  });
+
+  describe('getModels', () => {
+    it('should return models', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      subject.loadModels('estimate-id', 'project-id').subscribe((models: ListPSetsResponse) => {
+        expect(models.items.length).toEqual(1);
+      });
+    });
+  });
+
+  describe('createLibrary', () => {
+    it('should create library', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      subject.createLibrary('estimate-id', 'customer-id').subscribe();
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(`${models3DConfig.psetsURI}libs/`);
+      expect(request.request.method).toEqual('POST');
+    });
+  });
+
+  describe('createDefinition', () => {
+    it('should create Definition', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      subject.createDefinition('estimate-id', 'project-id').subscribe();
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(`${models3DConfig.psetsURI}libs/estimate-id/defs`);
+      expect(request.request.method).toEqual('POST');
+    });
+  });
+
+  describe('addOrUpdateModel', () => {
+    it('should add Model', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      let model: Model3D = {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'mode1.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        projectId: 'projectId',
+        customerId: 'customerId',
+        connectFileId: 'connectFileId',
+      };
+      subject.addOrUpdateModel(model).subscribe();
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(
+        `${models3DConfig.psetsURI}psets/${model.id}/${model.projectId}/${model.estimateId}`
+      );
+      expect(request.request.method).toEqual('PATCH');
+    });
+  });
+
+  describe('loadConnectFileThumbnail()', () => {
+    it('should load file thumbnail from Trimble Connect', fakeAsync(() => {
+      const blob: Blob = {} as Blob;
+      const okResponse = new Response(JSON.stringify({}), { status: 200, statusText: 'OK' });
+      spyOn(okResponse, 'blob').and.returnValue(Promise.resolve(blob));
+      spyOn(window, 'fetch').and.resolveTo(okResponse);
+
+      const fileId = 'file-Id';
+      const mockFile = {
+        id: fileId,
+        version: '1.0',
+        thumbnailUrl: ['thumbnail-url'],
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ModelsService = TestBed.inject(ModelsService);
+
+      subject.loadConnectFileThumbnail(fileId);
+
+      const req = httpTestingController.expectOne(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`);
+
+      expect(req.request.method).toBe('GET');
+      expect(req.request.url).toEqual(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`);
+
+      req.flush(mockFile);
+
+      tick();
+
+      expect(window.fetch).toHaveBeenCalledOnceWith('thumbnail-url');
+      expect(okResponse.blob).toHaveBeenCalled();
+    }));
+  });
+
+  describe('deleteModel', () => {
+    it('should delete Model', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      let model: Model3D = {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'mode1.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        projectId: 'projectId',
+        customerId: 'customerId',
+        connectFileId: 'connectFileId',
+      };
+
+      subject.deleteModel(model).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(
+        `${models3DConfig.psetsURI}psets/${model.id}/${model.projectId}/${model.estimateId}`
+      );
+      expect(request.request.method).toEqual('DELETE');
+    });
+  });
+});

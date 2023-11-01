@@ -1,5 +1,41 @@
 @import 'trimbleThemes/theme.scss';
 
+
+.disabled {
+  position: relative;
+  pointer-events: none;
+}
+
+:host .disabled:after {
+  content: " ";
+  pointer-events: none;
+  z-index: 1000;
+  display: block;
+  position: absolute;
+  height: 100%;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(128, 128, 128, 0.8);
+}
+
+.disabled ::ng-deep #assemblyTakeoffPanel{
+  pointer-events: all;
+}
+
+.disabled-pointers {
+
+  pointer-events: none;
+  z-index: 1000;
+  display: block;
+
+  height: 100%;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(128, 128, 128, 0.8);
+}
+
 :host .estimate-takeoff {
   background-color: $col_white;
   height: 100%;
@@ -14,7 +50,7 @@
   }
 
   .takeoff-container {
-    height: calc(100% - 48px);
+    height: calc(100% - 64px);
   }
 }
 

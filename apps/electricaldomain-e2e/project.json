@@ -4,10 +4,6 @@
   "projectType": "application",
   "targets": {
     "e2e": {
-      "executor": "@angular-devkit/build-angular:protractor",
-      "options": {
-        "protractorConfig": "apps/electricaldomain-e2e/protractor.conf.js"
-      },
       "configurations": {
         "production": {
           "devServerTarget": "electricaldomain:serve:production"

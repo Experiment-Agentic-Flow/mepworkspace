@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockDirective, MockService } from 'ng-mocks';

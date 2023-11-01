@@ -43,7 +43,7 @@ export class DistributorPricingEffects {
       ofType(DistributorPricingActions.publishDistributors),
       withLatestFrom(this.distributorPriceFacade.pricingRequestId$),
       switchMap(([action, pricingRequestId]) =>
-        this.distributorPricingService.publishDistributors(pricingRequestId, action.payload).pipe(
+        this.distributorPricingService.publishDistributors(pricingRequestId, action.distributors, action.includeAlternates).pipe(
           map(() => {
             return DistributorPricingActions.publishDistributorsSuccess();
           }),

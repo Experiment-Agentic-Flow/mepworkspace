@@ -6,6 +6,7 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
+import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
@@ -135,6 +136,9 @@ export class ElementSelectorShellComponent implements OnInit {
    * Initializes when layout changes
    */
   initializeWhenLayoutChange() {
+    // reset states and olds errors and warnings
+    this.handlerService.resetErrorsAndWarnings();
+    this.storeError.dispatch(sharedActions.reset());
     this.storeFilters.dispatch(fromESShellAction.resetAll());
     this.isFlowpathSelector =
       (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode) === OpenMode.ForFlowpaths;

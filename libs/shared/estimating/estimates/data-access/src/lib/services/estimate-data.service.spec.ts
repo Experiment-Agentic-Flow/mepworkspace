@@ -85,6 +85,123 @@ describe('EstimateDataService', () => {
     });
   });
 
+  describe('getEstimatesByProjectId', () => {
+    it('should return all estimates by project id from the server', () => {
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
+      const projectId = 'testId';
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const emissions = [];
+      subject.getEstimatesByProjectId(projectId).subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/v2/estimate/' + 'list/' + projectId,
+        method: 'GET',
+      });
+
+      req.flush([<any>{ projectId: projectId }]);
+
+      expect(emissions[0]).toEqual([<any>{ projectId: projectId }]);
+    });
+
+    it('should make a httpClient GET request with "X-Application" in headers', () => {
+      const projectId = 'testId';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
+      config.applicationId = 'test-app-id';
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const emissions = [];
+      subject.getEstimatesByProjectId(projectId).subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/v2/estimate/' + 'list/' + projectId,
+        method: 'GET',
+      });
+
+      expect(req.request.headers.get('X-Application')).toEqual(config.applicationId);
+    });
+
+    it('should make a httpClient GET request with default application id in headers', () => {
+      const projectId = 'testId';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
+      config.applicationId = null;
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const emissions = [];
+      subject.getEstimatesByProjectId(projectId).subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/v2/estimate/' + 'list/' + projectId,
+        method: 'GET',
+      });
+
+      expect(req.request.headers.get('X-Application')).toEqual(subject.defaultApplicationId);
+    });
+  });
+
+  describe('checkEstimatesWithoutAProject', () => {
+    it('should return if there are estimates without project id from the server', () => {
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const emissions = [];
+      subject.checkEstimatesWithoutAProject().subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/v2/estimate/' + 'noProject',
+        method: 'GET',
+      });
+
+      req.flush(true);
+
+      expect(emissions[0]).toEqual(true);
+    });
+
+    it('should make a httpClient GET request with "X-Application" in headers', () => {
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
+      config.applicationId = 'test-app-id';
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const emissions = [];
+      subject.checkEstimatesWithoutAProject().subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/v2/estimate/' + 'noProject',
+        method: 'GET',
+      });
+
+      expect(req.request.headers.get('X-Application')).toEqual(config.applicationId);
+    });
+
+    it('should make a httpClient GET request with default application id in headers', () => {
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
+      config.applicationId = null;
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const emissions = [];
+      subject.checkEstimatesWithoutAProject().subscribe((e) => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimatedata/v2/estimate/' + 'noProject',
+        method: 'GET',
+      });
+
+      expect(req.request.headers.get('X-Application')).toEqual(subject.defaultApplicationId);
+    });
+  });
+
   describe('getEstimate', () => {
     it('should return the specified from the server', () => {
       const testId = 'testId';
@@ -155,7 +272,7 @@ describe('EstimateDataService', () => {
 
   describe('createEstimate', () => {
     it('should create estimate and make a httpClient POST request with correct URL', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(EstimateDataService);
@@ -164,18 +281,18 @@ describe('EstimateDataService', () => {
       subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe((e) => emissions.push(e));
 
       const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/estimate',
+        url: 'http://service/estimatedata/v2/estimate',
         method: 'POST',
       });
       req.flush({ id: 'estimate-id' });
 
       expect(emissions[0]).toEqual({ id: 'estimate-id' });
       expect(req.request.method).toEqual('POST');
-      expect(req.request.url).toEqual(config.estimateDataURI, null);
+      expect(req.request.url).toEqual(config.estimateDataURIV2, null);
     });
 
     it('should make a httpClient POST request with "X-Application" in headers', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
       config.applicationId = 'test-app-id';
       const subject = TestBed.inject(EstimateDataService);
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -184,7 +301,7 @@ describe('EstimateDataService', () => {
       subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe((e) => emissions.push(e));
 
       const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/estimate',
+        url: 'http://service/estimatedata/v2/estimate',
         method: 'POST',
       });
 
@@ -358,6 +475,23 @@ describe('EstimateDataService', () => {
 
       testRequest.flush(expected);
       expect(resultingEstimate).toEqual(expected);
+    });
+  });
+
+  describe('duplicateEstimate', () => {
+    it('should make a httpClient POST request with correct URL to duplicate estimate endpoint', () => {
+      const config = TestBed.inject(EstimatesConfig);
+      config.copyJobOrchestratorURI = 'http://service/copyjoborchestrator';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const estimateId = '112';
+      subject.duplicateEstimate(estimateId).subscribe();
+
+      const requestResult = httpTestingController.expectOne(config.copyJobOrchestratorURI + '/copyjob/duplicate');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(estimateId);
     });
   });
 });

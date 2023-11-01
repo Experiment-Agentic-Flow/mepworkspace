@@ -1,18 +1,16 @@
-import { Inject, Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { Injectable } from '@angular/core';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { AssembliesFeatureConfig } from '../config/assemblies-feature.config';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 @Injectable()
-export class AssembliesGuard implements CanActivate {
+export class AssembliesGuard  {
   constructor(
     private router: Router,
     private stateService: StateService,
-    private assembliesHelper: AssembliesHelper,
-    @Inject(AssembliesFeatureConfig) private assembliesFeatureConfig: AssembliesFeatureConfig
+    private regionsIndustriesHelper: RegionsIndustriesHelper
   ) {}
 
   buildTree(url: string): Observable<UrlTree> {
@@ -23,11 +21,11 @@ export class AssembliesGuard implements CanActivate {
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.stateService.applicationSettings$.pipe(
       switchMap((companySettings) => {
-        const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
+        const regionsIndustries = this.stateService.supportedRegionIndustries;
 
         if (
-          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
-            regionsIndustriesConfig,
+          this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+            regionsIndustries,
             companySettings.region,
             companySettings.selectedIndustries
           )

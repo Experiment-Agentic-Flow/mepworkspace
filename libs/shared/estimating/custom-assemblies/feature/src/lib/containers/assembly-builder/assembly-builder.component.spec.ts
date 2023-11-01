@@ -9,7 +9,7 @@ import {
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
   defaultDialogOptions,

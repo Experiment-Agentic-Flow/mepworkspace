@@ -1,6 +1,16 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep .orders-quotes-outer-wrapper {
+:host ::ng-deep .orders-quotes-container {
+
+  background-color: $col_white;
+  height: calc(100vh - 58px);
+  padding: 16px 16px 0;
+  box-sizing: border-box;
+  background-color: white;
+
+  display: flex;
+  flex-direction: column;
+
   .header {
     font-family: $sans-serif;
     font-style: normal;
@@ -14,6 +24,7 @@
   .header-row {
     padding: 24px 32px;
     background-color: #f1f1f6;
+    border: 1px solid $col_gray_11;
   }
 
   .list-count {
@@ -23,7 +34,30 @@
   }
 }
 
+:host ::ng-deep .mep-grid mep-grid-list {
+  height: 100%;
+}
+
+#quotesAndOrdersListGrid {
+  flex-grow: 1;
+  padding-top: 1px;
+  overflow-y: auto;
+}
+
+:host ::ng-deep .dx-toolbar-items-container {
+  border: 1px solid $col_gray_11;
+}
+
+.countOrders {
+  padding: 8px 0px 8px 0px;
+}
+
 :host ::ng-deep #quotesAndOrdersListGrid {
+  .dx-datagrid-header-panel {
+    border-left: 1px solid $col_gray_11;
+    border-right: 1px solid $col_gray_11;
+  }
+
   .dx-datagrid-text-content {
     font-family: $sans-serif;
     font-style: normal !important;
@@ -53,6 +87,8 @@
   }
 
   .dx-template-wrapper {
+    font-size: $font-size-14;
+
     .dx-header-filter-menu {
       .dx-overlay-content {
         padding-bottom: 16px;
@@ -69,11 +105,11 @@
   }
 
   .dx-header-row td {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid-text-content {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
     color: #464b52;
   }
 
@@ -171,9 +207,9 @@
 }
 
 :host ::ng-deep .quotes-orders-pending .colored-chip {
-  color: #0063A3 !important;
-  background-color: #DCEDF9 !important;
-  border-color: #DCEDF9 !important;
+  color: #0063a3 !important;
+  background-color: #dcedf9 !important;
+  border-color: #dcedf9 !important;
 }
 
 :host ::ng-deep .quotes-orders-declined,

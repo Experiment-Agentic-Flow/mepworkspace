@@ -1,0 +1,51 @@
+<div class="top-spacing theme-form-group" *transloco="let t; read: 'hvacTakeoffFeature.dimensionsComponent'">
+  <div *ngIf="!(isDynamicFormsEnabled$ | async)" id="hvacDimensions">
+    <label class="header-text" [class.theme-input-required-asterisk]="isRequired" data-test-label="hvacDimensions">
+      {{ t('dimensions') }}
+    </label>
+    <form [formGroup]="dimensionsForm">
+      <div class="container">
+        <mep-hvac-dimensions-row formControlName="row1"  
+          label1="W1" 
+          label2="H1"
+          dimension1Min="1"
+          dimension1Max="10000"
+          dimension2Min="1"
+          dimension2Max="10000"
+        ></mep-hvac-dimensions-row>
+        <mep-hvac-dimensions-row formControlName="row2" 
+          label1="W2" 
+          label2="H2"
+          dimension1Min="1"
+          dimension1Max="10000"
+          dimension2Min="1"
+          dimension2Max="10000"
+        ></mep-hvac-dimensions-row>
+        <mep-hvac-dimensions-row formControlName="row3" 
+          label1="L1" 
+          label2="L2"
+          dimension1Min="0"
+          dimension1Max="10000"
+          dimension2Min="0"
+          dimension2Max="10000"
+        ></mep-hvac-dimensions-row>
+        <mep-hvac-dimensions-row formControlName="row4" 
+          label1="A2" 
+          label2="R"
+          dimension1Min="1"
+          dimension1Max="90"
+          dimension2Min="0"
+          dimension2Max="10000"
+        ></mep-hvac-dimensions-row>
+      </div>
+
+      <div *ngIf="hasErrors$ | async" class="text-danger" data-test="name-unique-error" id="errorList">
+        <div *ngFor="let error of (errors$ | async)">
+          {{error}}
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <mep-dynamic-form id="hvacDynamicForm" *ngIf="isDynamicFormsEnabled$ | async" [form]="takeoffForm" [fields]="dynamicFormfields"></mep-dynamic-form>
+</div>

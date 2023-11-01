@@ -1,5 +1,6 @@
 {
   "name": "shared-application-settings-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/application-settings/feature/src",
   "prefix": "mep",

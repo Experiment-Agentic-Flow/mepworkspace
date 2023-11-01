@@ -1,0 +1,33 @@
+{
+  "name": "livecount-quantity-takeoff-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/livecount/quantity-takeoff/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/livecount/quantity-takeoff/data-access/**/*.ts",
+          "libs/livecount/quantity-takeoff/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/livecount/quantity-takeoff/data-access/src/test.ts",
+        "tsConfig": "libs/livecount/quantity-takeoff/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/livecount/quantity-takeoff/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-data-access"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}

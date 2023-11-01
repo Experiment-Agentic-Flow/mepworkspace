@@ -17,9 +17,9 @@ namespace analyticsPortal_e2e.Steps
     private readonly ScenarioContext _scenarioContext;
     private readonly ITestOutputHelper _output;
     private WebDriverManager _webDriverManager;
-    private readonly ModusNavHelper _modusNavHelper;
+    private readonly CANavHelper _modusNavHelper;
     private readonly DataHelper _dataHelper;
-    private readonly ModusPageHelper _modusPageHelper;
+    private readonly CAPageHelper _modusPageHelper;
     private readonly HelpPage _helpPage;
     private string testRole;
     private List<bool> pageLoaded;
@@ -35,8 +35,8 @@ namespace analyticsPortal_e2e.Steps
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
-      _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
-      _modusPageHelper = new ModusPageHelper(_webDriverManager, output);
+      _modusNavHelper = new CANavHelper(_webDriverManager, scenarioContext, output);
+      _modusPageHelper = new CAPageHelper(_webDriverManager, output);
       _helpPage = new HelpPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
       _output = output;
@@ -52,7 +52,7 @@ namespace analyticsPortal_e2e.Steps
     [Given(@"User opens the Help page")]
     public void GivenUserOpensTheHelpPage()
     {
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("medium");
       _modusNavHelper.NavigateToPage("Help");
       if (testRole == "Manufacturer")
         pageLoaded.Add(_modusNavHelper.VerifyPageLoaded("HelpMFG"));

@@ -1,0 +1,33 @@
+{
+  "name": "livecount-mep-grid-views-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/livecount/mep-grid-views/model/src",
+  "prefix": "mep",
+  "tags": ["scope:livecount", "type:model"],
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/livecount/mep-grid-views/model/**/*.ts",
+          "libs/livecount/mep-grid-views/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "outputs": ["{workspaceRoot}/testreports/livecount-mep-grid-views-model"],
+      "options": {
+        "main": "libs/livecount/mep-grid-views/model/src/test.ts",
+        "tsConfig": "libs/livecount/mep-grid-views/model/tsconfig.spec.json",
+        "karmaConfig": "libs/livecount/mep-grid-views/model/karma.conf.js"
+      }
+    },
+    "generators": {
+      "@nx/angular:component": {
+        "style": "scss"
+      }
+    }
+  }
+}

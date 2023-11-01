@@ -1,8 +1,15 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  Drawing,
+  DrawingOverlay,
+  DrawingsSelectionOptions,
+  FILE_TYPE,
+  FOLDER_TYPE,
+  Legend,
+  Page,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -11,11 +18,10 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
-import { ExportService } from '../services/export.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
@@ -33,12 +39,6 @@ import {
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
-  DownloadDrawings,
-  DownloadDrawingsError,
-  DownloadDrawingsSuccess,
-  DownloadDrawingWithAnnotations,
-  DownloadDrawingWithAnnotationsError,
-  DownloadDrawingWithAnnotationsSuccess,
   DrawingCreated,
   DrawingScalesLoadError,
   DrawingsLoaded,
@@ -93,20 +93,18 @@ import {
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
+  SelectDrawing,
+  SetCurrentDrawingsSelection,
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateError,
   UpdateCustomerForDrawingsOfEstimateSuccess,
+  UpdateDrawingOverlay,
+  UpdateDrawingOverlayError,
   UploadDrawing,
   UploadDrawingSuccess,
-  DownloadDrawingOverlay,
-  DownloadDrawingOverlaySuccess,
-  DownloadDrawingOverlayError,
-  DownloadMultipleDrawingOverlays,
-  DownloadMultipleDrawingOverlaysSuccess,
-  DownloadMultipleDrawingOverlaysError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -119,19 +117,25 @@ describe('DrawingsEffects', () => {
   let trimbleNotificationsService: TrimbleNotificationsService;
   let stateService: StateService;
   let isometricScaleServiceStub: IsometricScalesService;
-  let exportService: ExportService;
   let spyResult: any;
-  let drawingsFacadeStub = {
-    allDrawings$: of([
-      { id: 'drawing-1', order: 1 },
-      { id: 'drawing-2', order: 2 },
-      { id: 'drawing-3', order: 3 },
-    ] as any),
-    selectedId$: of(),
-    drawingOverlays$: of([]),
-  };
+  let drawingsFacadeStub: DrawingsFacade;
 
   beforeEach(() => {
+    drawingsFacadeStub = MockService(DrawingsFacade, {
+      currentDrawings$: of([
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[]),
+      allDrawings$: of([
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[]),
+      selectedId$: EMPTY,
+      drawingOverlays$: of([]),
+    });
+
     const scalesServiceStub = <any>{
       getScalesForTenant() {},
       saveScale() {},
@@ -142,7 +146,6 @@ describe('DrawingsEffects', () => {
     stateService.isNoDrawingRequired$ = of(true);
 
     drawingsService = MockService(DrawingsService);
-    exportService = MockService(ExportService);
     const toastServiceStub = MockService(ToastService);
 
     trimbleConversionService = MockService(TrimbleConversionService);
@@ -192,7 +195,6 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: ExportService, useFactory: () => exportService },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
@@ -525,7 +527,9 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsService, 'saveDocumentToConvert').and.callFake(() => {
         return of({} as UploadDocument);
       });
-      actions$ = hot('-a-|', { a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id') });
+      actions$ = hot('-a-|', {
+        a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id'),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
@@ -538,7 +542,9 @@ describe('DrawingsEffects', () => {
 
     it('should dispatch SaveDocumentToConvertError on error', () => {
       spyOn(drawingsService, 'saveDocumentToConvert').and.returnValue(cold('#', {}, 'sad thing'));
-      actions$ = hot('-a-|', { a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id') });
+      actions$ = hot('-a-|', {
+        a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id'),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
@@ -1488,56 +1494,6 @@ describe('DrawingsEffects', () => {
     });
   });
 
-  describe('downloadDrawings$', () => {
-    it('should emit the DownloadDrawingsSuccess action', () => {
-      const exportServiceStub = TestBed.inject(ExportService);
-      actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
-      spyOn(exportServiceStub, 'exportDrawings').and.returnValue(of({} as any));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsSuccess() }));
-    });
-
-    it('should throw error and emit the error action', () => {
-      const exportServiceStub = TestBed.inject(ExportService);
-      actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
-      spyOn(exportServiceStub, 'exportDrawings').and.returnValue(throwError(''));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsError() }));
-    });
-  });
-
-  describe('downloadActiveDrawing$', () => {
-    it('should emit the DownloadActiveDrawingSuccess action', () => {
-      const exportServiceStub = TestBed.inject(ExportService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'success');
-      actions$ = hot('-a', {
-        a: new DownloadDrawingWithAnnotations('drawing-id', [{ id: 'annotation-group-id' } as AnnotationGroup]),
-      });
-      spyOn(exportServiceStub, 'exportDrawingWithAnnotations').and.returnValue(of({} as any));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(
-        hot('-a', { a: new DownloadDrawingWithAnnotationsSuccess() })
-      );
-      expect(toastSpy).toHaveBeenCalled();
-    });
-
-    it('should throw error and emit the DownloadActiveDrawingError action', () => {
-      const exportServiceStub = TestBed.inject(ExportService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
-      actions$ = hot('-a', {
-        a: new DownloadDrawingWithAnnotations('drawing-id', [{ id: 'annotation-group-id' } as AnnotationGroup]),
-      });
-      spyOn(exportServiceStub, 'exportDrawingWithAnnotations').and.returnValue(throwError(''));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(
-        hot('-a', { a: new DownloadDrawingWithAnnotationsError() })
-      );
-      expect(toastSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('restoreDrawing$', () => {
     it('should dispatch RestoreDrawingSuccess on success', () => {
       spyOn(drawingsService, 'restoreDrawing').and.callFake(() => {
@@ -1606,6 +1562,15 @@ describe('DrawingsEffects', () => {
         })
       );
     });
+
+    it('should not emit if no drawings', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.selectedId$ = of('drawing-1');
+      actions$ = hot('a', { a: new NextDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.nextDrawing$).toBeObservable(hot('-', {}));
+    });
   });
 
   describe('previousDrawing$', () => {
@@ -1629,6 +1594,27 @@ describe('DrawingsEffects', () => {
       expect(drawingsEffects.previousDrawing$).toBeObservable(
         hot('a', {
           a: new PreviousDrawingSuccess('drawing-3'),
+        })
+      );
+    });
+
+    it('should not emit if no drawings', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.selectedId$ = of('drawing-1');
+      actions$ = hot('a', { a: new PreviousDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.previousDrawing$).toBeObservable(hot('-', {}));
+    });
+
+    it('should return the first drawing from the list if selected drawing is not from the drawings list', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.selectedId$ = of('drawing-not-from-list');
+      actions$ = hot('a', { a: new PreviousDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.previousDrawing$).toBeObservable(
+        hot('a', {
+          a: new PreviousDrawingSuccess('drawing-1'),
         })
       );
     });
@@ -1685,6 +1671,33 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: new ReplaceDrawingOverlay(mockOverlay) });
 
       expect(subject.replaceDrawingOverlay$).toBeObservable(hot('a', { a: new ReplaceDrawingOverlayError(expected) }));
+    });
+  });
+
+  describe('updateDrawingOverlay$', () => {
+    it('should call updateDrawingOverlay()', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const saveSpy = spyOn(drawingService, 'updateDrawingOverlay').and.returnValue(cold('a|', {}));
+      actions$ = hot('a', { a: new UpdateDrawingOverlay(mockOverlay) });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.updateDrawingOverlay$.subscribe();
+      getTestScheduler().flush();
+
+      expect(saveSpy).toHaveBeenCalledWith(mockOverlay);
+      expect(subject.updateDrawingOverlay$).toBeObservable(hot('-'));
+    });
+
+    it('should handle errors by returning a UpdateDrawingOverlayError action and notify the user', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const expected = 'error saving drawing scales';
+      drawingService.updateDrawingOverlay = () => throwError(expected);
+
+      actions$ = hot('a', { a: new UpdateDrawingOverlay(mockOverlay) });
+
+      expect(subject.updateDrawingOverlay$).toBeObservable(hot('a', { a: new UpdateDrawingOverlayError(expected) }));
     });
   });
 
@@ -1747,91 +1760,184 @@ describe('DrawingsEffects', () => {
     });
   });
 
-  describe('downloadDrawingOverlay$', () => {
-    it('should call the service to download the drawing overlay and emit a DownloadDrawingOverlaySuccess action on success', () => {
-      const mockOverlay = <any>{
-        name: 'test-overlay',
-        id: 'test-id'
-      };
-
-      actions$ = hot('a', { a: new DownloadDrawingOverlay(mockOverlay) });
-
-      const exportServiceStub = TestBed.inject(ExportService);
-      spyOn(exportServiceStub, 'exportOverlay').and.returnValue(cold('a|', {}));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingOverlay$).toBeObservable(
-        hot('a', { a: new DownloadDrawingOverlaySuccess() })
-      );
-
-      expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
-    });
-
-    it('should emit a DownloadDrawingOverlayError action on failure', () => {
-      const mockOverlay = <any>{
-        name: 'test-overlay',
-        id: 'test-id'
-      };
-
-      actions$ = hot('a', { a: new DownloadDrawingOverlay(mockOverlay) });
-
-      const exportServiceStub = TestBed.inject(ExportService);
-      spyOn(exportServiceStub, 'exportOverlay').and.returnValue(throwError('error'));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingOverlay$).toBeObservable(hot('a', { a: new DownloadDrawingOverlayError('error') }));
-
-      expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
-    });
-  });
-
-  describe('downloadMultipleDrawingOverlays$', () => {
-    it('should call the service to download the drawing overlays and emit a DownloadMultipleDrawingOverlaysSuccess action on success', () => {
-      const mockOverlays = <any>[
+  describe('changeSelectedFolderWhenSelectedDrawingIsChanged$', () => {
+    it('should not emit an action when current drawings selection is all folders', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<Drawing>{ id: 'drawing1', connectFileId: 'file-id-1' });
+      drawingsFacade.currentDrawingsSelection$ = of({ type: DrawingsSelectionOptions.all });
+      drawingsFacade.drawingsFilesAndFolders$ = of([
         {
-          name: 'test-overlay',
-          id: 'test-id'
+          id: 'folder-id-1',
+          name: 'Folder1',
+          parentId: 'rootId',
+          type: FOLDER_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
         },
         {
-          name: 'test-overlay-2',
-          id: 'test-id-2'
-        }
-      ];
+          id: 'file-id-1',
+          name: 'File1',
+          parentId: 'folder-id-1',
+          type: FILE_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
+        },
+      ]);
 
-      actions$ = hot('a', { a: new DownloadMultipleDrawingOverlays(mockOverlays) });
-
-      const exportServiceStub = TestBed.inject(ExportService);
-      spyOn(exportServiceStub, 'exportMultipleOverlays').and.returnValue(cold('a|', {}));
+      actions$ = hot('-a', { a: new SelectDrawing('drawing1') });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadMultipleDrawingOverlays$).toBeObservable(
-        hot('a', { a: new DownloadMultipleDrawingOverlaysSuccess() })
-      );
 
-      expect(exportServiceStub.exportMultipleOverlays).toHaveBeenCalledWith(mockOverlays);
+      expect(subject.changeSelectedFolderWhenSelectedDrawingIsChanged$).toBeObservable(hot('-'));
     });
 
-    it('should emit a DownloadMultipleDrawingOverlaysError action on failure', () => {
-      const mockOverlays = <any>[
+    it('should emit set unmanaged folder when newly selected drawing does not have connect file id', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<Drawing>{ id: 'drawing1', connectFileId: undefined });
+      drawingsFacade.currentDrawingsSelection$ = of({
+        type: DrawingsSelectionOptions.folder,
+        name: 'Folder 1',
+        id: 'folder-id-1',
+      });
+      drawingsFacade.drawingsFilesAndFolders$ = of([
         {
-          name: 'test-overlay',
-          id: 'test-id'
+          id: 'folder-id-1',
+          name: 'Folder1',
+          parentId: 'rootId',
+          type: FOLDER_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
         },
         {
-          name: 'test-overlay-2',
-          id: 'test-id-2'
-        }
-      ];
+          id: 'file-id-1',
+          name: 'File1',
+          parentId: 'folder-id-1',
+          type: FILE_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
+        },
+      ]);
 
-      actions$ = hot('a', { a: new DownloadMultipleDrawingOverlays(mockOverlays) });
-
-      const exportServiceStub = TestBed.inject(ExportService);
-      spyOn(exportServiceStub, 'exportMultipleOverlays').and.returnValue(throwError('error'));
+      actions$ = hot('-a', { a: new SelectDrawing('drawing1') });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadMultipleDrawingOverlays$).toBeObservable(hot('a', { a: new DownloadMultipleDrawingOverlaysError('error') }));
 
-      expect(exportServiceStub.exportMultipleOverlays).toHaveBeenCalledWith(mockOverlays);
+      expect(subject.changeSelectedFolderWhenSelectedDrawingIsChanged$).toBeObservable(
+        hot('-a', { a: new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }) })
+      );
+    });
+
+    it('should emit set current folder when newly selected drawing is managed', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<Drawing>{ id: 'drawing1', connectFileId: 'file-id-1' });
+      drawingsFacade.currentDrawingsSelection$ = of({
+        type: DrawingsSelectionOptions.folder,
+        name: 'Folder 2',
+        id: 'folder-id-2',
+      });
+      drawingsFacade.drawingsFilesAndFolders$ = of([
+        {
+          id: 'folder-id-1',
+          name: 'Folder1',
+          parentId: 'rootId',
+          type: FOLDER_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
+        },
+        {
+          id: 'file-id-1',
+          name: 'File1',
+          parentId: 'folder-id-1',
+          type: FILE_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
+        },
+        {
+          id: 'folder-id-2',
+          name: 'Folder2',
+          parentId: 'rootId',
+          type: FOLDER_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
+        },
+        {
+          id: 'file-id-2',
+          name: 'File2',
+          parentId: 'folder-id-2',
+          type: FILE_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
+        },
+      ]);
+
+      actions$ = hot('-a', { a: new SelectDrawing('drawing1') });
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.changeSelectedFolderWhenSelectedDrawingIsChanged$).toBeObservable(
+        hot('-a', {
+          a: new SetCurrentDrawingsSelection({
+            type: DrawingsSelectionOptions.folder,
+            name: 'Folder1',
+            id: 'folder-id-1',
+          }),
+        })
+      );
+    });
+
+    it('should emit set unmanaged folder when newly selected drawing is in root folder, therefore considered unmanaged', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<Drawing>{ id: 'drawing1', connectFileId: 'file-id-1' });
+      drawingsFacade.currentDrawingsSelection$ = of({
+        type: DrawingsSelectionOptions.folder,
+        name: 'Folder 2',
+        id: 'folder-id-2',
+      });
+      drawingsFacade.drawingsFilesAndFolders$ = of([
+        {
+          id: 'file-id-1',
+          name: 'File1',
+          parentId: undefined,
+          type: FILE_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
+        },
+        {
+          id: 'folder-id-2',
+          name: 'Folder2',
+          parentId: 'rootId',
+          type: FOLDER_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
+        },
+        {
+          id: 'file-id-2',
+          name: 'File2',
+          parentId: 'folder-id-2',
+          type: FILE_TYPE,
+          selected: false,
+          icon: undefined,
+          expanded: false,
+        },
+      ]);
+
+      actions$ = hot('-a', { a: new SelectDrawing('drawing1') });
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.changeSelectedFolderWhenSelectedDrawingIsChanged$).toBeObservable(
+        hot('-a', { a: new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }) })
+      );
     });
   });
 });

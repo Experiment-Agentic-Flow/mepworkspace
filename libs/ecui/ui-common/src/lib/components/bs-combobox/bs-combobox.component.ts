@@ -49,6 +49,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   @Input() usedByFlexGrid = false;
 
   @Input() editable = false;
+  @Input("text") set set_text(value: string) {
+    this.editText = value;
+  }
+
   editText = "";
   @Output() editTextChanged = new EventEmitter<string>();
 
@@ -130,7 +134,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     this.iconClass = 'combo-icon';
     this.useTemplate = this.itemTemplate !== undefined;
   //  this._selectedItem = undefined;
-    this.editText = "";
+    //this.editText = "";
     //DW: TEST
     //this.hasError = !this.selectedItem
   }
@@ -325,6 +329,19 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   // }
 
   onClickEditableText(event: MouseEvent) {
+    this.focused = true;
+    this.skipBlur = true;
+    if ( ! this.editable)
+      this.expand();
+    setTimeout(() => {
+      const input = document.getElementById(this.id + "TextInput");
+      if (input) {
+        input.focus();
+      }
+    }, 1);
+  }
+
+  onClickRightIcon(event: MouseEvent) {
     this.focused = true;
     this.skipBlur = true;
     this.expand();

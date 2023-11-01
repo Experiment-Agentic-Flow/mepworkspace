@@ -86,6 +86,7 @@ export const initialErrorState: ErrorState = {
  */
 const errorsReducer = createReducer(
   initialErrorState,
+  on(SharedActions.reset, (state):ErrorState => initialErrorState), 
   on(
     SharedActions.displayError,
     (state, { newError }): ErrorState => ({

@@ -10,7 +10,7 @@
 
   <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <div class="details-container">
-      <mep-sxui-order-details
+      <mep-sxui-order-details class="order-detail"
         (syncOrderValidationChnaged)="onSyncOrderValidationChanged($event)"
         (detailsChanged)="onOrderDetailsChanged($event)"
         (validationChanged)="onOrderDetailsValidationChanged($event)"

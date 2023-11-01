@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { ContentSearchAdapter, SearchParams, SearchResults } from '@hcworkspace/shared/content-search/data-access';
+import {
+  ContentSearchAdapter,
+  SearchParams,
+  SearchResults,
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';

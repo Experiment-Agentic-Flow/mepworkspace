@@ -3,6 +3,7 @@ import { MyDistributor } from '@hcworkspace/shared/content/distributor/managemen
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateOrdersRequest, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 
 export abstract class StateService {
   abstract applicationName: string;
@@ -16,12 +17,14 @@ export abstract class StateService {
   abstract isCreateOrdersSuccess$: Observable<any>;
   abstract isCreateOrdersFailure$: Observable<any>;
   abstract isDigitalOrdersEnabled$: Observable<boolean>;
+  abstract isSendToERPEnabled$: Observable<boolean>;
   abstract orderSummaries$: Observable<Paginated<OrderSummaryResponse>>;
   abstract isCreateBomEnabled$: Observable<boolean>;
   abstract projectInfo$: Observable<ProjectInfo>;
+  abstract address$: Observable<AddressResponse>;
 
   abstract loadMyDistributors();
-  abstract loadOrderSummariesByProjectId(projectId: string);
+  abstract loadOrderSummariesByProjectId(projectId: string, pageNumber: number, pageSize: number);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
   abstract createOrders(createOrdersRequest: CreateOrdersRequest);
 }

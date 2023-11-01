@@ -1,4 +1,3 @@
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -131,48 +130,6 @@ describe('ItemManagerComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    describe('"Favorites" sidebar link', () => {
-      it('should be shown', () => {
-        const fixture = TestBed.createComponent(ItemManagerComponent);
-        const component = fixture.componentInstance;
-
-        const stateService = TestBed.inject(StateService);
-        stateService.accessCraftTableEnabled$ = of(false);
-
-        fixture.detectChanges();
-
-        expect(component.navDataItems.length).toEqual(2);
-        expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
-        expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
-      });
-
-      [
-        {
-          expected: true,
-          accessCraftTableEnabled: true,
-        },
-        {
-          expected: false,
-          accessCraftTableEnabled: false,
-        },
-      ].forEach((testCase) =>
-        it('should be added assemblies link when accessCraftTableEnabled is true region is US or CA and industry is Electrical', () => {
-          const fixture = TestBed.createComponent(ItemManagerComponent);
-          const component = fixture.componentInstance;
-          const stateService = TestBed.inject(StateService);
-          stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
-
-          fixture.detectChanges();
-
-          expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
-          expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
-          expect(component.navDataItems.some((item) => item.path === '/assemblies')).toEqual(testCase.expected);
-        })
-      );
-    });
-  });
-
   describe('onActivate', () => {
     let fixture;
     let component;
@@ -219,38 +176,6 @@ describe('ItemManagerComponent', () => {
     });
   });
 
-  describe('isItemListActive', () => {
-    it('should set mep-toolbar items using active component toolbarItems', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
-      component.isItemListActive = true;
-
-      fixture.detectChanges();
-
-      const toolbarMock = fixture.debugElement
-        .query(By.directive(MepToolBarComponentMock))
-        .injector.get(MepToolBarComponentMock);
-      expect(toolbarMock.toolbarItems).toEqual([{ id: '123456' }]);
-    });
-  });
-
-  describe('isFavoritesActive', () => {
-    it('should set mep-toolbar items using active component toolbarItems', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
-      component.isFavoritesActive = true;
-
-      fixture.detectChanges();
-
-      const toolbarMock = fixture.debugElement
-        .query(By.directive(MepToolBarComponentMock))
-        .injector.get(MepToolBarComponentMock);
-      expect(toolbarMock.toolbarItems).toEqual([{ id: '123456' }]);
-    });
-  });
-
   describe('Add New Button', () => {
     it('should be hidden when the active area is Item Lists', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
@@ -289,38 +214,6 @@ describe('ItemManagerComponent', () => {
       expect(addNewDropDown).toBeNull();
     });
 
-    it('should NOT show the nav sidebar when the active area is Item List', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{ addItem() {} };
-      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
-      component.isItemListActive = true;
-
-      const navSidebar = fixture.debugElement.nativeElement.querySelector('#itemMgrNavSidebar');
-      expect(navSidebar).toBeNull();
-    });
-
-    it('should call addItem on the active component when clicked and the active area is Favorite Lists', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{
-        clearSelectedItem() {},
-        addItem: jasmine.createSpy('addItem'),
-        toolbarItems: [{ id: '123456' }],
-      };
-      component.isFavoritesActive = true;
-
-      fixture.detectChanges();
-
-      const actionToolBar = fixture.debugElement.query(By.css('#actionToolBar'));
-      actionToolBar.triggerEventHandler('actionItemClicked', 'create');
-      expect(component.activeComponent.addItem).toHaveBeenCalled();
-    });
-
     it('should call addItem on the active component with the list option "folder"', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
@@ -331,7 +224,6 @@ describe('ItemManagerComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical],
       } as CompanySettings);
-      stateService.accessCraftTableEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -362,7 +254,6 @@ describe('ItemManagerComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical],
       } as CompanySettings);
-      stateService.accessCraftTableEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -495,48 +386,5 @@ describe('ItemManagerComponent', () => {
       expect(itemManagerFacadeStub.setSelectedItem).not.toHaveBeenCalled();
       expect(component.activeComponent.clearSelectedItem).not.toHaveBeenCalled();
     }));
-  });
-
-  describe('onActionItemClicked()', () => {
-    it('should call addNewClicked() if action is create', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const addSpy = spyOn(component, 'addNewClicked');
-
-      component.onActionItemClicked('create');
-
-      expect(addSpy).toHaveBeenCalled();
-    });
-
-    it('should call editButtonClick() if action is edit', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const editSpy = spyOn(component, 'editButtonClick');
-
-      component.onActionItemClicked('edit');
-
-      expect(editSpy).toHaveBeenCalled();
-    });
-
-    it('should call deleteButtonClick() if action is delete', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const deleteSpy = spyOn(component, 'deleteButtonClick');
-
-      component.onActionItemClicked('delete');
-
-      expect(deleteSpy).toHaveBeenCalled();
-    });
-
-    it('should call importFiles in the active component  if action is importList', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{ importFiles() {} };
-      const importSpy = spyOn(component.activeComponent, 'importFiles');
-
-      component.onActionItemClicked('importList');
-
-      expect(importSpy).toHaveBeenCalled();
-    });
   });
 });

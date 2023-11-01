@@ -5,11 +5,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { Worksheet, Workbook } from 'exceljs';
 import { BomWorksheet } from './bom-worksheet';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { BomSheetTemplate, DrawingsSheetTemplate } from '../../../models/estimate-export-sheet.model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Bom } from '../../../models/bom.model';
-import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
+import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('BomWorksheet', () => {
   beforeEach(() => {
@@ -42,7 +40,14 @@ describe('BomWorksheet', () => {
         createdDate: new Date('20/1/2020'),
         currency: 'USD',
       };
-      const bomData = bomWorksheet.getBomData(pricedItemList, estimate);
+
+      const closeoutState: CloseoutState = <any>{
+        breakdown: {
+          globalFactors: [1]
+        }
+      };
+
+      const bomData = bomWorksheet.getBomData(pricedItemList, closeoutState, estimate);
       const expectedBomData = <any>{
         itemType: 'test',
         size: 'sizeTest',
@@ -55,77 +60,20 @@ describe('BomWorksheet', () => {
 
   describe('export', () => {
     it('should update BOM worksheet with BOM information', () => {
-      const estimate = <any>{ region: 'US', id: '1' };
-      const bomData: BomSheetTemplate = {
-        itemType: {
-          values: ['test', 'itemTypeTestValue'],
-          translatedHeader: 'Item type',
-          removableColumnForRegion: ['CH'],
-        },
-        catalogNumber: {
-          values: ['test', 'catalogNumberTestValue'],
-          translatedHeader: 'Catalog Number',
-        },
-        itemDescription: {
-          values: ['test', 'itemDescriptionTestValue'],
-          translatedHeader: 'Item Description',
-        },
-        size: {
-          values: ['test', 'sizeTestValue'],
-          translatedHeader: 'Size',
-          removableColumnForRegion: ['CH'],
-        },
-        manufacturer: {
-          values: ['test', 'manufacturerTestValue'],
-          translatedHeader: 'Manufacturer',
-        },
-        vendor: {
-          values: ['test', 'vendorTestValue'],
-          translatedHeader: 'Vendor',
-        },
-        quantity: {
-          values: ['test', 'quantityTestValue'],
-          translatedHeader: 'Quantity',
-        },
-        price: {
-          values: ['test', 'priceTestValue'],
-          translatedHeader: 'Price',
-        },
-        discountMultiplier: {
-          values: ['test', 'discountMultiplierTestValue'],
-          translatedHeader: 'Discount Multiplier',
-        },
-        netPrice: {
-          values: ['test', 'netPriceTestValue'],
-          translatedHeader: 'Net Price',
-        },
-        priceUnit: {
-          values: ['test', 'priceUnitTestValue'],
-          translatedHeader: 'Price Unit',
-        },
-        laborUnit: {
-          values: ['test', 'priceLaborUnitTestValue'],
-          translatedHeader: 'Labor Unit',
-        },
-        labor: {
-          values: ['test', 'laborTestValue'],
-          translatedHeader: 'Labor',
-        },
-        totalPrice: {
-          values: ['test', 'totalPriceTestValue'],
-          translatedHeader: 'Total Price',
-        },
-        totalLabor: {
-          values: ['test', 'totalLaborTestValue'],
-          translatedHeader: 'Total Labor',
-        },
+      const estimate = <any>{ region: 'US', id: '1', currency: '$' };
+
+      const closeoutState: CloseoutState = <any>{
+        breakdown: {
+          globalFactors: [{ globalFactor: 1.1}]
+        }
       };
+
       const bomList: Bom[] = [
         {
           itemType: 'testTestTesttestTestTesttestTestTest',
           catalogNumber: 'testTestTesttestTestTesttestTestTest',
-          itemDescription: 'testTestTesttestTestTesttestTestTest',
-          size: 'testTestTesttestTestTesttestTestTest',
+          itemDescription: 'Description row 1',
+          size: 'size row 1',
           manufacturer: 'testTestTesttestTestTesttestTestTest',
           supplier: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
@@ -135,68 +83,54 @@ describe('BomWorksheet', () => {
           priceQuantity: 1,
           laborQuantity: 1,
           labor: 1,
-          totalPrice: 1,
-          totalLabor: 1,
+          totalPrice: 105.56,
+          totalLabor: 1.1234,
         },
         {
           itemType: 'test',
           catalogNumber: 'test',
-          itemDescription: 'test',
-          size: 'test',
+          itemDescription: 'Description row 2',
+          size: 'size row 2',
           manufacturer: 'test',
           supplier: 'test',
-          quantity: 1,
+          quantity: 2,
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
           priceQuantity: 1,
           laborQuantity: 1,
           labor: 1,
-          totalPrice: 1,
-          totalLabor: 1,
+          totalPrice: 2898.45,
+          totalLabor: 2.25648,
         },
       ];
      
       const workbook: Workbook = new Workbook();
       const worksheet: Worksheet = workbook.addWorksheet('BOM');
-      const fakeWorkBook = {
-        getWorksheet(worksheetName) {
-          return worksheet;
-        },
-      };
-
-      spyOn(fakeWorkBook,"getWorksheet").and.returnValue(worksheet);
 
       const bomWorksheet = TestBed.inject(BomWorksheet);
 
-      spyOn(bomWorksheet, 'getBomData').and.returnValue(bomData);
+      bomWorksheet.export(workbook, bomList, closeoutState, estimate);
 
-      bomWorksheet.export(fakeWorkBook, bomList, estimate);
-
-
-      expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('BOM')
       expect(worksheet).toBeTruthy();
-      expect(worksheet.getCell('A1').value).toEqual(bomData.itemDescription.translatedHeader);
-      expect(worksheet.getCell('B1').value).toEqual(bomData.quantity.translatedHeader);
-      expect(worksheet.getCell('C1').value).toEqual(bomData.totalPrice.translatedHeader);
-      expect(worksheet.getCell('D1').value).toEqual(bomData.totalLabor.translatedHeader);
+      expect(worksheet.getCell('A1').value).toEqual('en.estimateExport.bom.itemDescription');
+      expect(worksheet.getCell('B1').value).toEqual('en.estimateExport.bom.size');
+      expect(worksheet.getCell('C1').value).toEqual('en.estimateExport.bom.quantity');
+      expect(worksheet.getCell('D1').value).toEqual('en.estimateExport.bom.totalPrice ($)');
+      expect(worksheet.getCell('E1').value).toEqual('en.estimateExport.bom.totalLabor (en.estimateExport.bom.hrs)');
       expect(worksheet.name).toEqual('en.estimateExport.bom.bomSheet');
 
-      let i = 0;
-      worksheet.eachRow((row, rowNumber) => {
-        const itemDescriptionCell = worksheet.getCell('A' + rowNumber);
-        const quantityCell = worksheet.getCell('B' + rowNumber);
-        const totalPriceCell = worksheet.getCell('C' + rowNumber);
-        const totalLaborCell = worksheet.getCell('D' + rowNumber);
-        if (rowNumber > 1) {
-          expect(itemDescriptionCell.value).toEqual(bomData.itemDescription.values[i]);
-          expect(quantityCell.value).toEqual(bomData.quantity.values[i]);
-          expect(totalPriceCell.value).toEqual(bomData.totalPrice.values[i]);
-          expect(totalLaborCell.value).toEqual(bomData.totalLabor.values[i]);
+      expect(worksheet.getCell('A2').value).toEqual('Description row 1');
+      expect(worksheet.getCell('B2').value).toEqual('size row 1');
+      expect(worksheet.getCell('C2').value).toEqual('1.00');
+      expect(worksheet.getCell('D2').value).toEqual('105.56');
+      expect(worksheet.getCell('E2').value).toEqual('1.236');
 
-          ++i;
-        }
-      });
-    });
+      expect(worksheet.getCell('A3').value).toEqual('Description row 2');
+      expect(worksheet.getCell('B3').value).toEqual('size row 2');
+      expect(worksheet.getCell('C3').value).toEqual('2.00');
+      expect(worksheet.getCell('D3').value).toEqual('2,898.45');
+      expect(worksheet.getCell('E3').value).toEqual('2.482');
+     });
   });
 });

@@ -19,7 +19,6 @@ export const environment = {
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff',
   batchTakeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/batchtakeoff',
-  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://dev-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries',
@@ -70,8 +69,7 @@ export const environment = {
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
-  systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
-  autocountURI: 'https://dev-services.trimbleplatform.ninja/autocount',
+  patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket in dev, uncomment the below line
@@ -92,10 +90,8 @@ export const environment = {
   features: {
     addersElevation: false,
     settings: true,
-    drawingLegend: true,
     symbolPoints: false,
-    manualCountTool: true,
-    lengthTool: true,
+    layerTemplates: false,
     autoCountTool: false,
     automateTakeoffTool: false,
     createJobs: false,
@@ -104,11 +100,8 @@ export const environment = {
     multiPageRuns: true,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
-    renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off,
-    organizeDrawings: false,
+    useLicenseV4: LicenseV4Using.On,
   },
 };
 ///log rocket account: vasistan account

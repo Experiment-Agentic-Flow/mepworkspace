@@ -62,6 +62,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public noAds = false;
   public regionalSelectAll = true;
   public missingCountyMessage = false;
+  public maxCatalogKeys = 30000;
+  public maxCatalogKeysMessage = false;
 
 
   constructor(
@@ -230,7 +232,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     //initial population of existing trigger selection and date range
     if (this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
       this.alertForm.controls['start'].disable();
-      this.alertForm.get('start').patchValue([null, null]);
+      //this.alertForm.get('start').patchValue(['', '']);
       this.dateRangeRequired = false;
       this.alertForm.controls['start'].disable();
     }
@@ -559,7 +561,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
     else{
       this.alertForm.controls['start'].disable();
-      this.alertForm.get('start').patchValue([null, null]);
+      //this.alertForm.get('start').patchValue(['', '']);
       this.dateRangeRequired = false;
     }
 
@@ -628,6 +630,10 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       return false;
     }
 
+    if (this.maxCatalogKeysMessage) {
+      return true;
+    }
+
     return ((vals.selectedAds.length < 1) &&
             (vals.catalogNumbers.length < 1)) ||
             this.missingCountyMessage;
@@ -649,6 +655,25 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
           this.missingCountyMessage = true;
         }
     });
+  }
+
+
+/**
+ * check for catalog items > 30,000
+ *
+ * @param maxed
+ * @memberof AlertSetupComponent
+ */
+  maxedCatalogKeys() {
+    if (this.catalogsSelected === 'All') {
+      this.maxCatalogKeysMessage = false;
+    }
+    else if(this.alertForm.value.catalogNumbers.length > this.maxCatalogKeys){
+      this.maxCatalogKeysMessage = true;
+    }
+    else {
+      this.maxCatalogKeysMessage = false;
+    }
   }
 
 
@@ -954,6 +979,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   }
 
   removeCatalog() {
+    this.maxedCatalogKeys();
+
     if(this.largeSelectAll){
       // setting to empty strings allows "All Selected" card to show without any selection.
       this.alertForm.patchValue({
@@ -1014,6 +1041,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.alertForm.patchValue({
       counties: this.selectedStates
     });
+    this.missingCountyMessage = false;
   }
 
   removeState(selection){

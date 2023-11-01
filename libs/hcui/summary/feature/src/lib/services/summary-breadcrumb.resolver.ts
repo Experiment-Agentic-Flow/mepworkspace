@@ -1,17 +1,17 @@
 import { Injectable, Inject } from "@angular/core";
-import { ActivatedRouteSnapshot, Resolve } from "@angular/router";
+import { ActivatedRouteSnapshot } from "@angular/router";
 import { BreadcrumbData } from "@hcworkspace/hcui/shared/ui";
 import { TRANSLOCO_SCOPE, TranslocoService, ProviderScope } from "@ngneat/transloco";
 import { combineLatest, zip } from "rxjs";
 import { map, switchMap, take } from "rxjs/operators";
 import { ProjectNameBreadcrumbResolver, EstimateNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
-import { scopeName } from "../transloco.scope";
+import { featureScopeName } from "../transloco.scope";
 import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({
     providedIn: 'any',
 })
-export class SummaryBreadcrumbResolver implements Resolve<BreadcrumbData[]>
+export class SummaryBreadcrumbResolver
 {
     breadcrumbsData: BreadcrumbData[] = [];
     constructor(
@@ -27,7 +27,7 @@ export class SummaryBreadcrumbResolver implements Resolve<BreadcrumbData[]>
         const keys = breadcrumbInformation?.map(b => b.key);
 
         const result$ = combineLatest([
-            this.projectResolver.resolve(),
+            this.projectResolver.resolve(route),
             this.estimateNameBreadCrumb.resolve()
         ]).pipe(
             take(1),
@@ -38,7 +38,7 @@ export class SummaryBreadcrumbResolver implements Resolve<BreadcrumbData[]>
             switchMap(() => {
                 let translatedKeys = [];
                 keys.forEach((key) => {
-                    translatedKeys.push(this.translocoService.selectTranslate(key, {}, this.scopes.find(x => x.scope === scopeName)).pipe(
+                    translatedKeys.push(this.translocoService.selectTranslate(key, {}, this.scopes.find(x => x.scope === featureScopeName)).pipe(
                         map((translatedValue) => {
                             return { key: key, translatedKey: translatedValue }
                         })

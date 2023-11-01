@@ -1,0 +1,75 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ConnectFileOrFolderItem, DrawingsSelectionOptions, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { DrawingFolderOptionsComponent } from '../drawings-folder-options/drawings-folder-options.component';
+import { ConnectDrawingsDropdownFoldersComponent } from './connect-drawings-folders-dropdown.component';
+
+describe('ConnectDrawingsDropdownComponent', () => {
+  let component: ConnectDrawingsDropdownFoldersComponent;
+  let fixture: ComponentFixture<ConnectDrawingsDropdownFoldersComponent>;
+  let stateService: StateService;
+  let drawingsFacade: DrawingsFacade;
+
+  beforeEach(async () => {
+    drawingsFacade = MockService(DrawingsFacade);
+    spyOnAllFunctions(drawingsFacade);
+    stateService = MockService(StateService, {
+      getFilesAndFolders: () => {},
+    });
+    spyOnAllFunctions(stateService);
+
+    spyOn(console, 'log');
+
+    drawingsFacade.currentDrawingsSelection$ = of({ type: DrawingsSelectionOptions.folder, id: 'folder-id-1', name: 'folder1' });
+
+    await TestBed.configureTestingModule({
+      declarations: [
+        ConnectDrawingsDropdownFoldersComponent,
+        MockComponent(DrawingFolderOptionsComponent),
+        MockComponent(DxDropDownBoxComponent),
+        MockComponent(DxTextBoxComponent),
+      ],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: StateService, useValue: stateService },
+      ],
+    }).compileComponents();
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(ConnectDrawingsDropdownFoldersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  describe('ngOnInit', () => {
+    it('should start fetching files and folders from server', () => {
+      createComponent();
+
+      expect(stateService.getFilesAndFolders).toHaveBeenCalled();
+    });
+  });
+
+  describe('closeDropdown', () => {
+    it('should close dropdown', () => {
+      createComponent();
+      component.dropDownBox = {
+        instance: {
+          close: jasmine.createSpy('close'),
+        },
+      } as any;
+
+      component.closeDropdown();
+
+      expect(component.dropDownBox.instance.close).toHaveBeenCalled();
+    });
+  });
+});

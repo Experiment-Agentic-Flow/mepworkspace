@@ -3,20 +3,18 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Workbook } from 'exceljs';
-import { from, Observable, Subject } from 'rxjs';
+import { combineLatest, from, Observable, Subject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Bom } from '../models/bom.model';
 import { saveAs } from 'file-saver';
 import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { PricedItem, PricedItemViewModel } from '@hcworkspace/hcui/summary/data-access';
-import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '../aplication-services/state.service';
 import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
-import { takeUntil } from 'rxjs/operators';
+import { filter, switchMap, take, takeUntil } from 'rxjs/operators';
 import {OldEstimateExportService } from './old-estimate-export.service';
 
 type fileSaverType = { saveAs: Function };
@@ -33,14 +31,14 @@ export class EstimateExportService {
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryCalculationsService: SummaryCalculationsService,
     private stateService: StateService,
     private oldEstimateExportService: OldEstimateExportService
   ) {
     this.stateService.featureImproveFinalPricing$.pipe(takeUntil(this.unsubscribe$))
-    .subscribe(featureImproveFinalPricing => this.improveFinalPricing = featureImproveFinalPricing);
+    .subscribe(featureImproveFinalPricing => {
+      this.improveFinalPricing = featureImproveFinalPricing
+    });
    }
-
  
   getExcelTemplate(): Observable<Blob> {
     if (!this.improveFinalPricing){
@@ -57,74 +55,37 @@ export class EstimateExportService {
     estimate: Estimate,
     allDrawings: Drawing[],
     bomList: Bom[]
-  ): Observable<ArrayBuffer> {
+  ): Observable<any> {
     if (!this.improveFinalPricing){
       return this.oldEstimateExportService.exportEstimate(resource, closeoutState, estimate, allDrawings, bomList);
     }
     else{
-      const workbook: Workbook = new Workbook();
-      const arrayBuffer = new Response(resource).arrayBuffer();
-      return from(
-        arrayBuffer
-          .then((data) => workbook.xlsx.load(data))
-          .then(() => {
-            new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutState, estimate);
-            new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
-            new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, estimate);
-            
-            return workbook.xlsx.writeBuffer();
-          })
-      );
+      this.stateService.loadSubcontractors();
+      this.stateService.loadEquipment();
+      this.stateService.loadGeneralExpense();
+      return combineLatest([this.stateService.closeoutState$, this.stateService.loadedSub$, this.stateService.loadedEquipment$, this.stateService.loadedGeneralExpense$])
+      .pipe(
+        filter(([closeoutStateReloaded, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),
+        take(1),
+        switchMap(([closeoutStateReloaded]) => {
+        const workbook: Workbook = new Workbook();
+        const arrayBuffer = new Response(resource).arrayBuffer();
+        return from(
+          arrayBuffer
+            .then((data) => workbook.xlsx.load(data))
+            .then(() => {
+              new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutStateReloaded, estimate);
+              new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
+              new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, closeoutStateReloaded, estimate);
+              
+              return workbook.xlsx.writeBuffer();
+            })
+        );
+      }))
     }
   }
 
-  private itemRollUp = (items: PricedItem[]) => {
-    const keys = ['fittingId', 'size'];
-    const modelMap: { [key: string]: PricedItemViewModel } = {};
-    items.forEach((item) => {
-      const mapKey = keys.reduce((key, rollUpKey) => (key += item[rollUpKey]), '');
-      modelMap[mapKey] = modelMap[mapKey] || new PricedItemViewModel();
-      modelMap[mapKey].addItem(item);
-    });
-    return Object.values(modelMap);
-  };
-
-  getBomListSummaryV1(pricedItems: PricedItem[]): Bom[] {
-    const pricedItemList: PricedItemViewModel[] = this.itemRollUp(pricedItems);
-    let bomList: Bom[];
-    bomList = pricedItemList.map((pricedItem) => {
-      const bom: Bom = {
-        itemType: pricedItem.itemType,
-        catalogNumber: pricedItem.catalogueNumber,
-        itemDescription: pricedItem.itemDescription,
-        size: pricedItem.size,
-        manufacturer: pricedItem.manufacturer,
-        supplier: pricedItem.vendor,
-        quantity: pricedItem.quantity,
-        price: pricedItem.price,
-        discountMultiplier: pricedItem.pricePerUnit != 0 ? pricedItem.discountMultiplier : null, //using "!=" because pricePerUnit is a string property
-        netPrice: pricedItem.netPrice,
-        priceQuantity: parseFloat(pricedItem.pricePerUnit),
-        laborQuantity: parseFloat(pricedItem.pricePerUnit),
-        labor: pricedItem.laborHours,
-        totalPrice: this.summaryCalculationsService.calculateTotalPrice(
-          pricedItem.quantity,
-          pricedItem.netPrice,
-          pricedItem.pricePerUnit
-        ),
-        totalLabor: this.summaryCalculationsService.calculateTotalLaborHours(
-          pricedItem.laborHours,
-          pricedItem.laborFactor,
-          pricedItem.quantity,
-          pricedItem.pricePerUnit
-        ),
-      };
-      return bom;
-    });
-    return bomList;
-  }
-
-  getBomListSummaryV2(estimateLineItems: EstimateLineItem[]): Bom[] {
+  getBomListSummary(estimateLineItems: EstimateLineItem[]): Bom[] {
     let bomList: Bom[];
     bomList = estimateLineItems.map((estimateLineItem) => {
       const bom: Bom = {
@@ -149,9 +110,16 @@ export class EstimateExportService {
     return bomList;
   }
 
-  downloadEstimateReport(data: ArrayBuffer, type: string) {
+  downloadEstimateReport(data: ArrayBuffer, type: string, projectName: string, estimateName: string) {
     const blob = new Blob([data], { type: type });
-    const fileName = this.translocoService.translate('estimateExport.finalPricing.estimateExport');
+    var fileName;
+    if(this.improveFinalPricing){
+      fileName = projectName + ' - ' + estimateName;
+      fileName = fileName.replace(/([^a-z0-9\- _.])/gi, '_'); // Only allow characters valid across operating systems, replace illegal chars with _
+    }
+    else {
+      fileName = this.translocoService.translate('estimateExport.finalPricing.estimateExport');
+    }
     this.fileSaver.saveAs(blob, fileName);
   }
 

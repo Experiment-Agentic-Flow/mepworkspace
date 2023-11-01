@@ -2,7 +2,7 @@ using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.TestData.CustomItems;
+using hcui_e2e.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
@@ -24,22 +24,24 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
 
-    private Content count_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
-    private CustomItemsData countAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[4];
-    private CustomItemsData cusLengthOnlyAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[6];
-    private CustomItemsData cusLnCAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[5];
-    private CustomItemsData cusLnCAssembly_02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[7];
-    private CustomItemsData cusLnCAssembly_03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[3];
-    private CustomItemsData cusLnCAssembly_04 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[8];
-    private CustomItemsData cusLnCAssembly_05 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[9];
-    private CustomItemsData cusLengthOnlyAssembly_02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[10];
-    private CustomItemsData cusLnCAssembly_06 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[11];
-    private Content length_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
-    private Content length_Assembly_02 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
-    private Content lncAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
-    private Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    private Content naElecContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    private Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private EstimateLineItemData count_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
+    private EstimateLineItemData countAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[3];
+    private EstimateLineItemData cusLengthOnlyAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[5];
+    private EstimateLineItemData cusLnCAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[4];
+    private EstimateLineItemData cusLnCAssembly_02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[6];
+    private EstimateLineItemData cusLnCAssembly_03 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[2];
+    private EstimateLineItemData cusLnCAssembly_04 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[7];
+    private EstimateLineItemData cusLnCAssembly_05 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[8];
+    private EstimateLineItemData cusLengthOnlyAssembly_02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[9];
+    private EstimateLineItemData cusLnCAssembly_06 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[10];
+    private EstimateLineItemData _lengthAndCountAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[12];
+    private EstimateLineItemData _lengthAndCountAssembly02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[13];
+    private EstimateLineItemData length_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
+    private EstimateLineItemData length_Assembly_02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
+    private EstimateLineItemData lncAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
+    private EstimateLineItemData naElecAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+    private EstimateLineItemData naElecContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
+    private EstimateLineItemData naElecTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private string quantity = "  10  ";
 
     public TradeService_CustomAssembly_TakeOff_Steps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
@@ -53,7 +55,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
-    [Then(@"the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom count only Assembly by adding a Count based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomCountOnlyAssemblyByAddingACountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
@@ -132,6 +133,26 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_03, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the length and count Assembly")]
+    public void ThenTheAuditTrailGridContainsTheLengthAndCountAssembly()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the custom length and count Assembly")]
+    public void ThenTheAuditTrailGridContainsTheCustomLengthAndCountAssembly()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountAssembly02, 0);
 
       _projectHelper.DeleteAllProjects();
     }

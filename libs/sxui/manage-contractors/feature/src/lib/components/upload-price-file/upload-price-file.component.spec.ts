@@ -4,10 +4,21 @@ import { MockService } from 'ng-mocks';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 import { of, EMPTY } from 'rxjs';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Directive, Input } from '@angular/core';
+import { DxPopupModule } from 'devextreme-angular';
 
 describe('UploadPriceFileComponent', () => {
   let component: UploadPriceFileComponent;
   let fixture: ComponentFixture<UploadPriceFileComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   const mockData: Contractor = {
     branch: 'Branch Name',
@@ -52,9 +63,16 @@ describe('UploadPriceFileComponent', () => {
     uploadPriceData$: EMPTY,
   });
     TestBed.configureTestingModule({
-      declarations: [ UploadPriceFileComponent ],
-      imports: [],
-      providers:[{ provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub }]
+      declarations: [ UploadPriceFileComponent, DxTemplateStubDirective ],
+      imports: [
+        DxPopupModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
+      providers:[
+        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(UploadPriceFileComponent);
@@ -215,7 +233,7 @@ fixture.detectChanges();
 
   it(`should disable upload button`, () => {
     const fixture = TestBed.createComponent(UploadPriceFileComponent);
-    const component = fixture.componentInstance; 
+    const component = fixture.componentInstance;
     component.uploadedFile = [];
     component.selectedPrice = null;
       spyOn(component, 'disabledUploadButton').and.callThrough();

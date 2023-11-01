@@ -10,13 +10,6 @@ import {
   Origin,
   PartViewModel,
 } from '@hcworkspace/hcui/item-manager/data-access';
-import {
-  createToolbarItem,
-  defaultCreateToolbarItem,
-  defaultDeleteToolbarItem,
-  defaultEditToolbarItem,
-  MEPToolbarItem,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
@@ -106,8 +99,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.materialsList$ = this.itemManagerFacade.materialsList$;
     this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;
     this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
-
-    this.setToolbarItems();
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -128,26 +119,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
         this.populateNavItems(folderInfo);
         this.isDataLoaded = true;
       });
-  }
-
-  setToolbarItems() {
-    this.toolbarItems = [
-      createToolbarItem({
-        ...defaultDeleteToolbarItem,
-        tooltipText: this.translocoService.translate('itemManagerFeature.itemManager.delete'),
-        disableItem$: this.menuItemDisabled$,
-      }),
-      createToolbarItem({
-        ...defaultEditToolbarItem,
-        tooltipText: this.translocoService.translate('itemManagerFeature.itemManager.edit'),
-        disableItem$: this.menuItemDisabled$,
-      }),
-      createToolbarItem({
-        ...defaultCreateToolbarItem,
-        disableItem$: of(false),
-        text: this.translocoService.translate('itemManagerFeature.itemManager.createItem'),
-      }),
-    ] as MEPToolbarItem[];
   }
 
   calculateQuantityIsValue = (rowData): string => {
@@ -176,8 +147,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
         name: breadCrumbData.parentFolders[i].name,
         path:
           i == breadCrumbData.parentFolders.length - 1
-            ? '/mycontent/'
-            : '/mycontent/' + breadCrumbData.parentFolders[i].id, // Path to root uses base path instead of id path
+            ? '/mycontent/item-library/'
+            : '/mycontent/item-library/folders/' + breadCrumbData.parentFolders[i].id, // Path to root uses base path instead of id path
       });
     }
 

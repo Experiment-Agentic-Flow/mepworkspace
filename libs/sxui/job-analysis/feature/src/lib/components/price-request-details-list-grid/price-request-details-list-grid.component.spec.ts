@@ -1,11 +1,15 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { PriceRequestDetailsListGridComponent } from './price-request-details-list-grid.component';
 import { DxTreeListComponent } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { using } from 'jasmine-test-cases';
+import { AltCellTemplateComponent } from './templates/alt-cell-template.component';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+
 describe('PriceRequestDetailsListGridComponent', () => {
   let component: PriceRequestDetailsListGridComponent;
   let fixture: ComponentFixture<PriceRequestDetailsListGridComponent>;
@@ -26,17 +30,26 @@ describe('PriceRequestDetailsListGridComponent', () => {
       },
     ],
   };
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(waitForAsync(() => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       isCrossReferencePopUpVisible$: of(false),
     });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [PriceRequestDetailsListGridComponent ],
+      declarations: [PriceRequestDetailsListGridComponent, DxTemplateStubDirective, MockComponent(AltCellTemplateComponent), MockComponent(MepBreadcrumbComponent) ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
     fixture = TestBed.createComponent(PriceRequestDetailsListGridComponent);
     component = fixture.componentInstance;

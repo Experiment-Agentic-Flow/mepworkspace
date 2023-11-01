@@ -36,6 +36,7 @@ export class DiscoveryContributor {
   provider: string;
   version: string;
   data: AccubidData | TraserData | LuckinsData;
+  pricing?: DiscoveryPricing;
   files: any[];
 }
 
@@ -83,4 +84,11 @@ export class TopazMultipleItemResponse {
   missingCount: number;
   itemCount: number;
   items: DiscoveryItemResponse[];
+}
+
+export class DiscoveryPricing {
+  list?: number;
+  uomQuantity?: number;
+  uom?: string;
+  currencyCode?: string;
 }

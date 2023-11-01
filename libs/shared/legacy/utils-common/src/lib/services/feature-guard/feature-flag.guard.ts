@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -7,7 +7,7 @@ import { StateService } from '../../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class FeatureFlagGuard implements CanActivate, CanActivateChild {
+export class FeatureFlagGuard  {
   constructor(private stateService: StateService, private router: Router) {}
 
   buildTree(url: string): Observable<UrlTree> {

@@ -18,7 +18,6 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-//import { BnNgIdleService } from 'bn-ng-idle';
 import { Subject } from 'rxjs';
 import { watch } from 'rxjs-watcher';
 import { filter, skip, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -28,7 +27,7 @@ import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
-import { LabEqRateTable } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 
 class FeatureMenuItem {
@@ -60,8 +59,6 @@ export class AppComponent implements OnInit {
   menuItems: MenuItem[] = null;
   featureMenuItems: FeatureMenuItem[] = [];
   graphicalTakeoffMenuItems: FeatureMenuItem[] = [];
-  // TODO: Uncomment if used
-  //showBusy$: Observable<boolean>;
   featureFlagData$ = this.licenseFacade.featureFlagData$;
   featureFlagLoaded$ = this.licenseFacade.flagsLoaded$;
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
@@ -96,7 +93,7 @@ export class AppComponent implements OnInit {
 
   titleBarItem: TitleBarItem;
   allTitleBarItems: TitleBarItem[];
-  
+
   idleTimeout: number = 0;
   browserRefresh = 'browserRefresh';
   knownWindowsList: KnownAppWindow[];
@@ -106,9 +103,9 @@ export class AppComponent implements OnInit {
   disableApplication = false;
   isTranslationLoaded = false;
 
-  dropPanelLabelNavigateBack = "";
-  dropPanelLabelNumberOfItems = "";
-  dropPanelLabelSwitchItem = "";
+  dropPanelLabelNavigateBack = '';
+  dropPanelLabelNumberOfItems = '';
+  dropPanelLabelSwitchItem = '';
 
   clickMenuExpandCollapse() {
     this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
@@ -134,9 +131,9 @@ export class AppComponent implements OnInit {
   }
 
   private saveAndClearTabMultiWindowService() {
-    let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
+    let parentTabId = localStorage.getItem(this.estimateId + '-parentTabId');
     if (this.location.path().match(this.estimateURL) && this.multiWindowService.id === parentTabId) {
-      this.resetParentTabId(this.estimateId );
+      this.resetParentTabId(this.estimateId);
     }
     this.multiWindowService.saveWindow();
     this.multiWindowService.clear();
@@ -157,14 +154,13 @@ export class AppComponent implements OnInit {
     private utilityService: UtilityService,
     private logRocketService: LogRocketService,
     private navigationFacade: NavigationFacade,
-    //private stateService: StateService,
     private multiWindowService: MultiWindowService,
     private estimatesFacade: EstimatesFacade,
     private userAppSettingManager: UserAppSettingManager,
     private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
-    this.labEqDatabaseURL = "/labor/tables";
-    this.labEqRateTableURL = "/labor/ratetable";
+    this.labEqDatabaseURL = '/labor/tables';
+    this.labEqRateTableURL = '/labor/ratetable';
     this.estimateOpenedURL = '/estimates/';
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
@@ -223,8 +219,7 @@ export class AppComponent implements OnInit {
         this.featureMenuItems.remove(drawingsMenu);
       }
 
-      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
-        this.setTitleBarItem(undefined);
+      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.setTitleBarItem(undefined);
     });
 
     router.events.subscribe((event) => {
@@ -237,9 +232,9 @@ export class AppComponent implements OnInit {
   titleBarItemChanged(titleBarItem) {
     this.setTitleBarLabels();
     this.setTitleBarItem(titleBarItem);
-  }    
+  }
 
-  titleBarItemNameChange(nameAndId: {id: string, name: string}) : TitleBarItem{
+  titleBarItemNameChange(nameAndId: { id: string; name: string }): TitleBarItem {
     this.titleBarItem = undefined;
     if (this.allTitleBarItems && nameAndId) {
       const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
@@ -247,20 +242,12 @@ export class AppComponent implements OnInit {
         me.name = nameAndId.name;
       }
       return me;
-    } else if(nameAndId) {
+    } else if (nameAndId) {
       return nameAndId;
     }
   }
 
   ngOnInit() {
-    //condition not used hence commented
-    // if (this.idleTimeout > 0) {
-    // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
-    //  if (isTimedOut) this.signOut();
-    // });
-    // }
-    this.removeApstrinic();
-
     this.mepAuthenticateFacade.sessionAcquired$
       .pipe(takeWhile(() => this.alive))
       .subscribe((status) => this.navigationFacade.setIsSidebarShown(status));
@@ -280,22 +267,13 @@ export class AppComponent implements OnInit {
         localStorage.setItem('userId', x.uuid);
         localStorage.setItem('environment_env', environment.env);
         localStorage.setItem('environment_production', environment.production ? true.toString() : false.toString());
+        localStorage.setItem('environment_dev', environment.env === "dev" ? true.toString() : false.toString());
 
         if (lr) {
           this.aptrinsicService.initializeGainsight();
-          // if (this.env.logRocketProjectId) {
-          //   LogRocket.init(this.env.logRocketProjectId);
-          //   LogRocket.startNewSession();
-          //   LogRocket.identify(this.userName, {
-          //     name: this.userName,
-          //     email: this.userEmail,
-          //   });
-          // }
         }
       });
     this.logRocketService.initLogRocket();
-
-    //this.showBusy$ = this.store.select(state => state.isBusy);
 
     this.menuItems = [];
     this.menuData = [{ text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }];
@@ -320,114 +298,90 @@ export class AppComponent implements OnInit {
         document.title = this.translation.translate('appName');
       });
 
-    this.sharedUserSettingsFacade
-      .userSettings$
-      .pipe(skip(1))
-      .subscribe((userDataModelValue) => {
-        let selectedNavMenu = userDataModelValue.selectedNavMenu;
+    this.sharedUserSettingsFacade.userSettings$.pipe(skip(1)).subscribe((userDataModelValue) => {
+      let selectedNavMenu = userDataModelValue.selectedNavMenu;
 
+      //TODO: Fix it once feature flag ready
+      this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
+        this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
+          this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+            if (/*valid &&*/ flagsLoaded && data != null) {
+              localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
 
-        //TODO: Fix it once feature flag ready
-        this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
-          this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
-            this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-              if (/*valid &&*/ flagsLoaded && data != null) {
-                localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
-
-                if (data.Twine_Estimate && data.Twine_CostLib) {
-                  if (this.location.path().match(this.projectURL) || selectedNavMenu === ROUTE_PATHS.PROJECTS) {
-                    this.featureMenuItems.find((menuItem) => {
-                      if (menuItem.featureName === 'Twine_Project') 
-                        menuItem.selected = true;
-                    });
-                  } else if (selectedNavMenu === ROUTE_PATHS.LIBRARIES) {
-                    this.featureMenuItems.find((menuItem) => {
-                      if (menuItem.featureName === 'Twine_CostLib') 
-                        menuItem.selected = true;
-                    });
-                  } else {
-                    this.featureMenuItems.find((menuItem) => {
-                      if (menuItem.featureName === 'Twine_Estimate') {
-                        menuItem.selected = true;
-                      }
-                    });
-                  }
-                } else if (
-                  !data.Twine_Estimate &&
-                  data.Twine_CostLib &&
-                  (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
-                    this.router.url.includes(ROUTE_PATHS.ESTIMATES) ||
-                    this.router.url === '/')
-                ) {
-                  this.router.navigate([ROUTE_PATHS.LIBRARIES]);
+              if (data.Twine_Estimate && data.Twine_CostLib) {
+                if (this.location.path().match(this.projectURL) || selectedNavMenu === ROUTE_PATHS.PROJECTS) {
                   this.featureMenuItems.find((menuItem) => {
-                    if (menuItem.featureName === 'Twine_CostLib') 
-                      menuItem.selected = true;
+                    if (menuItem.featureName === 'Twine_Project') menuItem.selected = true;
                   });
-                } else if (
-                  !data.Twine_CostLib &&
-                  data.Twine_Estimate &&
-                  (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
-                    this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
-                    this.router.url === '/')
-                ) {
-                  this.router.navigate([ROUTE_PATHS.ESTIMATES]);
+                } else if (selectedNavMenu === ROUTE_PATHS.LIBRARIES) {
                   this.featureMenuItems.find((menuItem) => {
-                    if (menuItem.featureName === 'Twine_Estimate') 
-                      menuItem.selected = true;
+                    if (menuItem.featureName === 'Twine_CostLib') menuItem.selected = true;
                   });
-                } else if (!data.Twine_Estimate && !data.Twine_CostLib) {
-                  this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
+                } else {
+                  this.featureMenuItems.find((menuItem) => {
+                    if (menuItem.featureName === 'Twine_Estimate') {
+                      menuItem.selected = true;
+                    }
+                  });
                 }
+              } else if (
+                !data.Twine_Estimate &&
+                data.Twine_CostLib &&
+                (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                  this.router.url.includes(ROUTE_PATHS.ESTIMATES) ||
+                  this.router.url === '/')
+              ) {
+                this.router.navigate([ROUTE_PATHS.LIBRARIES]);
+                this.featureMenuItems.find((menuItem) => {
+                  if (menuItem.featureName === 'Twine_CostLib') menuItem.selected = true;
+                });
+              } else if (
+                !data.Twine_CostLib &&
+                data.Twine_Estimate &&
+                (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                  this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
+                  this.router.url === '/')
+              ) {
+                this.router.navigate([ROUTE_PATHS.ESTIMATES]);
+                this.featureMenuItems.find((menuItem) => {
+                  if (menuItem.featureName === 'Twine_Estimate') menuItem.selected = true;
+                });
+              } else if (!data.Twine_Estimate && !data.Twine_CostLib) {
+                this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
               }
+            }
 
-              if (this.featureMenuItems.firstOrDefault((mi) => mi.selected === true)) {
-                localStorage.setItem(
-                  'selectedFeature',
-                  this.featureMenuItems.firstOrDefault((mi) => mi.selected === true).link
-                );
-              }
-            });
+            if (this.featureMenuItems.firstOrDefault((mi) => mi.selected === true)) {
+              localStorage.setItem(
+                'selectedFeature',
+                this.featureMenuItems.firstOrDefault((mi) => mi.selected === true).link
+              );
+            }
           });
         });
+      });
     });
 
     this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe)).subscribe((isMenuExpand) => {
       this.isMenuExpanded = isMenuExpand;
       this.navMenuWidth();
     });
-    
+
     this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
-      //this.showEstimateHeader(estimate);
       this.setEstimateId(estimate?.id);
     });
-    
+
     this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
       this.setEstimateId(id);
     });
-
-/*
-    this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {
-      this.estimateDtos = dtos;
-    });
-
-    this.sharedEstimateService.mepEstimateName$.subscribe((data) => {
-      if (this.estimateDtos) {
-        const me = this.estimateDtos.firstOrDefault((dto) => dto.id === data.id);
-        if (me) {
-          me.name = data.name;
-        }
-      }
-    });
-*/
 
     this.titleBarService.allTitleBarItems$.pipe(takeUntil(this.unsubscribe)).subscribe((allTitleBarItems) => {
       this.allTitleBarItems = allTitleBarItems;
     });
 
-    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => { 
+    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {
       let titleBarItem = this.titleBarItemNameChange(nameAndId);
-      setTimeout(() => {        
+      setTimeout(() => {
         this.setTitleBarItem(titleBarItem);
       }, 0);
     });
@@ -442,7 +396,9 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
+    this.knownWindowsList = this.multiWindowService
+      .getKnownWindows()
+      .filter((window) => window.id !== this.multiWindowService.id);
 
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
@@ -454,16 +410,16 @@ export class AppComponent implements OnInit {
           this.activeEstimate = this.allEstimates.find((estimate) => estimate.id === this.estimateId);
         }
 
-        let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
-        if (parentTabId === "undefined" && !this.disableApplication) {
+        let parentTabId = localStorage.getItem(this.activeEstimate.id + '-parentTabId');
+        if (parentTabId === 'undefined' && !this.disableApplication) {
           this.disableApplication = true;
           if (this.isTranslationLoaded) {
             this.showAlert('app.alertMessage');
           }
         }
       } else if (this.location.path().match(this.estimateURL)) {
-          this.onLoadingEstimates();
-      } else if (this.location.path()){
+        this.onLoadingEstimates();
+      } else if (this.location.path()) {
         this.resetParentTabId(this.getEstimateIdByWindowId());
       }
     });
@@ -487,13 +443,13 @@ export class AppComponent implements OnInit {
     let message = this.translation.translate(key);
     alert(message);
   }
-  
+
   isTakeoffPage(): boolean {
     if (
       this.location.path().match(this.drawingsURL) ||
       this.location.path().match(this.graphicalTakeoffURL) ||
       this.location.path().match(this.settingsURL)
-    ){
+    ) {
       return true;
     }
     return false;
@@ -533,7 +489,7 @@ export class AppComponent implements OnInit {
       this.resetParentTabId(this.getEstimateIdByWindowId());
     }
   }
-  
+
   getEstimateIdByWindowId(): string {
     let estimateId: string;
     Object.values(localStorage).forEach((value, index) => {
@@ -559,26 +515,24 @@ export class AppComponent implements OnInit {
   }
 
   navigateAndSelect(url: string, id: string) {
-    if ( ! this.testing)
-      this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));
-    else
-      this.titleBarService.selectTitleBarItem(id);
+    if (!this.testing) this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));
+    else this.titleBarService.selectTitleBarItem(id);
   }
 
   switchTitleBarItem(id: string) {
     if (id) {
       const titleBarMode = this.titleBarService.titleBarMode;
-      
+
       if (titleBarMode === TitleBarMode.Estimate) {
-        const url = this.estimateURL + "/" + id;
+        const url = this.estimateURL + '/' + id;
         this.setEstimateId(id);
-        this.navigateAndSelect(url, id);    
+        this.navigateAndSelect(url, id);
       } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
-        const url = this.labEqRateTableURL + "/" + id;
-        this.navigateAndSelect(url, id);    
+        const url = this.labEqRateTableURL + '/' + id;
+        this.navigateAndSelect(url, id);
       } else if (titleBarMode === TitleBarMode.LabEqDatabase) {
-        const url = this.labEqDatabaseURL + "/" + id;
-        this.navigateAndSelect(url, id);    
+        const url = this.labEqDatabaseURL + '/' + id;
+        this.navigateAndSelect(url, id);
       }
     }
   }
@@ -587,15 +541,12 @@ export class AppComponent implements OnInit {
     const titleBarMode = this.titleBarService.titleBarMode;
     if (titleBarMode === TitleBarMode.Estimate) {
       const estimate = this.titleBarItem as Estimate;
-      if (estimate && ! this.testing)
-        this.router.navigate([`/projects/${estimate.projectId}/estimates`]);
+      if (estimate && !this.testing) this.router.navigate([`/projects/${estimate.projectId}/estimates`]);
     } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
       const labEqRateTable = this.titleBarItem as LabEqRateTable;
-      if (labEqRateTable && ! this.testing)
-        this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}`]);
+      if (labEqRateTable && !this.testing) this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}`]);
     }
   }
-
 
   isSidebarShow(event: NavigationEnd): boolean {
     if (event.url === this.settingsURL || event.url === this.eulaURL) {
@@ -605,7 +556,7 @@ export class AppComponent implements OnInit {
   }
 
   setTitleBarItem(titleBarItem: TitleBarItem) {
-    if (titleBarItem && (this.router.url.includes(titleBarItem.id) || ! titleBarItem.id)) {
+    if (titleBarItem && (this.router.url.includes(titleBarItem.id) || !titleBarItem.id)) {
       // && !this.router.url.includes('addons')) {
       this.titleBarItem = titleBarItem;
       //} else if (this.router.url.includes('addons')) {
@@ -614,23 +565,6 @@ export class AppComponent implements OnInit {
       this.allTitleBarItems = undefined;
       this.titleBarItem = undefined;
     }
-  }
-
-  ngAfterViewChecked() {
-    this.removeApstrinic();
-    /* This subscribes many times! Better to use mepEstimateName$
-    this.sharedEstimateService.sharedEstimate$.subscribe(estimate => {
-      this.showEstimateHeader(estimate);
-    });*/
-  }
-
-  private removeApstrinic() {
-    // if (!this.env.showAptrinsic) {
-    //   let element = document.getElementById('apt-widget');
-    //   if (element) {
-    //     element.remove();
-    //   }
-    // }
   }
 
   ngOnDestroy() {
@@ -746,7 +680,10 @@ export class AppComponent implements OnInit {
     const selectedNavMenu = menuLink?.split('/');
     if (selectedNavMenu) {
       userDataModelValue.selectedNavMenu = selectedNavMenu[1];
-      this.userAppSettingManager.setSettingByKeys(userDataModelValue.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
+      this.userAppSettingManager.setSettingByKeys(
+        userDataModelValue.selectedNavMenu,
+        FieldPath.nameof<UserDataModelValue>('selectedNavMenu')
+      );
     }
     if (menuLink) {
       this.navigateTo(menuLink);
@@ -774,7 +711,10 @@ export class AppComponent implements OnInit {
     if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && menuLink === this.drawingsURL) {
       this.navigateToDrawingsPage();
     } else {
-      this.router.navigate([menuLink], menuLink === this.drawingsURL ? { queryParams: { estimateId: this.estimateId } } : {});
+      this.router.navigate(
+        [menuLink],
+        menuLink === this.drawingsURL ? { queryParams: { estimateId: this.estimateId } } : {}
+      );
     }
   }
 
@@ -782,9 +722,11 @@ export class AppComponent implements OnInit {
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem("estimateId", this.estimateId);
-      localStorage.setItem(this.estimateId + "-parentTabId", this.multiWindowService.id);
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], { queryParams: { estimateId: this.estimateId } }));
+      localStorage.setItem('estimateId', this.estimateId);
+      localStorage.setItem(this.estimateId + '-parentTabId', this.multiWindowService.id);
+      const url = this.router.serializeUrl(
+        this.router.createUrlTree(['/drawings'], { queryParams: { estimateId: this.estimateId } })
+      );
       window.open(url, '_blank');
     }
   }
@@ -805,18 +747,15 @@ export class AppComponent implements OnInit {
   }
 
   setTitleBarLabels() {
-    let prefix = "";
+    let prefix = '';
     const titleBarMode = this.titleBarService.titleBarMode;
-    if (titleBarMode === TitleBarMode.LabEqRateTable)
-      prefix = "titleBar.labEqRateTable";
-    else if (titleBarMode === TitleBarMode.Estimate)
-      prefix = "titleBar.estimate"; 
-    else if (titleBarMode === TitleBarMode.LabEqDatabase)
-      prefix = "titleBar.labEqDatabase";
+    if (titleBarMode === TitleBarMode.LabEqRateTable) prefix = 'titleBar.labEqRateTable';
+    else if (titleBarMode === TitleBarMode.Estimate) prefix = 'titleBar.estimate';
+    else if (titleBarMode === TitleBarMode.LabEqDatabase) prefix = 'titleBar.labEqDatabase';
 
-    this.dropPanelLabelNavigateBack = prefix ? this.translation.translate(prefix + ".returnToParent") : "";
-    this.dropPanelLabelNumberOfItems = prefix ? this.translation.translate(prefix + ".numberOfItems") : "";
-    this.dropPanelLabelSwitchItem = prefix ? this.translation.translate(prefix + ".changeItem") : "";
+    this.dropPanelLabelNavigateBack = prefix ? this.translation.translate(prefix + '.returnToParent') : '';
+    this.dropPanelLabelNumberOfItems = prefix ? this.translation.translate(prefix + '.numberOfItems') : '';
+    this.dropPanelLabelSwitchItem = prefix ? this.translation.translate(prefix + '.changeItem') : '';
   }
 
   languageChanged(event: TranslocoEvents) {
@@ -824,7 +763,7 @@ export class AppComponent implements OnInit {
     this.dumpTranslocoDifferences(event);
   }
 
-  dumpTranslocoDifferences(event: TranslocoEvents) {  
+  dumpTranslocoDifferences(event: TranslocoEvents) {
     if (event) {
       let langNames = this.translation.getAvailableLangs();
       let otherNameLang = event.payload.langName;

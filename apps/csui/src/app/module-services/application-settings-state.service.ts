@@ -14,7 +14,8 @@ export class ApplicationSettingsStateService extends StateService {
 
   constructor(private readonly customerFacade: CustomerFacade) {
     super();
+
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
-    this.hvacIndustryEnabled$ = of(true); // TODO hardcoded - do we need this?
+    this.hvacIndustryEnabled$ = of(true); //TODO - when there is an agreement, integrate this with the TruEst HVAC feature flag
   }
 }

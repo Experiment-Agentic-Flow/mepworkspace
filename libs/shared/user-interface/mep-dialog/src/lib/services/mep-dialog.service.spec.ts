@@ -4,6 +4,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { DialogService } from '@ngneat/dialog';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
+  defaultCancelWarningConfirmationDialog,
   defaultDeleteConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
@@ -69,6 +70,7 @@ describe('MepDialogService', () => {
         data: {
           title: options.title,
           message: options.message,
+          icon: undefined,
           primaryButtonText: options.primaryButtonText,
           secondaryButtonText: options.secondaryButtonText,
           isCloseButtonDisabled: options.isCloseDisabled,
@@ -93,6 +95,7 @@ describe('MepDialogService', () => {
         data: {
           title: translationKey + defaultDeleteConfirmationDialog.title,
           message: defaultDeleteConfirmationDialog.message,
+          icon: undefined,
           primaryButtonText: translationKey + defaultDeleteConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultDeleteConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultDeleteConfirmationDialog.isCloseDisabled,
@@ -117,6 +120,7 @@ describe('MepDialogService', () => {
         data: {
           title: translationKey + defaultQuitEditingConfirmationDialog.title,
           message: translationKey + defaultQuitEditingConfirmationDialog.message,
+          icon: undefined,
           primaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitEditingConfirmationDialog.isCloseDisabled,
@@ -141,9 +145,35 @@ describe('MepDialogService', () => {
         data: {
           title: translationKey + defaultQuitCreatingConfirmationDialog.title,
           message: translationKey + defaultQuitCreatingConfirmationDialog.message,
+          icon: undefined,
           primaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitCreatingConfirmationDialog.isCloseDisabled,
+        },
+      });
+    });
+  });
+
+  describe('cancelWarningConfirmation', () => {
+    it('should call open on the dialog service with specific defaults', () => {
+      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+
+      mepDialogService.cancelWarningConfirmation();
+
+      const translationKey = `${featureScopeName}.`;
+      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
+        enableClose: false,
+        width: defaultCancelWarningConfirmationDialog.dialogWidth,
+        height: defaultCancelWarningConfirmationDialog.dialogHeight,
+        minHeight: defaultCancelWarningConfirmationDialog.dialogMinHeight,
+        data: {
+          title: translationKey + defaultCancelWarningConfirmationDialog.title,
+          message: translationKey + defaultCancelWarningConfirmationDialog.message,
+          icon: undefined,
+          primaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.primaryButtonText,
+          secondaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.secondaryButtonText,
+          isCloseButtonDisabled: defaultCancelWarningConfirmationDialog.isCloseDisabled,
         },
       });
     });

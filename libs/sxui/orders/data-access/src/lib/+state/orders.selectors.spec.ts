@@ -6,96 +6,104 @@ describe('Orders Selectors', () => {
   let storeState: {
     orders: OrdersState;
   };
-
-  const mockAddress = {
-    address1: 'address-1-test',
-    address2: 'address-2-test',
-    city: 'city-test',
-    country: 'country-test',
-    stateProvince: 'state-test',
-    postalCode: 'postal-code-test'
-  } as CivicAddress;
-
-  const mockOrder1 = {
-    accountNumber: 'account-no-1',
-    billing: mockAddress,
-    bomName: 'bom-name-1',
-    contactEmails: ['contact-email-1'],
-    id: 'id-1',
-    internalNotes: 'internal-notes-1',
-    isDigital: false,
-    isEmailToSupplier: false,
-    projectName: 'project-name-1',
-    number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Draft },
-    supplierName: 'supplier-name-1',
-    totalCost: 1000,
-    totalQuantity: 10,
-  } as OrderResponse;
-
-  const mockOrderSummary1 = {
-    id: 'id-1',
-    number: 'number-1',
-    supplier: 'supplier-1',
-    projectId: 'projectId-1',
-    projectName: 'projectName-1',
-    bomId: 'bomId-1',
-    bomName: 'bomName-1',
-    requiredByDate: new Date(),
-    lastModifiedDate: new Date(),
-    totalCost: 1,
-    totalQuantity: 1,
-    status: OrderStatusEnum.Draft
-  } as OrderSummaryResponse;
-
-  const mockOrderSummary2 = {
-    id: 'id-2',
-    number: 'number-2',
-    supplier: 'supplier-2',
-    projectId: 'projectId-2',
-    projectName: 'projectName-2',
-    bomId: 'bomId-2',
-    bomName: 'bomName-2',
-    requiredByDate: new Date(),
-    lastModifiedDate: new Date(),
-    totalCost: 2,
-    totalQuantity: 2,
-    status: OrderStatusEnum.Draft
-  } as OrderSummaryResponse;
-
-  const mockOrderSummaries = {
-    items: [mockOrderSummary1, mockOrderSummary2],
-    itemCount: 2,
-    totalPages: 1,
-    totalItems: 2,
-    pageNumber: 1,
-    pageSize: 2
-  } as Paginated<OrderSummaryResponse>
-
-  const mockOrderLine = {
-    bomLineId: 'bom-line-id-1',
-    catalogNumber: 'catalog-number-1',
-    componentId: 'component-id-1',
-    currency: 'USD',
-    componentName: 'component-name-1',
-    id: 'id-1',
-    manufacturerName: 'manufacturer-name-1',
-    orderId: 'order-id-1',
-    quantity: 10,
-    size: 'size-1',
-    totalCost: 100,
-    unitPrice: 10,
-    uomQuantity: 1,
-  } as OrderLineResponse;
-
-  const mockProjectInfo = {
-    id: 'test-id',
-    name: 'test-name'
-  } as ProjectInfo;
+  let mockAddress: CivicAddress;
+  let mockOrder1: OrderResponse;
+  let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
+  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
+  let mockOrderLine: OrderLineResponse;
+  let mockProjectInfo: ProjectInfo;
 
   beforeEach(() => {
+    mockAddress = {
+      address1: 'address-1-test',
+      address2: 'address-2-test',
+      city: 'city-test',
+      country: 'country-test',
+      stateProvince: 'state-test',
+      postalCode: 'postal-code-test'
+    } as CivicAddress;
+
+    mockOrder1 = {
+      accountNumber: 'account-no-1',
+      billing: mockAddress,
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      number: 'purchase-order-no-1',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.Draft },
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+    } as OrderResponse;
+
+    mockOrderSummary1 = {
+      id: 'id-1',
+      number: 'number-1',
+      supplier: 'supplier-1',
+      projectId: 'projectId-1',
+      projectName: 'projectName-1',
+      bomId: 'bomId-1',
+      bomName: 'bomName-1',
+      requiredByDate: new Date(),
+      lastModifiedDate: new Date(),
+      totalCost: 1,
+      totalQuantity: 1,
+      status: { value: OrderStatusEnum.Draft }
+    } as OrderSummaryResponse;
+
+    mockOrderSummary2 = {
+      id: 'id-2',
+      number: 'number-2',
+      supplier: 'supplier-2',
+      projectId: 'projectId-2',
+      projectName: 'projectName-2',
+      bomId: 'bomId-2',
+      bomName: 'bomName-2',
+      requiredByDate: new Date(),
+      lastModifiedDate: new Date(),
+      totalCost: 2,
+      totalQuantity: 2,
+      status: { value: OrderStatusEnum.Draft }
+    } as OrderSummaryResponse;
+
+    mockOrderSummaries = {
+      items: [mockOrderSummary1, mockOrderSummary2],
+      itemCount: 2,
+      totalPages: 1,
+      totalItems: 2,
+      pageNumber: 1,
+      pageSize: 2
+    } as Paginated<OrderSummaryResponse>;
+
+    mockOrderLine = {
+      bomLineId: 'bom-line-id-1',
+      catalogNumber: 'catalog-number-1',
+      componentId: 'component-id-1',
+      componentName: 'component-name-1',
+      id: 'id-1',
+      manufacturerName: 'manufacturer-name-1',
+      orderId: 'order-id-1',
+      size: 'size-1',
+      requestPricing: {
+        currency: 'USD',
+        unitPrice: 10,
+        uomQuantity: 1,
+        quantity: 10,
+        totalPrice: 100
+      }
+    } as OrderLineResponse;
+
+    mockProjectInfo = {
+      id: 'test-id',
+      name: 'test-name'
+    } as ProjectInfo;
+
     storeState = {
       orders: {
         orderIds: [],
@@ -171,32 +179,36 @@ describe('Orders Selectors', () => {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
-          currency: 'USD',
           componentName: 'componentName-1',
           id: 'id-1',
           manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
-          quantity: 10,
           size: 'size-1',
           totalCost: 100,
-          unitPrice: 10,
-          uomQuantity: 1,
-          isDeleted: true
+          isDeleted: true,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
         },
         {
           bomLineId: 'bom-line-id-2',
           catalogNumber: 'catalog-number-2',
           componentId: 'component-id-2',
-          currency: 'USD',
           componentName: 'componentName-2',
           id: 'id-2',
           manufacturerName: 'manufacturer-2',
           orderId: 'order-id-1',
-          quantity: 20,
           size: 'size-2',
-          totalCost: 200,
-          unitPrice: 20,
-          uomQuantity: 1,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10,
+            totalPrice: 200
+          }
         },
       ] as OrderLineResponse[];
 

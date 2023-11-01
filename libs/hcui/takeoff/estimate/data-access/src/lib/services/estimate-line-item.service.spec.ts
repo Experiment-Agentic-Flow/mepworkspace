@@ -1,12 +1,10 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Guid } from 'guid-typescript';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
@@ -606,52 +604,6 @@ describe('EstimateLineItemService', () => {
     expect(request.request.body).toEqual(mockScaleMultiplier);
   });
 
-  describe('customItemExists', () => {
-    it('should check for duplicate custom item description', () => {
-      const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      let emittedResult = null;
-      subject
-        .customItemExists('item-id', 'estimate-id', 'item-description', 'size-string')
-        .subscribe((result) => (emittedResult = result));
-
-      const expectedUrl =
-        config.estimateLineItemURI +
-        '/customlineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description&sizeString=size-string';
-
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('GET');
-      request.flush('true');
-      expect(emittedResult).toBeTruthy();
-    });
-  });
-
-  describe('assemblyItemExists', () => {
-    it('should check for duplicate assembly item description', () => {
-      const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      let emittedResult = null;
-      subject.assemblyItemExists('estimate-id', 'item-description').subscribe((result) => (emittedResult = result));
-
-      const expectedUrl =
-        config.estimateLineItemURI +
-        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
-
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('GET');
-      request.flush('true');
-      expect(emittedResult).toBeTruthy();
-    });
-  });
-
   describe('calculateLengthCountAssemblyPriceLabor', () => {
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
       const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
@@ -813,28 +765,6 @@ describe('EstimateLineItemService', () => {
     expect(toastService.error).toHaveBeenCalledWith('load error');
   });
 
-  describe('getAssemblyContents', () => {
-    it('should get list of contents of the estimate assembly line item', () => {
-      const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      let emittedResult = null;
-      subject.getAssemblyContents('estimate-id', 'item-id').subscribe((result) => (emittedResult = result));
-
-      const expectedUrl =
-        config.estimateLineItemURI +
-        '/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
-
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('GET');
-      request.flush([]);
-      expect(emittedResult).toBeTruthy();
-    });
-  });
-
   [true, false].forEach((isReplaceAllEnabled) =>
     it('should replace the EstimateLineItem', () => {
       const selectedLineItem: EstimateLineItem = <any>{
@@ -943,139 +873,4 @@ describe('EstimateLineItemService', () => {
       expect(emittedResult).toBeTruthy();
     })
   );
-
-  describe('createMultipleEstimateLineItems', () => {
-    it('should make a request to create multiple EstimateLineItem items', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: 1 }, <any>{ id: 2 }];
-
-      const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      subject.createMultipleEstimateLineItems(lineItems).subscribe();
-
-      const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual(lineItems);
-    });
-  });
-
-  describe('getContentItemDetails', () => {
-    it('should get the item details and set priceQuantity, laborQuantity with 1', () => {
-      const contentItem = <ContentItem>{
-        itemId: 'itemId',
-        itemDescription: 'itemDescription',
-        catalog: Catalog.TopazNaElectrical,
-        manufacturerName: 'manufacturerName',
-        materialName: 'material',
-        priceLaborUnitMeasure: 'M',
-        priceQuantity: 1,
-        laborQuantity: 1,
-        size: 'size',
-        unitPrice: 100,
-        laborHours: 10,
-        itemType: 'itemType',
-        catalogNumber: 'catalogNumber',
-        measureType: ItemMeasureType.Count,
-        estimateId: '1',
-        quantity: 5,
-      };
-
-      const contentProvider = <any>{
-        providerKey: 'topaz-electrical-us',
-        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of(contentItem)),
-      };
-
-      Guid.create = jasmine.createSpy('create').and.returnValue('1');
-      const mockCreationConfig: EstimateLineItemCreationConfig = {
-        itemId: '1',
-        estimateId: '1',
-        contentProvider: contentProvider,
-        drawingId: 'drawing id 1',
-        drawingName: 'drawing 1',
-      };
-
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      let estimateLineItem: EstimateLineItem;
-      subject.getContentItemDetails(mockCreationConfig).subscribe((result) => {
-        estimateLineItem = result;
-      });
-
-      const expectedEstimateLineItem: EstimateLineItem = <any>{
-        id: '1',
-        itemId: 'itemId',
-        itemDescription: 'itemDescription',
-        catalog: Catalog.TopazNaElectrical,
-        discountMultiplier: 1,
-        drawingId: 'drawing id 1',
-        drawingName: 'drawing 1',
-        estimateId: '1',
-        manufacturer: 'manufacturerName',
-        catalogNumber: 'catalogNumber',
-        material: 'material',
-        itemType: 'itemType',
-        measureType: ItemMeasureType.Count,
-        origin: Origin.Manual,
-        priceQuantity: 1,
-        laborQuantity: 1,
-        quantity: 1,
-        sizeString: 'size',
-        sizes: [],
-        unitPrice: 100,
-        labor: 10,
-        wbsMetadata: undefined,
-        isAssembly: false,
-        assemblyItemFrequency: 1,
-        assemblyItemQuantity: 1,
-        laborTotal: 0,
-        netPrice: 0,
-        priceTotal: 0,
-      };
-
-      expect(estimateLineItem).toEqual(expectedEstimateLineItem);
-      expect(mockCreationConfig.contentProvider.getContentDetails).toHaveBeenCalledWith(mockCreationConfig.itemId);
-    });
-
-    it('should set drawingId, drawingName to null if the content item does not contain them', () => {
-      const contentItem: ContentItem = <any>{
-        itemId: 'itemId',
-        itemDescription: 'itemDescription',
-        estimateId: '1',
-        catalog: Catalog.TopazNaElectrical,
-      };
-
-      const contentProvider = <any>{
-        providerKey: 'topaz-electrical-us',
-        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of(contentItem)),
-      };
-
-      Guid.create = jasmine.createSpy('create').and.returnValue('1');
-      const mockCreationConfig: EstimateLineItemCreationConfig = {
-        itemId: '1',
-        estimateId: '1',
-        contentProvider: contentProvider,
-      };
-
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      let estimateLineItem: EstimateLineItem;
-      subject.getContentItemDetails(mockCreationConfig).subscribe((result) => {
-        estimateLineItem = result;
-      });
-
-      const expectedEstimateLineItem: EstimateLineItem = <any>{
-        id: '1',
-        itemId: 'itemId',
-        itemDescription: 'itemDescription',
-        catalog: Catalog.TopazNaElectrical,
-        drawingId: null,
-        drawingName: null,
-        estimateId: '1',
-      };
-
-      expect(estimateLineItem).toEqual(jasmine.objectContaining(expectedEstimateLineItem));
-      expect(mockCreationConfig.contentProvider.getContentDetails).toHaveBeenCalledWith(mockCreationConfig.itemId);
-    });
-  });
 });

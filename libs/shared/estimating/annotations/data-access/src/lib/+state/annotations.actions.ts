@@ -1,4 +1,3 @@
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -11,29 +10,17 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props, union } from '@ngrx/store';
 
-export const createAnnotationGroup = createAction('[Annotations] Create AnnotationGroup', (payload: any) => ({
-  payload,
-}));
-
-export const updateCurrentAnnotationGroup = createAction(
-  '[Annotations] Update Current AnnotationGroup',
-  (payload: Partial<AnnotationGroup>) => ({ payload })
+export const setCurrentAnnotationGroup = createAction(
+  '[Annotations] Update Current Annotation Group',
+  (group: AnnotationGroup) => ({ group })
 );
 
-export const cancelTakeoff = createAction('[Annotations] Cancel Takeoff');
-
-export const cancelRun = createAction('[Annotations] Cancel Run');
-
-export const resetCurrentTakeoff = createAction('[Annotations] Reset Current Takeoff');
+export const resetCurrentAnnotationGroup = createAction('[Annotations] Reset Current Annotation Group');
 
 export const saveAnnotationGroup = createAction('[Annotations] Save Annotations');
-
-export const saveAnnotationGroupSuccess = createAction(
-  '[Annotations] Save Annotations Group Success',
-  (payload: AnnotationGroup) => ({ payload })
-);
 
 export const saveNonTakeoffAnnotations = createAction(
   '[Annotations] Save Non-Takeoff Annotations',
@@ -84,7 +71,10 @@ export const deleteAnnotationGroupByIdSuccess = createAction(
   (payload: string) => ({ payload })
 );
 
-export const deleteAnnotationGroupByIdError = createAction('[Annotations] Delete Annotation Group By id Error');
+export const deleteAnnotationGroupByIdError = createAction(
+  '[Annotations] Delete Annotation Group By id Error',
+  (groupId: string) => ({ groupId })
+);
 
 export const updateAnnotationGroup = createAction(
   '[Annotations] Update AnnotationGroup',
@@ -123,13 +113,6 @@ export const setSelectedAnnotations = createAction(
   (annotationGroupId: string, annotationIds: string[]) => ({ annotationGroupId, annotationIds })
 );
 
-export const annotationCompanyStyleChanged = createAction(
-  '[Annotations] Company Style Changed',
-  (selectedStyleId: string) => ({
-    selectedStyleId,
-  })
-);
-
 export const annotationJobStyleChanged = createAction('[Annotations] Job Style Changed', (selectedStyleId: string) => ({
   selectedStyleId,
 }));
@@ -150,9 +133,6 @@ export const annotationWorkspaceDetailScaleChanged = createAction(
   (detailScale: Scale) => ({ detailScale })
 );
 export const annotationNoteTextChanged = createAction('[Annotations] Note text Changed', (text: string) => ({ text }));
-export const annotationPointTextChanged = createAction('[Annotations] Point text Changed', (pointText: string) => ({
-  pointText,
-}));
 
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
@@ -294,7 +274,11 @@ export const linkAnnotationGroup = createAction(
 
 export const linkAnnotationSuccess = createAction(
   '[Annotations] Link Annotation Success',
-  (linkedGroup: AnnotationGroup) => ({ linkedGroup })
+  (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
+    estimateLineItemId,
+    annotationGroupId,
+    itemDescription,
+  })
 );
 
 export const unlinkTakeoffs = createAction(
@@ -355,11 +339,6 @@ export const updateAnnotationProperties = createAction(
   (payload: AnnotationPropertiesToUpdate) => ({ payload })
 );
 
-export const toggleRenameCurrentDrawingForm = createAction(
-  '[Annotations] Toggle rename current drawing window',
-  (showRenameCurrentDrawingForm: boolean) => ({ showRenameCurrentDrawingForm })
-);
-
 export const pinAnnotationDetailsPanel = createAction(
   '[Annotations] Change annotation details panel pinned state',
   (isAnnotationDetailsPanelPinned: boolean) => ({ isAnnotationDetailsPanelPinned })
@@ -417,14 +396,24 @@ export const unlinkAnnotationSuccess = createAction(
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
 );
 
+export const deleteAnnotationGroupsByItemIds = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsSuccess = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids Success',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsError = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids Error'
+);
+
 const allAnnotationActions = union({
-  createAnnotationGroup,
-  updateCurrentAnnotationGroup,
-  cancelTakeoff,
-  cancelRun,
-  resetCurrentTakeoff,
+  setCurrentAnnotationGroup,
+  resetCurrentAnnotationGroup,
   saveAnnotationGroup,
-  saveAnnotationGroupSuccess,
   annotationsError,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
@@ -446,13 +435,11 @@ const allAnnotationActions = union({
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
   setSelectedAnnotations,
-  annotationCompanyStyleChanged,
   annotationJobStyleChanged,
   clearSelectedAnnotations,
   includeInCount,
   includeInLength,
   annotationNoteTextChanged,
-  annotationPointTextChanged,
   annotationWorkspaceLabelChanged,
   annotationWorkspaceDetailScaleChanged,
   saveAnnotationGroups,
@@ -498,7 +485,6 @@ const allAnnotationActions = union({
   updateAnnotationStylesSuccess,
   updateAnnotationStylesFailure,
   saveAnnotationGroupBySagaSuccess,
-  toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
   updateLinkedViewAnnotationSuccess,
@@ -511,6 +497,9 @@ const allAnnotationActions = union({
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
   unlinkAnnotationSuccess,
+  deleteAnnotationGroupsByItemIds,
+  deleteAnnotationGroupsByItemIdsSuccess,
+  deleteAnnotationGroupsByItemIdsError,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';

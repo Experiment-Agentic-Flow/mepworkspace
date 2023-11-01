@@ -1,12 +1,8 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import {
-  CIRCLE_STYLES,
-  IndustryType,
-  Style,
-  StyleLevel
-} from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { IndustryType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePattern, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -15,7 +11,7 @@ import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-new-style',
@@ -58,55 +54,53 @@ export class NewStyleComponent implements OnInit {
   linePatterns: LinePattern[];
 
   pointStyles$: Observable<any>;
-  isIndustrySelectionEnabled$: Observable<boolean>;
   allPointStyles: any;
   industriesDataSource: any;
 
   private defaultPointStyles = [
     {
-      label: this.transloco.translate(`${scopeName}.style.circle`),
-      pointStyle: CIRCLE_STYLES.circle,
+      label: this.transloco.translate(`${featureScopeName}.style.circle`),
+      pointStyle: CircleStyle.circle,
       symbolPointId: null,
     },
     {
-      label: this.transloco.translate(`${scopeName}.style.circleOutline`),
-      pointStyle: CIRCLE_STYLES.circleOutline,
+      label: this.transloco.translate(`${featureScopeName}.style.circleOutline`),
+      pointStyle: CircleStyle.circleOutline,
       symbolPointId: null,
     },
     {
-      label: this.transloco.translate(`${scopeName}.style.cross`),
-      pointStyle: CIRCLE_STYLES.cross,
+      label: this.transloco.translate(`${featureScopeName}.style.cross`),
+      pointStyle: CircleStyle.cross,
       symbolPointId: null,
     },
     {
-      label: this.transloco.translate(`${scopeName}.style.diagonalCross`),
-      pointStyle: CIRCLE_STYLES.crossDiagonal,
+      label: this.transloco.translate(`${featureScopeName}.style.diagonalCross`),
+      pointStyle: CircleStyle.crossDiagonal,
       symbolPointId: null,
     },
     {
-      label: this.transloco.translate(`${scopeName}.style.square`),
-      pointStyle: CIRCLE_STYLES.square,
+      label: this.transloco.translate(`${featureScopeName}.style.square`),
+      pointStyle: CircleStyle.square,
       symbolPointId: null,
     },
     {
-      label: this.transloco.translate(`${scopeName}.style.squareOutline`),
-      pointStyle: CIRCLE_STYLES.squareOutline,
+      label: this.transloco.translate(`${featureScopeName}.style.squareOutline`),
+      pointStyle: CircleStyle.squareOutline,
       symbolPointId: null,
     },
     {
-      label: this.transloco.translate(`${scopeName}.style.triangle`),
-      pointStyle: CIRCLE_STYLES.triangle,
+      label: this.transloco.translate(`${featureScopeName}.style.triangle`),
+      pointStyle: CircleStyle.triangle,
       symbolPointId: null,
     },
     {
-      label: this.transloco.translate(`${scopeName}.style.triangleOutline`),
-      pointStyle: CIRCLE_STYLES.triangleOutline,
+      label: this.transloco.translate(`${featureScopeName}.style.triangleOutline`),
+      pointStyle: CircleStyle.triangleOutline,
       symbolPointId: null,
     },
   ];
   private layerIdForNewStyle: string;
   private layerNameForNewStyle: string = '';
-  private isIndustrySelectionEnabled: boolean;
   private estimateId: string;
 
   constructor(
@@ -124,7 +118,7 @@ export class NewStyleComponent implements OnInit {
           ...this.defaultPointStyles,
           ...points.map((point) => ({
             label: point.name,
-            pointStyle: CIRCLE_STYLES.symbolPoint,
+            pointStyle: CircleStyle.symbolPoint,
             symbolPointId: point.id,
           })),
         ].sort((a, b) => a.label.localeCompare(b.label));
@@ -143,14 +137,9 @@ export class NewStyleComponent implements OnInit {
       this.layerNameForNewStyle = layerName;
     });
 
-    this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
-    this.isIndustrySelectionEnabled$.subscribe(
-      (isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled)
-    );
+    this.stateService.selectedEstimate$.subscribe((selectedEstimate) => (this.estimateId = selectedEstimate?.id));
 
-    this.stateService.estimateId$.subscribe((estimateId) => (this.estimateId = estimateId));
-
-    this.linePatterns = this.linePatternOptions.getLinePatterns(scopeName);
+    this.linePatterns = this.linePatternOptions.getLinePatterns(featureScopeName);
   }
 
   ngOnInit(): void {
@@ -169,11 +158,11 @@ export class NewStyleComponent implements OnInit {
       symbolPointId: [],
       linePattern: [this.style?.linePattern ?? null, [Validators.required]],
       pointSize: [this.style?.pointSize ?? 10, [Validators.required, Validators.min(1), Validators.max(200)]],
-      strokeWidth: [this.style?.strokeWidth ?? 7, [Validators.required, Validators.min(1), Validators.max(50)]],
+      strokeWidth: [this.style?.strokeWidth ?? 7, [Validators.required, Validators.min(0.1), Validators.max(50)]],
       pointText: [this.style?.pointText ?? ''],
       highlighterWidth: [
         this.style?.highlighterWidth ?? 20,
-        [Validators.required, Validators.min(1), Validators.max(50)],
+        [Validators.required, Validators.min(0.1), Validators.max(50)],
       ],
       transparency: [this.style?.transparency ?? 0, [Validators.required, Validators.min(0), Validators.max(80)]],
       lineColor: [this.style?.lineColor ?? '#002D5B', Validators.required],
@@ -201,19 +190,19 @@ export class NewStyleComponent implements OnInit {
     return [
       {
         key: IndustryType.Mechanical,
-        value: this.transloco.translate(`${scopeName}.style.mechanical`),
+        value: this.transloco.translate(`${featureScopeName}.style.mechanical`),
       },
       {
         key: IndustryType.Electrical,
-        value: this.transloco.translate(`${scopeName}.style.electrical`),
+        value: this.transloco.translate(`${featureScopeName}.style.electrical`),
       },
       {
         key: IndustryType.HVAC,
-        value: this.transloco.translate(`${scopeName}.style.hvac`),
+        value: this.transloco.translate(`${featureScopeName}.style.hvac`),
       },
       {
         key: IndustryType.ICT,
-        value: this.transloco.translate(`${scopeName}.style.ict`),
+        value: this.transloco.translate(`${featureScopeName}.style.ict`),
       },
     ];
   }
@@ -222,7 +211,7 @@ export class NewStyleComponent implements OnInit {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
 
-    if (isEmpty && this.isIndustrySelectionEnabled) {
+    if (isEmpty) {
       return { required: true };
     }
 
@@ -231,7 +220,7 @@ export class NewStyleComponent implements OnInit {
 
   onClose() {
     this.submitted = false;
-    this.stylesFacade.toggleCreateStyleDialog(false);
+    this.stylesFacade.toggleCreateStyleDialog();
   }
 
   onCreateStyle() {
@@ -295,7 +284,7 @@ export class NewStyleComponent implements OnInit {
   }
 
   get shouldShowWarning() {
-    return this.isEditStyleMode && this.isIndustrySelectionEnabled && this.styleLevel === StyleLevel.Company;
+    return this.isEditStyleMode && this.styleLevel === StyleLevel.Company;
   }
 
   get isCreateStyleMode() {

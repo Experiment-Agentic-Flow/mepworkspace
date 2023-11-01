@@ -1,11 +1,17 @@
-:host ::ng-deep .summary-navigation-container {
-  #priced-items-container-wrapper {
-    position: relative;
-    padding: 60px 15px 88px 15px;
-    height: calc(100vh - 45px);
-  }
-}
+@import 'trimbleThemes/core/colors.scss';
 
 :host ::ng-deep .summary-navigation-container .footer {
   position: absolute;
+}
+
+.summary-container {
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  background-color: $col_white;
+  position: relative;
+}
+
+.hasBreadcrumbs {
+  height: calc(100% - 33px);
 }

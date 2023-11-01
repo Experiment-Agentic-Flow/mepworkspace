@@ -3,7 +3,8 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
-import { StateService } from '@hcworkspace/hcui/summary/data-access';
+import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-summary',
@@ -11,21 +12,22 @@ import { StateService } from '@hcworkspace/hcui/summary/data-access';
   styleUrls: ['./summary.component.scss'],
 })
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
-  isNewSummary$: Observable<boolean>;
   isAlive = true;
   cannotDeactivate = false;
 
-  constructor(private stateService: StateService, private dialogService: MepDialogService) {
-    //Checking new summary feature flag removed. Estimate version only need
-    //Summary is aggregation of takeoff items. Estimate version 2 represents new takeoff and new estimate line item api
-    //Summary is populated from new estimate line item api.
-    this.isNewSummary$ = this.stateService.selectedEstimate$.pipe(
-      takeWhile(() => this.isAlive),
-      filter((selectedEstimate) => !!selectedEstimate),
-      map((selectedEstimate) => {
-        return selectedEstimate.version === 2;
-      })
-    );
+  constructor(private summaryFacade: SummaryFacade, stateService: StateService, private dialogService: MepDialogService) {}
+
+  onEmptyValueChanged(property: keyof EstimateLineItem) {
+    switch (property) {
+      case 'netPrice':
+      case 'labor':
+      case 'discountMultiplier':
+        this.summaryFacade.loadSummaryNotifications();
+    }
+  }
+
+  onQuoteContactFormChanged(event) {
+    this.cannotDeactivate = event;
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -39,11 +41,11 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
     return navigateAway$;
   }
 
-  onCanDeactivateChanged(event) {
-    this.cannotDeactivate = event;
-  }
-
   ngOnDestroy() {
     this.isAlive = false;
+  }
+
+  ngOnInit() {
+    this.summaryFacade.loadSummaryNotifications();
   }
 }

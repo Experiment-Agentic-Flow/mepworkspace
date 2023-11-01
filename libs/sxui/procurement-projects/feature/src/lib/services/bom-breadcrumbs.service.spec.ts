@@ -45,7 +45,7 @@ describe('BomBreadcrumbsService', () => {
         id: 'project-id-1',
         name: 'project-name-1',
       } as ProjectResponse).asObservable();
-      projectsFacade.selectedBom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
+      projectsFacade.bom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
 
       const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
       bomBreadcrumbsService.projectBreadCrumbs$.subscribe((breadcrumbs) => (emits = breadcrumbs));
@@ -68,13 +68,13 @@ describe('BomBreadcrumbsService', () => {
     });
   });
 
-  describe('myOrdersBreadCrumbs$', () => {
+  describe('myQuotesAndOrdersBreadCrumbs$', () => {
     let emits;
     beforeEach(() => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject').and.callFake((key) => {
-        if (key === 'procurementProjects.myOrders') {
-          return 'My Orders';
+        if (key === 'procurementProjects.myQuotesAndOrders') {
+          return 'My Quotes & Orders';
         }
 
         return '' as any;
@@ -86,11 +86,11 @@ describe('BomBreadcrumbsService', () => {
       } as BomModel).asObservable();
 
       const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
-      bomBreadcrumbsService.myOrdersBreadCrumbs$.subscribe((breadcrumbs) => (emits = breadcrumbs));
+      bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$.subscribe((breadcrumbs) => (emits = breadcrumbs));
     });
 
-    it('should include myOrders link in the breadcrumb', () => {
-      expect(emits[0]).toEqual({ id: 'myOrders', name: 'My Orders', path: '/orders/myorders' });
+    it('should include myQuotesAndOrders link in the breadcrumb', () => {
+      expect(emits[0]).toEqual({ id: 'myQuotesAndOrders', name: 'My Quotes & Orders', path: '/orders/myquotesandorders' });
     });
 
     it('should include bom details link in the breadcrumb', () => {
@@ -105,7 +105,7 @@ describe('BomBreadcrumbsService', () => {
       spyOn(translocoService, 'translateObject').and.callFake((key) => {
         if (key === 'procurementProjects.projects') {
           return 'Projects';
-        } else if (key === 'procurementProjects.orders') {
+        } else if (key === 'procurementProjects.quotesAndOrders') {
           return 'Orders';
         }
 
@@ -136,7 +136,7 @@ describe('BomBreadcrumbsService', () => {
     });
 
     it('should include order list link in the breadcrumb', () => {
-      expect(emits[2]).toEqual({ id: 'orderList', name: 'Orders', path: '/orders/orderlist' });
+      expect(emits[2]).toEqual({ id: 'orderList', name: 'Orders', path: '/orders/quoteandorderlist' });
     });
 
     it('should include selected bom details link in the breadcrumb', () => {

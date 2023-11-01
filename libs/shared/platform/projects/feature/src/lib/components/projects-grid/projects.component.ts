@@ -44,6 +44,8 @@ export class ProjectsComponent implements OnInit {
   initialLoadDone = false;
   deleteTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');
+  isProjectAddressVisible = false;
+  addressUuid: string;
 
   constructor(
     private translocoService: TranslocoService,
@@ -54,6 +56,10 @@ export class ProjectsComponent implements OnInit {
   ) {
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
       this.currentUserId = userId;
+    });
+
+    this.stateService.isProjectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+      this.isProjectAddressVisible = data;
     });
   }
 
@@ -100,7 +106,7 @@ export class ProjectsComponent implements OnInit {
 
   private configureGridOptions() {
     this.gridOptions = this.projectsGridConfig.getGridOptions();
-    if(this.customGridOptions) {
+    if (this.customGridOptions) {
       this.gridOptions.pager = this.customGridOptions.pager;
       this.gridOptions.paging = this.customGridOptions.paging;
     } else {
@@ -117,6 +123,7 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onContentReady = this.setLoadingDone;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'projectsListsGrid' };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -144,7 +151,11 @@ export class ProjectsComponent implements OnInit {
         },
       },
     ];
-
+    this.gridOptions.searchPanel = {
+      visible: true,
+      width: 240,
+      placeholder: this.translocoService.translate('projects.searchProject'),
+    };
     this.setToolbarOrder();
   }
 
@@ -196,6 +207,11 @@ export class ProjectsComponent implements OnInit {
       if (dialogResult) {
         this.projectIdDeleting = project.id;
         this.projectsFacade.deleteProject(project.id);
+
+        if (this.isProjectAddressVisible) {
+          this.projectsFacade.deleteAddress(this.addressUuid);
+        }
+
         this.isDataLoaded = false;
       }
     });
@@ -205,6 +221,14 @@ export class ProjectsComponent implements OnInit {
     if (project?.length > 0) {
       this.selectedProject = project[0];
       this.projectsFacade.selectProject(this.selectedProject.id);
+
+      this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
+        this.addressUuid = project.address?.text;
+      });
+
+      if (this.isProjectAddressVisible) {
+        this.projectsFacade.loadAddress(this.addressUuid);
+      }
 
       if (this.selectedProject.currentUserRole === 'ADMIN') {
         this.toolbarItemDisabled$.next(false);

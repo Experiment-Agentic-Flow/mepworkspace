@@ -1,18 +1,18 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import {
-    DrawingScalesLoaded,
-    DrawingsFacade,
-    DrawingsLoaded,
-    DrawingsLoadError,
+  DrawingScalesLoaded,
+  DrawingsFacade,
+  DrawingsLoaded,
+  DrawingsLoadError,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
+import { delay, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsResolver } from './drawings.resolver';
 
@@ -46,7 +46,7 @@ describe('DrawingsResolverService', () => {
       selectedEstimateId$: EMPTY,
       selectedEstimate$: EMPTY,
       selectedProject$: EMPTY,
-      featureFlags$: EMPTY,
+      enableTrimbleConnectProjects$: EMPTY,
       setProjectOnEstimateRoute: '',
       getProject: () => {},
     });
@@ -99,7 +99,7 @@ describe('DrawingsResolverService', () => {
     const expected$ = hot('(a|)', { a: true });
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
 
-    expect(router.navigate).toHaveBeenCalledWith(['takeoff']);
+    expect(router.navigate).toHaveBeenCalledWith(['estimate-takeoff']);
   }));
 
   it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
@@ -119,7 +119,7 @@ describe('DrawingsResolverService', () => {
     const expected$ = hot('(a|)', { a: true });
 
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
-    expect(router.navigate).toHaveBeenCalledWith(['ticksheet']);
+    expect(router.navigate).toHaveBeenCalledWith(['graphical-takeoff']);
   });
 
   it('should NOT perform any redirects when the router state is blank', () => {
@@ -200,31 +200,48 @@ describe('DrawingsResolverService', () => {
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
   });
 
-  it('should redirect to set project page if current estimate does NOT have project linked and have redirect route set for application and have LC_TrimbleConnectProjects feature flag assigned', () => {
+  it('should redirect to set project page if current estimate does NOT have project linked and have redirect route set for application and have projects feature available', fakeAsync(() => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     const route: ActivatedRouteSnapshot = <any>{};
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{
+      extras: { state: { waitForResolver: false } },
+    });
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
-    stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    stateService.selectedEstimate$ = of({ projectId: '' } as Estimate);
+    stateService.enableTrimbleConnectProjects$ = of(true).pipe(delay(100));
     stateService.setProjectOnEstimateRoute = 'set-project';
 
-    subject.resolve(route, <any>{});
+    subject
+      .resolve(route, <any>{})
+      .pipe(take(1))
+      .subscribe(() => {
+        // subscribing so that the resolver logic is executed
+      });
 
+    expect(router.navigate).not.toHaveBeenCalled();
+    tick(100);
     expect(router.navigate).toHaveBeenCalledWith(['set-project']);
-  });
+  }));
 
-  it('should NOT redirect to set project page if current estimate does have project linked', () => {
+  it('should NOT redirect to set project page if current estimate does have project linked', (done) => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     const route: ActivatedRouteSnapshot = <any>{};
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{
+      extras: { state: { waitForResolver: false } },
+    });
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
     stateService.selectedEstimate$ = of({ projectId: 'projectId' } as Estimate);
-    stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    stateService.enableTrimbleConnectProjects$ = of(true);
     stateService.setProjectOnEstimateRoute = 'set-project';
 
-    subject.resolve(route, <any>{});
-
-    expect(router.navigate).not.toHaveBeenCalledWith(['set-project']);
+    subject
+      .resolve(route, <any>{})
+      .pipe(take(1))
+      .subscribe((result) => {
+        expect(router.navigate).not.toHaveBeenCalled();
+        expect(result).toEqual(true);
+        done();
+      });
   });
 
   it('should NOT redirect to set project page if current estimate does NOT have redirect route set for application', () => {
@@ -232,7 +249,7 @@ describe('DrawingsResolverService', () => {
     const route: ActivatedRouteSnapshot = <any>{};
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
-    stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    stateService.enableTrimbleConnectProjects$ = of(true);
     stateService.setProjectOnEstimateRoute = '';
 
     subject.resolve(route, <any>{});
@@ -245,7 +262,7 @@ describe('DrawingsResolverService', () => {
     const route: ActivatedRouteSnapshot = <any>{};
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
-    stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: false } as FeatureToggleData);
+    stateService.enableTrimbleConnectProjects$ = of(false);
     stateService.setProjectOnEstimateRoute = 'set-project';
 
     subject.resolve(route, <any>{});
@@ -253,15 +270,19 @@ describe('DrawingsResolverService', () => {
     expect(router.navigate).not.toHaveBeenCalledWith(['set-project']);
   });
 
-  it('should get the current project by currentEstimate.projectId and select it', () => {
+  it('should get the current project by currentEstimate.projectId and select it', (done) => {
     const projectId = 'projectId';
     stateService.selectedEstimate$ = of({ projectId } as Estimate);
     stateService.selectedProject$ = of({ id: 'other_project_id' } as ProjectResponse);
-    stateService.featureFlags$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    stateService.enableTrimbleConnectProjects$ = of(true);
     stateService.setProjectOnEstimateRoute = 'set-project';
 
-    subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
-
-    expect(stateService.getProject).toHaveBeenCalledOnceWith(projectId);
+    subject
+      .resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
+      .pipe(take(1))
+      .subscribe(() => {
+        expect(stateService.getProject).toHaveBeenCalledOnceWith(projectId);
+        done();
+      });
   });
 });

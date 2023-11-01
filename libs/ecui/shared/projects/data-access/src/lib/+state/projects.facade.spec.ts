@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nx/angular/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -18,9 +18,9 @@ import {
   ProjectsLoaded,
   SelectProject,
   UpdateItemDescription,
-  UpdateProject
+  UpdateProject,
 } from './projects.actions';
-import { ProjectsState, Entity, initialProjectsState, projectsReducer } from './projects.reducer';
+import { ProjectsState, Entity, initialProjectsState, projectsReducer, ECUI_PROJECTS_FEATURE_KEY } from './projects.reducer';
 import { ProjectService } from '../services/project.service';
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -42,7 +42,7 @@ describe('ProjectsFacade', () => {
   beforeEach(() => {
     createProjects = (id: string, name = ''): Entity => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
     });
   });
 
@@ -50,21 +50,16 @@ describe('ProjectsFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('projects', projectsReducer, { initialState: initialProjectsState }),
+          StoreModule.forFeature(ECUI_PROJECTS_FEATURE_KEY, projectsReducer, { initialState: initialProjectsState }),
           EffectsModule.forFeature([ProjectsEffects]),
-          HttpClientTestingModule
+          HttpClientTestingModule,
         ],
-        providers: [ProjectsFacade, Store, ProjectService, { provide: ProjectConfig, useValue: config }]
+        providers: [ProjectsFacade, Store, ProjectService, { provide: ProjectConfig, useValue: config }],
       })
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [
-          HttpClientModule,
-          StoreModule.forRoot({}),
-          EffectsModule.forRoot([]),
-          CustomFeatureModule
-        ]
+        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
@@ -77,113 +72,113 @@ describe('ProjectsFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     it('loadAll() should return empty list', async () => {
-        let list = await readFirst(facade.allProjects$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allProjects$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
 
-        facade.loadAll();
+      facade.loadAll();
 
-        list = await readFirst(facade.allProjects$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allProjects$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
     });
 
     /**
      * Use `ProjectsLoaded` to manually submit list for state management
      */
     it('allProjects$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allProjects$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allProjects$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
 
-        store.dispatch(new ProjectsLoaded([createProjects('AAA'), createProjects('BBB')]));
+      store.dispatch(new ProjectsLoaded([createProjects('AAA'), createProjects('BBB')]));
 
-        list = await readFirst(facade.allProjects$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allProjects$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
+      expect(list.length).toBe(2);
+      expect(isLoaded).toBe(true);
     });
 
     it('loadAllProjectTypes should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.loadAllProjectTypes();
-        expect(dispatchSpy).toHaveBeenCalledWith(new LoadProjectTypes());
+      facade.loadAllProjectTypes();
+      expect(dispatchSpy).toHaveBeenCalledWith(new LoadProjectTypes());
     });
 
     it('loadConnectLicenses should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.loadConnectLicenses();
-        expect(dispatchSpy).toHaveBeenCalledWith(new LoadConnectLicenses());
+      facade.loadConnectLicenses();
+      expect(dispatchSpy).toHaveBeenCalledWith(new LoadConnectLicenses());
     });
 
     it('createProject should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
-        const form = new FormData();
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const form = new FormData();
 
-        facade.createProject(form);
-        expect(dispatchSpy).toHaveBeenCalledWith(new CreateProject(form));
+      facade.createProject(form);
+      expect(dispatchSpy).toHaveBeenCalledWith(new CreateProject(form));
     });
 
     it('clearProject should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearProject();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearProject());
+      facade.clearProject();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearProject());
     });
 
     it('updateProject should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
-        const json = new JsonPatch();
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const json = new JsonPatch();
 
-        facade.updateProject('1', json);
-        expect(dispatchSpy).toHaveBeenCalledWith(new UpdateProject('1', json));
+      facade.updateProject('1', json);
+      expect(dispatchSpy).toHaveBeenCalledWith(new UpdateProject('1', json));
     });
 
     it('selectProject should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.selectProject('1');
-        expect(dispatchSpy).toHaveBeenCalledWith(new SelectProject('1'));
+      facade.selectProject('1');
+      expect(dispatchSpy).toHaveBeenCalledWith(new SelectProject('1'));
     });
 
     it('projectDetails should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.projectDetails('1');
-        expect(dispatchSpy).toHaveBeenCalledWith(new GetProjectDetails('1'));
+      facade.projectDetails('1');
+      expect(dispatchSpy).toHaveBeenCalledWith(new GetProjectDetails('1'));
     });
 
     it('getFolderItems should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.getFolderItems('1', 'Item1');
-        expect(dispatchSpy).toHaveBeenCalledWith(new GetFolderItems('1', 'Item1'));
+      facade.getFolderItems('1', 'Item1');
+      expect(dispatchSpy).toHaveBeenCalledWith(new GetFolderItems('1', 'Item1'));
     });
 
     it('updateItem should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
-        const item = new UpdateItemDesc();
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const item = new UpdateItemDesc();
 
-        facade.updateItem(item);
-        expect(dispatchSpy).toHaveBeenCalledWith(new UpdateItemDescription(item));
+      facade.updateItem(item);
+      expect(dispatchSpy).toHaveBeenCalledWith(new UpdateItemDescription(item));
     });
   });
 });

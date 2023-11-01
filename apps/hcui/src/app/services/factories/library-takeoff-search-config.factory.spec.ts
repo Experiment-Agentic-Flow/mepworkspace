@@ -5,7 +5,7 @@ import { ItemLibrarySearchConfigFactory } from '@hcworkspace/hcui/content-provid
 import { LuckinsSearchConfigFactory } from '@hcworkspace/hcui/content-provider/luckins/feature';
 import { LuckinsComponentProvider } from '@hcworkspace/hcui/content-provider/luckins/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -22,12 +22,15 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const estimateFacade = MockService(EstimatesFacade, {
       selectedEstimate$: new BehaviorSubject({ industry: DiscriminatorIndustry.Electrical } as any),
     });
-    const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, { getSearchConfig: () => of(libraryConfig) });
+    const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
+      getSearchConfig: () => of(libraryConfig),
+    });
     const luckinsSearchConfigFactory = MockService(LuckinsSearchConfigFactory);
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
       isCHLicenseFlag$: new BehaviorSubject(false),
       featureTopazDiscoveryUK$: new BehaviorSubject(false),
+      featureDevTopazDiscoveryNAMech$: new BehaviorSubject(false),
     });
 
     TestBed.configureTestingModule({
@@ -147,7 +150,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     expect(actualConfigs).toEqual(expectedConfigs);
   });
 
-  it('should provide Item Library and Building Data configuration when the license is NA and the estimate industry is Mechanical', () => {
+  it('should provide Item Library and Building Data configuration when the license is NA and the estimate industry is Mechanical and the NA Mech Discovery flag is disabled', () => {
     const buildingDataConfig = { provider: 'Building Data' } as any;
     const expectedConfigs = [buildingDataConfig, libraryConfig];
 
@@ -156,6 +159,29 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
     const buildingDataSearchConfigFactory = TestBed.inject(BuildingDataSearchConfigFactory);
     spyOn(buildingDataSearchConfigFactory, 'getSearchConfig').and.returnValue(of(buildingDataConfig));
+
+    const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
+    let actualConfigs: ContentSearchProviderConfig[];
+    subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
+
+    expect(actualConfigs.length).toEqual(2);
+    expect(actualConfigs).toEqual(expectedConfigs);
+  });
+
+  it('should provide Item Library and Building Data configuration when the license is NA and the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
+    const componentConfig = { provider: 'TopazComponent' } as any;
+    const expectedConfigs = [componentConfig, libraryConfig];
+
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as any);
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevTopazDiscoveryNAMech$ = new BehaviorSubject(true);
+
+    const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
+    spyOn(componentSearchConfigFactory, 'getSearchConfig')
+      .withArgs(TopazComponentProvider.MechanicalNA)
+      .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
     let actualConfigs: ContentSearchProviderConfig[];

@@ -19,8 +19,12 @@ export class SubContractorsSection {
       let subcon = group.subContractors.find((sub) => sub.using);
 
       if (subcon) {
+        // The percent tax, overhead and markup are stored divided by 100, so 10% tax would be 1.10
+        // The subcon total is calculated as 3 compounding percentages like this:
+        // total = subcon.lumpSum * (1 + group.tax) * (1 + group.overhead) * (1 + group.markup);
+        const total = group.total; 
         const childRow = {
-          cellValue: this.translocoLocaleService.localizeNumber(subcon.lumpSum, 'decimal', undefined, {
+          cellValue: this.translocoLocaleService.localizeNumber(total, 'decimal', undefined, {
             minimumFractionDigits: 2,
           }),
           translatedHeader: group.name,

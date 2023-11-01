@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -19,14 +19,14 @@ export class LibraryTakeoffEffects {
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LibraryTakeoffAction.contentSelected),
-      map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
+      ofType(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent),
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LibraryTakeoffAction.contentSelected),
+      ofType(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent),
       withLatestFrom(this.stateService.contentProviders$),
       switchMap(([action, providers]) => {
         return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
@@ -35,26 +35,11 @@ export class LibraryTakeoffEffects {
     )
   );
 
-  availableSizes$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LibraryTakeoffAction.contentDetailsLoaded),
-      map((action) => {
-        let mappedSizes: string[] = [];
-        if (action.content.availableSizes?.length > 0) {
-          mappedSizes = action.content.availableSizes.map((s) => s.size);
-        } else if (!!action.content.size?.trim()) {
-          mappedSizes = [action.content.size];
-        }
-        return LibraryTakeoffAction.availableSizesLoaded({ sizes: mappedSizes });
-      })
-    )
-  );
-
   takeoffDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) =>
-        SharedTakeoffActions.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
@@ -73,7 +58,7 @@ export class LibraryTakeoffEffects {
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) =>
-        SharedTakeoffActions.takeoffPriceLoaded({
+        CoreTakeoffAction.pricingLoaded({
           price: action.content.unitPrice,
           priceQuantity: action.content.priceQuantity,
         })
@@ -85,7 +70,7 @@ export class LibraryTakeoffEffects {
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) =>
-        SharedTakeoffActions.takeoffLaborLoaded({
+        CoreTakeoffAction.laborLoaded({
           labor: action.content.laborHours,
           laborQuantity: action.content.laborQuantity,
         })
@@ -99,9 +84,9 @@ export class LibraryTakeoffEffects {
       withLatestFrom(this.store.select(LibraryTakeoffQuery.getLibraryTakeoffState)),
       map(([_, state]) => {
         const line: Partial<EstimateLineItem> = {
-          material: state.material,
+          catalog: state.contentCatalog as any,
           sizeString: state.itemSize,
-          sizes: state.availableSizes,
+          sizes: state.availableSizes.map((s) => s.size),
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })

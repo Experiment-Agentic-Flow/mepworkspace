@@ -1,0 +1,34 @@
+{
+  "name": "hcui-takeoff-core-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/core/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/takeoff/core/feature/**/*.ts", "libs/hcui/takeoff/core/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/core/feature/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/core/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/core/feature/karma.conf.js",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-core-feature"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}

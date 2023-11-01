@@ -11,7 +11,7 @@
       "needByDate": "Need By Date",
       "shipTo": "Ship To",
       "lineCount": "Line Count",
-      "totalCost": "Total Cost",
+      "totalCost": "Total Cost ($)",
       "submittedOn": "Submitted On",
       "submittedBy": "Submitted By",
       "status": "Status",
@@ -46,9 +46,9 @@
       "catalogNumber": "Catalog Number",
       "upc": "UPC",
       "description": "Description",
-      "qty": "Qty",
+      "qty": "Quantity",
       "uom": "UOM",
-      "price": "Price",
+      "price": "Price ($)",
       "availableDate": "Available Date",
       "distributorUpc": "Distributor UPC",
       "lines": "Lines",
@@ -65,6 +65,7 @@
       "confirmation":"Confirmation",
       "confirmAllPricesPopupMessage":"Are you sure you want to confirm all prices?",
       "yesConfirm": "Yes, Confirm",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "noData":"No data"
   }
 }

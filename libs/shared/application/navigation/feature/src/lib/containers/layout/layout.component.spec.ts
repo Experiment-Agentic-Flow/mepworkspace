@@ -9,7 +9,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';
@@ -262,23 +262,5 @@ describe('LayoutComponent', () => {
 
       expect(spinner.mepSpinner).toBeFalsy();
     });
-  });
-
-  it('should show breadcrumbs when featureDevBreadcrumbs$ is true', () => {
-    subject.featureDevBreadcrumbs = true;
-    fixture.detectChanges();
-
-    const breadcrumbs = fixture.debugElement.query(By.css('xng-breadcrumb')).nativeElement;
-
-    expect(breadcrumbs).not.toBeNull();
-  });
-
-  it('should not show breadcrumbs when featureDevBreadcrumbs$ is false', () => {
-    subject.featureDevBreadcrumbs = false;
-    fixture.detectChanges();
-
-    const breadcrumbs = fixture.debugElement.query(By.css('xng-breadcrumb'));
-
-    expect(breadcrumbs).toBeNull();
   });
 });

@@ -1,15 +1,18 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { Observable, Subject, combineLatest } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-estimate-takeoff',
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss'],
+  providers: [TakeoffPanelFacade]
 })
 export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
@@ -20,26 +23,38 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = ToolbarOptions.AuditTrail;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
-  hasBreadcrumbs$: Observable<boolean>;
+  disableTakeoff = false;
 
-  constructor(private router: Router, private stateService: StateService) {}
+  constructor(
+    private router: Router,
+    private stateService: StateService,
+    private customItemTakeoffFacade: CustomItemsTakeoffFacade,
+    private takeoffPanelFacade: TakeoffPanelFacade,
+  ) {}
 
   ngOnInit() {
+    this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$.pipe(
+      takeUntil(this.isDestroyed$)).subscribe((isTakeoffPanelOpenForEdit) => {
+        this.disableTakeoff = isTakeoffPanelOpenForEdit;
+    });
+
     this.showHvacTakeoff$ = combineLatest([
       this.stateService.hvacIndustryEnabled$,
       this.stateService.selectedEstimate$,
     ]).pipe(
+      filter(([hvacIndustryEnabled, selectedEstimate]) => Boolean(selectedEstimate)),
+      takeUntil(this.isDestroyed$),
       map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return hvacIndustryEnabled && selectedEstimate && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
+        return hvacIndustryEnabled && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
       })
     );
-
-    this.hasBreadcrumbs$ = this.stateService.featureDevBreadcrumbs$;
 
     this.showAssembliesTakeoff$ = combineLatest([
       this.stateService.isAssembliesTakeoffEnabled$,
       this.stateService.selectedEstimate$,
     ]).pipe(
+      filter(([hvacIndustryEnabled, selectedEstimate]) => Boolean(selectedEstimate)),
+      takeUntil(this.isDestroyed$),
       map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
         return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
       })
@@ -74,8 +89,8 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
         this.activeToolbarItem = ToolbarOptions.Search;
         break;
       case 'custom-items':
-          this.activeToolbarItem = ToolbarOptions.CustomItem;
-          break;
+        this.activeToolbarItem = ToolbarOptions.CustomItem;
+        break;
 
       default:
         this.activeToolbarItem = <ToolbarOptions>lastUrlPath;
@@ -83,23 +98,11 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffToolbarSearch() {
-    this.stateService.featureDevRefactorTakeoff$.pipe(take(1)).subscribe((featureDevRefactorTakeoff) => {
-      if (featureDevRefactorTakeoff) {
-        this.router.navigateByUrl(`${this.URL_ROOT}/library/takeoff`);
-      } else {
-        this.router.navigateByUrl(`${this.URL_ROOT}/search`);
-      }
-    });
+    this.router.navigateByUrl(`${this.URL_ROOT}/library/library-takeoff`);
   }
 
   onTakeoffToolbarCustomItem() {
-    this.stateService.featureDevRefactorCustomTakeoff$.pipe(take(1)).subscribe((featureDevRefactorCustomTakeoff) => {
-      if (featureDevRefactorCustomTakeoff) {
-        this.router.navigateByUrl(`${this.URL_ROOT}/custom-items/takeoff`);
-      } else {
-        this.router.navigateByUrl(`${this.URL_ROOT}/custom-item`);
-      }
-    });
+    this.router.navigateByUrl(`${this.URL_ROOT}/custom-items/customtakeoff`);
   }
 
   onTakeoffToolbarAuditTrail() {
@@ -107,7 +110,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeOffToolbarFavoritesTakeoff() {
-    this.router.navigateByUrl(`${this.URL_ROOT}/favorites`);
+    this.router.navigateByUrl(`${this.URL_ROOT}/favorite/favorite-takeoff`);
   }
 
   onTakeoffToolbarHvac() {
@@ -115,15 +118,11 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffToolbarAssembliesTakeoff() {
-    this.stateService.featureDevRefactorAssemblyTakeoff$
-      .pipe(take(1))
-      .subscribe((featureDevRefactorAssemblyTakeoff) => {
-        if (featureDevRefactorAssemblyTakeoff) {
-          this.router.navigateByUrl(`${this.URL_ROOT}/assembly/takeoff`);
-        } else {
-          this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
-        }
-      });
+    this.router.navigateByUrl(`${this.URL_ROOT}/assembly/assemblytakeoff`);
+  }
+
+  onReplacementSuccess() {
+    this.customItemTakeoffFacade.loadCustomItems();
   }
 
   ngOnDestroy() {

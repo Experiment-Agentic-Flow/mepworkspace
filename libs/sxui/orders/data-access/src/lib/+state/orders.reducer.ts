@@ -67,21 +67,35 @@ const ordersReducer = createReducer(
     order: orderResponse,
     orderLines: orderLineResponse
   })),
-  on(OrdersActions.loadOrderSummaries, (state) => ({ ...state, orderSummaries: undefined })),
+  on(OrdersActions.refreshOrderSummaries, (state) => ({
+    ...state,
+    orderSummaries: undefined
+  })),
   on(OrdersActions.loadOrderSummariesSuccess, (state, action) => ({
     ...state,
-    orderSummaries: action.orderSummaries,
+    orderSummaries: {
+      ...action.orderSummaries,
+      items: [
+        ...(state.orderSummaries?.items || []),
+        ...(action.orderSummaries?.items || [])
+      ]
+    }
   })),
-  on(OrdersActions.loadOrderSummariesByProjectId, (state) => ({ ...state, orderSummaries: undefined })),
   on(OrdersActions.loadOrderSummariesByProjectIdSuccess, (state, action) => ({
     ...state,
-    orderSummaries: action.orderSummaries,
+    orderSummaries: {
+      ...action.orderSummaries,
+      items: [
+        ...(state.orderSummaries?.items || []),
+        ...(action.orderSummaries?.items || [])
+      ]
+    }
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalCost }) => {
     const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
     const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
-    orderLine.quantity = newQuantity;
-    orderLine.totalCost = newTotalCost;
+    orderLine.requestPricing.quantity = newQuantity;
+    orderLine.requestPricing.totalPrice = newTotalCost;
 
     return {
       ...state,
@@ -91,7 +105,7 @@ const ordersReducer = createReducer(
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
     const orderLines = cloneDeep(state.orderLines);
     const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
-    orderLine.quantity = oldQuantity;
+    orderLine.requestPricing.quantity = oldQuantity;
     return {
       ...state,
       orderLines,
@@ -106,6 +120,15 @@ const ordersReducer = createReducer(
       ...state,
       orderLines,
     };
+  }),
+  on(OrdersActions.setOrderLineResolution, (state, { lineId, resolution }) => {
+    const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
+    const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
+    orderLine.resolution = resolution;
+    return {
+      ...state,
+      orderLines
+    }
   }),
   on(OrdersActions.saveOrderSuccess, (state) => {
     const cloneOrderLines = cloneDeep(state.orderLines);
@@ -186,24 +209,24 @@ function setupMockSupplierValues(orderLines: OrderLineResponse[]) {
   orderLines.forEach((order: OrderLineResponse, index) => {
     switch (index) {
       case 1:
-        order.supplierPrice = order.totalCost;
+        order.supplierPrice = order.requestPricing.totalPrice;
         order.supplierQuantity = 0;
         break;
       case 2:
-        order.supplierPrice = order.totalCost - mockValue;
-        order.supplierQuantity = order.quantity;
+        order.supplierPrice = order.requestPricing.totalPrice - mockValue;
+        order.supplierQuantity = order.requestPricing.quantity;
         break;
       case 3:
-        order.supplierPrice = order.totalCost;
-        order.supplierQuantity = order.quantity - mockValue;
+        order.supplierPrice = order.requestPricing.totalPrice;
+        order.supplierQuantity = order.requestPricing.quantity - mockValue;
         break;
       case 4:
-        order.supplierPrice = order.totalCost - mockValue;
-        order.supplierQuantity = order.quantity - mockValue;
+        order.supplierPrice = order.requestPricing.totalPrice - mockValue;
+        order.supplierQuantity = order.requestPricing.quantity - mockValue;
         break;
       default:
-        order.supplierPrice = order.totalCost;
-        order.supplierQuantity = order.quantity;
+        order.supplierPrice = order.requestPricing.totalPrice;
+        order.supplierQuantity = order.requestPricing.quantity;
         break;
     }
   });

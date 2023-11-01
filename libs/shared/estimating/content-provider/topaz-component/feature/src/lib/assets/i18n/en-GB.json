@@ -11,6 +11,7 @@
   },
   "providers": {
     "topazElectricalNA": "Trade Service",
+    "topazMechanicalNA": "Trade Service",
     "topazElectricalUK": "Luckins",
     "topazMechanicalUK": "Luckins"
   },

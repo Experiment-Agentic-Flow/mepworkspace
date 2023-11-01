@@ -1,8 +1,9 @@
 {
   "name": "elementselector",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "generators": {
-    "@nrwl/workspace:component": {
+    "@nx/workspace:component": {
       "style": "scss"
     }
   },
@@ -86,7 +87,7 @@
           "index": "apps/elementselector/src/index/dev/index.html",
           "optimization": true,
           "outputHashing": "all",
-          "sourceMap": false,
+          "sourceMap": true,
           "namedChunks": false,
           "aot": true,
           "extractLicenses": true,

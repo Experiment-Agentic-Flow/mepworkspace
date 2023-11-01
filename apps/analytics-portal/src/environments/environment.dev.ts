@@ -63,7 +63,7 @@ export const environment = {
   portalVersionUrl: 'https://dev-analyticsportal.mepdevelopment.net/version.json',
   notificationVersionUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/Service/Health',
-  reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/connected/ping',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:c4aca45e-38f6-422a-adf0-06b92b384741',
@@ -77,7 +77,7 @@ export const environment = {
 
   // 3rd Party Keys
   gainsightTagKey: 'AP-M7YDAYZDRIWI-2-4',
-  googleAnalyticsKey: 'UA-164176717-3',
+  googleAnalyticsKey: 'G-ZV86L8TLC2',
   logRocketKey: '60xrnx/trimble-analytics',
 
   // Report IDs for Home Components
@@ -106,12 +106,13 @@ export const environment = {
     },
     contractor: {
       sysque: '865a9159-dab8-43cb-8124-69c27e44a402',
-      mepContent: '443247a1-8107-41e6-91b7-4a9df494c4b7',
-      fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
+      fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004',
+      accubid: '3ee03f46-24de-4c67-b140-8ea9e349f72b'
     },
     internal: {
       trimbleConstructionContent: '4027e2cf-d057-4274-b90f-1448c1e1453b',
       trimbleComponents: 'f9699c1f-025b-4e43-b654-1fe9a7e26308',
+      priceHistory: 'af19fd59-6c4f-43eb-bb5c-8c72de2434ec',
       accountUtility: 'bf149c41-482e-4de6-89aa-315b7040b3d8',
       siteAnalytics: 'c322a132-9682-440d-8c39-bb20254aa902',
       loginData: 'aab5237a-103f-4373-ad44-2c3fe5bbe6e9',
@@ -119,7 +120,8 @@ export const environment = {
       rawContribution: '6b17438a-d868-4041-b0e2-5f3e8e5f94bb',
       manufacturersGap: '5dbe19d1-76bd-43e7-a266-638c8466b1e9',
       manufacturerSegmentation: 'fd39d9ce-8c89-4c52-8d7d-b3357659cd3f',
-      qbr: 'b07f5360-253c-4ce7-a9cf-bde129a0e190'
+      qbr: 'b07f5360-253c-4ce7-a9cf-bde129a0e190',
+      sellerMap: 'f2b11782-d022-4c3b-8ffc-50a1f717d06d'
     }
   }
 };

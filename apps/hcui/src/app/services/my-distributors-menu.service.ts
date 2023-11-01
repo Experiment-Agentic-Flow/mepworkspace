@@ -17,33 +17,28 @@ export class MyDistributorsMenuService {
     private menuDefinition: MenuDefinition,
     private licenseFacade: LicenseFacade,
     private applicationSettingsService: ApplicationSettingsService,
-    private customerFacade: CustomerFacade
   ) {
     this.distributorManagement$ = combineLatest([
       this.applicationSettingsService.getApplicationSettings(),
       this.licenseFacade.featureDistributorManagement$,
-      this.licenseFacade.featureDistributorManagementUK$,
-      this.customerFacade.sku$,
+      this.licenseFacade.featureDistributorManagementUK$
     ]).pipe(
       map(
         ([
           companySettings,
           featureDistributorManagement,
           featureDistributorManagementUK,
-          selectedCustomerSku,
         ]) => {
           const viewTypeIndustry = this.getViewTypeIndustry(companySettings);
           switch (viewTypeIndustry) {
             case ContentViewType.NAElectrical:
-              return featureDistributorManagement && !this.isTrialCustomer(selectedCustomerSku)
+              return featureDistributorManagement
                 ? [this.menuDefinition.myDistributors()]
                 : [];
             case ContentViewType.UK:
-              return featureDistributorManagementUK && !this.isTrialCustomer(selectedCustomerSku)
+              return featureDistributorManagementUK
                 ? [this.menuDefinition.myDistributors()]
                 : [];
-            case ContentViewType.NAMechanical:
-            case ContentViewType.Swiss:
             default:
               return [];
           }
@@ -72,11 +67,5 @@ export class MyDistributorsMenuService {
       case 'CH':
         return ContentViewType.Swiss;
     }
-  }
-
-  private isTrialCustomer(selectedCustomerSku: string): boolean {
-    return environment.productSKUs.filter((productSKU) => productSKU.sku === selectedCustomerSku).length === 0
-      ? true
-      : false;
   }
 }

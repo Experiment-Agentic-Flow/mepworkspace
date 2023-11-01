@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ViewsPanelComponent } from './views-panel.component';
 import { MockDirectives, MockService } from 'ng-mocks';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
@@ -8,7 +8,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
 
 describe('ViewsPanelComponent', () => {

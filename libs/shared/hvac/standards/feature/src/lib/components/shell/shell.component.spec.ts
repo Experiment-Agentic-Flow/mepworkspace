@@ -7,10 +7,14 @@ import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-inter
 import { MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { Directive, Input } from '@angular/core';
-import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { of } from 'rxjs';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -21,30 +25,29 @@ describe('ShellComponent', () => {
   let fixture: ComponentFixture<ShellComponent>;
   let mockStateService: StateService;
   let mockHvacStandardsFacade: HvacStandardsFacade;
-   
+
 
   beforeEach(waitForAsync(() => {
     mockStateService = MockService(StateService, {
-      customer$: of(<Customer>{
-        accountName: 'DummyCustomerAccountNameInit'
-      }),
-      applicationSettings$: null
+      customer$: null,
+      applicationSettings$: of(<ApplicationSettings>{
+        region: 'US'
+      })
     });
 
     mockHvacStandardsFacade = MockService(HvacStandardsFacade);
     spyOnAllFunctions(mockHvacStandardsFacade);
     mockHvacStandardsFacade.selectedShopId$ = of('DummyShopIdInit'),
 
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: HvacStandardsFacade, useValue: mockHvacStandardsFacade },
-        { provide: StateService, useFactory: () => mockStateService },
-      ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule ],
-      declarations: [ ShellComponent, MepSpinnerDirectiveStub ]
-    })
-    .compileComponents();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: HvacStandardsFacade, useValue: mockHvacStandardsFacade },
+          { provide: StateService, useFactory: () => mockStateService },
+        ],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, ShellComponent, MepSpinnerDirectiveStub]
+      })
+        .compileComponents();
   }));
 
   function initComponent() {
@@ -59,44 +62,59 @@ describe('ShellComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should get the customerAccountName from customer$ subscription', () => {
-      mockStateService.customer$ = of(<Customer>{
-          accountName: 'DummyAccountName'
+    it('should get the region from applicationSettings$ subscription', () => {
+      mockStateService.applicationSettings$ = of(<ApplicationSettings>{
+        region: "CA"
       }),
-      initComponent();
+        initComponent();
 
-      expect(component.customerAccountName).toBe('DummyAccountName');
-      expect(component.isSpinnerVisible).toBe(false);
+      expect(component.region).toBe('CA');
     });
   });
 
   describe('ngOnInit', () => {
-    it('should stop the spinner if a valid shopId is returned', () => {
-      mockHvacStandardsFacade.selectedShopId$ = of('DummyShopId'),
-
-      initComponent();
-
-      expect(component.isSpinnerVisible).toBe(false);
-      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith('DummyCustomerAccountNameInit');
-    });
-
-    it('should keep the spinner running if the shop id is not valid', () => {
-      mockHvacStandardsFacade.selectedShopId$ = of(null),    
-      initComponent();
-
-      expect(component.isSpinnerVisible).toBe(true);
-      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith('DummyCustomerAccountNameInit');
-
-    });
-
-    it('should limit the shop name if it exceeds the max length not valid', () => {
-      const customerAccountNameLimited = 'a'.repeat(128);
-      mockStateService.customer$ = of(<Customer>{
-        accountName: customerAccountNameLimited + 'b'
+    const shopName = "My First Shop"
+    it('for US region should have USD currency  ', () => {
+      const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'USD' };
+      mockStateService.applicationSettings$ = of(<ApplicationSettings>{
+        region: 'US'
       }),
-      initComponent();
+        initComponent();
 
-      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(customerAccountNameLimited);
+      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
+    });
+
+    it('for UK region should have GBP currency  ', () => {
+      const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'GBP' };
+      mockStateService.applicationSettings$ = of(<ApplicationSettings>{
+        region: 'UK'
+      }),
+        initComponent();
+
+      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
+    });
+
+    it('for CA region should have CAD currency  ', () => {
+      const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'CAD' };
+      mockStateService.applicationSettings$ = of(<ApplicationSettings>{
+        region: 'CA'
+      }),
+        initComponent();
+
+      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
+    });
+
+    it('for CH region should have CHF currency  ', () => {
+      const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'CHF' };
+      mockStateService.applicationSettings$ = of(<ApplicationSettings>{
+        region: 'CH'
+      }),
+        initComponent();
+
+      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
     });
   });
+
+
+
 });

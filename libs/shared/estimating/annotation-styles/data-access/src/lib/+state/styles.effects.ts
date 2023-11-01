@@ -1,21 +1,26 @@
 import { Injectable } from '@angular/core';
-import { Actions, ofType, createEffect } from '@ngrx/effects';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
+import { Action } from '@ngrx/store';
+import { of } from 'rxjs';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { StylesService } from '../services/styles.service';
 import * as StylesActions from './styles.actions';
 import { StylesActionTypes } from './styles.actions';
-import { map, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { StylesService } from '../services/styles.service';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StylesFacade } from './styles.facade';
-import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 
 @Injectable()
-export class StylesEffects {
+export class StylesEffects implements OnInitEffects {
   constructor(private actions$: Actions, private stylesService: StylesService, private stylesFacade: StylesFacade) {}
+
+  ngrxOnInitEffects(): Action {
+    return { type: StylesActionTypes.stylesEffectsInit };
+  }
 
   loadCompanyStyles$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActionTypes.loadCompanyStyles),
+      ofType(StylesActions.loadCompanyStyles),
       switchMap(() => {
         return this.stylesService.getCompanyStyles().pipe(
           map((data) => {
@@ -31,11 +36,15 @@ export class StylesEffects {
 
   loadJobStyles$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActionTypes.loadJobStyles),
-      switchMap((action: any) => {
+      ofType(StylesActions.loadJobStyles),
+      switchMap((action) => {
         return this.stylesService.getJobStyles(action.jobId).pipe(
           map((data: Style[]) => {
-            return StylesActions.loadJobStylesSuccess({ payload: data });
+            return StylesActions.loadJobStylesSuccess({
+              payload: data,
+              jobId: action.jobId,
+              industry: action.industry,
+            });
           }),
           catchError((_) => {
             return of(StylesActions.loadJobStylesError());
@@ -47,8 +56,8 @@ export class StylesEffects {
 
   copyCompanyStylesToJob$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActionTypes.copyCompanyStylesToJob),
-      switchMap((action: any) => {
+      ofType(StylesActions.copyCompanyStylesToJob),
+      switchMap((action) => {
         return this.stylesService.copyCompanyStylesToJob(action.jobId, action.industry).pipe(
           retryRequestWithIncrementalDelay(3, 300),
           map((data: any) => {
@@ -176,7 +185,7 @@ export class StylesEffects {
 
   deleteCompanyStyle$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActionTypes.deleteCompanyStyle),
+      ofType(StylesActions.deleteCompanyStyle),
       withLatestFrom(this.stylesFacade.selectedStyleId$),
       switchMap(([_, selectedStyleId]) => {
         return this.stylesService.deleteStyle(selectedStyleId).pipe(
@@ -195,7 +204,7 @@ export class StylesEffects {
 
   deleteJobStyle$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActionTypes.deleteJobStyle),
+      ofType(StylesActions.deleteJobStyle),
       withLatestFrom(this.stylesFacade.selectedStyleId$),
       switchMap(([_, selectedStyleId]) => {
         return this.stylesService.deleteStyle(selectedStyleId).pipe(
@@ -207,6 +216,22 @@ export class StylesEffects {
             }
           }),
           catchError(() => of(StylesActions.deleteJobStyleError()))
+        );
+      })
+    )
+  );
+
+  addCompanyStylesToJob$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.addCompanyStylesToJob),
+      switchMap((action: any) => {
+        return this.stylesService.addCompanyStylesToJob(action.styleIds, action.jobId).pipe(
+          map((data: Style[]) => {
+            return StylesActions.addCompanyStylesToJobSuccess({ styles: data });
+          }),
+          catchError((_) => {
+            return of(StylesActions.addCompanyStylesToJobError());
+          })
         );
       })
     )

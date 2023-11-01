@@ -17,6 +17,7 @@ const routes: Routes = [
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: '', redirectTo: 'jobManagement', pathMatch: 'full' },
+  { path: 'customers', redirectTo: 'jobManagement', pathMatch: 'full' },
   {
     path: 'logout',
     component: LogoutComponent,
@@ -46,25 +47,22 @@ const routes: Routes = [
   {
     path: 'jobManagement',
     canActivate: [MepAuthenticateGuard],
-    loadChildren: () => import('@hcworkspace/construction-content-portal/job-management/feature').then((m) => m.ConstructionContentPortalJobManagementFeatureModule),
+    loadChildren: () =>
+      import('@hcworkspace/construction-content-portal/job-management/feature').then(
+        (m) => m.ConstructionContentPortalJobManagementFeatureModule
+      ),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuJobManagement'],
     },
   },
   {
-    path: 'contentTools/schemaManagement',
-    canActivate: [MepAuthenticateGuard],
-    loadChildren: () => import('@hcworkspace/construction-content-portal/schema-management/feature').then((m) => m.ConstructionContentPortalSchemaManagementFeatureModule),
-    data: {
-      menuType: menuType.home,
-      menuItemIds: ['menuSchemaManagement'],
-    },
-  },
-  {
     path: 'contentTools',
     canActivate: [MepAuthenticateGuard],
-    loadChildren: () => import('@hcworkspace/construction-content-portal/content-tools/feature').then((m) => m.ConstructionContentPortalContentToolsFeatureModule),
+    loadChildren: () =>
+      import('@hcworkspace/construction-content-portal/content-tools/feature').then(
+        (m) => m.ConstructionContentPortalContentToolsFeatureModule
+      ),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuContentTools'],
@@ -73,7 +71,10 @@ const routes: Routes = [
   {
     path: 'contentEnhancementRequests',
     canActivate: [MepAuthenticateGuard],
-    loadChildren: () => import('@hcworkspace/construction-content-portal/content-enhancement-request/feature').then((m) => m.ConstructionContentPortalContentEnhancementRequestFeatureModule),
+    loadChildren: () =>
+      import('@hcworkspace/construction-content-portal/content-enhancement-request/feature').then(
+        (m) => m.ConstructionContentPortalContentEnhancementRequestFeatureModule
+      ),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuContentEnhancementRequests'],
@@ -113,7 +114,7 @@ const routes: Routes = [
 @NgModule({
   providers: [RedirectGuard],
   declarations: [RedirectGuard],
-  imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
+  imports: [BrowserModule, RouterModule.forRoot(routes, {})],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

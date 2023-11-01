@@ -8,5 +8,5 @@ export interface JobReviewPublishModel {
   after: { name: string }[];
   status: { state: string }[];
   authorisingAgent: { name: string }[];
-  notes: string;
+  notes: { note: string}[];
 }

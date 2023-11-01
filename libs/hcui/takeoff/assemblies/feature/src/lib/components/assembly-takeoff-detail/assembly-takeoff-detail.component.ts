@@ -1,56 +1,122 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
+import { Subject, of } from 'rxjs';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
   templateUrl: './assembly-takeoff-detail.component.html',
   styleUrls: ['./assembly-takeoff-detail.component.scss'],
+  providers: [AssemblyFacade],
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   isDestroyed$ = new Subject<void>();
 
-  isCountDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
+  private estimateId: string = null;
+  private catalog: string;
+
+  isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
   );
 
-  isLengthDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
+  isLengthDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
-  constructor(private assemblyTakeoffFacade: AssemblyTakeoffFacade, private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor(
+    private assemblyFacade: AssemblyFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private assemblyTakeoffService: AssemblyTakeoffService,
+    private stateService: TakeoffAssembliesFeatureStateServiceInterface
+  ) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
 
-    this.sharedTakeoffFacade.activeTakeoff$
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.isDestroyed$)).subscribe((estimateId) => {
+      this.estimateId = estimateId;
+    });
+
+    this.assemblyFacade.assemblyCatalog$
       .pipe(
-        filter((takeoff) => !!takeoff),
+        filter((catalog) => !!catalog),
         takeUntil(this.isDestroyed$)
       )
-      .subscribe((takeoff) => {
-        this.takeoffForm.controls.description.setValue(takeoff.description, { emitEvent: false });
+      .subscribe((catalog) => {
+        this.catalog = catalog;
+        this.takeoffForm.controls.description.updateValueAndValidity();
       });
+
+    this.assemblyFacade.assemblyType$
+      .pipe(
+        takeUntil(this.isDestroyed$),
+        filter((assemblyType) => !!assemblyType)
+      )
+      .subscribe((assemblyType) => {
+        if (assemblyType === AssemblyType.Count) {
+          this.coreTakeoffFacade.measureTypeChanged(ItemMeasureType.Count);
+        } else {
+          this.coreTakeoffFacade.measureTypeChanged(ItemMeasureType.Length);
+        }
+      });
+
+    this.coreTakeoffFacade.activeTakeoff$
+      .pipe(
+        filter(takeoff => !!takeoff?.description),
+        distinctUntilChanged((prev, curr) => prev.id === curr.id),
+        map((takeoff) => takeoff.description),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((description) => {
+        this.takeoffForm.controls.description.setValue(description, { emitEvent: false });
+      });
+
+    this.updateTakeoffOnFormEdit();
   }
 
   private setupTakeoffForm() {
-    this.takeoffForm.addControl('description', new FormControl('', []));
+    this.takeoffForm.addControl(
+      'description',
+      new FormControl('', [], [this.customAssemblyDescriptionUnique.bind(this)])
+    );
+  }
+
+  private updateTakeoffOnFormEdit() {
+    this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((description) => {
+      this.takeoffForm.controls.description.asyncValidator;
+      this.coreTakeoffFacade.descriptionUpdated(description);
+    });
   }
 
   countChanged(count) {
-    this.assemblyTakeoffFacade.countChanged(count);
+    this.assemblyFacade.countChanged(count);
   }
 
-  lengthChanged(length) {    
-    this.assemblyTakeoffFacade.lengthChanged(length);
+  lengthChanged(length) {
+    this.assemblyFacade.lengthChanged(length);
+  }
+
+  private customAssemblyDescriptionUnique(control: AbstractControl) {
+    if (control.dirty || this.catalog === ContentCatalog.Custom) {
+      const description = control.value;
+      return this.assemblyTakeoffService
+        .assemblyItemExists(this.estimateId, description)
+        .pipe(map((result: boolean) => (result ? { notUniqueDescription: true } : null)));
+    }
+
+    return of(null);
   }
 
   ngOnDestroy() {
     this.isDestroyed$.next();
+    // Removing control to prevent existing async validators from being used
+    // HON-22897 will address the root cause, at which point this code can be removed
+    this.takeoffForm.removeControl('description');
   }
 }

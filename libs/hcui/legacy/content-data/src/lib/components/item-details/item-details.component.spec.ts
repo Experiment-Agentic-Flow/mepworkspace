@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';

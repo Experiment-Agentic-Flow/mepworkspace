@@ -8,5 +8,6 @@ export interface CreateOrdersRequest {
     bomName: string;
     items: CreateOrderLineViewModel[]
     erpSync: ErpSync,
-    applicationName: string
+    applicationName: string,
+    phaseType: string
 }

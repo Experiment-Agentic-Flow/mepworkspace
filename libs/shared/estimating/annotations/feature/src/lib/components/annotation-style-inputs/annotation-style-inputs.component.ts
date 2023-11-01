@@ -1,9 +1,15 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationPropertiesToUpdate,
+  AnnotationType,
+  CircleStyle,
+  DEFAULT_POINT_TEXT_BACKGROUND,
+  DEFAULT_POINT_TEXT_COLOR,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationsConstants,
   LinePattern,
@@ -11,7 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject, combineLatest } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 
@@ -32,42 +38,42 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   private defaultPointStyles = [
     {
       label: this.transLoco.translate('stylesFeature.style.circle'),
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       symbolPointId: null,
     },
     {
       label: this.transLoco.translate('stylesFeature.style.circleOutline'),
-      pointStyle: CIRCLE_STYLES.circleOutline,
+      pointStyle: CircleStyle.circleOutline,
       symbolPointId: null,
     },
     {
       label: this.transLoco.translate('stylesFeature.style.cross'),
-      pointStyle: CIRCLE_STYLES.cross,
+      pointStyle: CircleStyle.cross,
       symbolPointId: null,
     },
     {
       label: this.transLoco.translate('stylesFeature.style.diagonalCross'),
-      pointStyle: CIRCLE_STYLES.crossDiagonal,
+      pointStyle: CircleStyle.crossDiagonal,
       symbolPointId: null,
     },
     {
       label: this.transLoco.translate('stylesFeature.style.square'),
-      pointStyle: CIRCLE_STYLES.square,
+      pointStyle: CircleStyle.square,
       symbolPointId: null,
     },
     {
       label: this.transLoco.translate('stylesFeature.style.squareOutline'),
-      pointStyle: CIRCLE_STYLES.squareOutline,
+      pointStyle: CircleStyle.squareOutline,
       symbolPointId: null,
     },
     {
       label: this.transLoco.translate('stylesFeature.style.triangle'),
-      pointStyle: CIRCLE_STYLES.triangle,
+      pointStyle: CircleStyle.triangle,
       symbolPointId: null,
     },
     {
       label: this.transLoco.translate('stylesFeature.style.triangleOutline'),
-      pointStyle: CIRCLE_STYLES.triangleOutline,
+      pointStyle: CircleStyle.triangleOutline,
       symbolPointId: null,
     },
   ];
@@ -97,6 +103,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   allPointStyles: { label: string; pointStyle: string; symbolPointId: string }[] = [];
   selectedPointStyle: { label: string; pointStyle: string; symbolPointId: string } = null;
+
+  defaultPointTextColor = DEFAULT_POINT_TEXT_COLOR;
+  defaultPointTextBackground = DEFAULT_POINT_TEXT_BACKGROUND;
 
   selectedAnnotations$ = combineLatest([
     this.annotationsFacade.selectedAnnotationGroup$,
@@ -247,7 +256,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   getStrokeWidthValidationMessage$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
-    map((groupType: string) => {
+    map((groupType) => {
       let label = this.transLoco.translate('stylesFeature.style.strokeWidthValidation');
 
       if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
@@ -273,7 +282,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
             ...this.defaultPointStyles,
             ...points.map((point) => ({
               label: point.name,
-              pointStyle: CIRCLE_STYLES.symbolPoint,
+              pointStyle: CircleStyle.symbolPoint,
               symbolPointId: point.id,
             })),
           ].sort((a, b) => a.label.localeCompare(b.label));
@@ -299,7 +308,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
       ]),
       strokeWidth: new FormControl({ value: 0, disabled: false }, [
         Validators.required,
-        Validators.min(1),
+        Validators.min(0.1),
         Validators.max(50),
       ]),
       transparency: new FormControl({ value: 0, disabled: false }),
@@ -314,10 +323,10 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         let selectedAnnotation = selectedAnnotations[0];
 
         // we have multi selection on canvas
-        if (selectedAnnotations.length > 1) {
+        if (selectedAnnotations.length > 0) {
           if (
-            selectedAnnotation.groupType === CANVAS_OBJECT_GROUP_TYPE.highlighterLine &&
-            selectedAnnotation.type === CANVAS_OBJECT_TYPE.circle
+            selectedAnnotation.groupType === AnnotationGroupType.lineHighlighter &&
+            selectedAnnotation.type === AnnotationType.circle
           ) {
             const lineId = selectedAnnotation.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
 
@@ -330,23 +339,24 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         if (selectedAnnotation) {
           const pointStyle = this.allPointStyles.find(
             (ps) =>
+              'circleStyle' in selectedAnnotation &&
               ps.pointStyle === selectedAnnotation.circleStyle &&
-              ps.symbolPointId === (selectedAnnotation?.symbolPointId || null)
+              ps.symbolPointId === (selectedAnnotation.symbolPointId || null)
           );
           this.selectedPointStyle = pointStyle;
 
           this.updateAnnotationStyleForm.setValue(
             {
-              radius: selectedAnnotation.radius ? selectedAnnotation.radius : null,
-              pointText: selectedAnnotation.pointText || null,
+              radius: ('radius' in selectedAnnotation && selectedAnnotation.radius) || null,
+              pointText: ('pointText' in selectedAnnotation && selectedAnnotation.pointText) || null,
               linePattern: LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
-                selectedAnnotation.baseStrokeDashArray
+                'baseStrokeDashArray' in selectedAnnotation ? selectedAnnotation.baseStrokeDashArray : null
               ),
               strokeWidth: selectedAnnotation.strokeWidth,
               transparency: this.opacityToTransparency(selectedAnnotation.opacity),
-              fontFamily: selectedAnnotation.fontFamily || null,
-              fontSize: selectedAnnotation.fontSize || null,
-              fontWeight: selectedAnnotation.fontWeight || null,
+              fontFamily: ('fontFamily' in selectedAnnotation && selectedAnnotation.fontFamily) || null,
+              fontSize: ('fontSize' in selectedAnnotation && selectedAnnotation.fontSize) || null,
+              fontWeight: ('fontWeight' in selectedAnnotation && selectedAnnotation.fontWeight) || null,
             },
             { emitEvent: false }
           );

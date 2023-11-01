@@ -44,7 +44,7 @@ namespace hcui_e2e.Pages.WBS
 
     public void EnterWBSTagName(string wbsTagName) => ActionsHelper.SendKeys(_byNewWbsRowInputBox, wbsTagName + Keys.Enter);
 
-    public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.FIVE_SECONDS);
+    public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.TEN_SECONDS);
 
     public bool IsSelectedTagChipDisplayed(string tagName)
     {
@@ -123,7 +123,7 @@ namespace hcui_e2e.Pages.WBS
 
     public void SelectWBSTagFromCombo(string wbsTagName)
     {
-      By element = By.CssSelector("div[title=" + wbsTagName + "]");
+      By element = By.CssSelector("div[title=\"" + wbsTagName + "\"]");
       ActionsHelper.Click(element);
     }
 

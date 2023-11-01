@@ -13,7 +13,8 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.name'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '50%',
+    width: '25%',
+    allowSearch: true,
   });
 
   startDate = createColumnOptions({
@@ -23,7 +24,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.startDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '10%',
   });
 
   endDate = createColumnOptions({
@@ -33,7 +34,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.endDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '10%',
   });
 
   lastVisited = createColumnOptions({
@@ -43,7 +44,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.lastVisited'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '10%',
   });
 
   createdOn = createColumnOptions({
@@ -61,7 +62,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.modificationDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '10%',
   });
 
   modifiedBy = createColumnOptions({
@@ -69,9 +70,11 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.modifiedBy'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '30%',
-    calculateCellValue: (rowData) =>
-      [rowData.modifiedBy.firstName , rowData.modifiedBy.lastName ].join(' ').trim()
+    width: '15%',
+    allowSearch: true,
+    //needed because of restrictions when allowSearch, calculateCellValue, remoteOperations true are used together
+    calculateDisplayValue: this.modifyByDisplayValue.bind(this),
+    calculateCellValue: this.modifyByDisplayValue.bind(this),
   });
 
   projectOwnership = createColumnOptions({
@@ -79,8 +82,18 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.projectOwnership'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '30%',
-    calculateCellValue: (rowData) =>
-      [rowData.license.accounts[0].name, rowData.license.accounts[0].source].join(' | ').trim(),
+    width: '15%',
+    allowSearch: true,
+    //needed because of restrictions when allowSearch, calculateCellValue, remoteOperations true are used together
+    calculateDisplayValue: this.projectOwnershipDisplayValue.bind(this),
+    calculateCellValue: this.projectOwnershipDisplayValue.bind(this),
   });
+
+  modifyByDisplayValue(rowData) {
+    return [rowData.modifiedBy.firstName, rowData.modifiedBy.lastName].join(' ').trim();
+  }
+
+  projectOwnershipDisplayValue(rowData) {
+    return [rowData.license.accounts[0].name, rowData.license.accounts[0].source].join(' | ').trim();
+  }
 }

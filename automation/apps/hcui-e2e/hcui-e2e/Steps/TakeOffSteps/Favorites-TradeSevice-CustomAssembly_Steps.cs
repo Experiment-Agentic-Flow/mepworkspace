@@ -1,10 +1,7 @@
-using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
-using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.TestData.CustomItems;
-using MEP.automation.project.Helper;
+using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -17,33 +14,24 @@ namespace hcui_e2e.Steps.TakeOffSteps
   [Binding]
   public class Favorites_TradeSevice_CustomAssembly_Steps
   {
-    private AuditTrailHelper _auditTrailHelper;
-    private AuditTrailPage _auditTrailPage;
     private ContentSearchHelper _contentSearchHelper;
     private CommonHelper _commonHelper;
     private CustomAssemblyHelper _customAssemblyHelper;
-    private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
 
     private string quantity = "  10  ";
 
-    CustomItemsData countAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[4];
-    Content count_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
-    Content length_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
-    Content length_Assembly_02 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
-    Content lncAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
-    Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    public Favorites_TradeSevice_CustomAssembly_Steps(AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    EstimateLineItemData count_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
+    EstimateLineItemData length_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
+    EstimateLineItemData length_Assembly_02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
+    EstimateLineItemData lncAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
+    EstimateLineItemData naElecAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+    public Favorites_TradeSevice_CustomAssembly_Steps(ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomAssemblyHelper customAssemblyHelper, ScenarioContext scenarioContext)
     {
-      _auditTrailHelper = auditTrailHelper;
-      _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
       _commonHelper = commonHelper;
       _customAssemblyHelper = customAssemblyHelper;
-      _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
     [When(@"the estimator choose to take off a count only Assembly and count based Favorites item")]

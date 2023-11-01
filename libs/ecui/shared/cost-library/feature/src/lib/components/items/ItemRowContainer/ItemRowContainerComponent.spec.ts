@@ -1115,7 +1115,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     comp.chooseCrewDialog = new BsComponentModalComponent();
     let crewSpy = spyOn(comp.chooseCrewDialog,'show');
-    comp.showCrewSelectionModal('');
+    comp.showCrewSelectionModal({id: '', code: ''});
     expect(crewSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
 

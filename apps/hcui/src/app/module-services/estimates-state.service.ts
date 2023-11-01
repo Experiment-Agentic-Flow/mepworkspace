@@ -3,7 +3,7 @@ import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/dat
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   ApplicationSettingsConfig,
@@ -16,15 +16,14 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { combineLatest, Observable, of } from 'rxjs';
-import { switchMap, takeWhile } from 'rxjs/operators';
+import { Observable, combineLatest } from 'rxjs';
+import { map, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
   alive = true;
   allDrawings$: Observable<Drawing[]>;
-  applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
@@ -40,8 +39,8 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
-  featureCreateJobs$: Observable<boolean> = of(false);
   selectedProject$: Observable<ProjectResponse>;
+  userId$: Observable<string>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -71,29 +70,19 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
 
-    this.estimateWbsReferenceTrees$ = combineLatest([
-      this.region$,
-      this.industry$,
-      this.licenseFacade.featureProFixedWBS$,
-    ]).pipe(
+    this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.licenseFacade.featureProFixedWBS$]).pipe(
       takeWhile(() => this.alive),
-      switchMap(([region, industry, featureProFixedWBS]) => {
+      switchMap(([region, featureProFixedWBS]) => {
         let tier = Tier.Base;
 
         if (featureProFixedWBS) {
           tier = Tier.Pro;
         }
 
-        const wbsFilter: WbsTreeFilter = {
-          industry: industry,
-          region: region,
-          tier: tier,
-        };
-
-        return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter);
+        return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
       })
     );
-    this.applicationId$ = of(environment.applicationId);
+    this.userId$ = mepAuthenticateFacade.userId$;
   }
 
   setProjectId(projectId: string) {

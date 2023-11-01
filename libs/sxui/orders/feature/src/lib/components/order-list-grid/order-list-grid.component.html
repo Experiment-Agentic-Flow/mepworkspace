@@ -1,6 +1,6 @@
-<div id="order-list-container" class="mep-grid mep-grid-list"
-  [mepSpinner]="isDataLoaded"
-  mepSpinnerSize="large"
-  mepSpinnerPosition="centre">
-  <mep-grid id="order-list-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+<div class="container-fluid h-100">
+  <div id="orderGridContainer" class="mep-grid mep-grid-list">
+    <mep-applied-result-filter id="orderGridApplayFilter" [gridOptions]="gridOptions"></mep-applied-result-filter>
+    <mep-grid id="orderGrid" [gridOptions]="gridOptions"></mep-grid>
+  </div>
 </div>

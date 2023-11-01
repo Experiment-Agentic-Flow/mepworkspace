@@ -1,5 +1,6 @@
 {
   "name": "teklamep-shared-buttons",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/buttons/src",
   "prefix": "hcworkspace",
@@ -22,7 +23,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "styleext": "scss"
     }
   },

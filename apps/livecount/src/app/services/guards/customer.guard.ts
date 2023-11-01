@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -8,7 +8,7 @@ import { ROUTE_PATHS } from '../../app.constants';
 @Injectable({
   providedIn: 'root',
 })
-export class CustomerGuard implements CanActivate {
+export class CustomerGuard  {
   constructor(private customerFacade: CustomerFacade, private router: Router) {}
 
   canActivate(): Observable<boolean | UrlTree> {

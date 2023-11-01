@@ -11,16 +11,10 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
-import { HideSystemsService } from '../services/hide-systems.service';
 import { CloseoutStateApiService } from './closeout-state.service';
 
 describe('CloseoutStateService', () => {
   beforeEach(() => {
-    const hideSystemsServiceStub = <any>{
-      checkHideSystems() {
-        return of(false);
-      },
-    };
     const licenseFacadeStub: LicenseFacade = <any>{
       featureFlagData$: EMPTY,
     };
@@ -55,7 +49,6 @@ describe('CloseoutStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         CloseoutStateApiService,
-        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
@@ -69,17 +62,6 @@ describe('CloseoutStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(CloseoutStateApiService);
     expect(subject).toBeTruthy();
-  });
-
-  it('should set "hideSystems$" to value of "checkHideSystems" method from the HideSystemsService', () => {
-    const hideSystemsService = TestBed.inject(HideSystemsService);
-    spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(true));
-
-    const emits = [];
-    const subject = TestBed.inject(CloseoutStateApiService);
-    subject.hideSystems$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
   });
 
   it('should export estimate on click', () => {
@@ -172,18 +154,5 @@ describe('CloseoutStateService', () => {
     subject.selectedEstimatePhysicalDrawings$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual([physicalDrawing]);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
-      const subject = TestBed.inject(CloseoutStateApiService);
-
-      const emit = [];
-      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 });

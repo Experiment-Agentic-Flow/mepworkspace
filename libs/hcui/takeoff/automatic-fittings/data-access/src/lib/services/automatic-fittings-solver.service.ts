@@ -1,22 +1,37 @@
 import { Injectable } from '@angular/core';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AnnotationGroup,
+  AnnotationType,
+  LengthTakeoffAnnotation,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { Vector } from '@hcworkspace/takeoff/graphical/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Vector } from '@hcworkspace/takeoff/graphical/model';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+
+export type AutomaticFittingsAnnotationDetails = ReturnType<AutomaticFittingsSolverService['getAnnotationDetails']>;
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
   constructor(private translocoService: TranslocoService) {}
 
-  getAnnotationDetails(connectorPoint: Annotation, annotationGroup: AnnotationGroup) {
-    const annotationLines: Annotation[] = [];
+  getAnnotationDetails(
+    connectorPoint: LengthTakeoffCircleAnnotation,
+    annotationGroup: AnnotationGroup<LengthTakeoffAnnotation>
+  ) {
+    const annotationLines: LengthTakeoffLineAnnotation[] = [];
     let jsonNode = null;
-    let bendAngle = null;
+    let bendAngle: number = null;
     connectorPoint.connectionIds.forEach((connectionId) => {
-      const annotationLine = annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId);
+      const annotationLine = annotationGroup.annotations.find(
+        (annotation): annotation is LengthTakeoffLineAnnotation => {
+          return annotation.id === connectionId.lineId;
+        }
+      );
       if (annotationLine.counted) {
         annotationLines.push(annotationLine);
       }
@@ -58,23 +73,39 @@ export class AutomaticFittingsSolverService {
     annotationId: string,
     estimateLineItem: EstimateLineItem
   ): EstimateLineItem {
-    let itemDescription = `${this.translocoService.translate(
-      'takeoffAutomaticFittings.automaticFittings.bend'
-    )} ${bendAngle} ${this.translocoService.translate('takeoffAutomaticFittings.automaticFittings.degree')} | ${
-      estimateLineItem.itemDescription
-    }`;
+    let lineItem: Partial<EstimateLineItem> = this.getLineItemPartialSolution(bendAngle, annotationGroupId, annotationId);
+    let itemDescription = lineItem.itemDescription.concat(` | ${estimateLineItem.itemDescription}`);
     if (estimateLineItem.sizeString) {
       itemDescription = itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
     }
+    
+    lineItem.itemDescription = itemDescription;
+    lineItem.drawingId = estimateLineItem.drawingId;
+    lineItem.estimateId = estimateLineItem.estimateId;
+    lineItem.wbsMetadata = estimateLineItem.wbsMetadata;
+    lineItem.workBreakdown1 = estimateLineItem.workBreakdown1;
+    lineItem.workBreakdown2 = estimateLineItem.workBreakdown2;
+    lineItem.workBreakdown3 = estimateLineItem.workBreakdown3;
+    lineItem.workBreakdown4 = estimateLineItem.workBreakdown4;
+    
+    return lineItem as EstimateLineItem;
+  }
 
+  getLineItemPartialSolution(
+    bendAngle: number,
+    annotationGroupId: string,
+    annotationId: string,
+  ): Partial<EstimateLineItem> {
+
+    let itemDescription = `${this.translocoService.translate(
+      'takeoffAutomaticFittings.automaticFittings.bend'
+    )} ${bendAngle} ${this.translocoService.translate('takeoffAutomaticFittings.automaticFittings.degree')}`;
+    
     return {
       annotationGroupId: annotationGroupId,
       annotationId: annotationId,
       catalog: Catalog.Custom,
       discountMultiplier: 1,
-      drawingId: estimateLineItem.drawingId,
-      drawingName: estimateLineItem.drawingName,
-      estimateId: estimateLineItem.estimateId,
       id: Guid.create().toString(),
       isAutomaticFitting: true,
       isAssembly: false,
@@ -94,22 +125,19 @@ export class AutomaticFittingsSolverService {
       quantity: 1,
       sizeString: null,
       sizes: [],
-      unitPrice: 0,
-      wbsMetadata: estimateLineItem.wbsMetadata,
-      workBreakdown1: estimateLineItem.workBreakdown1,
-      workBreakdown2: estimateLineItem.workBreakdown2,
-      workBreakdown3: estimateLineItem.workBreakdown3,
-      workBreakdown4: estimateLineItem.workBreakdown4,
+      unitPrice: 0
     };
   }
 
-  getConnectorPoints(annotationGroup: AnnotationGroup): Annotation[] {
+  getConnectorPoints(annotationGroup: AnnotationGroup<LengthTakeoffAnnotation>): LengthTakeoffCircleAnnotation[] {
     if (annotationGroup?.annotations == null || annotationGroup.annotations.length === 0) {
       return [];
     }
 
-    //find the circles (connectorPoints) which indicates the bends locations
-    let connectorPoints = annotationGroup.annotations.filter((a) => a.type === 'circle');
+    // find the circles (connectorPoints) which indicate the bends locations
+    let connectorPoints = annotationGroup.annotations.filter(
+      (a): a is LengthTakeoffCircleAnnotation => a.type === AnnotationType.circle
+    );
     if (connectorPoints[connectorPoints.length - 1].counted) {
       connectorPoints = connectorPoints.slice(0, connectorPoints.length - 1);
     }
@@ -119,7 +147,7 @@ export class AutomaticFittingsSolverService {
     return connectorPoints.filter((c) => c.counted);
   }
 
-  private getBendAngle(line1: any, line2: any): number {
+  getBendAngle(line1: LengthTakeoffLineAnnotation, line2: LengthTakeoffLineAnnotation): number {
     const vector1: Vector = {
       X: +line1.x2 - +line1.x1,
       Y: +line1.y2 - +line1.y1,

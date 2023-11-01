@@ -9,15 +9,15 @@ import { EMPTY, of } from 'rxjs';
 
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
 import { AssembliesStateService } from './assemblies-state.service';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('AssembliesStateService', () => {
   let licenseFacade: LicenseFacade;
-  let assembliesHelper: AssembliesHelper;
+  let regionsIndustriesHelper: RegionsIndustriesHelper;
 
   beforeEach(() => {
-    assembliesHelper = MockService(AssembliesHelper);
-    spyOnAllFunctions(assembliesHelper);
+    regionsIndustriesHelper = MockService(RegionsIndustriesHelper);
+    spyOnAllFunctions(regionsIndustriesHelper);
 
     const customerFacadeStub = {
       get selectedCustomerId$() {
@@ -43,7 +43,7 @@ describe('AssembliesStateService', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: LicenseFacade, useValue: licenseFacade },
-        { provide: AssembliesHelper, useValue: assembliesHelper },
+        { provide: RegionsIndustriesHelper, useValue: regionsIndustriesHelper },
       ],
     });
   });
@@ -85,53 +85,55 @@ describe('AssembliesStateService', () => {
 
   [
     {
-      featureFlag: true,
       feature: 'FEA-MEP-CRAFTTABLE',
       checkRegionWithIndustries: true,
       accessCraftTableEnabled: true,
     },
     {
-      featureFlag: true,
       feature: 'FEA-MEP-CRAFTTABLE',
       checkRegionWithIndustries: false,
       accessCraftTableEnabled: false,
     },
-    {
-      featureFlag: false,
-      feature: 'FEA-MEP-CRAFTTABLE',
-      checkRegionWithIndustries: true,
-      accessCraftTableEnabled: false,
-    },
-    {
-      featureFlag: false,
-      feature: 'FEA-MEP-CRAFTTABLE',
-      checkRegionWithIndustries: false,
-      accessCraftTableEnabled: false,
-    },
-    { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
-    { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
-    { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
-    { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
+    { feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
+    { feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
   ].forEach((testCase) => {
     describe('accessCraftTableEnabled', () => {
       it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when
-          feature flag is ${testCase.featureFlag},
           feature is ${testCase.feature} and
           checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
-        licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
-
         const trimbleLicense = {
           features: [testCase.feature],
         } as TrimbleLicense;
 
         licenseFacade.license$ = of(trimbleLicense);
-        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
           testCase.checkRegionWithIndustries
         );
 
         const subject = TestBed.inject(AssembliesStateService);
         subject.accessCraftTableEnabled$.subscribe((accessCraftTableEnabled) => {
           expect(accessCraftTableEnabled).toEqual(testCase.accessCraftTableEnabled);
+          done();
+        });
+      });
+    });
+  });
+
+  [
+    { checkRegionWithIndustries: true, isAssembliesTakeoffEnabled: true },
+    { checkRegionWithIndustries: false, isAssembliesTakeoffEnabled: false },
+  ].forEach((testCase) => {
+    describe('isAssembliesTakeoffEnabled', () => {
+      it(`should provide value ${testCase.isAssembliesTakeoffEnabled}
+          checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
+
+        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+          testCase.checkRegionWithIndustries
+        );
+
+        const subject = TestBed.inject(AssembliesStateService);
+        subject.isAssembliesTakeoffEnabled$.subscribe((isAssembliesTakeoffEnabled) => {
+          expect(isAssembliesTakeoffEnabled).toEqual(testCase.isAssembliesTakeoffEnabled);
           done();
         });
       });

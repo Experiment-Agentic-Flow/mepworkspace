@@ -6,7 +6,11 @@ import { EditComponentAdapter } from './edit-component.adapter';
 import { EditComponentService } from '../services/edit-component.service';
 import { EditComponent, ProductClassificationEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
-import { PagedSearchResults, ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import {
+  PagedSearchResults,
+  ResultFilterCategory,
+  SearchFilterCategory,
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { Guid } from 'guid-typescript';
 
 describe('EditComponentAdapter', () => {
@@ -26,7 +30,7 @@ describe('EditComponentAdapter', () => {
       filterTitle: 'Size',
       filterItems: ['size-1', 'size-2', 'size-3', 'size-4'],
     },
-  ] as ResultFilterCategory[]
+  ] as ResultFilterCategory[];
   beforeEach(() => {
     const mockData: SearchFilterCategory[] = [
       {
@@ -79,19 +83,27 @@ describe('EditComponentAdapter', () => {
       items: [
         {
           id: 180,
-          itemDescription: "121316",
-          manufacturer: 'description-1-1',
-          catalogNumber: 'manufacturer-1-1',
-          itemType: 'EMTELB1-1/2X30-1-1',
-          size: '1'
+          productName: 'product-1-1',
+          class: 'class-1-1',
+          type: 'type-1-1',
+          manufactureName: 'manufacture-1-1',
+          description: 'description-1-1',
+          componentGroup: 'componentGroup-1-1',
+          continentCode: 'continentCode-1-1',
+          countryCode: 'countryCode-1-1',
+          tradeDiscipline: 'tradeDiscipline-1-1',
         },
         {
           id: 156,
-          itemDescription: "198055",
-          manufacturer: 'description-1-2',
-          catalogNumber: 'manufacturer-1-2',
-          itemType: 'EMTELB1-1/2X30-1-2',
-          size: '2'
+          productName: 'product-2-2',
+          class: 'class-2-2',
+          type: 'type-2-2',
+          manufactureName: 'manufacture-2-2',
+          description: 'description-2-2',
+          componentGroup: 'componentGroup-2-2',
+          continentCode: 'continentCode-2-2',
+          countryCode: 'countryCode-2-2',
+          tradeDiscipline: 'tradeDiscipline-2-2',
         },
       ],
       totalItems: 972,
@@ -113,7 +125,7 @@ describe('EditComponentAdapter', () => {
       },
       getResultFilterData() {
         return of(filterMockData);
-      }
+      },
     });
 
     TestBed.configureTestingModule({
@@ -201,11 +213,10 @@ describe('EditComponentAdapter', () => {
       const subject = TestBed.inject(EditComponentAdapter);
       const runPagedSearchQuerySpy = spyOn(subject, 'runPagedSearchQuery').and.callThrough();
       subject.runPagedSearchQuery(param).subscribe((response) => (altItemsResults = response));
-      expect(altItemsResults.totalCount).toEqual(972)
+      expect(altItemsResults.totalCount).toEqual(972);
       expect(runPagedSearchQuerySpy).toHaveBeenCalled();
     });
   });
-
 
   describe('Results Filtering', () => {
     it('should be configured to support results filtering', () => {
@@ -217,10 +228,10 @@ describe('EditComponentAdapter', () => {
       it('should load result filters', () => {
         const subject = TestBed.inject(EditComponentAdapter);
         let filterResult: ResultFilterCategory[] = [];
-        subject.loadResultFilters(null,null).subscribe((result) => (filterResult= result));
+        subject.loadResultFilters(null, null).subscribe((result) => (filterResult = result));
 
         expect(filterResult).toEqual(filterMockData);
       });
-    })
-  })
+    });
+  });
 });

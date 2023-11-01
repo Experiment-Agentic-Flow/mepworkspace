@@ -1,35 +1,13 @@
 {
   "name": "quickconnector-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/quickconnector-e2e/src",
   "projectType": "application",
-  "targets": {
-    "e2e": {
-      "executor": "@angular-devkit/build-angular:protractor",
-      "options": {
-        "protractorConfig": "apps/quickconnector-e2e/protractor-local.conf.js",
-        "devServerTarget": "quickconnector:serve"
-      },
-      "configurations": {
-        "production": {
-          "protractorConfig": "apps/quickconnector-e2e/protractor-prod.conf.js",
-          "devServerTarget": "quickconnector:serve:production"
-        },
-        "dev": {
-          "protractorConfig": "apps/quickconnector-e2e/protractor-dev.conf.js",
-          "devServerTarget": "quickconnector:serve:dev"
-        },
-        "stg": {
-          "protractorConfig": "apps/quickconnector-e2e/protractor-stg.conf.js",
-          "devServerTarget": "quickconnector:serve:stg"
-        }
-      }
-    },
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": ["apps/quickconnector-e2e/**/*.ts", "apps/quickconnector-e2e/**/*.html"]
-      }
+  "tags": [],
+  "lint": {
+    "executor": "@angular-eslint/builder:lint",
+    "options": {
+      "lintFilePatterns": ["apps/quickconnector-e2e/**/*.ts", "apps/quickconnector-e2e/**/*.html"]
     }
-  },
-  "tags": []
+  }
 }

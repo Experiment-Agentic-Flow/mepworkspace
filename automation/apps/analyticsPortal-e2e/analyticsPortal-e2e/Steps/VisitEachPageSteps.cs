@@ -17,7 +17,7 @@ namespace analyticsPortal_e2e.Steps
     private readonly ScenarioContext _scenarioContext;
     private readonly ITestOutputHelper _output;
     private WebDriverManager _webDriverManager;
-    private readonly ModusNavHelper _modusNavHelper;
+    private readonly CANavHelper _modusNavHelper;
     private readonly DataHelper _dataHelper;
     string testRole;
     string nextPage;
@@ -30,7 +30,7 @@ namespace analyticsPortal_e2e.Steps
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
       _dataHelper = new DataHelper(output);
-      _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
+      _modusNavHelper = new CANavHelper(_webDriverManager, scenarioContext, output);
       _output = output;
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       pageLoaded = new List<bool>();
@@ -62,15 +62,6 @@ namespace analyticsPortal_e2e.Steps
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(targetPage));
     }
 
-    [Then(@"Assert that correct page is displayed")]
-    public void ThenAssertThatCorrectPageIsDisplayed()
-    {
-      string targetPage = _dataHelper.GetDataSetting(testRole, nextPage + "Page");
-      bool result = _modusNavHelper.VerifyPageLoaded(targetPage);                         // verify 'testRole' has landed on the specified page
-      _output.WriteLine(" --- Assert each page visited= {0},  Page= {1}", result, targetPage);
-      Assert.True(result);
-    }
-
     [Then(@"Assert all expected pages are displayed")]
     public void ThenAllExpectedPagesAreDisplayed() 
     {
@@ -80,6 +71,5 @@ namespace analyticsPortal_e2e.Steps
         Assert.True(prime);
       }
     }
-
   }
 }

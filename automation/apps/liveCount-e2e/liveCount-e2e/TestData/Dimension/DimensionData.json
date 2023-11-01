@@ -1,0 +1,37 @@
+[
+  // Imperial values
+  {
+    "defaultTotalLength": "6.13 ft",
+    "polarModeTotalLength": "8.67 ft",
+    "moveTotalLength": "6.92 ft"
+  },
+
+  // Metric values
+  {
+    "defaultTotalLength": "9.74 m",
+    "polarModeTotalLength": "13.77 m",
+    "moveTotalLength": "10.98 m"
+  },
+
+  // Default values
+  {
+    "annotationType": "Dimension",
+    "layer": "Default",
+    "style": "Default",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "lineColor": "#084a91",
+    "lineStyle": "Solid",
+    "strokeWidth": "3"
+  },
+
+  // Custom values
+  {
+    "annotationType": "Dimension",
+    "layer": "LCN Auto Layer",
+    "style": "_LCN AUTO STYLE",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "lineColor": "#ff0000",
+    "lineStyle": "Dashed",
+    "strokeWidth": "10"
+  }
+]

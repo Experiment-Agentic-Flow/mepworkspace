@@ -26,6 +26,11 @@ export interface SystemManagerConfig extends PortalConfigBase {
   preselectedDiscipline: string;
 }
 
+export interface QuickConnectorConfig extends PortalConfigBase {
+  dtoNodeJson: any[];
+  uiLanguage: string;
+}
+
 export enum OpenMode {
   /// Pipes and Ducts
   ForFlowpaths = 'forflowpaths',

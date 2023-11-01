@@ -1,8 +1,12 @@
 export class AnnotationsConstants {
+  /**
+   * @deprecated Use one of the following instead:
+   * * `AnnotationGroupType` from `shared/estimating/annotations/model`
+   * * `MiscFabricGroupType` from `shared/estimating/graphical-takeoff/model`
+   */
   static GROUP_TYPE = {
     areaAnnotation: 'areaAnnotation',
     arrow: 'arrow',
-    calibrationLine: 'calibrationLine',
     circle: 'circle',
     connectedLine: 'connectedLine',
     connectedPolygon: 'connectedPolygon',
@@ -14,17 +18,19 @@ export class AnnotationsConstants {
     pointGroup: 'pointGroup',
     rectangle: 'rectangle',
     rectangleWorkspace: 'rectangleWorkspace',
-    searchBox: 'searchBox',
     stickyNote: 'stickyNote',
-    legend: 'legend',
     searchResults: 'searchResults',
     polygonWorkspace: 'polygonWorkspace',
     polygonWorkspaceCircle: 'polygonWorkspaceCircle',
     secondarySearchAreaRectangle: 'secondarySearchAreaRectangle',
     drawReviewResult: 'drawReviewResult',
-    pointGroupDrawingCompare: 'pointGroupDrawingCompare',
   };
 
+  /**
+   * @deprecated Use one of the following instead:
+   * * `AnnotationType` from `shared/estimating/annotations/model`
+   * * `MiscFabricType` from `shared/estimating/graphical-takeoff/model`
+   */
   static TYPE = {
     circle: 'circle',
     line: 'line',

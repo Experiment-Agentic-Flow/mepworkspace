@@ -23,12 +23,12 @@ export const initialState: GraphicalTakeoffState = {
 
 const graphicalTakeoffReducer = createReducer(
   initialState,
-  on(GraphicalTakeoffActions.saveAnnotations, GraphicalTakeoffActions.initializeStateForSagaTakeoff, (state) => ({
+  on(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation, (state) => ({
     ...state,
     saveAnnotationsSuccess: false,
     saveAnnotationsFailure: false,
   })),
-  on(GraphicalTakeoffActions.saveAnnotationsSuccess, GraphicalTakeoffActions.saveTakeoffBySagaCompleted, (state) => ({
+  on(GraphicalTakeoffActions.saveTakeoffCompleted, (state) => ({
     ...state,
     saveAnnotationsSuccess: true,
   })),

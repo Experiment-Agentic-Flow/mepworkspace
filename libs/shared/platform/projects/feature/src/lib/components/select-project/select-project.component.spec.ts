@@ -6,6 +6,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SelectProjectComponent } from './select-project.component';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('SelectProjectOptionComponent', () => {
   let component: SelectProjectComponent;
@@ -21,6 +22,7 @@ describe('SelectProjectOptionComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [SelectProjectComponent, MockComponent(NgSelectComponent)],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useFactory: () => projectsFacade },

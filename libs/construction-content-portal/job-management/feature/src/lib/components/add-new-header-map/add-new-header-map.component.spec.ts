@@ -6,8 +6,8 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddNewHeaderMapComponent } from './add-new-header-map.component';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('AddNewPropertyMapComponent', () => {
   let component: AddNewHeaderMapComponent;
@@ -21,15 +21,15 @@ describe('AddNewPropertyMapComponent', () => {
         flag: true,
         jobConfigData: {
           id: 1,
-          importedFileHeader: "GTIN",
-          sampleValue: "",
-          mappedTo: "GTIN 11",
-          businessRule: "",
-          notes: "",
-          mapStatus: "",
-          approvalStatus: ""
-        }
-      })
+          importedFileHeader: 'GTIN',
+          sampleValue: '',
+          mappedTo: 'GTIN 11',
+          businessRule: '',
+          notes: '',
+          mapStatus: '',
+          approvalStatus: '',
+        },
+      }),
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -53,15 +53,22 @@ describe('AddNewPropertyMapComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
-      declarations: [ AddNewHeaderMapComponent ],
+      imports: [
+        TranslocoTestingModule,
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule
+      ],
+      declarations: [AddNewHeaderMapComponent],
       providers: [
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AddNewHeaderMapComponent);
     component = fixture.componentInstance;
@@ -88,20 +95,20 @@ describe('AddNewPropertyMapComponent', () => {
   describe('submit button behaviour', () => {
     const cases: any = [
       {
-        definition: "abc",
-        propertyGroup: "Group 1",
-        headerName: "Header",
-        expected: false
+        definition: 'abc',
+        propertyGroup: 'Group 1',
+        headerName: 'Header',
+        expected: false,
       },
       {
-        definition: "",
-        propertyGroup: "",
-        headerName: "",
-        expected: true
-      }
-    ]
+        definition: '',
+        propertyGroup: '',
+        headerName: '',
+        expected: true,
+      },
+    ];
 
-    cases.forEach(data => {
+    cases.forEach((data) => {
       it('should disable/enable submit button', () => {
         component.definition = data.definition;
         component.propertyGroup = data.propertyGroup;
@@ -120,13 +127,12 @@ describe('AddNewPropertyMapComponent', () => {
   });
 
   it('should populate property group dropdown with correct values', () => {
-    const expectedValues =  component.propertyGroupList;
+    const expectedValues = component.propertyGroupList;
     const actualValues = [];
-    const options =  ["Manufacturer", "Reference IDs", "Core Properties", "Pricing", "Attribution", "Specifications"];
+    const options = ['Manufacturer', 'Reference IDs', 'Core Properties', 'Pricing', 'Attribution', 'Specifications'];
     for (let i = 0; i < options.length; i++) {
       actualValues.push(options[i]);
     }
     expect(actualValues).toEqual(expectedValues);
   });
-
 });

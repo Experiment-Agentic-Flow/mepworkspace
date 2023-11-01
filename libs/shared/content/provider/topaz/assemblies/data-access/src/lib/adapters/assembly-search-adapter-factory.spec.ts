@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { AssemblySearchAdapterFactory } from './assembly-search-adapter-factory';
 import { AssemblySearchAdapter } from './assembly-search.adapter';
@@ -51,12 +51,5 @@ describe('AssemblySearchAdapterFactory', () => {
     const adapter = subject.createAdapter([]);
 
     expect(adapter.filterCategoriesSupported).toBeTrue();
-  });
-
-  it('should provide a search adapter with the category search disabled when specified', () => {
-    const subject = TestBed.inject(AssemblySearchAdapterFactory);
-    const adapter = subject.createAdapter([], false);
-
-    expect(adapter.filterCategoriesSupported).toBeFalse();
   });
 });

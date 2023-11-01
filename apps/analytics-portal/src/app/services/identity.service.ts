@@ -8,7 +8,7 @@ import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { LogoutReasons } from '../home/models/logout-reasons';
 import { ClaimType } from '../models/claim-type';
@@ -23,6 +23,11 @@ import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { ToastService } from './toast.service';
 import { UserService } from './user.service';
+import { CustomerSelectComponent } from '../reports/contractor/customer-select.component';
+import { CustomerViewModel } from '../models/customer-view-model';
+import { LicenseViewModel } from '../models/responses/license-view-model';
+import { LicenseRequestModel } from '../models/requests/license-request-model';
+import { AccountViewModel } from '../models/responses/account-view-model';
 
 @Injectable({
   providedIn: 'root'
@@ -68,14 +73,74 @@ export class IdentityService {
     ).pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
+  public createLicenseRequest(accountNumber: string, sku: string): Observable<boolean> {
+    const licenseRequest = {
+      accountId: accountNumber,
+      coreFeature: 'FEA-CONANYLT-PREM',
+      deviceId: 0,
+      licenseType: 1 //emsNamed
+    } as LicenseRequestModel;
+
+    return this.checkOutLicense(licenseRequest).pipe(
+      // bcs i assume we'll look at skus im disabling the lint
+      // eslint-disable-next-line arrow-body-style
+      map((res) => {
+        return true;
+        //dont need sku check rn?
+      // if(res.sku in []){
+      //   return true;
+      // }
+      // else{
+      //   return false;
+      // }
+    },
+    (error) => {
+      if(error.status in [401, 404]){
+        return false;
+      }
+      else{
+        throw new Error('Error connecting to licensing');
+      }
+    }));
+  }
+  public checkOutLicense(req: LicenseRequestModel ): Observable<LicenseViewModel>{
+    return this.http.post<LicenseViewModel>(
+      `${environment.authenticationUrl}/licenses/License?api-version=4`, req
+    ).pipe(catchError(ErrorService.handleHttpErrorResponse));
+  }
+
+  public setContractorLicense(company: AccountViewModel): number{
+    const choiceCustomer = {
+      id: company.snowflakeId,
+      name: company.customerName,
+      role: CustomerRole.contractor
+    } as CustomerModel;
+    this.stateService.setEffectiveParentCustomer(choiceCustomer);
+    this.stateService.setEffectiveChildCustomer(choiceCustomer);
+
+    if(company.snowflakeId > 0){
+      this.addCustomerIdClaims(choiceCustomer, choiceCustomer);
+    }
+
+    return company.snowflakeId;
+  }
+
   public async setUser(res: AuthExchangeResponseModel) {
-    this.userService.getUserProfile(environment.appId, res.uuid).subscribe(
+    let personaOverride = '';
+    if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+      // treat all workcenter users as contractors
+      personaOverride = CustomerRole.contractor;
+    }
+    this.userService.getUserProfile(personaOverride).subscribe(
       (user: UserViewModel) => {
+
         this.stateService.setCurrentUser(user);
-        this.incrementLoginCountAndDateForUser(user);
-        this.licenseCheck();
-        this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
-        this.stateService.effectiveChildCustomer, true);
+        if(this.licenseCheck()){
+          this.incrementLoginCountAndDateForUser(user);
+          this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
+          this.stateService.effectiveChildCustomer, true);
+        }
+
       },
       async (error) => {
         switch (error.status) {
@@ -92,6 +157,9 @@ export class IdentityService {
   }
 
   public async addCustomerIdClaims(parentCustomer: CustomerModel, childCustomer: CustomerModel, login = false){
+    // if(this.stateService.currentUser.customerId === -1){
+    //   this.logout();
+    // }
     const claims = [
       {
         type: ClaimType.parentCustomerId,
@@ -110,15 +178,17 @@ export class IdentityService {
       this.userService.addClaim(claims).subscribe(
         (session: AuthorizationSession) => {
           if(session !== null){
+            //do not override this.stateService.idToken with Token value from session object.
+            //session.Token is jwtToken after customclaim is added
             this.stateService.setAccessToken(session.accessToken);
             //this.stateService.setIdToken(session.token);
-            //this.stateService.setTokenTimeout(moment(session.expires));
+            this.stateService.setTokenTimeout(moment(session.expires));
           //set effective child
           this.stateService.setEffectiveChildCustomer(childCustomer);
 
           // Internal users
-           if (this.stateService.currentUser.customerRole.toLowerCase()
-            === CustomerRole.internal.toLowerCase()) {
+          if (this.stateService.currentUser.customerRole.toLowerCase()
+             === CustomerRole.internal.toLowerCase()) {
              // save external customer choices
              this.stateService.setEffectiveParentCustomer(parentCustomer);
              // Save role
@@ -167,20 +237,28 @@ export class IdentityService {
     this.stateService.setTokenTimeout(moment(res.expires));
   }
 
+
   public handleUserNotFound(response: AuthExchangeResponseModel): void {
     this.createNewUser(response).subscribe((newUser: UserViewModel) => {
       this.stateService.setCurrentUser(newUser);
-      this.licenseCheck();
-      this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
-        this.stateService.effectiveChildCustomer, true);
+      if(this.licenseCheck()){
+        this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
+          this.stateService.effectiveChildCustomer, true);
+      }
     },
       async (error) => {
-        this.licenseCheck();
+        this.handleUserServiceError();
       });
   }
 
   public handleUserServiceError(): void {
-    this.errorService.navigateToErrorPage('An error was encountered while contacting the UserService');
+    if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+      this.stateService.setHasValidToken(true);
+      this.navigateToRedirectUrl();
+    }
+    else{
+      this.errorService.navigateToErrorPage('An error was encountered while contacting the UserService');
+    }
   }
 
   public createNewUser(res: AuthExchangeResponseModel): Observable<UserViewModel> {
@@ -198,6 +276,10 @@ export class IdentityService {
     user.lastLogin = new Date();
     user.loginCount = 1;
 
+    if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+      // treat all workcenter users as contractors
+      return this.userService.postUserViewModel(user, CustomerRole.contractor);
+    }
     return this.userService.postUserViewModel(user);
   }
 
@@ -227,7 +309,6 @@ export class IdentityService {
         this.stateService.setAccessToken(res.accessToken);
         this.stateService.setTokenTimeout(moment(res.expires));
         this.stateService.setIdToken(res.idToken);
-
         if (callback) {
           callback();
         };
@@ -244,14 +325,26 @@ export class IdentityService {
     this.navigate(`${environment.tidUrl}/oauth/logout?${idTokenHint}post_logout_redirect_uri=${environment.postLogoutRedirectUri}`);
   }
 
-  public licenseCheck(){
+  public licenseCheck(): boolean{
     if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.distributor.toLowerCase()){
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.distributor);
       this.logout();
+      return false;
     }
-    if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
-      sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
-      this.logout();
+    if(this.stateService.currentUser === null || this.stateService.currentUser.customerId < 0) {
+      if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+        // we don't want to log out unlicensed users coming from Work Center
+        this.stateService.setContractorLicense(false);
+        return false;
+      }
+      else{
+        sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
+        this.logout();
+        return false;
+      }
+    }
+    else {
+      return true;
     }
   }
 

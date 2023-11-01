@@ -1,0 +1,11 @@
+<div id="favoriteTakeoffContainer">
+  <mep-takeoff-search
+    id="favoritesTakeoffSearch"
+    data-test="favoritesTakeoffSearch"
+    [providerConfigs]="providerConfigs$ | async"
+    (takeoffClicked)="onTakeoffClicked($event)"
+  ></mep-takeoff-search>
+
+  <mep-library-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled" *ngIf="showLibraryItemPanel"></mep-library-takeoff-panel>
+  <mep-assembly-takeoff-panel *ngIf="showAssemblyPanel"> </mep-assembly-takeoff-panel>
+</div>

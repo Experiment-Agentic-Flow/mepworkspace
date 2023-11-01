@@ -1,4 +1,4 @@
-import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { Injectable, Inject } from '@angular/core';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { EstimateNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
@@ -10,7 +10,7 @@ import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/bre
 @Injectable({
   providedIn: 'root',
 })
-export class BreadcrumbRoutingResolver implements Resolve<BreadcrumbData[]> {
+export class BreadcrumbRoutingResolver  {
   breadcrumbsData: BreadcrumbData[] = [];
   private scopes: ProviderScope[];
 
@@ -25,7 +25,7 @@ export class BreadcrumbRoutingResolver implements Resolve<BreadcrumbData[]> {
 
   resolve(route: ActivatedRouteSnapshot) {
     const result$ = combineLatest([
-      this.projectResolver.resolve(),
+      this.projectResolver.resolve(route),
       this.estimateNameBreadCrumb.resolve(),
     ]).pipe(
       map(([projectBreadcrumb, estimateBreadcrumb]) => {

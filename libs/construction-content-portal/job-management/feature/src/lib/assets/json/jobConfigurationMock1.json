@@ -7,7 +7,7 @@
     "businessRule": null,
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": "Approved"
+    "approvalStatus": "Not Approved"
   },
   {
     "id": 2,
@@ -37,7 +37,7 @@
     "businessRule": null,
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": "Approved"
+    "approvalStatus": "Not Approved"
   },
   {
     "id": 5,
@@ -57,7 +57,7 @@
     "businessRule": null,
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": "Approved"
+    "approvalStatus": "Not Approved"
   },
   {
     "id": 7,
@@ -87,7 +87,7 @@
     "businessRule": null,
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": "Approved"
+    "approvalStatus": "Not Approved"
   },
   {
     "id": 10,
@@ -97,6 +97,6 @@
     "businessRule": null,
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": "Approved"
+    "approvalStatus": "Not Approved"
   }
 ]

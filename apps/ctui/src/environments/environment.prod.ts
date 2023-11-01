@@ -1,9 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'assemblies',
@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: 'c3dab496-1143-436d-b26e-3fbbaa8561e1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed}],
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   loggerURI: '',
@@ -26,12 +26,10 @@ export const environment: IEnvironment = {
   production: true,
   redirectUrl: 'https://workbench-na.trimble.com/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  regionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
-    ],
-  },
+  regionsIndustries: <RegionIndustries[]>[
+    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+  ],
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
@@ -41,6 +39,6 @@ export const environment: IEnvironment = {
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On
-  }
+    useLicenseV4: LicenseV4Using.Always,
+  },
 };

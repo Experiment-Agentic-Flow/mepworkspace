@@ -3,22 +3,31 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { AssemblyTakeoffDetailComponent } from './components/assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './components/assembly-takeoff-panel/assembly-takeoff-panel.component';
-import { AssemblyTakeoffComponent } from './container/assembly-takeoff-search/assembly-takeoff.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { AssemblyTakeoffSearchComponent } from './container/assembly-takeoff-search/assembly-takeoff-search.component';
+import { featureScopeFactory } from './transloco.scope';
 import { AssemblyItemsGridComponent } from './components/assembly-items-grid/assembly-items-grid.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
+import { AssemblyItemSearchComponent } from './components/assembly-item-search/assembly-item-search.component';
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { EditAssemblyPanelComponent } from './components/edit-assembly-panel/edit-assembly-panel.component';
 
 export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
-    path: 'takeoff',
-    component: AssemblyTakeoffComponent,
+    path: 'assemblytakeoff',
+    component: AssemblyTakeoffSearchComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
 ];
 
@@ -28,30 +37,33 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
-    SharedContentSearchFeatureModule,
-    HcuiTakeoffSharedFeatureModule,
+    SharedContentUnifiedSearchFeatureModule,
+    HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffAssembliesDataAccessModule,
     SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffAssemblyTakeoffFeatureRoutes),
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    HcuiTakeoffEstimateUiModule,
+    HcuiTakeoffCustomItemsFeatureModule,
+    HcuiWbsFeatureModule,
   ],
   declarations: [
-    AssemblyTakeoffComponent,
+    AssemblyTakeoffSearchComponent,
     AssemblyTakeoffPanelComponent,
     AssemblyTakeoffDetailComponent,
     AssemblyItemsGridComponent,
+    AssemblyItemSearchComponent,
+    EditAssemblyPanelComponent,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
-  exports: [AssemblyTakeoffComponent, AssemblyTakeoffDetailComponent],
+  exports: [AssemblyTakeoffSearchComponent, AssemblyTakeoffDetailComponent, AssemblyTakeoffPanelComponent, EditAssemblyPanelComponent],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}

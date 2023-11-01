@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { ImportCrossReferencePopup } from '@hcworkspace/sxui/job-analysis/model';
 import { Observable, Subject } from 'rxjs';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import mockData from './../../assets/json/mockdata.json';
 
@@ -77,7 +77,10 @@ export class ImportCrossReferenceComponent implements OnInit {
   }
   onImport() {
     this.closePopUp();
-    this.toastService.success(this.translocoService.translate(`${this.translationBaseSelector}.importSuccess`),"jobAnalysisImportSuccess");
+    this.toastService.success(
+      this.translocoService.translate(`${this.translationBaseSelector}.importSuccess`),
+      'jobAnalysisImportSuccess'
+    );
   }
 
   closePopUp() {

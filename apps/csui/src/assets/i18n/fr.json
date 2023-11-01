@@ -13,7 +13,7 @@
     "signOut": "Se déconnecter",
     "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
     "signOutCancel": "Annuler",
-    "manageMyTrimbleAccount": "[Manage MyTrimble Account]",
+    "manageAccount": "[Manage Account]",
     "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",
@@ -31,11 +31,14 @@
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
   "cancelButton": "Annuler",
+  "importButton": "Import",
   "createButton": "Créer",
+  "addButton": "Ajouter",
   "saveButton": "Enregistrer",
   "calendar": {
     "today": "Aujourd'hui"
   },
+  "allText": "Tout",
   "contacts": {
     "oneOrMoreContactsHasInvalidEmail": "Une ou plusieurs adresses mails ne sont pas valides"
   },

@@ -1,5 +1,7 @@
-<div class="edit-classification" *transloco="let t; read: translationBaseSelector">
-  <dx-tree-list
+<div class="edit-classification-container" *transloco="let t; read: translationBaseSelector">
+  <div class="edit-classification-border">
+    <div class="edit-classification">
+      <dx-tree-list
     id="editClassificationGrid"
     [dataSource]="editClassificationDataSource"
     keyExpr="id"
@@ -9,6 +11,7 @@
     [hoverStateEnabled]="true"
     [wordWrapEnabled]="true"
     [columnMinWidth]="180"
+    [filterMode]="'fullBranch'"
     (onCellPrepared)="cellPrepared($event)"
     (onSaved)="onEditCellValue($event)"
   >
@@ -30,7 +33,7 @@
       [allowSorting]="false"
     ></dxi-column>
     <dxi-column caption="{{t('edit')}}" type="buttons">
-      <dxi-button name="edit" [visible]="isEditIconVisible"></dxi-button>
+      <dxi-button id="editClassificationEditBtn" name="edit" [visible]="isEditIconVisible" [disabled]="isEditIconDisabled"></dxi-button>
     </dxi-column>
 
     <div *dxTemplate="let cell of 'componentGroupTemplate'">
@@ -90,9 +93,9 @@
         </dx-tooltip>
       </ng-template>
     </div>
-  </dx-tree-list>
-
-  <dx-popup
+      </dx-tree-list>
+    
+      <dx-popup
     id="moverequestPopup"
     [position]="'top'"
     [width]="360"
@@ -156,9 +159,9 @@
       </div>
     </div>
   </dx-scroll-view>
-  </dx-popup>
-
-  <dx-popup
+      </dx-popup>
+    
+      <dx-popup
     id="addNewGroupPopup"
     [position]="'top'"
     [width]="360"
@@ -215,7 +218,7 @@
       </div>
     </div>
   </dx-scroll-view>
-  </dx-popup>
+      </dx-popup>
+    </div>
+  </div>
 </div>
-
-

@@ -1,10 +1,11 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { AfterViewInit, Component, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DetachedGraphicalTakeoffStore } from '../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 
@@ -13,7 +14,7 @@ import { DetachedGraphicalTakeoffStore } from '../../containers/detached-graphic
   templateUrl: './drawings-list-panel.component.html',
   styleUrls: ['./drawings-list-panel.component.scss'],
 })
-export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnChanges {
+export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
   @Input() detachedMode: boolean = false;
   @Input() activeDrawing: Drawing = null;
 
@@ -22,9 +23,6 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
   drawingSearchText = '';
 
   @ViewChild(CdkVirtualScrollViewport) cdkVirtualScrollViewport: CdkVirtualScrollViewport;
-
-  private loadedComponent = false;
-  private readonly unsubscribe$ = new Subject();
 
   statusItems = {
     0: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none'),
@@ -38,19 +36,25 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
     private router: Router,
     private translocoService: TranslocoService
   ) {
-    combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$])
+    combineLatest([
+      this.stateService.currentDrawings$,
+      this.stateService.allDrawings$,
+      this.stateService.drawingsListFilterText$,
+    ])
       .pipe(
-        takeUntil(this.unsubscribe$),
-        map(([allDrawings, filterText]) => {
+        takeUntilDestroyed(),
+        map(([currentDrawings, allDrawings, filterText]) => {
           this.allDrawingsCount = allDrawings.length;
           this.drawingSearchText = filterText;
           let filtered: Drawing[] = [];
 
-          if (allDrawings && allDrawings.length > 0) {
+          if (currentDrawings && currentDrawings.length > 0) {
             if (!filterText) {
-              filtered = allDrawings;
+              filtered = currentDrawings;
             } else {
-              filtered = allDrawings.filter((drawing) => drawing.name.toLowerCase().includes(filterText.toLowerCase()));
+              filtered = currentDrawings.filter((drawing) =>
+                drawing.name.toLowerCase().includes(filterText.toLowerCase())
+              );
             }
           }
 
@@ -70,13 +74,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
     }
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
-
   ngAfterViewInit(): void {
-    this.loadedComponent = true;
-
     this.scrollToActiveDrawing();
   }
 
@@ -111,7 +109,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
   }
 
   private scrollToActiveDrawing() {
-    if (!this.loadedComponent) {
+    if (!this.cdkVirtualScrollViewport) {
       return;
     }
 

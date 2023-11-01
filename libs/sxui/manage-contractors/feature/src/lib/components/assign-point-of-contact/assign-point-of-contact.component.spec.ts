@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { AssignPopupRequest, Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
-import { Store } from '@ngrx/store';
+import { Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { AssignPointOfContactComponent } from './assign-point-of-contact.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssignPointOfContactComponent', () => {
   let component: AssignPointOfContactComponent;
-  let fixture: ComponentFixture<AssignPointOfContactComponent>;  
+  let fixture: ComponentFixture<AssignPointOfContactComponent>;
   const statusMockData =  [
     {
       status: ContractorStatusEnum.Approved,
@@ -71,6 +71,7 @@ describe('AssignPointOfContactComponent', () => {
       assignPopupData$: EMPTY,
     });
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [AssignPointOfContactComponent],
       providers: [{ provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub }],
     }).compileComponents();

@@ -6,10 +6,14 @@ import { AltItemsAdapter } from './alt-items.adapter';
 import { AltItemsService } from '../services/alt-items.service';
 import { AltItem, ProductClassification } from '@hcworkspace/sxui/job-analysis/model';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
-import { PagedSearchResults, ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import {
+  PagedSearchResults,
+  ResultFilterCategory,
+  SearchFilterCategory,
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { Guid } from 'guid-typescript';
 
-describe('AltItemsAdapter', () => {     
+describe('AltItemsAdapter', () => {
   const filterMockData = [
     {
       filterKey: 'manufacturerName',
@@ -26,7 +30,7 @@ describe('AltItemsAdapter', () => {
       filterTitle: 'Size',
       filterItems: ['size-1', 'size-2', 'size-3', 'size-4'],
     },
-  ] as ResultFilterCategory[]
+  ] as ResultFilterCategory[];
 
   const subCategoriesMockData = [
     {
@@ -239,7 +243,6 @@ describe('AltItemsAdapter', () => {
     });
   });
 
-
   describe('Results Filtering', () => {
     it('should be configured to support results filtering', () => {
       const subject = TestBed.inject(AltItemsAdapter);
@@ -250,10 +253,10 @@ describe('AltItemsAdapter', () => {
       it('should load result filters', () => {
         const subject = TestBed.inject(AltItemsAdapter);
         let filterResult: ResultFilterCategory[] = [];
-        subject.loadResultFilters(null,null).subscribe((result) => (filterResult= result));
+        subject.loadResultFilters(null, null).subscribe((result) => (filterResult = result));
 
         expect(filterResult).toEqual(filterMockData);
       });
-    })
-  })
+    });
+  });
 });

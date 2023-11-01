@@ -117,4 +117,68 @@ describe('Projects Actions', () => {
   it('should return getProjectFailure action', () => {
     expect(fromProjects.getProjectFailure({ errorMessage: 'failed' }).type).toBe('[Projects] Get Project Failure');
   });
+
+  it('should return getFilesAndFolders action', () => {
+    expect(fromProjects.getFilesAndFolders().type).toEqual('[Files And Folders] Get Files And Folders');
+  });
+
+  it('should return getFilesAndFoldersSuccess action', () => {
+    expect(fromProjects.getFilesAndFoldersSuccess({ filesAndFolders: [] }).type).toEqual(
+      '[Files And Folders] Get Files And Folders Success'
+    );
+  });
+
+  it('should return getFilesAndFoldersFailure action', () => {
+    expect(fromProjects.getFilesAndFoldersFailure({ error: 'failed' }).type).toEqual(
+      '[Files And Folders] Get Files And Folders Failure'
+    );
+  });
+
+  it('should return createAddress action', () => {
+    expect(fromProjects.createAddress({ createAddressRequest: undefined }).type).toEqual('[Projects] Create Address');
+  });
+
+  it('should return createAddressSuccess action', () => {
+    expect(fromProjects.createAddressSuccess({ uuid: 'uuid' }).type).toEqual('[Projects] Create Address Success');
+  });
+
+  it('should return createAddressFailure action', () => {
+    expect(fromProjects.createAddressFailure({ errorMessage: 'failed' }).type).toEqual('[Projects] Create Address Failure');
+  });
+
+  it('should return loadAddress action', () => {
+    expect(fromProjects.loadAddress({ uuid: 'uuid' }).type).toEqual('[Projects] Load Address');
+  });
+
+  it('should return loadAddressSuccess action', () => {
+    expect(fromProjects.loadAddressSuccess({ addressResponse: undefined }).type).toEqual('[Projects] Load Address Success');
+  });
+
+  it('should return loadAddressFailure action', () => {
+    expect(fromProjects.loadAddressFailure({ errorMessage: 'failed' }).type).toEqual('[Projects] Load Address Failure');
+  });
+
+  it('should return updateAddress action', () => {
+    expect(fromProjects.updateAddress({ uuid: 'uuid', updateAddressRequest: undefined }).type).toEqual('[Projects] Update Address');
+  });
+
+  it('should return updateAddressSuccess action', () => {
+    expect(fromProjects.updateAddressSuccess({ uuid: 'uuid' }).type).toEqual('[Projects] Update Address Success');
+  });
+
+  it('should return updateAddressFailure action', () => {
+    expect(fromProjects.updateAddressFailure({ errorMessage: 'failed' }).type).toEqual('[Projects] Update Address Failure');
+  });
+
+  it('should return deleteAddress action', () => {
+    expect(fromProjects.deleteAddress({ uuid: 'uuid' }).type).toEqual('[Projects] Delete Address');
+  });
+
+  it('should return deleteAddressSuccess action', () => {
+    expect(fromProjects.deleteAddressSuccess({ uuid: 'uuid' }).type).toEqual('[Projects] Delete Address Success');
+  });
+
+  it('should return deleteAddressFailure action', () => {
+    expect(fromProjects.deleteAddressFailure({ errorMessage: 'failed' }).type).toEqual('[Projects] Delete Address Failure');
+  });
 });

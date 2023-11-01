@@ -1,7 +1,15 @@
 {
-    "panel": {
-      "automateTakeoff": "Automate Takeoff",
-      "newTakeoff": "Automate Takeoff"
-    }
+  "panel": {
+    "automateTakeoff": "Automate Takeoff",
+    "newTakeoff": "Automate Takeoff",
+    "itemDescription": "Description",
+    "noItemsFound": "No electrical/mechanical items found.",
+    "itemPath": "Path",
+    "itemCount": "Count",
+    "drawItems": "Draw Items"
+  },
+  "action": {
+    "processStartedSuccess": "Automate Takeoff Initiated, results can be found in the side panel when the process is complete",
+    "processStartedFailure": "Automate Takeoff Could Not Be Initiated"
   }
-  
+}

@@ -12,10 +12,16 @@
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-trash_outline action-icon icon-small"
     (click)="onItemClicked('delete', action)"
+    [disabled]="action.disableItem$ | async"
   ></button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: deleteContainer }"
   ></ng-container>
+  <ng-container *ngIf = "!action.tooltipText && !(action.tooltipText$ | async)">
+    <ng-container
+        *ngTemplateOutlet="tooltipDefaultContent; context: { action: action, target: deleteContainer }"
+    ></ng-container>
+  </ng-container>
 </div>
 
 <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
@@ -26,10 +32,16 @@
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-edit action-icon"
     (click)="onItemClicked('edit', action)"
+    [disabled]="action.disableItem$ | async"
   ></button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: editContainer }"
   ></ng-container>
+  <ng-container *ngIf = "!action.tooltipText && !(action.tooltipText$ | async)">
+    <ng-container
+        *ngTemplateOutlet="tooltipDefaultContent; context: { action: action, target: editContainer }"
+    ></ng-container>
+  </ng-container>
 </div>
 
 <div *dxTemplate="let action of 'addAction'" id="addContainer" #addContainer>
@@ -40,6 +52,7 @@
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-add action-icon icon-large"
     (click)="onItemClicked('add', action)"
+    [disabled]="action.disableItem$ | async"
   ></button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: addContainer }"
@@ -74,6 +87,7 @@
     data-dismiss="selected"
     lang="{{ browserLang }}"
     (click)="onItemClicked('select', action)"
+    [disabled]="action.disableItem$ | async"
   >
     {{ action.text }}
   </button>
@@ -86,6 +100,7 @@
   <button
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id }}"
+    attr.data-product-button="{{ action.dataProductAttribute }}"
     class="btn btn-secondary action-button"
     type="button"
     data-dismiss="selected"
@@ -195,6 +210,19 @@
   </div>
 </div>
 
+<div *dxTemplate="let action of 'linkWithImageAction'">
+  <div class="link-container" *ngIf="action.visible">
+    <div class="row">
+      <a class="link-text" id="{{ action.id }}" routerLink="{{ action.url }}" (click)="onItemClicked(action.id, action)"> {{ action.text }}</a>
+      <img class="margin-left-5" src="{{ action.imageSrc }}" />
+    </div>
+  </div>
+</div>
+
+<div *dxTemplate="let action of 'labelToolbarItem'">
+  <span class="label" id="{{ action.id }}" *ngIf="action.visible">{{ action.text }}</span>
+</div>
+
 <!-- HON-12952: Update all actions to use template -->
 <ng-template #tooltipContent let-tooltipTarget="target" let-action="action">
   <dx-tooltip
@@ -208,6 +236,24 @@
     <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
     <div *dxTemplate="let data of 'content'">
       <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
+</ng-template>
+
+<ng-template #tooltipDefaultContent let-tooltipTarget="target" let-action="action">
+  <dx-tooltip
+    id="tooltip_{{ action.id }}"
+    [target]="tooltipTarget"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+    *transloco="let t; read: 'mepToolbar.templates'"
+  >
+    <span *ngIf="action.template == 'deleteAction'">{{ itemSelected ? t('deleteTagDisabled') : t('deleteTagEnabled') }}</span>
+    <span *ngIf="action.template == 'editAction'">{{ itemSelected ? t('editTagDisabled') : t('editTagEnabled') }}</span>
+    <div *dxTemplate="let data of 'content'">
+      <span *ngIf="action.template == 'deleteAction'">{{ itemSelected ? t('deleteTagDisabled') : t('deleteTagEnabled') }}</span>
+      <span *ngIf="action.template == 'editAction'">{{ itemSelected ? t('editTagDisabled') : t('editTagEnabled') }}</span>
     </div>
   </dx-tooltip>
 </ng-template>

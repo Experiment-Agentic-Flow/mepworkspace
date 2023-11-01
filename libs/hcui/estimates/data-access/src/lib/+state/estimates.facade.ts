@@ -1,32 +1,64 @@
-import { withLatestFrom, map } from 'rxjs/operators';
-import { Injectable } from '@angular/core';
+import { map } from 'rxjs/operators';
+import { Inject, Injectable } from '@angular/core';
 import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Store } from '@ngrx/store';
-import { StateService } from '../application-services/state.service';
 import * as HcuiEstimateActions from './estimates.actions';
 import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
+import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
+import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+
+export const ngrxSignalr = {
+  createSignalRHub,
+  stopSignalRHub
+};
 
 @Injectable()
 export class HcuiEstimatesFacade extends EstimatesFacade {
-  hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject).pipe(
-    withLatestFrom(this.stateService.isShowV1Estimates$), map(([hasEstimatesWithoutProject, isShowV1Estimates]) => {
-      if (!isShowV1Estimates) {
-        hasEstimatesWithoutProject = hasEstimatesWithoutProject.filter((e: HcuiEstimate) => e.version != null && e.version != 1);
-      };
-      return hasEstimatesWithoutProject.some((estimate) => !(estimate as HcuiEstimate).projectId);
-    }));
   estimatesForProjectStatus$ = this.store.select(hcuiEstimatesQuery.getEstimatesForProjectStatus);
   wbsTreeList$ = this.store.select(hcuiEstimatesQuery.getWbsTreeList);
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
+  hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
+  duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
 
-  constructor(protected store: Store<fromEstimates.EstimatesPartialState>, private stateService: StateService) {
+  constructor(
+    @Inject(CopyJobOrchestratorConfig) private copyJobOrchestratorConfig: CopyJobOrchestratorConfig,
+    protected store: Store<fromEstimates.EstimatesPartialState>) {
     super(store);
   }
 
   manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode) {
     this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
+  }
+
+  loadByProjectId(projectId: string) {
+    this.store.dispatch(HcuiEstimateActions.loadEstimatesByProjectId({ projectId: projectId }));
+  }
+
+  checkEstimatesWithoutProject() {
+    this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
+  }
+
+  duplicateEstimate(estimateId: string) {
+    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }));
+  }
+
+  duplicateEstimateHubConnection(userId: string) {
+    const hub = {
+      url: `${this.copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
+      automaticReconnect: true
+    };
+    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
+  }
+
+  disconnectDuplicateEstimateHub(userId: string) {
+    const hub = {
+      url: `${this.copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
+    };
+    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 }

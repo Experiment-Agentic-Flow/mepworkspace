@@ -1,44 +1,49 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
+import { ComponentFixture, TestBed, fakeAsync, waitForAsync } from '@angular/core/testing';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
-import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { BehaviorSubject, of } from 'rxjs';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import DataSource from 'devextreme/data/data_source';
-import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { skip } from 'rxjs/operators';
+import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
+import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
   let fixture: ComponentFixture<AssemblyItemsGridComponent>;
 
-  const assemblyItemsSubject = new BehaviorSubject<ContentItem[]>([
+  const assemblyItemsSubject = new BehaviorSubject<AssemblyItem[]>([
     {
+      estimateLineItemId: 'eliid1',
+      assemblyItemId: 'id1',
       itemId: 'item1',
+      itemType: 'item-type' ,
       catalog: Catalog.Assemblies,
       itemDescription: 'test1',
       quantity: 1,
       measureType: ItemMeasureType.Count,
       catalogNumber: 'cat1',
       laborHours: 0,
-      manufacturerName: 'manu1',
+      manufacturer: 'manu1',
       priceQuantity: 1,
       laborQuantity: 1,
       size: 'M',
       unitPrice: 1,
-      priceLaborUnitMeasure: 'M',
+      frequency: 1,
+      totalQuantity: 0
     },
   ]);
 
-  const assemblyItemsFacadeStub = MockService(AssemblyItemsFacade, {
+  const itemsFacadeStub = MockService(AssemblyItemsFacade, {
     assemblyItems$: assemblyItemsSubject.asObservable(),
   });
 
-  const sharedTakeoffFacadeStub = MockService(SharedTakeoffFacade, {
+  const coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
     measureReadOnly$: of(false),
   });
 
@@ -46,26 +51,38 @@ describe('AssemblyItemsGridComponent', () => {
     itemDescription: { dataField: 'itemDescription' },
     sizeString: { dataField: 'size' },
     base: { dataField: 'measureType' },
-    howMany: { dataField: 'assemblyItemQuantity' },
-    howOften: { dataField: 'assemblyItemFrequency' },
-    totalQuantity: { dataField: 'quantity' },
+    howMany: { dataField: 'quantity' },
+    howOften: { dataField: 'frequency' },
+    totalQuantity: { dataField: 'totalQuantity' },
   };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [AssemblyItemsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: AssemblyItemsFacade, useFactory: () => assemblyItemsFacadeStub },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacadeStub },
+        { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacadeStub },
         {
           provide: AssemblyItemsGridDefinition,
           useFactory: () => assemblyItemsGridDefinitionStub,
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: MepDialogService, useFactory: () => MockService(MepDialogService) },
       ],
-    }).compileComponents();
-  });
+    })
+    .overrideComponent(AssemblyItemsGridComponent, {
+      set: {
+        providers: [
+          {
+            provide: AssemblyItemsFacade,
+            useFactory: () => itemsFacadeStub,
+          },
+        ],
+      },
+    })
+    .compileComponents();
+  }));
 
   it('should create', () => {
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -73,7 +90,254 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('Delete icon clicked', () => {
+    it('should call deleteSelectedAssemblyItem() on the delete assembly button click', () => {
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
+
+      fixture.detectChanges();
+
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+      spyOn(component, 'deleteSelectedAssemblyItem').and.returnValue(null);
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+
+      expect(component.deleteSelectedAssemblyItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('Add icon clicked', () => {
+    it('should emit addItemClicked on the add assembly button click', () => {
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
+
+      fixture.detectChanges();
+
+      spyOn(component.addItemClicked, 'emit').and.returnValue(null);
+      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+
+      expect(component.addItemClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteSelectedAssemblyItem', () => {
+    it('should deleteRow on confirming delete action and the disable the delete button on confirm', fakeAsync(() => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemDeleted').and.returnValue(null);
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+
+      component.mepGrid.dxGrid = dxGridMock as any;
+
+      component.ngOnInit();
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[0].disableItem$
+        .pipe(skip(1))
+        .subscribe((disabled) => emits.push(disabled));
+      component.deleteSelectedAssemblyItem('1234');
+
+      expect(assemblyItemsFacade.itemDeleted).toHaveBeenCalledWith('1234');
+      expect(emits[0]).toEqual(true);
+    }));
+
+    it('should not deleteRow if confirmation dialog is cancelled', fakeAsync(() => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemDeleted').and.returnValue(null);
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
+      fixture.detectChanges();
+
+      component.deleteSelectedAssemblyItem('1234');
+
+      expect(assemblyItemsFacade.itemDeleted).not.toHaveBeenCalled();
+    }));
+
+    it('should not deleteRow if user cancels confirmation', fakeAsync(() => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemDeleted').and.returnValue(null);
+      TestBed.inject(AssemblyItemsFacade);
+      const dialog = TestBed.inject(MepDialogService);
+      spyOn(dialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
+      fixture.detectChanges();
+
+      component.deleteSelectedAssemblyItem('1234');
+
+      expect(assemblyItemsFacade.itemDeleted).not.toHaveBeenCalled();
+    }));
+
+    it('should enable the delete icon if a row has been selected and more than one row exists in the grid', () => {
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [{ id: '1' }, { id: '2' }],
+      };
+
+      component.mepGrid.dxGrid = dxGridMock as any;
+
+      component.ngOnInit();
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[0].disableItem$
+        .pipe(skip(1))
+        .subscribe((disabled) => emits.push(disabled));
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should disable the delete icon if no row selected', () => {
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+
+      component.mepGrid.dxGrid = dxGridMock as any;
+
+      component.ngOnInit();
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[0].disableItem$
+        .pipe(skip(1))
+        .subscribe((disabled) => emits.push(disabled));
+      component.onSelectionChanged({ selectedRowsData: [] } as any);
+
+      expect(emits[0]).toEqual(true);
+    });
+    it('should disable the delete icon if only one row in the grid', () => {
+      assemblyItemsSubject.next(<any>[{ id: '1' }]);
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+
+      component.mepGrid.dxGrid = dxGridMock as any;
+
+      component.ngOnInit();
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[0].disableItem$
+        .pipe(skip(1))
+        .subscribe((disabled) => emits.push(disabled));
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should emit the selected row', () => {
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.selectedRow$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      expect(emits[0]).toEqual({ id: '1' });
+    });
+
+    it('should emit undefined if no row selected', () => {
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.selectedRow$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
+      component.onSelectionChanged({ selectedRowData: [] });
+
+      expect(emits[0]).toEqual(undefined);
+    });
+  });
+
+  describe('configureDeleteTooltipText()', () => {
+
+    it('should provide a translated tooltip of listCannotBeEmpty while list has only one item and any row is selected', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      assemblyItemsSubject.next(<any>[{ id: '1' }]);
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+
+      component.mepGrid.dxGrid = dxGridMock as any;
+
+      component.ngOnInit();
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.pipe(skip(1)).subscribe((text) => emits.push(text));
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      expect(emits[0]).toContain('en.assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty');
+    });
+  });
+
   it('should set grid columns', () => {
+    TestBed.inject(AssemblyItemsFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -83,9 +347,9 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
     expect(component.gridOptions.columns[1].dataField).toEqual('size');
     expect(component.gridOptions.columns[2].dataField).toEqual('measureType');
-    expect(component.gridOptions.columns[3].dataField).toEqual('assemblyItemQuantity');
-    expect(component.gridOptions.columns[4].dataField).toEqual('assemblyItemFrequency');
-    expect(component.gridOptions.columns[5].dataField).toEqual('quantity');
+    expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
+    expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
+    expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
   });
 
   it('should configure gridOptions', () => {
@@ -96,6 +360,7 @@ describe('AssemblyItemsGridComponent', () => {
       }
       return '' as any;
     });
+    TestBed.inject(AssemblyItemsFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -104,14 +369,13 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
     expect(component.gridOptions.selection.showRowSelector).toEqual(true);
-    expect(component.gridOptions.keyExpr).toEqual('itemId');
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
     expect(component.gridOptions.allowColumnReordering).toEqual(false);
-    expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
   });
 
-  it('should set the gridOptions dataSource on ngOnInit', () => {
+  it('should set the dataSource with changes to asssemblyItems', () => {
+    TestBed.inject(AssemblyItemsFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
 
@@ -119,6 +383,8 @@ describe('AssemblyItemsGridComponent', () => {
 
     assemblyItemsSubject.next([
       {
+        estimateLineItemId: 'eliid1',
+        assemblyItemId: 'id1',
         itemId: 'item1',
         catalog: Catalog.Assemblies,
         itemDescription: 'test1',
@@ -126,43 +392,45 @@ describe('AssemblyItemsGridComponent', () => {
         measureType: ItemMeasureType.Count,
         catalogNumber: 'cat1',
         laborHours: 0,
-        manufacturerName: 'manu1',
+        manufacturer: 'manu1',
         priceQuantity: 1,
         laborQuantity: 1,
         size: 'M',
         unitPrice: 1,
-        priceLaborUnitMeasure: 'M',
+        frequency: 1,
+        totalQuantity: 1,
+        itemType: 'item-type'
       },
     ]);
 
-    component.ngOnInit();
-
-    (component.gridOptions.dataSource as DataSource).load().then(() => {
-      expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-        {
-          itemId: 'item1',
-          catalog: Catalog.Assemblies,
-          itemDescription: 'test1',
-          quantity: 1,
-          measureType: ItemMeasureType.Count,
-          catalogNumber: 'cat1',
-          laborHours: 0,
-          manufacturerName: 'manu1',
-          priceQuantity: 1,
-          laborQuantity: 1,
-          size: 'M',
-          unitPrice: 1,
-          priceLaborUnitMeasure: 'M',
-        },
-      ]);
-    });
+    expect(component.gridOptions.dataSource).toEqual([
+      {
+        estimateLineItemId: 'eliid1',
+        assemblyItemId: 'id1',
+        itemId: 'item1',
+        itemType: 'item-type',
+        catalog: Catalog.Assemblies,
+        itemDescription: 'test1',
+        quantity: 1,
+        measureType: ItemMeasureType.Count,
+        catalogNumber: 'cat1',
+        frequency: 1,
+        laborHours: 0,
+        manufacturer: 'manu1',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        size: 'M',
+        unitPrice: 1,
+        totalQuantity: 1,
+      },
+    ]);
   });
 
   it('should disable editing for `base` column when annotation has been started', async () => {
     const measureTypeSubject = new BehaviorSubject(undefined);
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
-
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+    TestBed.inject(AssemblyItemsFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
 
@@ -197,9 +465,9 @@ describe('AssemblyItemsGridComponent', () => {
 
   it('should not disable editing for `base` column without an annotation', async () => {
     const measureTypeSubject = new BehaviorSubject(undefined);
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
-
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+    TestBed.inject(AssemblyItemsFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
 
@@ -228,9 +496,9 @@ describe('AssemblyItemsGridComponent', () => {
 
   it('should not disable editing for `base` column when column does not exist', async () => {
     const measureTypeSubject = new BehaviorSubject(false);
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
-
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+    TestBed.inject(AssemblyItemsFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
 
@@ -251,29 +519,14 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).not.toHaveBeenCalled();
   });
 
-  it('should disable add assembly button in the toolbar when annotation has been started', () => {
-    const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = of(true);
-
-    component.ngOnInit();
-
-    let expected: boolean;
-    component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
-
-    expect(expected).toEqual(true);
-  });
-
   it('should disable delete item button in the toolbar when annotation has been started', () => {
+    TestBed.inject(AssemblyItemsFacade);
     const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = of(true);
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.measureReadOnly$ = of(true);
 
     component.ngOnInit();
 
@@ -283,26 +536,9 @@ describe('AssemblyItemsGridComponent', () => {
     expect(expected).toEqual(true);
   });
 
-  describe('onToolbarPreparing', () => {
-    it('should set values on the calling event', () => {
-      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-      component = fixture.componentInstance;
-
-      const mockEvent = {
-        toolbarOptions: { elementAttr: null },
-      };
-
-      component.onToolbarPreparing(mockEvent);
-
-      expect(mockEvent.toolbarOptions.elementAttr).toEqual({
-        id: 'assemblyItemsGridToolbar',
-        class: 'mep-toolbar-compact',
-      });
-    });
-  });
-
   describe('ngOnDestroy', () => {
     it('should unsubscribe observables', () => {
+      TestBed.inject(AssemblyItemsFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       spyOn(component.unsubscribe$, 'next');
@@ -310,6 +546,83 @@ describe('AssemblyItemsGridComponent', () => {
       component.ngOnDestroy();
 
       expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSaving', () => {
+    it('should call itemsCountChanged if an items quantity is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemCountChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { quantity: 5 }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemCountChanged).toHaveBeenCalledWith('id1', 5);
+    });
+
+    it('should call itemsCountChanged if an items quantity is changed to zero', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemCountChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { quantity: 0 }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemCountChanged).toHaveBeenCalledWith('id1', 0);
+    });
+
+    it('should call itemsFrequencyChange if an items frequency is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemFrequencyChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { frequency: 10 }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemFrequencyChanged).toHaveBeenCalledWith('id1', 10);
+    });
+
+    it('should call itemsFrequencyChange if an items frequency is changed to Zero', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemFrequencyChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { frequency: 0 }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemFrequencyChanged).toHaveBeenCalledWith('id1', 0);
+    });
+
+    it('should call measureTypeChanged if an items measureType is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemMeasureTypeChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { measureType: ItemMeasureType.Count }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemMeasureTypeChanged).toHaveBeenCalledWith('id1', ItemMeasureType.Count);
     });
   });
 });

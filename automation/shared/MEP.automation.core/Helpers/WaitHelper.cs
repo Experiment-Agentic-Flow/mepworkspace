@@ -13,13 +13,14 @@ namespace MEP.automation.core.Helpers
   {
     private WebDriverManager _webDriverManager;
     private WebDriverWait _wait;
+
     public WaitHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
 
-    public void PowerNap(string size="small")
+    public void PowerNap(string size = "small")
     {
       if (size == "small") Thread.Sleep(100);
       if (size == "medium") Thread.Sleep(300);
@@ -58,6 +59,12 @@ namespace MEP.automation.core.Helpers
       _wait.Until(d => d.FindElement(locator).GetAttribute(attribute) != value);
     }
 
+    public void WaitUntilElementTextIsEqual(By locator, String text, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(d => d.FindElement(locator).Text == text);
+    }
+
     public IWebElement WaitUntilElementExists(By locator, double maxWaitMS = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMS);
@@ -76,11 +83,12 @@ namespace MEP.automation.core.Helpers
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       var element = _wait.Until(ExpectedConditions.ElementIsVisible(locator));
       return element;
-    }    
-   
+    }
+
     public IWebElement WaitUntilElementIsClickable(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
       var element = _wait.Until(ExpectedConditions.ElementToBeClickable(locator));
       return element;
     }
@@ -162,6 +170,6 @@ namespace MEP.automation.core.Helpers
           return null;
         }
       });
-    }   
+    }
   }
 }

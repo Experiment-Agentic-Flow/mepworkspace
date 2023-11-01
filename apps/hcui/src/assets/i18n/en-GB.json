@@ -111,6 +111,7 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Priced Items",
       "labor": "Labour",
+      "laborUnfactored": "Labor data is unfactored",
       "total": "Total",
       "loading": "Loading...",
       "noData": "No data",
@@ -300,7 +301,6 @@
     "deleteDrawingOverlayError": "Overlay was not deleted"
   },
   "settingsMenu": {
-    "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
     "signOutConfirm": "Are you sure you want to sign out?",
@@ -310,8 +310,7 @@
     "companySettings": "Company Settings",
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
-    "sites": "Sites",
-    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "manageAccount": "Manage Account",
     "setMcaaToken": "Set MCAA Token",
     "updateMcaaToken": "Update MCAA Token",
     "tooltip": {
@@ -615,7 +614,8 @@
     "TopazNaElectrical": "Trade Service",
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Custom Assembly",
-    "AssemblyLibrary": "Assembly Library"
+    "AssemblyLibrary": "Assembly Library",
+    "UPCCODE": "Supplier Priced"
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -715,7 +715,8 @@
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
-    }
+    },
+    "assemblyLibraryUnavailable":"Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
@@ -934,47 +935,6 @@
     "countryPlaceholder": "Enter country",
     "noCountriesFound": "No country found"
   },
-  "sites": {
-    "title": "Sites",
-    "createNew": "Create Site",
-    "noSite": "There are no sites to display. Create a site by pressing the \"Create Site\" button.",
-    "createNewSite": "Create New Site",
-    "siteNameColumn": "Name",
-    "backToSites": "Back to Sites",
-    "delete": "Delete",
-    "save": "Save",
-    "editSite": "Edit Site",
-    "create": "Create",
-    "discard": "Discard",
-    "discardChanges": "Discard Changes",
-    "discardChangesWarningMessage": "Are you sure you want to discard the changes?",
-    "cancel": "Cancel",
-    "siteDetails": "Site Details",
-    "siteName": "Site Name",
-    "siteNameRequired": "Site name is required",
-    "address": "Address",
-    "addressLine1": "Adress Line 1",
-    "addressLine2": "Adress Line 2",
-    "city": "City",
-    "stateProvince": "State / Province / Region",
-    "postalCode": "ZIP / Postal Code",
-    "country": "Country",
-    "siteNamePlaceholder": "Enter site name",
-    "failedLoadSites": "Failed to load sites",
-    "failedSaveSite": "Failed to save the site",
-    "failedDeleteSite": "Failed to delete the site",
-    "deleteSite": "Delete Site",
-    "warningDelete": "Are you sure you want to delete this site?",
-    "noSitesFound": "No sites found",
-    "typeToFilterOrEnter": "Type to filter",
-    "sitesPanel": {
-      "panelTitleForCreate": "Create Site",
-      "panelTitleForEdit": "Edit Site",
-      "cancelButton": "Cancel",
-      "createButton": "Create",
-      "saveButton": "Save"
-    }
-  },
   "country-select": {
     "countryPlaceholder": "Enter country",
     "noCountriesFound": "No country found"
@@ -1006,8 +966,6 @@
   "workBreakdownStructure": {
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
-    "deleteTagDisabled": "To delete an item, select a row first",
-    "deleteTagEnabled": "Delete Item",
     "tagName": "Tag Name",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
@@ -1321,64 +1279,6 @@
     "laborValidationRangeMessage": "Labour must be a value of 0.0 or greater",
     "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
-  "estimateExport": {
-    "finalPricing": {
-      "finalPricingSheet": "Final Pricing",
-      "estimateExport": "Estimate Export",
-      "estimateName": "Estimate name",
-      "estimateNumber": "Estimate Number",
-      "laborUnits": "Labour Units",
-      "measurementUnits": "Measurement Units",
-      "contentLanguage": "Content language",
-      "totalLaborHours": "Total Labour Hours",
-      "totalDirectLabourHours": "Total Direct Labour Hours",
-      "projectTotal": "Estimate Total",
-      "finalTotalMarkup": "Final Total Markups and Taxes",
-      "material": "Material",
-      "labor": "Labour",
-      "equipment": "Prelims",
-      "expenses": "Overheads",
-      "tax": "Tax",
-      "subtotal": "Sub-Total",
-      "overhead": "Overhead",
-      "markup": "Markup",
-      "total": "Total",
-      "adjustment": "Adjustment",
-      "submitByDate": "Submit by Date",
-      "exportDate": "Export date",
-      "subContractors": "Sub-contractors",
-      "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read Excel template",
-      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labor Sub-Total"
-    },
-    "drawings": {
-      "drawingsSheet": "Drawings",
-      "drawing": "Drawing",
-      "uploaded": "Uploaded"
-    },
-    "bom": {
-      "bomSheet": "BOM",
-      "itemType": "Item Type",
-      "catalogNumber": "Catalogue Number",
-      "itemDescription": "Item Description",
-      "size": "Size",
-      "manufacturer": "Manufacturer",
-      "vendor": "Supplier",
-      "supplier": "Supplier",
-      "quantity": "Quantity",
-      "price": "Price",
-      "discountMultiplier": "Discount Multiplier",
-      "netPrice": "Net Price",
-      "priceLaborUnit": "Price / Labour Unit",
-      "priceUnit": "Price Unit",
-      "laborUnit": "Labour Unit",
-      "labor": "Labour",
-      "totalPrice": "Total Price",
-      "totalLabor": "Total Labour",
-      "hrs": "Hrs"
-    }
-  },
   "toolbarTemplates": {
     "editItemTooltip": "Edit Item",
     "deleteItemTooltip": "Delete Item",
@@ -1398,9 +1298,11 @@
     "subContractors": "Sub-contractors",
     "finalPricing": "Final Pricing",
     "myContent": "My Content",
+    "itemLibrary": "Item Library",
+    "assemblyLibrary": "Assembly Library",
+    "favoriteLists": "Favourites Lists",
     "myDistributors": "My Suppliers",
     "contacts": "Contacts",
-    "sites": "Sites",
     "attachments": "Document Manager",
     "projects": "Projects"
   },
@@ -1415,16 +1317,5 @@
     "title": "Uh-oh. No license was found.",
     "message": "No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.",
     "logOut": "Log out"
-  },
-  "breadcrumb": {
-    "estimates": "Estimates",
-    "labor": "Labour",
-    "rentalEquipment": "Prelims",
-    "generalExpenses": "Overheads",
-    "subContractors": "Sub-contractors",
-    "finalPricing": "Final Pricing",
-    "directLabor": "Direct Labour",
-    "breakdownFactoring": "Breakdown Factoring",
-    "indirectLabor": "Indirect Labour"
   }
 }

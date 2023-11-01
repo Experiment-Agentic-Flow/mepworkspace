@@ -1,15 +1,16 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-library-takeoff-detail',
   templateUrl: './library-takeoff-detail.component.html',
   styleUrls: ['./library-takeoff-detail.component.scss'],
+  providers: [LibraryTakeoffDetailFacade],
 })
 export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
@@ -17,31 +18,52 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
   takeoffDetail: ActiveTakeoff;
   availableSizes$: Observable<string[]>;
+  isItemSizeRequired: boolean;
 
-  constructor(private libraryTakeoffFacade: LibraryTakeoffFacade, private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor(
+    private libraryTakeoffDetailFacade: LibraryTakeoffDetailFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
+    this.setupTakeoffStream();
     this.updateTakeoffOnFormEdits();
-
-    this.availableSizes$ = this.libraryTakeoffFacade.availableSizes$;
-
-    this.libraryTakeoffFacade.selectedSize$.pipe(takeUntil(this.isDestroyed$)).subscribe((selectedSize) => {
-      this.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: false });
-    });
-
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
-      this.takeoffDetail = activeTakeoff;
-    });
+    this.setupSizeStreams();
   }
 
   private setupTakeoffForm() {
-    this.takeoffForm.addControl('size', new FormControl<string>('', Validators.required));
+    this.takeoffForm.addControl('size', new FormControl<string>(''));
   }
 
   private updateTakeoffOnFormEdits() {
     this.takeoffForm.controls.size.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((size) => {
-      this.libraryTakeoffFacade.sizeSelected(size);
+      this.libraryTakeoffDetailFacade.sizeSelected(size);
+    });
+  }
+
+  private setupSizeStreams() {
+    this.availableSizes$ = this.libraryTakeoffDetailFacade.availableSizes$;
+    this.availableSizes$
+      .pipe(
+        takeUntil(this.isDestroyed$),
+        filter((availableSizes) => availableSizes?.length > 1),
+        take(1)
+      )
+      .subscribe(() => {
+        this.isItemSizeRequired = true;
+        this.changeDetectorRef.detectChanges();
+      });
+
+    this.libraryTakeoffDetailFacade.selectedSize$.pipe(takeUntil(this.isDestroyed$)).subscribe((selectedSize) => {
+      this.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: false });
+    });
+  }
+
+  private setupTakeoffStream() {
+    this.coreTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
+      this.takeoffDetail = activeTakeoff;
     });
   }
 

@@ -9,8 +9,11 @@ export interface TakeoffOrchestratorState {
   takeoffResultInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
   takeoffErrorInformation: { descriptionNotUniqueError?: boolean; errorMessage?: string };
   unlinkInformation: { success: boolean };
+  unlinkErrorInformation: { errorMessage?: string };
   linkInformation: { success: boolean };
+  linkErrorInformation: { errorMessage?: string };
   deleteTakeoffInformation: { success: boolean; annotationGroupId?: string };
+  deleteErrorInformation: { errorMessage?: string };
 }
 
 export interface TakeoffOrchestratorPartialState {
@@ -21,8 +24,11 @@ export const initialState: TakeoffOrchestratorState = {
   takeoffResultInformation: undefined,
   takeoffErrorInformation: undefined,
   unlinkInformation: undefined,
+  unlinkErrorInformation: undefined,
   linkInformation: undefined,
+  linkErrorInformation: undefined,
   deleteTakeoffInformation: undefined,
+  deleteErrorInformation: undefined
 };
 
 export const takeoffOrchestratorReducer = createReducer(
@@ -38,25 +44,42 @@ export const takeoffOrchestratorReducer = createReducer(
   on(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess, (state, action) => ({
     ...state,
     unlinkInformation: action.unlinkInformation,
+    unlinkErrorInformation: undefined
   })),
   on(TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted, (state, _) => ({
     ...state,
     unlinkInformation: undefined,
+    unlinkErrorInformation: undefined
+  })),
+  on(TakeoffOrchestratorActions.unlinkAnnotationFailed, (state, action) => ({
+    ...state,
+    unlinkErrorInformation: action.unlinkErrorInformation
   })),
   on(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess, (state, action) => ({
     ...state,
     linkInformation: action.linkInformation,
+    linkErrorInformation: undefined
+  })),
+  on(TakeoffOrchestratorActions.linkLineItemAnnotationFailed, (state, action) => ({
+    ...state,
+    linkErrorInformation: action.linkErrorInformation,
   })),
   on(TakeoffOrchestratorActions.linkLineItemAnnotationCompleted, (state, _) => ({
     ...state,
     linkInformation: undefined,
+    linkErrorInformation: undefined,
   })),
   on(TakeoffOrchestratorActions.deleteTakeoffSuccess, (state, action) => ({
     ...state,
     deleteTakeoffInformation: action.deleteInformation,
   })),
+  on(TakeoffOrchestratorActions.deleteTakeoffFailed, (state, action) => ({
+    ...state,
+    deleteErrorInformation: action.deleteErrorInformation,
+  })),
   on(TakeoffOrchestratorActions.deleteTakeoffCompleted, (state, _) => ({
     ...state,
     deleteTakeoffInformation: undefined,
+    deleteErrorInformation: undefined
   }))
 );

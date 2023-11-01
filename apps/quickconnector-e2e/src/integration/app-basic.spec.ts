@@ -5,6 +5,7 @@
 import { expect } from '@playwright/test';
 import { AppPage } from '../support/app.po';
 import { test } from '../../playwright.base';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider';
 
 test.describe('Quick connector App - basic tests', () => {
   let pageObject: AppPage;
@@ -19,8 +20,9 @@ test.describe('Quick connector App - basic tests', () => {
   const cancelButtonText = 'Cancel';
   const connectButtonText = 'Connect';
 
-  test.beforeAll(async ({ url, username, password }) => {
-    pageObject = new AppPage(url, username, password);
+  test.beforeAll(async ({ environment, url }) => {
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
+    pageObject = new AppPage(url, environment);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
   });
@@ -28,7 +30,7 @@ test.describe('Quick connector App - basic tests', () => {
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken);
-    await pageObject.navigateToUrl(computedUrl);
+    await pageObject.navigateToUrl(computedUrl!);
   });
 
   test('Test 01 - should check if the page is running', async ({ page }) => {

@@ -1,0 +1,33 @@
+{
+  "name": "shared-user-interface-mep-dynamic-form",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/mep-dynamic-form/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-dynamic-form/**/*.ts",
+          "libs/shared/user-interface/mep-dynamic-form/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-dynamic-form/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-dynamic-form/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-dynamic-form/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-dynamic-form"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}
+

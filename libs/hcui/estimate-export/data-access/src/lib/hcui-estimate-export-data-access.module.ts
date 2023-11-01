@@ -5,14 +5,28 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EffectsModule } from '@ngrx/effects';
 import { OldEstimateExportService } from './services/old-estimate-export.service';
+import { FinalPricingWorksheet } from './services/excel-worksheets/final-pricing/final-pricing-worksheet';
+import { DrawingsWorksheet } from './services/excel-worksheets/drawings/drawings-worksheet';
+import { BomWorksheet } from './services/excel-worksheets/bom/bom-worksheet';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [CommonModule,
+    TranslocoModule,
     EffectsModule.forFeature([ExportEstimateEffects])],
   providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
     EstimateExportFacade,
     EstimateExportService,
     OldEstimateExportService,
+    FinalPricingWorksheet,
+    DrawingsWorksheet,
+    BomWorksheet
   ]
 })
 export class HcuiEstimateExportDataAccessModule {}

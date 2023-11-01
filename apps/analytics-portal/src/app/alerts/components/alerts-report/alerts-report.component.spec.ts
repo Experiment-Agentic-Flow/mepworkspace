@@ -11,7 +11,7 @@ import { AlertMonitor } from '../../../models/alert-monitor';
 import { AlertTrigger } from '../../../models/alert-trigger';
 import { CustomerRole } from '../../../models/customer-role';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
-import { ReportsComponent } from '../../../reports/reports.component';
+import { TabbedReportsComponent } from '../../../reports/tabbed-reports.component';
 import { ModalService } from '../../../services/modal.service';
 import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
@@ -33,7 +33,7 @@ describe('AlertsReportComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: ReportsService, useClass: MockReportsService },],
       imports: [HttpClientModule, RouterTestingModule.withRoutes([
-        {path: 'quotes', component: ReportsComponent}
+        {path: 'quotes', component: TabbedReportsComponent}
       ])]
     })
     .compileComponents();
@@ -72,7 +72,7 @@ describe('AlertsReportComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call initReportsExternal from ngOnChanges', () => {
+  it('should not call initReportsExternal from ngOnChanges', () => {
     const spy = spyOn(component, 'initReportsExternal');
     component.ngOnChanges({
       alert: {
@@ -82,7 +82,7 @@ describe('AlertsReportComponent', () => {
         previousValue: null
       }
     });
-    expect(spy).toHaveBeenCalled();
+    expect(spy).not.toHaveBeenCalled();
   });
 
   it('should create the email list in ngOnChanges', () => {
@@ -117,12 +117,15 @@ describe('AlertsReportComponent', () => {
 
   it('should reset powerBI embed from ngOnChanges after first change', () => {
     const spy = spyOn(component.reportService, 'resetHtmlElement');
+
     component.ngOnChanges({
       alert: {
-        currentValue: component.alert,
+        currentValue:{
+          alertDefinitionId: 'alert2',
+          name: 'abra'} ,
         isFirstChange: () => false,
         firstChange: false,
-        previousValue: null
+        previousValue: component.alert
       }
     });
     expect(spy).toHaveBeenCalled();
@@ -143,7 +146,9 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return null from triggerType when they trigger is invalid', () => {
-    component.alert.trigger = 20;
+    let invalid = 20;
+
+    component.alert.trigger = invalid;
     expect(component.triggerType).toBeNull();
   });
 
@@ -170,7 +175,9 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return null from trigger for an invalid AlertTrigger', () => {
-    component.alert.trigger = 20;
+    let invalid = 20
+
+    component.alert.trigger = invalid;
     expect(component.trigger).toBeNull();
   });
 
@@ -195,7 +202,9 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return null from monior for an invalid monitor', () => {
-    component.alert.monitor = 20;
+    let invalid = 20;
+
+    component.alert.monitor = invalid;
     expect(component.monitor).toBeNull();
   });
 

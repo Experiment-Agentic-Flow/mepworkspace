@@ -1,0 +1,54 @@
+{
+  "autoRenameSnapshotSelectionPanel": {
+    "title": "Automatisches Umbenennen",
+    "drawingNameTitle": "Zeichnungsname",
+    "drawingNameDescription": "Markieren Sie den Zeichnungsnamen in Ihrem Dokument",
+    "sheetNumberTitle": "Blattnummer",
+    "sheetNumberDescription": "Markieren Sie die Blattnummer in Ihrem Dokument",
+    "edit": "Auswahl bearbeiten",
+    "continue": "Fortsetzen",
+    "cancel": "Abbrechen"
+  },
+  "autoRenameSelectDrawings": {
+    "title": "Zeichnungen für die automatische Umbenennung auswählen",
+    "instructionalTextDescription": "Wählen Sie die Ordner oder Zeichnungen aus, für die Sie die automatische Umbenennung durchführen möchten.",
+    "instructionalTextNote": "*Hinweis - Alle ausgewählten Zeichnungen müssen die gleiche Position für Zeichnungsnamen und Blattnummern haben.",
+    "continue": "Fortfahren",
+    "cancel": "Abbrechen",
+    "grid": {
+      "drawingName": "Zeichnungsname",
+      "currentDrawing": "Aktuelle Zeichnung"
+    }
+  },
+  "drawingsRenameReview": {
+    "cancel": "Cancel",
+    "instructionalText": "Review the following findings for your drawing rename search. You can manually edit each drawing's name.",
+    "renameDrawings": "Rename Drawings",
+    "renameDrawingsFailure": "Un problème est survenu lors de la tentative de renommer les dessins",
+    "renameDrawingsSuccess": "Noms de dessin mis à jour avec succès",
+    "title": "Drawing Rename Review",
+    "grid": {
+      "pencilTooltip": "Edit Proposed Name",
+      "saveEditTooltip": "Save Edit",
+      "cancelEditTooltip": "Cancel Edit",
+      "noValueValidationMessage": "A name must be entered",
+      "duplicateValueValidationMessage": "Duplicate name, please update",
+      "originalName": "Original Name",
+      "nameBasedOnSearch": "Name Based on Search",
+      "nameNotDetected": "Name not detected"
+    },
+    "noDrawingsSelected": "No drawings selected",
+    "drawingSelected": "1 drawing selected",
+    "drawingsSelected": "{{ count }} drawings selected",
+    "noErrors": "No errors",
+    "error": "1 error",
+    "errors": "{{ count }} errors"
+  },
+  "selectSnapshot": {
+    "toast": {
+      "cancelButton": "Abbrechen",
+      "drawingNameContent": "Markieren Sie den Zeichnungsnamen, den Sie für die automatische Umbenennung verwenden möchten",
+      "sheetNumberContent": "Markieren Sie die Blattnummer, die Sie für die automatische Umbenennung verwenden möchten"
+    }
+  }
+}

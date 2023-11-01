@@ -36,7 +36,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService
   ) {
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
     this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(filter((breadcrumbs) => !!breadcrumbs));
@@ -45,60 +44,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.navDataItems = [
-      {
-        path: '/mycontent',
-        name: this.translocoService.translate('itemManagerFeature.sidebar.itemLibrary'),
-        area: AreaType.ItemLibrary,
-        childElements: [],
-        identifier: 'item-library',
-      },
-      {
-        path: 'favorites',
-        name: this.translocoService.translate('itemManagerFeature.sidebar.favoriteLists'),
-        area: AreaType.FavoriteLists,
-        childElements: [],
-      },
-    ];
-
-    this.stateService.accessCraftTableEnabled$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((accessCraftTableEnabled) => {
-        if (accessCraftTableEnabled) {
-          this.navDataItems.push({
-            path: '/assemblies',
-            name: this.translocoService.translate('itemManagerFeature.sidebar.assemblyLibrary'),
-            area: AreaType.FavoriteLists,
-            childElements: [],
-          });
-        }
-      });
-
     this.browserLang = getBrowserCultureLang();
-  }
-
-  onActionItemClicked(action: string) {
-    switch (action) {
-      case 'create': {
-        this.addNewClicked();
-        break;
-      }
-      case 'edit': {
-        this.editButtonClick();
-        break;
-      }
-      case 'delete': {
-        this.deleteButtonClick();
-        break;
-      }
-      case 'importList': {
-        this.activeComponent.importFiles();
-        break;
-      }
-      default: {
-        break;
-      }
-    }
   }
 
   onActivate(componentReference: ItemManagerChildComponent) {
@@ -126,7 +72,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   addNewClicked(addOption?: string) {
     this.activeComponent.addItem(addOption);
   }
-
+    
   deleteButtonClick() {
     this.activeComponent.deleteItem();
   }

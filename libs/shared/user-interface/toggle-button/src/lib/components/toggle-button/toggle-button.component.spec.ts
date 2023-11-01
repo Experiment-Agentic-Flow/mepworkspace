@@ -34,10 +34,10 @@ describe('ToggleButtonComponent', () => {
     spyOn(component.valueChanged, 'emit');
 
     const toggle = fixture.debugElement.query(By.directive(DxSwitchComponent)).injector.get(DxSwitchComponent);
-    toggle.onValueChanged.emit({ value: false });
+    toggle.onValueChanged.emit({ value: false, 'component': null, 'element': null });
     fixture.detectChanges();
 
-    expect(component.valueChanged.emit).toHaveBeenCalledWith({ value: false });
+    expect(component.valueChanged.emit).toHaveBeenCalledWith({ value: false, 'component': null, 'element': null });
   });
 
   it('should emit toggleClick when the toggle is clicked', () => {

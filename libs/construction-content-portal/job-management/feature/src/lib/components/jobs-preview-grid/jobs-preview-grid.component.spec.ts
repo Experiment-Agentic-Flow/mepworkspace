@@ -6,10 +6,18 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { JobsPreviewGridComponent } from './jobs-preview-grid.component';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('JobsPreviewGridComponent', () => {
   let component: JobsPreviewGridComponent;
   let fixture: ComponentFixture<JobsPreviewGridComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -21,10 +29,11 @@ describe('JobsPreviewGridComponent', () => {
         HttpClientTestingModule,
         TranslocoTestingModule,
       ],
-      declarations: [JobsPreviewGridComponent, MockComponent(MEPGridComponent)],
+      declarations: [JobsPreviewGridComponent, MockComponent(MEPGridComponent), DxTemplateStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobsPreviewGridComponent);

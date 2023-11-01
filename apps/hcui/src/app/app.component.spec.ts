@@ -6,7 +6,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of, EMPTY } from 'rxjs';
+import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
 import {
@@ -67,7 +67,6 @@ describe('AppComponent', () => {
     };
 
     const licenseFacadeStub = <LicenseFacade>{
-      featureDevBreadcrumbs$: of(false),
       featureFlagData$: of(),
       license$: of(),
     };
@@ -247,13 +246,17 @@ describe('AppComponent', () => {
       expect(aptrinsicSpyOn).not.toHaveBeenCalled();
     });
 
-    it('should enable gainsight tracking when logging is enabled', () => {
+    it('should enable gainsight tracking when logging is enabled, but only once', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
-      mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+
+      var sessionToken = {
         name: 'Test-Name',
         email: 'Test-Email',
-      });
+        uuid: '123',
+      } as SessionToken;
+
+      mepAuthenticateFacade.sessionToken$ = new BehaviorSubject<SessionToken>(sessionToken);
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
       const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
@@ -263,6 +266,18 @@ describe('AppComponent', () => {
       subject.ngOnInit();
 
       expect(aptrinsicSpyOn).toHaveBeenCalled();
+
+      aptrinsicSpyOn.calls.reset();
+
+      sessionToken = {
+        name: 'Test-Name',
+        email: 'Test-Email',
+        uuid: '321',
+      } as SessionToken;
+
+      (mepAuthenticateFacade.sessionToken$ as BehaviorSubject<SessionToken>).next(sessionToken);
+
+      expect(aptrinsicSpyOn).not.toHaveBeenCalled();
     });
 
     it('should call initLogRocket', () => {
@@ -272,19 +287,6 @@ describe('AppComponent', () => {
       const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
-    });
-
-    [true, false].forEach((testcase) => {
-      it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
-        const fixture = TestBed.createComponent(AppComponent);
-        const subject = fixture.componentInstance;
-
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevBreadcrumbs$ = of(testcase);
-        fixture.detectChanges();
-
-        expect(subject.featureDevBreadcrumbs).toEqual(testcase);
-      });
     });
   });
 });

@@ -3,8 +3,9 @@ import { createColumnOptions, createRangeRule, createRequiredRule } from '@hcwor
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
-import { OrderItemsResolutionCellTemplateComponent } from '../templates/order-items-resolution-cell-template.component';
+import { OrderItemsResolutionCellTemplateComponent } from '../templates/order-items-resolution-cell-template/order-items-resolution-cell-template.component';
 import { TotalCostCellTemplateComponent } from '../templates/total-cost-cell-template.component';
+import { ComponentNameCellTemplateComponent } from '../templates/component-name-cell-template.component';
 
 @Injectable()
 export class OrderItemsGridColumnDefinitions {
@@ -25,7 +26,11 @@ export class OrderItemsGridColumnDefinitions {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.itemDescription`),
       dataField: 'componentName',
-      name: 'componentName'
+      name: 'componentName',
+      customCellTemplate: {
+        templateName: 'componentNameCellTemplate',
+        component: ComponentNameCellTemplateComponent
+      },
     });
   }
 
@@ -37,12 +42,13 @@ export class OrderItemsGridColumnDefinitions {
     });
   }
 
-  get totalCost() {
+  get totalPrice() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
-      dataField: 'totalCost',
+      dataField: 'requestPricing.totalPrice',
       alignment: 'right',
-      name: 'totalCost',
+      name: 'totalPrice',
+      customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'totalCostCellTemplate',
         component: TotalCostCellTemplateComponent,
@@ -68,7 +74,7 @@ export class OrderItemsGridColumnDefinitions {
   get supplierPrice() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierPrice`),
-      dataField: 'supplierPrice',
+      dataField: 'responsePricing.totalPrice',
       alignment: 'right',
       name: 'supplierPrice',
       visible: false,
@@ -83,7 +89,7 @@ export class OrderItemsGridColumnDefinitions {
   get quantity() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.quantity`),
-      dataField: 'quantity',
+      dataField: 'requestPricing.quantity',
       alignment: 'right',
       name: 'quantity',
       dataType: 'number',
@@ -117,7 +123,7 @@ export class OrderItemsGridColumnDefinitions {
         templateName: 'orderItemsNotificationCellTemplate',
         component: OrderItemsCellTemplateComponent
       },
-      dataField: 'supplierQuantity',
+      dataField: 'responsePricing.quantity',
       alignment: 'right',
       name: 'supplierQuantity',
       visible: false,

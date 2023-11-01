@@ -26,10 +26,11 @@ import { ForecastComponent } from './forecast/forecast.component';
 import { HelpComponent } from './help/help.component';
 import { TermsComponent } from './home/components/terms/terms.component';
 import { HomeComponent } from './home/home.component';
-import { ReportsComponent } from './reports/reports.component';
+import { TabbedReportsComponent } from './reports/tabbed-reports.component';
 import { ErrorComponent } from './shared/error/error.component';
 import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
 import { VideoIntroComponent } from './unauthenticated/features/video-intro/video-intro.component';
+import { ContractorReportsComponent } from './reports/contractor-reports.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', component: VideoIntroComponent },
@@ -37,9 +38,11 @@ const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'terms', component: TermsComponent },
   { path: 'home', component: HomeComponent, canActivate: [AuthenticationGuard] },
-  { path: 'reports', component: ReportsComponent,
+  { path: 'reports', component: TabbedReportsComponent,
     canActivate: [AuthenticationGuard],
-    children:[{path: ':tab', component: ReportsComponent}]
+    children:[{path: ':tab', component: TabbedReportsComponent}]
+  },
+  { path: 'contractor/:name', component: ContractorReportsComponent
   },
   { path: 'forecast', component: ForecastComponent,
     canActivate: [AuthenticationGuard]
@@ -51,11 +54,11 @@ const routes: Routes = [
   //legacy routes
   { path: 'need-help-buffer', redirectTo: '/help'},
 
-  { path: '**', component: PageNotFoundComponent }
+  { path: '**', component: PageNotFoundComponent, canActivate: [AuthenticationGuard] }
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
+  imports: [RouterModule.forRoot(routes, {})],
   exports: [RouterModule]
 })
 

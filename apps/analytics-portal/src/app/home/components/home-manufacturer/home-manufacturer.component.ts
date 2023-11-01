@@ -6,6 +6,7 @@ import { environment } from '../../../../environments/environment';
 import { Subscription } from 'rxjs';
 import { CustomerRole } from '../../../models/customer-role';
 import { CustomerService } from '../../../services/customer.service';
+import { CustomerFeatureType } from 'apps/analytics-portal/src/app/models/customer-feature-type';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 import { LogService } from '../../../services/log.service';
 import { InternalNotificationService } from '../../../services/internal-notification.service';
@@ -73,7 +74,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   ngOnInit(): void {
-    this.lockPremium = !this.stateService.currentUser.customerIsPremium;
+    this.lockPremium = (this.stateService.currentUser.customerFeatureType === CustomerFeatureType.basic);
     // populate tiles array
     this.createTiles();
   }
@@ -141,11 +142,11 @@ public addElementsToTiles() {
  */
 public initReportsExternal(): void {
     const ids = environment.homeReportIds.manufacturer;
-    const customerGuid = this.stateService.currentUser.customerCTidv1;
+    //const customerGuid = this.stateService.currentUser.customerCTidv1;
 
     this.reportTiles.forEach((tile) => {
       this.subscriptions.push(
-        this.reportService.getEmbedReport(customerGuid, ids[tile.name])
+        this.reportService.getEmbedReport(ids[tile.name])
         .subscribe((x: EmbedReportViewModel) => {
           this.embedReport(x, tile.element.nativeElement, ids[tile.name]);
         }));
@@ -183,8 +184,7 @@ public initReportsChild(): void {
     this.reportTiles.forEach((tile) => {
       this.subscriptions.push(
         this.reportService
-        .getChildEmbedReport(this.stateService.currentUser.customerCTidv1,
-          this.stateService.effectiveChildCustomer.id.toString(), ids[tile.name])
+        .getChildEmbedReport(ids[tile.name])
         .subscribe((x: EmbedReportViewModel) => {
           this.embedReport(x, tile.element.nativeElement, ids[tile.name]);
         }));
@@ -244,9 +244,8 @@ public setTokenExpirationListener(token: EmbedTokenViewModel, reportId: string, 
               }));
           }
           else {
-            const customerId = this.stateService.currentUser.customerCTidv1;
             this.subscriptions.push(
-              this.reportService.getEmbedReport(customerId, reportId).subscribe((x: EmbedReportViewModel) => {
+              this.reportService.getEmbedReport(reportId).subscribe((x: EmbedReportViewModel) => {
                 this.reportService.resetEmbedToken(element, x);
                 this.setTokenExpirationListener(x.embedToken, reportId, element);
               }));

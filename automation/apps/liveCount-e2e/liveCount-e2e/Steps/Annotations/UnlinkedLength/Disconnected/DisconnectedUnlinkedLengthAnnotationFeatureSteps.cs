@@ -16,15 +16,25 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
   [Binding]
   internal class DisconnectedUnlinkedLengthAnnotationFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+    #region Private Variables
 
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+
+    #endregion Private Variables
+
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public DisconnectedUnlinkedLengthAnnotationFeatureSteps
     (
@@ -38,28 +48,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
-    [When(@"the estimator draws a disconnected two segment unlinked length annotation on default layer with default style")]
-    public void WhenTheEstimatorDrawsADisconnectedTwoSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
-    {
-      int[] xyCoords1 = {
-        //start xy
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
-
-      int[] xyCoords2 = {
-        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
-        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-      };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _graphicalTakeoffAnnotationDrawHelper.DrawBasicDisconnectedUnlinkedLength(xyCoords1, xyCoords2);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-    }
+    #endregion Constructor
 
     [Then(@"the estimator validates the disconnected unlinked length Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheDisconnectedUnlinkedLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-
       var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultDisconnectedTakeoffData = DisconnectedTakeoffLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
@@ -90,11 +83,28 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
       Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal("Unlinked", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
       Assert.Equal(expectedDefaultDisconnectedTakeoffData.TotalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal(expectedDefaultDisconnectedTakeoffData.TotalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedDisconnectedTakeoffData.TotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
 
+    [When(@"the estimator draws a disconnected two segment unlinked length annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsADisconnectedTwoSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      int[] xyCoords1 = {
+        //start xy
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      };
+
+      int[] xyCoords2 = {
+        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+      };
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffAnnotationDrawHelper.DrawBasicDisconnectedUnlinkedLength(xyCoords1, xyCoords2);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
   }
 }

@@ -1,0 +1,9 @@
+{
+  "generators": {
+    "build-config": {
+      "implementation": "./src/generators/build-config",
+      "schema": "./src/generators/build-config/schema.json",
+      "description": "Generator build-config"
+    }
+  }
+}

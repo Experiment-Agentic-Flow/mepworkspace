@@ -7,8 +7,9 @@ import { TermsOfServiceRoutingModule } from './terms-of-service-routing.module';
 import { SharedTermsOfServiceUiModule } from '@hcworkspace/shared/platform/terms-of-service/ui';
 import { TermsRendererComponent } from './components/terms-renderer/terms-renderer.component';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -18,22 +19,16 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     TranslocoModule,
     SharedLegacyUtilsCommonModule,
     SharedTermsOfServiceUiModule,
-    SharedLegacyUiModule
+    SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [TermsOfServiceComponent, TermsRendererComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class SharedTermsOfServiceFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedTermsOfServiceFeatureModule {}

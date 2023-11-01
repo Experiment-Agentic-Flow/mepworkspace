@@ -109,4 +109,32 @@ describe('Service: MenuDefinition', () => {
     const data = definitions.separator();
     expect(data.isSeparator).toBeTruthy();
   });
+
+  it(`should provide the models menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.models();
+    expect(data.link).toEqual('/models');
+    expect(data.icon).toEqual('icon-models.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuModels');
+  });
+
+  it(`should provide the quantityTakeoff menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+    const definitions = TestBed.inject(MenuDefinition);
+
+    const data = definitions.quantityTakeoff();
+    
+    expect(data.link).toEqual('/quantity-takeoff');
+    expect(data.icon).toEqual('icon-takeoff.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuQuantityTakeoff');
+  });
 });

@@ -1,5 +1,6 @@
 {
   "name": "teklamep-shared-cache-db",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/cache-db/src",
   "prefix": "hcworkspace",

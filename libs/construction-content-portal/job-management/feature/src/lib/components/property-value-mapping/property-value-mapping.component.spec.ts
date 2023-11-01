@@ -5,6 +5,10 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { PropertyValueMappingComponent } from './property-value-mapping.component';
 import { MockService } from 'ng-mocks';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { DxAccordionModule } from 'devextreme-angular';
 
 describe('PropertyValueMappingComponent', () => {
   let component: PropertyValueMappingComponent;
@@ -43,6 +47,13 @@ describe('PropertyValueMappingComponent', () => {
     },
   ]
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(waitForAsync(() => {
 
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
@@ -50,9 +61,21 @@ describe('PropertyValueMappingComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
-      declarations: [ PropertyValueMappingComponent ],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+        DxAccordionModule
+      ],
+      declarations: [ PropertyValueMappingComponent, DxTemplateStubDirective ],
+      providers: [
+        { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     })
     .compileComponents();
 

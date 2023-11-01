@@ -175,14 +175,13 @@ describe('AnnotationsService', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/annotationservice';
       config.annotationsURI = uri;
-      const annotationGroup: AnnotationGroup = {
+      const annotationGroup = {
         id: '12345',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
-        annotations: <any>[{ id: 'test' }],
-      };
+        annotations: [{ id: 'test' }],
+      } as AnnotationGroup;
 
       const viewport = {
         a: 1.5,
@@ -385,6 +384,23 @@ describe('AnnotationsService', () => {
           `/annotations/group-type/${estimateId}?GroupTypes=${GROUP_TYPE.circle}&GroupTypes=${GROUP_TYPE.connectedLine}`
       );
       expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('deleteAnnotationGroupsByItemIds', () => {
+    it('should call the annotations service with the id to delete', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      subject.deleteAnnotationGroupsByItemIds(['123456']).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/line-items');
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.body).toEqual(['123456']);
     });
   });
 });

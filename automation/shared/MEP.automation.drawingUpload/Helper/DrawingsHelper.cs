@@ -6,71 +6,79 @@ using OpenQA.Selenium.Interactions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Xunit.Sdk;
 
 namespace MEP.automation.drawingUpload.Helper
 {
   public class DrawingsHelper
   {
-    private WebDriverManager _webDriverManager;
     private ActionsHelper _actionsHelper;
     private DrawingsPage _drawingsPage;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
     public DrawingsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _actionsHelper = new ActionsHelper(_webDriverManager); ;
+      _actionsHelper = new ActionsHelper(_webDriverManager);
       _drawingsPage = new DrawingsPage(webDriverManager);
-      _waitHelper = new WaitHelper(webDriverManager); 
+      _waitHelper = new WaitHelper(webDriverManager);
     }
 
-    public void UploadAnyDrawing(string drawingFileName, FileExtension fileExtension)
+    public void ClickScaleDropdownSelectScale(int index, string drawingScale)
     {
-      _drawingsPage.UploadDrawing(drawingFileName, fileExtension);
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickNonActivatedScalesComboBox();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _waitHelper.PowerNap();
+      _drawingsPage.MoveToScaleDropdown();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 
-    public void UploadAnyDrawings(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
+    public void ClickScaleDropdownUpdateScale(int index, string drawingScale)
     {
-      _drawingsPage.UploadDrawings(drawings);
-    }
-
-    public void WaitForAllDrawingsToBeUploaded(string drawing)
-    {
-      DateTime date = DateTime.Now;
-      string uploadedDate = date.ToString("MM/dd/yyyy");
       _waitHelper.PowerNap("medium");
-      switch (drawing)
+      _drawingsPage.ClickAssignedDrawingScale();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
+    }
+
+    public void ClickStatusDropdownSelectStatus(int index, string drawingStatus)
+    {
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickNonActivatedStatusComboBox();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _drawingsPage.ClickSpecificStatusInDropdown(drawingStatus);
+    }
+
+    public string[] ReturnScaleTextAllDrawings()
+    {
+      var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
+      string[] AllAssignedScales = new string[count];
+
+      for (var i = 0; i < count; i++)
       {
-      
-        case "SinglePage":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
-          break;
-
-        case "AutoCountDrawings":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
-          break;
-
-        case "4Page":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(3, uploadedDate);
-          break;
-
-        default:
-          Console.WriteLine("Drawing Name is invalid !!!" + drawing);
-          break;
+        AllAssignedScales[i] = _drawingsPage.ReturnTextAssignedDrawingScale(i).ToString();
       }
+      return AllAssignedScales;
     }
 
     public string[] ReturnTextActualDrawingNames()
     {
       var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
-      string[] ActualDrawingsNames = new string [count];
+      string[] ActualDrawingsNames = new string[count];
 
-      for(var i = 0; i < count; i++)
+      for (var i = 0; i < count; i++)
       {
-        ActualDrawingsNames [i] = _drawingsPage.ReturnTextDrawingName(i).ToString();
+        ActualDrawingsNames[i] = _drawingsPage.ReturnTextDrawingName(i).ToString();
       }
-      return ActualDrawingsNames; 
+      return ActualDrawingsNames;
     }
 
     public string[] ReturnTextActualUploadedDate()
@@ -80,7 +88,7 @@ namespace MEP.automation.drawingUpload.Helper
 
       for (var i = 0; i < count; i++)
       {
-        ActualUploadedDate[i] =_drawingsPage.ReturnTextUploadedDate(i).ToString();
+        ActualUploadedDate[i] = _drawingsPage.ReturnTextUploadedDate(i).ToString();
       }
       return ActualUploadedDate;
     }
@@ -94,7 +102,7 @@ namespace MEP.automation.drawingUpload.Helper
 
       IList<IWebElement> ScaleOptions1 = _webDriverManager.WebDriver.FindElements(selector);
 
-      for (var i = count -1; i >= 0; i--)
+      for (var i = count - 1; i >= 0; i--)
       {
         if (i > 12)
         {
@@ -111,29 +119,9 @@ namespace MEP.automation.drawingUpload.Helper
       return ScaleOptions;
     }
 
-    public void ClickScaleDropdownSelectScale(int index, string drawingScale)
-    {
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickNonActivatedScalesComboBox();
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
-      _waitHelper.PowerNap();
-      _drawingsPage.MoveToScaleDropdown();
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
-    }
-
-    public void ClickStatusDropdownSelectStatus(int index, string drawingStatus)
-    {
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickNonActivatedStatusComboBox();
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
-      _drawingsPage.ClickSpecificStatusInDropdown(drawingStatus);
-    }
-
     public void SetSingleScaleMultipleDrawings(int index)
     {
+      Thread.Sleep(3000);
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _waitHelper.PowerNap();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
@@ -141,23 +129,31 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.MoveToFlyoutScaleByIndex(index);
       _waitHelper.PowerNap();
       _drawingsPage.ClickFlyoutScaleByIndex(index);
+      _waitHelper.PowerNap();
     }
 
-    public string[] ReturnScaleTextAllDrawings()
+    public void UploadAnyDrawing(string drawingFileName, FileExtension fileExtension)
     {
-      var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
-      string[] AllAssignedScales = new string[count];
+      _drawingsPage.UploadDrawing(drawingFileName, fileExtension);
+    }
 
-      for (var i = 0; i < count; i++)
+    public void UploadAnyDrawings(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
+    {
+      _drawingsPage.UploadDrawings(drawings);
+    }
+
+    public void UploadDrawingsAndWaitToBeUploaded(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
+    {
+      UploadAnyDrawings(drawings);
+      foreach (var drawing in drawings)
       {
-        AllAssignedScales[i] = _drawingsPage.ReturnTextAssignedDrawingScale(i).ToString();
+        WaitForDrawingToBeUploaded(drawing.fileName);
       }
-      return AllAssignedScales;
+    }
+
+    public void WaitForDrawingToBeUploaded(string drawingName)
+    {
+      _drawingsPage.WaitForDrawingNameToBeVisible(drawingName);
     }
   }
 }
-
-
-
-
-

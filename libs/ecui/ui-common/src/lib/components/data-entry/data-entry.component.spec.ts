@@ -242,11 +242,11 @@ describe(DataEntryComponent.name, () => {
     comboBox.textInputLogic = new TextInputLogic(TextInputLogicMode.Text, '',null, textInput.validateTextInputOnBlur);
 
     comboBox.autoCompleteProvider = new SearchProvider();
-    comboBox.dataEntryInfo.dataType = 3
+    comboBox.dataEntryInfo.dataType = DataType.Boolean;
     comboBox.onComboChanged({id:'true', name:'name'});
     comboBox.onComboChanged({id:'1', name:'name'});
 
-    comboBox.dataEntryInfo.dataType = 6
+    comboBox.dataEntryInfo.dataType = DataType.Array;
     comboBox.onComboChanged({id:'1', name:'name'});
 
     comboBox.dataEntryInfo.fieldName = undefined;

@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxDataGridModule } from 'devextreme-angular';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockDirective } from 'ng-mocks';

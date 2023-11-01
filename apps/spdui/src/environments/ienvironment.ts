@@ -9,6 +9,7 @@ export interface IEnvironment {
   readonly connectURI: string;
   readonly consumerKey: string;
   readonly extendedProjectsURI: string;
+  readonly profilesURI: string;
   readonly loggerURI: string;
   readonly licenseURIv4: string;
   readonly productId: string;
@@ -32,6 +33,7 @@ export class IEnvironmentTest implements IEnvironment {
   connectURI = null;
   consumerKey = null;
   extendedProjectsURI = null;
+  profilesURI = null;
   loggerURI = null;
   licenseURIv4 = null;
   productId = null;
@@ -48,4 +50,5 @@ export class IEnvironmentTest implements IEnvironment {
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
+  isProjectAddressVisible: boolean;
 }

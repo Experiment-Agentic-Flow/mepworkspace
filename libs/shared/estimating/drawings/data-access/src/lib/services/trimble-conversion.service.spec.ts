@@ -45,12 +45,12 @@ describe('TrimbleConversionService', () => {
       );
       let flushedUploadRequest = false;
 
-      const file = { name: 'file-name.pdf' } as File;
+      const file = { blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' };
       const callback = jasmine.createSpy('callback');
 
       trimbleConversionService.uploadFiles([file], callback).then(() => {
         expect(flushedUploadRequest).toBe(true);
-        expect(callback).toHaveBeenCalledWith('file-name.pdf', 'drawing-id');
+        expect(callback).toHaveBeenCalledWith('file-name.pdf', 'drawing-id', 'connect-file-id');
         done();
       });
 
@@ -60,7 +60,7 @@ describe('TrimbleConversionService', () => {
 
         expect(req.request.method).toBe('PUT');
         expect(req.request.url).toEqual('upload-url');
-        expect(req.request.body).toBe(file);
+        expect(req.request.body).toBe(file.blob);
         expect(req.request.headers.get('skipIntercept')).toEqual('true');
         req.flush('👌');
 
@@ -103,10 +103,7 @@ describe('TrimbleConversionService', () => {
         fileName: 'file-name',
         outputFormat: 'svg;png',
         dpi: 150,
-        pageToConvert: null,
-        colorize: true,
         userId: 'current-user-id',
-        outputQueue: 1,
       });
       req.flush('👌');
     });

@@ -1,5 +1,6 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -15,11 +16,10 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { CropImageService } from '../../application-services/crop-image.service';
+import { Observable, of, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-autocount-search-result',
@@ -51,13 +51,12 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
   constructor(
     private autocountFacade: AutocountFacade,
-    private cropImageService: CropImageService,
+    private autocountImageService: AutocountImageService,
     private layersFacade: LayersFacade,
     private mepDialogService: MepDialogService,
     private searchResultService: SearchResultService,
     private stylesFacade: StylesFacade,
-    private translocoService: TranslocoService,
-    private stateService: StateService
+    private translocoService: TranslocoService
   ) {
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
@@ -167,8 +166,13 @@ export class AutoCountSearchResultComponent implements OnDestroy {
         },
       ] as PatternSearchArea[];
       const matchResultPadding = 50;
-      this.cropImageService
-        .getDataUrls(patternSearchAreaArray, this.searchResult.url, matchResultPadding, this.drawingRotation)
+      this.autocountImageService
+        .getCroppedImageDataURLs(
+          patternSearchAreaArray,
+          this.searchResult.url,
+          matchResultPadding,
+          this.drawingRotation
+        )
         .then((item) => {
           match.imgDataURL = item[0];
         });
@@ -343,13 +347,6 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   private getActiveStyle(activeStyleId: string): Observable<Style> {
-    return this.stateService.isIndustrySelectionEnabled$.pipe(
-      take(1),
-      switchMap((isIndustrySelectionEnabled) => {
-        return isIndustrySelectionEnabled
-          ? this.stylesFacade.jobStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)))
-          : this.stylesFacade.companyStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)));
-      })
-    );
+    return this.stylesFacade.jobStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)));
   }
 }

@@ -2,8 +2,9 @@
 
 .alternate-list-container {
   .alternate-list-top-container {
-    padding-left: 0px !important;
     background-color: #F5F5F5;
+    border-right: 1px solid $col_gray_11;
+    border-left: 1px solid $col_gray_11;
     padding: 16px 20px;
 
     .fx-flex-25 {
@@ -47,7 +48,8 @@
   }
 
   .Items-count-container {
-    border-bottom: 1px solid #CBCDD6;
+    border: 1px solid $col_gray_11;
+    border-top: 0;
     padding: 10px 16px;
     background-color: $col-white;
 
@@ -91,11 +93,13 @@
 }
 
 .distributor-div {
-  border-bottom: 1px solid #CBCDD6;
+  border: 1px solid $col_gray_11;
   background-color: $col-white;
 }
 
 :host ::ng-deep #gridContainer {
+  border: 1px solid $col_gray_11;
+  border-top: 0;
   .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
     border: none;
   }
@@ -115,6 +119,11 @@
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
     color: $col_gray_14 !important;
+    background-color:$col_neutral_gray_light;
+  }
+
+  .dx-header-row td {
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid-column-chooser-button {

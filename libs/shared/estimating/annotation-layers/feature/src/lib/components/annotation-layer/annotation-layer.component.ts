@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 

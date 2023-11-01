@@ -1,0 +1,10 @@
+<div *ngIf="configurationOptions !== undefined && configurationOptions.available">
+    <br>
+    <label>Configuration</label>
+    &nbsp;
+    <select [(ngModel)]="configuration" (change)="onUpdateConfiguration()">
+      <option *ngFor="let item of configurationOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == configuration">
+        {{item.displayValue}}
+      </option>    
+    </select>
+</div>

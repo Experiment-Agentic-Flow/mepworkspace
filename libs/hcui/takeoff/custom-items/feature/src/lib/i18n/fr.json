@@ -2,7 +2,7 @@
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez d'abord une ligne",
   "itemDescriptionAndSizeMustBeUnique": "La combinaison de la description de l'article et de la dimension doit être unique. Veuillez entrer une description de l'article ou une dimension différente",
-  "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
+  "itemDescriptionAndSizeMustBeUniqueShort": "La combinaison de la description et de la dimension doit être unique",
   "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
   "itemDescriptionRequired": "La description est requise",
   "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",

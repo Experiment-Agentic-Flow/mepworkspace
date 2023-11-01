@@ -1,21 +1,4 @@
 {
-  "assemblyDetails": {
-    "header": "Baugruppeninformationen",
-    "noItems": "Keine Baugruppenelemente gefunden",
-    "deleteAssemblyItem": "Baugruppenelement löschen",
-    "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
-    "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-    "addAssemblyItem": "Baugruppenelement hinzufügen",
-    "description": "Beschreibung der Baugruppe",
-    "size": "Abmessung",
-    "base": "Basis",
-    "howMany": "Wie viele",
-    "howOften": "Wie oft",
-    "quantity": "Menge",
-    "count": "Anzahl",
-    "length": "Länge",
-    "assemblyItemFrequencyValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
-  },
   "duplicateAssembly": {
     "duplicateAssemblyItem": "Baugruppe duplizieren",
     "drawing": "Zeichnung",
@@ -26,20 +9,12 @@
     "assemblyDetailsRetrievalError": "Die Baugruppendetails wurden nicht erfolgreich abgerufen. Bitte versuchen Sie es erneut",
     "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
   },
-  "addTakeoffButton": "Hinzufügen",
-  "deleteButtonTooltip": "Artikel löschen",
-  "selectItemToDeleteAuditTrailButtonTooltip": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
   "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
-  "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
   "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
   "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben",
   "quantityMessage": "Die Menge muss eine Zahl zwischen -9999999999.999 und 9999999999.999 liegen",
   "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
   "assemblyQuantityMessage": "Menge kann nicht 0 sein",
-  "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
-  "itemDescriptionAndSizeMustBeUnique": "Die Kombination aus Artikel Bezeichnung und Abmessung muss eindeutig sein. Bitte geben Sie eine andere Artikel Bezeichnung oder Abmessung ein",
-  "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
-  "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
   "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
   "duplicateButtonTooltip": "Auswahl duplizieren",
   "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
@@ -53,7 +28,6 @@
   "linkButtonTooltip": "Artikel mit Anmerkung verknüpfen",
   "automaticBendUnlinkButtonToolTip": "Um die Verknüpfung dieses Artikels aufzuheben, wählen Sie das entsprechende Längenelement",
   "disabledLinkButtonTooltip": "Um den Artikel mit der Anmerkung zu verknüpfen, wählen Sie einen unverknüpften Artikel aus",
-  "automaticFittingsLabel": "Automatisch generierte Formteile",
   "takeoff": "Stückliste",
   "grid": {
     "source": "Quelle",
@@ -89,45 +63,8 @@
     "attachments": "Anhänge",
     "origin": "Ursprung"
   },
-  "addItem": {
-    "takeoffItem": "Artikel hinzufügen",
-    "takeoffAssembly": " Start-Baugruppe",
-    "assemblyDescription": "Beschreibung der Baugruppe",
-    "assemblyDetails": "Baugruppeninformationen",
-    "assemblyItemDescription": "Artikel Bezeichnung",
-    "commit": "Übernehmen",
-    "cancel": "Abbrechen",
-    "itemDescription": "Artikel Bezeichnung",
-    "size": "Abmessung",
-    "sizePlaceHolder": "Abmessung auswählen",
-    "catalogNumber": "Katalognummer",
-    "noAssemblyItems": "Keine Baugruppenelemente gefunden",
-    "itemIs": "Artikel ist",
-    "assemblyIs": "Baugruppe ist",
-    "sizeRequired": "Abmessung ist erforderlich",
-    "addAssemblyItem": "Baugruppenelement hinzufügen",
-    "deleteAssemblyItem": "Baugruppenelement löschen",
-    "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-    "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
-    "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
-    "delete": "Ja, löschen",
-    "descriptionRequired": "Die Bezeichnung ist erforderlich",
-    "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
-    "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
-    "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
-    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
-    "takeoffFavoritesLuckinsError":"Start aus den Favoriten nicht möglich, bitte fügen Sie dieses Element erneut zur Favoritenliste hinzu oder ersetzen Sie es"
-  },
   "auditTrailAttachments": {
     "title": "Anhänge"
-  },
-  "customItem": {
-    "customItemTitle": "Artikel erstellen und hinzufügen",
-    "commit": "Erstellen und festlegen",
-    "cancel": "Abbrechen",
-    "itemIs": "Artikel ist",
-    "takeoff": "Hinzufügen",
-    "createItem": "Artikel erstellen"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
@@ -173,19 +110,17 @@
   "footer": {
     "nextSummary": "Weiter: Zusammenfassung"
   },
-  "assemblyItemSearch": {
-    "title": "Element zur Baugruppe hinzufügen",
-    "add": "Hinzufügen"
+  "unlinkAnnotation": {
+    "successUnlink": "Verknüpfung zwischen Artikel und Anmerkung wurde erfolgreich aufgehoben",
+    "failedUnlink": "Artikel konnte nicht mit Anmerkung verknüpft werden"
+  },
+  "linkAnnotation": {
+    "successLink": "Artikel erfolgreich mit Anmerkung verknüpft",
+    "failedLink": "Artikel konnte nicht mit Anmerkung verknüpft werden"
   },
   "takeoffItemBasicDetail": {
     "description": "Artikel Bezeichnung",
     "catalogNumber": "Katalognummer",
     "size": "Abmessung"
-  },
-  "unlinkAnnotation": {
-    "successUnlink": "[Successfully unlinked item from annotation]"
-  },
-  "linkAnnotation": {
-    "successLink": "Artikel erfolgreich mit Anmerkung verknüpft"
   }
 }

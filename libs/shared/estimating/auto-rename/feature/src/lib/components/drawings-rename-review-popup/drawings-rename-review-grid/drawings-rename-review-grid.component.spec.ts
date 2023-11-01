@@ -1,0 +1,793 @@
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of, throwError } from 'rxjs';
+import { AbstractControl } from '@angular/forms';
+
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { StateService } from '../../../application-services/state.service';
+
+import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid.component';
+import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
+
+describe('DrawingsRenameReviewGridComponent', () => {
+  beforeEach(waitForAsync(() => {
+    const gridConfigMock = {
+      getGridOptions() {
+        return {
+          editing: {},
+          scrolling: {},
+          selection: {},
+          columns: [{}],
+        };
+      },
+    };
+
+    const drawingsRenameReviewPopupFacadeStub = MockService(DrawingsRenameReviewPopupFacade, {
+      renameDrawings$: EMPTY,
+      selectedRenameDrawings$: EMPTY,
+    });
+
+    const stateServiceStub = MockService(StateService, {
+      checkDrawingNameExistence: () => EMPTY,
+      estimateId$: of('estimate-id'),
+    });
+
+    TestBed.configureTestingModule({
+      declarations: [DrawingsRenameReviewGridComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        {
+          provide: DrawingsRenameReviewGridConfig,
+          useFactory: () => gridConfigMock,
+        },
+        {
+          provide: DrawingsRenameReviewPopupFacade,
+          useFactory: () => drawingsRenameReviewPopupFacadeStub,
+        },
+        {
+          provide: StateService,
+          useFactory: () => stateServiceStub,
+        },
+      ],
+    })
+      .overrideComponent(DrawingsRenameReviewGridComponent, {
+        set: {
+          providers: [
+            {
+              provide: DrawingsRenameReviewGridConfig,
+              useFactory: () => gridConfigMock,
+            },
+          ],
+        },
+      })
+      .compileComponents();
+  }));
+
+  it('should create', () => {
+    const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+  });
+
+  describe('Grid Configuration', () => {
+    let fixture: ComponentFixture<DrawingsRenameReviewGridComponent>;
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+        {
+          id: 'id-1',
+          extractedDrawingName: 'extracted-drawing-name-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          id: 'id-2',
+          extractedDrawingName: 'extracted-drawing-name-2',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+      ]);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([
+        {
+          id: 'id-1',
+          extractedDrawingName: 'extracted-drawing-name-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+      ]);
+      fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+      fixture.detectChanges();
+
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    });
+
+    it('should set grid height to 100%', () => {
+      expect(mepGrid.gridOptions.height).toEqual('100%');
+    });
+
+    it('should set id as grid keyExpr', () => {
+      expect(mepGrid.gridOptions.keyExpr).toEqual('id');
+    });
+
+    it('should not show column lines', () => {
+      expect(mepGrid.gridOptions.showColumnLines).toBeFalsy();
+    });
+
+    it('should not allow cell updating', () => {
+      expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
+    });
+
+    it('should show scroll when hover the grid', () => {
+      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    });
+
+    it('should enable multiple selection', () => {
+      expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+    });
+
+    it('should show select all checkbox', () => {
+      expect(mepGrid.gridOptions.selection.selectAll).toBeTruthy();
+    });
+
+    it('should select all pages row when click the select all checkbox', () => {
+      expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('allPages');
+    });
+
+    it('should always show checkbox for multi selection', () => {
+      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
+    });
+
+    it('should assign datasource to show drawings for review rename', () => {
+      expect(mepGrid.gridOptions.dataSource).toEqual([
+        {
+          id: 'id-1',
+          extractedDrawingName: 'extracted-drawing-name-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          id: 'id-2',
+          extractedDrawingName: 'extracted-drawing-name-2',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+      ]);
+    });
+
+    it('should show checkbox as selected when rename drawings are selected', () => {
+      expect(mepGrid.gridOptions.selectedRowKeys).toEqual(['id-1']);
+    });
+  });
+
+  describe('Edit Preparing > ', () => {
+    let fixture: ComponentFixture<DrawingsRenameReviewGridComponent>;
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+        {
+          id: 'id-1',
+          extractedDrawingName: 'extracted-drawing-name-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          id: 'id-2',
+          extractedDrawingName: '',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+        {
+          id: 'id-3',
+          extractedDrawingName: '',
+          originalDrawingName: 'original-drawing-name-3',
+        },
+        {
+          id: 'id-4',
+          extractedDrawingName: 'extracted-drawing-name-4',
+          originalDrawingName: 'original-drawing-name-4',
+        },
+      ]);
+      fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+      fixture.detectChanges();
+
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    });
+
+    it('should not disable editor other than checkbox editor if extracted drawing is not valid', () => {
+      const editorPreparingEvent: any = {
+        type: 'textEditing',
+        parentType: 'dataRow',
+        row: {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: '',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        },
+        editorOptions: { disabled: false },
+      };
+      mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+      expect(editorPreparingEvent.editorOptions.disabled).toBeFalsy();
+    });
+
+    describe('Row Checkbox Selection >', () => {
+      it('should disable checkbox selection if extracted drawing name is empty', () => {
+        const editorPreparingEvent: any = {
+          type: 'selection',
+          parentType: 'dataRow',
+          row: {
+            data: {
+              id: 'id-1',
+              extractedDrawingName: '',
+              originalDrawingName: 'original-drawing-name-1',
+            },
+          },
+          editorOptions: { disabled: false },
+        };
+        mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        expect(editorPreparingEvent.editorOptions.disabled).toBeTruthy();
+      });
+
+      it('should not disable checkbox selection if extracted drawing name is not empty', () => {
+        const editorPreparingEvent: any = {
+          type: 'selection',
+          parentType: 'dataRow',
+          row: {
+            data: {
+              id: 'id-1',
+              extractedDrawingName: 'extracted-drawing-name-1',
+              originalDrawingName: 'original-drawing-name-1',
+            },
+          },
+          editorOptions: { disabled: false },
+        };
+        mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        expect(editorPreparingEvent.editorOptions.disabled).toBeFalsy();
+      });
+    });
+
+    describe('Header Checkbox Selection >', () => {
+      it('should show checkbox as checked when all valid drawing(s) is selected', () => {
+        const editorPreparingEvent: any = {
+          type: 'selection',
+          parentType: 'headerRow',
+          component: {
+            option: (optionName: string) => {
+              return optionName === 'selectedRowKeys' ? ['id-1', 'id-4'] : undefined;
+            },
+          },
+          editorOptions: { value: false },
+        };
+
+        mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        expect(editorPreparingEvent.editorOptions.value).toBeTruthy();
+      });
+
+      it('should not show checkbox as checked when no drawing(s) is selected', () => {
+        const editorPreparingEvent: any = {
+          type: 'selection',
+          parentType: 'headerRow',
+          component: {
+            option: (optionName: string) => {
+              return optionName === 'selectedRowKeys' ? [] : undefined;
+            },
+          },
+          editorOptions: { value: true },
+        };
+        mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        expect(editorPreparingEvent.editorOptions.value).toBeFalsy();
+      });
+
+      it('should show checkbox as partially checked when partial valid drawing(s) is selected', () => {
+        const editorPreparingEvent: any = {
+          type: 'selection',
+          parentType: 'headerRow',
+          component: {
+            option: (optionName: string) => {
+              return optionName === 'selectedRowKeys' ? ['id-1'] : undefined;
+            },
+          },
+          editorOptions: { value: false },
+        };
+        mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        expect(editorPreparingEvent.editorOptions.value).toBeUndefined();
+      });
+
+      describe('Value changed >', () => {
+        let editorPreparingEvent;
+
+        beforeEach(() => {
+          editorPreparingEvent = {
+            type: 'selection',
+            parentType: 'headerRow',
+            component: {
+              deselectAll: () => {},
+              option: () => {},
+              selectAll: () => {},
+            },
+            editorOptions: { value: false },
+          };
+          mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+        });
+
+        it('should assign checkbox previous value if value changes without triggering any checkbox event', () => {
+          const valueChangedEvent: any = { previousValue: true, component: { option: () => {} } };
+          spyOn(editorPreparingEvent.component, 'option').withArgs('selectedRowKeys').and.returnValue(['id-1', 'id-4']);
+          spyOn(valueChangedEvent.component, 'option');
+
+          editorPreparingEvent.editorOptions.onValueChanged(valueChangedEvent);
+
+          expect(valueChangedEvent.component.option).toHaveBeenCalledWith('value', true);
+        });
+
+        it('should not call preventDefault when select all checkbox is checked automatically', () => {
+          const valueChangedEvent: any = { event: { preventDefault: () => {} }, value: true };
+          spyOn(editorPreparingEvent.component, 'option').withArgs('selectedRowKeys').and.returnValue(['id-1', 'id-4']);
+          spyOn(valueChangedEvent.event, 'preventDefault');
+
+          editorPreparingEvent.editorOptions.onValueChanged(valueChangedEvent);
+
+          expect(valueChangedEvent.event.preventDefault).not.toHaveBeenCalled();
+        });
+
+        it('should deselect all checked row when select all checkbox is unchecked', () => {
+          const valueChangedEvent: any = { event: { preventDefault: () => {} }, value: false };
+          spyOn(valueChangedEvent.event, 'preventDefault');
+          spyOn(editorPreparingEvent.component, 'option').withArgs('selectedRowKeys').and.returnValue(['id-1', 'id-4']);
+          spyOn(editorPreparingEvent.component, 'deselectAll');
+
+          editorPreparingEvent.editorOptions.onValueChanged(valueChangedEvent);
+
+          expect(editorPreparingEvent.component.deselectAll).toHaveBeenCalled();
+          expect(valueChangedEvent.event.preventDefault).toHaveBeenCalled();
+        });
+
+        it('should select all unchecked row when select all checkbox is checked', () => {
+          const valueChangedEvent: any = { event: { preventDefault: () => {} }, value: true };
+          spyOn(valueChangedEvent.event, 'preventDefault');
+          spyOn(editorPreparingEvent.component, 'option').withArgs('selectedRowKeys').and.returnValue(['id-1']);
+          spyOn(editorPreparingEvent.component, 'selectAll');
+
+          editorPreparingEvent.editorOptions.onValueChanged(valueChangedEvent);
+
+          expect(editorPreparingEvent.component.selectAll).toHaveBeenCalled();
+          expect(valueChangedEvent.event.preventDefault).toHaveBeenCalled();
+        });
+      });
+    });
+  });
+
+  describe('Selection Changed', () => {
+    let fixture: ComponentFixture<DrawingsRenameReviewGridComponent>;
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+        {
+          id: 'id-1',
+          extractedDrawingName: 'extracted-drawing-name-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          id: 'id-2',
+          extractedDrawingName: '',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+        {
+          id: 'id-3',
+          extractedDrawingName: '',
+          originalDrawingName: 'original-drawing-name-3',
+        },
+        {
+          id: 'id-4',
+          extractedDrawingName: 'extracted-drawing-name-4',
+          originalDrawingName: 'original-drawing-name-4',
+        },
+      ]);
+      fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+      fixture.detectChanges();
+
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    });
+
+    it(`should deselect rows which doesn't have valid extracted drawing name(s)`, () => {
+      const editorPreparingEvent: any = {
+        type: 'selection',
+        parentType: 'headerRow',
+        component: {
+          option: (optionName: string) => {
+            return optionName === 'selectedRowKeys' ? ['id-1', 'id-4'] : undefined;
+          },
+        },
+        editorOptions: { value: false },
+      };
+      const checkboxIntializeEvent: any = { component: { option: () => {} } };
+      mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+      editorPreparingEvent.editorOptions.onInitialized(checkboxIntializeEvent);
+      spyOn(checkboxIntializeEvent.component, 'option');
+
+      const selectionChangedEvent: any = {
+        component: {
+          deselectRows: () => {},
+          getSelectedRowsData: () => {},
+          keyOf: (data: any) => {
+            return data.id;
+          },
+          option: (optionName: string) => {
+            return optionName === 'selectedRowKeys' ? ['id-1', 'id-4'] : undefined;
+          },
+        },
+        selectedRowsData: [
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: '',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+          {
+            id: 'id-3',
+            extractedDrawingName: '',
+            originalDrawingName: 'original-drawing-name-3',
+          },
+          {
+            id: 'id-4',
+            extractedDrawingName: 'extracted-drawing-name-4',
+            originalDrawingName: 'original-drawing-name-4',
+          },
+        ],
+      };
+      spyOn(selectionChangedEvent.component, 'deselectRows');
+      mepGrid.gridOptions.onSelectionChanged(selectionChangedEvent);
+
+      expect(selectionChangedEvent.component.deselectRows).toHaveBeenCalledWith(['id-2', 'id-3']);
+    });
+
+    it(`should check the select all checkbox when all valid extracted drawing name(s) selected`, () => {
+      const editorPreparingEvent: any = {
+        type: 'selection',
+        parentType: 'headerRow',
+        component: {
+          option: (optionName: string) => {
+            return optionName === 'selectedRowKeys' ? ['id-1', 'id-4'] : undefined;
+          },
+        },
+        editorOptions: { value: false },
+      };
+      const checkboxIntializeEvent: any = { component: { option: () => {} } };
+      mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+      editorPreparingEvent.editorOptions.onInitialized(checkboxIntializeEvent);
+      spyOn(checkboxIntializeEvent.component, 'option');
+
+      const selectionChangedEvent: any = {
+        component: {
+          deselectRows: () => {},
+          getSelectedRowsData: () => {},
+          keyOf: (data: any) => {
+            data.id;
+          },
+          option: (optionName: string) => {
+            return optionName === 'selectedRowKeys' ? ['id-1', 'id-4'] : undefined;
+          },
+        },
+        selectedRowsData: [
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: '',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+          {
+            id: 'id-3',
+            extractedDrawingName: '',
+            originalDrawingName: 'original-drawing-name-3',
+          },
+          {
+            id: 'id-4',
+            extractedDrawingName: 'extracted-drawing-name-4',
+            originalDrawingName: 'original-drawing-name-4',
+          },
+        ],
+      };
+      mepGrid.gridOptions.onSelectionChanged(selectionChangedEvent);
+
+      expect(checkboxIntializeEvent.component.option).toHaveBeenCalledWith('value', true);
+    });
+
+    it(`should dispath an event when rename drawings are selected`, () => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      spyOn(drawingsRenameReviewPopupFacade, 'renameDrawingsSelected');
+      const editorPreparingEvent: any = {
+        type: 'selection',
+        parentType: 'headerRow',
+        component: {
+          option: (optionName: string) => {
+            return optionName === 'selectedRowKeys' ? ['id-1', 'id-4'] : undefined;
+          },
+        },
+        editorOptions: { value: false },
+      };
+      const checkboxIntializeEvent: any = { component: { option: () => {} } };
+      mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
+      editorPreparingEvent.editorOptions.onInitialized(checkboxIntializeEvent);
+      spyOn(checkboxIntializeEvent.component, 'option');
+
+      const selectionChangedEvent: any = {
+        component: {
+          deselectRows: () => {},
+          getSelectedRowsData: () => {
+            return [
+              {
+                id: 'id-1',
+                extractedDrawingName: 'extracted-drawing-name-1',
+                originalDrawingName: 'original-drawing-name-1',
+              },
+              {
+                id: 'id-4',
+                extractedDrawingName: 'extracted-drawing-name-4',
+                originalDrawingName: 'original-drawing-name-4',
+              },
+            ];
+          },
+          keyOf: (data: any) => {
+            data.id;
+          },
+          option: (optionName: string) => {
+            return optionName === 'selectedRowKeys' ? ['id-1', 'id-4'] : undefined;
+          },
+        },
+        selectedRowsData: [
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: '',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+          {
+            id: 'id-3',
+            extractedDrawingName: '',
+            originalDrawingName: 'original-drawing-name-3',
+          },
+          {
+            id: 'id-4',
+            extractedDrawingName: 'extracted-drawing-name-4',
+            originalDrawingName: 'original-drawing-name-4',
+          },
+        ],
+      };
+      mepGrid.gridOptions.onSelectionChanged(selectionChangedEvent);
+
+      expect(drawingsRenameReviewPopupFacade.renameDrawingsSelected).toHaveBeenCalledWith([
+        {
+          id: 'id-1',
+          extractedDrawingName: 'extracted-drawing-name-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          id: 'id-4',
+          extractedDrawingName: 'extracted-drawing-name-4',
+          originalDrawingName: 'original-drawing-name-4',
+        },
+      ]);
+    });
+  });
+
+  describe('Extension Methods', () => {
+    describe('Unique Drawing Name Validator', () => {
+      it('should return null if name is unique', (done) => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(of(false));
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+        ]);
+
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        const control = { value: 'NewName' } as AbstractControl;
+
+        component.uniqueNameValidator(control).subscribe((result) => {
+          expect(result).toBeNull();
+          done();
+        });
+      });
+
+      it('should return error if name is found in auto rename results', (done) => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(of(false));
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+        ]);
+
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        const control = { value: 'extracted-drawing-name-2' } as AbstractControl;
+
+        component.uniqueNameValidator(control).subscribe((result) => {
+          expect(result).toEqual({ nameExists: true });
+          done();
+        });
+      });
+
+      it('should return error if name is found in auto rename results', (done) => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(of(true));
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+        ]);
+
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        const control = { value: 'newName' } as AbstractControl;
+
+        component.uniqueNameValidator(control).subscribe((result) => {
+          expect(result).toEqual({ nameExists: true });
+          done();
+        });
+      });
+
+      it('should handle service error', (done) => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(throwError('Service error'));
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+        ]);
+
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        const control = { value: 'newName' } as AbstractControl;
+
+        component.uniqueNameValidator(control).subscribe((result) => {
+          expect(result).toBeNull();
+          done();
+        });
+      });
+    });
+
+    describe('Save Drawing Name', () => {
+      it('should dispatch an event when new drawing name is saved', () => {
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        spyOn(drawingsRenameReviewPopupFacade, 'drawingNameOverwritten');
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              cellValue: jasmine.createSpy('cellValue'),
+            },
+          },
+        };
+
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          rowIndex: 0,
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        component.saveNewDrawingName(editCellEvent, 'newName');
+
+        expect(drawingsRenameReviewPopupFacade.drawingNameOverwritten).toHaveBeenCalledWith(
+          editCellEvent.data,
+          'newName'
+        );
+        expect(component.mepGrid.dxGrid.instance.cellValue).toHaveBeenCalledWith(
+          0,
+          'extractedDrawingName' as any,
+          'newName'
+        );
+      });
+    });
+  });
+});

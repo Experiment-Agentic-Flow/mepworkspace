@@ -80,7 +80,7 @@ describe('CustomTemplateComponent', () => {
     {
       dataField: 'requestPrice',
       caption: 'Price',
-      expectedText: '$100.00',
+      expectedText: '100',
       expectedRow: '0',
       expectField: 'requestPrice',
     },
@@ -101,7 +101,7 @@ describe('CustomTemplateComponent', () => {
     {
       dataField: 'responsePrice',
       caption: 'Price',
-      expectedText: '$110.00',
+      expectedText: '110',
       expectedRow: '0',
       expectField: 'responsePrice',
     },

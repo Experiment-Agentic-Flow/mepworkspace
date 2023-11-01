@@ -6,7 +6,7 @@
   right: 0;
   top:48px;
   background-color: white;
-  height: calc(100% - 48px);
+  height: calc(100% - 64px);
   border-left: 1px solid $col_gray_1;
   z-index: 1550;
   display: block;
@@ -80,7 +80,7 @@ div.field-label:not(:first-of-type){
 }
 
 .send-quote-scrollable {
-  height: calc(100% - 96px);
+  height: calc(100% - 112px);
   overflow-y: auto;
   display:flex;
   flex-direction: column;
@@ -200,7 +200,7 @@ div.field-label:not(:first-of-type){
   width: 100%;
   resize: none;
   padding: 8px;
-  height: calc(100% - 15px);
+  height: calc(100% - 31px);
   min-height: 200px;
   border: 1px solid $col_gray_1;
 }

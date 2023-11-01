@@ -1,0 +1,200 @@
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
+import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { LegendProcessor } from '../../services/legend.processor';
+import { ToolsService } from '../../services/tools.service';
+import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
+
+@Component({
+  selector: 'mep-main-graphical-takeoff-toolbar',
+  templateUrl: './main-graphical-takeoff-toolbar.component.html',
+  styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
+})
+export class MainGraphicalTakeoffToolbarComponent
+  extends GraphicalTakeoffToolbar
+  implements OnInit, OnChanges, OnDestroy
+{
+  @ViewChild('scaleSelector', { static: false }) scaleSelector;
+  @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
+  @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
+  _selectedScaleId: string = '';
+
+  @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
+  @Input() availableScales: Scale[];
+  @Input() isScaleSelectorDisabled = false;
+  @Input() scaleDropDownPlaceholderText: string;
+  @Input() isMultiPageRunPanelOpen = false;
+  @Input() calibrateDrawingButtonText: string;
+
+  @Input() disabled = false;
+
+  @Input() isAutoCountResultsEnabled: boolean;
+  @Input() isAutomateTakeoffPanelOpen: boolean;
+  @Input() isDebugToolsEnabled: boolean;
+  @Input() isRenameDrawingEnabled: boolean;
+
+  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
+  @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
+
+  workspaceTools: CanvasCommand[];
+  drawingTools: CanvasCommand[];
+  debugTools: CanvasCommand[];
+  takeoffEditingDisabled = false;
+  shortcutToolsReadOnlyExceptCommands = [COMMAND.nextDrawing, COMMAND.previousDrawing];
+
+  constructor(
+    activeCanvasService: ActiveCanvasService,
+    private legendProcessor: LegendProcessor,
+    toolsService: ToolsService,
+    protected scalesService: ScalesService,
+    protected stateService: StateService
+  ) {
+    super(activeCanvasService, false, stateService.featureSaveOverlays$, toolsService);
+
+    this.workspaceTools = this.toolsService.getWorkspaceTools();
+    this.drawingTools = this.toolsService.getDrawingTools();
+    this.debugTools = this.toolsService.getDebugTools();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  ngOnInit(): void {
+    this.activeCanvasService.activeTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
+      this.workspaceTools.forEach((tool) => {
+        tool.state = activeCanvasTool?.name === tool.tool?.name;
+      });
+    });
+
+    this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeDrawing) => {
+      const legendTool = this.modeTools.find((tool) => tool.command === COMMAND.toggleLegend);
+      if (legendTool) {
+        legendTool.state = this.legendProcessor.isLegendActive(activeDrawing);
+      }
+    });
+
+    this.scalesService.selectedScale$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedScale) => {
+      this._selectedScaleId = selectedScale?.id || '';
+
+      const isScaleNotSetOrIso = selectedScale ? selectedScale.scaleType === ScaleType.NoScale : true;
+
+      this.nonTakeoffTools.forEach((tool) => {
+        if ([AnnotationGroupType.dimension as string].includes(tool?.tool?.name)) {
+          tool.enabled = !isScaleNotSetOrIso;
+        }
+      });
+    });
+
+    this.activeCanvasService.takeoffEditingDisabled$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((takeoffEditingDisabled) => {
+        this.takeoffEditingDisabled = takeoffEditingDisabled;
+
+        this.workspaceTools.forEach((tool) => {
+          tool.enabled = !takeoffEditingDisabled;
+        });
+
+        this.drawingTools.forEach((tool) => {
+          if (tool.command === COMMAND.drawingCompare) {
+            tool.enabled = !takeoffEditingDisabled;
+          }
+        });
+      });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.isAutoCountResultsEnabled) {
+      this.takeoffTools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleAutoCountResults) {
+          tool.state = changes.isAutoCountResultsEnabled.currentValue;
+        }
+      });
+    }
+
+    if (changes.isAutomateTakeoffPanelOpen) {
+      this.takeoffTools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleAutomateTakeoffPanel) {
+          tool.state = changes.isAutomateTakeoffPanelOpen.currentValue;
+        }
+      });
+    }
+
+    if (changes.isDebugToolsEnabled) {
+      this.debugTools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleDebugTools) {
+          tool.state = changes.isDebugToolsEnabled.currentValue;
+        }
+      });
+    }
+
+    if (changes.isRenameDrawingEnabled) {
+      this.drawingTools.forEach((tool) => {
+        if (tool.command === COMMAND.renameCurrentDrawing) {
+          tool.state = changes.isRenameDrawingEnabled.currentValue;
+        }
+      });
+    }
+  }
+
+  onToolSelected($event) {
+    this.toolSelected.emit($event);
+  }
+
+  onScaleChanged($event) {
+    this.scaleChanged.emit({
+      newScale: $event,
+      previousScale: this.activeDrawing.scale,
+    });
+  }
+
+  onScaleSelectorClosed() {
+    this.scaleSelector.blur();
+  }
+
+  onCalibrateClicked($event) {
+    this.scaleSelector.close();
+    this.calibrateClickedEvent.emit($event);
+  }
+
+  openScaleSelector() {
+    if (!this.isScaleSelectorDisabled) {
+      this.scaleSelector.open();
+    }
+  }
+
+  openStyleSelector() {
+    this.styleSelector.openStyleSelector();
+  }
+
+  openLayerSelector() {
+    this.layerSelector.openLayerSelector();
+  }
+
+  setActiveLayerAndStyle(layer: LayerNode) {
+    this.stateService.setActiveLayer(layer.id);
+
+    if (layer.metadata.styleReferenceId) {
+      this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
+    }
+  }
+}

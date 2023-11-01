@@ -2,31 +2,29 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import {
+  CANVAS_CALLBACK_NAME,
   CanvasCallback,
   CanvasCommand,
-  CanvasStyle,
-  CANVAS_CALLBACK_NAME,
   TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasComponent } from '../../components/canvas/canvas.component';
+import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
@@ -95,8 +93,8 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       declarations: [
         DetachedGraphicalTakeoffComponent,
         MockComponent(CanvasComponent),
-        MockComponent(DrawingViewToolbarComponent),
-        MockComponent(DrawingViewCanvasToolbarComponent),
+        MockComponent(CanvasNavigationToolbarComponent),
+        MockComponent(DetachedGraphicalTakeoffToolbarComponent),
         MockComponent(FiltersAndViewsPanelComponent),
         MockComponent(DrawingTabComponent),
       ],
@@ -182,87 +180,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
       });
-    });
-  });
-
-  describe('defineObservables', () => {
-    it('should get list of drawings when no drawingSearchText', () => {
-      createComponent();
-      const stateService = TestBed.inject(StateService);
-      stateService.drawingsListFilterText$ = of('');
-      const drawings = <any>[
-        { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' },
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
-      ];
-      stateService.allDrawings$ = hot('a', { a: drawings });
-
-      component.defineObservables();
-      fixture.detectChanges();
-
-      expect(component.drawings$).toBeObservable(hot('a', { a: drawings }));
-    });
-
-    it('drawings$ should only contains the drawings where the name contains the filter text', () => {
-      createComponent();
-      const drawings = <any>[
-        { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
-        { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true },
-      ];
-      const stateService = TestBed.inject(StateService);
-      stateService.drawingsListFilterText$ = of('ABC');
-      stateService.allDrawings$ = hot('a', { a: drawings });
-      component.defineObservables();
-      fixture.detectChanges();
-
-      expect(component.drawings$).toBeObservable(
-        hot('a', {
-          a: [
-            { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
-            { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
-          ],
-        })
-      );
-    });
-
-    it('should not return drawings when no drawings in state', () => {
-      const stateService = TestBed.inject(StateService);
-      createComponent();
-      stateService.drawingsListFilterText$ = of('');
-      stateService.allDrawings$ = hot('a', { a: [] });
-      component.defineObservables();
-      fixture.detectChanges();
-
-      expect(component.drawings$).toBeObservable(hot('a', { a: [] }));
-    });
-
-    it('should return drawing when no scale and scaleId ', () => {
-      stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
-      createComponent();
-      stateService.drawingsListFilterText$ = of('drawing1');
-      const drawings = <any>[{ name: 'drawing1', scale: undefined }];
-      stateService.allDrawings$ = hot('a', { a: drawings });
-      component.defineObservables();
-
-      fixture.detectChanges();
-      component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
-
-      expect(component.drawingAndScale$).toBeObservable(hot('a', { a: drawings }));
-    });
-
-    it('should return drawing when its having scale and scaleId ', () => {
-      stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
-      createComponent();
-      stateService.drawingsListFilterText$ = of('drawing1');
-      const drawings = <any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }];
-      stateService.allDrawings$ = hot('a', { a: drawings });
-
-      component.defineObservables();
-      fixture.detectChanges();
-      component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
-
-      expect(component.drawingAndScale$).toBeObservable(hot('a', { a: drawings }));
     });
   });
 

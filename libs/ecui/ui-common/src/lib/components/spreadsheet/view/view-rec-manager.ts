@@ -1,6 +1,6 @@
 import { ViewRec, ViewGroupRec, ViewRecParent, ViewRecGroupType } from './view-rec';
 import { ViewRow } from "./view-row";
-import { ChangeType, ChangeMethod, DataType, TrackableChange } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, ChangeMethod, DataType, TrackableChange, ValueToText } from '@hcworkspace/ecui/utils-common';
 import { AddSubtractZero } from "./view-table";
 
 // export enum ChangeType {
@@ -19,15 +19,28 @@ export interface AddViewRecToService {
 }
 
 export class CssStyleOverride {
-    // Add more if you need them - must be same property names as CSSStyleDeclaration
+  private static cellStyleTextMap = { 
+        backgroundColor: "background-color", 
+        color: "color", 
+        fontStyle: "font-style", 
+        fontWeight: "font-weight", 
+        textIndent: "text-indent", 
+        textAlign: "text-align", 
+        border: "border", 
+        borderLeftWidth: "border-left-width"
+     };
+
+    // These are the only style props we are concerned with, add more if you need them - must be same property names as CSSStyleDeclaration
     // You *must* add an initial value in the static class initialValues() below
     backgroundColor: string
     color: string
     fontStyle: string;
     fontWeight: string;    
     textIndent: string;
+    textAlign: string;
     borderLeftWidth: string;
-
+    border: string;
+    
     static initialValues(): CssStyleOverride {
         const values = new CssStyleOverride();
         
@@ -36,10 +49,23 @@ export class CssStyleOverride {
         values.fontStyle = "";
         values.fontWeight = "";
         values.textIndent = "0px";
+        values.border = "";
         values.borderLeftWidth = "";
+        values.textAlign = "left";
 
         return values;        
     }
+
+    static cssPropNameToStyleName(prop: string): string {
+      let cssName = CssStyleOverride.cellStyleTextMap[prop];
+      if ( ! cssName) {
+        cssName = prop.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+        CssStyleOverride.cellStyleTextMap[prop] = cssName;
+      }
+  
+      return cssName;
+    }
+  
 }
 
 // The viewState is given a ViewRecManager to off load certain actions to the owner of the viewRecs
@@ -67,7 +93,7 @@ export interface ViewRecManager {
     fieldValueGetter: (dataItem: object, fieldName: string) => any;
     fieldValueSetter: (dataItem: object, fieldName: string, value: any) => any;
     fieldValueCopier: (dataItemDst: object, dataItemSrc: object, fieldName: string) => any;
-    fieldValueFormatter: (dataItem: object, value: any, fieldName: string, dataType: DataType, format: string) => string;
+    fieldValueFormatter: (dataItem: object, value: any, fieldName: string, dataType: DataType, format: string, valueToTextMap: ValueToText[]) => string;
     fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
     fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
     fieldChangeCheckerAllowed: (dataItem: object, fieldName: string, method: ChangeMethod) => boolean;

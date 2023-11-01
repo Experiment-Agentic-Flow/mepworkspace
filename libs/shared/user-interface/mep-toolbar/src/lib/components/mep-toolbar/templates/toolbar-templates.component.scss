@@ -24,7 +24,7 @@
   }
 }
 
-.btn-disabled {
+.image-button.btn-disabled {
   pointer-events: none;
   color: $col_gray_2;
 }
@@ -84,6 +84,33 @@
 .link {
   font-size: 14px;
   color: #0d6aa8;
+}
+
+.link-container {
+  padding: 0px 20px 0px 20px;
+}
+
+.link-text {
+  font-weight: 600;
+  font-size: 14px;
+  font-family: 'Open Sans';
+  color: #0d6aa8;
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  text-align: left;
+}
+
+.margin-left-5 {
+  margin-left: 5px;
+}
+
+.label {
+  font-weight: 600;
+  font-size: 16px;
+  font-family: 'Open Sans';
 }
 
 #selectContainer {

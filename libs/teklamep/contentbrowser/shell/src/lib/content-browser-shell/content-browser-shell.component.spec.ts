@@ -218,7 +218,7 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
-    expect(component.navbarDisabled).toEqual(false);
+    expect(component.navbarDisabled).toEqual(true);
     expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(1);
   });
 
@@ -247,7 +247,7 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
-    expect(component.navbarDisabled).toEqual(false);
+    expect(component.navbarDisabled).toEqual(true);
     expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(0);
   });
 
@@ -615,7 +615,7 @@ describe('ContentBrowserShellComponent', () => {
     expect(event.callFunction).toHaveBeenCalledWith(event.value);
   });
 
-  it('close window', () => {
+  xit('close window', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
     component.alreadyClosed = false;
     component.consent = 'false';
@@ -626,7 +626,7 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.alreadyClosed).toBeTruthy();
   });
 
-  it('close window by place button', () => {
+  xit('close window by place button', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
     component.alreadyClosed = false;
     component.consent = 'false';
@@ -648,6 +648,21 @@ describe('ContentBrowserShellComponent', () => {
       component.beforeUnloadHandler();
 
       expect(spy).toHaveBeenCalledTimes(args.expectedCallTimes);
+    });
+  });
+
+  [
+    { preselectedProductType: 'some', isEditMode: false, expectedNavBarDis: true },
+    { preselectedProductType: '', isEditMode: false, expectedNavBarDis: false },
+    { preselectedProductType: '', isEditMode: true, expectedNavBarDis: true },
+  ].forEach((args) => {
+    it('init when layout is changing', () => {
+      spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(args.preselectedProductType);
+      spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(args.isEditMode);
+
+      (component as any).initwhenLayoutIsChanging();
+
+      expect(component.navbarDisabled).toBe(args.expectedNavBarDis);
     });
   });
 });

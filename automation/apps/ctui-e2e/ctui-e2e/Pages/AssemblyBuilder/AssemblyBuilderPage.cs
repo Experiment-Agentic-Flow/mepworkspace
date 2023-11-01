@@ -16,13 +16,16 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     private By _byAssemblyItem = By.CssSelector("[data-test-field='itemDescription']");
     private By _byAssemblyNameInput = By.Id("assemblyName");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byLeaveButton = By.Id("modalSubmit");
     private By _byClearAssemblyNameButton = By.Id("assemblyNameClearBtn");
     private By _byClearQuantityButton = By.CssSelector(".dx-icon");
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
+    private By _byCloseDialogAssemblyButton = By.Id("closePanelContainer");
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byDeleteItemButton = By.Id("deleteButton");
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
     private By _bySearchItemButton = By.Id("btnSearch");
+    private By _byStayButton = By.Id("modalCancel");
     private By _byQuantityInput = By.CssSelector("[data-test-field='quantity.value']");
     private By _byQuantityInputSelected = By.CssSelector(".dx-texteditor-input");
 
@@ -35,12 +38,14 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     public void ClickAssemblyItem() => ActionsHelper.Click(_byAssemblyItem);
 
     public void ClickAssemblyNameInput() => ActionsHelper.Click(_byAssemblyNameInput);
+    public void ClickLeaveButton() => ActionsHelper.Click(_byLeaveButton);
 
     public void ClickClearAssemblyNameButton() => ActionsHelper.Click(_byClearAssemblyNameButton);
 
     public void ClickClearQuantityButton() => ActionsHelper.Click(_byClearQuantityButton);
 
     public void ClickCloseAssembly() => ActionsHelper.Click(_byCloseAssemblyButton);
+    public void ClickCloseDialogAssemblyButton() => ActionsHelper.Click(_byCloseDialogAssemblyButton);
 
     public void ClickContentSearchInput() => ActionsHelper.Click(_byContentSearchInput);
 
@@ -49,6 +54,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     public void ClickSaveAssembly() => ActionsHelper.Click(_bySaveAssemblyButton);
 
     public void ClickSearchItem() => ActionsHelper.Click(_bySearchItemButton);
+    public void ClickStayButton() => ActionsHelper.Click(_byStayButton);
 
     public void ClickQuantityInput() => ActionsHelper.Click(_byQuantityInput);
 

@@ -2,7 +2,7 @@ import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from './custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -11,8 +11,13 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemDataSourceBuilderService, CustomItemGridFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 describe('CustomItemGridComponent', () => {
+  let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
+  let customItemGridFacade: CustomItemGridFacade;
+
   beforeEach(() => {
     const mockGridOptions = (): Partial<MEPGridOptions> => {
       return {
@@ -38,15 +43,27 @@ describe('CustomItemGridComponent', () => {
       userId$: EMPTY,
     };
 
+    const coreTakeoffFacade = {
+      takeoffSuccess$: EMPTY,
+    };
+    
+    customItemGridFacade = MockService(CustomItemGridFacade);
+    spyOnAllFunctions(customItemGridFacade);
+    customItemGridFacade.refreshCustomItems$ = new Subject();
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [CustomItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
       ],
     }).compileComponents();
+    
+    TestBed.overrideProvider(CustomItemGridFacade, { useFactory: () => customItemGridFacade });
   });
 
   it('should create', () => {
@@ -60,6 +77,56 @@ describe('CustomItemGridComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should use the CustomItemDataSourceBuilderService to get the data source', () => {
+      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
+      spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(customItemDataSourceBuilderService.getDataSourceConfiguration).toHaveBeenCalled();
+    });
+
+    it('should refresh grid when the takeoffSuccess$ emits a value', () => {
+      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
+      spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
+      const facade = TestBed.inject(CoreTakeoffFacade);
+      facade.takeoffSuccess$ = new BehaviorSubject(undefined);
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      const spy = spyOn(component, 'refreshGrid');
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should refresh grid when the takeoffSuccess$ emits a value', () => {
+      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
+      spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
+      const facade = TestBed.inject(CustomItemGridFacade);
+      facade.refreshCustomItems$ = new BehaviorSubject(undefined);
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      const spy = spyOn(component, 'refreshGrid');
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('Custom Grid Configuration', () => {

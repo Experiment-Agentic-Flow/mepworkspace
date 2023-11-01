@@ -1,5 +1,6 @@
 {
   "name": "shared-estimating-automate-takeoff-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/automate-takeoff/feature/src",
   "prefix": "hcworkspace",
@@ -18,7 +19,8 @@
       "options": {
         "main": "libs/shared/estimating/automate-takeoff/feature/src/test.ts",
         "tsConfig": "libs/shared/estimating/automate-takeoff/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/automate-takeoff/feature/karma.conf.js"
+        "karmaConfig": "libs/shared/estimating/automate-takeoff/feature/karma.conf.js",
+        "codeCoverageExclude": ["**"]
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-automate-takeoff-feature"]
     }

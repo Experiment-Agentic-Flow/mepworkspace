@@ -14,8 +14,10 @@ export class MEPGridOptionsDirective implements AfterViewInit {
   constructor(private host: DxDataGridComponent) {}
 
   ngAfterViewInit() {
-    this.options.stateStoring.customLoad = this.customLoad;
-    this.options.stateStoring.customSave = this.customSave;
+    if (!this.options.stateStoring.customLoad || !this.options.stateStoring.customSave) {
+      this.options.stateStoring.customLoad = this.customLoad;
+      this.options.stateStoring.customSave = this.customSave;
+    }
     (this.options.stateStoring as any).ignoreColumnOptionNames = [];
     this.host.instance.option(this.options);
   }

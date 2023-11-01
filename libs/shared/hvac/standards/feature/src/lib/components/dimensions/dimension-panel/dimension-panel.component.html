@@ -1,0 +1,83 @@
+<!-- Set the margin-top to the white nav-bar fixed height (56px) -->
+<mep-slider-panel
+  *transloco="let p; read: 'hvacStandards.dimensions.panel'"
+  id="dimensionsPanel"
+  direction="right"
+  [canTrapFocus]="false"
+  [isOpen]="isDimensionsPanelVisible"
+  [grayBackground]="false"
+  [isHeaderHidden]="false"
+  [isFooterHidden]="false"
+  [panelWidth]="382"
+  [panelHeight]="'calc(100% - 56px)'" 
+  [panelTopPosition]="'56px'"
+  [showCloseBtn]="true"
+  (close)="this.closePanel()"
+>
+  <ng-template #headerTitleTemplate>
+    <h2 class="title">{{ p('title.' + shape.toLowerCase()) }}</h2>
+  </ng-template>
+  <ng-template #panelContent>
+    <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="dimensionForm">
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label for="dimensionInput" class="theme-input-label theme-input-required-asterisk" [ngClass]="{'error': invalidDimension}">{{
+            p('dimension.label.' + shape.toLowerCase())
+          }}</label>
+          <input
+            tabindex="1"
+            min="dimensionMin"
+            max="dimensionMax"
+            type="number"
+            id="dimensionInput"
+            class="theme-input"
+            formControlName="dimension"
+            [placeholder]="p('dimension.placeholder.' + shape.toLowerCase())"
+            (keypress)="onKeypressValidator($event)"
+            (input)="checkEnableAddDimension()"
+            [ngClass]="{'error': invalidDimension}"
+          />
+          <div *ngIf="invalidDimension" class="text-danger" data-test="name-unique-error">
+            {{invalidDimensionText}}
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label for="selectGauge" class="theme-input-label theme-input-required-asterisk">{{
+            p('gauge.label')
+          }}</label>
+          <ng-select
+            tabindex="2"
+            [multiple]="false"
+            [clearable]="false"
+            [searchable]="true"
+            [items]="gaugeList"
+            [notFoundText]="p('gauge.notFound')"
+            formControlName="gauge"
+            name="selectGauge"
+            id="selectGauge"
+            placeholder="{{ p('gauge.placeholder') }}"
+            (change)="checkEnableAddDimension()"
+            (keydown)="onKeypressValidator($event)"
+          >
+          </ng-select>
+        </div>
+      </div>
+    </form>
+  </ng-template>
+  <ng-template #panelFooter>
+    <button id="panelCancelButton" type="button" class="btn btn-secondary" (click)="cancelForm()" tabindex="4">
+      {{ 'cancelButton' | transloco }}
+    </button>
+    <button
+      id="panelSubmitButton"
+      type="button"
+      class="btn btn-primary"
+      [disabled]="isAddDimensionDisabled"
+      (click)="onFormSubmit()"
+      tabindex="3"
+    >
+      {{ 'addButton' | transloco }}
+    </button>
+  </ng-template>
+</mep-slider-panel>

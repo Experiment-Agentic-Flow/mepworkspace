@@ -1,5 +1,6 @@
 {
   "name": "shared-feature-flags-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/feature-flags/data-access/src",
   "prefix": "mep",

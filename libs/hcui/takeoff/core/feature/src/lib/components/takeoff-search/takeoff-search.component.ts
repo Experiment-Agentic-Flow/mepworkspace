@@ -1,0 +1,32 @@
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../transloco.scope';
+
+@Component({
+  selector: 'mep-takeoff-search',
+  templateUrl: './takeoff-search.component.html',
+  styleUrls: ['./takeoff-search.component.scss'],
+})
+export class TakeoffSearchComponent implements OnInit {
+  @Input() providerConfigs: ContentSearchProviderConfig[];
+  @Output() takeoffClicked = new EventEmitter<{ providerKey: string; item: any }>();
+  contentSearchOptions = new ContentSearchOptions();
+
+  constructor(
+    private translocoService: TranslocoService,
+  ) {}
+
+  ngOnInit(): void {
+    this.contentSearchOptions.providers = this.providerConfigs;
+
+    this.contentSearchOptions.actions.addSearchItem.text =
+      this.translocoService.translate(`${featureScopeName}.takeoffSearch.addTakeoffButton`);
+  }
+
+  onContentSearchReady(options: ContentSearchOptions) {
+    options?.api?.events.searchItemsAdded$.subscribe((e) => {
+      this.takeoffClicked.emit({ providerKey: e.providerKey, item: e.data[0] });
+    });
+  }
+}

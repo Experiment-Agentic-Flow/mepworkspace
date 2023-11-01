@@ -1,0 +1,107 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { TakeoffManagerOverviewComponent } from './containers/takeoff-manager-overview/quantity-takeoff-manager-overview.component';
+import { TakeoffItemGridComponent } from './components/takeoff-item-grid/quantity-takeoff-item-grid.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Route, RouterModule } from '@angular/router';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { featureScopeFactory } from './transloco.scope';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/templates/item-type-cell-template/item-type-cell-template.component';
+import {
+  DxDataGridModule,
+  DxNumberBoxModule,
+  DxDropDownBoxModule,
+  DxListModule,
+  DxSelectBoxModule,
+  DxTemplateModule,
+  DxPopupModule,
+} from 'devextreme-angular';
+import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
+import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AngularSplitModule } from 'angular-split';
+import { TakeoffContainerComponent } from './containers/takeoff-container/quantity-takeoff-container.component';
+import { CellValidationComponent } from './components/takeoff-item-grid/templates/cell-validation/cell-validation.component';
+import { AddTakeoffItemQuantitiesComponent } from './components/add-takeoff-item-quantities/add-takeoff-item-quantities.component';
+import { CellValidationEditTemplateComponent } from './components/takeoff-item-grid/templates/cell-validation-edit-template/cell-validation-edit-template.component';
+import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { customItemTypeGroupingTemplateComponent } from './components/takeoff-item-grid/templates/custom-group-template/custom-item-type-group-template.component';
+import { ConnectViewerFeatureModule } from '@hcworkspace/livecount/connect-viewer/feature';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-grid-views/feature';
+
+export const takeoffRoutes: Route[] = [
+  {
+    path: '',
+    component: TakeoffContainerComponent,
+  },
+];
+
+@NgModule({
+  imports: [
+    CommonModule,
+    RouterModule.forChild(takeoffRoutes),
+    TranslocoModule,
+    TranslocoLocaleModule.forRoot(),
+    DxDataGridModule,
+    DxNumberBoxModule,
+    DxDropDownBoxModule,
+    DxListModule,
+    DxPopupModule,
+    DxSelectBoxModule,
+    DxTemplateModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    HcuiSharedLegacyUiModule,
+    NgSelectModule,
+    FormsModule,
+    ReactiveFormsModule,
+    AngularSplitModule,
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
+    NgbTooltipModule,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedLegacyUiModule,
+    SharedAnnotationsFeatureModule,
+    ConnectViewerFeatureModule,
+    SharedUserInterfaceToggleButtonModule,
+    SharedUserInterfaceMepSpinnerModule,
+    LivecountMepGridViewsFeatureModule,
+  ],
+  declarations: [
+    TakeoffManagerOverviewComponent,
+    TakeoffItemGridComponent,
+    ItemTypeCellTemplateComponent,
+    TakeoffContainerComponent,
+    TakeoffPanelComponent,
+    AddTakeoffItemDetailsComponent,
+    AddTakeoffItemQuantitiesComponent,
+    CellValidationComponent,
+    CellValidationEditTemplateComponent,
+    customItemTypeGroupingTemplateComponent,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+})
+export class QuantityTakeoffFeatureModule {}

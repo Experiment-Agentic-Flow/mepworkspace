@@ -1,0 +1,116 @@
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { CellValidationComponent } from './cell-validation.component';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, Directive, Input } from '@angular/core';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
+import { DxDataGridModule } from 'devextreme-angular';
+
+@Component({
+  template: `
+    <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+    	<mep-cell-validation [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied"></mep-cell-validation>
+    </dx-data-grid>`,
+})
+class WrapperComponent {
+  dataSource = [];
+  columns = [];
+  extensionMethods: MEPExtensionMethods;
+  isGroupingApplied: boolean;
+}
+@Component({ selector: 'svg-icon', template: '' })
+class SvgIconComponentStub {}
+
+@Directive({
+  selector: '[ngbTooltip]',
+})
+class MockNgbTooltip {
+  @Input() ngbTooltip;
+}
+
+describe('CellValidationComponent', () => {
+  let component: WrapperComponent;
+  let fixture: ComponentFixture<WrapperComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, DxDataGridModule],
+      declarations: [
+        CellValidationComponent,
+        DxTemplateTestDoubleDirective,
+        WrapperComponent,
+        SvgIconComponentStub,
+        MockNgbTooltip,
+      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(WrapperComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should display the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+
+    const cellLookupData = { isReadOnly: true, showAnnotationIcon: true };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const annotationIcon = fixture.debugElement.nativeElement.querySelector(
+      '#takeoffQuantityAnnotationIcon'
+    ) as HTMLDivElement;
+
+    expect(annotationIcon.attributes.getNamedItem('tooltipclass').value).toContain('takeoff-quantity-floating-tooltip');
+    expect(annotationIcon).toBeDefined();
+  }));
+
+  it('should not display the annotation icon when showAnnotationIcon is false', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const annotationIcon = fixture.debugElement.nativeElement.querySelector(
+      '#takeoffQuantityAnnotationIcon'
+    ) as HTMLDivElement;
+
+    expect(annotationIcon).toBeNull();
+  }));
+});

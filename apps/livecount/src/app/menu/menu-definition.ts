@@ -27,12 +27,30 @@ export class MenuDefinition {
       items: [],
     };
   }
-
+  models(): Menu {
+    return {
+      id: 'menuModels',
+      text: this.translocoService.translate('leftNavigation.models'),
+      link: '/models',
+      icon: 'icon-models.svg',
+      items: [],
+    };
+  }
   graphicalTakeoff(): Menu {
     return {
       id: 'menuGraphicalTakeoff',
       text: this.translocoService.translate('leftNavigation.takeoff'),
       link: '/graphical-takeoff',
+      icon: 'icon-takeoff.svg',
+      items: [],
+    };
+  }
+
+  quantityTakeoff(): Menu {
+    return {
+      id: 'menuQuantityTakeoff',
+      text: this.translocoService.translate('leftNavigation.quantityTakeoff'),
+      link: '/quantity-takeoff',
       icon: 'icon-takeoff.svg',
       items: [],
     };

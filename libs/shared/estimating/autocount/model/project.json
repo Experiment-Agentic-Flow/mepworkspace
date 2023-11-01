@@ -1,5 +1,6 @@
 {
   "name": "shared-estimating-autocount-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/autocount/model/src",
   "prefix": "mep",

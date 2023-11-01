@@ -1,13 +1,15 @@
-import * as TakeoffPanelAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { createReducer, on } from '@ngrx/store';
-import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import * as createCustomItemDetailActions from './create-custom-item-detail/create-custom-item-detail.actions';
+import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
 
 export const CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY = 'customItemsTakeoff';
 
 export interface CustomItemsTakeoffState {
   contentCatalog: string;
   contentSize: string;
+  sizeDimensions: string[];
   isDisplayTakeoffCustomItemPanel: boolean;
   isDisplayCreateCustomItemPanel: boolean;
 }
@@ -15,6 +17,7 @@ export interface CustomItemsTakeoffState {
 export const initialState: CustomItemsTakeoffState = {
   contentCatalog: undefined,
   contentSize: undefined,
+  sizeDimensions: [],
   isDisplayTakeoffCustomItemPanel: false,
   isDisplayCreateCustomItemPanel: false,
 };
@@ -25,22 +28,27 @@ export interface CustomItemsTakeoffPartialState {
 
 export const customItemsTakeoffReducer = createReducer(
   initialState,
-  on(CustomItemsTakeoffAction.contentSelected, (state, action) => ({
+  on(CustomItemsTakeoffSearchActions.contentSelected, (state, action) => ({
     ...state,
     contentCatalog: action.content.catalog,
     contentSize: action.content.sizeString,
     isDisplayTakeoffCustomItemPanel: true,
   })),
 
-  on(CustomItemsTakeoffAction.createCustomItem, (state, action) => ({
+  on(CustomItemsTakeoffSearchActions.createCustomItem, (state, action) => ({
     ...state,
     contentCatalog: Catalog.Custom,
     isDisplayCreateCustomItemPanel: true,
   })),
 
-  on(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, (state) => ({
+  on(CoreTakeoffAction.panelCancelled, CoreTakeoffAction.panelClosed, (state) => ({
     ...state,
     isDisplayTakeoffCustomItemPanel: false,
     isDisplayCreateCustomItemPanel: false,
+  })),
+  on(createCustomItemDetailActions.updateSizeDimensions, (state, action) => ({
+    ...state,
+    sizeDimensions: action.sizeDimensions,
+    contentSize: action.sizeDimensions.filter(Boolean).join('x'),
   }))
 );

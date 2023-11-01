@@ -1,0 +1,29 @@
+<div class="row">
+  <span class="dimension-label">
+    <label>{{label1}}</label>
+  </span>
+  <span>
+    <dx-number-box 
+      id="dimension1" 
+      class="dimension-input" 
+      format="#,##0.##"
+      (onValueChanged)="dimension1Changed($event)"
+    >
+    </dx-number-box>
+  </span>
+  <span class="x-label">
+    <label>X</label>
+  </span>
+  <span class="dimension-label">
+    <label>{{label2}}</label>
+  </span>
+  <span>
+    <dx-number-box 
+      id="dimension2" 
+      class="dimension-input" 
+      format="#,##0.##"
+      (onValueChanged)="dimension2Changed($event)"
+    >
+    </dx-number-box>
+  </span>
+</div>

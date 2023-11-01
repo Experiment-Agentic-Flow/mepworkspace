@@ -73,6 +73,9 @@ describe('SettingsManagementComponent', () => {
     get userSettings$() {
       return of(settingsData);
     },
+    get enableLayerTemplatesFeature$() {
+      return of(true);
+    },
     saveUserSettings(any) {},
     updateUserSettings(propertyKey: string, propertyData: any) {},
   };
@@ -220,7 +223,7 @@ describe('SettingsManagementComponent', () => {
     });
   });
 
-  it('should not show usersettings features', () => {
+  it('should not show userSettings features', () => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
 
@@ -232,7 +235,7 @@ describe('SettingsManagementComponent', () => {
     expect(component.settingsToolbarSections.length).toEqual(0);
   });
 
-  it('should show usersettings features tab when one of feature flag is true', () => {
+  it('should show userSettings features tab when one of feature flag is true', () => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
 
@@ -280,15 +283,6 @@ describe('SettingsManagementComponent', () => {
 
       expect(component.selectedSettingLink).toBe('canvasSettings.stylesSettings');
     });
-    it('should set isJobStyleLevelVisible with the history.state.isJobStyleLevelVisible value', () => {
-      history.pushState({ tabName: 'stylesList', isJobStyleLevelVisible: true }, '');
-      component.settingsToolbarSections = [
-        { name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] },
-        { name: 'UserSettings', links: [{ name: 'canvasSettings.stylesSettings', template: 'stylesList' }] },
-      ];
-      component.setSelectedSettingLink();
-      expect(component.isJobStyleLevelVisible).toBeTruthy();
-    });
   });
 
   describe('Symbol Points feature', () => {
@@ -309,6 +303,29 @@ describe('SettingsManagementComponent', () => {
 
       fixture.detectChanges();
       const symbolPointsElement = fixture.debugElement.query(By.css('#symbol-points-settings'));
+
+      expect(symbolPointsElement).toBeDefined();
+    });
+  });
+
+  describe('Layer Templates feature', () => {
+    it('should not enable layer templates feature tab when enableLayerTemplatesFeature$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'enableLayerTemplatesFeature$').and.returnValue(of(false));
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.settingsToolbarSections = [];
+
+      expect(component.settingsToolbarSections.length).toEqual(0);
+    });
+
+    it('should enable layer templates features tab when enableLayerTemplatesFeature$', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'enableLayerTemplatesFeature$').and.returnValue(of(true));
+
+      fixture.detectChanges();
+      const symbolPointsElement = fixture.debugElement.query(By.css('#layer-templates-settings'));
 
       expect(symbolPointsElement).toBeDefined();
     });

@@ -1,11 +1,12 @@
 {
   "name": "ecui",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/ecui/src",
   "projectType": "application",
   "prefix": "mep",
   "generators": {
     "@schematics/angular:component": {
-      "styleext": "scss"
+      "style": "scss"
     }
   },
   "targets": {

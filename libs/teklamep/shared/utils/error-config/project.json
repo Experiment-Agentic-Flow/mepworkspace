@@ -1,5 +1,6 @@
 {
   "name": "teklamep-shared-utils-error-config",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/utils/error-config/src",
   "prefix": "hcworkspace",
@@ -25,7 +26,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "styleext": "scss"
     }
   },

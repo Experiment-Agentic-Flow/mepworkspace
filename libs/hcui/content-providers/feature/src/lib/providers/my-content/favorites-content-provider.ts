@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { FavoritesSearchAdapter } from '@hcworkspace/hcui/content-provider/item-library/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, take } from 'rxjs/operators';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class FavoritesContentProvider implements ContentProvider {
@@ -16,12 +16,12 @@ export class FavoritesContentProvider implements ContentProvider {
   constructor(searchAdapter: FavoritesSearchAdapter, private translocoService: TranslocoService) {
     this.translocoService.events$
       .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName),
         take(1)
       )
       .subscribe(() => {
         this.contentSearchConfig = {
-          providerName: this.translocoService.translate(`${scopeName}.favorites.providerName`),
+          providerName: this.translocoService.translate(`${featureScopeName}.favorites.providerName`),
           providerKey: this.providerKey,
           searchAdapter: searchAdapter,
           components: {
@@ -31,10 +31,10 @@ export class FavoritesContentProvider implements ContentProvider {
                   columns: this.getGridColumns(),
                 }),
                 beginYourSearchTextTitle: this.translocoService.translate(
-                  `${scopeName}.favorites.beginYourSearchTextTitle`
+                  `${featureScopeName}.favorites.beginYourSearchTextTitle`
                 ),
                 beginYourSearchTextMessage: this.translocoService.translate(
-                  `${scopeName}.favorites.beginYourSearchTextMessage`
+                  `${featureScopeName}.favorites.beginYourSearchTextMessage`
                 ),
               },
             },
@@ -58,29 +58,29 @@ export class FavoritesContentProvider implements ContentProvider {
     const allColumns = [
       createColumnOptions({
         dataField: 'catalogNumber',
-        caption: this.translocoService.translate(`${scopeName}.favorites.catalogNumber`),
+        caption: this.translocoService.translate(`${featureScopeName}.favorites.catalogNumber`),
       }),
       createColumnOptions({
         dataField: 'description',
-        caption: this.translocoService.translate(`${scopeName}.favorites.description`),
+        caption: this.translocoService.translate(`${featureScopeName}.favorites.description`),
       }),
       createColumnOptions({
         dataField: 'size',
-        caption: this.translocoService.translate(`${scopeName}.favorites.size`),
+        caption: this.translocoService.translate(`${featureScopeName}.favorites.size`),
       }),
       createColumnOptions({
         dataField: 'itemType',
-        caption: this.translocoService.translate(`${scopeName}.favorites.itemType`),
+        caption: this.translocoService.translate(`${featureScopeName}.favorites.itemType`),
         allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'manufacturer',
-        caption: this.translocoService.translate(`${scopeName}.favorites.manufacturer`),
+        caption: this.translocoService.translate(`${featureScopeName}.favorites.manufacturer`),
         allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'source',
-        caption: this.translocoService.translate(`${scopeName}.favorites.source`),
+        caption: this.translocoService.translate(`${featureScopeName}.favorites.source`),
         allowFiltering: true,
         calculateDisplayValue: (rowData) => {
           return this.getTranslatedFavoriteSource(rowData.source);

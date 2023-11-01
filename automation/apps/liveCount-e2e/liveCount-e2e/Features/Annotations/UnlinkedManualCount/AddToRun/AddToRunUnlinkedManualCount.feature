@@ -23,7 +23,6 @@ Scenario: Draw unlinked manual count annotation by Add to Run using shortcut key
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a five point unlinked manual count annotation on default layer with default style 
   And the estimator activates add to run by shortcut key
-  And the estimator draws additional count
   Then the estimator validates the Annotation Properties Side Panel for unlinked manual count increased by add to run 
 
        Examples: 

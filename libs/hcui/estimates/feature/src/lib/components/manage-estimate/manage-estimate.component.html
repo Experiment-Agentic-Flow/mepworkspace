@@ -13,6 +13,7 @@
     (onShowing)="onShowing()"
     (onShown)="onShown()"
     (onContentReady)="onContentReady($event)"
+    [wrapperAttr]="{ class: 'estimate-hidden-overflow' }"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -26,8 +27,7 @@
       [mepSpinner]="isSpinnerVisible$ | async"
       mepSpinnerSize="medium"
     >
-      <ng-container *ngTemplateOutlet="applicationId === 'mep' ? hcuiForm : liveCountForm"></ng-container>
-      <ng-template #hcuiForm>
+      <ng-container>
         <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
@@ -37,6 +37,7 @@
             <input
               #estimateName
               id="estimateName"
+              data-product-input="estimateName"
               class="theme-input input-with-clear"
               [class.invalid]="showWarningForInvalidEstimateName"
               name="estimateName"
@@ -215,53 +216,7 @@
             ></mep-select-project>
           </div>
         </form>
-      </ng-template>
-      <ng-template #liveCountForm>
-        <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
-          <input type="hidden" name="id" formControlName="id" />
-          <div class="form-group">
-            <label class="theme-input-label theme-input-required-asterisk">{{
-              t('mepEstimates.estimates.estimateNameLabel')
-            }}</label>
-            <input
-              #estimateName
-              id="estimateName"
-              class="theme-input input-with-clear"
-              [class.invalid]="showWarningForInvalidEstimateName"
-              name="estimateName"
-              formControlName="estimateName"
-              [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
-              mepClearButton
-            />
-            <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
-              {{ t('mepEstimates.estimates.nameRequired') }}
-            </label>
-          </div>
-
-          <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-            <label class="theme-input-label theme-input-required-asterisk">{{
-              t('mepEstimates.estimates.measurementUnits')
-            }}</label>
-            <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
-              <input
-                [id]="choice"
-                type="radio"
-                [value]="choice"
-                [class.invalid]="showWarningForInvalidMeasurementUnits"
-                formControlName="measurementUnits"
-                [checked]="currentMeasuringUnit == choice"
-                [attr.disabled]="isNewEstimate ? null : true"
-              />
-              <label class="theme-radio-label" [for]="choice">{{
-                t('mepEstimates.estimates.measurementUnitTypes.' + choice)
-              }}</label>
-            </div>
-            <label class="theme-input-error-message" *ngIf="showWarningForInvalidMeasurementUnits">
-              {{ t('mepEstimates.estimates.unitsRequired') }}
-            </label>
-          </div>
-        </form>
-      </ng-template>
+      </ng-container>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
@@ -271,7 +226,13 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateNewEstimate" form="formEstimate" type="submit">
+      <button
+        class="theme-button-primary"
+        id="btnCreateNewEstimate"
+        data-product-button="createNewEstimate"
+        form="formEstimate"
+        type="submit"
+      >
         {{ isNewEstimate ? t('mepEstimates.estimates.create') : t('mepEstimates.estimates.save') }}
       </button>
     </dxi-toolbar-item>

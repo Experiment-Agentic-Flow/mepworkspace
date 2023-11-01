@@ -1,14 +1,14 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
 @Component({
@@ -22,62 +22,58 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
-  isPopupVisible$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
-  isIndustrySelectionEnabled$: Observable<boolean>;
+  activePopupType$: Observable<PopupType>;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
   style: Style;
-  companyStyles: Style[];
-  jobStyles: Style[];
+  companyStyles: Style[] = [];
+  jobStyles: Style[] = [];
   styleTitle = '';
   isDuplicateStyle = false;
   activeTab: StyleLevel;
-  tabs: any[];
-
-  private isIndustrySelectionEnabled: boolean;
+  tabs: any[] = [];
+  isAddCompanyStylesHidden$ = new BehaviorSubject(true);
 
   constructor(
+    private dialogService: MepDialogService,
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
-    private dialogService: MepDialogService,
     private stateService: StateService
   ) {
     this.stylesFacade.clearSelectedStyle();
-    this.stylesFacade.toggleCreateStyleDialog(false);
-    this.configureGridOptions();
+    this.stylesFacade.forceClosePopupDialogs();
   }
 
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
-    this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
+    this.activePopupType$ = this.stylesFacade.activePopupType$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
-    this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
 
-    this.isIndustrySelectionEnabled$
-      .pipe(take(1))
-      .subscribe((isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled));
-
-    this.stylesFacade.jobStyles$
-      .pipe(take(1))
-      .subscribe((styles) =>
-        this.setupStyleTabs(styles.length > 0 && this.isIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company)
-      );
+    this.configureGridOptions();
 
     this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
       this.companyStyles = styles;
       this.setupDataSource(StyleLevel.Company);
     });
 
-    this.stylesFacade.jobStyles$
-      .pipe(takeWhile(() => this.alive && this.activeTab === StyleLevel.Job))
-      .subscribe((styles) => {
-        this.jobStyles = styles;
-        this.setupDataSource(StyleLevel.Job);
-      });
+    this.stylesFacade.jobStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
+      if (styles.length < 1) {
+        this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+          if (selectedEstimate) {
+            this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
+          }
+        });
+      }
+
+      this.jobStyles = styles;
+      const tabLevel = styles?.length > 0 ? StyleLevel.Job : StyleLevel.Company;
+      this.setupStyleTabs(tabLevel);
+      this.setupDataSource(this.activeTab);
+    });
   }
 
   private configureGridOptions() {
@@ -87,23 +83,13 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.gridOptions.sorting.mode = 'single';
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
       placeholder: this.translocoService.translate('stylesFeature.stylesList.search'),
     };
-    this.removeIndustriesGridColumn();
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
-    this.gridOptions.onRowClick = this.onRowClick;
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-  }
-
-  onToolbarPreparing(e) {
-    const { items } = e.toolbarOptions;
-    const index = items.findIndex((item) => item.name === 'searchPanel');
-    items[index].location = 'before';
-
-    items.unshift(
+    this.gridOptions.toolbarOptions.items = [
       {
         location: 'after',
         template: 'deleteAction',
@@ -115,7 +101,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         location: 'after',
         template: 'editAction',
         disableItem$: this.menuItemDisabled$,
-        tooltipText: this.translocoService.translate(`${scopeName}.style.edit`),
+        tooltipText: this.translocoService.translate(`${featureScopeName}.style.edit`),
         itemClicked: (_) => this.editStyle(),
       },
       {
@@ -124,16 +110,26 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         templateCssClass: 'ticons ticons-file_copy action-icon',
         iconOnly: true,
         disableItem$: this.menuItemDisabled$,
-        tooltipText: this.translocoService.translate(`${scopeName}.style.duplicate`),
+        tooltipText: this.translocoService.translate(`${featureScopeName}.style.duplicate`),
         itemClicked: (_) => this.duplicateStyle(),
       },
       {
         location: 'after',
+        template: 'secondaryButtonAction',
+        text: this.translocoService.translate(`${featureScopeName}.style.addCompanyStyles`),
+        itemClicked: (_) => this.addCompanyStyles(),
+        hideItem$: this.isAddCompanyStylesHidden$,
+      },
+      {
+        location: 'after',
         template: 'createAction',
-        text: this.translocoService.translate(`${scopeName}.style.createStyle`),
+        text: this.translocoService.translate(`${featureScopeName}.style.createStyle`),
         itemClicked: (_) => this.createStyle(),
-      }
-    );
+      },
+    ];
+
+    this.gridOptions.onRowClick = this.onRowClick;
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
   onRowClick = (event) => {
@@ -162,15 +158,15 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   createStyle() {
     this.style = null;
     this.isDuplicateStyle = false;
-    this.styleTitle = this.translocoService.translate(`${scopeName}.style.createStyle`);
-    this.stylesFacade.toggleCreateStyleDialog(true);
+    this.styleTitle = this.translocoService.translate(`${featureScopeName}.style.createStyle`);
+    this.stylesFacade.toggleCreateStyleDialog();
   }
 
   editStyle() {
     this.style = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
     this.isDuplicateStyle = false;
-    this.styleTitle = this.translocoService.translate(`${scopeName}.style.editStyle`);
-    this.stylesFacade.toggleCreateStyleDialog(true);
+    this.styleTitle = this.translocoService.translate(`${featureScopeName}.style.editStyle`);
+    this.stylesFacade.toggleCreateStyleDialog();
   }
 
   duplicateStyle() {
@@ -178,19 +174,26 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.style.name = '';
     this.style.id = null;
     this.isDuplicateStyle = true;
-    this.styleTitle = this.translocoService.translate(`${scopeName}.style.duplicateStyle`);
-    this.stylesFacade.toggleCreateStyleDialog(true);
+    this.styleTitle = this.translocoService.translate(`${featureScopeName}.style.duplicateStyle`);
+    this.stylesFacade.toggleCreateStyleDialog();
   }
 
   onCreateStyleCanceled() {
-    this.stylesFacade.toggleCreateStyleDialog(false);
+    this.stylesFacade.toggleCreateStyleDialog();
+  }
+
+  addCompanyStyles() {
+    this.stylesFacade.toggleAddCompanyStylesDialog();
+    this.styleTitle = this.translocoService.translate(`${featureScopeName}.style.addCompanyStyles`);
+  }
+
+  onAddCompanyStylesCanceled() {
+    this.stylesFacade.toggleAddCompanyStylesDialog();
   }
 
   deleteStyle() {
-    const deleteCompanyStyleDescription = this.isIndustrySelectionEnabled
-      ? `${scopeName}.style.deleteCompanyStyleDescription`
-      : `${scopeName}.style.deleteGeneralStyleDescription`;
-    const deleteJobStyleDescription = `${scopeName}.style.deleteJobStyleDescription`;
+    const deleteCompanyStyleDescription = `${featureScopeName}.style.deleteCompanyStyleDescription`;
+    const deleteJobStyleDescription = `${featureScopeName}.style.deleteJobStyleDescription`;
     const deleteStyleDescription =
       this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
 
@@ -211,16 +214,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     });
   }
 
-  private removeIndustriesGridColumn() {
-    this.stateService.isIndustrySelectionEnabled$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((isIndustrySelectionEnabled) => {
-        if (!isIndustrySelectionEnabled) {
-          this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'industries');
-        }
-      });
-  }
-
   private setupStyleTabs(styleLevel: StyleLevel) {
     this.activeTab = styleLevel;
     switch (styleLevel) {
@@ -228,12 +221,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         this.tabs = [
           {
             id: StyleLevel.Job,
-            label: this.translocoService.translate(`${scopeName}.style.job`),
+            label: this.translocoService.translate(`${featureScopeName}.style.job`),
             active: true,
           },
           {
             id: StyleLevel.Company,
-            label: this.translocoService.translate(`${scopeName}.style.company`),
+            label: this.translocoService.translate(`${featureScopeName}.style.company`),
           },
         ];
         break;
@@ -241,7 +234,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         this.tabs = [
           {
             id: StyleLevel.Company,
-            label: this.translocoService.translate(`${scopeName}.style.company`),
+            label: this.translocoService.translate(`${featureScopeName}.style.company`),
             active: true,
           },
         ];
@@ -252,9 +245,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   private setupDataSource(styleLevel: StyleLevel) {
     switch (styleLevel) {
       case StyleLevel.Job:
+        this.isAddCompanyStylesHidden$.next(false);
         this.gridOptions.dataSource = this.jobStyles;
         break;
       case StyleLevel.Company:
+        this.isAddCompanyStylesHidden$.next(true);
         this.gridOptions.dataSource = this.companyStyles;
         break;
     }
@@ -264,7 +259,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     return StyleLevel;
   }
 
+  get PopupType() {
+    return PopupType;
+  }
+
   ngOnDestroy() {
     this.alive = false;
+    this.stylesFacade.forceClosePopupDialogs();
   }
 }

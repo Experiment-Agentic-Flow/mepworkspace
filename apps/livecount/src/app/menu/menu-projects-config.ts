@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
+import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
 import { MenuDefinition } from './menu-definition';
 
 @Injectable({
@@ -13,17 +13,15 @@ export class MenuProjectsConfig {
   constructor(
     private menuDefinition: MenuDefinition,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade
+    private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {}
 
   public getMenuItems() {
     return combineLatest([
       this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)),
-      this.licenseFacade.featureFlagData$.pipe(take(1)),
+      this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(take(1)),
     ]).pipe(
-      map(([isStandaloneBrowserApp, featureFlagData]) => {
-        const isProjectsFeatureEnabled = featureFlagData?.LC_TrimbleConnectProjects;
-        const isOrganizeDrawingsFeatureEnabled = featureFlagData?.TruEst_LC_OrganizeDrawings;
+      map(([isStandaloneBrowserApp, isProjectsFeatureEnabled]) => {
 
         const menuTopItems: Menu[] = [];
 
@@ -35,7 +33,7 @@ export class MenuProjectsConfig {
           menuTopItems.push(this.menuDefinition.jobs());
         }
 
-        if (isOrganizeDrawingsFeatureEnabled) {
+        if (isProjectsFeatureEnabled) {
           menuTopItems.push(this.menuDefinition.attachments());
         }
 

@@ -1,7 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
-  ApplicationType,
   ContentLanguage,
   Discriminator,
   DiscriminatorIndustry,
@@ -10,14 +9,16 @@ import {
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import cloneDeep from 'lodash/cloneDeep';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -34,11 +35,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isProjectSelectionEnabled = false;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
-  @ViewChild('estimateProjectSelector') estimateProjectSelector;
 
-  applicationId: string;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
+  featureFlags: FeatureToggleData;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -55,7 +55,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   currentMeasuringUnit: string;
   isMechanicalNA: boolean;
   isOnSubmit = false;
-  estimateWbsTreeList: WorkBreakdownTree[] = [];
+  referenceWbsTreeListForRegion: WbsReferenceData[] = [];
   isSpinnerVisible$: Observable<boolean>;
   contentLanguages: { type: string; name: any }[];
   currentContentLanguageName: string;
@@ -79,24 +79,21 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
     this.estimateStateService.isCHLicense$.pipe(take(1)).subscribe((result) => (this.isCHLicense = result));
 
-    //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier
+    //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier and Region
     this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
-      this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
-        return <WorkBreakdownTree>{
-          id: wbsTree.treeId,
-          name: wbsTree.treeName,
-          color: wbsTree.color,
-        };
-      });
+      this.referenceWbsTreeListForRegion = estimateWbsTrees;
     });
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
     this.estimateFacade.isActionResultSuccessfull$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isActionResultSuccessfull) => {
-        this.isPopUpVisible = isActionResultSuccessfull ? false : true;
+        this.isPopUpVisible = !isActionResultSuccessfull;
       });
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
+    this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.isAlive)).subscribe((featureFlagData) => {
+      this.featureFlags = featureFlagData;
+    });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(
@@ -140,17 +137,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.setIsMechanicalNA(this.currentIndustry.type);
     });
 
-    this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
-      this.applicationId = applicationId;
+    this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
+      const projectsCopy = cloneDeep(projects);
+      this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
     });
-
-    // this condition will be removed when estimates feature is part of the shared module
-    if (this.applicationId === ApplicationType.Mep) {
-      this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
-        const projectsCopy = cloneDeep(projects);
-        this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
-      });
-    }
 
     this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(
       ([key, value]) => ({
@@ -186,7 +176,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAvailableIndustries() {
     this.availableIndustries = [];
     Object.values(DiscriminatorIndustry).forEach((industry) => {
-      if (this.selectedIndustries.includes(industry)) {
+      if (
+        this.selectedIndustries.includes(industry) &&
+        !(industry == DiscriminatorIndustry.HVAC && !this.featureFlags.TruEst_HVAC)
+      ) {
         const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
         this.availableIndustries.push({ type: industry, name: localisedIndustry });
       }
@@ -267,6 +260,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     if (this.isNewEstimate) {
       this.setDefaultValues();
+      if (this.estimateViewModel.name) {
+        this.setControlValue('estimateName', this.estimateViewModel.name);
+      }
+
+      if (this.estimateViewModel.estimateid) {
+        this.setControlValue('estimateId', this.estimateViewModel.estimateid);
+      }
     } else {
       this.mapViewModelToFormFields();
     }
@@ -308,7 +308,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
-    this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
+    this.estimateViewModel.currency = this.getCurrencyBasedOnRegion();
     this.estimateViewModel.status = this.currentStatus.type as EstimateStatus;
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
@@ -328,7 +328,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
     //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-    this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
+    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
   }
 
   mapViewModelToFormFields() {
@@ -371,16 +371,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  getCurrencyBasedOnLabor(labor: LaborUnits) {
-    switch (labor) {
-      case LaborUnits.UKLabour:
+  getCurrencyBasedOnRegion(): Currency {
+    switch (this.region) {
+      case 'UK':
         return Currency.GBP;
-      case LaborUnits.CHLabour:
+      case 'CH':
         return Currency.CHF;
       default:
         return Currency.USD;
     }
   }
+
   trimString(input: string): string {
     return input ? input.trim() : '';
   }
@@ -426,11 +427,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return true;
     }
     if (this.isNewEstimate) {
-      if (
-        this.applicationId === ApplicationType.Mep &&
-        this.currentLaborUnit === LaborUnits.MCAALabor &&
-        !this.isMCAAValid
-      ) {
+      if (this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid) {
         return true;
       }
     } else {
@@ -483,13 +480,29 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   onIndustryChanged(e) {
     this.setIsMechanicalNA(e.type);
 
-    if(this.isMechanicalNA) {
+    if (this.isMechanicalNA) {
       this.currentLaborUnit = LaborUnits.MCAALabor;
     }
     this.setAllowedLaborUnits(true);
+
+    if (!this.allowedLaborUnits.includes(this.currentLaborUnit)) {
+      this.currentLaborUnit = this.allowedLaborUnits[0];
+    }
   }
 
   setIsMechanicalNA(industry) {
     this.isMechanicalNA = industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
+  }
+
+  private getTreeListForCurrentIndustry() {
+    return this.referenceWbsTreeListForRegion
+      .filter((tree) => tree.industry === this.currentIndustry.type)
+      .map((wbsTree) => {
+        return <WorkBreakdownTree>{
+          id: wbsTree.treeId,
+          name: wbsTree.treeName,
+          color: wbsTree.color,
+        };
+      });
   }
 }

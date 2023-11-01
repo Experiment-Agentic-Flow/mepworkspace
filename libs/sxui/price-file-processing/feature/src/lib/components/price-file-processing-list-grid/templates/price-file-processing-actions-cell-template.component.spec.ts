@@ -2,12 +2,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { PriceFileProcessingActionsCellTemplateComponent } from './price-file-processing-actions-cell-template.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
+import { Directive, Input } from '@angular/core';
 
 describe('PriceFileProcessingActionsCellTemplateComponent', () => {
   let component: PriceFileProcessingActionsCellTemplateComponent;
   let fixture: ComponentFixture<PriceFileProcessingActionsCellTemplateComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   const translocoServiceStub: TranslocoService = <any>{
     translate(value: any) {
@@ -25,13 +33,13 @@ describe('PriceFileProcessingActionsCellTemplateComponent', () => {
   };
 
   const toastServiceStub = MockService(MepToastService, {
-    success: () => { },
-    error: () => { },
+    success: () => {},
+    error: () => {},
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PriceFileProcessingActionsCellTemplateComponent],
+      declarations: [PriceFileProcessingActionsCellTemplateComponent, DxTemplateStubDirective],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
@@ -49,12 +57,12 @@ describe('PriceFileProcessingActionsCellTemplateComponent', () => {
   const columnMockData = [
     {
       value: 0,
-      isNotification: true
+      isNotification: true,
     },
     {
       value: 0,
-      isNotification: false
-    }
+      isNotification: false,
+    },
   ];
   describe('onNotificationClick', () => {
     columnMockData.forEach((testData) => {

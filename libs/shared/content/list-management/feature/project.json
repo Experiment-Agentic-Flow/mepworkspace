@@ -1,0 +1,33 @@
+{
+  "name": "shared-content-list-management-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/content/list-management/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/content/list-management/feature/**/*.ts",
+          "libs/shared/content/list-management/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/list-management/feature/src/test.ts",
+        "tsConfig": "libs/shared/content/list-management/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/list-management/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-content-list-management-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

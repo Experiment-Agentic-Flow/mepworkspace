@@ -1,0 +1,24 @@
+@import 'trimbleThemes/theme.scss';
+@import 'trimbleStyles/colors.scss';
+
+
+.row {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.dimension-label{
+  width: 21px;
+  padding-top: 4px;
+  text-align: center;
+}
+
+.dimension-input {
+  width: 76px;
+  height:32px;
+}
+
+.x-label {
+  margin: 0 10px;
+  padding-top: 4px;
+}

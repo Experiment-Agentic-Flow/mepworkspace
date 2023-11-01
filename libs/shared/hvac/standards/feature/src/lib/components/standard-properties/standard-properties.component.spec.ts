@@ -4,12 +4,15 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { StandardPropertiesComponent } from './standard-properties.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
-import { ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
+import { UiStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -26,10 +29,10 @@ describe('StandardPropertiesComponent', () => {
       spyOnAllFunctions(hvacFacade);
       hvacFacade.selectedStandardId$ = new Observable<string>();
       hvacFacade.selectedShopId$ = new Observable<string>();
+      hvacFacade.standards$ = new Observable<UiStandard[]>();
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
-        declarations: [StandardPropertiesComponent, MepSpinnerDirectiveStub],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, StandardPropertiesComponent, MepSpinnerDirectiveStub],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
@@ -39,6 +42,10 @@ describe('StandardPropertiesComponent', () => {
 
       fixture = TestBed.createComponent(StandardPropertiesComponent);
       component = fixture.componentInstance;
+      component.standard = {
+        id: 'standardId',
+        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
+      } as UiStandard;
       fixture.detectChanges();
     })
   );
@@ -48,39 +55,25 @@ describe('StandardPropertiesComponent', () => {
   });
 
   describe('ngOnInit', () => {
-
-    it('should set isPropertiesViewVisible to true on valid selectedStandardId$ and valid selectedShopId$', () => {
-      hvacFacade.selectedStandardId$ = of('standardId');
+    it('should set component.standard when a standard is loaded', () => {
+      const standardId = 'standardId';
+      const standards = [{
+        id: standardId,
+        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
+      }] as UiStandard[];
+      const standardsSubject$ = new BehaviorSubject(null);
+      component.standard = null;
+      hvacFacade.selectedStandardId$ = of(standardId);
       hvacFacade.selectedShopId$ = of('shopId');
+      hvacFacade.standards$ = standardsSubject$;
 
       component.ngOnInit();
 
-      expect(component.isPropertiesViewVisible$.value).toBeTrue();
-    });
+      expect(component.standard).toBeNull();
 
-    it('should set isPropertiesViewVisible to false on invalid selectedStandardId$', () => {
-      hvacFacade.selectedStandardId$ = of(undefined);
+      standardsSubject$.next(standards);
 
-      component.ngOnInit();
-
-      expect(component.isPropertiesViewVisible$.value).toBeFalse();
-    });
-
-    it('should set isPropertiesViewVisible to false on invalid selectedShopId$', () => {
-      hvacFacade.selectedShopId$ = of(undefined);
-
-      component.ngOnInit();
-
-      expect(component.isPropertiesViewVisible$.value).toBeFalse();
-    });
-
-    it('should set isPropertiesViewVisible to false on invalid selectedStandardId$ and invalid selectedShopId$', () => {
-      hvacFacade.selectedStandardId$ = of(undefined);
-      hvacFacade.selectedShopId$ = of(undefined);
-
-      component.ngOnInit();
-
-      expect(component.isPropertiesViewVisible$.value).toBeFalse();
+      expect(component.standard).toEqual(standards[0]);
     });
   });
 
@@ -90,6 +83,49 @@ describe('StandardPropertiesComponent', () => {
 
       expect(options).not.toBeNull();
       expect(typeof (options)).toEqual(typeof (ToolbarOptions));
+    });
+  });
+
+  describe('hasPressureClasses', () => {
+    it('should return true if pressureClasses is not empty', () => {
+      component.standard.pressureClasses = [{ id: 'pressureClassId', name: 'pressureClass' }]
+
+      expect(component.hasPressureClasses).toBeTrue();
+    });
+
+    it('should return false if pressureClasses is null', () => {
+      component.standard.pressureClasses = null;
+
+      expect(component.hasPressureClasses).toBeFalse();
+    });
+
+    it('should return false if pressureClasses is empty', () => {
+      component.standard.pressureClasses = [];
+
+      expect(component.hasPressureClasses).toBeFalse();
+    });
+
+    it('should return false if standard is null', () => {
+      component.standard = null;
+
+      expect(component.hasPressureClasses).toBeFalse();
+    });
+  });
+
+  describe('hasStandard', () => {
+    it('should return true if standard is not null', () => {
+      component.standard = {
+        id: 'standardId',
+        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
+      } as UiStandard;
+
+      expect(component.hasStandard).toBeTrue();
+    });
+
+    it('should return false if standard is null', () => {
+      component.standard = null;
+
+      expect(component.hasStandard).toBeFalse();
     });
   });
 });

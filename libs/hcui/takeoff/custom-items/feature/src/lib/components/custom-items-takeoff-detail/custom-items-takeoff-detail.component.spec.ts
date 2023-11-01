@@ -2,15 +2,14 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffMeasureComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { CustomItemsTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -19,17 +18,17 @@ import { CustomItemsTakeoffDetailComponent } from './custom-items-takeoff-detail
 describe('CustomItemsTakeoffDetailComponent', () => {
   let component: CustomItemsTakeoffDetailComponent;
   let fixture: ComponentFixture<CustomItemsTakeoffDetailComponent>;
-  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
-  let sharedTakeoffFacade: SharedTakeoffFacade;
+  let customItemsTakeoffDetailFacade: CustomItemsTakeoffDetailFacade;
+  let coreTakeoffFacade: CoreTakeoffFacade;
 
   beforeEach(waitForAsync(() => {
-    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    spyOnAllFunctions(customItemsTakeoffFacade);
-    customItemsTakeoffFacade.contentSize$ = EMPTY;
+    customItemsTakeoffDetailFacade = MockService(CustomItemsTakeoffDetailFacade);
+    spyOnAllFunctions(customItemsTakeoffDetailFacade);
+    customItemsTakeoffDetailFacade.contentSize$ = EMPTY;
 
-    sharedTakeoffFacade = MockService(SharedTakeoffFacade);
-    spyOnAllFunctions(sharedTakeoffFacade);
-    sharedTakeoffFacade.activeTakeoff$ = EMPTY;
+    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    spyOnAllFunctions(coreTakeoffFacade);
+    coreTakeoffFacade.activeTakeoff$ = EMPTY;
 
     TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
@@ -42,10 +41,11 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         MockDirective(MEPFormTemplateDirective),
       ],
       providers: [
-        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
-        { provide: SharedTakeoffFacade, useValue: sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
       ],
     }).compileComponents();
+    
+    TestBed.overrideProvider(CustomItemsTakeoffDetailFacade, { useFactory: () => customItemsTakeoffDetailFacade });
   }));
 
   function initComponent() {
@@ -82,14 +82,14 @@ describe('CustomItemsTakeoffDetailComponent', () => {
       expect(catalogComponent).toBeTruthy();
     });
 
-    it('should set catalogNumber with value from sharedTakeoffFacade', () => {
+    it('should set catalogNumber with value from coreTakeoffFacade', () => {
       const takeoffDetail: ActiveTakeoff = {
         catalog: Catalog.Custom,
         catalogNumber: 'catalogNumber',
         description: 'itemDescription',
         itemId: 'itemId',
       } as ActiveTakeoff;
-      sharedTakeoffFacade.activeTakeoff$ = of(takeoffDetail);
+      coreTakeoffFacade.activeTakeoff$ = of(takeoffDetail);
       initComponent();
 
       expect(component.catalogNumber).toEqual('catalogNumber');
@@ -98,7 +98,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
 
   describe('size', () => {
     it('should set size value from customItemsTakeoffFacade.contentSize$', () => {
-      customItemsTakeoffFacade.contentSize$ = of('1x2x3');
+      customItemsTakeoffDetailFacade.contentSize$ = of('1x2x3');
       initComponent();
 
       const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent));
@@ -116,7 +116,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         description: 'itemDescription',
         itemId: 'itemId',
       } as ActiveTakeoff;
-      sharedTakeoffFacade.activeTakeoff$ = of(takeoffDetail);
+      coreTakeoffFacade.activeTakeoff$ = of(takeoffDetail);
       initComponent();
 
       const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent));

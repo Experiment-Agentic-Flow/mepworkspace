@@ -35,20 +35,7 @@
           <div class="takeoff-without-wrapper text-center">
             <div class="takeoff-without-container"></div>
             <div>
-              <dx-button
-                id="btnNavigateSystems"
-                class="btn btn-primary"
-                *ngIf="!(hideSystems$ | async)"
-                routerLink="/systems"
-              >
-                {{ t('continue') }}
-              </dx-button>
-              <dx-button
-                id="btnNavigateTicksheet"
-                class="btn btn-primary"
-                *ngIf="hideSystems$ | async"
-                routerLink="/ticksheet"
-              >
+              <dx-button id="btnNavigateAuditTrail" class="btn btn-primary" routerLink="/estimate-takeoff/audit-trail">
                 {{ t('continue') }}
               </dx-button>
             </div>

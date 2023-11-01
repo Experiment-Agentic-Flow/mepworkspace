@@ -3,9 +3,19 @@ Feature: BOM
 Basic CRUD for BOMs
 
 @BOM
-Scenario: Create BOM
+Scenario: Create Accubid Classic BOM
 Given the <user> has logged in
-When the user creates a BOM
+When the user creates an Accubid Classic BOM
+Then the BOM is created
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+
+@BOM
+Scenario: Create Autobid BOM
+Given the <user> has logged in
+When the user creates an Autobid BOM
 Then the BOM is created
 
 Examples:

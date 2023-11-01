@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { CanDeactivate, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { EstimateComponent } from '../estimate.component';
 
 @Injectable({providedIn: 'root'})
-export class EstimateCanDeactivateGuard implements CanDeactivate<EstimateComponent> {
+export class EstimateCanDeactivateGuard  {
     canDeactivate(component: EstimateComponent, route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
 
         //let url: string = state.url;

@@ -10,9 +10,10 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CreateOrdersRequest, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({
   providedIn: 'root',
@@ -24,6 +25,7 @@ export class ProcurementProjectsStateService extends StateService {
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
   myDistributors$: Observable<Paginated<MyDistributor>>;
+  isProjectAddressVisible$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
   isCreateOrdersSuccess$: Observable<any>;
@@ -32,6 +34,8 @@ export class ProcurementProjectsStateService extends StateService {
   orderSummaries$: Observable<Paginated<OrderSummaryResponse>>;
   isCreateBomEnabled$: Observable<boolean>;
   projectInfo$: Observable<ProjectInfo>;
+  address$: Observable<AddressResponse>;
+  isSendToERPEnabled$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -55,10 +59,14 @@ export class ProcurementProjectsStateService extends StateService {
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
     this.isCreateBomEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBOM));
     this.projectInfo$ = this.ordersFacade.projectInfo$;
+    this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
+    this.address$ = this.projectsFacade.address$;
+    this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
   }
 
-  loadOrderSummariesByProjectId(projectId: string) {
-    this.ordersFacade.loadOrderSummariesByProjectId(projectId);
+  loadOrderSummariesByProjectId(projectId: string, pageNumber: number, pageSize: number) {
+    this.ordersFacade.refreshOrderSummaries();
+    this.ordersFacade.loadOrderSummariesByProjectId(projectId, pageNumber, pageSize);
   }
 
   loadMyDistributors() {

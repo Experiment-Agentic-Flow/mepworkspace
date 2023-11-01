@@ -35,8 +35,22 @@
         </div>
         <div class="col-4" style="float: right;"></div>
       </div> -->
+      <div class="row" style="margin: 15px 0px 0px 10px;">
+        <div class="col">
+          <secondary-button 
+            id="choose-item-button"
+            text="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"              
+            title="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"              
+            height="3em"
+            [darkGreyBgColor]="true"
+            [isButtonMedium]="true"            
+            [disabled]="isAssemblyNameHasError"
+            (onButton)="showAddItemPopup()"
+          ></secondary-button>          
+        </div> 
+      </div> 
       <div class="row justify-content-between textinput">
-        <div class="col-10">
+        <div class="col">
           <text-input
             id="item"
             [textInput]="itemLogic"
@@ -52,16 +66,6 @@
           >
           </text-input>
         </div>
-        <div class="col-2" [style.padding-top]="'25px'">
-          <icon-button 
-            id="choose-item-button"
-            icon="more_horiz" 
-            title="{{tl('costLibrary.createAssembly.chooseItemButton')}}"              
-            [disabled]="isAssemblyNameHasError"
-            (onButton)="showAddItemPopup()"
-          ></icon-button>          
-      </div>
-
       </div>
       <div class="row justify-content-between textinput">
         <div class="col">
@@ -125,71 +129,6 @@
   </div> -->
     </twn-tab>
     <twn-tab id="{{ id }}-tab2" tabTitle="{{ tl('costLibrary.createAssembly.formulaTab') }}">
-      <!-- <div>
-        <div class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;width:380px">
-          <div class="col">
-            <auto-complete
-              rightIconIsMaterial="true"
-              [rightIcon]="'chevron_down'"
-              iconSize="20px"
-              height="37px"
-              inputDivHeight="38px"
-              width="100%"
-              menuWidth="100%"
-              [id]="'units-combo'"
-              label="{{ tl('costLibrary.createAssembly.formulaHeader.unit') }}"
-              [title]="toolTipUnitLogic"
-              [includeMagicLabel]="true"
-              [alwaysShowLabel]="true"
-              placeHolder="{{ tl('costLibrary.createAssembly.formulaHeader.unitSelect') }}"
-              [textInput]="unitLogic"
-              [searchProvider]="unitSearchProvider"
-              [escapeKeyReverts]="unitEscapeKeyReverts"
-              [overrideCss]= "true"
-              (suggestionSelected)="onUnitSelected($event)"
-              [isBubbleErrorToolTip]="true"
-              (suggestionEntered)="onUnitEntered()"
-            >
-            </auto-complete>
-          </div>
-        </div>
-
-        <div class="row justify-content-between" style="margin-right: 18px; margin-top: 10px; font-size: 15px;">
-          <div class="col ml-3 mr-3">
-            <div class="form-group mb-0">
-              <label class="text-area-label" for="exampleFormControlTextarea1">{{
-                tl('costLibrary.createAssembly.formulaHeader.definitionLabel')
-              }}</label>
-              <textarea
-                class="form-control text-area"
-                id="exampleFormControlTextarea1"
-                rows="10"
-                placeholder="{{ tl('costLibrary.createAssembly.formulaHeader.definitionPlaceholder') }}"
-                [(ngModel)]="formulaDefinitionLogic.value"
-                (focusout)="onFormulaDefinitionChange()"
-              ></textarea>
-            </div>
-          </div>
-        </div>
-        <div *ngIf="errorMessage" class="row justify-content-between" style="margin-right: 18px; margin-top: 10px; font-size: 15px;">
-          <div class="col ml-3 mr-3">
-            <div class="form-group mb-0">
-              <label class="text-area-label" for="memberDefinitionErrorLabel">{{
-                tl('costLibrary.createAssembly.formulaHeader.definitionErrorLabel')
-              }}</label>
-              <textarea
-                class="form-control text-area-error"
-                id="memberDefinitionErrorLabel"
-                rows="10"
-                [(ngModel)]="errorMessage"
-              ></textarea>
-            </div>
-          </div>
-        </div>
-
-
-      </div> -->
-
       <twineworkspace-edit-formula-definition
         [id]="assemblyMember.id+'@editMember'"
         [formulaDefinition]="assemblyMember.formulaDefinition"
@@ -197,11 +136,24 @@
         [variables]="variables"
         [formulaMetaData]="assemblyMember.formulaMetaData"
         [isDisable]="isAssemblyNameHasError"
+        [definitionRowCount]="10"
         [warningMessage]="warningMessage"
         (onChanges)="onFormulaChanged($event)"
       ></twineworkspace-edit-formula-definition>
       <!-- [assemblyMemberItem] = "assemblyMember" -->
 
+    </twn-tab>
+    <twn-tab id="{{ id }}-tab3" tabTitle="{{ tl('costLibrary.createAssembly.formulaTestTab') }}">
+      <div class="container">
+        <twineworkspace-takeoff-calculator  
+          #takeoffCalculator                    
+          [isActive]="true"
+          [showAddSubButtons]="false"
+          [showPassControls]="false"
+          [unitByCodeRepository]="unitByCodeRepository"
+          [formula]="formulaForCalculator"
+        ></twineworkspace-takeoff-calculator>
+      </div>
     </twn-tab>
   </twn-tabs>
 </div>

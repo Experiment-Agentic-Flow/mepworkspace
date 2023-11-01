@@ -1,5 +1,6 @@
 {
   "name": "shared-platform-mep-contacts-ui",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/mep-contacts/ui/src",
   "prefix": "mep",
@@ -24,7 +25,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "styleext": "scss"
     }
   },

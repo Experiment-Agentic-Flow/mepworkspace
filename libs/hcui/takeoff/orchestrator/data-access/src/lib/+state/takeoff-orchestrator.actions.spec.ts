@@ -25,13 +25,13 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
-  it('should return saveTakeoff action', () => {
+  it('should return createLineItemsAnnotations action', () => {
     expect(
-      TakeoffOrchestratorActions.saveTakeoff({
+      TakeoffOrchestratorActions.createLineItemsAnnotations({
         annotationGroup: {} as any,
         lineItems: [{} as any],
       }).type
-    ).toBe('[TakeoffOrchestrator] Save Takeoff');
+    ).toBe('[TakeoffOrchestrator] Create Line Items Annotations');
   });
 
   it('should return unlinkLineItemAnnotation action', () => {
@@ -55,9 +55,9 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return unlinkAnnotationFailed action', () => {
-    expect(TakeoffOrchestratorActions.unlinkAnnotationFailed().type).toBe(
-      '[TakeoffOrchestrator] Unlink Annotation Failed'
-    );
+    expect(
+      TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: { errorMessage: 'My error' } }).type
+    ).toBe('[TakeoffOrchestrator] Unlink Annotation Failed');
   });
 
   it('should return unlinkLineItemAnnotationCompleted action', () => {
@@ -99,7 +99,7 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return deleteTakeoffFailed action', () => {
-    expect(TakeoffOrchestratorActions.deleteTakeoffFailed().type).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
+    expect(TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: 'error', annotationGroupId: 'groupId' } }).type).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
   });
 
   it('should return deleteTakeoffCompleted action', () => {
@@ -117,24 +117,25 @@ describe('TakeoffOrchestrator Actions', () => {
             count: 3,
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
-            length: 0
+            length: 0,
+            itemDescription: 'itemDescription'
           },
         }).type
       ).toBe('[TakeoffOrchestrator] Link LineItem Annotation');
     });
-  
+
     it('should return linkLineItemAnnotationSuccess action', () => {
-      expect(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: { success: true } }).type).toBe(
+      expect(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: {  success: true,  estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annoationGroupId', itemDescription: 'itemDescription'} }).type).toBe(
         '[TakeoffOrchestrator] Link LineItem Annotation Success'
       );
     });
-  
+
     it('should return linkLineItemAnnotationFailed action', () => {
-      expect(TakeoffOrchestratorActions.linkLineItemAnnotationFailed().type).toBe(
+      expect(TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: "error" }}).type).toBe(
         '[TakeoffOrchestrator] Link LineItem Annotation Failed'
       );
     });
-  
+
     it('should return linkLineItemAnnotationCompleted action', () => {
       expect(TakeoffOrchestratorActions.linkLineItemAnnotationCompleted().type).toBe(
         '[TakeoffOrchestrator] Link LineItem Annotation Completed'

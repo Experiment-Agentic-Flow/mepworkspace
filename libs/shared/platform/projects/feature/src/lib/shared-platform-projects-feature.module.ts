@@ -1,4 +1,4 @@
-import { featureScopeName, featureScopeLoader } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { DxPopupModule, DxDateBoxModule, DxScrollViewModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -15,6 +15,11 @@ import { ManageProjectComponent } from './components/manage-project/manage-proje
 import { ProjectsComponent } from './components/projects-grid/projects.component';
 import { SelectProjectComponent } from './components/select-project/select-project.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
+import { MatIconModule } from '@angular/material/icon';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -31,14 +36,19 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
     ReactiveFormsModule,
     NgSelectModule,
     SharedLegacyUiModule,
-    SharedUserInterfaceMepDialogModule
+    SharedUserInterfaceMepDialogModule,
+    MatTabsModule,
+    MatIconModule,
+    MatExpansionModule,
+    SharedMepCivicAddressModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
   exports: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

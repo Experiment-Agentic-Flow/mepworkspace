@@ -2,37 +2,43 @@
   //Count Assembly
   {
     "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
-    "Measure": "",
+    "MeasureType": "",
     "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
-    "Source": "Trimble Assemblies"
+    "Source": "Trimble Assemblies",
+    "WorkBreakdown": "WBS",
+    "CatalogNumber": "Cat123"
   },
   // Length  Assembly
   {
     "AssemblyDescription": "2 x 3\" EB Duct Bank",
-    "Measure": "L",
+    "MeasureType": "Length Based",
     "SearchString": "2 x 3\" EB Duct Bank",
-    "Source": "Trimble Assemblies"
+    "Source": "Trimble Assemblies",
+    "WorkBreakdown": "WBS"
   },
   // Count and Length Assembly
   {
     "AssemblyDescription": "2 x 3\" EB Duct Bank",
-    "Measure": "",
+    "MeasureType": "",
     "SearchString": "2 x 3\" EB Duct Bank",
-    "Source": "Trimble Assemblies"
+    "Source": "Trimble Assemblies",
+    "WorkBreakdown": "WBS"
   },
   // Count Assembly
   {
     "AssemblyDescription": "2 x 3\" EB Duct Bank",
-    "Measure": "",
+    "MeasureType": "",
     "SearchString": "2 x 3\" EB Duct Bank",
-    "Source": "Trimble Assemblies"
+    "Source": "Trimble Assemblies",
+    "WorkBreakdown": "WBS"
   },
   // LnC Assembly
   {
     "AssemblyDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
-    "Measure": "",
+    "MeasureType": "",
     "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
-    "Source": "Trimble Assemblies"
+    "Source": "Trimble Assemblies",
+    "WorkBreakdown": "WBS"
   }
 
 ]

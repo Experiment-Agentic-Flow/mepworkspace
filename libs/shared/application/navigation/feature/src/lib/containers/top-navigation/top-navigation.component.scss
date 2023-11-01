@@ -1,20 +1,36 @@
 @import 'trimbleThemes/theme.scss';
 
 #topNavigation {
-  height: 40px;
-  background-color: $col_trimble_blue;
-  align-items: flex-start;
+  height: 56px;
+  background-color: $col_neutral_white;
+  display: flex;
+  padding: 0.25rem 1rem;
+  align-items: center;
+  border-bottom: 1px solid $col_neutral_gray_2;
+  justify-content: space-between;
+  z-index: 1600;
 }
 
-#leftSideTopNavigation {
+.navbar-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.left-side-navigation {
   display: flex;
   align-items: center;
+}
+
+.center-side-navigation{
+  color: $col_trimble_brand_neutral_gray;
+  font-size: 15px;
+  font-weight: 300;
 }
 
 #logo {
   min-width: 25px;
   height: 25px;
-  margin: 0 10px 0 0;
+  margin: 0px 10px 0 18px;
 }
 
 #logoImg {
@@ -23,10 +39,24 @@
   margin: 0 10px 0 0;
 }
 
-#topNavigationHamburger {
-  margin: 0 20px 0 0;
-  cursor: pointer;
-  padding: 0 0 0 10px;
+.navigation-hamburger-wrapper {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+
+  #topNavigationHamburger {
+    width: 48px;
+    height: 48px;
+    font-size: 32px;
+    margin-left: -7px;
+    border: none;
+    background: transparent;
+
+    &:focus{
+      outline: none;
+    }
+  }
 }
 
 #goToHomeLink {

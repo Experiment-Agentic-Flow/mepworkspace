@@ -1,22 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssemblyFavoritesSearchAdaper,
+  AssemblyFavoritesSearchAdapter,
   FavoritesSearchService,
 } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyFavoritesContentProvider } from './assembly-favorites-content-provider';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 describe('AssemblyFavoritesContentProvider', () => {
   beforeEach(() => {
-    const assemblyFavoritesSearchAdaperStub = {};
+    const assemblyFavoritesSearchAdapterStub = {};
     const favoritesSearchServiceStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
       translate(item) {
         return item;
       },
@@ -36,7 +36,7 @@ describe('AssemblyFavoritesContentProvider', () => {
         AssemblyFavoritesContentProvider,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: AssemblyFavoritesSearchAdaper, useFactory: () => assemblyFavoritesSearchAdaperStub },
+        { provide: AssemblyFavoritesSearchAdapter, useFactory: () => assemblyFavoritesSearchAdapterStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: FavoritesSearchService, useFactory: () => favoritesSearchServiceStub },
       ],

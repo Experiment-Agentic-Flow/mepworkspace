@@ -13,6 +13,15 @@ export class LabEqCrewDto {
     crewMembers: CrewMember[];
     isDeleted: boolean;
     lastModified: Date;
+
+    constructor() {
+      this.id = "";
+      this.databaseId = "";
+      this.code = "";
+      this.name = "";
+      this.isDeleted = false;
+      this.crewMembers = [];
+    }
 }
 
 // This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 

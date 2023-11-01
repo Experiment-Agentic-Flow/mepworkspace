@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@angular/core';
 import { forkJoin, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { UserConfig } from '../user-config/user-config';
 import { Entity } from '../util/element-model';
 import { map } from 'rxjs/operators';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
@@ -61,7 +60,7 @@ export class DiscoveryService {
         entity.id = topazEntitiy.componentId;
         entity.catalogArticleProperties = contributor.data.templateAttributes;
       }
-      if(contributor.provider === "materia"){
+      if (contributor.provider === 'materia') {
         entity.trimbnail = contributor.data.trimbnail;
       }
     });

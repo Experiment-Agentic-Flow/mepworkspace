@@ -66,7 +66,11 @@
               <span> <img [src]="getImageUrl(data)" /></span>
             </div>
             <div class="fx-flex-85">
-              <span [attr.data-test-field]="'contractorDetailsAccordianTitle' + (data + 1)">{{ t(getAccordianHeaderTranslation(data)) }}</span>
+              <span [attr.data-test-field]="'contractorDetailsAccordianTitle' + (data + 1)">
+                <h5 class="acordian-header">
+                  {{ t(getAccordianHeaderTranslation(data)) }}
+                </h5>
+                </span>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 {
   "name": "ecui-shared-units-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/units/feature/src",
   "prefix": "twineworkspace",
@@ -21,7 +22,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "style": "scss"
     }
   }

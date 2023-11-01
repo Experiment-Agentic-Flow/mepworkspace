@@ -1,4 +1,5 @@
-import { Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, PressureClass, UiStandard,
+  ReplacePressureClassRequest, UpdateStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { waitForAsync } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
@@ -11,7 +12,7 @@ describe('ManageDialogHandler', () => {
   let hvacFacade: HvacStandardsFacade;
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate(key: any) {return key},
+    translate(key: any) { return key },
     config: {
       availableLangs: ['en-GB', 'en-US'],
       defaultLang: 'en-US',
@@ -20,12 +21,11 @@ describe('ManageDialogHandler', () => {
     langChanges$: of(),
   };
   const isDialogVisible$ = new BehaviorSubject(false);
-  const isSpinnerVisible$ = new BehaviorSubject(true);
-  let manageDialogHandler : ManageDialogHandler;
+  let manageDialogHandler: ManageDialogHandler;
 
   const defaultStandards = [
-    { standardId: 'Standard 1', name: 'Standard 1' },
-    { standardId: 'Standard 2', name: 'Standard 2' },
+    { id: 'UiStandard 1', name: 'UiStandard 1' },
+    { id: 'UiStandard 2', name: 'UiStandard 2' },
   ];
 
   beforeEach(waitForAsync(() => {
@@ -33,9 +33,9 @@ describe('ManageDialogHandler', () => {
     spyOnAllFunctions(hvacFacade);
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedStandardId$ = new Observable<string>();
-    hvacFacade.standards$ = of(defaultStandards as Standard[]);
+    hvacFacade.standards$ = of(defaultStandards as UiStandard[]);
 
-    manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$, isSpinnerVisible$ );
+    manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$);
   }));
 
   it('should create', () => {
@@ -44,7 +44,7 @@ describe('ManageDialogHandler', () => {
 
   describe('constructor', () => {
     it('should initialize the data source arrays with the values obtained from the hvacfacade', () => {
-      manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$, isSpinnerVisible$ );
+      manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$);
 
       expect(manageDialogHandler).toBeTruthy();
       expect(manageDialogHandler.standardsDataSource.length).toBe(2);
@@ -53,7 +53,7 @@ describe('ManageDialogHandler', () => {
 
   describe('createEditStandardDialog', () => {
     it('should set the expected dialog parameters and show the dialog', () => {
-      const selectedStandard = defaultStandards[0] as Standard;
+      const selectedStandard = defaultStandards[0] as UiStandard;
       const expectedParameters = {
         action: 'edit',
         title: 'hvacStandards.standards.editStandardDialog.editStandard',
@@ -79,7 +79,7 @@ describe('ManageDialogHandler', () => {
       expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
       expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
 
-      const expectedList = cold('(b|)', { b: [ defaultStandards[1] ] });
+      const expectedList = cold('(b|)', { b: [defaultStandards[1]] });
       expect(actualParameters.inputField.list$).toBeObservable(expectedList);
     });
   });
@@ -114,6 +114,77 @@ describe('ManageDialogHandler', () => {
     });
   });
 
+  describe('createEditPressureDialog', () => {
+    it('should set the expected dialog parameters and show the dialog', () => {
+      const expectedParameters = {
+        action: 'edit',
+        title: 'hvacStandards.standards.pressureClass.pressureDialog.editPressure',
+        cancel: 'cancelButton',
+        submit: 'saveButton',
+        inputField: {
+          input: 'Pressure 1',
+          label: 'hvacStandards.standards.pressureClass.pressureDialog.pressureName',
+          maxLength: 128,
+          duplicateNameErrorMessage: 'hvacStandards.standards.pressureClass.pressureDialog.duplicateNameMessage',
+        }
+      };
+      const pressureClasses = [
+        { id: 'Pressure 1', name: 'Pressure 1' },
+        { id: 'Pressure 2', name: 'Pressure 2' },
+      ];
+      const selectedStandard = { ...defaultStandards[0] } as UiStandard;
+      hvacFacade.standards$ = of([selectedStandard]);
+
+      const actualParameters = manageDialogHandler.createEditPressureDialog(pressureClasses[0], selectedStandard);
+
+      expect(actualParameters.action).toBe(expectedParameters.action);
+      expect(actualParameters.title).toBe(expectedParameters.title);
+      expect(actualParameters.cancel).toBe(expectedParameters.cancel);
+      expect(actualParameters.submit).toBe(expectedParameters.submit);
+      expect(actualParameters.inputField.input).toBe(expectedParameters.inputField.input);
+      expect(actualParameters.inputField.label).toBe(expectedParameters.inputField.label);
+      expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
+      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
+      const expectedList = cold('(b|)', { b: selectedStandard.pressureClasses });
+      expect(actualParameters.inputField.list$).toBeObservable(expectedList);
+    });
+  });
+
+  describe('createAddPressureDialog', () => {
+    it('should set the expected dialog parameters and show the dialog', () => {
+      const expectedParameters = {
+        action: 'add',
+        title: 'hvacStandards.standards.pressureClass.pressureDialog.createPressure',
+        cancel: 'cancelButton',
+        submit: 'addButton',
+        inputField: {
+          input: '',
+          label: 'hvacStandards.standards.pressureClass.pressureDialog.pressureName',
+          maxLength: 128,
+          duplicateNameErrorMessage: 'hvacStandards.standards.pressureClass.pressureDialog.duplicateNameMessage',
+        }
+      };
+      const pressureClasses = [
+        { id: 'Pressure 1', name: 'Pressure 1' },
+        { id: 'Pressure 2', name: 'Pressure 2' },
+      ];
+      const selectedStandard = { ...defaultStandards[0], pressureClasses } as UiStandard;
+      hvacFacade.standards$ = of([selectedStandard]);
+
+      const actualParameters = manageDialogHandler.createAddPressureDialog(selectedStandard);
+
+      expect(actualParameters.action).toBe(expectedParameters.action);
+      expect(actualParameters.title).toBe(expectedParameters.title);
+      expect(actualParameters.cancel).toBe(expectedParameters.cancel);
+      expect(actualParameters.submit).toBe(expectedParameters.submit);
+      expect(actualParameters.inputField.input).toBe(expectedParameters.inputField.input);
+      expect(actualParameters.inputField.label).toBe(expectedParameters.inputField.label);
+      expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
+      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
+      const expectedList = cold('(b|)', { b: selectedStandard.pressureClasses });
+      expect(actualParameters.inputField.list$).toBeObservable(expectedList);
+    });
+  });
 
   describe('isSubmitButtonEnabled', () => {
     [
@@ -128,29 +199,54 @@ describe('ManageDialogHandler', () => {
     });
   });
 
-  describe('addDialogCallback', () => {
-    it('should call createStandard with the input string and call dialogHide and start the spinner', () => {
+  describe('addStandardDialogCallback', () => {
+    it('should call createStandard with the input string and call dialogHide', () => {
       const createSpy = spyOn(manageDialogHandler, 'createStandard');
       const hideSpy = spyOn(manageDialogHandler, 'dialogHide');
-      const data = { inputField: { input : ' standardName  ' } };
+      const data = { inputField: { input: ' standardName  ' } };
 
-      manageDialogHandler.addDialogCallback(data);
+      manageDialogHandler.addStandardDialogCallback(data);
 
       expect(createSpy).toHaveBeenCalledWith('standardName');
       expect(hideSpy).toHaveBeenCalledTimes(1);
-      expect(manageDialogHandler.isSpinnerVisible$.value).toBe(true);
     });
   });
 
-  describe('manageDialogCallback', () => {
+  describe('addPressureDialogCallback', () => {
+    it('should call createPressure with the input string and call dialogHide', () => {
+      const createSpy = spyOn(manageDialogHandler, 'createPressure');
+      const hideSpy = spyOn(manageDialogHandler, 'dialogHide');
+      const data = { inputField: { input: ' pressureName  ' } };
+
+      manageDialogHandler.addPressureDialogCallback(data);
+
+      expect(createSpy).toHaveBeenCalledWith('pressureName');
+      expect(hideSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('manageStandardDialogCallback', () => {
     it('should call editStandard with the input string and call dialogHide', () => {
       const editSpy = spyOn(manageDialogHandler, 'editStandard');
       const hideSpy = spyOn(manageDialogHandler, 'dialogHide');
-      const data = { inputField: { input : ' standardName  ' } };
+      const data = { inputField: { input: ' standardName  ' } };
 
-      manageDialogHandler.manageDialogCallback(data);
+      manageDialogHandler.manageStandardDialogCallback(data);
 
       expect(editSpy).toHaveBeenCalledWith('standardName');
+      expect(hideSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('editPressureDialogCallback', () => {
+    it('should call editPressure with the input string and call dialogHide', () => {
+      const editSpy = spyOn(manageDialogHandler, 'editPressure');
+      const hideSpy = spyOn(manageDialogHandler, 'dialogHide');
+      const data = { inputField: { input: ' pressureName  ' } };
+
+      manageDialogHandler.editPressureDialogCallback(data);
+
+      expect(editSpy).toHaveBeenCalledWith('pressureName');
       expect(hideSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -169,50 +265,130 @@ describe('ManageDialogHandler', () => {
   describe('getStandardsForUniqueNameCheck', () => {
     it('should return the standards from the facade and filter out the selected standard', () => {
       const standards = [
-        { standardId: 'Standard 1', name: 'Standard 1' },
-        { standardId: 'Standard 2', name: 'Standard 2' },
-        { standardId: 'Standard 3', name: 'Standard 3' },
-      ] as Standard[];
-      manageDialogHandler.selectedStandardItem = { standardId: 'Standard 2' } as Standard;
+        { id: 'UiStandard 1', name: 'UiStandard 1' },
+        { id: 'UiStandard 2', name: 'UiStandard 2' },
+        { id: 'UiStandard 3', name: 'UiStandard 3' },
+      ] as UiStandard[];
+      manageDialogHandler.selectedStandardItem = { id: 'UiStandard 2' } as UiStandard;
 
       hvacFacade.standards$ = of(standards);
 
       manageDialogHandler.getStandardsForUniqueNameCheck().subscribe((filteredStandards) => {
         expect(filteredStandards.length).toEqual(2);
-        expect(filteredStandards.find((m) => m.standardId == 'Standard 1')).toBeTruthy();
-        expect(filteredStandards.find((m) => m.standardId == 'Standard 2')).toBeFalsy();
-        expect(filteredStandards.find((m) => m.standardId == 'Standard 3')).toBeTruthy();
+        expect(filteredStandards.find((m) => m.id == 'UiStandard 1')).toBeTruthy();
+        expect(filteredStandards.find((m) => m.id == 'UiStandard 2')).toBeFalsy();
+        expect(filteredStandards.find((m) => m.id == 'UiStandard 3')).toBeTruthy();
+      });
+    });
+  });
+
+  describe('getPressuresForUniqueNameCheck', () => {
+    it('should return all pressures from the selected standard', () => {
+      const standards = [
+        { id: 'UiStandard 1', name: 'UiStandard 1', pressureClasses: [{ id: 'Pressure 1' }, { id: 'Pressure 2' }] },
+        { id: 'UiStandard 2', name: 'UiStandard 2', pressureClasses: [{ id: 'Pressure 3' }, { id: 'Pressure 4' }] },
+        { id: 'UiStandard 3', name: 'UiStandard 3', pressureClasses: [{ id: 'Pressure 5' }, { id: 'Pressure 6' }] },
+      ] as UiStandard[];
+      manageDialogHandler.selectedStandardItem = { id: 'UiStandard 2' } as UiStandard;
+
+      hvacFacade.standards$ = of(standards);
+
+      manageDialogHandler.getPressuresForUniqueNameCheck().subscribe((pressures) => {
+        expect(pressures.length).toEqual(2);
+        expect(pressures.find((m) => m.id == 'Pressure 3')).toBeTruthy();
+        expect(pressures.find((m) => m.id == 'Pressure 4')).toBeTruthy();
+        expect(pressures.find((m) => m.id == 'Pressure 5')).toBeFalsy();
       });
     });
   });
 
   describe('createStandard', () => {
-    it('should call createStandard on the facade with the standardId and a CreateStandardRequest', () => {
+    const standardId = 'standardId';
+    const shopId = 'Dummy shop id';
+    const standardName = 'standardName';
+    const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
+    const projectId = "Dummy project id";
+    [
+      {
+        projectId: projectId,
+        standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses, projectId },
+        request: { name: standardName, shopId: shopId, projectId: projectId }
+      },
+      {
+        projectId: null,
+        standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses },
+        request: { name: standardName, shopId: shopId }
+      },
+
+    ].forEach((testCase) =>
+      it('should call createStandard on the facade with the standardId and a CreateStandardRequest', () => {
+        hvacFacade.selectedProjectId$ = of(testCase.projectId);
+        hvacFacade.selectedShopId$ = of(shopId);
+
+        const request: CreateStandardRequest = testCase.request; // The pressure classes are not available when a standard is created
+
+        manageDialogHandler.standardsDataSource = [testCase.standardDataSource];
+
+        manageDialogHandler.createStandard(standardName);
+
+        expect(hvacFacade.createStandard).toHaveBeenCalledWith(request);
+      }));
+
+
+
+  });
+
+  describe('createPressure', () => {
+    it('should call createPressure on the facade with the pressureId and a CreatePressureRequest', () => {
+      const pressureClassName = 'pressureClassName';
       const standardId = 'standardId';
       const standardName = 'standardName';
-      const pressureClasses = [{name: 'pressureClass', pressureClassId: 'pressureClassId'}];
-      const request = { name: standardName }; // The pressure classes are not available when a standard is created
+      manageDialogHandler.selectedStandardItem = { id: standardId } as UiStandard;
+      const request = { name: pressureClassName, standardId };
 
-      manageDialogHandler.standardsDataSource = [{standardId, name: standardName, pressureClasses: pressureClasses}];
+      manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName }] as UiStandard[];
 
-      manageDialogHandler.createStandard(standardName);
+      manageDialogHandler.createPressure(pressureClassName);
 
-      expect(hvacFacade.createStandard).toHaveBeenCalledWith(request);
+      expect(hvacFacade.createPressureClass).toHaveBeenCalledWith(request);
     });
   });
 
+
   describe('editStandard', () => {
-    it('should call editStandard on the facade with the standardId and a standardReplaceRequest', () => {
+    [
+      { projectId: 'Dummy projectId' },
+      { projectId: null },
+    ].forEach((testCase) =>
+    it('should call editStandard on the facade with the standardId and a UpdateStandard', () => {
       const standardId = 'standardId';
       const standardName = 'standardName';
-      const pressureClasses = [{name: 'pressureClass', pressureClassId: 'pressureClassId'}];
-      const request: UpdateStandardRequest = { name: standardName, pressureClasses: pressureClasses };
-      manageDialogHandler.selectedStandardItem = { standardId: standardId } as Standard;
-      manageDialogHandler.standardsDataSource = [{standardId, name: standardName, pressureClasses: pressureClasses}];
+      const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
+      const updateStandardModel: UpdateStandard = { name: standardName, projectId: testCase.projectId, pressureClasses: pressureClasses };
+      hvacFacade.selectedProjectId$ = of(testCase.projectId);
+
+      manageDialogHandler.selectedStandardItem = { id: standardId } as UiStandard;
+      manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: pressureClasses }];
 
       manageDialogHandler.editStandard(standardName);
 
-      expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, request);
+      expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, updateStandardModel);
+    }));
+  });
+
+  describe('editPressure', () => {
+    it('should call editPressure on the facade with the pressureId and a pressureReplaceRequest', () => {
+      const pressureClassName = 'pressureClassName';
+      const pressureClassId = 'pressureClassId';
+      const standardId = 'standardId';
+      const standardName = 'standardName';
+      const request: ReplacePressureClassRequest = { name: pressureClassName };
+      manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: [{ id: pressureClassId, name: pressureClassName }] }] as UiStandard[];
+      manageDialogHandler.selectedPressureClassItem = { id: pressureClassId } as PressureClass;
+
+      manageDialogHandler.editPressure(pressureClassName);
+
+      expect(hvacFacade.editPressureClass).toHaveBeenCalledWith(pressureClassId, request);
     });
   });
 });

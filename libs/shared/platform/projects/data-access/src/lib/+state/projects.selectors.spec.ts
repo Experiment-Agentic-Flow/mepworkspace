@@ -1,6 +1,7 @@
 import { projectsQuery } from './projects.selectors';
 import { ProjectsState } from './projects.reducer';
-import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { AddressResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { FSObject } from 'trimble-connect-sdk';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -12,6 +13,13 @@ describe('Projects Selectors', () => {
     { id: 'test2', name: 'Project 2' },
   ];
 
+  const address = {
+    address: 'address',
+    city: 'city',
+    country: 'country',
+    postalCode: 'postalCode'
+  } as AddressResponse;
+
   beforeEach(() => {
     storeState = {
       projects: {
@@ -21,6 +29,8 @@ describe('Projects Selectors', () => {
         connectLicenseId: '',
         selectedProjectUsers: undefined,
         selectedProject: undefined,
+        filesAndFolders: [],
+        address: undefined
       },
     };
   });
@@ -42,6 +52,20 @@ describe('Projects Selectors', () => {
     expect(result).toEqual('test');
   });
 
+  it('getFilesAndFolders should return the files and folders for the current project', () => {
+    storeState.projects.filesAndFolders = [
+      { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+      { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+    ] as FSObject[];
+
+    const result = projectsQuery.getFilesAndFolders(storeState);
+
+    expect(result).toEqual([
+      { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+      { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+    ]);
+  });
+
   it('getConnectLicenseId should return the current connect License Id', () => {
     storeState.projects.connectLicenseId = '123456';
     const result = projectsQuery.getConnectLicenseId(storeState);
@@ -58,5 +82,12 @@ describe('Projects Selectors', () => {
     storeState.projects.selectedProjectUsers = <any>['asdf'];
     const result = projectsQuery.getSelectedProjectUsers(storeState);
     expect(result).toEqual(<any>['asdf']);
+  });
+
+  it('getAddress should return the current address', () => {
+    storeState.projects.address = address;
+
+    const result = projectsQuery.getAddress(storeState);
+    expect(result).toEqual(address);
   });
 });

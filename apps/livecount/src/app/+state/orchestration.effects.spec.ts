@@ -21,6 +21,7 @@ import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -31,32 +32,33 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
 
-describe('Orchestration effects', () => {
-  let actions$: Observable<any> = <any>{};
+describe('OrchestrationEffects', () => {
+  let actions$: Observable<any>;
   let estimatesFacade: EstimatesFacade;
+  let licenseFacade: LicenseFacade;
+  let orchestrationFacade: OrchestrationFacade;
 
   beforeEach(() => {
+    actions$ = undefined;
+
     estimatesFacade = MockService(EstimatesFacade);
 
-    const licenseFacadeStub: LicenseFacade = <any>{
-      get featureFlagData$() {
-        return EMPTY;
-      },
-    };
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: EMPTY,
+      license$: of(undefined),
+    });
 
-    const orchestrationFacadeStub: OrchestrationFacade = <any>{
-      get actionsWithFeatureFlag$() {
-        return EMPTY;
-      },
-    };
+    orchestrationFacade = MockService(OrchestrationFacade, {
+      actionsWithFeatureFlag$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         OrchestrationEffects,
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: OrchestrationFacade, useValue: orchestrationFacade },
         provideMockActions(() => actions$),
       ],
     });
@@ -69,7 +71,7 @@ describe('Orchestration effects', () => {
   describe('loadSettings$', () => {
     it('should dispatch LoadCompanySettings action on loadInitialFeatureFlagsSuccess', () => {
       actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess });
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSettings$).toBeObservable(hot('a', { a: loadApplicationSettings() }));
     });
@@ -77,7 +79,7 @@ describe('Orchestration effects', () => {
 
   describe('clearCompanySettings$', () => {
     it('should dispatch ClearCompanySettings on loadLicenseSuccess action', () => {
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
       actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess });
       expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: clearApplicationSettings() }));
     });
@@ -85,24 +87,26 @@ describe('Orchestration effects', () => {
 
   describe('companySettingsLoadedOrSaved$', () => {
     it('should dispatch LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsLoaded action', () => {
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      licenseFacade.license$ = of({ accountId: 'test-customer-id' } as TrimbleLicense);
 
       const region = 'UK';
       actions$ = hot('a', {
         a: loadApplicationSettingsSuccess({ applicationSettings: { region } as ApplicationSettings }),
       });
 
+      const subject = TestBed.inject(OrchestrationEffects);
+
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
-          b: LicenseActions.loadFeatureFlagsByGroup({ region }),
+          b: LicenseActions.loadFeatureFlagsByGroups({ groups: [region, 'test-customer-id'] }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
     });
 
     it('should dispatch LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       const region = 'UK';
       actions$ = hot('a', {
@@ -112,7 +116,7 @@ describe('Orchestration effects', () => {
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
-          b: LicenseActions.loadFeatureFlagsByGroup({ region }),
+          b: LicenseActions.loadFeatureFlagsByGroups({ groups: [region, undefined] }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
@@ -121,7 +125,7 @@ describe('Orchestration effects', () => {
 
   describe('selectRegion$', () => {
     it('should dispatch navigateToRegion action on SelectRegionForCompanySettings', () => {
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
       const settings: ApplicationSettings = {} as ApplicationSettings;
       actions$ = hot('a', { a: selectRegionForApplicationSettings({ applicationSettings: settings }) });
       expect(subject.selectRegion$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToRegion() }));
@@ -130,7 +134,7 @@ describe('Orchestration effects', () => {
 
   describe('updateCompanySettingsLoading$', () => {
     it('should dispatch UpdateCompanySettingsLoading action on navigateToHome', () => {
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
       actions$ = hot('a', { a: OrchestrationActions.navigateToHome });
       expect(subject.updateCompanySettingsLoading$).toBeObservable(
         hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
@@ -144,7 +148,7 @@ describe('Orchestration effects', () => {
         a: OrchestrationActions.loginAndCustomerSetupDone(),
       });
 
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loginAndCustomerSetupDone$).toBeObservable(
         hot('a', {
@@ -156,7 +160,7 @@ describe('Orchestration effects', () => {
 
   it('should dispatch checkNextActionWithFeatureFlag on doWorkBehindFeatureFlag action', () => {
     actions$ = hot('a', { a: OrchestrationActions.doWorkBehindFeatureFlag() });
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const subject = TestBed.inject(OrchestrationEffects);
 
     expect(subject.doWorkBehindFeatureFlag$).toBeObservable(
       hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
@@ -167,14 +171,13 @@ describe('Orchestration effects', () => {
     it('should dispatch executeActionWithFeatureFlag on checkNextActionWithFeatureFlag action when an action with feature flag is not executed', () => {
       actions$ = hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() });
 
-      const orchestrationFacade: OrchestrationFacade = TestBed.inject(OrchestrationFacade);
       const actionWithFeatureFlag: ActionWithFeatureFlag = {
         action: <any>{},
         flag: 'Flag',
         isExecuted: false,
       };
-      spyOnProperty(orchestrationFacade, 'actionsWithFeatureFlag$').and.returnValue(of([actionWithFeatureFlag]));
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      orchestrationFacade.actionsWithFeatureFlag$ = of([actionWithFeatureFlag]);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.handleWorkBehindFeatureFlag$).toBeObservable(
         hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) })
@@ -184,7 +187,6 @@ describe('Orchestration effects', () => {
     it('should dispatch workBehindFeatureFlagDone on checkNextActionWithFeatureFlag action when all actions with feature flag are executed', () => {
       actions$ = hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() });
 
-      const orchestrationFacade: OrchestrationFacade = TestBed.inject(OrchestrationFacade);
       const actionsWithFeatureFlag: ActionWithFeatureFlag[] = [
         {
           action: <any>{},
@@ -197,8 +199,8 @@ describe('Orchestration effects', () => {
           isExecuted: true,
         },
       ];
-      spyOnProperty(orchestrationFacade, 'actionsWithFeatureFlag$').and.returnValue(of(actionsWithFeatureFlag));
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      orchestrationFacade.actionsWithFeatureFlag$ = of(actionsWithFeatureFlag);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.handleWorkBehindFeatureFlag$).toBeObservable(
         hot('a', { a: OrchestrationActions.workBehindFeatureFlagDone() })
@@ -213,13 +215,11 @@ describe('Orchestration effects', () => {
         flag: 'Test_Flag',
         isExecuted: true,
       };
-
       actions$ = hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) });
 
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of(<any>{ Test_Flag: true });
 
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: true }));
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.executeActionBehindFeatureFlag$).toBeObservable(hot('a', { a: <any>{} }));
     });
@@ -233,10 +233,9 @@ describe('Orchestration effects', () => {
 
       actions$ = hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) });
 
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: false }));
+      licenseFacade.featureFlagData$ = of(<any>{ Test_Flag: false });
 
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.executeActionBehindFeatureFlag$).toBeObservable(
         hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
@@ -250,7 +249,7 @@ describe('Orchestration effects', () => {
         a: SymbolPointsActions.loadSymbolPointsSuccess,
       });
 
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSymbolPoints$).toBeObservable(
         hot('a', {
@@ -264,7 +263,7 @@ describe('Orchestration effects', () => {
         a: SymbolPointsActions.loadSymbolPointsFailure,
       });
 
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSymbolPoints$).toBeObservable(
         hot('a', {
@@ -280,7 +279,7 @@ describe('Orchestration effects', () => {
         a: SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
       });
 
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSelectedSymbolPointIds$).toBeObservable(
         hot('a', {
@@ -294,7 +293,7 @@ describe('Orchestration effects', () => {
         a: SymbolPointsActions.loadSelectedSymbolPointIdsFailure,
       });
 
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSelectedSymbolPointIds$).toBeObservable(
         hot('a', {
@@ -310,7 +309,7 @@ describe('Orchestration effects', () => {
         a: OrchestrationActions.workBehindFeatureFlagDone(),
       });
 
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.workBehindFeatureFlagDone$).toBeObservable(
         hot('a', {
@@ -326,7 +325,7 @@ describe('Orchestration effects', () => {
         a: OrchestrationActions.loginAndCustomerSetupDone(),
       });
 
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loginAndCustomerSetupDone$).toBeObservable(
         hot('a', {

@@ -24,10 +24,14 @@ export class HttpInterceptService implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
     const skipIntercept = request.headers?.has('skipIntercept');
+    // Azure Blob Storage API requires that no "Authorization" be present
+    const noAuthorization = request.headers?.has('noAuthorization');
     const currentLang = this.translocoService.getActiveLang();
     const authToken = `Bearer ${this.token}`;
 
-    if (skipIntercept) {
+    if (noAuthorization) {
+      finalRequest = request.clone({ headers: request.headers.delete('noAuthorization').delete('Authorization') });
+    } else if (skipIntercept) {
       finalRequest = request.clone({ headers: request.headers.delete('skipIntercept', 'true') });
     } else if (this.token) {
       finalRequest = request.clone({

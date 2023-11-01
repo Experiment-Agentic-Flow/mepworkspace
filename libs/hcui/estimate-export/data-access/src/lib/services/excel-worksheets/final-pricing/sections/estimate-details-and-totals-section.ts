@@ -16,9 +16,15 @@ export class EstimateDetailsAndTotalsSection {
   
   getData(closeoutState: CloseoutState, estimate: Estimate) {   
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
-    const totalLabourHours =
-      closeoutState.labor.totalHours +
-      closeoutState.breakdown.totalLaborHours -
+    const projectSubTotal = 
+      finalPricingState.materialPricing.total +
+      finalPricingState.laborPricing.total +
+      finalPricingState.rentalEquipmentPricing.total +
+      finalPricingState.generalExpensePricing.total +
+      finalPricingState.subContractorsPricing.total;
+    const totalDirectLaborHours =
+      closeoutState.labor.directLaborTotalHours + 
+      closeoutState.breakdown.totalLaborHours - 
       closeoutState.breakdown.unfactoredLaborHours;
     const language = this.translocoService.getActiveLang(); 
     const data: FinalPricingSheetTemplate = {
@@ -42,6 +48,21 @@ export class EstimateDetailsAndTotalsSection {
         cellValue: new Date().toLocaleDateString(language),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.exportDate'),
       },
+      companyName: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.companyName'),
+      },
+      companyContact: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.companyContact'),
+      },
+      clientCompany: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.clientCompany'),
+      },
+      clientCompanyContact: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.clientCompanyContact'),
+      },
+      workDescription: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.workDescription'),
+      },
       contentLanguage: {
         cellValue: estimate.contentLanguage,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.contentLanguage'),
@@ -56,8 +77,18 @@ export class EstimateDetailsAndTotalsSection {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.measurementUnits'),
         removableRowForRegion: ['UK', 'CH'],
       },
+      globalFinalMarkupsAndTotal: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.globalFinalMarkupsAndTotal'),
+      },
+      projectSubTotal: {
+        cellValue: this.translocoLocaleService.localizeNumber(projectSubTotal, 'decimal', undefined, {
+          minimumFractionDigits: 2 
+        }),
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.projectSubTotal') +
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+      },
       totalLabourHours: {
-        cellValue: this.translocoLocaleService.localizeNumber(totalLabourHours, 'decimal', undefined, {
+        cellValue: this.translocoLocaleService.localizeNumber(totalDirectLaborHours, 'decimal', undefined, {
           minimumFractionDigits: 3,
           maximumFractionDigits: 3,
         }),

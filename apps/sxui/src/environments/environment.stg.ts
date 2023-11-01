@@ -12,6 +12,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
@@ -21,6 +22,8 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
+  jobContentUrl: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/fileuploads/v1',
+  modelItemUrl: 'https://cloud.stage.api.trimblecloud.com/supplychain/modellineitem/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
@@ -47,6 +50,14 @@ export const environment: IEnvironment = {
   requestSupplierToName: 'Supplier To Name',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
-  }
+    useLicenseV4: LicenseV4Using.Off,
+    isProjectAddressVisible: true,
+    showDistributorStock: true,
+    showCurrencySymbol: true,
+    showVendorCode: true,
+  },
+  relationshipsManagerUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
+  distributorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
+  contractorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor',
+  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
 };

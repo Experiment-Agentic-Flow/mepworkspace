@@ -1,0 +1,12 @@
+{
+  "dimensionsComponent": {
+    "dimensions": "Masse"
+  },
+  "toolbarComponent": {
+    "dimensions": "Dimensions",
+    "takeoff": "Takeoff"
+  },
+  "dimensionRowComponment": {
+    "minMaxError": "{{shortName}} muss zwischen {{minValue}} und {{maxValue}}"
+  }
+}

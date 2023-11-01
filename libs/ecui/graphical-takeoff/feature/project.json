@@ -1,5 +1,6 @@
 {
   "name": "ecui-graphical-takeoff-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/ecui/graphical-takeoff/feature/src",
   "prefix": "hcworkspace",

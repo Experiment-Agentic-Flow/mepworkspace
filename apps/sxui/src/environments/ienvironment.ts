@@ -12,6 +12,7 @@ export interface IEnvironment {
   readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly connectLicensesURI: string;
+  readonly profilesURI: string;
   readonly connectURI: string;
   readonly consumerKey: string;
   readonly contentPricingSignalrURI: string;
@@ -21,12 +22,17 @@ export interface IEnvironment {
   readonly distributorPricingURI: string;
   readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
+  readonly jobContentUrl: string;
+  readonly modelItemUrl: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
   readonly licenseURIv4: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly logRocketKey: string;
+  readonly relationshipsManagerUrl: string;
+  readonly distributorServiceUrl: string;
+  readonly contractorServiceUrl: string;
   readonly procurementOrderURI: string;
   readonly contractorIntegrationURI: string;
   readonly productId: string;
@@ -44,6 +50,7 @@ export interface IEnvironment {
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
   readonly features: IEnvironmentFeatures;
+  readonly topazDiscoveryURI: string,
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -58,6 +65,7 @@ export class IEnvironmentTest implements IEnvironment {
   authorizationURI = null;
   clientIdQ = null;
   connectLicensesURI = null;
+  profilesURI = null;
   connectURI = null;
   consumerKey = null;
   contentProcurementManagerURI = null;
@@ -67,6 +75,8 @@ export class IEnvironmentTest implements IEnvironment {
   distributorPricingURI = null;
   extendedProjectsURI = null;
   featureFlagURI = null;
+  jobContentUrl = null;
+  modelItemUrl = null;
   licenseFeatures = null;
   licenseURI = null;
   licenseURIv4 = null;
@@ -77,6 +87,9 @@ export class IEnvironmentTest implements IEnvironment {
   contractorIntegrationURI = null;
   productId = null;
   production = null;
+  relationshipsManagerUrl = null;
+  distributorServiceUrl = null;
+  contractorServiceUrl = null;
   redirectUrl = null;
   regionLocales = null;
   showToasts = null;
@@ -90,9 +103,14 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierToAddress = null;
   requestSupplierToName = null;
   features = null;
+  topazDiscoveryURI = null;
 }
 
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
-  useLicenseV4: LicenseV4Using
+  useLicenseV4: LicenseV4Using;
+  isProjectAddressVisible: boolean;
+  showDistributorStock: boolean;
+  showCurrencySymbol: boolean;
+  showVendorCode: boolean;
 }

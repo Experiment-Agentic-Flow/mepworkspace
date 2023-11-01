@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { ItemManagerService } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -7,7 +7,7 @@ import { switchMap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
-export class MyContentGuard implements CanActivate, CanActivateChild {
+export class MyContentGuard  {
   constructor(private itemManagerService: ItemManagerService, private router: Router) {}
 
   buildTree(url: string): Observable<UrlTree> {

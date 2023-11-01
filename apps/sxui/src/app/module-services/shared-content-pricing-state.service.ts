@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/content/distributor/pricing/feature';
@@ -12,31 +12,38 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 export class SharedContentPricingStateService extends StateService {
   startingBreadcrumb$: Observable<Breadcrumb[]>;
   sessionToken$: Observable<SessionToken>;
-  featureDevBreadcrumbs$: Observable<boolean>;
+  isDistributorStockVisible$: Observable<boolean>;
+  isCurrencySymbolVisible$: Observable<boolean>;
+  isAlternatesVisible$: Observable<boolean>;
 
   pricingRoute = '/pricing';
   priceResultsRoute = '/pricing/pricing-results';
   menuType = 'Home';
 
-  constructor(mepAuthenticateFacade: MepAuthenticateFacade, private licenseFacade: LicenseFacade, private projectsFacade: SxuiProjectsFacade) {
+  constructor(
+    mepAuthenticateFacade: MepAuthenticateFacade,
+    private licenseFacade: LicenseFacade,
+    private projectsFacade: SxuiProjectsFacade
+  ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
     //startingBreadcrumb will be required change in the upcoming stories
-    this.startingBreadcrumb$ = this.projectsFacade.selectedBom$.pipe(
-      map((selectedBom) => {
+    this.startingBreadcrumb$ = this.projectsFacade.bom$.pipe(
+      map((bom) => {
         return [
           {
             id: 'bom',
             name: 'Bom',
-            path: `/bom/${selectedBom.id}`
-          }
-        ]
+            path: `/bom/${bom.id}`,
+          },
+        ];
       })
     );
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
+    this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
+    this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
+
+    this.isAlternatesVisible$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
   }
 }

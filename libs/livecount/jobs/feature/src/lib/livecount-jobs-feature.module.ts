@@ -1,20 +1,31 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { JobsComponent } from './containers/jobs/jobs.component';
-import {
-  HcuiEstimatesFeatureModule,
-  EstimatesResolverService,
-  UserResolverService,
-} from '@hcworkspace/hcui/estimates/feature';
-import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-selector.component';
-import { DxPopupModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { Route, RouterModule } from '@angular/router';
-import { CopyJobComponent } from './components/copy-job/copy-job.component';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Route, RouterModule } from '@angular/router';
+import {
+  ESTIMATES_FEATURE_KEY,
+  EstimatesEffects,
+  SharedEstimatesDataAccessModule,
+  initialState,
+  reducer,
+} from '@hcworkspace/shared/estimating/estimates/data-access';
+import {
+  SharedEstimatingEstimatesFeatureModule,
+} from '@hcworkspace/shared/estimating/estimates/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { DxPopupModule } from 'devextreme-angular';
+import { CopyJobComponent } from './components/copy-job/copy-job.component';
+import { ManageJobComponent } from './components/manage-job/manage-job.component';
+import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-selector.component';
+import { JobsComponent } from './containers/jobs/jobs.component';
+import { JobsResolverService } from './services/jobs-resolver.service';
+import { featureScopeFactory } from './transloco.scope';
 
 export const jobsRoutes: Route[] = [
   {
@@ -27,26 +38,37 @@ export const jobsRoutes: Route[] = [
       },
     ],
     resolve: {
-      EstimatesResolverService,
-      user: UserResolverService,
+      JobsResolverService,
     },
   },
 ];
 
 @NgModule({
   imports: [
-    FormsModule,
-    ReactiveFormsModule,
     CommonModule,
-    DxPopupModule,
-    RouterModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
+    FormsModule,
+    ReactiveFormsModule,
+    DxPopupModule,
+    RouterModule,
     NgSelectModule,
-    HcuiEstimatesFeatureModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedEstimatesDataAccessModule,
+    SharedEstimatingEstimatesFeatureModule,
+    StoreModule.forFeature(ESTIMATES_FEATURE_KEY, reducer, { initialState: initialState }),
+    EffectsModule.forFeature([EstimatesEffects]),
   ],
-  declarations: [JobsComponent, SubJobSelectorComponent, CopyJobComponent],
+  declarations: [JobsComponent, SubJobSelectorComponent, CopyJobComponent, ManageJobComponent],
   exports: [RouterModule, JobsComponent, SubJobSelectorComponent],
+  providers: [
+    JobsResolverService,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class LivecountJobsFeatureModule {}

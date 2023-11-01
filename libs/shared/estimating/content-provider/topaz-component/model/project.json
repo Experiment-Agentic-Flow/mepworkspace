@@ -1,5 +1,6 @@
 {
   "name": "shared-estimating-content-provider-topaz-component-model",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/content-provider/topaz-component/model/src",
   "prefix": "mep",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/shared/estimating/content-provider/topaz-component/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/content-provider/topaz-component/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-content-provider-topaz-component-model"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-topaz-component-model"]
     }
   },
   "generators": {

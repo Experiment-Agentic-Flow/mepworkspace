@@ -1,25 +1,28 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { CanvasComponent, ToolbarComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
   CanvasCommand,
   COMMAND,
+  ManualAlignStep,
   TOOL_CATEGORY,
   TOOL_TYPE,
-} from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/annotations/feature';
-import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
+import { ToolsProvider } from '../../services/tools.provider';
 import { CompareDrawingsComponent } from './compare-drawings.component';
 
 describe('CompareDrawingsComponent', () => {
@@ -81,8 +84,8 @@ describe('CompareDrawingsComponent', () => {
         CompareDrawingsComponent,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
-        MockComponent(DrawingViewToolbarComponent),
-        MockComponent(ToolbarComponent),
+        MockComponent(CanvasNavigationToolbarComponent),
+        MockComponent(CanvasToolbarComponent),
       ],
       providers: [
         DrawingCompareSnackbarService,
@@ -100,6 +103,7 @@ describe('CompareDrawingsComponent', () => {
 
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();
+    annotationsFacade.isDrawingAlignError$ = of(false);
     fixture = TestBed.createComponent(CompareDrawingsComponent);
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
@@ -293,7 +297,14 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
-        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, { a: 1, b: -0, c: -0, d: 1, tx: 0, ty: 0 });
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, {
+          a: 1,
+          b: -0,
+          c: -0,
+          d: 1,
+          tx: 0,
+          ty: 0,
+        });
         expect(component.currentMatrix).toEqual({ a: 1, b: -0, c: -0, d: 1, tx: 0, ty: 0 });
       });
 
@@ -360,6 +371,29 @@ describe('CompareDrawingsComponent', () => {
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
       });
+    });
+
+    it('should NOT display a snackbar if isDrawingAlignError is true', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(canvasManager, 'loadDrawingsForCompare');
+
+      const returnedMatrix = {};
+
+      const drawingCompareConfig = <any>{
+        originalDrawing: { id: '123456' },
+        revisedDrawing: { id: '5779877' },
+      };
+
+      annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
+      annotationsFacade.isDrawingAlignError$ = of(true);
+      component.drawingCompareConfig = drawingCompareConfig;
+      component.drawingCompareMode = DrawingCompareMode.auto;
+
+      component.ngOnInit();
+
+      expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
+      expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
     });
 
     it('should call automaticallyAlignDrawing on annotationsFacade', () => {
@@ -521,40 +555,31 @@ describe('CompareDrawingsComponent', () => {
   });
 
   describe('onToolSelected', () => {
-    it('should call undo on the canvas manager if command is undo set the activeCommand on tool selection', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+    it('should call undo in canvas manager if undo command is provided', () => {
       spyOn(canvasManager, 'undo');
       const command = <any>{ id: 'undo123', executeImmediately: true, command: COMMAND.undo };
       component.activeCommand = null;
 
       component.onToolSelected(command);
 
-      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
       expect(canvasManager.undo).toHaveBeenCalled();
       expect(component.activeCommand).toBeNull();
     });
 
     it('should set the activeCommand on tool selection', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
 
       component.onToolSelected(command);
 
-      expect(addCanvasCommandSpy).toHaveBeenCalled();
       expect(component.activeCommand).toEqual(command);
     });
 
     it('should do nothing if the command is falsy', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const oldActiveCommand = <any>{ executeImmediately: true };
       component.activeCommand = oldActiveCommand;
 
       component.onToolSelected(null);
 
-      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
       expect(component.activeCommand).toEqual(oldActiveCommand);
     });
   });
@@ -776,6 +801,19 @@ describe('CompareDrawingsComponent', () => {
 
       expect(annotationsFacade.manuallyAlignDrawings).toHaveBeenCalledWith(result);
     });
+
+    it('should call canvasManager.endRun after manuallyAlignDrawing', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'manuallyAlignDrawings');
+      spyOn(canvasManager, 'endRun');
+
+      component.manualAlignStep1Annotations = [<any>{ left: 10, top: 5 }, <any>{ left: 500, top: 200 }];
+      component.manualAlignStep2Annotations = [<any>{ left: 56, top: 25 }, <any>{ left: 700, top: 600 }];
+
+      component.onManualAlignmentComplete();
+
+      expect(annotationsFacade.manuallyAlignDrawings).toHaveBeenCalledBefore(canvasManager.endRun);
+    });
   });
 
   describe('onCopyAllAnnotations()', () => {
@@ -830,10 +868,12 @@ describe('CompareDrawingsComponent', () => {
           initialDrawingPath: 'http://test_original_imagePath',
           initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           initialDrawingColor: '#A10000',
+          initialDrawingTransparency: 0,
           revisedDrawingId: 'rev_5678',
           revisedDrawingPath: 'http://test_revised_imagePath',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
+          revisedDrawingTransparency: 35,
         };
 
         expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
@@ -890,10 +930,12 @@ describe('CompareDrawingsComponent', () => {
               initialDrawingPath: 'http://test_original_imagePath',
               initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
               initialDrawingColor: '#A10000',
+              initialDrawingTransparency: 0,
               revisedDrawingId: 'rev_5678',
               revisedDrawingPath: 'http://test_revised_imagePath',
               revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
               revisedDrawingColor: '#012394',
+              revisedDrawingTransparency: 35,
             };
 
             expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1006,10 +1048,12 @@ describe('CompareDrawingsComponent', () => {
             initialDrawingPath: 'http://test_original_pngPath',
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             initialDrawingColor: '#A10000',
+            initialDrawingTransparency: 0,
             revisedDrawingId: 'rev_5678',
             revisedDrawingPath: 'http://test_revised_pngPath',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
+            revisedDrawingTransparency: 35,
           };
 
           expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
@@ -1289,10 +1333,12 @@ describe('CompareDrawingsComponent', () => {
           initialDrawingPath: 'Original_Test_Path',
           initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           initialDrawingColor: '#A10000',
+          initialDrawingTransparency: 0,
           revisedDrawingId: '5779877',
           revisedDrawingPath: 'Revised_Test_path',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
+          revisedDrawingTransparency: 35,
         };
 
         expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
@@ -1341,10 +1387,12 @@ describe('CompareDrawingsComponent', () => {
             initialDrawingPath: 'Original_Test_Path',
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             initialDrawingColor: '#A10000',
+            initialDrawingTransparency: 0,
             revisedDrawingId: '5779877',
             revisedDrawingPath: 'Revised_Test_path',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
+            revisedDrawingTransparency: 35,
           };
 
           expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1400,10 +1448,12 @@ describe('CompareDrawingsComponent', () => {
             initialDrawingPath: 'Original_Test_Path',
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             initialDrawingColor: '#A10000',
+            initialDrawingTransparency: 0,
             revisedDrawingId: '5779877',
             revisedDrawingPath: 'Revised_Test_path',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
+            revisedDrawingTransparency: 35,
           };
 
           expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1456,10 +1506,12 @@ describe('CompareDrawingsComponent', () => {
           initialDrawingPath: 'PNG_Path_Original',
           initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           initialDrawingColor: '#A10000',
+          initialDrawingTransparency: 0,
           revisedDrawingId: '5779877',
           revisedDrawingPath: 'PNG_Path_Revised',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
+          revisedDrawingTransparency: 35,
         };
 
         expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);

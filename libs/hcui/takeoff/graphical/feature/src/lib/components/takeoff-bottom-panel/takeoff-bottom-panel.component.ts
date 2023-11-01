@@ -1,17 +1,14 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
-  TakeoffAddItemComponentReadyEventArgs,
-  TakeoffAddItemMeasureTypeEventArgs,
-  TakeoffAddItemQuantityClearedEventArgs,
   TakeoffAuditTrailComponent,
-  TakeoffCommittedEventArgs,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-bottom-panel',
@@ -19,18 +16,29 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
   styleUrls: ['./takeoff-bottom-panel.component.scss'],
 })
 export class TakeoffBottomPanelComponent {
-  constructor(stateService: StateService, sharedTakeoffFacade: SharedTakeoffFacade) {
-    stateService.featureDevRefactorTakeoff$
-      .pipe(take(1))
-      .subscribe((featureDevRefactorTakeoff) => (this.featureDevRefactorTakeoff = featureDevRefactorTakeoff));
+  @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
 
-    stateService.featureDevRefactorAssemblyTakeoff$
-      .pipe(take(1))
-      .subscribe(
-        (featureDevRefactorAssemblyTakeoff) =>
-          (this.featureDevRefactorAssemblyTakeoff = featureDevRefactorAssemblyTakeoff)
-      );
+  @Input() activePanel: TakeoffBottomPanelType;
+  @Input() isPanelOpen = true;
+  @Input() isQuantityReadOnly: boolean;
 
+  @Output() close = new EventEmitter<boolean>();
+  @Output() removeRowFromAuditTrail = new EventEmitter<any>();
+  @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
+  @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
+
+  @Output() linkAnnotationChanged = new EventEmitter<{
+    isOpen: boolean;
+    lineItem: EstimateLineItem;
+    isAnnotationDetailsPanelVisible: boolean;
+  }>();
+
+  auditTrailGridStoreKey = 'graphical-audit-trail-grid';
+  customItemGridStoreKey = 'graphical-custom-item-grid';
+
+  isAutoFittingsEnabled$: Observable<boolean>;
+
+  constructor(stateService: StateService, coreTakeoffFacade: CoreTakeoffFacade) {
     const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
       withLatestFrom(stateService.selectedEstimateId$),
       map(([drawingId, estimateId]) => {
@@ -41,51 +49,13 @@ export class TakeoffBottomPanelComponent {
     this.isAutoFittingsEnabled$ = combineLatest([
       stateService.featureAutomaticFittings$,
       isDrawingSelected$,
-      sharedTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
+      coreTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
     ]).pipe(
       map(([isAutoFittingsFeatureEnabled, isDrawingSelected, isLengthMeasure]) => {
         return isAutoFittingsFeatureEnabled && isDrawingSelected && isLengthMeasure;
       })
     );
-
-    stateService.featureDevRefactorCustomTakeoff$
-      .pipe(take(1))
-      .subscribe(
-        (featureDevRefactorCustomTakeoff) =>
-          (this.featureDevRefactorCustomTakeoff = featureDevRefactorCustomTakeoff)
-    );
   }
-
-  @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
-
-  @Input() activePanel: TakeoffBottomPanelType;
-  @Input() isPanelOpen = true;
-  @Input() isQuantityReadOnly: boolean;
-
-  //Align add takeoff item
-  @Input() annotationGroupId: string;
-
-  @Output() close = new EventEmitter<boolean>();
-  @Output() removeRowFromAuditTrail = new EventEmitter<any>();
-  @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
-  @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
-
-  @Output() linkAnnotationChanged = new EventEmitter<{ isOpen: boolean; lineItemId: string }>();
-
-  @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
-  @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
-  @Output() takeoffMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
-  @Output() takeoffQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
-  @Output() takeoffCommitted = new EventEmitter<TakeoffCommittedEventArgs>();
-  @Output() takeoffCancelled = new EventEmitter();
-
-  auditTrailGridStoreKey = 'graphical-audit-trail-grid';
-  customItemGridStoreKey = 'graphical-custom-item-grid';
-
-  featureDevRefactorTakeoff = false;
-  featureDevRefactorAssemblyTakeoff = false;
-  featureDevRefactorCustomTakeoff = false;
-  isAutoFittingsEnabled$: Observable<boolean>;
 
   closePanel() {
     this.isPanelOpen = false;
@@ -104,32 +74,11 @@ export class TakeoffBottomPanelComponent {
     this.duplicateItemPanelOpenChangeFromAuditTrail.emit(isOpen);
   }
 
-  //Align takeoff item
-  onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
-    this.takeoffPanelComponentReady.emit(e);
-  }
-
-  onTakeoffPanelOpenChange(isOpen: boolean) {
-    this.takeoffPanelOpenChange.emit(isOpen);
-  }
-
-  onTakeoffMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
-    this.takeoffMeasureTypeChanged.emit(e);
-  }
-
-  onTakeoffQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
-    this.takeoffQuantityCleared.emit(e);
-  }
-
-  onTakeoffCommitted(eventArgs: TakeoffCommittedEventArgs) {
-    this.takeoffCommitted.emit(eventArgs);
-  }
-
-  onTakeoffCancelled() {
-    this.takeoffCancelled.emit();
-  }
-
-  onLinkChange(linkSnackBarDetails: { isOpen: boolean; lineItemId: string }) {
+  onLinkChange(linkSnackBarDetails: {
+    isOpen: boolean;
+    lineItem: EstimateLineItem;
+    isAnnotationDetailsPanelVisible: boolean;
+  }) {
     this.linkAnnotationChanged.emit(linkSnackBarDetails);
   }
 

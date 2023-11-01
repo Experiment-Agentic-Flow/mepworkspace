@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { DxTemplateModule } from 'devextreme-angular/core';
 
 @Component({
   selector: 'mep-flat-sheet-price-cell-template',
@@ -13,18 +14,18 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
     {{ formatFlatSheetPrice(cell.data[cell.column.dataField]) }}
     </div>
   `,
+  standalone: true,
+  imports: [DxTemplateModule],
 })
 export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor(private translocoLocaleService: TranslocoLocaleService) {
+  constructor(private readonly unitConversionService: UnitConversionService) {
     super();
   }
 
   public formatFlatSheetPrice = (value) => {
-    const converted = Number(value);
-    return Number.isNaN(converted) ? value : this.translocoLocaleService.localizeNumber(converted, 'decimal',
-      this.translocoLocaleService.getLocale(), { maximumFractionDigits: 4 });
+    return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.UnitlessPerMass);
   };
 }

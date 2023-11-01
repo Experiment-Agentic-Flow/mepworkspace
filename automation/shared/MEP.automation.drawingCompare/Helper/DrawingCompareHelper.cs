@@ -2,7 +2,6 @@ using MEP.automation.drawingCompare.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
-using System.Threading;
 using MEP.automation.core.Pages;
 
 namespace MEP.automation.drawingCompare.Helper
@@ -31,7 +30,7 @@ namespace MEP.automation.drawingCompare.Helper
 
     private void ManualAlignDrawings()
     {
-      int[] xyCoords = { 689, 30, 1266, 838 };
+      int[] xyCoords = { 701, 26, 1251, 495 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _drawingComparePage.ClickManualAlignmentNextButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);

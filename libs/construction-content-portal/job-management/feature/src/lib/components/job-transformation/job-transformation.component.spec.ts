@@ -6,6 +6,12 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { custom } from 'devextreme/ui/dialog';
 import { JobTransformationComponent } from './job-transformation.component';
+import { MockComponent } from 'ng-mocks';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { DxButtonModule } from 'devextreme-angular';
+import { DerivedUomGridComponent } from './draggable-grid-components/derived-uom-grid.component';
+import { DerivedValueGridComponent } from './draggable-grid-components/derived-value-grid.component';
+import { DerivedHeaderGridComponent } from './draggable-grid-components/derived-header-grid.component';
 
 describe('JobTransformationComponent', () => {
   let component: JobTransformationComponent;
@@ -22,8 +28,15 @@ describe('JobTransformationComponent', () => {
         HttpClientTestingModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot(),
+        DxButtonModule
       ],
-      declarations: [JobTransformationComponent],
+      declarations: [
+        JobTransformationComponent,
+        MockComponent(MepBreadcrumbComponent),
+        MockComponent(DerivedUomGridComponent),
+        MockComponent(DerivedValueGridComponent),
+        MockComponent(DerivedHeaderGridComponent)
+      ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
@@ -54,13 +67,13 @@ describe('JobTransformationComponent', () => {
         }));
         fixture.detectChanges();
         component.canDeactivate();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);

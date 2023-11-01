@@ -1,0 +1,41 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Router } from '@angular/router';
+import { MockService } from 'ng-mocks';
+import { ManageProjectComponent } from './manage-project.component';
+
+describe('ManageProjectComponent', () => {
+  let component: ManageProjectComponent;
+  let fixture: ComponentFixture<ManageProjectComponent>;
+  let router: Router;
+
+  beforeEach(async () => {
+    router = MockService(Router);
+    spyOnAllFunctions(router);
+
+    await TestBed.configureTestingModule({
+      declarations: [ManageProjectComponent],
+      providers: [{ provide: Router, useValue: router }],
+    }).compileComponents();
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(ManageProjectComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    return component;
+  }
+
+  it('should create', () => {
+    expect(createComponent()).toBeTruthy();
+  });
+
+  describe('onCloseManageProjectPopup()', () => {
+    it('should remove outlet route', () => {
+      createComponent().onCloseManageProjectPopup();
+
+      expect(router.navigate).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
+    });
+  });
+});

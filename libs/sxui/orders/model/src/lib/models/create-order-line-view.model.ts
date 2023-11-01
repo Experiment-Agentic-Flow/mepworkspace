@@ -1,16 +1,19 @@
+import { OriginalItem } from "@hcworkspace/sxui/procurement-projects/model";
+import { Pricing } from "./common/pricing.model";
+
 export interface CreateOrderLineViewModel {
   bomLineId: string;
+  catalog: string;
   catalogNumber: string;
   componentId: string;
   componentName: string;
-  currency: string;
   manufacturerName: string;
-  quantity: number;
   size: string;
   supplierId: string;
   supplierName: string;
-  unitPrice: number;
-  uomQuantity: number;
   isDigital: boolean;
   costCode: string;
+  requestPricing: Pricing;
+  isAlternate: boolean;
+  originalItem: OriginalItem
 }

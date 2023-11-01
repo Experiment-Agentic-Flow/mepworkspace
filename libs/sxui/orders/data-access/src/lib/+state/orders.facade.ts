@@ -13,6 +13,7 @@ import {
   OrderResponse,
   OrderLineResponse} from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Injectable()
 export class OrdersFacade {
@@ -38,6 +39,8 @@ export class OrdersFacade {
   isSendOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.sendOrderFailure));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
+  isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
+  isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
   constructor(private store: Store, private actions$: Actions) {}
 
   createOrders(createOrdersRequest: CreateOrdersRequest) {
@@ -80,12 +83,20 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.setOrderLinesResolution({ linesIds, resolution }));
   }
 
+  setOrderLineResolution(lineId: string, resolution: ResolutionEnum) {
+    this.store.dispatch(OrdersActions.setOrderLineResolution({ lineId, resolution }));
+  }
+
   setOrdersBreadcrumbs(ordersBreadcrumbs: Breadcrumb[]) {
     this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
   }
 
   loadOrderSummaries(pageNumber = 1, pageSize= 100) {
     this.store.dispatch(OrdersActions.loadOrderSummaries({ pageNumber, pageSize }));
+  }
+
+  refreshOrderSummaries() {
+    this.store.dispatch(OrdersActions.refreshOrderSummaries());
   }
 
   loadOrderSummariesByProjectId(projectId = '', pageNumber = 1, pageSize = 100) {

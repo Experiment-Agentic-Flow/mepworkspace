@@ -2,10 +2,13 @@ import { TestBed } from '@angular/core/testing';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { ManageContractorsFacade } from './manage-contractors.facade';
+import { ManageContractorsState } from './manage-contractors.reducer';
 import {
-  ManageContractorsState,
-} from './manage-contractors.reducer';
-import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
+  AssignPopupRequest,
+  EditPopupRequest,
+  UploadPopupRequest,
+  Contractor,
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
@@ -55,11 +58,10 @@ describe('ManageContractorsFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-
   describe('assign point of contact popup: ', () => {
     it('should dispatch an action to open assign popup', () => {
-      const assignPopupRequest = <AssignPopupRequest> {
-        flag: true
+      const assignPopupRequest = <AssignPopupRequest>{
+        flag: true,
       };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -69,15 +71,14 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.openAssignPopUp({
-          assignPopupRequest
+          assignPopupRequest,
         })
       );
     });
 
-
     it('should dispatch an action to close assign popup', () => {
-      const assignPopupRequest = <AssignPopupRequest> {
-        flag: false
+      const assignPopupRequest = <AssignPopupRequest>{
+        flag: false,
       };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -87,7 +88,7 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.closeAssignPopUp({
-          assignPopupRequest
+          assignPopupRequest,
         })
       );
     });
@@ -95,9 +96,9 @@ describe('ManageContractorsFacade', () => {
 
   describe('upload price file popup: ', () => {
     it('should dispatch an action to open upload popup', () => {
-      const uploadPopupRequest = <UploadPopupRequest> {
-        flag: true
-      }
+      const uploadPopupRequest = <UploadPopupRequest>{
+        flag: true,
+      };
 
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -106,15 +107,15 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.openUploadPopUp({
-          uploadPopupRequest
+          uploadPopupRequest,
         })
       );
     });
 
     it('should dispatch an action to close upload popup', () => {
-      const uploadPopupRequest = <UploadPopupRequest> {
-        flag: false
-      }
+      const uploadPopupRequest = <UploadPopupRequest>{
+        flag: false,
+      };
 
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -123,17 +124,17 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.closeUploadPopUp({
-          uploadPopupRequest
+          uploadPopupRequest,
         })
       );
-    })
-  })
+    });
+  });
 
   describe('edit popup: ', () => {
     it('should dispatch an action to open edit popup', () => {
-      const editPopupRequest = <EditPopupRequest> {
-        flag: true
-      }
+      const editPopupRequest = <EditPopupRequest>{
+        flag: true,
+      };
 
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -142,15 +143,15 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.openEditPopUp({
-          editPopupRequest
+          editPopupRequest,
         })
       );
     });
 
     it('should dispatch an action to close edit popup', () => {
-      const editPopupRequest = <EditPopupRequest> {
-        flag: false
-      }
+      const editPopupRequest = <EditPopupRequest>{
+        flag: false,
+      };
 
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -159,11 +160,11 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.closeEditPopUp({
-          editPopupRequest
+          editPopupRequest,
         })
       );
-    })
-  })
+    });
+  });
 
   describe('editRelationShipData$', () => {
     it('should return relatioShip data', () => {
@@ -191,7 +192,7 @@ describe('ManageContractorsFacade', () => {
         if (selector === ManageContractorsSelectors.getUploadPriceData) {
           return of(contractorsMockData);
         }
-        
+
         return EMPTY;
       });
 
@@ -200,6 +201,42 @@ describe('ManageContractorsFacade', () => {
       subject.uploadPriceData$.subscribe((data) => emits.push(data));
 
       expect(emits[0]).toEqual(contractorsMockData);
+    });
+  });
+
+  describe('getAllRelationships$', () => {
+    it('should dispatch an action get all relationships', () => {
+      const props = { pageNumber: 1, pageSize: 100, distributorIds: [] };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.loadAllRelationships(1, [], 100);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.loadAllRelationships(props));
+    });
+  });
+
+  describe('getContractorDetails$', () => {
+    it('should dispatch an action to add contractor details', () => {
+      const props = { contractorIds: []};
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.loadContractorDetails(props.contractorIds);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.loadContractorDetails(props));
+    });
+  });
+
+  describe('getDistributorBranches$', () => {
+    it('should dispatch an action to get distributor branches', () => {
+      const props = { pageNumber: 1, pageSize: 100};
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.loadDistributorBranches(props.pageNumber, props.pageSize);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.loadDistributorBranches(props));
     });
   });
 });

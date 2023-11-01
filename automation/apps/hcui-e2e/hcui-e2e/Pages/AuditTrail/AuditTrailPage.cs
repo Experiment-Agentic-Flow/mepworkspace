@@ -13,18 +13,25 @@ namespace hcui_e2e.Pages.AuditTrail
 
     #region By elements
 
+    private By _byAssembliesLink = By.Id("assembliesTakeoff");
+    private By _byAuditTrailLink = By.Id("estimateTakeoffAuditTrail");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byCatalogNumberHeader = By.CssSelector("[data-test-header='catalogNumber']");
     private By _byCount = By.CssSelector("[data-test-field='count']");
-    private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
-    private By _byDeleteButton = By.Id("deleteButton");
+    private By _byCustomItemLink = By.Id("estimateTakeoffCustomItem");
+    private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
-    private By _byGreenToastMessage = By.Id("dx-toast-message");
+    private By _byFavoritesLink = By.Id("favoritesTakeoff");
+    private By _byFreeSpace = By.ClassName("dx-freespace-row");
+    private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byInput = By.CssSelector("dx-number-box[id='unlinedCellText'] input[role='spinbutton']");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byLaborHrs = By.CssSelector("[data-test-field='labor']");
     private By _byLaborUnit = By.CssSelector("[data-test-field='laborQuantity']");
     private By _byLength = By.CssSelector("[data-test-field='length']");
+    private By _byLibraryLink = By.Id("estimateTakeoffSearch");
+    private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byNoData = By.Id("noDataSpan");
     private By _byOrigin = By.CssSelector("[data-test-field='origin']");
@@ -35,13 +42,22 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _bySource = By.CssSelector("[data-test-field='catalog']");
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
+    private By _byWbsOption = By.CssSelector("[data-test-field=\"nodeName\"]");
     private By _byWorkBreakdown = By.CssSelector("[data-test-field=\"workBreakdown1\"]");
 
     #endregion By elements
 
     #region methods
 
-    public void ClickCustomItemsLink() => ActionsHelper.Click(_byCusomItemLink);
+    public void ClickAssembliesLink() => ActionsHelper.Click(_byAssembliesLink);
+
+    public void ClickAuditTrailLink() => ActionsHelper.Click(_byAuditTrailLink);
+
+    public void ClickCustomItemsLink() => ActionsHelper.Click(_byCustomItemLink);
+
+    public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
+
+    public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
 
     public void ClickOnCountQuantity(int index) => ActionsHelper.Click(_byCount, index: index);
 
@@ -52,6 +68,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
 
     public void ClickOnReplaceIcon() => ActionsHelper.Click(_byReplaceIcon);
+
+    public void ClickWbsCell() => ActionsHelper.Click(_byWorkBreakdown);
 
     public void EnterCountInCountQuantityTextbox(string data)
     {
@@ -71,7 +89,9 @@ namespace hcui_e2e.Pages.AuditTrail
       WaitHelper.PowerNap("large");
     }
 
-    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.FIVE_SECONDS);
+    public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);
+
+    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
 
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
 
@@ -88,6 +108,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_byLaborUnit, index: index);
 
     public string ReturnTextForLength(int index) => ActionsHelper.ReturnText(_byLength, index: index);
+
+    public string ReturnTextForManufacturer(int index) => ActionsHelper.ReturnText(_byManufacturer, index: index);
 
     public string ReturnTextForNetPrice(int index) => ActionsHelper.ReturnText(_byNetPrice, index: index);
 
@@ -109,7 +131,20 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public string ReturnTextForWorkBreakdown(int index) => ActionsHelper.ReturnText(_byWorkBreakdown, index: index);
 
-    public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
+    public void SelectWbs(string wbs)
+    {
+      // Selects the Work Breakdown cell
+      ClickWbsCell();
+      // Opens the wbs dropdown
+      ClickWbsCell();
+      ActionsHelper.ClickOnEqualText(_byWbsOption, wbs);
+      // Defocus WBS column
+      ActionsHelper.Click(_byFreeSpace);
+    }
+
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
+
+    public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
 
     public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);
 

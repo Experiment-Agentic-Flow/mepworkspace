@@ -9,39 +9,59 @@ import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { EMPTY, of } from 'rxjs';
-import { EventEmitter } from '@angular/core';
+import { Directive, EventEmitter, Input } from '@angular/core';
+import { DxSelectBoxComponent } from 'devextreme-angular';
+import { DxoDropDownOptionsComponent } from 'devextreme-angular/ui/nested';
+import { StateService } from '../../application-services/state.service';
 
 describe('ManageProcurementProjectComponent', () => {
+  let mockErpProjectResponse: Paginated<ErpProjectResponse>;
 
-  const mockErpProjects1 = {
-    itemCount: 2,
-    items: [
-      {
-        id: 'erpProjectId-1',
-        name: 'erpProjectName-1',
-        erpJobCode: 'erpProjectCode-1'
-      },
-      {
-        id: 'erpProjectId-2',
-        name: 'erpProjectName-2',
-        erpJobCode: 'erpProjectCode-2'
-      }
-  ] as ErpProjectResponse[],
-    pageNumber: 1,
-    pageSize: 1,
-    totalItems: 2,
-    totalPages: 2
-  } as Paginated<ErpProjectResponse>
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(async () => {
-    const formBuilder:FormBuilder = new FormBuilder();
+    mockErpProjectResponse = {
+      itemCount: 2,
+      items: [
+        {
+          id: 'erpProjectId-1',
+          name: 'erpProjectName-1',
+          erpJobCode: 'erpProjectCode-1'
+        },
+        {
+          id: 'erpProjectId-2',
+          name: 'erpProjectName-2',
+          erpJobCode: 'erpProjectCode-2'
+        }
+      ] as ErpProjectResponse[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 2,
+      totalPages: 2
+    } as Paginated<ErpProjectResponse>;
+
+    const formBuilder: FormBuilder = new FormBuilder();
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       erpProjects$: EMPTY
     });
 
+    const stateServiceStub = MockService(StateService, {
+      isSendToERPEnabled$: EMPTY,
+    });
+
     await TestBed.configureTestingModule({
-      declarations: [ManageProcurementProjectComponent],
-      imports: [TranslocoTestingModule,ReactiveFormsModule, FormsModule],
+      declarations: [
+        DxTemplateStubDirective,
+        ManageProcurementProjectComponent,
+        DxSelectBoxComponent,
+        DxoDropDownOptionsComponent
+      ],
+      imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule],
       providers: [
         {
           provide: ManageProcurementProjectService,
@@ -50,16 +70,17 @@ describe('ManageProcurementProjectComponent', () => {
               getProjectForm() {
                 return formBuilder.group({
                   estimator: [],
-                  projectManager:[],
-                  internalProjectId:[],
-                  accountProjectId:[],
-                  erpJobCode:[]
+                  projectManager: [],
+                  internalProjectId: [],
+                  accountProjectId: [],
+                  erpJobCode: []
                 });
               },
             }),
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub }
+        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   });
@@ -72,10 +93,11 @@ describe('ManageProcurementProjectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should get the project form', () => {
+  it('should get the project form WITH erpJob code when isSendToERPEnabled$ is true', () => {
     const mangeProcurementProjectService = TestBed.inject(ManageProcurementProjectService);
     const getProjectFormSpy = spyOn(mangeProcurementProjectService, 'getProjectForm').and.callThrough();
-
+    const stateService = TestBed.inject(StateService);
+    stateService.isSendToERPEnabled$ = of(true);
     const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -88,22 +110,56 @@ describe('ManageProcurementProjectComponent', () => {
     expect(getProjectFormSpy).toHaveBeenCalled();
   });
 
+  it('should get the project form WITHOUT erpJob code when isSendToERPEnabled$ is false', () => {
+    const mangeProcurementProjectService = TestBed.inject(ManageProcurementProjectService);
+    const getProjectFormSpy = spyOn(mangeProcurementProjectService, 'getProjectForm').and.callThrough();
+    const stateService = TestBed.inject(StateService);
+    stateService.isSendToERPEnabled$ = of(false);
+    const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.projectForm.controls.estimator).toBeDefined();
+    expect(component.projectForm.controls.projectManager).toBeDefined();
+    expect(component.projectForm.controls.internalProjectId).toBeDefined();
+    expect(component.projectForm.controls.accountProjectId).toBeDefined();
+    expect(getProjectFormSpy).toHaveBeenCalled();
+  });
+
   it('should get erpProjects from server', fakeAsync(() => {
     const emitter = new EventEmitter<boolean>();
     const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
-    projectsFacade.erpProjects$ = of(mockErpProjects1);
+    projectsFacade.erpProjects$ = of(mockErpProjectResponse);
 
     const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
     const component = fixture.componentInstance;
 
     component.loadErpProjectsEvent = emitter;
+    component.isSendToERPEnabled$ = of(true);
     fixture.detectChanges();
     emitter.emit(true);
 
     tick(100);
 
-    expect(component.erpProjects).toEqual(mockErpProjects1.items);
+    expect(component.erpProjects).toEqual(mockErpProjectResponse.items);
+  }));
+
+  it('should not get erpProjects from server when isSendToERPEnabled$ is false', fakeAsync(() => {
+    const emitter = new EventEmitter<boolean>();
+    const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+    const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
+    const component = fixture.componentInstance;
+
+    component.loadErpProjectsEvent = emitter;
+    component.isSendToERPEnabled$ = of(false);
+    fixture.detectChanges();
+    emitter.emit(true);
+
+    tick(100);
+
+    expect(component.erpProjects).toEqual([]);
   }));
 
   describe('AddCustomItem', () => {

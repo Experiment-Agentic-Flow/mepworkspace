@@ -1,62 +1,51 @@
-using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
 using MEP.automation.settings.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using TechTalk.SpecFlow;
 
 namespace MEP.automation.settings.Helper
 {
   public class SettingsStyleHelper
   {
-    //Data
-    CustomStyleProperties customStyleProperties = JsonConvert.DeserializeObject<List<CustomStyleProperties>>(File.ReadAllText(@"TestData/CustomStyleProperties.json"))[0];
-
-    private WebDriverManager _webDriverManager;
+    private ScenarioContext _scenarioContext;
     private SettingsStylesPage _settingsStylePage;
     private WaitHelper _waitHelper;
 
-    public SettingsStyleHelper(WebDriverManager webDriverManager)
+    //Data
+    private CustomStyleProperties customStyleProperties = JsonConvert.DeserializeObject<List<CustomStyleProperties>>(File.ReadAllText(@"TestData/CustomStyleProperties.json"))[0];
+
+    public SettingsStyleHelper(ScenarioContext scenarioContext, SettingsStylesPage settingsStylePage, WaitHelper waitHelper)
     {
-      _webDriverManager = webDriverManager;
-      _settingsStylePage = new SettingsStylesPage(webDriverManager);
-      _waitHelper = new WaitHelper(webDriverManager);
+      _scenarioContext = scenarioContext;
+      _settingsStylePage = settingsStylePage;
+      _waitHelper = waitHelper;
     }
 
-    public void DeleteCustomStyleIfOneExists()
+    public void CreateCustomStyle()
     {
-      var customStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
-      if (customStyleVisible == true)
-      {
-        //custom style exists and is visible in grid
-        _settingsStylePage.ClickCustomLcnStyle();
-        _settingsStylePage.ClickDeleteStyleButton();
-        _settingsStylePage.ClickConfirmDeleteStyleButton();
-      }
-      if (customStyleVisible == false)
-      {
-        //custom style exists and is not visible in grid
-        _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
-        var filteredCustomStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
-        if (filteredCustomStyleVisible == true)
-        {
-          _settingsStylePage.ClickCustomLcnStyle();
-          _settingsStylePage.ClickDeleteStyleButton();
-          _settingsStylePage.ClickConfirmDeleteStyleButton();
-        }
-        // when no custom style exists, then move on to to create new custom style
-      }
+      _settingsStylePage.ClickCreateDefinedStyleButton();
+      _settingsStylePage.IsSettingsOverlayDisabledInvisible();
     }
 
     public void CreateNewStyleWithParameters()
     {
       _settingsStylePage.ClickSettingsStyleTab();
+
+      // if feature file contains tag > create a new company style
+      if (_scenarioContext.ScenarioInfo.Tags.Contains("companyStyles"))
+      {
+        _settingsStylePage.ClickCompanyStylesLink();
+      }
+
       DeleteCustomStyleIfOneExists();
       _settingsStylePage.ClickCreateNewStyleButton();
       // small sleep to let dialog render
       _waitHelper.PowerNap("large");
-      DefineStyleName();
+      DefineStyleName(customStyleProperties.styleName);
       SelectStyleIndustry(customStyleProperties.industry);
       SelectStylePointStyle();
       SelectStyleLinePattern();
@@ -69,34 +58,102 @@ namespace MEP.automation.settings.Helper
       CreateCustomStyle();
     }
 
-    public void DefineStyleName()
+    public void DefineStyleName(string styleName)
     {
-      _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
+      _settingsStylePage.SendKeysStyleNameField(styleName);
       _waitHelper.PowerNap("medium");
     }
 
-    public void SelectStyleIndustry(string industry)
+    public void DeleteAnyStyleByName(string styleName)
     {
-      _settingsStylePage.ClickIndustryDropdown();
-      _settingsStylePage.ClickSpecificRecordIndustryDropdown(industry);
-      _waitHelper.PowerNap("medium");
-    }
-
-    public void SelectStylePointStyle()
-    {
-      _settingsStylePage.ClickPointStyleDropdown();
-      // small sleep to allow dropdown to expand and symbol points to load / display
       _waitHelper.PowerNap("large");
-      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
-      _waitHelper.PowerNap("medium");
+      _settingsStylePage.SendKeysStylesListSearchField(styleName);
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.IsLcnCustomStyleVisible();
+      _settingsStylePage.ClickCustomLcnStyle();
+      _settingsStylePage.ClickDeleteStyleButton();
+      _settingsStylePage.ClickConfirmDeleteStyleButton();
+      _settingsStylePage.WaitUntilCustomStyleElementRemoved();
     }
 
-    public void SelectStyleLinePattern()
+    public void DeleteCustomJobAndCompanyStyle()
     {
-      _settingsStylePage.ClickLinePatternDropdown();
+      _settingsStylePage.ClickJobStylesLink();
       _waitHelper.PowerNap("large");
-      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
-      _waitHelper.PowerNap("medium");
+      DeleteAnyStyleByName(customStyleProperties.styleName);
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.ClickCompanyStylesLink();
+      DeleteCustomStyleIfOneExists();
+    }
+
+    public void DeleteCustomStyleIfOneExists()
+    {
+      // if feature file contains tag > click company style > proceed with deletion
+      if (_scenarioContext.ScenarioInfo.Tags.Contains("companyStyles"))
+      {
+        _settingsStylePage.ClickCompanyStylesLink();
+      }
+
+      var customStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
+      if (customStyleVisible == true)
+      {
+        //custom style exists and is visible in grid
+        _waitHelper.PowerNap("large");
+        _settingsStylePage.ClickCustomLcnStyle();
+        _settingsStylePage.ClickDeleteStyleButton();
+        _settingsStylePage.ClickConfirmDeleteStyleButton();
+      }
+      if (customStyleVisible == false)
+      {
+        //custom style exists and is not visible in grid
+        _waitHelper.PowerNap("large");
+        _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
+        var filteredCustomStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
+        if (filteredCustomStyleVisible == true)
+        {
+          _settingsStylePage.ClickCustomLcnStyle();
+          _settingsStylePage.ClickDeleteStyleButton();
+          _settingsStylePage.ClickConfirmDeleteStyleButton();
+        }
+        // when no custom style exists, then move on to to create new custom style
+      }
+    }
+
+    public void DeleteDuplicatedStyle()
+    {
+      _settingsStylePage.ClearStylesListSearchField();
+      _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.duplicateCompanyStyleName);
+      _settingsStylePage.IsDuplicatedCustomStyleVisible();
+      _settingsStylePage.ClickDuplicatedCustomStyle();
+      _settingsStylePage.ClickDeleteStyleButton();
+      _settingsStylePage.ClickConfirmDeleteStyleButton();
+      _settingsStylePage.WaitUntilDuplicateStyleElementRemoved();
+      _settingsStylePage.ClearStylesListSearchField();
+      DeleteAnyStyleByName(customStyleProperties.styleName);
+    }
+
+    public void DuplicateStyle()
+    {
+      _settingsStylePage.ClickCustomLcnStyle();
+      _settingsStylePage.ClickDuplicateStyleButton();
+      DefineStyleName(customStyleProperties.duplicateCompanyStyleName);
+      _settingsStylePage.ClickCreateDefinedStyleButton();
+    }
+
+    public void ImportCompanyStyleToJobStyles()
+    {
+      _settingsStylePage.ClickJobStylesLink();
+      _settingsStylePage.ClickImportStylesButton();
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.ClickSelectAllCompanyStylesCheckBox();
+      _settingsStylePage.ClickAddStylesButton();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void NavigateToStylePageDeleteStyleByName()
+    {
+      _settingsStylePage.ClickSettingsStyleTab();
+      DeleteAnyStyleByName(customStyleProperties.styleName);
     }
 
     public void SelectStyleColorProperties()
@@ -111,21 +168,28 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickPickFillColorBlue();
     }
 
-    public void CreateCustomStyle()
+    public void SelectStyleIndustry(string industry)
     {
-      _settingsStylePage.ClickCreateDefinedStyleButton();
-      _settingsStylePage.IsSettingsOverlayDisabledInvisible();
+      _settingsStylePage.ClickIndustryDropdown();
+      _settingsStylePage.ClickSpecificRecordIndustryDropdown(industry);
+      _waitHelper.PowerNap("medium");
     }
 
-    public void DeleteStyleByName()
+    public void SelectStyleLinePattern()
     {
-      _settingsStylePage.ClickSettingsStyleTab();
-      _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
-      _settingsStylePage.IsLcnCustomStyleVisible();
-      _settingsStylePage.ClickCustomLcnStyle();
-      _settingsStylePage.ClickDeleteStyleButton();
-      _settingsStylePage.ClickConfirmDeleteStyleButton();
-      _settingsStylePage.WaitUntilCustomStyleElementRemoved();
+      _settingsStylePage.ClickLinePatternDropdown();
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
+      _waitHelper.PowerNap("medium");
+    }
+
+    public void SelectStylePointStyle()
+    {
+      _settingsStylePage.ClickPointStyleDropdown();
+      // small sleep to allow dropdown to expand and symbol points to load / display
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
+      _waitHelper.PowerNap("medium");
     }
   }
 }

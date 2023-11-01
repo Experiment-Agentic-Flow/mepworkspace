@@ -1,25 +1,28 @@
-import { createReducer, on, Action } from '@ngrx/store';
-import * as LayersActions from './layers.actions';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
-import { LayerNode } from '../models/layerNode';
+import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
+import * as LayersActions from './layers.actions';
 
 export const LAYERS_FEATURE_KEY = 'layers';
 
 export interface LayersState {
-  customerForestId?: string;
+  customerLayerForestId?: string;
   estimateTreeId?: string;
 
   currentTree: LayerTreeResponse;
   layers: LayerNode[];
   treeLoaded: boolean;
   nodesLoaded: boolean;
-  createLayerPopupVisible: boolean;
+  isCreateOrEditLayerPopupVisible: boolean;
   manageLayersVisible: boolean;
   isLayerSaveInProgress: boolean;
   isLayerDeleteInProgress: boolean;
   selectedLayerId: string;
   activeLayerId: string;
+  customerLayerTemplateForestId: string;
+  layerTemplates: LayerTemplate[];
+  isSaveTemplateDialogOpen: boolean;
+  isImportLayerTemplatePopupVisible: boolean;
 }
 
 export interface LayersPartialState {
@@ -31,12 +34,16 @@ export const initialState: LayersState = {
   layers: [],
   treeLoaded: false,
   nodesLoaded: false,
-  createLayerPopupVisible: false,
+  isCreateOrEditLayerPopupVisible: false,
   manageLayersVisible: false,
   isLayerSaveInProgress: false,
   isLayerDeleteInProgress: false,
   selectedLayerId: null,
   activeLayerId: 'default',
+  customerLayerTemplateForestId: null,
+  layerTemplates: [],
+  isSaveTemplateDialogOpen: false,
+  isImportLayerTemplatePopupVisible: false,
 };
 
 const defaultLayerNode: LayerNode = {
@@ -50,13 +57,17 @@ const defaultLayerNode: LayerNode = {
 
 const layersReducer = createReducer(
   initialState,
+  on(LayersActions.layersEffectsInit, (state) => ({
+    ...state,
+    isSaveTemplateDialogOpen: false,
+  })),
   on(LayersActions.initializeLayersForestSuccess, (state, action) => ({
     ...state,
-    customerForestId: action.forestId,
+    customerLayerForestId: action.forestId,
   })),
   on(LayersActions.initializeLayersForestFailure, (state, action) => ({
     ...state,
-    customerForestId: null,
+    customerLayerForestId: null,
   })),
   on(LayersActions.initializeEstimateTreeSuccess, (state, action) => ({
     ...state,
@@ -73,7 +84,7 @@ const layersReducer = createReducer(
     layers: [],
     isLayerSaveInProgress: false,
     isLayerDeleteInProgress: false,
-    createLayerPopupVisible: false,
+    isCreateOrEditLayerPopupVisible: false,
     manageLayersVisible: false,
     selectedLayerId: null,
   })),
@@ -81,13 +92,13 @@ const layersReducer = createReducer(
     ...state,
     treeLoaded: true,
     currentTree: action.treeDetail,
-    createLayerPopupVisible: false,
+    isCreateOrEditLayerPopupVisible: false,
   })),
   on(LayersActions.createLayerTreeSuccess, (state, action) => ({
     ...state,
     treeLoaded: true,
     currentTree: action.treeDetail,
-    createLayerPopupVisible: false,
+    isCreateOrEditLayerPopupVisible: false,
   })),
   on(LayersActions.loadLayerNodes, (state, action) => ({
     ...state,
@@ -95,10 +106,11 @@ const layersReducer = createReducer(
   })),
   on(LayersActions.loadLayerNodesSuccess, (state, action) => {
     const defaultLayerNodeLowercaseName = defaultLayerNode.nodeName.toLocaleLowerCase();
-    const foundIndex = action.layerNodes.findIndex(
+    const defaultLayerNodeIndex = action.layerNodes.findIndex(
       (layer) => layer.nodeName.toLocaleLowerCase() === defaultLayerNodeLowercaseName
     );
-    const allLayerNodes = foundIndex === -1 ? [defaultLayerNode, ...action.layerNodes] : [...action.layerNodes];
+    const allLayerNodes =
+      defaultLayerNodeIndex === -1 ? [defaultLayerNode, ...action.layerNodes] : [...action.layerNodes];
 
     return {
       ...state,
@@ -121,11 +133,11 @@ const layersReducer = createReducer(
     ...state,
     layers: [action.node, ...state.layers],
     isLayerSaveInProgress: false,
-    createLayerPopupVisible: false,
+    isCreateOrEditLayerPopupVisible: false,
   })),
   on(LayersActions.toggleCreateLayerDialog, (state, action) => ({
     ...state,
-    createLayerPopupVisible: action.state,
+    isCreateOrEditLayerPopupVisible: action.state,
   })),
   on(LayersActions.toggleManageLayerSlider, (state, action) => ({
     ...state,
@@ -172,7 +184,6 @@ const layersReducer = createReducer(
     ...state,
     isLayerDeleteInProgress: false,
   })),
-
   on(LayersActions.editLayerNode, (state, action) => ({
     ...state,
     isLayerSaveInProgress: true,
@@ -191,7 +202,7 @@ const layersReducer = createReducer(
       layers: updatedLayers,
       selectedLayerId: null,
       isLayerSaveInProgress: false,
-      createLayerPopupVisible: false,
+      isCreateOrEditLayerPopupVisible: false,
     };
   }),
   on(LayersActions.setLayerStyleSuccess, (state, action) => {
@@ -212,15 +223,91 @@ const layersReducer = createReducer(
     ...state,
     isLayerSaveInProgress: false,
   })),
-
   on(LayersActions.setActiveLayer, (state, action) => {
     return {
       ...state,
       activeLayerId: action.layerId,
+    };
+  }),
+  on(LayersActions.initializeLayerTemplatesForestSuccess, (state, action) => ({
+    ...state,
+    customerLayerTemplateForestId: action.forestId,
+  })),
+  on(LayersActions.loadLayerTemplatesSuccess, (state, action) => ({
+    ...state,
+    layerTemplates: action.layerTemplates,
+  })),
+  on(LayersActions.toggleSaveLayerTemplateDialog, (state) => ({
+    ...state,
+    isSaveTemplateDialogOpen: !state.isSaveTemplateDialogOpen,
+  })),
+  on(LayersActions.toggleImportLayerTemplateDialog, (state) => ({
+    ...state,
+    isImportLayerTemplatePopupVisible: !state.isImportLayerTemplatePopupVisible,
+  })),
+  on(LayersActions.createLayerTemplateSuccess, (state, action) => ({
+    ...state,
+    layerTemplates: [...state.layerTemplates, action.layerTemplate],
+  })),
+  on(LayersActions.updateLayerTemplateSuccess, (state, action) => {
+    const layerTemplateIndex = state.layerTemplates.findIndex((x) => x.id === action.layerTemplate.id);
+    const updatedLayerTemplates = [...state.layerTemplates];
+    updatedLayerTemplates[layerTemplateIndex] = action.layerTemplate;
+
+    return {
+      ...state,
+      layerTemplates: updatedLayerTemplates,
+    };
+  }),
+  on(LayersActions.loadLayerTemplateLayerNodesSuccess, (state, action) => {
+    const updatedLayerTemplates = updateLayerNodesOnLayerTemplate(
+      state.layerTemplates,
+      action.layerTemplateId,
+      action.layerNodes
+    );
+
+    return { ...state, layerTemplates: updatedLayerTemplates };
+  }),
+  on(LayersActions.changeLayerTemplateLayerNodesSuccess, (state, action) => {
+    const updatedLayerTemplates = updateLayerNodesOnLayerTemplate(
+      state.layerTemplates,
+      action.layerTemplateId,
+      action.layerNodes
+    );
+
+    return { ...state, layerTemplates: updatedLayerTemplates };
+  }),
+  on(LayersActions.deleteLayerTemplateSuccess, (state, action) => {
+    const layerTemplates = state.layerTemplates.filter(
+      (layerTemplate) => layerTemplate.id !== action.deletedLayerTemplateId
+    );
+
+    return {
+      ...state,
+      layerTemplates,
     };
   })
 );
 
 export function reducer(state: LayersState | undefined, action: Action) {
   return layersReducer(state, action);
+}
+
+function updateLayerNodesOnLayerTemplate(
+  layerTemplates: LayerTemplate[],
+  layerTemplateId: string,
+  layerNodes: LayerNode[]
+): LayerTemplate[] {
+  const layerTemplateIndex = layerTemplates.findIndex((x) => x.id === layerTemplateId);
+  const layerTemplateToUpdate = { ...layerTemplates[layerTemplateIndex] };
+  layerTemplateToUpdate.layers = [...layerNodes.filter((node) => !node.deleted)].sort((a, b) =>
+    a.nodeName.localeCompare(b.nodeName, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    })
+  );
+  const updatedLayerTemplates = [...layerTemplates];
+  updatedLayerTemplates[layerTemplateIndex] = layerTemplateToUpdate;
+
+  return updatedLayerTemplates;
 }

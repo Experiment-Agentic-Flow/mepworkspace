@@ -181,6 +181,8 @@
   "leftNavigation": {
     "jobs": "Jobs",
     "drawings": "Drawings",
+    "models": "Models",
+    "quantityTakeoff": "Quantity Takeoff",
     "takeoff": "Takeoff",
     "settings": "Settings",
     "projects": "Projects",
@@ -191,7 +193,7 @@
     "signOut": "Sign Out",
     "signOutConfirm": "Are you sure you want to sign out?",
     "signOutCancel": "Cancel",
-    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "manageAccount": "Manage Account",
     "tooltip": {
       "mainMenu": "Main menu",
       "home": "Home",
@@ -199,7 +201,8 @@
       "profile": "Profile",
       "mcaaTokenExpired": "MCAA token expired"
     },
-    "companySettings": "Company Settings"
+    "companySettings": "Company Settings",
+    "inviteOthersToThisProject": "Invite Others to this Project"
   },
   "subJob": {
     "selectSubJob": "Select Sub Job",

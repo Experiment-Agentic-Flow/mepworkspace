@@ -11,8 +11,12 @@ export interface IEnvironment {
   readonly authenticationURI: string;
   readonly authorizationURI: string;
   readonly clientIdQ: string;
+  readonly connectURI: string;
+  readonly connectLicensesURI: string;
+  readonly profilesURI: string;
+  readonly extendedProjectsURI: string;
   readonly consumerKey: string;
-  readonly hvacShopDataURI: string;
+  readonly shopDcsURI: string;
   readonly featureFlagURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
@@ -44,8 +48,12 @@ export class IEnvironmentTest implements IEnvironment {
   authenticationURI = null;
   authorizationURI = null;
   clientIdQ = null;
+  connectURI = null;
+  connectLicensesURI = null;
+  profilesURI = null;
+  extendedProjectsURI = null;
   consumerKey = null;
-  hvacShopDataURI = null;
+  shopDcsURI = null;
   featureFlagURI = null;
   licenseFeatures = null;
   licenseURI = null;
@@ -69,4 +77,5 @@ export class IEnvironmentTest implements IEnvironment {
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
+  isProjectAddressVisible: boolean;
 }

@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'coreTakeoffFeature.takeoffPanel'">
+  <mep-slider-panel
+    id="sharedTakeoffPanel"
+    [canTrapFocus]="true"
+    [panelHeight]="'calc(100% - 56px)'"
+    [panelTopPosition]="'56px'"
+    [panelWidth]="panelWidth"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [showMepBusy]="isOpen && isPanelBusy$ | async"
+    mepBusySize="medium"
+    (close)="onPanelCloseClicked()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ title }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent *ngIf="isOpen">
+      <form autocomplete="off" id="takeoffPanelForm" [formGroup]="takeoffPanelForm" (ngSubmit)="onCommitButtonClicked()">
+        <div id="detailsSection" class="template-container" *ngIf="detailsTemplate">
+          <ng-container
+            *ngTemplateOutlet="detailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
+          ></ng-container>
+        </div>
+      </form>
+    </ng-template>
+
+    <ng-template #panelFooter>
+      <button
+        id="cancelButton"
+        type="button"
+        class="theme-button-secondary cancel-button"
+        (click)="onCancelButtonClicked()"
+      >
+        {{ t('cancel') }}
+      </button>
+      <button
+        id="submitButton"
+        data-test-button="commit"
+        type="submit"
+        class="theme-button-primary submit-button"
+        [disabled]="(isAnyFormControlInvalid$ | async)"
+        form="takeoffPanelForm"
+      >
+      {{ inEditMode ? t('saveChanges') : t('commit')}}
+      </button>
+    </ng-template>
+  </mep-slider-panel>
+</ng-container>

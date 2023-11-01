@@ -1,0 +1,33 @@
+{
+  "name": "livecount-mep-grid-views-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/livecount/mep-grid-views/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:livecount", "type:data-access"],
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/livecount/mep-grid-views/data-access/**/*.ts",
+          "libs/livecount/mep-grid-views/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "outputs": ["{workspaceRoot}/testreports/livecount-mep-grid-views-data-access"],
+      "options": {
+        "main": "libs/livecount/mep-grid-views/data-access/src/test.ts",
+        "tsConfig": "libs/livecount/mep-grid-views/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/livecount/mep-grid-views/data-access/karma.conf.js"
+      }
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  }
+}

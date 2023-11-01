@@ -4,8 +4,8 @@
       <h3 id="annotation-title">{{ t('annotationProperties') }}</h3>
     </div>
     <div id="annotation-content">
-      <div class="row">
-        <div class="annotation-type" [ngClass]="annotationCount ? 'col-5' : 'col'" *ngIf="!!annotationType">
+      <div class="annotation-badge-container">
+        <div class="annotation-type" *ngIf="!!annotationType">
           <span>{{ t(annotationType) }}</span>
           <span
             class="annotation-badge"
@@ -14,7 +14,7 @@
             >{{ annotationGroupDetails.estimateLineItemId ? t('linked') : t('unlinked') }}
           </span>
         </div>
-        <div class="annotation-details col" *ngIf="annotationCount && !selectedAnnotationSegment">
+        <div class="annotation-details" *ngIf="annotationCount && !selectedAnnotationSegment">
           <input
             type="checkbox"
             class="include-in-checkbox"
@@ -23,7 +23,7 @@
           />
           <span class="include-in-count-text">{{ t('includeInCount') }}</span>
         </div>
-        <div class="annotation-details col" *ngIf="selectedAnnotationSegment">
+        <div class="annotation-details" *ngIf="selectedAnnotationSegment">
           <input
             type="checkbox"
             class="include-in-checkbox"
@@ -49,10 +49,6 @@
       <div class="annotation-details">
         <label>{{ t('user') }}: </label>
         <span class="annotation-detail-value"> {{ annotationGroupDetails?.user?.name || t('unknown') }} </span>
-      </div>
-      <div class="annotation-details" *ngIf="!!(annotationLength$ | async)">
-        <label>{{ t('totalLength') }}: </label>
-        <span class="annotation-detail-value"> {{ annotationLength$ | async }} {{ annotationLengthUom }} </span>
       </div>
       <div class="annotation-details" *ngIf="annotationCount">
         <label>{{ t('totalCount') }}: </label>
@@ -80,6 +76,32 @@
           {{ annotationSegmentsCount.countedSegments }} {{ t('of') }} {{ annotationSegmentsCount.totalCount }}
         </span>
       </div>
+      <div class="annotation-details" *ngIf="annotationLength$ | async as annotationLength">
+        <label>{{ t('totalLength') }}: </label>
+        <span class="annotation-detail-value"> {{ annotationLength }} {{ annotationLengthUom }} </span>
+      </div>
+      <ng-container *ngIf="adderInfo$ | async as adderInfo">
+        <div class="annotation-details">
+          <label>{{ t('adders') }}: </label>
+          <ul>
+            <li *ngFor="let adder of adderInfo.adders">
+              {{ adder.count }}
+              @
+              {{ adder.value }}
+              {{ annotationLengthUom }}
+              =
+              {{ adder.count * adder.value }}
+              {{ annotationLengthUom }}
+            </li>
+          </ul>
+        </div>
+        <div class="annotation-details">
+          <label>{{ t('totalLengthWithoutAdders') }}: </label>
+          <span class="annotation-detail-value">
+            {{ adderInfo.countedLengthWithoutAdders | number: '1.0-2' }} {{ annotationLengthUom }}
+          </span>
+        </div>
+      </ng-container>
       <form id="updatNoteForm" [formGroup]="updateNoteForm" *ngIf="annotationType?.includes('Note')">
         <div class="form-group">
           <label for="updateNoteTextInput" class="theme-input-label">

@@ -1,0 +1,5 @@
+<mep-industry-toolbar
+  [industries]="availableIndustries"
+  (industryTabClicked)="industryTabChanged($event)"
+></mep-industry-toolbar>
+<mep-content-list-container class="content-list-container" [categories]="categories" [addItemSearchConfigs]="contentSearchProviderConfigs"></mep-content-list-container>

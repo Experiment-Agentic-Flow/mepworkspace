@@ -59,7 +59,8 @@
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",
-    "message": "Click Upload Drawings to add your first drawing to this list."
+    "messageAddDrawings": "Click Add Drawings to add your first drawing to this list.",
+    "messageUploadDrawings": "Click Upload Drawings to add your first drawing to this list."
   },
   "newDrawingList": {
     "download": "Download",
@@ -70,11 +71,21 @@
     "uploadDrawing": "Upload Drawing",
     "addDrawings": "Add Drawings",
     "addDrawingsModalTitle": "Add Drawings",
-    "addFromFile": "Add from File",
+    "addFromFile": "Document Manager",
+    "allDrawings": "All Drawings",
+    "unmanagedDrawings": "Unmanaged Drawings",
     "upload": "Upload",
-    "addDrawingsTo": "Add drawings to",
+    "addDrawingsTo": "Add drawings from the Document Manager to",
+    "uploadDrawingsTo": "Upload drawings to",
+    "uploadMore": "Upload More",
+    "uploadAreaMessageTop": "Drag files here",
+    "uploadAreaMessageSplit": "...or ",
+    "uploadAreaMessageBrowse": "browse",
+    "uploadAreaMessageBottom": " to upload.",
+    "close": "Close",
     "canSelectMoreFiles": ". You can select more than one file at a time.",
-    "drawingName":"Drawing Name",
+    "afterUploading": ". After uploading, you can organize these drawings in the Document Manager. You can upload more than one file at a time.",
+    "drawingName": "Drawing Name",
     "drawingsSelected": "drawings selected",
     "cancel": "Cancel",
     "dateFormat": "MM/dd/yyyy",
@@ -101,10 +112,17 @@
     "cannotSetScaleMultipleDrawings": {
       "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
       "OkButtonText": "Ok"
+    },
+    "addDrawingsToNotInvitedProjectWarning": {
+      "title": "No Access to Trimble Connect Project",
+      "message": "You are trying to add drawings to a job that has been linked to a Trimble Connect Project. You do currently not have permission to add files to this project.",
+      "disclaimer": "Please contact the project administrators to invite you to this project. When you have been invited to this project then you will be able to add drawings.",
+      "OkButtonText": "Ok"
     }
   },
   "graphicalTakeoff": {
     "filterList": "Filter list",
+    "searchDrawings": "Search Drawings",
     "footer": {
       "scale": "Scale"
     },

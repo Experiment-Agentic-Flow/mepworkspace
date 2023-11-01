@@ -1,30 +1,61 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { Store, StoreModule } from '@ngrx/store';
-import { MockComponent, MockService } from 'ng-mocks';
+import {
+  MEPFormTemplateDirective,
+  TakeoffPanelComponent,
+  TakeoffPricingAndLaborComponent,
+} from '@hcworkspace/hcui/takeoff/core/feature';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
+import { of } from 'rxjs';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 
 describe('AssemblyTakeoffPanelComponent', () => {
-  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { takeoffCommitted: () => {} });
+  const assemblyFacade = MockService(AssemblyFacade, { takeoffCommitted: () => {} });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({})],
+      imports: [TranslocoTestingModule],
       declarations: [
         AssemblyTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
+        MockDirective(MEPFormTemplateDirective),
+        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(TakeoffPricingAndLaborComponent),
+        MockComponent(AssemblyTakeoffDetailComponent),
+        MockComponent(AccordionComponent),
       ],
       providers: [
-        Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
+        {
+          provide: AssemblyFacade,
+          useFactory: () => assemblyFacade,
+        },
+        {
+          provide: TakeoffAssembliesFeatureStateServiceInterface,
+          useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface),
+        },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(AssemblyTakeoffPanelComponent, {
+        set: {
+          providers: [
+            {
+              provide: AssemblyFacade,
+              useFactory: () => assemblyFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   }));
 
   it('should create', () => {
@@ -32,7 +63,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
- 
+
   it('should set a translated panel title', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
     fixture.detectChanges();
@@ -41,13 +72,82 @@ describe('AssemblyTakeoffPanelComponent', () => {
     expect(panel.title).toEqual('en.assembliesTakeoffFeature.takeoffPanel.takeoffAssembly');
   });
 
-  it('onTakeoffCommitted should call assemblyTakeoffFacade.takeoffCommitted', () => {
+  it('onTakeoffCommitted should call the facade takeoffCommitted', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
     const component = fixture.componentInstance;
-    const assemblyFacade = TestBed.inject(AssemblyTakeoffFacade);
+    const assemblyFacade = TestBed.inject(AssemblyFacade);
     spyOn(assemblyFacade, 'takeoffCommitted');
 
     component.onTakeoffCommitted();
     expect(assemblyFacade.takeoffCommitted).toHaveBeenCalled();
+  });
+
+  describe('onAddAssemblyItemClicked', () => {
+    it('should set isAssemblyItemSearchVisible to true', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchVisible = false;
+
+      component.onAddAssemblyItemClicked();
+
+      expect(component.isAssemblyItemSearchVisible).toEqual(true);
+    });
+  });
+
+  describe('onAssemblyItemSearchClosed', () => {
+    it('should set isAssemblyItemSearchVisible to false', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchVisible = true;
+
+      component.onAssemblyItemSearchClosed();
+
+      expect(component.isAssemblyItemSearchVisible).toEqual(false);
+    });
+  });
+
+  describe('WbsComponent', () => {
+    it('should have the takeoffForm set', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      fixture.detectChanges();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      const wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
+
+      expect(wbsComponent.form).toBe(expectedForm);
+    });
+  });
+
+  describe('TakeoffPricingAndLaborComponent', () => {
+    it('should not show the price and labor quantity and set the currency and the price and labor captions', () => {
+      const expectedCurrency = 'USD';
+      let stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+      stateService.currency$ = of(expectedCurrency);
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      fixture.detectChanges();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      let pricingAndLaborComponent = fixture.debugElement
+        .query(By.directive(TakeoffPricingAndLaborComponent))
+        .injector.get(TakeoffPricingAndLaborComponent);
+
+      expect(pricingAndLaborComponent.currency).toBe('USD');
+      expect(pricingAndLaborComponent.showLaborQuantity).toBe(false);
+      expect(pricingAndLaborComponent.showPriceQuantity).toBe(false);
+      expect(pricingAndLaborComponent.priceColumnCaption).toBe(
+        'en.assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
+      );
+      expect(pricingAndLaborComponent.laborColumnCaption).toBe(
+        'en.assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
+      );
+    });
   });
 });

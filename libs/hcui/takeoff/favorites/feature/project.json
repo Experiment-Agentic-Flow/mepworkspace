@@ -1,0 +1,33 @@
+{
+  "name": "hcui-takeoff-favorites-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/favorites/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/favorites/feature/**/*.ts",
+          "libs/hcui/takeoff/favorites/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/favorites/feature/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/favorites/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/favorites/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-favorites-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}

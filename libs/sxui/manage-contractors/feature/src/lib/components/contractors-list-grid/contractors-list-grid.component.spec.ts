@@ -1,22 +1,54 @@
-import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
+  DxButtonModule,
   DxDrawerModule,
   DxDropDownBoxModule,
   DxPopupModule,
   DxTemplateModule,
 } from 'devextreme-angular';
-import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { ContractorService, ContractorsManagerDataAccessConfig, ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
+import { RelationshipResponse, Relationship, DistributorResponse, BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import { Paginated } from '@hcworkspace/sxui/orders/model';
+import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
+import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
+import { BrowserTestingModule } from '@angular/platform-browser/testing';
+import { ContractorCustomCellTemplateComponent } from './templates/contractor-custom-cell-template.component';
+import { ContractorGroupHeaderCustomCellTemplateComponent } from './templates/contractor-group-header-cell-template.component';
+import { ContractorActionsCellTemplateComponent } from './templates/contractor-actions-cell-template.component';
+import { ContractorStatusDateCellTemplateComponent } from './templates/contractor-status-date-cell-template.component';
+import { ContractorStatusCellTemplateComponent } from './templates/contractor-status-cell-template.component';
+import { ContractorHeaderCustomCellTemplateComponent } from './templates/contractor-header-custom-cell-template';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { config } from 'rxjs';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import dxDataGrid from 'devextreme/ui/data_grid';
+import { DxPromise } from 'devextreme/core/utils/deferred';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
   let fixture: ComponentFixture<ContractorsListGridComponent>;
+  let mockDistributorSummary: DistributorSummary;
+  let mockContractorSummary: ContractorSummary;
+  let mockRelationshipResponse: RelationshipResponse;
+  let mockRelationship: Relationship;
+  let mockRelationships: Paginated<Relationship>;
+  let mockDistributors: Paginated<DistributorResponse>;
+  let mockDistributorResponse: DistributorResponse;
+  let mockAddressResponse : AddressResponse;
+  let mockContactResponse: ContactResponse;
+  let mockContractorResponse: ContractorResponse;
+  let mockContactResponseItem: ContactResponseItem;
+  let mockContractorDetails : BatchResponse<ContactResponseItem>;
+  let manageContractorsFacade: ManageContractorsFacade;
 
   beforeEach(waitForAsync(() => {
     const mockGridOptions = () => ({
@@ -30,6 +62,10 @@ describe('ContractorsListGridComponent', () => {
       isTranslationLoaded$: of(true),
     });
 
+    const contractorServiceStub = MockService(ContractorService, {
+
+    });
+
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
       openAssignPopUp: () => {},
       closeAssignPopUp: () => {},
@@ -37,20 +73,143 @@ describe('ContractorsListGridComponent', () => {
       closeUploadPopUp: () => {},
       openEditPopUp: () => {},
       closeEditPopUp: () => {},
+      loadAllRelationships: () => {}
     });
 
+    mockDistributorSummary = {
+      id: "1",
+      name: "distributorTestName",
+      url: "distributorTestUrl"
+    } as DistributorSummary;
+    mockContractorSummary = {
+      id: "2",
+      name: "contractorTestName",
+      url: "contractorTestUrl"
+    } as ContractorSummary;
+
+    mockRelationshipResponse = {
+      id: "3",
+      distributor: mockDistributorSummary,
+      contractor: mockContractorSummary,
+      status: "pending",
+      statusUtc: "2020-10-10",
+      details: []
+    } as RelationshipResponse;
+
+    mockRelationship = {
+      relationship: mockRelationshipResponse,
+      pricingEnabled: true,
+      orderingEnabled : false,
+      accountNumber : 12314,
+      priceColumn: "100",
+      contractorPointOfContact: "12"
+    }as Relationship;
+
+    mockRelationships = {
+      items: [mockRelationship],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 100
+    }as Paginated<Relationship>;
+
+    mockAddressResponse = {
+      address1: 'address-1-test',
+      address2: 'address-2-test',
+      city: 'city-test',
+      country: 'country-test',
+      stateProvince: 'state-test',
+      postalCode: 'postal-code-test'
+    }as AddressResponse;
+
+    mockDistributorResponse = {
+      id: "1",
+      name: "distributorTestName",
+      branchName: "distributorBranchName",
+      phone: "834848309",
+      address: mockAddressResponse
+
+    }as DistributorResponse;
+
+    mockDistributors = {
+      items: [mockDistributorResponse, mockDistributorResponse],
+      itemCount: 1,
+      totalPages: 2,
+      totalItems: 2,
+      pageNumber: 1,
+      pageSize: 1
+    }as Paginated<DistributorResponse>;
+
+    mockContractorResponse = {
+      id: "2",
+      name: "contractorTestName",
+      phone: "2134232-322",
+      address: mockAddressResponse
+    }as ContractorResponse;
+
+    mockContactResponse = {
+      userId: "10",
+      name: "testUser",
+      contractor: mockContractorResponse,
+      email : "something@gmail.com"
+    } as ContactResponse;
+
+    mockContactResponseItem = {
+      identifier: "10",
+      item: mockContactResponse
+    }as ContactResponseItem;
+
+    mockContractorDetails = {
+      requestCount: 1,
+      missingCount: 0,
+      itemCount : 1,
+      items: [mockContactResponseItem]
+    }as BatchResponse<ContactResponseItem>
+
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxTemplateModule, DxDrawerModule, DxPopupModule, DxDropDownBoxModule],
-      declarations: [ContractorsListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
+      imports: [
+        BrowserTestingModule,
+        TranslocoModule,
+        TranslocoTestingModule,
+        HttpClientTestingModule,
+        DxTemplateModule,
+        DxDrawerModule,
+        DxPopupModule,
+        DxDropDownBoxModule,
+        DxButtonModule,
+        DxDataGridModule
+      ],
+      declarations: [
+        ContractorsListGridComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(ContractorCustomCellTemplateComponent),
+        MockComponent(ContractorGroupHeaderCustomCellTemplateComponent),
+        MockComponent(ContractorActionsCellTemplateComponent),
+        MockComponent(ContractorStatusDateCellTemplateComponent),
+        MockComponent(ContractorStatusCellTemplateComponent),
+        MockComponent(ContractorHeaderCustomCellTemplateComponent),
+        MockDirective(SpinnerDirective)
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
+        { provide : ContractorService ,  useFactory: () => contractorServiceStub},
+        [ContractorService, { provide: ContractorsManagerDataAccessConfig, useFactory: () => config }],
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContractorsListGridComponent);
     component = fixture.componentInstance;
+    component.contractors = [];
+    component.distributorsBranches = [];
+    component.relationships = [];
+    manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+    manageContractorsFacade.getContractorDetails$ = of(mockContractorDetails);
+    manageContractorsFacade.getAllRelationships$ = of(mockRelationships);
+    manageContractorsFacade.getDistributorBranches$ = of(mockDistributors)
     fixture.detectChanges();
   }));
 
@@ -59,13 +218,18 @@ describe('ContractorsListGridComponent', () => {
   });
 
   describe('Cell click', () => {
+
     const cases: any = [
       {
         columnIndex: 1,
+        key: 1,
+        component: {selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>>{return undefined}},
         expected: true,
       },
       {
         columnIndex: 5,
+        key:2,
+        component: {selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>>{return undefined}},
         expected: false,
       },
     ];
@@ -143,12 +307,54 @@ describe('ContractorsListGridComponent', () => {
     ];
     cases.forEach((testData) => {
     it(`should sort date`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
       spyOn(component, 'onSortingMethod').and.callThrough();
       const result = component.onSortingMethod(testData.value1, testData.value2);
       expect(result).toEqual(testData.expected);
     });
   })
   });
-});
+
+
+  describe('loadRelationshipsByPage', ()=>{
+    it('should load all relationships by page', async ()=>{
+
+      component.distributorsBranches = [mockDistributorResponse]
+      spyOn(manageContractorsFacade, 'loadAllRelationships');
+
+      var result = await component.loadRelationshipsByPage(1);
+
+      expect(result.relationships).toBe(mockRelationships.items);
+      expect(result.totalPages).toBe(mockRelationships.totalPages);
+      expect(manageContractorsFacade.loadAllRelationships).toHaveBeenCalledWith(1,["1"], 100)
+
+    })
+  });
+
+  describe('loadDistributorBranchesByPage', ()=>{
+    it('should load all distributor branches', async ()=>{
+
+      spyOn(manageContractorsFacade, 'loadDistributorBranches');
+
+      var result = await component.loadDistributorBranchesByPage(1);
+
+      expect(result.distributors).toBe(mockDistributors.items);
+      expect(result.totalPages).toBe(mockDistributors.totalPages);
+      expect(manageContractorsFacade.loadDistributorBranches).toHaveBeenCalledWith(1)
+
+    })
+  });
+
+  describe('loadContractorDetails', ()=>{
+    it('should load all distributor branches', async ()=>{
+
+      component.relationships = mockRelationships.items;
+      spyOn(manageContractorsFacade, 'loadContractorDetails');
+
+      var result = await component.loadContractorDetails();
+
+      expect(result.contractorDetails).toBe(mockContractorDetails.items);
+      expect(manageContractorsFacade.loadContractorDetails).toHaveBeenCalledWith(["12"])
+    })
+  });
+})
+

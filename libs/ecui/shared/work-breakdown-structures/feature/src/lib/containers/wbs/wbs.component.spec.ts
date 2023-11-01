@@ -539,8 +539,9 @@ describe('WbsComponent', () => {
     component.importWbs(component.wbsImportOptions);
 
     component.wbsImportOptions.file = file;
-    component.wbsImportOptions.availableFieldDisplayNames = ["goodbye"]; //more coverage
-    component.wbsImportOptions.mappedFieldNames = ["hello"]; //more coverage
+    component.wbsImportOptions.availableItems = [{ fieldName: "goodbye", fieldDisplayName: "Goodbye"}]; //more coverage
+    component.wbsImportOptions.mappedItems = [{ fieldName: "hello", fieldDisplayName: "Hello"}]; //more coverage
+
     component.importWbs(component.wbsImportOptions);
     expect(component.busy).toBeTruthy();
   });
@@ -585,7 +586,6 @@ describe('WbsComponent', () => {
   });
 
   it('should sort the wbs items', () => {
-    //console.log('hello');
     const all: WbsDto[] = [];
     let wbs: WbsDto;
 
@@ -712,7 +712,6 @@ describe('WbsComponent', () => {
     WbsVM.buildHierarchy(wbsType, wbsVM);
 
     //sorting by code then name, this is the order we should get:
-    //component.wbses.forEach(w => console.log(w.code + " " + w.name));
     expect(component.wbsRows[0].wbs.id).toBe('6');
     expect(component.wbsRows[1].wbs.id).toBe('5');
     expect(component.wbsRows[2].wbs.id).toBe('3');

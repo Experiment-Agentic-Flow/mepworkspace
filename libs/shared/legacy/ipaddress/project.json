@@ -1,5 +1,6 @@
 {
   "name": "shared-legacy-ipaddress",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/legacy/ipaddress/src",
   "prefix": "hcworkspace",

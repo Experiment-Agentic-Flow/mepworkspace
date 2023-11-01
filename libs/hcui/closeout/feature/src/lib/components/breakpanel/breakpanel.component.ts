@@ -2,7 +2,6 @@ import { Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy } from '@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile, take } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -30,7 +29,6 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   enableTrashIcon: boolean;
   enableDropdown: boolean;
   selectedBreakdownVal: string;
-  hideSystems: boolean;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -40,19 +38,17 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     this.onValueChanged = this.onValueChanged.bind(this);
     this.translator = this.translocoService.translateObject('breakdownFactoring');
 
-    combineLatest([
-      this.closeoutStateService.hideSystems$,
-      this.closeoutStateService.selectedEstimate$
-    ])
-      .pipe(take(1))
-      .subscribe(([hideSystems, selectedEstimate]) => {
-        let isV2Estimate = false;
-        if (selectedEstimate?.version === 2) {
-          isV2Estimate = true;
-        }
+    this.closeoutStateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+      let isV2Estimate = false;
+      if (selectedEstimate?.version === 2) {
+        isV2Estimate = true;
+      }
 
-        this.breakdownType = this.getBreakdownTypes(hideSystems, isV2Estimate, (selectedEstimate as HcuiEstimate).workBreakdownTreeList);
-      });
+      this.breakdownType = this.getBreakdownTypes(
+        isV2Estimate,
+        (selectedEstimate as HcuiEstimate).workBreakdownTreeList
+      );
+    });
   }
 
   ngOnInit() {
@@ -72,19 +68,8 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     });
   }
 
-  getBreakdownTypes(
-    hideSystems: boolean,
-    isV2Estimate: boolean,
-    workBreakdownTreeList: WorkBreakdownTree[]
-  ): LocalizedBreakdownType[] {
+  getBreakdownTypes(isV2Estimate: boolean, workBreakdownTreeList: WorkBreakdownTree[]): LocalizedBreakdownType[] {
     const breakdownList: LocalizedBreakdownType[] = [];
-
-    if (!hideSystems) {
-      breakdownList.push({
-        value: BreakdownType.System.toString(),
-        text: this.translator[BreakdownType.System.toLowerCase()],
-      });
-    }
 
     breakdownList.push({
       value: BreakdownType.Drawing.toString(),
@@ -95,12 +80,14 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
       workBreakdownTreeList.forEach((tree) => {
         breakdownList.push({
           value: tree.name,
-          text: this.translator[tree.name === 'Work Breakdown' ? 'workBreakdown' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1)],
-        })
+          text: this.translator[
+            tree.name === 'Work Breakdown' ? 'workBreakdown' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1)
+          ],
+        });
       });
     }
 
-    breakdownList.sort((a, b) => (a.text > b.text ? 1 : -1))
+    breakdownList.sort((a, b) => (a.text > b.text ? 1 : -1));
 
     return breakdownList;
   }

@@ -1,0 +1,87 @@
+<div *transloco="let t">
+  <dx-popup
+    [width]="415"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [(visible)]="isPopUpVisible"
+    title="{{ t('mepEstimates.estimates.createEstimate') }}"
+    [tabIndex]="-1"
+    id="jobPopup"
+    [showCloseButton]="false"
+    (onHidden)="closePopUp()"
+    (onShown)="onShown()"
+    [wrapperAttr]="{ class: 'job-hidden-overflow' }"
+  >
+    <div
+      id="estimatePopupContent"
+      *dxTemplate="let data of 'content'"
+      [mepSpinner]="isSpinnerVisible$ | async"
+      mepSpinnerSize="medium"
+    >
+      <form [formGroup]="jobForm" id="jobForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+        <div class="form-group">
+          <label class="theme-input-label theme-input-required-asterisk">{{
+            t('mepEstimates.estimates.estimateNameLabel')
+          }}</label>
+
+          <input
+            #name
+            class="theme-input input-with-clear"
+            formControlName="name"
+            [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
+            [class.invalid]="
+              isSubmitted && (jobForm?.controls.name.errors?.required || jobForm?.controls.name.errors?.whitespace)
+            "
+            mepClearButton
+          />
+          <label
+            class="theme-input-error-message"
+            *ngIf="
+              isSubmitted && (jobForm?.controls.name.errors?.required || jobForm?.controls.name.errors?.whitespace)
+            "
+          >
+            {{ t('mepEstimates.estimates.nameRequired') }}
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="theme-input-label theme-input-required-asterisk">{{
+            t('mepEstimates.estimates.measurementUnits')
+          }}</label>
+
+          <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
+            <input
+              [id]="choice"
+              type="radio"
+              [value]="choice"
+              formControlName="measurementSystem"
+              [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
+            />
+            <label class="theme-radio-label" [for]="choice">{{
+              t('mepEstimates.estimates.measurementUnitTypes.' + choice)
+            }}</label>
+          </div>
+          <label
+            class="theme-input-error-message"
+            *ngIf="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
+          >
+            {{ t('mepEstimates.estimates.unitsRequired') }}
+          </label>
+        </div>
+      </form>
+    </div>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-secondary" id="btnCancelNewJob" (click)="closePopUp()">
+        {{ t('mepEstimates.cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-primary" id="btnCreateJob" form="jobForm" type="submit">
+        {{ t('mepEstimates.estimates.create') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>

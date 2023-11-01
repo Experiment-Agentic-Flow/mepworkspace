@@ -23,22 +23,14 @@
   position: relative;
 }
 
-.rename-drawing-container {
+#calibrationContainer {
   position: absolute;
-  height: inherit;
-  width: inherit;
-  left: 54%;
-  z-index: 1050;
-  padding-top: 4px;
-}
+  transform: translateX(46px);
+  z-index: 1;
 
-.rename-drawing-menu-container {
-  position: absolute;
-  height: inherit;
-  width: inherit;
-  left: 69%;
-  z-index: 1050;
-  padding-top: 4px;
+  &.left-panel-open-calibrate-drawing {
+    transform: translateX(270px);
+  }
 }
 
 #annotation-flyout-container {
@@ -80,6 +72,22 @@
       margin: 16px 0 0 8px;
     }
   }
+
+  &.rename-drawing-menu-dropdown {
+    .dx-overlay-content {
+      transform: none !important;
+      box-shadow: none !important;
+      padding: 0;
+      top: 33px !important;
+      left: unset !important;
+      right: 0 !important;
+      border-radius: 0 !important;
+    }
+    .dx-popup-content {
+      padding: 0;
+      border: none;
+    }
+  }
 }
 
 ::ng-deep .drawing-compare-dialog {
@@ -97,14 +105,14 @@
 }
 
 .hcui-canvas-container {
-  height: calc(100vh - 154px);
+  height: calc(100vh - 170px);
   width: 100%;
   background-color: white;
   position: relative;
 }
 
 .livecount-canvas-container {
-  height: calc(100vh - 105px);
+  height: calc(100vh - 121px);
   width: 100%;
   background-color: white;
   position: relative;
@@ -175,4 +183,21 @@
 :host ::ng-deep #physicalDrawingInfographic {
   position: relative;
   top: 23%;
+}
+
+:host.disabled {
+  position: relative;
+}
+
+:host.disabled:after {
+  content: " ";
+  pointer-events: none;
+  z-index: 1000;
+  display: block;
+  position: absolute;
+  height: 100%;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(128, 128, 128, 0.8);
 }

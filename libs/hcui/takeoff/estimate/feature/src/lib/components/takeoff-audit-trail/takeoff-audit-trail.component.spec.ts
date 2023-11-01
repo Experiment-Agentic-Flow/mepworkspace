@@ -2,15 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
-import { StateService } from '@hcworkspace/takeoff/estimate/feature';
+import { EditAssemblyPanelComponent, StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { By } from '@angular/platform-browser';
 import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff-duplicate-item.component';
-import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -29,7 +31,12 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     get estimateWbsTrees$() {
       return of(<any>[]);
-    }
+    },
+    createTakeoffHubConnection: () => {},
+    disconnectTakeoffHub: () => {},
+    get userId$() {
+      return EMPTY;
+    },
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -46,6 +53,7 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffDuplicateAssemblyItemComponent),
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(TakeoffAuditTrailAttachmentsComponent),
+        MockComponent(EditAssemblyPanelComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -204,7 +212,7 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(duplicatePanel.isOpen).toBeTruthy();
     });
 
-  it('should set the item for duplication on the duplicate takeoff item panel', () => {
+    it('should set the item for duplication on the duplicate takeoff item panel', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
@@ -448,8 +456,8 @@ describe('TakeoffAuditTrailComponent', () => {
 
   describe('onAnnotationLinkClicked', () => {
     [
-      { isOpen: false, lineItemId: "12384"},
-      { isOpen: true, lineItemId: "987634"},
+      { isOpen: false, lineItem: <EstimateLineItem>{ id: '12384' }, isAnnotationDetailsPanelVisible: false },
+      { isOpen: true, lineItem: <EstimateLineItem>{ id: '987634' }, isAnnotationDetailsPanelVisible: false },
     ].forEach((testCase) => {
       it('should emit onLinkAnnotationClicked event with the isOpen value', () => {
         const annotationLinkIconClickedSpy = spyOn(component.onLinkAnnotationClicked, 'emit');
@@ -466,7 +474,8 @@ describe('TakeoffAuditTrailComponent', () => {
     it('should emit onLinkAnnotationClicked event with the linkSnackBarDetails', () => {
       const linkSnackBarDetailsMock = <any>{
         isOpen: true,
-        lineItemId: "1235678"
+        lineItemId: '1235678',
+        isAnnotationDetailsPanelVisible: false,
       };
 
       const linkAnnotationClickSpy = spyOn(component.onLinkAnnotationClicked, 'emit');
@@ -475,6 +484,75 @@ describe('TakeoffAuditTrailComponent', () => {
       fixture.detectChanges();
 
       expect(linkAnnotationClickSpy).toHaveBeenCalledWith(linkSnackBarDetailsMock);
+    });
+  });
+
+  it('should call createTakeoffHubConnection with the selectedEstimateId and userId when is not a graphical takeoff', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const selectedEstimateId = 'estimate112';
+    const userId = 'userId1';
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(selectedEstimateId));
+    spyOnProperty(stateService, 'userId$').and.returnValue(of(userId));
+
+    const createTakeoffHubConnectionSpy = spyOn(stateService, 'createTakeoffHubConnection');
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    component.hasGraphicalTakeoff = false;
+    fixture.detectChanges();
+
+    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
+    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it(`should not call createTakeoffHubConnection  hasGraphicalTakeoff is true`, () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
+    spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
+    const createTakeoffHubConnectionSpy = spyOn(stateService, 'createTakeoffHubConnection');
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    component.hasGraphicalTakeoff = true;
+    fixture.detectChanges();
+
+    expect(createTakeoffHubConnectionSpy).not.toHaveBeenCalled();
+  });
+
+  describe('onDestroy', () => {
+    it('should call disconnectTakeoffHub with the selectedEstimateId and userId when it is not a graphical takeoff', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const selectedEstimateId = 'estimate112';
+      const userId = 'userId1';
+      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(selectedEstimateId));
+      spyOnProperty(stateService, 'userId$').and.returnValue(of(userId));
+      const disconnectTakeoffHubSpy = spyOn(stateService, 'disconnectTakeoffHub');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.hasGraphicalTakeoff = false;
+      fixture.detectChanges();
+
+      component.ngOnDestroy();
+
+      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
+      expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it(`should not call disconnectTakeoffHub when hasGraphicalTakeoff is true`, () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
+      spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
+      const disconnectTakeoffHubSpy = spyOn(stateService, 'disconnectTakeoffHub');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.hasGraphicalTakeoff = true;
+      fixture.detectChanges();
+
+      component.ngOnDestroy();
+
+      expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
     });
   });
 });

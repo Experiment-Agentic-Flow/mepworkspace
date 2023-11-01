@@ -33,6 +33,8 @@ import { CustomerService } from './customer.service';
 import { ErrorService } from './error.service';
 import { ModalService, ModalSize } from './modal.service';
 import { StorageService } from './storage.service';
+import { AccountViewModel } from '../models/responses/account-view-model';
+import { CustomerFeatureType } from '../models/customer-feature-type';
 
 @Injectable({
   providedIn: 'root'
@@ -67,7 +69,9 @@ export class StateService {
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
+  private readonly subjectHasContractorLicense = new BehaviorSubject(false);
   private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
+  private readonly subjectLicenseAccounts = new BehaviorSubject<AccountViewModel[]>(null);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
 
   constructor(
@@ -124,10 +128,17 @@ export class StateService {
     return this.subjectIsAuthenticated.getValue();
   }
 
+  public get contractorLicense(): boolean {
+    return this.subjectHasContractorLicense.getValue();
+  }
+
   public get alerts(): AlertViewModel[] {
     return this.subjectAlerts.getValue();
   }
 
+  public get licenseAccount(): AccountViewModel[] {
+    return this.subjectLicenseAccounts.getValue();
+  }
   public get tokenTimeout(): moment.Moment {
     return this.subjectTokenTimeout.getValue();
   }
@@ -270,6 +281,10 @@ private get childCustomerFromStorage(): CustomerModel{
     this.subjectAlerts.next(alerts);
   }
 
+  public setLicenseAccounts(accounts: AccountViewModel[]){
+    this.subjectLicenseAccounts.next(accounts);
+  }
+
   public deleteAlert(alert: AlertViewModel){
     let alertList = this.alerts;
     alertList = alertList.filter((x) =>  x.alertDefinitionId !== alert.alertDefinitionId);
@@ -303,6 +318,10 @@ private get childCustomerFromStorage(): CustomerModel{
 
   public setIsAuthenticated(isAuthenticated: boolean) {
     this.subjectIsAuthenticated.next(isAuthenticated);
+  }
+
+  public setContractorLicense(licensed: boolean){
+    this.subjectHasContractorLicense.next(licensed);
   }
 /**
  *True if the process of changing the custom claims still needs to be completed.
@@ -345,7 +364,8 @@ public setSettingClaims(settingClaims: boolean) {
 
   public getDefaultRouterPath(): string {
     const role = this.customerService.getCustomerRoleFromString(this.currentUser.customerRole);
-    return role === CustomerRole.manufacturer && this.currentUser.customerIsPremium ? '/home' : environment.defaultRouterPath;
+    const isPremium = (this.currentUser.customerFeatureType === CustomerFeatureType.premium);
+    return role === CustomerRole.manufacturer && isPremium ? '/home' : environment.defaultRouterPath;
   }
 
   public setEffectiveRole(role: string){
@@ -378,10 +398,16 @@ public setSettingClaims(settingClaims: boolean) {
   * @memberof StateService
   */
   private clearBadStorage(){
+    //if user isn't internal and the stored parent is not their own
     if((this.currentUser.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase()
     && this.currentUser.customerId !== +this.storageService.getParentCustomerId()) ||
+    // or they are internal but there's no role
     (this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase() &&
-      this.storageService.getReportRoleChoice() === null)){
+      this.storageService.getReportRoleChoice() === null) ||
+    //or they're a contractor
+    (this.currentUser.customerRole.toLowerCase() === CustomerRole.contractor.toLowerCase())
+      ){
+
       this.storageService.clearReportRoleChoice();
       this.storageService.clearParentCustomer();
       this.storageService.clearChildCustomer();

@@ -42,7 +42,7 @@
                   <div *ngIf="itemRow.costItems.length; else noCost">
                     <!-- Don't set height here for below or ExpressionChangedAfterItHasBeenCheckedError will be thrown for dev -->
                     <!-- [style.height]="tabContentHeight(id + '-tab1content')"-->
-                    <div id="{{ id }}-tab1content" class="tab-div" style="height: 438px; overflow: auto;">
+                    <div id="{{ id }}-tab1content" class="tab-div" style="height: 540px; overflow: auto;">
                       <div class="pl-3 pb-3">
                         <ng-container *ngFor="let costItem of itemRow.costItems; let row = index">
                           <item-form-cost-row
@@ -110,7 +110,7 @@
                   id="{{ id }}-tab2content"
                   class="tab-div"
                   (click)="collapseWbsLists()"
-                  style="height: 330px; overflow: auto; border-bottom: 1px solid #e9e3e3;"
+                  style="height: 480px; overflow: auto; border-bottom: 1px solid #e9e3e3;"
                 >
                   <div style="padding-bottom: 8px; margin-left: 16px">
                     <ng-container *ngFor="let wbsHierarchy of selectedHierWbsTypes">

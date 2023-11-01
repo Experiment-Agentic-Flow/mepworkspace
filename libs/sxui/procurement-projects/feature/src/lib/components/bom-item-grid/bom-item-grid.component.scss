@@ -3,6 +3,39 @@
 #bomItemGridContainer {
   height: 100%;
 }
+
 .mep-spinner-background {
   position: absolute;
+}
+
+:host ::ng-deep #bomItemsGrid {
+  .dx-template-wrapper {
+    font-size: $font-size-14;
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_light;
+  }
+
+  .dx-header-row .dx-datagrid-text-content {
+    background-color: $col_gray_light;
+  }
+}
+
+:host ::ng-deep td.itemDescriptionColumn {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+
+  .dx-template-wrapper.item-description-cell {
+    padding-left: 10px !important;
+    padding-right: 8px !important;
+  }
+
+  .item-description-cell.clickable:hover {
+    cursor: pointer;
+  }
+
+  .item-description-cell.selected {
+    border: 1px solid #009ad9 !important;
+  }
 }

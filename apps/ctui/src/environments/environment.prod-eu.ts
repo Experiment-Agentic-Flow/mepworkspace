@@ -1,9 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'assemblies',
@@ -26,20 +26,19 @@ export const environment: IEnvironment = {
   production: true,
   redirectUrl: 'https://workbench-eu.trimble.com/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  regionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regionsIndustries: [
-      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    ],
-  },
+  regionsIndustries: <RegionIndustries[]>[
+    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+  ],
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
-  tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workbench_prod_eu&response_type=code&redirect_uri=',
+  tpassUrl:
+    'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workbench_prod_eu&response_type=code&redirect_uri=',
   type: 'prod',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On
+    useLicenseV4: LicenseV4Using.Always,
   },
 };

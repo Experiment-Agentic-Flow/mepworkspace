@@ -274,12 +274,11 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('loadAssemblyItemsSuccess', () => {
-    it('should hide the spinner and set the initialization of creator on true', () => {
-      initialState.isSpinnerVisible = true;
+    it('should set the initialization of creator on true', () => {
       initialState.isCreatorInitialized = false;
 
       const newState = reducer(initialState, AssembliesActions.loadAssemblyItemsSuccess);
-      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false, isCreatorInitialized: true });
+      expect(newState).toEqual({ ...initialState, isCreatorInitialized: true });
     });
   });
 
@@ -462,7 +461,28 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('searchForTopazItemsFailure', () => {
+    it('should hide the spinner', () => {
+      initialState.isSpinnerVisible = true;
+
+      const action = AssembliesActions.searchForTopazItemsFailure;
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
+    });
+
+  });
+
   describe('addTopazItem', () => {
+    it('should hide the spinner', () => {
+      initialState.isSpinnerVisible = true;
+
+      const action = AssembliesActions.addTopazItem({ topazItems: [] });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
+    });
+
     it('should add a new TopazItem to state', () => {
       const newTopazItem: TopazItem = {
         id: '1',
@@ -969,6 +989,18 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(state, loadFoldersAction);
       expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: true });
+    });
+
+    it('should set is root folders loaded on false if no root folders are loaded', () => {
+      initialState.isRootFoldersLoaded = true;
+      const state = Object.freeze({ ...initialState });
+      const expectedFolders = [] as AssemblyFolder[];
+      const loadFoldersAction = AssembliesActions.getRootFoldersSuccess({
+        folders: expectedFolders,
+      });
+
+      const newState = reducer(state, loadFoldersAction);
+      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: false });
     });
   });
 
@@ -1574,6 +1606,38 @@ describe('Assemblies Reducer', () => {
         expect(newState).toEqual({
           ...state,
           splitterConfigurations: expanded,
+        });
+      });
+    });
+
+    describe('setIsEditingAssemblyItem', () => {
+      [true, false].forEach((value) => {
+        it('should set isEditingAssemblyItem', () => {
+          initialState.isEditingAssemblyItem = !value;
+          const state = Object.freeze({ ...initialState });
+          const action = AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem: value });
+          const newState = reducer(state, action);
+
+          expect(newState).toEqual({
+            ...state,
+            isEditingAssemblyItem: value,
+          });
+        });
+      });
+    });
+
+    describe('setIsSavingAssembly', () => {
+      [true, false].forEach((value) => {
+        it('should set isSavingAssembly', () => {
+          initialState.isSavingAssembly = !value;
+          const state = Object.freeze({ ...initialState });
+          const action = AssembliesActions.setIsSavingAssembly({ isSavingAssembly: value });
+          const newState = reducer(state, action);
+
+          expect(newState).toEqual({
+            ...state,
+            isSavingAssembly: value,
+          });
         });
       });
     });

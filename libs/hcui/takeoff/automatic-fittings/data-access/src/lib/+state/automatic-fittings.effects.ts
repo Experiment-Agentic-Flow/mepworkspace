@@ -1,18 +1,25 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, switchMap, withLatestFrom, map } from 'rxjs/operators';
-import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
-import * as AutomaticFittingsActions from './automatic-fittings.actions';
-import cloneDeep from 'lodash/cloneDeep';
-import { TranslocoService } from '@ngneat/transloco';
-import { Observable, of, zip } from 'rxjs';
+import {
+  AnnotationGroup,
+  LengthTakeoffAnnotation,
+  TakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { NodeSolverService } from '../services/nodesolver.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AutomaticFittingsFacade } from './automatic-fittings.facade';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import cloneDeep from 'lodash/cloneDeep';
+import { Observable, of, zip } from 'rxjs';
+import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import {
+  AutomaticFittingsAnnotationDetails,
+  AutomaticFittingsSolverService,
+} from '../services/automatic-fittings-solver.service';
+import { NodeSolverService } from '../services/nodesolver.service';
+import * as AutomaticFittingsActions from './automatic-fittings.actions';
+import { AutomaticFittingsFacade } from './automatic-fittings.facade';
 
 @Injectable()
 export class AutomaticFittingsEffects {
@@ -21,7 +28,9 @@ export class AutomaticFittingsEffects {
       ofType(AutomaticFittingsActions.getConnectorPoints),
       withLatestFrom(this.annotationsFacade.currentAnnotation$),
       map(([action, currentAnnotation]) => {
-        const connectorPoints = this.automaticFittingsSolverService.getConnectorPoints(currentAnnotation);
+        const connectorPoints = this.automaticFittingsSolverService.getConnectorPoints(
+          currentAnnotation as AnnotationGroup<LengthTakeoffAnnotation>
+        );
 
         if (connectorPoints.length > 0) {
           return AutomaticFittingsActions.getAnnotationDetails({
@@ -42,13 +51,13 @@ export class AutomaticFittingsEffects {
       ofType(AutomaticFittingsActions.getAnnotationDetails),
       withLatestFrom(this.annotationsFacade.currentAnnotation$, this.stateService.featureDevNodeSolver$),
       map(([action, currentAnnotation, featureDevNodeSolver]) => {
-        let annotationDetails: any;
-        let annotationDetailsList: any[] = [];
+        let annotationDetails: AutomaticFittingsAnnotationDetails;
+        let annotationDetailsList: AutomaticFittingsAnnotationDetails[] = [];
 
         action.connectorPoints.forEach((connectorPoint) => {
           annotationDetails = this.automaticFittingsSolverService.getAnnotationDetails(
             connectorPoint,
-            currentAnnotation
+            currentAnnotation as AnnotationGroup<LengthTakeoffAnnotation>
           );
 
           // get a bend only for angles greater than 0 (45 or 90)
@@ -79,12 +88,10 @@ export class AutomaticFittingsEffects {
       map(([action, currentAnnotation]) => {
         const lineItemsBends: EstimateLineItem[] = [];
         action.annotationDetails.forEach((detail) => {
-          const response = { connectorId: detail.connectorId, bendAngle: detail.bendAngle };
-
           const lineItemBendSolution = this.automaticFittingsSolverService.getLineItemBendSolution(
-            response.bendAngle,
+            detail.bendAngle,
             currentAnnotation.id,
-            response.connectorId,
+            detail.connectorId,
             action.estimateLineItem
           );
 
@@ -152,7 +159,7 @@ export class AutomaticFittingsEffects {
       ofType(AutomaticFittingsActions.generateLineItemFittings),
       withLatestFrom(this.annotationsFacade.currentAnnotation$, this.stateService.userId$, this.stateService.userName$),
       map(([action, currentAnnotation, userId, userName]) => {
-        const currentAnnotationCopy: AnnotationGroup = cloneDeep(currentAnnotation);
+        const currentAnnotationCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(currentAnnotation);
         currentAnnotationCopy.description = action.estimateLineItem.itemDescription;
         if (!currentAnnotationCopy.user) {
           currentAnnotationCopy.user = {
@@ -169,10 +176,76 @@ export class AutomaticFittingsEffects {
           }
         });
 
-        this.annotationsFacade.updateCurrentAnnotationGroup(currentAnnotationCopy);
+        this.annotationsFacade.setCurrentAnnotationGroup(currentAnnotationCopy);
         return AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: action.estimateLineItem,
           automaticFittings: action.automaticFittings,
+        });
+      })
+    )
+  );
+
+  setConnector$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.addConnector),
+      withLatestFrom(this.automaticFittingsFacade.connectorToSolve$),
+      mergeMap(([action, connectorToSolve]) => {
+        if (!connectorToSolve) {
+          return [AutomaticFittingsActions.setNextConnector({ nextConnector: action.connector })];
+        }
+
+        return [
+          AutomaticFittingsActions.getFittingSolution({
+            connector: connectorToSolve,
+            groupInformation: action.groupInformation,
+          }),
+          AutomaticFittingsActions.setNextConnector({ nextConnector: action.connector }),
+        ];
+      })
+    )
+  );
+
+  getFittingSolution$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.getFittingSolution),
+      withLatestFrom(this.automaticFittingsFacade.lineSegments$, this.stateService.featureDevNodeSolver$),
+      map(([action, lineSegments, isNodeSolverEnabled]) => {
+        const firstLineConnection = lineSegments.find((item) => item.id === action.connector.connectionIds[0].lineId);
+        const secondLineConnection = lineSegments.find((item) => item.id === action.connector.connectionIds[1].lineId);
+
+        if (firstLineConnection == null || secondLineConnection == null) {
+          return AutomaticFittingsActions.noSolutionForUncountedElements();
+        }
+
+        if (isNodeSolverEnabled) {
+          return AutomaticFittingsActions.generateNodeSolverSolution();
+        } else {
+          return AutomaticFittingsActions.generateCustomSolution({
+            lineSegments: { firstLine: firstLineConnection, secondLine: secondLineConnection },
+            groupInformation: action.groupInformation,
+            connectorId: action.connector.id,
+          });
+        }
+      })
+    )
+  );
+
+  generateCustomSolution$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.generateCustomSolution),
+      map((action) => {
+        const bendAngle = this.automaticFittingsSolverService.getBendAngle(
+          action.lineSegments.firstLine,
+          action.lineSegments.secondLine
+        );
+        const partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(
+          bendAngle,
+          action.groupInformation.id,
+          action.connectorId
+        );
+
+        return AutomaticFittingsActions.generateCustomSolutionSuccess({
+          partialLineItemFittingSolution: partialLineItemFittingSolution,
         });
       })
     )

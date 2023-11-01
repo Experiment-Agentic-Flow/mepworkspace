@@ -36,36 +36,7 @@ export class MenuDefinition {
       link: '/drawings',
       icon: 'icon-drawings.svg',
       items: [],
-    };
-  }
-
-  systems(): Menu {
-    return {
-      id: 'menuSystems',
-      text: this.translocoService.translate('leftNavigation.systems'),
-      link: '/systems',
-      icon: 'icon-systems.svg',
-      items: [],
-    };
-  }
-
-  takeoff(): Menu {
-    return {
-      id: 'menuTakeoff',
-      text: this.translocoService.translate('leftNavigation.takeoff'),
-      link: '/takeoff',
-      icon: 'icon-takeoff.svg',
-      items: [],
-    };
-  }
-
-  ticksheet(): Menu {
-    return {
-      id: 'menuTicksheet',
-      text: this.translocoService.translate('leftNavigation.takeoff'),
-      link: '/ticksheet',
-      icon: 'icon-takeoff.svg',
-      items: [],
+      dataProductAttribute: 'drawingsTab',
     };
   }
 
@@ -86,6 +57,7 @@ export class MenuDefinition {
       link: '/estimate-takeoff/audit-trail',
       icon: 'icon-takeoff.svg',
       items: [],
+      dataProductAttribute: 'takeoffTab',
     };
   }
 
@@ -99,13 +71,54 @@ export class MenuDefinition {
     };
   }
 
+  assemblies(): Menu {
+    return {
+      id: 'menuAssemblies',
+      text: this.translocoService.translate('leftNavigation.assemblyLibrary'),
+      link: '/assemblies',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
+  itemLibrary(): Menu {
+    return {
+      id: 'menuItemLibrary',
+      text: this.translocoService.translate('leftNavigation.itemLibrary'),
+      link: '/mycontent/item-library',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
+  favorites(): Menu {
+    return {
+      id: 'menuFavorites',
+      text: this.translocoService.translate('leftNavigation.favoriteLists'),
+      link: '/mycontent/favorites',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
+  newFavorites(): Menu {
+    return {
+      id: 'menuNewFavorites',
+      text: this.translocoService.translate('leftNavigation.favoriteLists'),
+      link: '/mycontent/favorite-lists',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
   myContent(): Menu {
     return {
       id: 'menuMycontent',
       text: this.translocoService.translate('leftNavigation.myContent'),
       link: '/mycontent',
       icon: 'icon-mycontent.svg',
-      items: [],
+      items: [this.itemLibrary(), this.favorites(), this.assemblies()],
+      dataProductAttribute: 'myContentTab',
     };
   }
 
@@ -115,16 +128,6 @@ export class MenuDefinition {
       text: this.translocoService.translate('leftNavigation.myDistributors'),
       link: '/mydistributors',
       icon: 'icon-my-distributors.svg',
-      items: [],
-    };
-  }
-
-  sites(): Menu {
-    return {
-      id: 'menuSites',
-      text: this.translocoService.translate('leftNavigation.sites'),
-      link: '/sites',
-      icon: 'icon-sites.svg',
       items: [],
     };
   }
@@ -196,6 +199,7 @@ export class MenuDefinition {
       link: '/estimate-closeout',
       icon: 'icon-closeout.svg',
       items: [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.finalPricing()],
+      dataProductAttribute: 'closeoutTab',
     };
   }
 

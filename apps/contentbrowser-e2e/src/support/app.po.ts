@@ -4,19 +4,18 @@
 
 import config from '../../playwright.config';
 import { Locator, Page } from '@playwright/test';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider'
 
 export class AppPage {
   readonly stringEmpty = '';
   readonly url: string;
-  readonly username: string;
-  readonly password: string;
+  readonly environment: string;
   page: Page;
   fetch = require('node-fetch');
 
-  constructor(url: string, username: string, password: string) {
+  constructor(environment: string, url: string) {
+    this.environment = environment;
     this.url = url;
-    this.username = username;
-    this.password = password;
   }
 
   set setPage(page: Page) {
@@ -57,8 +56,8 @@ export class AppPage {
 
   async getAccessToken() {
     const jsonContent = {
-      username: `${this.username}`,
-      password: `${this.password}`,
+      username: `${process.env.PlaywrightUsername}`,
+      password: `${process.env.PlaywrightPassword}`,
     };
 
     const result = await this.fetch(`${this.url}authentications/v3/Authentication/testing/`, {
@@ -81,6 +80,12 @@ export class AppPage {
   async getBreadcrumbs() {
     return await this.waitForLocator('#selector-breadcrumb .breadcrumb');
   }
+
+   // getters
+   async getListLabel() {
+    return await this.waitForLocator('#entity-filter-label');
+  }
+
 
   async getNavbar() {
     return await this.waitForLocator('mep-navbar-selector');
@@ -196,7 +201,7 @@ export class AppPage {
   }
 
   async moveMouseAway() {
-    await (await this.getBreadcrumbs()).last().click();
+    await (await this.getListLabel()).last().click();
   }
 
   async selectAndDeselectItem(item: Locator) {
@@ -236,11 +241,7 @@ export class AppPage {
   async waitForFiltersInputToLoad() {
     await this.page.waitForSelector('//input[@aria-activedescendant]');
   }
-
-  async waitForFilterInputError() {
-    await this.page.waitForSelector('//input[@aria-label]');
-  }
-
+  
   async selectFilterElement(index: number) {
     const filterElement = await this.getFilterActiveElement(index);
     await filterElement.click();

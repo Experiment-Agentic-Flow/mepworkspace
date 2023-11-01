@@ -1,43 +1,45 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { waitForAsync, TestBed, tick } from '@angular/core/testing';
 import { WeightCellTemplateComponent } from './weight-cell-template.component';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('WeightCellTemplateComponent', () => {
-  const translocoLocaleServiceStub = <any>{
-    localizeNumber() {},
-    getLocale() {return 'en-US'},
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToLocaleNumberFormat() { return 0.0 },
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [WeightCellTemplateComponent],
+      imports: [WeightCellTemplateComponent],
       providers: [
         {
-          provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleServiceStub,
-        },
+          provide: UnitConversionService,
+          useFactory: () => unitConversionServiceStub,
+        }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
+
+    TestBed.overrideComponent(WeightCellTemplateComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
+
   }));
 
   describe('formatWeight', () => {
-    it('Should not format the string value', () => {
+    it('Should call unitConversionService', () => {
       const fixture = TestBed.createComponent(WeightCellTemplateComponent);
+
+      const unitConversionService = TestBed.inject(UnitConversionService);
+      spyOn(unitConversionService, 'convertToLocaleNumberFormat');
       const component = fixture.componentInstance;
-
-      const result = component.formatWeight('Meter');
-
-      expect(result).toEqual('Meter');
-    });
-
-    it('Should format the number value based on the number of decimals', () => {
-      const fixture = TestBed.createComponent(WeightCellTemplateComponent);
-      const component = fixture.componentInstance;
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      spyOn(translocoLocaleService, 'localizeNumber');
 
       component.formatWeight(100);
 
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(100, 'decimal', 'en-US', { maximumFractionDigits: 4 });
+      expect(unitConversionService.convertToLocaleNumberFormat).toHaveBeenCalledWith(100, MeasurementType.MassPerArea);
     });
   });
 });

@@ -1,5 +1,6 @@
 {
   "name": "hcui-legacy-luckinsmodule",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/hcui/legacy/luckinsmodule/src",
   "projectType": "library",
   "prefix": "hcworkspace",

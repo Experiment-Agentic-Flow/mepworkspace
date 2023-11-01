@@ -1,0 +1,34 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { CABLE_FEATURE_KEY, CableState } from './cable.reducer';
+
+// Lookup the 'Cable' feature state managed by NgRx
+export const getCableState = createFeatureSelector<CableState>(CABLE_FEATURE_KEY);
+
+export const fetchedProjectId = createSelector(getCableState, (state: CableState) => state.projectId);
+export const fetchedCableId = createSelector(getCableState, (state: CableState) => state.cableId);
+export const isLoaded = createSelector(getCableState, (state: CableState) => state.loaded);
+export const fetchedCable = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState);
+export const fetchedCableTypeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableType);
+export const fetchedEuroClassificationOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.euroClassification);
+export const fetchedLengthOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableLength);
+export const fetchedInstallationMethodOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.installationMethod);
+export const fetchedInGroundPropertiesOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.inGroundProperties);
+export const fetchedCalculatedCd = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCd);
+export const fetchedCalculatedCs = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCs);
+export const fetchedConfigurationOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.configuration);
+export const fetchedPhaseOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.phase);
+export const fetchedthermalInsulationOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.thermalInsulation);
+export const fetchedCalculatedCi = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCi);
+export const fetchedCalculatedCa = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCa);
+export const fetchedSizeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.size);
+export const fetchedCableThermalSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableThermalSettings);
+export const fetchedCableNeutralSettingOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableNeutralSetting);
+export const fetchedComplianceRulesOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.complianceRules);
+export const fetchedEarthFaultDisconnectionTimeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.earthFaultDisconnectionTime);
+export const fetchedParallelCablesSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.parallelCablesSettings);
+
+export const groupedCablesSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings);
+export const groupedCablesSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings);
+
+export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
+export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);

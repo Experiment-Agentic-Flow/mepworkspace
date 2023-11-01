@@ -1,12 +1,25 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
+import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { Observable } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-custom-items-takeoff-panel',
   templateUrl: './custom-items-takeoff-panel.component.html',
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
+  providers: [CustomItemsTakeoffPanelFacade]
 })
 export class CustomItemsTakeoffPanelComponent implements OnInit {
-  constructor() {}
+  @Input() isAutoFittingsEnabled = false;
+  currency$: Observable<string>;
 
-  ngOnInit() {}
+  constructor(private takeoffStateService: StateService, private customItemsTakeoffPanelFacade: CustomItemsTakeoffPanelFacade) {}
+
+  ngOnInit() {
+    this.currency$ = this.takeoffStateService.currencySymbol$;
+  }
+
+  onTakeoffCommitted() {
+    this.customItemsTakeoffPanelFacade.takeoffCommitted();
+  }
 }

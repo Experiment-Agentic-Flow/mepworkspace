@@ -1,5 +1,6 @@
 {
   "name": "teklamep-shared-warning-message-box",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/warning-message-box/src",
   "prefix": "hcworkspace",
@@ -24,7 +25,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "styleext": "scss"
     }
   },

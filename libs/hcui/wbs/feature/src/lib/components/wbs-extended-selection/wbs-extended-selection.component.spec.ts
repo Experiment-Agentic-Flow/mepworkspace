@@ -28,7 +28,7 @@ describe('WbsExtendedSelectionComponent', () => {
           treeName: 'WorkBreakdown2',
         },
       ]),
-      get lastUsedWorkBreakdowns$() {
+      get selectedNodesExtended$() {
         return of([]);
       },
       getTreeIdColors() {
@@ -165,9 +165,9 @@ describe('WbsExtendedSelectionComponent', () => {
     };
     const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
     const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
-    const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+    const args = { component: <any>{ _$content: [{ style: {} }], content: () => contentElement, element: contentElement  as HTMLElement }, element: contentElement as HTMLElement};
     dropdown.onOpened.emit(args);
-
+    
     expect(closeSpy).toHaveBeenCalledTimes(1);
     expect(openSpy).toHaveBeenCalledTimes(1);
     expect(component.isRepaint).toEqual(true);
@@ -193,9 +193,9 @@ describe('WbsExtendedSelectionComponent', () => {
     };
     const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
     const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
-    const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+    const args = { component: <any>{ _$content: [{ style: {} }], content: () => contentElement, element: contentElement  as HTMLElement }, element: contentElement as HTMLElement};
     dropdown.onOpened.emit(args);
-
+    
     expect(closeSpy).toHaveBeenCalledTimes(0);
     expect(openSpy).toHaveBeenCalledTimes(0);
   });
@@ -1049,13 +1049,24 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.itemSelected.emit).toHaveBeenCalledTimes(0);
     });
 
-    it('should call setSelectedNodesExtended()', () => {
+    it('should NOT call setSelectedNodesExtended() if isSimpleMode is true?', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const setSelectedNodesExtendedSpy = spyOn(wbsFacade, 'setSelectedNodesExtended');
+      component.isSimpleMode = false;
 
       component.onValueChanged({});
 
       expect(setSelectedNodesExtendedSpy).toHaveBeenCalled();
+    });
+
+    it('should call setSelectedNodesExtended() if isSimpleMode is false', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const setSelectedNodesExtendedSpy = spyOn(wbsFacade, 'setSelectedNodesExtended');
+      component.isSimpleMode = true;
+
+      component.onValueChanged({});
+
+      expect(setSelectedNodesExtendedSpy).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -1429,7 +1440,7 @@ describe('WbsExtendedSelectionComponent', () => {
     });
   });
 
-  it('should set activeWbsNodesExtended and isSelected on true for the lastUsedWorkBreakdowns if the selectedItems input is not defined ', () => {
+  it('should set activeWbsNodesExtended and isSelected on true for the selectedNodesExtended if the selectedItems input is not defined ', () => {
     const treeId1 = '123';
     const treeId2 = '1234';
     const colorTree1 = 'blue';
@@ -1514,7 +1525,7 @@ describe('WbsExtendedSelectionComponent', () => {
     spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    spyOnProperty(wbsFacade, 'lastUsedWorkBreakdowns$').and.returnValue(of(usedWorkBreakdowns));
+    spyOnProperty(wbsFacade, 'selectedNodesExtended$').and.returnValue(of(usedWorkBreakdowns));
     spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
     component.form = new FormBuilder().group({
       workBreakdowns: new FormBuilder().group({
@@ -1832,12 +1843,15 @@ describe('WbsExtendedSelectionComponent', () => {
     const nodeId1 = '1';
     const nodeName1 = 'node1';
     const wbsTrees: WorkBreakdownTree[] = [{ id: treeId1, name: nameTree1, color: colorTree1 }];
-    const wbsNodes: WbsNode[] = [
+    const wbsNodes: WbsNodeExtended[] = [
       {
         id: nodeId1,
         nodeName: nodeName1,
         treeId: treeId1,
         forestId: forestId,
+        treeName: nameTree1,
+        color: colorTree1,
+        isSelected: true,
       },
     ];
     const treeIdColors = [{ treeId: treeId1, color: colorTree1 }];
@@ -1856,7 +1870,7 @@ describe('WbsExtendedSelectionComponent', () => {
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
     spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    spyOnProperty(wbsFacade, 'lastUsedWorkBreakdowns$').and.returnValue(of(wbsNodes));
+    spyOnProperty(wbsFacade, 'selectedNodesExtended$').and.returnValue(of(wbsNodes));
     spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors)).and.returnValue(of(treeIdColors));
     wbsFacade.customerWbsNodes$ = new BehaviorSubject<WbsNode[]>(wbsNodes);
     component.form = new FormBuilder().group({
@@ -2002,7 +2016,7 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(manageExtendedWbsComponent).toBeNull();
     });
   });
-
+    
   it('should set the manage panel width', () => {
     component.managePanelWidth = '581';
     component.onManageWbsClicked();

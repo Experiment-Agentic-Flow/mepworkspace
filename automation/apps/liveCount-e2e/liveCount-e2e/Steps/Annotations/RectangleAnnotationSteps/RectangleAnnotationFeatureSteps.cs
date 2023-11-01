@@ -84,7 +84,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
     {
       _drawingsHelper.UploadAnyDrawing(canvasDrawings.singlePageDrawing, FileExtension.Png);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
+      _drawingsHelper.WaitForDrawingToBeUploaded(canvasDrawings.singlePageDrawing);
 
       switch (unitOfMeasure)
       {
@@ -264,6 +264,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     }
 
     [Then(@"the estimator validates the rectangle updated to default layer and style on the Annotation Properties Side Panel for '([^']*)'")]
+    [Then(@"the estimator validates the circle updated to default layer and style on the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheRectangleUpdatedToDefaultLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)

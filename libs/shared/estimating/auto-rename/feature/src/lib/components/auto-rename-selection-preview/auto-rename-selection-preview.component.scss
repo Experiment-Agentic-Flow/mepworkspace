@@ -1,0 +1,53 @@
+@import 'trimbleThemes/theme.scss';
+
+.selection-container {
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  gap: 10px;
+}
+
+#drawingName {
+  text-align: left;
+  font-size: $font-size-regular;
+  font-weight: $font-weight-bold;
+}
+
+#drawingDescription {
+  font-size: $font-size-14;
+}
+
+.selection-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.image-container-green-border {
+  text-align: center;
+  overflow: auto;
+  border: 2px solid $col_trimble_brand_neutral_green;
+  display: inline-block;
+  position: relative;
+}
+
+.image-content {
+  object-fit: contain;
+  height: 200px;
+  width: 293px;
+
+  &.clickable {
+    cursor: pointer;
+  }
+}
+
+.green-circle-check {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.edit-container {
+  margin-left: auto;
+  margin-right: 25px;
+}

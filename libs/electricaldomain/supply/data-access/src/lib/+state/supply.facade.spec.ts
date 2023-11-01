@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nx/angular/testing';
 
 import * as SupplyActions from './supply.actions';
 import { SupplyEffects } from './supply.effects';
@@ -24,13 +24,17 @@ describe('SupplyFacade', () => {
     supplyId: id,
     projectId: prjid,
     name: name || `name-${id}`,
-    currentState: {}
+    currentState: {},
   });
 
-  describe('used in NgModule', () => { 
+  describe('used in NgModule', () => {
     beforeEach(() => {
       @NgModule({
-        imports: [StoreModule.forFeature(SUPPLY_FEATURE_KEY, supplyReducer), EffectsModule.forFeature([SupplyEffects]), HttpClientModule],
+        imports: [
+          StoreModule.forFeature(SUPPLY_FEATURE_KEY, supplyReducer),
+          EffectsModule.forFeature([SupplyEffects]),
+          HttpClientModule,
+        ],
         providers: [SupplyFacade, SupplyDataAccessConfig],
       })
       class CustomFeatureModule {}

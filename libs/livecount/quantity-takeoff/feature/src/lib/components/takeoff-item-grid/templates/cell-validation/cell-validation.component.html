@@ -1,0 +1,36 @@
+<div *transloco="let t; read: 'quantityTakeoffFeature'">
+  <div
+    class="takeoff-quantity-cell-validation-template"
+    *dxTemplate="let cell of 'cellValidationTemplate'"
+    [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField"
+    [title]="cell.data[cell.column.name]?.value ?? ''"
+    [ngClass]="{
+      'cell-value-manually-changed': isCellManuallyChanged(cell),
+      'read-only-cell': extensionMethods.takeoffQuantityCellLookupData(cell)?.isReadOnly
+    }"
+  >
+    <ng-container *ngIf="showAnnotation(cell); else unlinkedQuantity">
+      <div class="row">
+        <div
+          id="takeoffQuantityAnnotationIcon"
+          class="col-auto link-icon-container"
+          placement="top"
+          container="body"
+          ngbTooltip="{{ t('linkedAnnotation') }}"
+          tooltipClass="takeoff-quantity-floating-tooltip"
+        >
+          <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon
+          ><svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
+        </div>
+        <div class="col text-truncate">
+          {{ cell.data[cell.column.name]?.value }}
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #unlinkedQuantity>
+      <span id="unlinkedCellText">{{ cell.data[cell.column.name]?.value }}</span>
+    </ng-template>
+  </div>
+</div>

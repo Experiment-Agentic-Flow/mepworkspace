@@ -27,6 +27,9 @@ export const loadUserInfoFail = createAction('[User-Info] Load user info fail');
 
 // -------------------------------ERROR--------------------------------------------
 
+/** Reset errors and warnings */
+export const reset = createAction('[General] Reset');
+
 /** Display error Action */
 export const displayError = createAction('[General] Error', props<{ newError: any }>());
 

@@ -8,7 +8,7 @@ export type DataInput<T> = {
 };
 
 export class PortalConfigurationManager {
-  private _inputObjectName = 'inputDataBoundObject';
+  private _inputObjectName = 'dataBoundObject';
 
   public getConfig<T extends PortalConfigBase>(dataInput: DataInput<T>): T {
     let result = {};
@@ -17,7 +17,7 @@ export class PortalConfigurationManager {
       return;
     }
     if (!window[this._inputObjectName]) {
-      console.log('Input BoundObject not Found');
+      console.log('dataBoundObject not Found');
       return;
     }
 

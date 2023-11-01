@@ -1,4 +1,4 @@
-@import '../../../../../../teklamep/shared/styles/colors.scss';
+@import "../../shared/colors.scss";
 
 .selection-container {
   * {
@@ -81,8 +81,7 @@
     font-size: 12px;
     font-family: 'Segoe UI', 'Open Sans', sans-serif;
     color: white;
-    padding-bottom: 10px;
-    padding-left: 5px;
+    padding-left: 7px;
   }
   .dx-button-content {
     padding-bottom: 10px;
@@ -111,6 +110,10 @@
   .dx-icon {
     color: white;
   }
+}
+
+::ng-deep .dx-buttongroup {
+  display: block;
 }
 
 ::ng-deep .dx-dropdownbutton-popup-wrapper {

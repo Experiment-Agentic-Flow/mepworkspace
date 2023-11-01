@@ -1,22 +1,23 @@
 <div id="itemSize" *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemSize'">
   <label
+    *ngIf="!isEditable"
     class="theme-input-label"
-    [class.theme-input-required-asterisk]="sizes.length > 1"
+    [class.theme-input-required-asterisk]="availableSizes.length > 1"
     data-test-label="itemSize"
     >{{ t('size') }}</label
   >
 
-   <!-- Readonly Text -->
-   <div class="theme-info-text" data-test-readonly-info-text="itemSize" *ngIf="!isEditable">
+  <!-- Readonly Text -->
+  <div
+    class="theme-info-text"
+    data-test-readonly-info-text="itemSize"
+    *ngIf="!isEditable && (availableSizes.length === 0 || availableSizes.length === 1)"
+  >
     {{ selectedSize || '--' }}
   </div>
 
-  <ng-container *ngIf="isEditable" [ngSwitch]="sizes.length">
-    <div *ngSwitchCase="0" class="theme-info-text" data-test-info-text="itemSize">{{ '--' }}</div>
-    <div *ngSwitchCase="1" class="theme-info-text" data-test-info-text="itemSize">{{ selectedSize }}</div>
-
+  <ng-container *ngIf="!isEditable && availableSizes.length > 1">
     <ng-select
-      *ngSwitchDefault
       #sizeSelector
       [(ngModel)]="selectedSize"
       data-test-select="itemSize"
@@ -27,7 +28,96 @@
       (change)="onSizeSelectionChanged($event)"
       (focus)="onSizeSelectionFocused()"
     >
-      <ng-option *ngFor="let size of sizes" [value]="size" [attr.data-test-option]="size">{{ size }}</ng-option>
+      <ng-option *ngFor="let size of availableSizes" [value]="size" [attr.data-test-option]="size">{{
+        size
+      }}</ng-option>
     </ng-select>
+  </ng-container>
+
+  <ng-container *ngIf="isEditable">
+    <div id="sizeDimensions">
+      <div [formGroup]="sizeForm">
+        <div class="panel-body-container">
+          <div class="row pl-3 mb-3 form-group" *ngIf="true">
+            <div class="size-container">
+              <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
+              <div class="search-container">
+                <input
+                  id="txtSizeOne"
+                  data-test-input-sizes="sizeOne"
+                  class="form-control size-box"
+                  [ngClass]="{ invalid: validationResult?.sizeFormatError }"
+                  name="sizeOne"
+                  formControlName="sizeOne"
+                  autocomplete="false"
+                  [placeholder]="t('sizePlaceholder')"
+                  (change)="setSizeFieldsDisabled()"
+                  (keyup)="setSizeFieldsDisabled()"
+                  (focus)="onSizeOneFocused()"
+                  (input)="onSizeOneChange($event.target.value)"
+                  mepClearButton
+                  (clearButtonClicked)="onClearButtonSizeOneClicked()"
+                  trim="blur"
+                />
+              </div>
+            </div>
+            <div class="p-2 mt-4 size-separator">
+              <span>X</span>
+            </div>
+            <div class="size-container">
+              <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
+              <div class="search-container">
+                <input
+                  id="txtSizeTwo"
+                  data-test-input-sizes="sizeTwo"
+                  class="form-control size-box"
+                  [ngClass]="{ invalid: validationResult?.sizeFormatError }"
+                  name="sizeTwo"
+                  formControlName="sizeTwo"
+                  autocomplete="false"
+                  [placeholder]="t('sizePlaceholder')"
+                  (change)="setSizeFieldsDisabled()"
+                  (keyup)="setSizeFieldsDisabled()"
+                  (focus)="onSizeTwoFocused()"
+                  (input)="onSizeTwoChange($event.target.value)"
+                  mepClearButton
+                  (clearButtonClicked)="onClearButtonSizeTwoClicked()"
+                  trim="blur"
+                />
+              </div>
+            </div>
+            <div class="p-2 mt-4 size-separator">
+              <span>X</span>
+            </div>
+            <div class="size-container">
+              <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
+              <div class="search-container">
+                <input
+                  id="txtSizeThree"
+                  data-test-input-sizes="sizeThree"
+                  class="form-control size-box"
+                  [ngClass]="{ invalid: validationResult?.sizeFormatError }"
+                  name="sizeThree"
+                  formControlName="sizeThree"
+                  autocomplete="false"
+                  [placeholder]="t('sizePlaceholder')"
+                  (change)="setSizeFieldsDisabled()"
+                  (keyup)="setSizeFieldsDisabled()"
+                  (focus)="onSizeThreeFocused()"
+                  (input)="onSizeThreeChange($event.target.value)"
+                  mepClearButton
+                  (clearButtonClicked)="onClearButtonSizeThreeClicked()"
+                  trim="blur"
+                />
+              </div>
+            </div>
+
+            <div class="theme-input-error-message" *ngIf="validationResult?.sizeFormatError">
+              {{ t('sizeInvalidFormatError') }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </ng-container>
 </div>

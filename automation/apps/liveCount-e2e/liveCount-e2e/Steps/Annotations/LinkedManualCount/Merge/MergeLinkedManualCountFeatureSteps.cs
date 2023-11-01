@@ -20,42 +20,66 @@ using MEP.automation.settings.Helper;
 namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
 {
   [Binding]
-  class MergeLinkedManualCountFeatureSteps
+  internal class MergeLinkedManualCountFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
+
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+
+    private CanvasSetupHelper _canvasSetupHelper;
+
+    private CanvasToasterPage _canvasToasterPage;
+
+    private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
+
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+
+    private HeaderPage _headerPage;
+
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+
+    private UserSettingsPage _userSettingsPage;
+
+    private WaitHelper _waitHelper;
+
+    private AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
+
+    private Imperial cancelMergeGroup1 = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Merge/ImperialMetric.json"))[0];
+
+    private Imperial cancelMergeGroup2 = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Merge/ImperialMetric.json"))[1];
 
     //Annotation Properties Data - Imperial / Metric
-    Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
-    Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
-    Imperial manualCount5PointGroup = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/BasicDraw/ImperialMetric.json"))[0];
-    Imperial cancelMergeGroup1 = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Merge/ImperialMetric.json"))[0];
-    Imperial cancelMergeGroup2 = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Merge/ImperialMetric.json"))[1];
-    AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
+    private Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
+
+    private Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
+
+    private CanvasToasterMessages incompatibleAnnotationType = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[2];
+
+    private CanvasToasterMessages invalidMergeLinkedtoLinked = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[1];
 
     // Toaster Message Text
-    CanvasToasterMessages invalidMergeOnSameAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[0];
-    CanvasToasterMessages invalidMergeLinkedtoLinked = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[1];
-    CanvasToasterMessages incompatibleAnnotationType = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[2];
+    private CanvasToasterMessages invalidMergeOnSameAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[0];
 
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CanvasSetupHelper _canvasSetupHelper;
-    private CanvasToasterPage _canvasToasterPage;
-    private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
-    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private WaitHelper _waitHelper;
-    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-    private HeaderPage _headerPage;
-    private UserSettingsPage _userSettingsPage;
+    private Imperial manualCount5PointGroup = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/BasicDraw/ImperialMetric.json"))[0];
+
+    private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
+
+    private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
+
+    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
+
+    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+
+    private CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+
+    //Coordinate Data
+    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
 
     public MergeLinkedManualCountFeatureSteps
     (
@@ -89,25 +113,23 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _userSettingsPage = userSettingsPage;
     }
 
-    [When(@"the estimator draws a linked manual count point group and an unlinked manual count point group on default layer with default style")]
-    public void WhenTheEstimatorDrawsALinkedManualCountPointGroupAndAnUnlinkedManualCountPointGroupOnDefaultLayerWithDefaultStyle()
+    [Then(@"the estimator brings the polar mode checkbox to default state")]
+    public void ThenTheEstimatorBringsThePolarModeCheckboxToDefaultState()
+    {
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings");
+      _userSettingsPage.SelectDeselectPolarModeCountCheckbox("SelectCheckbox");
+    }
+
+    [Then(@"the estimator merges the linked manual count annotation into itself")]
+    public void ThenTheEstimatorMergesTheLinkedManualCountAnnotationIntoItself()
     {
       int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-  
+        xy250CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
       };
-      int[] xyCoords2 = {
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
-
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedManualCount", "Click", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords2);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [Then(@"the estimator merges the linked manual count point group into the unlinked manual count point group")]
@@ -118,6 +140,17 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
         xy85CanvasCoordinates.yCoord,
       };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [Then(@"the estimator merges the two separate annotation groups")]
+    public void ThenTheEstimatorMergesTheTwoSeparateAnnotationGroups()
+    {
+      int[] xyCoords = {
+        xy300CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
@@ -132,6 +165,22 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
+    [Then(@"the estimator validates the first linked manual count via the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheFirstLinkedManualCountViaTheAnnotationPropertiesSidePanel()
+    {
+      int[] xyCoords = {
+        xy250CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      Assert.Equal(cancelMergeGroup1.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+    }
+
     [Then(@"the estimator validates the merged linked manual count via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheMergedLinkedManualCountViaTheAnnotationPropertiesSidePanel()
     {
@@ -139,24 +188,86 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
       Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(manualCount5PointGroup.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
 
-    [When(@"the estimator draws a two point linked manual count point group and an unlinked length run on default layer with default style")]
-    public void WhenTheEstimatorDrawsATwoPointLinkedManualCountPointGroupAndAnUnlinkedLengthRunOnDefaultLayerWithDefaultStyle()
+    [Then(@"the estimator validates the second linked manual count via the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheSecondLinkedManualCountViaTheAnnotationPropertiesSidePanel()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(annotationPropertiesImperial.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      Assert.Equal(cancelMergeGroup2.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+    }
+
+    [Then(@"the estimator validates the toaster message for invalid annotation type merge")]
+    public void ThenTheEstimatorValidatesTheToasterMessageForInvalidAnnotationTypeMerge()
+    {
+      Assert.Equal(incompatibleAnnotationType.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [Then(@"the estimator validates the toaster message for invalid merge of two linked manual point groups")]
+    public void ThenTheEstimatorValidatesTheToasterMessageForInvalidMergeOfTwoLinkedManualPointGroups()
+    {
+      Assert.Equal(invalidMergeLinkedtoLinked.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [Then(@"the estimator validates the toaster message for linked manual count merged into itself")]
+    public void ThenTheEstimatorValidatesTheToasterMessageForLinkedManualCountMergedIntoItself()
+    {
+      Assert.Equal(invalidMergeOnSameAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [When(@"the estimator activates polar mode then draws a five point linked manual count annotation on default layer with default style")]
+    public void WhenTheEstimatorActivatesPolarModeThenDrawsAFivePointLinkedManualCountAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord,
+        xy150CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord
+      };
+
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings");
+      _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
+      _userSettingsPage.SelectDeselectPolarModeCountCheckbox("DeselectCheckbox");
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("drawings");
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator draws a linked manual count point group and an unlinked manual count point group on default layer with default style")]
+    public void WhenTheEstimatorDrawsALinkedManualCountPointGroupAndAnUnlinkedManualCountPointGroupOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
-      int[] xyCoords1 = {
+      int[] xyCoords2 = {
         xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
+
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedManualCount", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords1);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords2);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
@@ -178,39 +289,22 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-
-    [Then(@"the estimator merges the two separate annotation groups")]
-    public void ThenTheEstimatorMergesTheTwoSeparateAnnotationGroups()
+    [When(@"the estimator draws a two point linked manual count point group and an unlinked length run on default layer with default style")]
+    public void WhenTheEstimatorDrawsATwoPointLinkedManualCountPointGroupAndAnUnlinkedLengthRunOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
-        xy300CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
-
-    [Then(@"the estimator validates the toaster message for invalid annotation type merge")]
-    public void ThenTheEstimatorValidatesTheToasterMessageForInvalidAnnotationTypeMerge()
-    {
-      Assert.Equal(incompatibleAnnotationType.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-    }
-
-    [Then(@"the estimator validates the toaster message for linked manual count merged into itself")]
-    public void ThenTheEstimatorValidatesTheToasterMessageForLinkedManualCountMergedIntoItself()
-    {
-      Assert.Equal(invalidMergeOnSameAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-    }
-
-    [Then(@"the estimator merges the linked manual count annotation into itself")]
-    public void ThenTheEstimatorMergesTheLinkedManualCountAnnotationIntoItself()
-    {
-      int[] xyCoords = {
-        xy250CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
+      int[] xyCoords1 = {
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords1);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
     [When(@"the estimator draws (.*) separate linked manual count point groups on default layer with default style")]
@@ -231,80 +325,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [Then(@"the estimator validates the toaster message for invalid merge of two linked manual point groups")]
-    public void ThenTheEstimatorValidatesTheToasterMessageForInvalidMergeOfTwoLinkedManualPointGroups()
-    {
-      Assert.Equal(invalidMergeLinkedtoLinked.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-    }
-
-    [Then(@"the estimator validates the first linked manual count via the Annotation Properties Side Panel")]
-    public void ThenTheEstimatorValidatesTheFirstLinkedManualCountViaTheAnnotationPropertiesSidePanel()
-    {
-      int[] xyCoords = {
-        xy250CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(cancelMergeGroup1.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
-    }
-
-    [Then(@"the estimator validates the second linked manual count via the Annotation Properties Side Panel")]
-    public void ThenTheEstimatorValidatesTheSecondLinkedManualCountViaTheAnnotationPropertiesSidePanel()
-    {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(annotationPropertiesImperial.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(cancelMergeGroup2.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
-    }
-
-    [When(@"the estimator activates polar mode then draws a five point linked manual count annotation on default layer with default style")]
-    public void WhenTheEstimatorActivatesPolarModeThenDrawsAFivePointLinkedManualCountAnnotationOnDefaultLayerWithDefaultStyle()
-    {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord,
-        xy150CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord
-      };
-      
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
-      _userSettingsPage.SelectDeselectPolarModeCountCheckbox("DeselectCheckbox");
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-    }
-
     [When(@"the estimator selects the linked manual count annotation drawn with polar mode")]
     public void WhenTheEstimatorSelectsTheLinkedManualCountAnnotationDrawnWithPolarMode()
     {
       int[] xyCoords = { 205, 260 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
-
-    [Then(@"the estimator brings the polar mode checkbox to default state")]
-    public void ThenTheEstimatorBringsThePolarModeCheckboxToDefaultState()
-    {
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _userSettingsPage.SelectDeselectPolarModeCountCheckbox("SelectCheckbox");
     }
   }
 }

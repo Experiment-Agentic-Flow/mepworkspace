@@ -3,7 +3,6 @@ import {
   TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
   TranslocoTestingModule,
-  ProviderScope,
   TranslocoService,
 } from '@ngneat/transloco';
 import { ColumnFactory } from './column.factory';

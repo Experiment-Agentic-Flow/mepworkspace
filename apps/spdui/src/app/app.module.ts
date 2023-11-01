@@ -3,6 +3,7 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -36,7 +37,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProjectsService, ProfilesConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
   StateService as ProjectSharedFeatureStateServiceInterface,
@@ -57,6 +58,7 @@ import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
@@ -93,6 +95,10 @@ import { TranslocoRootModule } from './transloco-root.module';
       useValue: projectsConfig,
     },
     {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
+    },
+    {
       provide: ProjectsService,
       useExisting: DesktopProjectsService,
     },
@@ -106,7 +112,8 @@ import { TranslocoRootModule } from './transloco-root.module';
     CommonModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
+    BrowserAnimationsModule,
+    RouterModule.forRoot([], {}),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {

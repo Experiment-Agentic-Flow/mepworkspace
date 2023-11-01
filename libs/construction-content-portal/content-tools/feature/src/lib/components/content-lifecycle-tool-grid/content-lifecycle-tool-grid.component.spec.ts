@@ -2,10 +2,18 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentLifecycleToolGridComponent } from './content-lifecycle-tool-grid.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('ContentLifecycleToolGridComponent', () => {
   let component: ContentLifecycleToolGridComponent;
   let fixture: ComponentFixture<ContentLifecycleToolGridComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -13,10 +21,11 @@ describe('ContentLifecycleToolGridComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ContentLifecycleToolGridComponent],
+      declarations: [ContentLifecycleToolGridComponent, DxTemplateStubDirective ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContentLifecycleToolGridComponent);
@@ -28,7 +37,7 @@ describe('ContentLifecycleToolGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('', () => {
+  describe('toggle status behaviour', () => {
     const cases = [
       {
         event: { value: true },
@@ -40,6 +49,9 @@ describe('ContentLifecycleToolGridComponent', () => {
             softDelete: true,
             discontinued: false,
             disabled: true,
+            isSoftDeleteChanged: false,
+            isDiscontinuedChanged: false,
+            isDisabledChanged: false,
             changeStatus: false,
             isType: 'manufacturer',
           },
@@ -55,6 +67,9 @@ describe('ContentLifecycleToolGridComponent', () => {
             softDelete: true,
             discontinued: false,
             disabled: true,
+            isSoftDeleteChanged: false,
+            isDiscontinuedChanged: false,
+            isDisabledChanged: false,
             changeStatus: false,
             isType: 'product',
           },
@@ -71,6 +86,9 @@ describe('ContentLifecycleToolGridComponent', () => {
             softDelete: true,
             discontinued: false,
             disabled: true,
+            isSoftDeleteChanged: false,
+            isDiscontinuedChanged: false,
+            isDisabledChanged: false,
             changeStatus: false,
             isType: 'component',
           },
@@ -79,7 +97,7 @@ describe('ContentLifecycleToolGridComponent', () => {
     ];
     cases.forEach((c) => {
 
-      it('', () => {
+      it('should refresh grid on soft delete toggle', () => {
         component.treeList = <any>{
           instance: {
             refresh() {},
@@ -88,10 +106,10 @@ describe('ContentLifecycleToolGridComponent', () => {
         spyOn(component.treeList.instance, 'refresh');
         spyOn(component, 'onToggleSoftDelete').and.callThrough();
         component.onToggleSoftDelete(c.event, c.cellData);
-        expect(component.onToggleSoftDelete).toHaveBeenCalled();
+        expect(component.treeList.instance.refresh).toHaveBeenCalled();
       });
 
-      it('', () => {
+      it('should refresh grid on discontinued toggle', () => {
         component.treeList = <any>{
           instance: {
             refresh() {},
@@ -100,10 +118,10 @@ describe('ContentLifecycleToolGridComponent', () => {
         spyOn(component.treeList.instance, 'refresh');
         spyOn(component, 'onToggleDiscontinued').and.callThrough();
         component.onToggleDiscontinued(c.event, c.cellData);
-        expect(component.onToggleDiscontinued).toHaveBeenCalled();
+        expect(component.treeList.instance.refresh).toHaveBeenCalled();
       });
 
-      it('', () => {
+      it('should refresh grid on disabled toggle', () => {
         component.treeList = <any>{
           instance: {
             refresh() {},
@@ -112,7 +130,7 @@ describe('ContentLifecycleToolGridComponent', () => {
         spyOn(component.treeList.instance, 'refresh');
         spyOn(component, 'onToggleDisabled').and.callThrough();
         component.onToggleDisabled(c.event, c.cellData);
-        expect(component.onToggleDisabled).toHaveBeenCalled();
+        expect(component.treeList.instance.refresh).toHaveBeenCalled();
       });
     });
   });

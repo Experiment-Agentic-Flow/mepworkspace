@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
+import { FilterStatusEnum, PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,7 +18,7 @@ export class PriceValueMappingComponent implements OnInit, CanComponentDeactivat
   readonly translationBaseSelector = 'jobManagement';
   public filterOptions = ['Show All', 'Mapped', 'Not Mapped'];
   public propertyMappingValues :PropertyValueMappingAccordion[];
-  public filteredValue: string = "Filter";
+  public filteredValue: string = FilterStatusEnum.ShowAll;
   public breadcrumbList: Breadcrumb[] = [];
   public disabledCompleteFlag: boolean = true;
   public dialogFns: DialogFnsType = { alert, custom };

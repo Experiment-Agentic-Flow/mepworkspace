@@ -3,6 +3,7 @@ import { MockService } from 'ng-mocks';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 import { StateService } from '@hcworkspace/sxui/manage-contractors/feature';
+import { SearchStateService } from '@hcworkspace/sxui/search/feature';
 import { of } from 'rxjs';
 
 describe('MenuHomeConfig', () => {
@@ -10,8 +11,11 @@ describe('MenuHomeConfig', () => {
     projects() {
       return <any>{ id: 'menuProjects' };
     },
-    myOrders() {
-      return <any>{ id: 'menuMyOrders' };
+    myQuotesAndOrders() {
+      return <any>{ id: 'menuMyQuotesAndOrders' };
+    },
+    search() {
+      return <any>{ id: "menuSearch" };
     },
     myDistributors() {
       return <any>{ id: 'menuMyDistributors' };
@@ -37,8 +41,19 @@ describe('MenuHomeConfig', () => {
     isDistributorPortalEnabled$: of(true),
   };
 
+   const SearchStateServiceStub: any = <any>{
+    isSearchItemEnabled$: of(true),
+  };
+
   const mockMenuObj = {
     id: 'menuContractorManagement',
+    text: '',
+    link: '',
+    icon: '',
+    items: [],
+  };
+  const searchMockData = {
+    id: 'menuSearch',
     text: '',
     link: '',
     icon: '',
@@ -72,6 +87,7 @@ describe('MenuHomeConfig', () => {
       providers: [
         MenuHomeConfig,
         { provide: StateService, useFactory: () => StateServiceStub },
+        { provide: SearchStateService, useFactory: () => SearchStateServiceStub },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
       ],
     });
@@ -89,7 +105,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
+    expect(emissions[0].menuTop.length).toEqual(7);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
   });
 
@@ -101,8 +117,8 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
-    expect(emissions[0].menuTop[1].id).toEqual('menuMyOrders');
+    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop[1].id).toEqual('menuMyQuotesAndOrders');
   });
 
   it('should get the home menu with MyDistributors', () => {
@@ -125,8 +141,26 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
-    expect(emissions[0].menuTop[2].id).toEqual('menuContractorManagement');
+    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop[3].id).toEqual('menuContractorManagement');
+  });
+
+it('should allow to push in array ', () => {
+    const mockData = [];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(searchMockData);
+    expect(results).toBeTruthy();
+  });
+
+  it('should not allow to push in array', () => {
+    const mockData = [searchMockData];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(searchMockData);
+    expect(results).toBeFalsy();
   });
 
   it('should allow to push in array ', () => {
@@ -155,8 +189,8 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
-    expect(emissions[0].menuTop[3].id).toEqual('menujobAnalysis');
+    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop[4].id).toEqual('menujobAnalysis');
   });
 
   it('should get the home menu with quotes and orders', () => {
@@ -167,8 +201,8 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
-    expect(emissions[0].menuTop[4].id).toEqual('menuQuotesAndOrders');
+    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop[5].id).toEqual('menuQuotesAndOrders');
   });
 
   it('should get the home menu with price file processing', () => {
@@ -179,8 +213,8 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
-    expect(emissions[0].menuTop[5].id).toEqual('menuPriceFileProcessing');
+    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop[6].id).toEqual('menuPriceFileProcessing');
   });
 
   it('should allow to push in array ', () => {

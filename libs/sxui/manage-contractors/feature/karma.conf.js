@@ -21,5 +21,17 @@ module.exports = function (config) {
         },
       },
     },
+    files: [
+      { pattern: 'assets/images/*.*', watched: true, included: true, served: true },
+    ],
+    proxies: {
+      "/assets/images/user.svg": "user.svg",
+      "/assets/images/location.svg": "location.svg",
+      "/assets/images/contact.svg": "contact.svg",
+      "/assets/images/edit.svg": "edit.svg",
+      "/assets/images/assign.svg": "assign.svg",
+      "/assets/images/file-upload.svg": "file-upload.svg",
+      "/assets/images/download.svg": "download.svg",
+   }
   });
 };

@@ -1,5 +1,6 @@
 {
   "name": "shared-estimating-estimates-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/estimates/feature/src",
   "prefix": "mep",

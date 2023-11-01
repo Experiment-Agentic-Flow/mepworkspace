@@ -6,6 +6,7 @@ import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-aler
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { CustomerService } from 'apps/analytics-portal/src/app/services/customer.service';
+import { CustomerFeatureType } from 'apps/analytics-portal/src/app/models/customer-feature-type';
 import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
 import { Observable, Subscription } from 'rxjs';
@@ -54,8 +55,9 @@ export class AlertsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole) !== CustomerRole.manufacturer){
       this.router.navigateByUrl('/home');
+      return;
     }
-    this.isPremium = this.stateService.currentUser.customerIsPremium;
+    this.isPremium = (this.stateService.currentUser.customerFeatureType === CustomerFeatureType.premium);
     if(this.isPremium){
       this.stateService.showModalProgress('Getting Alerts...');
       this.subscriptions.push(this.stateService.settingClaims.subscribe(
@@ -125,7 +127,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
     }
     this.selectedItem = alert;
     if(this.editing || this.isCreating){
-      this.ngOnInit();
+      this.getAlerts();
     }
     this.isCreating = false;
     this.editing = false;

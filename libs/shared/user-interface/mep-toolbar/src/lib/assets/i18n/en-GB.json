@@ -1,0 +1,8 @@
+{
+  "templates": {
+    "deleteTagDisabled": "To delete an item, select a row first",
+    "deleteTagEnabled": "Delete",
+    "editTagDisabled": "To edit an item, select a row first",
+    "editTagEnabled": "Edit"
+  }
+}

@@ -15,6 +15,7 @@ import { ColumnInfo, DataEntryMode, FieldUtils, nameof, TranslationLanguageChang
 import { ViewState } from './view/view-state';
 import { SpreadsheetHelper, IPrintExportFunctors } from './spreadsheet-helper';
 import { PrintOptionComponent } from './print-option/print-option.component';
+import { PrintOptions } from './print-option/print-options';
 import { BsComponentModalComponent } from '../modals/bs-component-modal.component/bs-component-modal.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { SearchProvider, SuggestionSelection } from '../autoComplete/search-providers';
@@ -808,6 +809,12 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             tooltip: "",//this.translation.translate('commands.labels.delete')
         },
         {
+          commandName: SpreadsheetRowCellCommandNames.AddNew,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.AddNew),
+          buttonLabel: "",//this.translation.translate('commands.labels.delete'),
+          tooltip: "",//this.translation.translate('commands.labels.delete')
+        },        
+        {
           commandName: SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardPasteInsert),
           buttonLabel: "",//this.translation.translate('commands.labels.clipboardPasteInsert'),
@@ -1321,6 +1328,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   getRowHeaderText(row: ViewRow | ViewGroupRow) {
     return this.viewState.getRowHeaderText(row);
   }
+  getRowHeaderIcon(row: ViewRow | ViewGroupRow) {
+    return this.viewState.getRowHeaderIcon(row);
+  }
+
 /*
   formulaTextColor(rowIndex: number) {
     let color = "";
@@ -1817,7 +1828,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // Print
   get printModalStyle(): { [key: string]: string } {
-    return { width: '400px', left: 'calc(50% - 200px)', height: '180px', top: 'calc(50% - 90px)' };
+    return { width: '400px', left: 'calc(50% - 200px)', height: '260px', top: 'calc(50% - 90px)' };
   }
 
   print(name: string, functors: IPrintExportFunctors) {
@@ -1825,7 +1836,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.printFunctors = functors;
 
     if (this.printOption && this.printModal) {
-        this.printOption.showGridlines = false;
         this.printModal.show();
     }
 
@@ -1834,9 +1844,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       elem.focus();
   }
 
-  onPrintClose(showGridlines: boolean) {
-    if (showGridlines !== undefined) {
-      this.helper.showGridlines = showGridlines;
+  onPrintClose(event: PrintOptions) {
+    if (event != undefined) {
+      this.helper.printOptions = event;
+
       this.helper.print(this.printName, this.printFunctors);
     }
     this.printModal.hide();

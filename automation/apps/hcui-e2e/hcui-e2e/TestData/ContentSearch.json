@@ -1,48 +1,30 @@
 [
+  // content in the audit trail page after cancelling full screen take off
   {
-    // USMech Trade Service
-    // CAMech Trade Service
-    "SearchString": "1810173",
-    "CatalogNumber": "1810173",
-    "DiscountMultiplier": "",
-    "Drawing": "No drawing",
-    "ItemDescription": "PA 1810173 Plastic Box FB",
-    "LaborHrs": "0.000",
-    "Measure": "C",
-    "NetPrice": "0.00",
-    "NoData": "There are no items to display.",
-    "Origin": "Manual",
-    "Price": "0.00",
-    "PriceLaborUnit": "1",
-    "Quantity": "10.00",
-    "Size": "SizeAfter",
-    "Source": "Trade Service",
-    "TotalLaborHrs": "0.000",
-    "TotalPrice": "0.00",
-    "WorkBreakdown": ""
+    "NoData": "There are no items to display."
   },
+  // count based Trade service item after search and full screen take off
+  // NA Electrical Count based trade service item - Sample Data1
   {
-    // USElec Trade Service
-    // CAElec Trade Service
-    "SearchString": "SG38",
+    "SearchString": "TP7102",
     "CatalogNumber": "TP7102",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
-    "LaborHrs": "0.500",
-    "Measure": "C",
-    "NetPrice": "2,804.82",
+    "Labor": "0.500",
+    "MeasureType": "Count Based",
+    "NetPrice": "2,547.01",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
-    "Price": "2,804.82",
+    "Price": "2,547.01",
     "LaborUnit": "1",
     "PriceUnit": "100",
     "Quantity": "10.00",
     "Size": "2\" D x 1/2\"",
     "Source": "Trade Service",
-    "TotalLaborHrs": "5.000",
-    "TotalPrice": "280.48",
-    "WorkBreakdown": ""
+    "TotalLabor": "5.000",
+    "TotalPrice": "254.70",
+    "WorkBreakdown": "WBS"
   },
   {
     // UKMech Luckins
@@ -51,19 +33,19 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Polypipe PB1010 90Deg 10mm Elbow&Sleeve",
-    "LaborHrs": "0.170",
-    "Measure": "C",
+    "Labor": "0.170",
+    "MeasureType": "Count Based",
     "NetPrice": "6.73",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
     "Price": "6.73",
     "PriceLaborUnit": "1",
     "Quantity": "10.00",
-    "TotalLaborHrs": "1.700",
+    "TotalLabor": "1.700",
     "Size": "10mm",
     "Source": "Luckins",
     "TotalPrice": "67.30",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   {
     // CHMech IGH
@@ -72,8 +54,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Clé à pipe débouchée, coudée 9 mm",
-    "LaborHrs": "0.000",
-    "Measure": "C",
+    "Labor": "0.000",
+    "MeasureType": "Count Based",
     "NetPrice": "8.10",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -82,21 +64,20 @@
     "Quantity": "10.00",
     "Size": "",
     "Source": "IGH",
-    "TotalLaborHrs": "0.000",
+    "TotalLabor": "0.000",
     "TotalPrice": "81.00",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
+  // count based Assembly after search and full screen take off
   {
-    // USElec assemblies
-    // CAElec assemblies
     "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
     "CatalogNumber": "",
     "Count": "10.00",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
-    "LaborHrs": "1.540",
-    "Measure": "C",
+    "Labor": "1.540",
+    "MeasureType": "Count Based",
     "NetPrice": "519.91",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -107,16 +88,16 @@
     "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
     "Size": "",
     "Source": "Trimble Assemblies",
-    "TotalLaborHrs": "15.400",
+    "TotalLabor": "15.400",
     "TotalPrice": "5,199.10",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // na Elec FavAssembly Item
   {
     "CatalogNumber": "54C3-1-1/4",
     "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
-    "Price": "10,137.15",
-    "LaborHrs": "10.000",
+    "Price": "19,029.20",
+    "Labor": "10.000",
     "LaborUnit": "100",
     "PriceUnit": "100",
     "Material": "material",
@@ -126,12 +107,12 @@
     "Drawing": "No drawing",
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
-    "WorkBreakdown": "",
-    "NetPrice": "10,137.15",
+    "WorkBreakdown": "WBS",
+    "NetPrice": "19,029.20",
     "CountQuantity": "10.00",
     "Size": "1-1/4\" D",
-    "TotalLaborHrs": "1.000",
-    "TotalPrice": "1,013.72"
+    "TotalLabor": "1.000",
+    "TotalPrice": "1,902.92"
   },
   // NA Elec Count based Assembly
   {
@@ -139,19 +120,19 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
-    "LaborHrs": "1.540",
-    "Measure": "C",
+    "Labor": "1.540",
+    "MeasureType": "Count Based",
     "NetPrice": "519.91",
     "Origin": "Manual",
     "Price": "519.91",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
-    "TotalLaborHrs": "15.400",
+    "TotalLabor": "15.400",
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "5,199.10",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec Length based Assembly
   {
@@ -160,8 +141,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "2 x 3\" EB Duct Bank",
-    "LaborHrs": "0.084",
-    "Measure": "L",
+    "Labor": "0.084",
+    "MeasureType": "Length Based",
     "NetPrice": "129.93",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -169,11 +150,11 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
-    "TotalLaborHrs": "0.840",
+    "TotalLabor": "0.840",
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "1,299.28",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec L&C Assembly
   {
@@ -182,8 +163,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
-    "LaborHrs": "0.455",
-    "Measure": "",
+    "Labor": "0.455",
+    "MeasureType": "",
     "NetPrice": "20.68",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -191,35 +172,34 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
-    "TotalLaborHrs": "4.547",
+    "TotalLabor": "4.547",
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "206.79",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
-
-  // NA Elec only length trade service
+  // NA Electrical length based trade service item - Sample Data1
   {
     "SearchString": "THHN-2-RED-STR-AL-1000R",
     "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Wire THHN - Aluminum Compact",
-    "LaborHrs": "11.200",
-    "Measure": "L",
-    "NetPrice": "1,022.05",
+    "Labor": "11.200",
+    "MeasureType": "Length Based",
+    "NetPrice": "1,252.90",
     "Origin": "Manual",
     "NoData": "There are no items to display.",
-    "Price": "1,022.05",
+    "Price": "1,252.90",
     "PriceUnit": "1000",
     "LaborUnit": "1000",
     "Quantity": "10.00",
-    "TotalLaborHrs": "0.112",
+    "TotalLabor": "0.112",
     "Size": "#2 Red",
     "Source": "Trade Service",
-    "TotalPrice": "10.22",
+    "TotalPrice": "12.53",
     "Manufacturer": "Trimble Generic",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
 
   // NA Elec count based Assembly with custom item
@@ -231,8 +211,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
-    "LaborHrs": "11.539",
-    "Measure": "C",
+    "Labor": "11.539",
+    "MeasureType": "Count Based",
     "NetPrice": "524.35",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -243,9 +223,9 @@
     "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
     "Size": "",
     "Source": "Custom Assembly",
-    "TotalLaborHrs": "115.390",
+    "TotalLabor": "115.390",
     "TotalPrice": "5,243.50",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   //  NA Elec length and count based Assembly
   {
@@ -255,8 +235,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Steel Strut 4 x Beam Clamp + Bolt + Washer",
-    "LaborHrs": "1.360",
-    "Measure": "",
+    "Labor": "1.360",
+    "MeasureType": "",
     "NetPrice": "77.29",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -267,21 +247,21 @@
     "SearchString": "Steel Strut 4 x Beam Clamp Bolt Washer",
     "Size": "",
     "Source": "Trimble Assemblies",
-    "TotalLaborHrs": "13.600",
+    "TotalLabor": "13.600",
     "TotalPrice": "772.87",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec length and count based Assembly with custom item
   {
-    "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "AssemblyDescription": "Steel Strut 4 x Beam Clamp + Bolt + Washer",
     "CatalogNumber": "",
     "Length": "10.00",
     "Count": "10.00",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Steel Strut 4 x Beam Clamp + Bolt + Washer",
-    "LaborHrs": "3.610",
-    "Measure": "",
+    "Labor": "3.610",
+    "MeasureType": "",
     "NetPrice": "87.28",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -292,9 +272,9 @@
     "SearchString": "Steel Strut 4 x Beam Clamp Bolt Washer",
     "Size": "",
     "Source": "Custom Assembly",
-    "TotalLaborHrs": "36.100",
+    "TotalLabor": "36.100",
     "TotalPrice": "872.77",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec Length based Assembly with custom item
   {
@@ -303,8 +283,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "2 x 3\" EB Duct Bank",
-    "LaborHrs": "2.334",
-    "Measure": "L",
+    "Labor": "2.334",
+    "MeasureType": "Length Based",
     "NetPrice": "139.92",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -312,11 +292,11 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
-    "TotalLaborHrs": "23.340",
+    "TotalLabor": "23.340",
     "Size": "",
     "Source": "Custom Assembly",
     "TotalPrice": "1,399.18",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec Length and count based Assembly
   {
@@ -325,8 +305,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "2 x 3\" EB Duct Bank",
-    "LaborHrs": "0.084",
-    "Measure": "",
+    "Labor": "0.084",
+    "MeasureType": "",
     "NetPrice": "129.93",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -334,11 +314,11 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
-    "TotalLaborHrs": "0.840",
+    "TotalLabor": "0.840",
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "1,299.28",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec Length and count based Assembly with custom item
   {
@@ -349,8 +329,8 @@
     "Length": "10.00",
     "Count": "10.00",
     "ItemDescription": "2 x 3\" EB Duct Bank",
-    "LaborHrs": "10.083",
-    "Measure": "",
+    "Labor": "10.083",
+    "MeasureType": "",
     "NetPrice": "134.37",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -358,11 +338,11 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
-    "TotalLaborHrs": "100.830",
+    "TotalLabor": "100.830",
     "Size": "",
     "Source": "Custom Assembly",
     "TotalPrice": "1,343.68",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec LnC Assembly
   {
@@ -371,8 +351,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
-    "LaborHrs": "0.084",
-    "Measure": "",
+    "Labor": "0.084",
+    "MeasureType": "",
     "NetPrice": "129.93",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -380,11 +360,11 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
-    "TotalLaborHrs": "0.840",
+    "TotalLabor": "0.840",
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "1,299.28",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec LnC Assembly with count based custom item
   {
@@ -393,8 +373,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
-    "LaborHrs": "10.454",
-    "Measure": "",
+    "Labor": "10.454",
+    "MeasureType": "",
     "NetPrice": "25.12",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -404,11 +384,11 @@
     "Quantity": "10.00",
     "Length": "10.00",
     "Count": "10.00",
-    "TotalLaborHrs": "104.537",
+    "TotalLabor": "104.537",
     "Size": "",
     "Source": "Custom Assembly",
     "TotalPrice": "251.19",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec LnC Assembly with length based custom item
   {
@@ -417,8 +397,8 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
-    "LaborHrs": "2.705",
-    "Measure": "",
+    "Labor": "2.705",
+    "MeasureType": "",
     "NetPrice": "30.67",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -428,10 +408,223 @@
     "Quantity": "10.00",
     "Length": "10.00",
     "Count": "10.00",
-    "TotalLaborHrs": "27.047",
+    "TotalLabor": "27.047",
     "Size": "",
     "Source": "Custom Assembly",
     "TotalPrice": "306.69",
+    "WorkBreakdown": "WBS"
+  },
+  //NA Electrical Count based trade service item - Sample Data2
+  {
+    "SearchString": "262 Deep Square Box FKO",
+    "CatalogNumber": "262",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "262 Deep Square Box FKO",
+    "Labor": "8.000",
+    "MeasureType": "",
+    "NetPrice": "9,102.16",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "9,102.16",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "Quantity": "10.00",
+    "Length": "0.00",
+    "Count": "10.00",
+    "TotalLabor": "0.800",
+    "Size": "2-1/8\" D",
+    "Source": "Trade Service",
+    "TotalPrice": "910.22",
     "WorkBreakdown": ""
-  }
+  },
+  //NA Electrical Length based trade service item - Sample Data2
+  {
+    "SearchString": "Wire THHN - Aluminum Compact",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "Labor": "11.200",
+    "MeasureType": "",
+    "NetPrice": "1,252.90",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "1,252.90",
+    "PriceUnit": "1000",
+    "LaborUnit": "1000",
+    "Quantity": "10.00",
+    "Length": "3.33",
+    "Count": "0.00",
+    "TotalLabor": "0.037",
+    "Size": "#2 Red",
+    "Source": "Trade Service",
+    "TotalPrice": "4.17",
+    "WorkBreakdown": ""
+  },
+  // NA Electrical Count based trade service item - Sample Data3
+  {
+    "SearchString": "TP7102",
+    "CatalogNumber": "TP7102",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "Labor": "0.500",
+    "MeasureType": "Count Based",
+    "NetPrice": "2,547.01",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "2,547.01",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Quantity": "100.00",
+    "Size": "2\" D x 1/2\"",
+    "Source": "Trade Service",
+    "TotalLabor": "50.000",
+    "TotalPrice": "2,547.01",
+    "WorkBreakdown": ""
+  },
+  //NA Elec trade service item with No size
+  {
+    "SearchString": "C-Purlin Strap w/ 3/8\" Threaded Rod Hanger",
+    "CatalogNumber": "VF146TI",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "C-Purlin Strap w/ 3/8\" Threaded Rod Hanger",
+    "Labor": "7.000",
+    "MeasureType": "Count Based",
+    "NetPrice": "237.77",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "237.77",
+    "LaborUnit": "100",
+    "PriceUnit": "100",
+    "Quantity": "12.00",
+    "Size": "No Size",
+    "Source": "Trade Service",
+    "TotalLabor": "0.840",
+    "TotalPrice": "28.53",
+    "WorkBreakdown": ""
+  },
+  // NA Mechanical Count based trade service item - Sample Data1
+  {
+    "SearchString": "P300S Forth Bend SideInlet HxH",
+    "CatalogNumber": "P300S-338",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "P300S Forth Bend SideInlet HxH",
+    "Labor": "0.368",
+    "MeasureType": "Count Based",
+    "NetPrice": "56.34",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "56.34",
+    "LaborUnit": "1",
+    "PriceUnit": "1",
+    "Quantity": "10.00",
+    "Size": "3x2",
+    "Source": "Trade Service",
+    "TotalLabor": "3.675",
+    "TotalPrice": "563.40",
+    "WorkBreakdown": ""
+  },
+  // NA Mechanical Count based trade service item - Sample Data2
+  {
+    "SearchString": "BFV P_2855E",
+    "CatalogNumber": "BFV P_2855E",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "BFV P_2855E",
+    "Labor": "0.893",
+    "MeasureType": "Count Based",
+    "NetPrice": "344.57",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "344.57",
+    "LaborUnit": "1",
+    "PriceUnit": "1",
+    "Quantity": "10.00",
+    "Size": "2",
+    "Source": "Trade Service",
+    "TotalLabor": "8.925",
+    "TotalPrice": "3,445.70",
+    "WorkBreakdown": ""
+  },
+  // NA Mechanical Length based trade service item - Sample Data1
+  {
+    "SearchString": "CS Import Welded Pipe STD BW",
+    "CatalogNumber": "CS Import Welded Pipe STD BW",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "CS Import Welded Pipe STD BW",
+    "Labor": "0.068",
+    "MeasureType": "Length Based",
+    "NetPrice": "0.00",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "0.00",
+    "LaborUnit": "1",
+    "PriceUnit": "1",
+    "Quantity": "10.00",
+    "Size": "3/4",
+    "Source": "Trade Service",
+    "TotalLabor": "0.675",
+    "TotalPrice": "0.00",
+    "WorkBreakdown": ""
+  },
+  // NA Mechanical Length based trade service item - Sample Data2
+  {
+    "SearchString": "Z9_PP40_FR Pipe",
+    "CatalogNumber": "Z9_PP40_FR Pipe",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Z9_PP40_FR Pipe",
+    "Labor": "0.060",
+    "MeasureType": "Length Based",
+    "NetPrice": "0.00",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "0.00",
+    "LaborUnit": "1",
+    "PriceUnit": "1",
+    "Quantity": "10.00",
+    "Size": "2",
+    "Source": "Trade Service",
+    "TotalLabor": "0.600",
+    "TotalPrice": "0.00",
+    "WorkBreakdown": ""
+  },
+  // NA Mechanical Length based trade service item - Same Item with Different Size
+  {
+    "SearchString": "Z9_PP40_FR Pipe",
+    "CatalogNumber": "Z9_PP40_FR Pipe",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Z9_PP40_FR Pipe",
+    "Labor": "0.060",
+    "MeasureType": "Length Based",
+    "NetPrice": "0.00",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "0.00",
+    "LaborUnit": "1",
+    "PriceUnit": "1",
+    "Quantity": "10.00",
+    "Size": "3",
+    "Source": "Trade Service",
+    "TotalLabor": "0.600",
+    "TotalPrice": "0.00",
+    "WorkBreakdown": ""
+   },
+    // NA Electrical trade service drilldown search
+   {
+    "CatalogNumber": "TP709",
+	"Size": "No Size",
+    "ItemDescription": "Add-A-Depth Ring for Switch Box",
+    "MeasureType": "Count Based",
+	"Price": "998.09",
+	"Labor": "6.000",
+	"PriceUnit": "100",
+    "LaborUnit": "100"
+   }
 ]

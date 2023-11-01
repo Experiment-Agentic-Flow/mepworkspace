@@ -1,0 +1,111 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep #sxuiSearchContainer {
+  background: white;
+  padding-right: 16px;
+
+  #add-search-item {
+    @extend .theme-button-secondary;
+  }
+
+
+  #header-container {
+    border-left: 1px solid $col_gray_2;
+    border-right: 1px solid $col_gray_2;
+    max-height: 48px;
+  }
+  #searchPanelView {
+    padding: 7px;
+  }
+
+  .theme-input.input-with-clear {
+    padding-right: 18px;
+  }
+
+  #action-panel-view {
+    padding: 11px 11px 12px;
+    background: white;
+
+
+    #filterSearch {
+      height: 28px;
+      width: 28px;
+
+      .ticons-filter {
+        font-size: 20px;
+      }
+    }
+  }
+
+  #filter-panel-view {
+    background: white;
+  }
+
+  #sxuiSearch {
+    background-color: white;
+  }
+
+  .side-panel {
+    background: white;
+
+    .search-box-container {
+      width: 251px;
+    }
+
+    .search-box-label {
+      display: none;
+    }
+
+    .search-panel {
+      padding: 4px 7px;
+      width: 320px;
+      height: 56px;
+    }
+  }
+
+  #result-filter-panel-view {
+    background: white;
+  }
+
+  .result-filter {
+    .result-filter-content {
+      height: calc(100% - 109px);
+    }
+
+    .result-filter-item {
+      .filter-item {
+        gap: 12px;
+        margin-bottom: 9px;
+      }
+
+      .show {
+        font-weight: 100;
+        margin-top: 7px;
+      }
+    }
+  }
+
+  .result-filter-header {
+    background: white;
+    border-bottom: 1px solid #B7B9C3;
+    height: 56px;
+    border-top: 0;
+    line-height: 37px;
+    padding-left: 9px;
+    border-right: 0;
+    margin-bottom: 9px;
+
+    .title {
+      font-size: 16px;
+    }
+
+    .btn {
+      margin-top: 3px;
+
+      .ticons {
+        font-size: 25px;
+        line-height: 27px;
+      }
+    }
+  }
+}

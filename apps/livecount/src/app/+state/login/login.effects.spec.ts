@@ -9,7 +9,7 @@ import {
   applicationSettingsFailure,
   updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
-import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -20,7 +20,6 @@ import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-licen
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { routerStub } from 'apps/livecount/stubs/angularStubs';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -141,12 +140,13 @@ describe('LoginEffects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
     const effects = TestBed.inject(LoginEffects);
     expect(effects.sessionAcquired$).toBeObservable(
-      hot('(abcde)', {
+      hot('(abcdef)', {
         a: LicenseActions.loadInitialFeatureFlags(),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
-        d: LayersAction.initializeLayersForest(),
-        e: loadCompanyStyles(),
+        d: LayersActions.initializeLayersForest(),
+        e: LayersActions.initializeLayerTemplatesForest(),
+        f: loadCompanyStyles(),
       })
     );
   });

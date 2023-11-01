@@ -47,17 +47,17 @@ describe('OrderItemsGridColumnDefinitions', () => {
         },
       },
       {
-        propertyName: 'totalCost',
+        propertyName: 'totalPrice',
         expect: {
-          dataField: 'totalCost',
+          dataField: 'requestPricing.totalPrice',
           alignment: 'right',
-          name: 'totalCost',
+          name: 'totalPrice',
         },
       },
       {
         propertyName: 'supplierPrice',
         expect: {
-          dataField: 'supplierPrice',
+          dataField: 'responsePricing.totalPrice',
           alignment: 'right',
           name: 'supplierPrice',
           visible: false,
@@ -66,7 +66,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
       {
         propertyName: 'quantity',
         expect: {
-          dataField: 'quantity',
+          dataField: 'requestPricing.quantity',
           alignment: 'right',
           name: 'quantity',
           dataType: 'number',
@@ -75,7 +75,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
       {
         propertyName: 'supplierQuantity',
         expect: {
-          dataField: 'supplierQuantity',
+          dataField: 'responsePricing.quantity',
           alignment: 'right',
           name: 'supplierQuantity',
           visible: false,
@@ -121,5 +121,11 @@ describe('OrderItemsGridColumnDefinitions', () => {
     const orderItemsGridColumnDefinitions = TestBed.inject(OrderItemsGridColumnDefinitions);
 
     expect(orderItemsGridColumnDefinitions.supplierPrice.customizeText({ value: 1.1234 })).toEqual('1.12');
+  });
+
+  it('should have two decimal places for total cost column value', () => {
+    const orderItemsGridColumnDefinitions = TestBed.inject(OrderItemsGridColumnDefinitions);
+
+    expect(orderItemsGridColumnDefinitions.totalPrice.customizeText({ value: 1000.1234 })).toEqual('1,000.12');
   });
 });

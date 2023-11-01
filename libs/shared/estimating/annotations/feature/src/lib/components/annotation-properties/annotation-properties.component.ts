@@ -1,5 +1,6 @@
 import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
@@ -26,7 +27,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   readonly pinIconSrc = this.assetPath('pin.svg');
   readonly annotationIconSrc = this.assetPath('annotation-graphical.svg');
 
-  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) { }
+  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.annotationsFacade.isAnnotationDetailsPanelPinned$
@@ -43,9 +44,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
         this.showNoSelectedAnnotationMessage = false;
 
         const selectedAnnotationGroupExists =
-          annotationGroup &&
-          annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
-          annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
+          annotationGroup && annotationGroup.annotations[0]?.groupType !== AnnotationGroupType.linkedView;
 
         // When pin state is false, we are showing the panel based on the fact an annotation is selected or not
         if (!pinState) {

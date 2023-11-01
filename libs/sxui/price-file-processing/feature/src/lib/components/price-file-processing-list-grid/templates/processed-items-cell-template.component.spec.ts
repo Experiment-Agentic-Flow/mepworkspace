@@ -1,13 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProcessedItemsTemplateComponent } from './processed-items-cell-template.component';
+import { Directive, Input } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
   let component: ProcessedItemsTemplateComponent;
   let fixture: ComponentFixture<ProcessedItemsTemplateComponent>;
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProcessedItemsTemplateComponent],
+      declarations: [ProcessedItemsTemplateComponent, DxTemplateStubDirective],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProcessedItemsTemplateComponent);

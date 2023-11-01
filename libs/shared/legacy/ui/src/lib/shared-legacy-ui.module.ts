@@ -3,7 +3,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { DxListModule, DxSelectBoxModule, DxPopupModule, DxSwitchModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { SpinnerDirective } from './components/notifications/spinner.directive';
 import { CountrySelectComponent } from './components/country-select/country-select.component';
 import { AddressComponent } from './components/inputs/address/address.component';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -26,7 +25,6 @@ import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-in
     DxSwitchModule,
   ],
   exports: [
-    SpinnerDirective,
     CountrySelectComponent,
     ClearButtonDirective,
     AddressComponent,
@@ -34,7 +32,6 @@ import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-in
     EmailInputComponent,
   ],
   declarations: [
-    SpinnerDirective,
     CountrySelectComponent,
     ClearButtonDirective,
     AddressComponent,

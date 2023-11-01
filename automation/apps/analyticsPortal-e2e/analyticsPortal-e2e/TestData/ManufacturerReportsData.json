@@ -1,0 +1,40 @@
+{
+  "ItemSearch": {
+    "Filters": [
+      "",
+      "Company",
+      "Catalog Code",
+      "Product Category",
+      "Location",
+      "All Brands"
+    ],
+    "SummaryStatistics": [
+      "Daily Average",
+      "Average Search Value",
+      "Companies",
+      "Locations",
+      "Product Category",
+      "Catalog Numbers",
+      "Searches Trend",
+      "Searches By Company",
+      "Searches By Items",
+      "Searches by Location"
+    ]
+  },
+  "ContentHealth": {
+    "Filters": [
+      "Commodity",
+      "Type",
+      "Status",
+      "Catalog Number",
+      "Product Code",
+      "Product Description"
+    ],
+    "SummaryStatistics": [
+      "Product Count",
+      "Products with Image",
+      "Days",
+      "Products with Extended Description"
+    ]
+  }
+}

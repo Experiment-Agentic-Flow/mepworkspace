@@ -1,8 +1,8 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { PROJECTS_FEATURE_KEY, ProjectsState } from './projects.reducer';
+import { ECUI_PROJECTS_FEATURE_KEY, ProjectsState } from './projects.reducer';
 
 // Lookup the 'Projects' feature state managed by NgRx
-const getProjectsState = createFeatureSelector<ProjectsState>(PROJECTS_FEATURE_KEY);
+const getProjectsState = createFeatureSelector<ProjectsState>(ECUI_PROJECTS_FEATURE_KEY);
 
 const getLoaded = createSelector(
   getProjectsState,

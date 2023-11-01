@@ -14,20 +14,17 @@ export class SharedAutocountFeatureStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   activeDrawing$: Observable<Drawing>;
   allDrawings$: Observable<Drawing[]>;
-  isIndustrySelectionEnabled$: Observable<boolean>;
 
   constructor(
     drawingsFacade: DrawingsFacade,
     estimatesFacade: EstimatesFacade,
     private annotationsService: AnnotationsService,
-    private licenseFacade: LicenseFacade
   ) {
     super();
 
     this.activeDrawing$ = drawingsFacade.selectedDrawing$;
     this.allDrawings$ = drawingsFacade.allDrawings$;
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
-    this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
   }
 
   getWorkspacesByEstimateId(estimateId: string) {

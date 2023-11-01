@@ -12,12 +12,13 @@ import {
   AssembliesGuard,
   AssembliesResolver,
   AssemblyBuilderComponent,
-  AssemblyBuilderGuard,  
+  AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AccessDeniedComponent } from '@hcworkspace/shared/application/error/feature';
 
 const routes: Routes = [
   { path: '', redirectTo: 'assemblies', pathMatch: 'full' },
@@ -50,7 +51,7 @@ const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
-      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
+      assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
     },
   },
   {
@@ -66,7 +67,7 @@ const routes: Routes = [
         isApplicationIconInteractive: true,
       } as TopBarElements,
       isSidebarShown: false,
-      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
+      assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
   },
@@ -143,6 +144,20 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
+  {
+    path: 'accessDenied/:scope',
+    component: AccessDeniedComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+
 ];
 
 @NgModule({

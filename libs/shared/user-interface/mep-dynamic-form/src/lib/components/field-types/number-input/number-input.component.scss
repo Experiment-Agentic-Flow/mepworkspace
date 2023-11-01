@@ -1,0 +1,24 @@
+.small {
+  width: 60px;
+}
+
+.inline {
+  display: inline-block;
+}
+
+.number-label{
+  width: 21px;
+  padding-top: 4px;
+  text-align: center;
+}
+
+.number-input {
+  width: 100%;
+  display: flex;
+  border-radius: 0;
+}
+
+.x-label {
+  margin: 0 10px;
+  padding-top: 4px;
+}

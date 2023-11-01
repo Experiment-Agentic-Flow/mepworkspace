@@ -2,9 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -12,6 +11,15 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  NextTakeoff,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  StateService as SharedGraphicalTakeoffFeatureStateService,
+  ToolsProvider,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -34,7 +42,7 @@ describe('NotificationsHandler', () => {
   let router: Router;
   let stylesFacade: StylesFacade;
   let licenseFacade: LicenseFacade;
-  let stateService: StateService;
+  let sharedGraphicalTakeoffFeatureStateService: SharedGraphicalTakeoffFeatureStateService;
   let detachedWindowService: DetachedWindowService;
 
   beforeEach(() => {
@@ -72,6 +80,7 @@ describe('NotificationsHandler', () => {
 
     stylesFacade = MockService(StylesFacade);
     stylesFacade.companyStyles$ = NEVER;
+    stylesFacade.jobStyles$ = NEVER;
     stylesFacade.activeStyle$ = NEVER;
     stylesFacade.activeStyleId$ = NEVER;
     stylesFacade.toggleCreateStyleForLayerDialog = () => {};
@@ -80,7 +89,7 @@ describe('NotificationsHandler', () => {
     router = MockService(Router);
     spyOnAllFunctions(router);
 
-    stateService = MockService(StateService);
+    sharedGraphicalTakeoffFeatureStateService = MockService(SharedGraphicalTakeoffFeatureStateService);
 
     detachedWindowService = MockService(DetachedWindowService);
     spyOnAllFunctions(detachedWindowService);
@@ -132,8 +141,8 @@ describe('NotificationsHandler', () => {
           useValue: router,
         },
         {
-          provide: StateService,
-          useValue: stateService,
+          provide: SharedGraphicalTakeoffFeatureStateService,
+          useValue: sharedGraphicalTakeoffFeatureStateService,
         },
         { provide: DetachedWindowService, useValue: detachedWindowService },
         {
@@ -164,7 +173,7 @@ describe('NotificationsHandler', () => {
         });
 
         const toolsProvider = TestBed.inject(ToolsProvider);
-        const expectedTool = toolsProvider.connectedLine;
+        const expectedTool = toolsProvider.lengthTakeoffAnnotation;
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
       });
 
@@ -181,7 +190,7 @@ describe('NotificationsHandler', () => {
         });
 
         const toolsProvider = TestBed.inject(ToolsProvider);
-        const expectedTool = toolsProvider.pointGroup;
+        const expectedTool = toolsProvider.manualCountTakeoffAnnotation;
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
       });
 
@@ -345,7 +354,7 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
           });
 
-          it('should create the layer, set it as active and set the company style as active when different levels of styles feature is disabled', () => {
+          it('should create the layer, set it as active and set the job style as active', () => {
             const layerName = 'created_LayerName';
             const layerId = 'created_LayerId';
             const styleId = 'styleId';
@@ -361,46 +370,6 @@ describe('NotificationsHandler', () => {
                 ]);
               }
             });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(false);
-            stylesFacade.companyStyles$ = of([
-              { id: 'styleId1' } as Style,
-              { id: 'styleId2', name: layerName } as Style,
-            ]);
-            stylesFacade.activeStyleId$ = of(styleId);
-
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
-              actionParams: {
-                takeoffId: 'test-takeoffId',
-                takeoffMode: 'Count',
-                drawingId: 'test-drawingId',
-                systemId: 'test-layerId',
-                systemName: layerName,
-              },
-            });
-
-            expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
-            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
-          });
-
-          it('should create the layer, set it as active and set the job style as active when different levels of styles feature is enabled', () => {
-            const layerName = 'created_LayerName';
-            const layerId = 'created_LayerId';
-            const styleId = 'styleId';
-
-            let index = 0;
-            layersFacade.layers$ = new Observable((observer) => {
-              index++;
-              if (index === 1) {
-                observer.next([]);
-              } else {
-                observer.next([
-                  { nodeName: layerName, id: layerId, metadata: { styleReferenceId: styleId } } as LayerNode,
-                ]);
-              }
-            });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(true);
             stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
             stylesFacade.activeStyleId$ = of(styleId);
 
@@ -420,7 +389,7 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
           });
 
-          it('should set active the company style with the same name as layer when different levels of styles feature is disabled', () => {
+          it('should set active the job style with the same name as layer', () => {
             const layerName = 'layerName';
             const layerId = 'layerId';
 
@@ -433,43 +402,6 @@ describe('NotificationsHandler', () => {
                 observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
               }
             });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(false);
-            stylesFacade.companyStyles$ = of([
-              { id: 'styleId1' } as Style,
-              { id: 'styleId2', name: layerName } as Style,
-            ]);
-            stylesFacade.jobStyles$ = of([]);
-
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
-              actionParams: {
-                takeoffId: 'test-takeoffId',
-                takeoffMode: 'Count',
-                drawingId: 'test-drawingId',
-                systemId: 'test-layerId',
-                systemName: layerName,
-              },
-            });
-
-            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(layersFacade.editLayer).toHaveBeenCalledWith(layerId, layerName, 'styleId2');
-            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
-          });
-
-          it('should set active the job style with the same name as layer when different levels of styles feature is enabled', () => {
-            const layerName = 'layerName';
-            const layerId = 'layerId';
-
-            let index = 0;
-            layersFacade.layers$ = new Observable((observer) => {
-              index++;
-              if (index === 1) {
-                observer.next([]);
-              } else {
-                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
-              }
-            });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(true);
             stylesFacade.companyStyles$ = of([]);
             stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
 
@@ -489,7 +421,7 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
 
-          it('should launch create style modal if company style does not exist and different levels of styles feature is disabled', () => {
+          it('should launch create style modal if job style does not exist', () => {
             const layerName = 'layerName';
             const layerId = 'layerId';
 
@@ -502,39 +434,6 @@ describe('NotificationsHandler', () => {
                 observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
               }
             });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(false);
-            stylesFacade.companyStyles$ = of([]);
-            stylesFacade.jobStyles$ = of(undefined);
-
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
-              actionParams: {
-                takeoffId: 'test-takeoffId',
-                takeoffMode: 'Count',
-                drawingId: 'test-drawingId',
-                systemId: 'test-layerId',
-                systemName: layerName,
-              },
-            });
-
-            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
-          });
-
-          it('should launch create style modal if job style does not exist and different levels of styles feature is enabled', () => {
-            const layerName = 'layerName';
-            const layerId = 'layerId';
-
-            let index = 0;
-            layersFacade.layers$ = new Observable((observer) => {
-              index++;
-              if (index === 1) {
-                observer.next([]);
-              } else {
-                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
-              }
-            });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(true);
             stylesFacade.jobStyles$ = of([]);
             stylesFacade.companyStyles$ = of(undefined);
 
@@ -550,7 +449,7 @@ describe('NotificationsHandler', () => {
             });
 
             expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
+            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(layerId, layerName);
           });
         });
       });
@@ -977,6 +876,52 @@ describe('NotificationsHandler', () => {
               expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
             });
           }
+        );
+      });
+
+      it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if takeoffIds are invalid', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams: [
+            {
+              drawingId: 'test-drawingId',
+              takeoffIds: ['', undefined, null],
+            },
+          ],
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });
+
+      it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade and filter invalid takeoff ids', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams: [
+            {
+              drawingId: 'test-drawingId-1',
+              takeoffIds: ['', undefined, null],
+            },
+            {
+              drawingId: 'test-drawingId-2',
+              takeoffIds: ['', undefined, null, 'takeoffId1', 'takeoffId2'],
+            },
+            {
+              drawingId: 'test-drawingId-3',
+              takeoffIds: ['takeoffId1', 'takeoffId2', 'takeoffId3'],
+            },
+          ],
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
+          [
+            {
+              drawingId: 'test-drawingId-2',
+              takeoffIds: ['takeoffId1', 'takeoffId2'],
+            },
+            {
+              drawingId: 'test-drawingId-3',
+              takeoffIds: ['takeoffId1', 'takeoffId2', 'takeoffId3'],
+            },
+          ],
+          false
         );
       });
     });

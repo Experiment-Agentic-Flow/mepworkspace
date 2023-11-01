@@ -1,9 +1,9 @@
 <div id="drawings-container" [mepSpinner]="isBusy$ | async" mepSpinnerSize="large">
   <dx-file-uploader
     id="upload-drawing"
-    dialogTrigger="{{ '#' + uploadButtonId }}"
+    [dialogTrigger]="uploadButtonElement"
     multiple="true"
-    [allowedFileExtensions]="['.pdf', '.png', '.tif']"
+    [allowedFileExtensions]="['.pdf', '.png', '.tif', '.tiff', '.jpeg', '.jpg']"
     [uploadChunk]="uploadChunk"
     chunkSize="524288000"
     maxFileSize="524288000"
@@ -14,16 +14,15 @@
     *transloco="let t; read: 'drawingsFeature'"
     id="addDrawingsModalId"
     [(visible)]="isAddDrawingsModalVisible"
-    [maxHeight]="'700px'"
     [width]="'700px'"
+    [height]="'auto'"
     [dragEnabled]="false"
     [showCloseButton]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [showTitle]="true"
     title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
-    (onContentReady)="onContentReady($event)"
   >
-    <mep-add-drawings (close)="toggleAddDrawingModal()"></mep-add-drawings>
+    <mep-add-drawings *ngIf="isAddDrawingsModalVisible" (close)="toggleAddDrawingModal()"></mep-add-drawings>
   </dx-popup>
 
   <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
@@ -69,3 +68,6 @@
     </div>
   </dx-popup>
 </div>
+<ng-template #connectFoldersDropdown>
+  <mep-connect-drawings-folders-dropdown id="connect-drawings-folders-dropdown"></mep-connect-drawings-folders-dropdown>
+</ng-template>

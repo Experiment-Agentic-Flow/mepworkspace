@@ -24,7 +24,8 @@
   },
   "leftNavigation": {
     "projects": "Projects",
-    "myOrders": "My Orders",
+    "myQuotesAndOrders": "My Quotes & Orders",
+    "search": "Search",
     "mySuppliers": "My Suppliers",
     "contractorManagement": "Manage Contractors",
     "jobAnalysis": "Job Analysis",
@@ -302,5 +303,26 @@
   "country-select": {
     "countryPlaceholder": "Enter country",
     "noCountriesFound": "No country found"
+  },
+  "resultFilters": {
+    "componentName": "Size",
+    "manufacturerName": "Manufacturer",
+    "productType": "Item Type"
+  },
+  "columns": {
+    "catalogNumber": "Catalog Number",
+    "itemDescription": "Item Description",
+    "itemType": "Item Type",
+    "laborHours": "Labor (Hours)",
+    "manufacturerName": "Manufacturer",
+    "priceQuantity": "Price Unit",
+    "size": "Size",
+    "unitPrice": "Price"
+  },
+  "providers": {
+    "topazElectricalNA": "Trade Service",
+    "topazMechanicalNA": "Trade Service",
+    "topazElectricalUK": "Luckins",
+    "topazMechanicalUK": "Luckins"
   }
 }

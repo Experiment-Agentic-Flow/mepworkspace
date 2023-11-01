@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -17,13 +17,15 @@ export class SharedContentPricingStateService extends StateService {
   pricingRoute = '/summary/pricing';
   priceResultsRoute = '/summary/pricing/pricing-results';
   menuType = 'Estimates';
-  featureDevBreadcrumbs$: Observable<boolean>;
+  isDistributorStockVisible$: Observable<boolean>;
+  isCurrencySymbolVisible$: Observable<boolean>;
+  isAlternatesVisible$: Observable<boolean>;
 
   constructor(
     navigationFacade: NavigationFacade,
     translocoService: TranslocoService,
     mepAuthenticateFacade: MepAuthenticateFacade,
-    licenseFacade: LicenseFacade,
+    licenseFacade: LicenseFacade
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -43,8 +45,10 @@ export class SharedContentPricingStateService extends StateService {
       ])
     );
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
+    this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
+    this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
+
+
+    this.isAlternatesVisible$ = featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
   }
 }

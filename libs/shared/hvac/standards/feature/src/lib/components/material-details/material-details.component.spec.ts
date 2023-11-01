@@ -1,4 +1,4 @@
-import { Gauge } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
@@ -10,8 +10,12 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { UnitConversionService } from '../../services/unit-conversion.service';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -23,7 +27,7 @@ describe('MaterialDetailsComponent', () => {
   let hvacFacade: HvacStandardsFacade;
   let gridConfigStub: GaugesGridConfig;
 
-  const mockGridOptions : MEPGridOptions = {
+  const mockGridOptions: MEPGridOptions = {
     columns: null,
     editing: {
       mode: 'cell'
@@ -31,16 +35,21 @@ describe('MaterialDetailsComponent', () => {
     wordWrapEnabled: true,
     height: '100%',
     width: '100%',
-    scrolling : {
-      showScrollbar : 'onHover'
+    scrolling: {
+      showScrollbar: 'onHover'
     },
-    dataSource : null,
-    showBorders : false,
-    hoverStateEnabled : false,
-    showColumnLines : true,
-    showRowLines : true
+    dataSource: null,
+    showBorders: false,
+    hoverStateEnabled: false,
+    showColumnLines: true,
+    showRowLines: true
   };
 
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToDisplay() { return 0.0 },
+    convertToSave() { return 4.0 },
+  };
   beforeEach(
     waitForAsync(() => {
       hvacFacade = MockService(HvacStandardsFacade);
@@ -53,13 +62,16 @@ describe('MaterialDetailsComponent', () => {
           return mockGridOptions;
         },
       });
-      
+
       // GaugeGridConfig is configured as a component provider, so we have to override it in a different way
       TestBed.overrideComponent(
         MaterialDetailsComponent,
         {
           set: {
             providers: [{
+              provide: UnitConversionService,
+              useFactory: () => unitConversionServiceStub,
+            }, {
               provide: GaugesGridConfig,
               useValue: gridConfigStub
             }]
@@ -67,9 +79,12 @@ describe('MaterialDetailsComponent', () => {
         }
       );
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
-        declarations: [MaterialDetailsComponent, MepSpinnerDirectiveStub],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, MaterialDetailsComponent, MepSpinnerDirectiveStub],
         providers: [
+          {
+            provide: UnitConversionService,
+            useFactory: () => unitConversionServiceStub,
+          },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
         ],
@@ -87,83 +102,121 @@ describe('MaterialDetailsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    const gauges : Gauge[] = [
-      { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-      { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+
+
+    const gauges: Gauge[] = [
+      { 'id': 'gauge2Id', 'label': 6, 'cost': 2.00, 'weight': 2.00, },
+      { 'id': 'gauge1Id', 'label': 2, 'cost': 1.00, 'weight': 1.00, },
+      { 'id': 'gauge2Id', 'label': 4, 'cost': 2.00, 'weight': 2.00, },
     ];
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to true on selectedMaterialId$', () => {
-      const metalId = 'metalId';
-      hvacFacade.selectedMaterialId$ = of(metalId);
-
+    it('should set isGaugesGridVisible to false on selectedMaterialId$', () => {
+      const materialId = 'materialId';
+      hvacFacade.selectedMaterialId$ = of(materialId);
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
-      expect(component.isSpinnerVisible).toBeTrue();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
-    it('should set isGaugesGridVisible to true and isSpinnerVisible to false on selectedMaterialId$ and gauges$', () => {
-      const metalId = 'metalId';
-      hvacFacade.selectedMaterialId$ = of(metalId);
-
+    it('should set isGaugesGridVisible to true on selectedMaterialId$ and gauges$', () => {
+      const materialId = 'materialId';
+      hvacFacade.selectedMaterialId$ = of(materialId);
       hvacFacade.gauges$ = of(gauges);
 
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeTrue();
-      expect(component.isSpinnerVisible).toBeFalse();      
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to false on selectedMaterialId$ and empty gauges$', () => {
-      const metalId = 'metalId';
-      hvacFacade.selectedMaterialId$ = of(metalId);
+    it('should set isGaugesGridVisible to false on selectedMaterialId$ and empty gauges$', () => {
+      const materialId = 'materialId';
+      hvacFacade.selectedMaterialId$ = of(materialId);
 
-      const gauges : Gauge[] = [];
+      const gauges: Gauge[] = [];
       hvacFacade.gauges$ = of(gauges);
 
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
-      expect(component.isSpinnerVisible).toBeFalse();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to false on invalid selectedMaterialId$', () => {
+    it('should set isGaugesGridVisible to false on invalid selectedMaterialId$', () => {
       hvacFacade.selectedMaterialId$ = of(undefined);
       hvacFacade.gauges$ = of(gauges);
 
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
-      expect(component.isSpinnerVisible).toBeFalse();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to true on invalid gauges$', () => {
-      hvacFacade.selectedMaterialId$ = of('metalId');
+    it('should set isGaugesGridVisible to false on invalid gauges$', () => {
+      hvacFacade.selectedMaterialId$ = of('materialId');
       const gaugesSubject$ = new BehaviorSubject(undefined);
       hvacFacade.gauges$ = gaugesSubject$;
 
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
-      expect(component.isSpinnerVisible).toBeTrue();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
       gaugesSubject$.next(gauges);
 
       expect(component.isGaugesGridVisible$.value).toBeTrue();
-      expect(component.isSpinnerVisible).toBeFalse();
     });
 
     it('should use gridConfig to configure the gridOptions', () => {
       const gridConfigSpy = spyOn(gridConfigStub, 'getGridOptions').and.returnValue(mockGridOptions);
-
       component.ngOnInit();
 
       expect(gridConfigSpy).toHaveBeenCalled();
       expect(component.gridOptions).toEqual(mockGridOptions);
     });
+
+    it('should define gridOptions.onSaved', () => {
+      component.gridOptions.onSaved = null;
+      spyOn(component, 'onSaved');
+
+      component.ngOnInit();
+      component.gridOptions.onSaved(null);
+
+      expect(component.gridOptions.onSaved).not.toBeNull();
+      expect(component.onSaved).toHaveBeenCalledWith(null);
+    });
+
   });
+
+  describe('onSaved', () => {
+    it('should not do anything if there are no changes', () => {
+      component.gauges = [];
+      const event = null;
+      const findSpy = spyOn(component.gauges, 'find');
+
+      component.onSaved(event);
+
+      expect(findSpy).not.toHaveBeenCalled();
+    });
+
+    it('should update gauge with the changes', () => {
+      const id = 'gaugeId';
+
+      const event = { changes: [{ data: { weight: 16.001, id, cost: 12.0013 } }] };
+      component.gauges = [{ id, weight: '10', cost: '12' }] as any;
+
+      spyOn(unitConversionServiceStub, 'convertToSave').and.returnValue(5);
+
+      const expectedRequest: UpdateGaugeRequest = {
+        label: undefined,
+        cost: 5,
+        weight: 5,
+      };
+
+      component.onSaved(event);
+
+      expect(hvacFacade.editGauge).toHaveBeenCalledWith(id, expectedRequest);
+    });
+  });
+
 });

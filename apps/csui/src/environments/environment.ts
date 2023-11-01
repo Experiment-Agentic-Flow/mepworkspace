@@ -5,15 +5,19 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   // TODO - TODOs apply to all environments
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
-  applicationHome: '',
+  applicationHome: 'home',
   applicationId: 'csui',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   aptrinsicKey: '', //TODO - gainsight
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  profilesURI:'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
+  extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
-  hvacShopDataURI: '', // TODO - fill in the value when available
+  shopDcsURI: 'https://cloud.dev.api.trimblecloud.com/construction-hvac/shop-dcs/v1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }], // TODO - what is the correct core feature(s)
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
@@ -34,6 +38,7 @@ export const environment: IEnvironment = {
    mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
    features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
-  }
+    useLicenseV4: LicenseV4Using.Off,
+    isProjectAddressVisible: false,
+  },
 };

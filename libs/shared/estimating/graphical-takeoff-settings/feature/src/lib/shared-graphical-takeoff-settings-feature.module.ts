@@ -5,6 +5,7 @@ import { Route, RouterModule } from '@angular/router';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedScalesFeatureModule } from '@hcworkspace/shared/estimating/drawing-scales/feature';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
@@ -32,7 +33,7 @@ import { PolarSettingsComponent } from './components/polar-settings/polar-settin
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 export const graphicalTakeoffSettingsRoute: Route[] = [
   {
@@ -62,6 +63,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     RouterModule.forChild(graphicalTakeoffSettingsRoute),
     SharedScalesFeatureModule,
     SharedStylesFeatureModule,
+    SharedLayersFeatureModule,
     SharedLegacyUiModule,
     ColorPickerModule,
     SharedCanvasFrameworkFeatureModule,
@@ -83,10 +85,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

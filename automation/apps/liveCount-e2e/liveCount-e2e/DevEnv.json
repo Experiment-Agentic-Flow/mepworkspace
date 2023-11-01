@@ -33,6 +33,30 @@
         "Password": "JH4GWbpS25H7W50CpgxrngsSF2vNuOyR",
         "UserAccountType": "automation",
         "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "LcSeleniumImperial",
+        "CompanyName": "LcSeleniumImperial",
+        "UserName": "LCSelenium@trimbleautomation.com",
+        "Password": "iHKOaDX2idydWq1lGwYTqKAgigodXyGm",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "LcSeleniumMetric",
+        "CompanyName": "LcSeleniumMetric",
+        "UserName": "LCPerformance@trimbleautomation.com",
+        "Password": "DEoeMvGqNKjquh17iQnaOB5ogJt9M7ds",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "LcSeleniumProject",
+        "CompanyName": "LcSeleniumProject",
+        "UserName": "RyanKamp_Selenium@trimbleautomation.com",
+        "Password": "JH4GWbpS25H7W50CpgxrngsSF2vNuOyR",
+        "UserAccountType": "automation",
+        "IsDefault": false
       }
     ]
   }

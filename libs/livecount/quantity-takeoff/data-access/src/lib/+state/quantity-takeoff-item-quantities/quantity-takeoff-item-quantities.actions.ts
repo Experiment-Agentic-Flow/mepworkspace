@@ -1,0 +1,16 @@
+import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { createAction, props } from '@ngrx/store';
+
+export const clearState = createAction('[Quantity Takeoff Item Quantities] Clear State ');
+export const setActiveQuantity = createAction(
+    '[Quantity Takeoff Item Quantities] Set Active Quantity',
+    props<{ quantity: { name: string; annotationType: QuantityAnnotationType } }>()
+  );
+  
+  export const resetQuantityValueByAnnotationId = createAction(
+    '[Quantity Takeoff Item Quantities] Reset Quantity Value',
+    props<{ annotationId: string }>()
+  )
+  export const quantityValueUpdated = createAction('[Quantity Takeoff Item Quantities] Quantity Updated', props<{ quantity: string, value: QuantityValue }>());
+
+  export const quantityValueCleared = createAction('[Quantity Takeoff Item Quantities] Quantity Cleared', props<{ quantityName: string }>());

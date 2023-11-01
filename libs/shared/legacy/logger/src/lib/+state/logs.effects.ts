@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { fetch, pessimisticUpdate } from '@nrwl/angular';
+import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
 
 import { AddLog, LoadLogs, LogsLoaded, LogsLoadError, LogsActionTypes, LogAdded, AddLogError } from './logs.actions';
 import { LoggerService } from '../services/logger.service';
@@ -47,8 +47,5 @@ export class LogsEffects {
     )
   );
 
-  constructor(
-    private actions$: Actions,
-    private loggerService: LoggerService
-  ) {}
+  constructor(private actions$: Actions, private loggerService: LoggerService) {}
 }

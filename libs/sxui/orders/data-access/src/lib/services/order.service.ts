@@ -5,10 +5,8 @@ import { Observable, of } from 'rxjs';
 import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
-  OrderLineViewModel,
   CreateOrderResponse,
   OrderSummaryResponse,
-  OrderViewModel,
   Paginated,
   SendOrderRequest,
   OrderResponse,
@@ -53,8 +51,10 @@ export class OrderService {
     return this.httpClient.get<Paginated<OrderLineResponse>>(url);
   }
 
-  deleteOrder(id: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/${id}`);
+  deleteOrder(id: string) {
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${id}`;
+
+    return this.httpClient.delete(url, { observe: 'response' });
   }
 
   deleteOrderLine(orderLine: string) {
@@ -68,15 +68,22 @@ export class OrderService {
       status: orderResponse.status.value,
       isEmailToSupplier: orderResponse.isEmailToSupplier,
       contactEmails: orderResponse.contactEmails,
-      requiredByDate: orderResponse.requiredByDate ? orderResponse.requiredByDate.toLocaleString() : undefined,
+      requiredByDate: orderResponse.requiredByDate,
       shipping: this.allPropertiesAreNull(orderResponse.delivery) ? null : orderResponse.delivery,
       billing: this.allPropertiesAreNull(orderResponse.billing) ? null : orderResponse.billing,
       internalNotes: orderResponse.internalNotes,
       erpSync: {
+        status: orderResponse.erpSync.status,
+        syncDateTime: (!orderResponse.erpSync.status?.value) ? null : orderResponse.erpSync.syncDateTime,
+        //NOTE: without the condition from syncDateTime property the save is not working but in the future we will remove this
         erpJobCode: orderResponse.erpSync.erpJobCode,
         glCode: orderResponse.erpSync.glCode,
         vendorCode: orderResponse.erpSync.vendorCode
-      }
+      },
+      phaseType: orderResponse.phaseType,
+      supplierId: orderResponse.supplierId,
+      supplierName: orderResponse.supplierName,
+      isDigital: orderResponse.isDigital
     } as UpdateOrderRequest;
 
     const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${orderResponse.id}`;
@@ -120,9 +127,9 @@ export class OrderService {
     orderLines.forEach((item) => {
       let orderLine: UpdateOrderLineView = {
         orderLineId: item.id,
-        quantity: item.quantity,
-        totalCost: item.totalCost,
-        costCode: item.costCode
+        quantity: item.requestPricing.quantity,
+        costCode: item.costCode,
+        resolution: item.resolution
       }
 
       updateOrderLine.push(orderLine);

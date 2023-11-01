@@ -27,34 +27,94 @@
       "createdBy": "Créé par",
       "lastUpdatedDate": "Dernière mise à jour",
       "noData": "Pas de données",
-      "dateFormat": "dd/MM/yyyy"
+      "dateFormat": "dd/MM/yyyy",
+      "deleteBom": "Delete BOM?",
+      "deleteBomTooltipText": "Delete BOM",
+      "cannotDeleteBOM": "BOM Cannot Be Deleted",
+      "deleteBomPermanently": "This will permanently delete this BOM",
+      "deleteBomWarning": "BOMs associated with a quote or order cannot be deleted",
+      "deleteBomSelectRow": "To delete a BOM, select a row first",
+      "deleteBOMSuccessMessage": "BOM was successfully deleted",
+      "deleteBOMFailed": "Error deleting BOM",
+      "cancel": "Cancel",
+      "yesDelete": "Yes, Delete",
+      "close": "Close",
+      "showAll": "Show all"
     },
     "bomGrid": {
       "manufacturer": "Fabricant",
       "catalogNumber": "Référence catalogue",
       "itemDescription": "Description de l'élément",
       "commodity": "Commodité",
-      "estimatePrice": "Prix de l'offre",
+      "costCode": "Cost Code",
+      "estimatePrice": "Prix de l'offre ($)",
       "uom": "UDM",
       "supplier": "Fournisseur",
-      "supplierPrice": "Prix du fournisseur",
+      "supplierPrice": "Prix du fournisseur ($)",
       "lastUpdated": "Dernière mise à jour",
       "requiredQuantity": "Quantité requise",
       "orderedQuantity": "Quantité commandée",
       "outstandingQuantity": "Quantité en souffrance",
-      "Order#": "N° de bon de commande",
+      "Quote/Order#": "N° de bon de citation/commande",
+      "ordersTooltip": "Number of orders",
+      "quotesTooltip": "Number of quotes",
       "orderButton": {
-        "tooltip": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
+        "tooltipForNoItemSelected": "To create an order, select item(s) first",
+        "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Commande"
+      },
+      "addNewButton": {
+        "text": "Ajouter de nouveaux éléments"
+      },
+      "quoteButton": {
+        "tooltipForNoItemSelected": "To create a quote, select item(s) first",
+        "text": "Quote"
+      },
+      "editButton": {
+        "tooltip": "To edit a BOM line, select item(s) first",
+        "text": "Edit"
       },
       "pricing": {
         "getPrice": "Obtenir des prix",
-        "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
+        "selectToGetPrice": "To get prices, select item(s) first",
         "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
         "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
       },
+      "deleteBomLinesButton": {
+        "tooltipForNoItemSelected": "To remove a BOM line, select item(s) first",
+        "text": "Remove item(s) from BOM"
+      },
+      "deleteBomLinesDialogForbidden": {
+        "close": "Close",
+        "title": "Selected Item(s) Cannot Be Deleted",
+        "message": "Items associated with a quote or order cannot be deleted."
+      },
+      "deleteBomLinesDialogRestricted": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": "Some Selected Items Cannot Be Deleted",
+        "message": "Items associated with a quote or order will not be deleted."
+      },
+      "deleteBomLinesDialogAllowed": {
+        "delete": "Yes, Delete",
+        "cancel": "Cancel",
+        "title": "Delete Item(s)",
+        "message": "Are you sure you want to delete the item(s)?"
+      },
+      "deleteBomLinesMessage": {
+        "success": "Successfully deleted BOM item(s)",
+        "failure": "Error deleting BOM item(s)"
+      },
+      "deleteEntireBomDialog": {
+        "title": "Delete BOM?",
+        "message": "BOM will be deleted if all items are deleted, continue with delete?",
+        "delete": "Yes, Delete",
+        "success": "The BOM was successfully deleted",
+        "failure": "Error deleting BOM"
+      },
+      "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Une erreur s'est produite lors de la création de la ou des commandes, veuillez réessayer",
       "orderDialog": {
         "continue": "Continuer",
@@ -67,6 +127,12 @@
           "noSupplierSet": "Tous les articles sélectionnés n'ont pas de fournisseur. Une commande ne peut pas être créée.",
           "someSupplierNotSet": "Vous avez sélectionné des articles qui n'ont pas de fournisseur. Ils ne feront pas partie d'une commande."
         }
+      },
+      "warningDialog": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": "Not Matched Items",
+        "message": "You've selected items that are not matched.  These will be excluded."
       },
       "grouping": {
         "noSupplier": "Aucun fournisseur"
@@ -81,8 +147,10 @@
   "accountProjectId": "ID de projet de comptabilité",
   "erpJobCode": "ERP Job Code",
   "editProjectTooltip": "Modifier le projet",
-  "orders":"Commandes",
-  "order":"Commande",
+  "orders": "Commandes",
+  "order": "Commande",
+  "quotesAndOrders": "Quotes & Orders",
+  "quoteAndOrder": "Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
@@ -92,7 +160,43 @@
     "dragFileText": "Drag files or browse to upload.",
     "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
     "createBom": "Create BOM",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "uploadError": "Error initiating file upload.",
+    "processError": "Error processing BOM file.",
+    "uploadComplete": "BOM created."
   },
-  "myOrders": "My Orders"
+  "myQuotesAndOrders": "My Quotes & Orders",
+  "placeholder": {
+    "estimator": "Enter name of estimator",
+    "projectManager": "Enter name of project manager",
+    "internalProjectId": "Enter internal project ID",
+    "accountProjectId": "Enter account project ID"
+  },
+  "address": {
+    "address1": "Address Line 1",
+    "address2": "Address Line 2",
+    "city": "City",
+    "country": "Country",
+    "postalCode": "PostalCode",
+    "state": "State / Province"
+  },
+  "createBomFailure": "The BOM {{bomName}} was not successfully created",
+  "updateBomLinesSuccess": "The bom lines were successfully updated",
+  "updateBomLinesFailure": "Failed to update the bom lines",
+  "updateBomLineSuccess": "The bom line was successfully updated",
+  "updateBomLineFailure": "Failed to update the bom line",
+  "loadBomLinesFailure": "Failed to load bom lines",
+  "notMatched": "Items not matched",
+  "editBomLineDialog": {
+    "title": "Edit BOM Item(s)",
+    "costCodeLabel": "Cost Code",
+    "quantityLabel": "Quantity",
+    "costCodePlaceholder": "Enter Cost Code",
+    "quantityPlaceholder": "Enter Quantity",
+    "selectedItem": "item selected for bulk edit",
+    "selectedItems": "items selected for bulk edit",
+    "save":"Save",
+    "cancel":"Cancel"
+  },
+  "dialogTitle": "Original Item"
 }

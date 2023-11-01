@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable } from 'rxjs';
-import { filter, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { Observable, combineLatest } from 'rxjs';
+import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -11,11 +11,16 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./estimates.component.scss'],
 })
 export class EstimatesComponent implements OnInit, OnDestroy {
+  readonly createEstimateUrlFragmentPath = 'create-estimate';
   alive = true;
 
   isAuthenticated$: Observable<boolean>;
 
-  projectId = null;
+  projectId: string;
+  queryParamsEstimateId: string;
+  autoCreateEstimateMode = false;
+  userId: string;
+  featureDuplicateEstimate: boolean;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -23,13 +28,25 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute
   ) {
     this.isAuthenticated$ = estimateStateService.isAuthenticated$;
-  }
 
-  ngOnInit() {
-    this.route.paramMap.subscribe((pMap) => {
+    this.route.url.pipe(take(1)).subscribe((urlSegments) => {
+      if (urlSegments && urlSegments.length > 1) {
+        const pathParts = urlSegments.map((segment) => segment.path);
+        const createEstimatePartIndex = pathParts.length - 1;
+        this.autoCreateEstimateMode = pathParts[createEstimatePartIndex] === this.createEstimateUrlFragmentPath;
+      }
+    });
+
+    this.route.paramMap.pipe(take(1)).subscribe((pMap) => {
       this.projectId = pMap.get('projectId');
     });
 
+    this.route.queryParams.pipe(take(1)).subscribe((params) => {
+      this.queryParamsEstimateId = params['id'];
+    });
+  }
+
+  ngOnInit() {
     if (!this.projectId) {
       this.estimateStateService.selectedProjectId$.pipe(takeWhile(() => this.alive)).subscribe((projectId) => {
         this.projectId = projectId;
@@ -38,21 +55,46 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       this.estimateStateService.setProjectId(this.projectId);
     }
 
+    this.estimatesFacade.clearSelectedEstimate();
+
     this.estimatesFacade.loaded$
       .pipe(
         takeWhile(() => this.alive),
         filter((loaded) => loaded),
-        withLatestFrom(this.estimatesFacade.allEstimates$)
+        withLatestFrom(this.estimatesFacade.allEstimates$, this.estimateStateService.featureFlagData$)
       )
-      .subscribe(([, allEstimates]) => {
-        const estimateIdList = allEstimates.map((a) => a.id);
-        this.estimatesFacade.loadThumbNails(estimateIdList);
+      .subscribe(([, allEstimates, ffData]) => {
+        const allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
+        const autoCreateEstimateId =
+          allowAutoCreate && this.autoCreateEstimateMode ? this.queryParamsEstimateId : undefined;
+        const openExistingEstimate = autoCreateEstimateId && allEstimates.find((e) => e.id === autoCreateEstimateId);
+
+        if (openExistingEstimate) {
+          this.estimatesFacade.selectEstimate(autoCreateEstimateId);
+        } else {
+          const estimateIdList = allEstimates.map((a) => a.id);
+          this.estimatesFacade.loadThumbNails(estimateIdList);
+        }
       });
 
-    this.estimatesFacade.clearSelectedEstimate();
+      combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
+      .pipe(
+        takeWhile(() => this.alive),
+      )
+      .subscribe(([userId, ffData]) => {
+        this.userId = userId;
+        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
+
+        if(this.featureDuplicateEstimate){
+          this.estimatesFacade.duplicateEstimateHubConnection(userId);
+        }
+      });
   }
 
   ngOnDestroy() {
+    if(this.featureDuplicateEstimate){
+      this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
+    }
     this.alive = false;
   }
 }

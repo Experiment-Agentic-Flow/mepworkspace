@@ -1,4 +1,4 @@
-import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { throwError, merge, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { filter, switchMapTo, switchMap, take } from 'rxjs/operators';
@@ -6,7 +6,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { TermsOfServiceFacade, loadTermsSuccess, termsError } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
 @Injectable({ providedIn: 'root' })
-export class TermsOfServiceResolverService implements Resolve<boolean> {
+export class TermsOfServiceResolverService  {
   constructor(private termsOfServiceFacade: TermsOfServiceFacade, private actions$: Actions) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {

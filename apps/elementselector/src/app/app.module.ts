@@ -26,7 +26,7 @@ import { AuthorizationInterceptor, CacheInterceptor } from '@hcworkspace/teklame
   imports: [
     BrowserModule,
     EffectsModule.forRoot([]),
-    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot([], {}),
     StoreModule.forRoot(
       {},
       {

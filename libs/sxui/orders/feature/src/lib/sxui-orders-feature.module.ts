@@ -1,5 +1,4 @@
-import { MatTabsModule } from '@angular/material/tabs';
-import { OrderCivicAddressComponent } from './components/order-civic-address/order-civic-address.component';
+import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { BomCellTemplateComponent } from './components/order-list-grid/templates/bom-cell-template.component';
 import { PurchaseOrderCellTemplateComponent } from './components/order-list-grid/templates/purchase-order-cell-template.component';
 import { OrderProjectNameCellTemplateComponent } from './components/order-list-grid/templates/order-project-name-cell-template.component';
@@ -12,7 +11,7 @@ import { OrderDetailsComponent } from './components/order-details/order-details.
 import { OrderItemsComponent } from './components/order-items/order-items.component';
 import { OrderItemsCellTemplateComponent } from './components/order-items/templates/order-items-cell-template.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { OrderSelectionComponent } from './components/order-selection/order-selection.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
@@ -26,15 +25,21 @@ import { DxCheckBoxModule, DxDateBoxModule, DxSelectBoxModule, DxTooltipModule }
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { OrderListComponent } from './containers/order-list/order-list.component';
-import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
+import { QuoteAndOrderListComponent } from './containers/quote-and-order-list/quote-and-order-list.component';
+import { MyQuotesAndOrdersComponent } from './containers/my-orders/my-quotes-and-orders.component';
 import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
-import { OrderItemsResolutionCellTemplateComponent } from './components/order-items/templates/order-items-resolution-cell-template.component';
+import { OrderItemsResolutionCellTemplateComponent } from './components/order-items/templates/order-items-resolution-cell-template/order-items-resolution-cell-template.component';
 import {MatIconModule} from '@angular/material/icon';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { OrderErpSyncStatusCellTemplateComponent } from './components/order-list-grid/templates/order-erp-sync-status-cell-template.component';
 import { TotalCostCellTemplateComponent } from './components/order-items/templates/total-cost-cell-template.component';
+import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { OrderTotalCostCellTemplateComponent } from './components/order-list-grid/templates/order-total-cost-cell-template.component';
+import {SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { ComparisonItemComponent } from './components/comparison-item-component/comparison-item-component';
+import { ComponentNameCellTemplateComponent } from './components/order-items/templates/component-name-cell-template.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -43,16 +48,16 @@ export const ordersFeatureRoutes: Route[] = [
     canDeactivate: [CanDeactivateGuard]
   },
   {
-    path: 'myorders',
-    component: MyOrdersComponent,
+    path: 'myquotesandorders',
+    component: MyQuotesAndOrdersComponent,
     data:{
       menuType: "Home",
-      menuItemIds: ['menuMyOrders']
+      menuItemIds: ['menuMyQuotesAndOrders']
     }
   },
   {
-    path: 'orderlist',
-    component: OrderListComponent,
+    path: 'quoteandorderlist',
+    component: QuoteAndOrderListComponent,
     data:{
       menuType: "Home",
       menuItemIds: ['menuProjects'],
@@ -81,9 +86,12 @@ export const ordersFeatureRoutes: Route[] = [
     SharedContactsUiModule,
     SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepChipsModule,
+    SharedMepCivicAddressModule,
     MatTabsModule,
     MatIconModule,
-    MatExpansionModule
+    MatExpansionModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepAppliedResultFilterModule
   ],
   declarations: [
     OrdersComponent,
@@ -92,21 +100,24 @@ export const ordersFeatureRoutes: Route[] = [
     OrderItemsCellTemplateComponent,
     OrderItemsResolutionCellTemplateComponent,
     OrderSelectionComponent,
-    OrderListComponent,
-    MyOrdersComponent,
+    QuoteAndOrderListComponent,
+    MyQuotesAndOrdersComponent,
     OrderListGridComponent,
     OrderStatusCellTemplateComponent,
     PurchaseOrderCellTemplateComponent,
     OrderProjectNameCellTemplateComponent,
     BomCellTemplateComponent,
     TotalCostCellTemplateComponent,
-    OrderCivicAddressComponent,
-    OrderErpSyncStatusCellTemplateComponent
+    OrderErpSyncStatusCellTemplateComponent,
+    OrderTotalCostCellTemplateComponent,
+    ComparisonItemComponent,
+    ComponentNameCellTemplateComponent
   ],
+  exports: [OrderListGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

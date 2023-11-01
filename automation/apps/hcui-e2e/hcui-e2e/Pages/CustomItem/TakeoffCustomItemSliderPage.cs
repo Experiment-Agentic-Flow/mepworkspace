@@ -11,13 +11,18 @@ namespace hcui_e2e.Pages.CustomItem
     }
 
     #region By elements
-    private By _byQuantityTextbox = By.CssSelector("#quantityInput > div > div.dx-texteditor-input-container > input");
+
+    private By _byQuantityTextbox = By.CssSelector("[data-test-field=\"quantity\"] > div > div.dx-texteditor-input-container > input");
     private By _byCommitButton = By.Id("submitButton");
-    #endregion
+
+    #endregion By elements
 
     #region Methods
+
     public void EnterQuantity(string quantity) => ActionsHelper.SendKeys(_byQuantityTextbox, quantity);
+
     public void ClickCommitButton() => ActionsHelper.Click(_byCommitButton);
-    #endregion
+
+    #endregion Methods
   }
 }

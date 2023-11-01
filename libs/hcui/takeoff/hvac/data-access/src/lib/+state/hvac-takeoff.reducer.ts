@@ -4,11 +4,11 @@ import * as HvacTakeoffAction from './hvac-takeoff.actions';
 export const HVAC_TAKEOFF_FEATURE_KEY = 'hvacTakeoff';
 
 export interface HvacTakeoffState {
-    contentCatalog: string | undefined;
+    catalog: string | undefined;
 }
 
 export const initialState: HvacTakeoffState = {
-    contentCatalog: undefined
+    catalog: undefined
 };
 
 export interface HvacTakeoffPartialState {
@@ -19,6 +19,6 @@ export const hvacTakeoffReducer = createReducer(
   initialState,
   on(HvacTakeoffAction.contentSelected, (state, action) => ({
     ...state,
-    contentCatalog: action.catalog
+    catalog: action.catalog
   }))
 );

@@ -1,33 +1,31 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { SummaryFacade, StateService } from '@hcworkspace/hcui/summary/data-access';
+import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { FilteringService } from './filtering.service';
 
 describe('Filtering Service', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const stateService = MockService(StateService, {
-        selectedEstimateId$: of(''),
-      });
+  beforeEach(waitForAsync(() => {
+    const stateService = MockService(StateService, {
+      selectedEstimateId$: of(''),
+    });
 
-      const summaryFacade = MockService(SummaryFacade, {
-        areMissingLaborItemsFiltered$: of(),
-        areMissingPriceItemsFiltered$: of(),
-        arePricingUpdateItemsFiltered$: of(),
-        priceUpdateEstimateLineItems$: of([]),
-      });
+    const summaryFacade = MockService(SummaryFacade, {
+      areMissingLaborItemsFiltered$: EMPTY,
+      areMissingPriceItemsFiltered$: EMPTY,
+      arePricingUpdateItemsFiltered$: EMPTY,
+      priceUpdateEstimateLineItems$: of([]),
+    });
 
-      TestBed.configureTestingModule({
-        imports: [],
-        declarations: [],
-        providers: [
-          { provide: StateService, useFactory: () => stateService },
-          { provide: SummaryFacade, useFactory: () => summaryFacade },
-        ],
-      });
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [],
+      declarations: [],
+      providers: [
+        { provide: StateService, useFactory: () => stateService },
+        { provide: SummaryFacade, useFactory: () => summaryFacade },
+      ],
+    });
+  }));
 
   it('should create', () => {
     const fixture = TestBed.inject(FilteringService);
@@ -172,11 +170,7 @@ describe('Filtering Service', () => {
       isFilteringLaborSubject.next(false);
       isFilteringPriceUpdateSubject.next(false);
 
-      expect(filterResult).toEqual([
-        ['estimateId', '=', 'selected-estimate-1'],
-        'and', 
-        ['netPrice', '=', 0]
-      ]);
+      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-1'], 'and', ['netPrice', '=', 0]]);
     });
   });
 });

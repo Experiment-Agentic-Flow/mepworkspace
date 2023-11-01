@@ -1,5 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
+.job-transformation-container {
+  padding: 16px;
+  background-color: $col-white;
+}
+
+.job-transformation-border {
+  border: 1px solid #ddd;
+}
 .row {
   margin-right: 0px !important;
 }
@@ -7,6 +15,7 @@
 .job-transformation {
   .job-transform-header {
     margin: 10px;
+
     label {
       font-family: 'Open Sans';
       font-style: normal;
@@ -20,12 +29,14 @@
     .source-file {
       display: flex;
       flex-direction: row-reverse;
+
       .source-btn {
         margin-right: 63px;
         height: 35px;
         width: 160px;
       }
     }
+
     @media screen and (min-width: 1200px) {
       .add-new-map {
         margin-left: -30px;
@@ -37,15 +48,18 @@
     background-color: $col_white;
     text-align: end;
     box-shadow: 0px -1px 4px rgba(206, 206, 223, 0.3);
+
     .btns {
       box-shadow: 0px -1px 4px rgba(206, 206, 223, 0.3);
       padding: 10px 30px;
     }
+
     .save-btn {
       margin-left: 10px;
       height: 35px;
       width: 140px;
     }
+
     .submit-btn {
       margin-left: 10px;
       height: 35px;
@@ -53,8 +67,12 @@
     }
   }
 
-  .mlNegetive {
+  .margin-left-negetive {
     margin-left: -31px;
+  }
+
+  .margin-left-13 {
+    margin-left: 3%;
   }
 
   .status-count {
@@ -66,10 +84,13 @@
     align-items: center;
     letter-spacing: 0.15px;
     color: $col_gray_14;
+
     &-user {
       margin-right: 10px;
+
       &-label {
         margin: auto;
+
         &-text {
           font-family: 'Open Sans';
           font-style: normal;
@@ -78,15 +99,19 @@
           line-height: 18px;
         }
       }
+
       .modus-icons {
         margin-right: 2px;
         color: #fbad26;
       }
     }
+
     &-suggested {
       margin-right: 10px;
+
       &-label {
         margin: auto;
+
         &-text {
           font-family: 'Open Sans';
           font-style: normal;
@@ -95,6 +120,7 @@
           line-height: 18px;
         }
       }
+
       .modus-icons {
         margin-right: 2px;
         color: #349c44;
@@ -104,6 +130,7 @@
 
   .dx-fieldset {
     margin: 0 !important;
+
     .dx-field-value {
       width: 100%;
     }
@@ -122,6 +149,7 @@
   line-height: 21px;
   align-items: center;
   color: $col_gray_14;
+
   &-value {
     font-family: 'Open Sans';
     font-style: normal;
@@ -129,6 +157,12 @@
     font-size: 12px;
     line-height: 15px;
     color: $col_gray_16;
+  }
+
+  &-move {
+    position: absolute;
+    margin-top: -10px;
+    right: 20px;
   }
 }
 
@@ -148,7 +182,8 @@
 
       &::before {
         font-family: trimble-icons !important;
-        content: '\f177'; /* ticons-check */
+        content: '\f177';
+        /* ticons-check */
         position: absolute;
         right: 8px;
         font-weight: bold;
@@ -170,6 +205,7 @@
 ::ng-deep #jobTransformDerivedHeader,
 ::ng-deep #jobTransformDerivedValue,
 ::ng-deep #jobTransformDerivedUom {
+
   // tempoararly disabling scroll
   // max-height: calc(100vh - 199px) !important;
   // width: 100% !important;
@@ -226,18 +262,21 @@
     }
   }
 
-  .dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+  .dx-datagrid-headers .dx-datagrid-table .dx-row>td {
     border-bottom: none !important;
   }
 
-  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td {
     border-top: none !important;
   }
 
-  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td {
     border-top: none !important;
   }
 
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
+    padding: 0 !important;
+  }
 }
 
 ::ng-deep .job-configuration-breadcrumbs {
@@ -246,8 +285,110 @@
   padding: 12px 24px;
   font-size: 16px;
   background-color: $col-white;
+
   .breadcrumb .breadcrumb-inactive {
     color: $col_blue_light_1;
     cursor: pointer;
   }
+}
+
+::ng-deep .move-to.ng-dropdown-panel:not(.ignore-overrides) {
+  margin-top: 4px;
+  border-radius: 0px;
+  box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
+  z-index: 101000 !important;
+
+  & .ng-option {
+    white-space: normal;
+
+    &.ng-option-selected {
+      background-color: $col_white;
+      color: $col_blue_dark;
+      font-weight: bold;
+
+      &::before {
+        font-family: trimble-icons !important;
+        content: '\f177';
+        /* ticons-check */
+        position: absolute;
+        right: 8px;
+        font-weight: bold;
+      }
+    }
+
+    &.ng-option-marked:not(.ng-option-selected) {
+      background-color: $col_blue_pale_2;
+      font-weight: 600;
+    }
+  }
+}
+
+::ng-deep .move-request {
+  label {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 15px;
+    letter-spacing: 0.005em;
+    color: $col_gray_8;
+  }
+
+  .dx-field-value {
+    width: 100%;
+  }
+
+  &-source {
+    margin-bottom: 10px;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  &-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+
+    .submit-btn {
+      margin-left: 10px;
+      height: 35px;
+    }
+
+    .cancel-btn {
+      height: 35px;
+      width: 87px;
+    }
+  }
+
+  .dx-field-label {
+    width: 100%;
+  }
+}
+
+.more-items-icon {
+  float: right;
+}
+
+::ng-deep .move-wrapper .dx-popup-normal {
+  padding-bottom: 0px !important;
+  padding-top: 0px !important;
+  border-radius: 4px;
+  box-shadow: none !important;
+}
+
+::ng-deep .move-wrapper .dx-overlay-content .dx-popup-content {
+  width: 100% !important;
+  height: 32px !important;
+  padding: 0px !important;
+
+  .dx-overlay-content {
+    padding: 0px !important;
+  }
+}
+
+.move-btn {
+  width: 100%;
 }

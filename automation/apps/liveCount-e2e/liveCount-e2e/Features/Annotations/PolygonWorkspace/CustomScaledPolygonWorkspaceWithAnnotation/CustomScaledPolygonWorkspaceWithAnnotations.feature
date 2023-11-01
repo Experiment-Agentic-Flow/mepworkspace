@@ -96,23 +96,7 @@ Scenario: Apply custom scale to an existing polygon workspace which contains a d
   When the estimator draws a polygon workspace with default name and scale on default layer with default style
   And the estimator draws a dimension annotation within the placed polygon workspace
   And the estimator selects the existing polygon workspace and applies a custom <unitOfMeasure> scale
-  Then the estimator selects and validates the existing dimension annotation properties after custom <unitOfMeasure> scale applied
-
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
-
-@ignore @CalibratedWorkspaceWhichContainsExistingDimensionAnnotation
-Scenario: Calibrate an existing placed polygon workspace which contains a dimension annotation
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a polygon workspace with default name and scale on default layer with default style
-  And the estimator draws a dimension annotation within the placed polygon workspace
-  And the estimator selects the existing polygon workspace and calibrates the scale
-  And the estimator selects the dimension annotation
-  Then the estimator validates the existing dimension annotation properties after calibrated scale applied
+  Then the estimator selects and validates the existing dimension annotation properties after custom "<unitOfMeasure>" scale applied
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -134,21 +118,6 @@ Scenario: Apply custom scale to an existing polygon workspace which contains an 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @CalibratedWorkspaceWhichContainsExistingUnlinkedLengthAnnotation
-Scenario: Calibrate an existing placed polygon workspace which contains an unlinked length annotation
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a polygon workspace with default name and scale on default layer with default style
-  And the estimator draws an unlinked length annotation within the placed polygon workspace
-  And the estimator selects the existing polygon workspace and calibrates the scale
-  Then the estimator selects and validates the existing unlinked length annotation properties after calibrated scale applied
-
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
-
  @CustomScaledWorkspaceWhichContainsExistingLinkedLengthAnnotation
 Scenario: Apply custom scale to an existing polygon workspace which contains a linked length annotation
   Given the estimator for <regionIndustry> has logged in
@@ -158,22 +127,6 @@ Scenario: Apply custom scale to an existing polygon workspace which contains a l
   And the estimator draws a linked length annotation within the placed polygon workspace
   And the estimator selects the existing polygon workspace and applies a custom <unitOfMeasure> scale
   Then the estimator selects and validates the existing linked length annotation properties after custom <unitOfMeasure> scale applied
-
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
-
-@ignore @CalibratedWorkspaceWhichContainsExistingLinkedLengthAnnotation
-Scenario: Calibrate an existing placed polygon workspace which contains a linked length annotation
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a polygon workspace with default name and scale on default layer with default style
-  And the estimator draws a linked length annotation within the placed polygon workspace
-  And the estimator selects the existing polygon workspace and calibrates the scale
-  And the estimator selects the linked length annotation
-  Then the estimator validates the existing linked length annotation properties after calibrated scale applied
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 

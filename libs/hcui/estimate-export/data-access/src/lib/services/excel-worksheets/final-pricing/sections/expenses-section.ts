@@ -15,10 +15,30 @@ export class ExpensesSection {
   ) { }
   
   getData(closeoutState: CloseoutState, estimate: Estimate) {   
+ 
+    const childRows = []; 
+ 
+    closeoutState.generalExpense?.generalExpenseList?.forEach((expense) => { 
+ 
+      if (expense.adjustedTotal) { 
+        const quantityText = this.translocoLocaleService.localizeNumber(expense.quantity, 'decimal');
+        const totalText = this.translocoLocaleService.localizeNumber(expense.adjustedTotal, 'decimal', undefined, { minimumFractionDigits: 2 });
+        const params = { description: expense.generalExpense, quantity: quantityText };
+        const generalExpenseHeader = this.translocoService.translate('estimateExport.finalPricing.generalExpenseHeader', params);
+        const childRow = { cellValue: totalText, translatedHeader: generalExpenseHeader }; 
+ 
+        childRows.push(childRow); 
+      } 
+    }); 
+ 
+    const deleteMe = childRows.length == 0; 
+
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;   
     const data: FinalPricingSheetTemplate = {
       expenses: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.expenses'),
+        childRows: childRows, 
+        deleteRow: deleteMe                
       },
       expenses_total: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -30,6 +50,7 @@ export class ExpensesSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        deleteRow: deleteMe
       },
       expenses_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -41,6 +62,7 @@ export class ExpensesSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+          deleteRow: deleteMe
       },
       expenses_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -50,6 +72,7 @@ export class ExpensesSection {
           { minimumFractionDigits: 0, maximumFractionDigits: 2 }
         ),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
+        deleteRow: deleteMe        
       },
     } as FinalPricingSheetTemplate;
     

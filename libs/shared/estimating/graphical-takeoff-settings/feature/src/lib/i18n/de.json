@@ -19,6 +19,7 @@
     "saveUserAppSettingsError": "Speichern der Benutzer-App-Einstellungen ist fehlgeschlagen",
     "updateUserAppSettingsError": "[Failed to update user app settings]",
     "stylesSettings": "Stile",
+    "layerTemplatesSettings": "Layer Templates",
     "symbolPointsSettings": "Symbol Punkte",
     "segmentLength": "Segmentlänge",
     "pointText": "Punkttext",

@@ -10,7 +10,7 @@ import {
   defaultDialogOptions,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { EMPTY, Subject, of } from 'rxjs';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('QuotesAndOrdersDetailComponent', () => {
   let component: QuotesAndOrdersDetailsComponent;

@@ -28,7 +28,7 @@ import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { ButtonsModule } from 'ngx-bootstrap/buttons';
 import { CarouselModule } from 'ngx-bootstrap/carousel';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
-import { BsDatepickerModule, DatepickerModule } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { HelpComponent } from './help/help.component';
@@ -41,7 +41,7 @@ import { PopoverModule } from 'ngx-bootstrap/popover';
 import { ProfileComponent } from './shared/profile/profile.component';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { RatingModule } from 'ngx-bootstrap/rating';
-import { ReportsComponent } from './reports/reports.component';
+import { TabbedReportsComponent } from './reports/tabbed-reports.component';
 import { SharedDataSharingUtilModule } from '@hcworkspace/shared/data-sharing/util';
 import { SortableModule } from 'ngx-bootstrap/sortable';
 import { SpinnerComponent } from './shared/spinner/spinner.component';
@@ -60,7 +60,6 @@ import { AuthenticatedHeaderComponent } from './authenticated/components/authent
 import { AuthenticatedFooterComponent } from './authenticated/components/authenticated-footer/authenticated-footer.component';
 import { AuthenticatedNavComponent } from './authenticated/components/authenticated-nav/authenticated-nav.component';
 import { VideoIntroComponent } from './unauthenticated/features/video-intro/video-intro.component';
-import { GcComponent } from './unauthenticated/features/gc/gc.component';
 import { BpmComponent } from './unauthenticated/features/bpm/bpm.component';
 import { ReleaseNotesComponent } from './help/components/release-notes/release-notes.component';
 import { CustomScrollDirective } from './directives/custom-scroll.directive';
@@ -84,6 +83,8 @@ import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-
 import { ForecastComponent } from './forecast/forecast.component';
 import { ForecastSelectionComponent } from './forecast/selection/forecast-selection.component';
 import { ForecastReportComponent } from './forecast/report/forecast-report.component';
+import { ContractorReportsComponent } from './reports/contractor-reports.component';
+import { CustomerSelectComponent } from './reports/contractor/customer-select.component';
 
 @NgModule({
   declarations: [
@@ -94,13 +95,14 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     HomeComponent,
     PageNotFoundComponent,
     ProfileComponent,
-    ReportsComponent,
+    TabbedReportsComponent,
+    ContractorReportsComponent,
+    CustomerSelectComponent,
     SpinnerComponent,
     SuccessMessageComponent,
     TermsComponent,
     UnauthenticatedHeaderComponent,
     UnauthenticatedFooterComponent,
-    GcComponent,
     BpmComponent,
     AuthenticatedHeaderComponent,
     AuthenticatedFooterComponent,
@@ -136,7 +138,7 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     CollapseModule.forRoot(),
     CommonModule,
     SharedDataSharingUtilModule.forRoot(dataSharingConfig),
-    DatepickerModule.forRoot(),
+    BsDatepickerModule.forRoot(),
     FormsModule,
     NgSelectModule,
     HttpClientModule,

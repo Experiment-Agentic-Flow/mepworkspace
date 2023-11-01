@@ -1,0 +1,19 @@
+<div class="layer-templates-grid-container">
+  <mep-grid [gridOptions]="gridOptions"></mep-grid>
+</div>
+
+<dx-popup
+  *ngIf="createEditLayerTemplateDialogOpenState$ | async"
+  [width]="592"
+  [height]="'auto'"
+  [showTitle]="true"
+  [title]="createEditPopupTitle"
+  [dragEnabled]="false"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="true"
+  (onHiding)="onCreateLayerTemplateCanceled()"
+  [visible]="true"
+>
+  <dxo-position at="center" my="center" [of]="'#centralContainer'" collision="fit"> </dxo-position>
+  <mep-create-edit-layer-template [layerTemplate]="selectedLayerTemplate"></mep-create-edit-layer-template>
+</dx-popup>

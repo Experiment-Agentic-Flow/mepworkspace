@@ -1,15 +1,14 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
-using OpenQA.Selenium.Interactions;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class GraphicalTakeoffRepeatAutoCountHelper
   {
-    private WebDriverManager _webDriverManager;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
     public GraphicalTakeoffRepeatAutoCountHelper(WebDriverManager webDriverManager)
     {

@@ -1,0 +1,30 @@
+<div *transloco="let t; read: 'drawingsFeature'">
+  <div class="all-drawings-button" (click)="onSelectAll()">
+    <span>{{ t('newDrawingList.allDrawings') }}</span>
+    <i
+      *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'all'"
+      class="ticons ticons-check check-icon"
+    ></i>
+  </div>
+  <div class="tree-view-container">
+    <mep-tree-view-folders
+      [filesOrFolders]="drawingsFilesOrFolders$ | async"
+      [showCheckboxes]="false"
+      [selectedFolderId]="
+        (currentDrawingsSelection$ | async)?.type === 'folder' ? (currentDrawingsSelection$ | async)?.id : null
+      "
+      (onFolderSelected)="onFolderSelectionChanged($event)"
+    ></mep-tree-view-folders>
+  </div>
+  <div
+    class="unmanaged-drawings-button"
+    *ngIf="(unmanagedDrawings$ | async)?.length > 0"
+    (click)="onUnmanagedDrawingSelection()"
+  >
+    <span>{{ t('newDrawingList.unmanagedDrawings') }}</span>
+    <i
+      *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'unmanaged'"
+      class="ticons ticons-check check-icon"
+    ></i>
+  </div>
+</div>

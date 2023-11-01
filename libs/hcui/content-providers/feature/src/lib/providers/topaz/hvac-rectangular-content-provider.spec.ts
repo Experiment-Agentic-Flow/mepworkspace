@@ -3,13 +3,14 @@ import { filter } from 'rxjs/operators';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryHvacRectangularProvider } from './hvac-rectangular-content-provider';
 import {
   DiscoverySearchRectangularAdapter,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('HvacRectangularContentProvider', () => {
   let translationLoaded: boolean;
@@ -55,7 +56,7 @@ describe('HvacRectangularContentProvider', () => {
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
-            scope: scopeName,
+            scope: featureScopeName,
           },
           multi: true,
         },
@@ -133,6 +134,38 @@ describe('HvacRectangularContentProvider', () => {
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(searchService.getItemDetails).toHaveBeenCalled();
+    });
+
+    [
+      { measureType: 'CouNT', result:ItemMeasureType.Count  },
+      { measureType: 'LenGTH', result:ItemMeasureType.Length  },
+    ].forEach((testCase) => {
+      it('should cast the measuretype string to an enum regardless of case', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const itemDetails: DiscoveryItemResponse = {
+          componentId: 'component-id-1',
+          componentName: 'component-name-1',
+          references: {
+            catalogNumber: 'catalog-number-1',
+          },
+          product: {
+            class: 'class-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+          },
+          attributes: {
+            measureType: testCase.measureType,
+          },
+          contributors: [],
+        } as any;
+        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(itemDetails));
+        const subject = TestBed.inject(DiscoveryHvacRectangularProvider);
+
+        const emits = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].measureType).toEqual(testCase.result);
+      });
     });
   });
 });

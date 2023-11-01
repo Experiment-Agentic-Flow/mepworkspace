@@ -14,9 +14,13 @@ const getConnectLicenseId = createSelector(getProjectsState, (state: ProjectsSta
 
 const getSelectedProjectId = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProjectId);
 
+const getFilesAndFolders = createSelector(getProjectsState, (state: ProjectsState) => state.filesAndFolders);
+
 const getSelectedProject = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProject);
 
 const getSelectedProjectUsers = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProjectUsers);
+
+const getAddress = createSelector(getProjectsState, (state: ProjectsState) => state.address);
 
 export const projectsQuery = {
   getAllProjects,
@@ -25,4 +29,6 @@ export const projectsQuery = {
   getConnectLicenseId,
   getSelectedProject,
   getSelectedProjectUsers,
+  getFilesAndFolders,
+  getAddress
 };

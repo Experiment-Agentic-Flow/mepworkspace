@@ -1,0 +1,10 @@
+<div id="assemblySearchAndTakeoffContainer">
+  <mep-takeoff-search
+    id="assemblyTakeoffSearch"
+    data-test="assembly-search"
+    [providerConfigs]="providerConfigs$ | async"
+    (takeoffClicked)="onTakeoffClicked($event)"
+  ></mep-takeoff-search>
+
+  <mep-assembly-takeoff-panel> </mep-assembly-takeoff-panel>
+</div>

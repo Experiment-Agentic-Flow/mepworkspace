@@ -2,6 +2,7 @@
 @import './styles/bootstrap-overrides';
 @import './styles/devextreme-overrides';
 @import './styles/ngselect-overrides';
+@import './styles/ngneat-overrides';
 
 @import '../../../assets/shared/icons/trimble-icons.scss';
 @import 'trimbleThemes/libraries/ng-bootstrap-overrides/tooltips.scss';
@@ -12,10 +13,6 @@
 
 $table-border-style: 1px solid $col_gray_1;
 $warning-border-color: #f3a56f;
-
-.nav.row.fixed-top {
-  z-index: 1600;
-}
 
 a.action-link {
   text-decoration: underline;

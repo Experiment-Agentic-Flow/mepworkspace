@@ -28,16 +28,12 @@ textarea {
   resize: none;
 }
 
-#projectDescription {
-  height: 62px;
-}
-
 ::ng-deep .manage-project-dialog {
   & .dx-overlay-content {
     padding: 0;
   }
   & .dx-popup-title.dx-toolbar {
-    padding: 16px 16px 16px 16px;
+    padding: 16px 0px 0px 20px;
     border-bottom: 0;
   }
   & .dx-popup-content {
@@ -46,6 +42,9 @@ textarea {
   & .dx-popup-bottom.dx-toolbar {
     padding: 16px;
   }
+  & .dx-item-content {
+    font-size: 16px;
+  }
 }
 
 #projectPopupContent {
@@ -53,11 +52,161 @@ textarea {
     margin: 7px 8px 7px 8px;
   }
   .col {
-    width: 300px;
-    padding: 7px 8px 7px 8px;
+    width: 365px;
+    padding: 2px 5px 7px 0px;
   }
 }
 
 #manageProjectSecondColumnAdditionalFieldsContainer:empty {
+  display: none;
+}
+
+.separator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: #d8d9e0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.margin-left-32 {
+  margin-left: 32px;
+}
+
+.custom-input-wrapper {
+  margin-top: 10px;
+  position: relative;
+}
+
+.tab-icon {
+  margin-right: 8px;
+  width: 22px !important;
+}
+
+.tab-icon:active {
+  color: #0063a3;
+  fill: #0063a3;
+}
+
+.civic-address-container {
+  width: 365px;
+  height: 415px;
+  padding: 12px 5px 7px 0px;
+}
+
+.project-team-container {
+  width: 380px;
+  padding: 1px 8px 7px 0px;
+}
+
+.projectTeam {
+  padding-bottom: 5px;
+}
+
+.title {
+  padding-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: "Open Sans";
+  color: #0063a3;
+}
+
+#projectDescription {
+  height: 80px;
+}
+
+.custom-theme {
+  font-size: 12px !important;
+  border: 1px solid #e0e1e9 !important;
+  color: #464b52 !important;
+
+  &::placeholder {
+    font-size: 12px !important;
+    color: #b7b9c3 !important;
+  }
+
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+.custom-date-theme{
+  &::placeholder {
+    color: #b7b9c3 !important;
+  }
+  
+  border: 1px solid #e0e1e9 !important;
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+:host ::ng-deep mep-email-input {
+  .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+    font-size: 12px !important;
+    color: #b7b9c3 !important;
+  }
+
+  .ng-select .ng-select-container {
+    border: 1px solid #e0e1e9 !important;
+    border-bottom: 1px solid #6a6e79 !important;
+  }
+}
+
+::ng-deep {
+  .dx-editor-outlined {
+    border-radius: 0px !important;
+  }
+
+  .mat-ink-bar {
+    background-color: #0063a3 !important;
+  }
+
+  .mat-tab-label {
+    min-width: 140px !important;
+    height: 45px !important;
+    padding: 0px 10px !important;
+  }
+
+  .mat-tab-label-content {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    font-family: 'Open Sans';
+  }
+
+  .mat-tab-label-active {
+    color: #0063a3 !important;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    font-family: 'Open Sans';
+  }
+
+  .dx-placeholder {
+    color: #b7b9c3 !important;
+  }
+
+  .dx-texteditor-input{
+    color: #464b52 !important;
+  }
+}
+
+:host ::ng-deep {
+  .ng-value-container {
+    padding-top: 2px !important;
+  }
+
+  .ng-value {
+    margin-bottom: 2px !important;
+  }
+
+  .mat-tab-header .mat-tab-label:last-child {
+    margin-left: auto;
+    justify-content: end;
+
+    .mat-tab-label-content {
+      color: #252A2E;
+    }
+  }
+}
+
+.hideComponent.mat-tab-group ::ng-deep .mat-tab-label {
   display: none;
 }

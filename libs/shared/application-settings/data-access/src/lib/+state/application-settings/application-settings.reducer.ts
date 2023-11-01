@@ -68,12 +68,11 @@ const applicationSettingsReducer = createReducer(
     isApplicationSettingsPending: false,
     error: null,
   })),
-  on(ApplicationSettingsActions.saveApplicationSettingsSuccess, (state, { applicationSettings }) => {
-    const updatedApplicationSettings = { ...applicationSettings };
+  on(ApplicationSettingsActions.saveApplicationSettingsSuccess, (state, action) => {
 
     return {
       ...state,
-      applicationSettings: updatedApplicationSettings,
+      applicationSettings: action.applicationSettings,
       isApplicationSettingsPending: false,
     };
   }),

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { fetch } from '@nrwl/angular';
+import { fetch } from '@ngrx/router-store/data-persistence';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ViewsStateService } from '../application-services/views-state-service';

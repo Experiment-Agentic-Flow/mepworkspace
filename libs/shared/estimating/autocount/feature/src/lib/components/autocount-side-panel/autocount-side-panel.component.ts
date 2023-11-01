@@ -2,10 +2,9 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
-import { CropImageService } from '../../application-services/crop-image.service';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 
@@ -39,7 +38,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   constructor(
     private autocountFacade: AutocountFacade,
     private stateService: StateService,
-    private cropImageService: CropImageService,
+    private autoCountImageService: AutocountImageService,
     private searchResultService: SearchResultService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
@@ -162,7 +161,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
-    this.patternDataUrls[search?.searchId] = await this.cropImageService.generatePatternDataUrl(
+    this.patternDataUrls[search?.searchId] = await this.autoCountImageService.generatePatternDataUrl(
       search,
       subSearchId,
       this.drawingRotation

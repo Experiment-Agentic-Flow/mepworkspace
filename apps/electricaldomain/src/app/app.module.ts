@@ -1,14 +1,17 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
 import { appRoutes } from './app.routes';
 import { supplyConfig } from './module-configs/supply-data-access.config';
+import { projectConfig } from './module-configs/controlpanel-data-access.config';
+import { cableConfig } from './module-configs/cable-data-access.config';
 import {
   ElectricaldomainSupplyDataAccessModule,
   ElectricalDomainAuthInterceptor
 } from '@hcworkspace/electricaldomain/supply/data-access';
+import { ElectricaldomainControlpanelDataAccessModule } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { StoreModule } from '@ngrx/store';
 import { metaReducers, reducers } from './+state/app.reducer';
 import * as fromOrchestration from './+state/orchestration.reducer';
@@ -17,13 +20,18 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import * as env from '../environments/environment';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { ElectricaldomainCableDataAccessModule } from '@hcworkspace/electricaldomain/cable/data-access';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
-    BrowserModule,
+     BrowserModule,
+     BrowserAnimationsModule,
      RouterModule.forRoot(appRoutes, { initialNavigation: 'enabledBlocking' }),    
      ElectricaldomainSupplyDataAccessModule.forRoot(supplyConfig),
+     ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
+     ElectricaldomainCableDataAccessModule.forRoot(cableConfig),
      StoreModule.forRoot(reducers, {
        metaReducers,
        runtimeChecks: {
@@ -41,5 +49,6 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
        {  provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true }
   ],
   bootstrap: [AppComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class AppModule {}

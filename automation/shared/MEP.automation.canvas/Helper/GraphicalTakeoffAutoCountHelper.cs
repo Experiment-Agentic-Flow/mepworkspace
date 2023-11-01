@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium.Interactions;
 
@@ -8,12 +7,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class GraphicalTakeoffAutoCountHelper
   {
-    private WebDriverManager _webDriverManager;
     private readonly Actions _actions;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
     public GraphicalTakeoffAutoCountHelper(WebDriverManager webDriverManager)
     {
@@ -23,12 +22,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage = new GraphicalTakeoffAutoCountPage(_webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
       _waitHelper = new WaitHelper(_webDriverManager);
-    }
-
-    public void LaunchPrimaryAutoCountSearch()
-    {
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
-      _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
     }
 
     public void CreateNewPrimaryAutoCountSearchAreaWithParameters
@@ -62,7 +55,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
         _waitHelper.PowerNap("medium");
       }
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
-      }
+    }
+
+    public void LaunchPrimaryAutoCountSearch()
+    {
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
+      _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
+    }
   }
 }
-

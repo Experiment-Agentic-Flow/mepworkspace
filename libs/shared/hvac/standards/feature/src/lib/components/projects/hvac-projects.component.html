@@ -1,0 +1,25 @@
+<div class="projects">
+  <div class="breadcrumb-container">
+    <mep-breadcrumb [breadcrumbList]="breadcrumbs"></mep-breadcrumb>
+  </div>
+
+  <div class="projects-csui-view-container">
+    <mep-projects
+      #projectsGrid
+      id="projectsGrid"
+      (rowDbClickEvent)="onChildGridRowDblClick($event)"
+      (editClickEvent)="onEditClick($event)"
+      [isDeleteButtonHidden]="true"
+    >
+      <mep-manage-project
+        manageProjectComponent
+        (close)="onCloseManageProjectPopup()"
+        [isPopUpVisible]="projectsGrid.isManageProjectPopUpVisible"
+        [isNewProject]="projectsGrid.isNewProject"
+      >
+        <mep-additional-project-fields manageProjectFirstColumnAdditionalFieldsUnderProjectName>
+        </mep-additional-project-fields>
+      </mep-manage-project>
+    </mep-projects>
+  </div>
+</div>

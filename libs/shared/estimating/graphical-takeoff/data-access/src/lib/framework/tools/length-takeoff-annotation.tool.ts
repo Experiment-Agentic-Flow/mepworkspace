@@ -1,0 +1,719 @@
+import {
+  AnnotationGroupType,
+  DrawingCount,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  CANVAS_CALLBACK_NAME,
+  FabricLengthTakeoffAnnotation,
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
+  MultiPageRunInfo,
+  ObjectConnection,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
+import ActiveTool from '../+state/active-tool';
+import Config from '../config/config';
+import Constants, { MODES } from '../config/constants';
+import Calculate from '../core/calculate';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
+import Connection from '../core/connection';
+import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
+import { ObjectFactory } from '../core/object-factory';
+import Selector from '../core/selector';
+import Utilities from '../core/utilities';
+import { DisconnectUtils } from '../core/utilities.disconnect';
+import { ObjectUtils } from '../core/utilities.object';
+import { PolarUtils } from '../core/utilities.polar';
+import { UncountUtils } from '../core/utilities.uncount';
+import WorkspaceUtil from '../core/utilities.workspace';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import { AnnotationTool } from './tool.annotation';
+
+export class LengthTakeoffAnnotationTool extends AnnotationTool {
+  private additionStarts = 0;
+  private checkedDetailScale = false;
+  private readonly isoLengthEntries: any[] = [];
+  private readonly lines: FabricLengthTakeoffLineAnnotation[] = [];
+  private lineInProgress: FabricLengthTakeoffLineAnnotation = null;
+  private readonly objectsToSave: FabricLengthTakeoffAnnotation[] = [];
+  private runStarted = false;
+
+  constructor(
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private connection: Connection,
+    private cursorEventsProcessor: CursorEventsProcessor,
+    private dataSerializer: DataSerializer,
+    private decoration: Decoration,
+    private objectFactory: ObjectFactory,
+    private workspaceUtil: WorkspaceUtil,
+    utilities: Utilities
+  ) {
+    super(utilities);
+  }
+
+  isActive(methodName?: keyof AnnotationTool) {
+    return (
+      super.isActive() &&
+      ActiveTool.tool &&
+      ActiveTool.tool.name === AnnotationGroupType.lengthTakeoff &&
+      (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
+    );
+  }
+
+  getDefaultOptions() {
+    return {
+      groupId: '',
+      groupType: AnnotationGroupType.lengthTakeoff,
+      ordinal: 0,
+      counted: true,
+      locked: false,
+      detailScaleMultiplier: null,
+      workspaceId: '',
+      elevation: 0,
+      isIsometric: ActiveCanvas.isIsoMode,
+    };
+  }
+
+  onMouseUp(event) {
+    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+      return;
+    }
+
+    if (ActiveTool.tool.continuedRun && !this.runStarted) {
+      this.options = this.getContinuedRunValues(ActiveTool.tool.runInfo);
+    }
+
+    if (ActiveTool.tool.groupId) {
+      this.options.groupId = ActiveTool.tool.groupId;
+    }
+
+    if (!this.options.groupId) {
+      this.options.groupId = ObjectUtils.generateGuid();
+    }
+
+    if (ActiveTool.tool.takeoffId) {
+      this.options.takeoffId = ActiveTool.tool.takeoffId;
+    }
+
+    this.options.isIsometric = ActiveCanvas.isIsoMode;
+    this.runStarted = true;
+    const pointer = this.canvas.getPointer(event.e);
+    let points = [pointer.x, pointer.y, pointer.x, pointer.y];
+
+    this.options.ordinal = this.options.ordinal + 2;
+
+    if (this.lines.length > 0) {
+      this.objectsToSave.push(this.lineInProgress);
+    }
+
+    if (PolarUtils.isPolarActive() && this.lines.length > 0) {
+      points = [this.lines[this.lines.length - 1].x2, this.lines[this.lines.length - 1].y2, pointer.x, pointer.y];
+      this.lineInProgress = ObjectFactory.buildLine(this.options, points) as FabricLengthTakeoffLineAnnotation;
+    } else {
+      this.lineInProgress = ObjectFactory.buildLine(this.options, points) as FabricLengthTakeoffLineAnnotation;
+    }
+
+    if (Config.showSegmentLength) {
+      const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
+      this.decoration.attach(this.lineInProgress, lengthText, false);
+    }
+
+    //line is drawn first but counts second in the run so change the ordinal back one for the next circle.
+    this.options.ordinal = this.options.ordinal - 1;
+
+    //if ctrl is held down uncount the circle
+    if (UncountUtils.isUncountActive()) {
+      this.options.counted = false;
+    }
+
+    let circle;
+
+    if (this.lines.length === 0) {
+      const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
+      circle = this.objectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1) as any;
+
+      this.connection.connect(circle, connection);
+
+      if (ActiveTool.tool.continuedRun) {
+        //update the first point with the continued run info if this is a continued run
+        circle.multiDrawingLink = {
+          linkRevisionId: ActiveTool.tool.runInfo.revisionId,
+          linkGroupId: ActiveTool.tool.runInfo.groupId,
+          linkDrawingName: ActiveTool.tool.runInfo.drawingName,
+          linkPointId: ActiveTool.tool.runInfo.linkPointId,
+          thisRevisionId: ActiveCanvas.drawingId,
+          thisDrawingName: ActiveCanvas.drawingName,
+          allCounts: ActiveTool.tool.runInfo?.drawingCounts,
+        };
+
+        const linkText = Decoration.drawLink({ position: 'left', multiDrawingLink: circle.multiDrawingLink });
+        this.decoration.attach(circle, linkText, true);
+        circle.showDecorations(true);
+      }
+    } else {
+      const connections: ObjectConnection[] = [
+        { attach: 'end', line: this.lines[this.lines.length - 1] },
+        { attach: 'start', line: this.lineInProgress },
+      ];
+      circle = this.objectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1);
+      this.connection.connect(circle, connections);
+    }
+
+    this.lineInProgress.counted = !DisconnectUtils.isDisconnectActive();
+    //set style of uncounted circle
+    circle.counted = !UncountUtils.isUncountActive();
+    circle.multiPageId = this.options.multiPageId;
+
+    this.objectsToSave.push(circle);
+    this.lines.push(this.lineInProgress);
+
+    this.utilities.setObjectSpecialStyle(circle);
+    this.utilities.setObjectSpecialStyle(this.lineInProgress);
+
+    this.canvas.add(circle);
+    this.canvas.add(this.lineInProgress);
+
+    // Call after adding circle so decorations get attached to the correct canvas
+    if (ActiveCanvas.isInAdderMode) {
+      circle.adder = ActiveCanvas.adderValue;
+
+      const adderText = Decoration.drawAdderText(circle.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
+      this.decoration.attach(circle, adderText, true);
+      circle.updateDecorations(false);
+      circle.showDecorations(true);
+    }
+
+    if (!ActiveTool.tool.isAddition && ActiveTool.properties.pointText) {
+      circle.pointText = ActiveTool.properties.pointText;
+    }
+
+    circle.pointText = circle.counted ? circle.pointText : undefined;
+
+    if (circle.pointText) {
+      const pointText = Decoration.drawText(circle.pointText, <any>{
+        position: ActiveCanvas.isInAdderMode || ActiveCanvas.isElevationMode ? 'bottom-right' : 'top-right',
+      });
+      this.decoration.attach(circle, pointText, Config.showPointText);
+      circle.updateDecorations(false);
+      circle.showDecorations(Config.showPointText);
+    }
+
+    if (!this.checkedDetailScale) {
+      const detailScale = this.workspaceUtil.getDetailScale(circle);
+      this.options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
+      this.options.workspaceId = detailScale.workspaceId;
+      this.lineInProgress.detailScaleMultiplier = this.options.detailScaleMultiplier;
+      this.lineInProgress.workspaceId = this.options.workspaceId;
+      circle.detailScaleMultiplier = this.options.detailScaleMultiplier;
+      circle.workspaceId = this.options.workspaceId;
+      for (let i = 0; i < this.objectsToSave.length; i++) {
+        this.objectsToSave[i].detailScaleMultiplier = this.options.detailScaleMultiplier;
+        this.objectsToSave[i].workspaceId = this.options.workspaceId;
+      }
+      this.checkedDetailScale = true;
+    }
+
+    this.options.ordinal = this.options.ordinal + 1;
+
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
+    });
+    this.canvas.requestRenderAll();
+  }
+
+  onMouseMove(event) {
+    if (ActiveTool.tool.isAddition && !this.runStarted) {
+      this.startAddition();
+    }
+
+    if (!this.runStarted) {
+      return;
+    }
+
+    this.moveToPointer(this.canvas.getPointer(event));
+  }
+
+  onKeyDown(e) {
+    if (e.which === Constants.KEY_CODES.Enter) {
+      this.endRun({ continueRun: false, notify: false });
+    } else if (DisconnectUtils.isDisconnectActive()) {
+      //disconnected Run
+      this.lineInProgress.counted = false;
+      this.lineInProgress.length = 0;
+
+      if ('decorations' in this.lineInProgress) {
+        this.lineInProgress.showDecorations(false);
+      }
+
+      this.utilities.setObjectSpecialStyle(this.lineInProgress);
+      this.canvas.requestRenderAll();
+    }
+  }
+
+  setElevation(args: { elevation: number }) {
+    this.options.elevation = ActiveTool.properties.elevation = args.elevation;
+
+    // show elevation indicator if the run has at least one point
+    const lastObject = this.objectsToSave[this.objectsToSave.length - 1];
+    if (this.objectsToSave.length > 0 && lastObject.elevation !== args.elevation) {
+      if (args.elevation && ActiveTool.properties.pointText) {
+        if ('decorations' in lastObject) {
+          lastObject.removeDecorations();
+        }
+        if (Config.showPointText) {
+          const pointText = Decoration.drawText(ActiveTool.properties.pointText, {
+            position: args.elevation ? 'bottom-right' : 'top-right',
+          });
+          this.decoration.attach(lastObject, pointText, Config.showPointText);
+          if ('decorations' in lastObject) {
+            lastObject.updateDecorations(false);
+            lastObject.showDecorations(Config.showPointText);
+          }
+        }
+      }
+      this.setElevationToElement(args.elevation, lastObject);
+    }
+
+    if (this.lineInProgress) {
+      this.lineInProgress.elevation = args.elevation;
+    }
+
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
+    });
+  }
+
+  endRun(args?: { continueRun?: boolean; notify?: boolean }) {
+    if (!args) {
+      args = {};
+    }
+
+    if (args.notify === undefined) {
+      args.notify = !args.continueRun;
+    }
+
+    if (this.objectsToSave.length > 2) {
+      this.runStarted = false;
+
+      this.objectsToSave.forEach((obj) => {
+        if ('decorations' in obj) {
+          obj.showDecorations(false);
+        }
+      });
+
+      //remove extra line from last circle
+      const lastCircle = this.objectsToSave[this.objectsToSave.length - 1] as FabricLengthTakeoffCircleAnnotation;
+      lastCircle.removeConnection(this.lineInProgress.id);
+      this.removeLineInProgress();
+
+      ActiveCanvas.isInAdderMode = false;
+      ActiveCanvas.isElevationMode = false;
+
+      //count the final group of objects for saving
+      const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
+      const drawingCounts = ActiveTool.tool.runInfo?.drawingCounts || [];
+
+      //if continued run from previous page add a drawingCount to the first point
+      const firstCircle = this.objectsToSave[0] as FabricLengthTakeoffCircleAnnotation;
+      if (ActiveTool.tool.continuedRun) {
+        const drawingCount = {
+          revisionId: ActiveCanvas.drawingId,
+          drawingName: ActiveCanvas.drawingName,
+          linkPointId: firstCircle.id,
+          groupId: this.options.groupId,
+          length: groupCount.countedLength,
+          count: groupCount.countedCount,
+          segment: groupCount.countedSegments,
+        };
+        drawingCounts.push(drawingCount);
+      }
+
+      //if continuing run to another page add drawing count to last point
+      if (args.continueRun) {
+        const drawingCount2 = {
+          revisionId: ActiveCanvas.drawingId,
+          drawingName: ActiveCanvas.drawingName,
+          linkPointId: lastCircle.id,
+          groupId: this.options.groupId,
+          length: groupCount.countedLength,
+          count: groupCount.countedCount,
+          segment: groupCount.countedSegments,
+        };
+        drawingCounts.push(drawingCount2);
+
+        if (ActiveTool.tool.isAddition) {
+          const firstPointAllCounts = firstCircle.multiDrawingLink?.allCounts;
+          if (firstPointAllCounts) {
+            firstPointAllCounts.forEach((firstPointCount: DrawingCount) => {
+              const addedCount = drawingCounts.find((dc) => dc.linkPointId === firstPointCount.linkPointId);
+
+              if (!addedCount) {
+                drawingCounts.push(firstPointCount);
+              }
+            });
+          }
+        }
+      }
+
+      if (ActiveTool.tool.continuedRun) {
+        //update the first point with the continued run calculated length and count if this is a continued run
+        firstCircle.multiDrawingLink.allCounts = drawingCounts;
+        firstCircle.supportHover = true;
+        if (!args.continueRun) {
+          CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack, {});
+        }
+      }
+
+      if (args.continueRun) {
+        const lastLine = this.objectsToSave[this.objectsToSave.length - 2] as FabricLengthTakeoffLineAnnotation;
+
+        const multiPageId = lastCircle.multiPageId ?? lastCircle.groupId;
+
+        this.objectsToSave.forEach((obj) => {
+          obj.multiPageId = multiPageId;
+        });
+
+        //add multiDrawingLink to last circle in the run
+        lastCircle.multiDrawingLink = {
+          linkRevisionId: 'PENDING',
+          linkDrawingName: 'PENDING',
+          linkPointId: 'PENDING',
+          linkGroupId: 'PENDING',
+          thisRevisionId: ActiveCanvas.drawingId,
+          thisDrawingName: ActiveCanvas.drawingName,
+          allCounts: drawingCounts,
+        };
+
+        lastCircle.supportHover = true;
+
+        const isNew = ActiveTool.tool.continuedRun ? ActiveTool.tool.runInfo.isNew : !ActiveTool.tool.isAddition;
+
+        const runInfo: MultiPageRunInfo = {
+          isNew,
+          revisionId: ActiveCanvas.drawingId,
+          drawingName: ActiveCanvas.drawingName,
+          groupId: lastCircle.groupId,
+          groupType: lastCircle.groupType,
+          drawingCounts,
+          linkPointId: lastCircle.id,
+          multiPageId,
+          additionOptions: this.getAdditionOptions(lastCircle, lastLine),
+        };
+
+        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.continueRunCallBack, { runInfo });
+      }
+
+      this.utilities.setObjectsSelectionBehavior(this.objectsToSave);
+
+      this.dataSerializer.saveObjects([...this.objectsToSave], {
+        isNew: !ActiveTool.tool.isAddition,
+        unCount: false,
+        notify: args.notify,
+        context: null,
+        runEnded: true,
+      });
+
+      this.resetToolState();
+      this.canvas.requestRenderAll();
+    } else {
+      //can't create a single point in a run
+      this.cancelRun({ isExternal: false });
+    }
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+    this.runStarted = false;
+
+    this.objectsToSave.forEach((obj, index) => {
+      if (ActiveTool.tool.isAddition) {
+        if (index === this.additionStarts - 1) {
+          const circle = obj as FabricLengthTakeoffCircleAnnotation;
+          const endConnection = circle.connections.find((c) => c.attach === 'start');
+          circle.removeConnection(endConnection.line.id);
+        } else if (index > this.additionStarts - 1) {
+          ObjectUtils.destroy(obj);
+        }
+      } else {
+        ObjectUtils.destroy(obj);
+      }
+    });
+
+    this.removeLineInProgress();
+
+    ActiveCanvas.isInAdderMode = false;
+    ActiveCanvas.isElevationMode = false;
+
+    this.canvas.requestRenderAll();
+
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
+
+    this.resetToolState();
+
+    return data;
+  }
+
+  undoInRun() {
+    if (this.lines.length < 2) {
+      if (this.additionStarts > 0 || (this.additionStarts === 0 && this.lines.length === 0)) {
+        // Cancel on last undo when adding to run
+        const isExternal = !Boolean(ActiveTool.tool.takeoffId);
+        this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+      } else {
+        // Restart the run
+        this.resetRun();
+      }
+      return;
+    }
+
+    this.removeLineInProgress();
+
+    const lastCircle = this.objectsToSave.pop();
+    ObjectUtils.destroy(lastCircle);
+
+    this.lineInProgress = this.objectsToSave.pop() as FabricLengthTakeoffLineAnnotation;
+    if (this.lineInProgress) {
+      this.options.ordinal = this.options.ordinal - 2;
+
+      ActiveRun.run = this.objectsToSave;
+
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+        currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
+      });
+
+      const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
+      this.options.elevation = newLastCircle.elevation;
+
+      this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
+    }
+  }
+
+  resetRun() {
+    this.objectsToSave.forEach((obj, index) => {
+      if (ActiveTool.tool.isAddition) {
+        if (index === this.additionStarts - 1) {
+          const circleObj = obj as FabricLengthTakeoffCircleAnnotation;
+          const endConnection = circleObj.connections.find((c) => c.attach === 'start');
+          circleObj.removeConnection(endConnection.line.id);
+        } else if (index > this.additionStarts - 1) {
+          ObjectUtils.destroy(obj);
+        }
+      } else {
+        ObjectUtils.destroy(obj);
+      }
+    });
+
+    this.removeLineInProgress();
+    this.canvas.requestRenderAll();
+
+    this.additionStarts = 0;
+    this.checkedDetailScale = false;
+    this.isoLengthEntries.length = 0;
+    this.lines.length = 0;
+    this.lineInProgress = null;
+    this.objectsToSave.length = 0;
+    this.runStarted = false;
+
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
+    });
+  }
+
+  resetToolState() {
+    this.additionStarts = 0;
+    this.checkedDetailScale = false;
+    this.isoLengthEntries.length = 0;
+    this.lines.length = 0;
+    this.lineInProgress = null;
+    this.objectsToSave.length = 0;
+    this.runStarted = false;
+
+    ActiveTool.properties.elevation = 0;
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.displayVerticalInputCallback, { displayState: false });
+
+    super.resetToolState();
+  }
+
+  private startAddition() {
+    this.runStarted = true;
+    this.options.groupId = ActiveTool.tool.groupId;
+    const group = Selector.getObjectGroup(this.options.groupId) as FabricLengthTakeoffAnnotation[];
+    const { lastCircle, lastLine } = this.getObjectsToAddTo(group, ActiveTool.tool.additionStartId);
+    const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
+    Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
+    this.options.isIsometric = ActiveCanvas.isIsoMode;
+    this.options.counted = true;
+    this.additionStarts = group.length;
+    this.checkedDetailScale = true;
+
+    this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
+    const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
+    this.decoration.attach(this.lineInProgress, lengthText, false);
+    this.lines.push(this.lineInProgress);
+    this.canvas.add(this.lineInProgress);
+
+    const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
+    this.connection.connect(lastCircle, connection);
+
+    this.objectsToSave.push(...group);
+  }
+
+  private getObjectsToAddTo(
+    group: FabricLengthTakeoffAnnotation[],
+    additionStartId: string
+  ): { lastCircle: FabricLengthTakeoffCircleAnnotation; lastLine: FabricLengthTakeoffLineAnnotation } {
+    const indexOfAdditionStart = additionStartId
+      ? group.findIndex((obj) => obj.id === additionStartId)
+      : group.length - 1;
+
+    const lastCircle = group[indexOfAdditionStart] as FabricLengthTakeoffCircleAnnotation;
+    const lastLine = lastCircle.connections[0]?.line;
+    return { lastCircle, lastLine };
+  }
+
+  private moveToPointer(pointer: { x: number; y: number }) {
+    if ('decorations' in this.lineInProgress) {
+      this.lineInProgress.showDecorations(false);
+    }
+
+    this.redrawLine(pointer);
+
+    if (DisconnectUtils.isDisconnectActive()) {
+      this.lineInProgress.counted = false;
+      this.lineInProgress.length = 0;
+    } else {
+      this.lineInProgress.counted = true;
+    }
+
+    this.utilities.setObjectSpecialStyle(this.lineInProgress);
+
+    const lineLengths = Calculate.getScaledLineLengths(this.lineInProgress);
+    this.lineInProgress.length = lineLengths.length;
+    this.lineInProgress.rawLength = lineLengths.rawLength;
+
+    if ('decorations' in this.lineInProgress) {
+      this.lineInProgress.updateDecorations(true);
+      this.lineInProgress.showDecorations(true);
+    }
+    this.lineInProgress.setCoords();
+    this.lineInProgress.visible = true;
+    this.canvas.requestRenderAll();
+  }
+
+  private getAdditionOptions(lastCircle: FabricLengthTakeoffCircleAnnotation, lastLine: LengthTakeoffLineAnnotation) {
+    return {
+      baseFill: lastCircle.baseFill,
+      baseStroke: lastLine.baseStroke,
+      baseStrokeDashArray: lastLine.baseStrokeDashArray || null,
+      baseVertexStroke: lastCircle.baseVertexStroke,
+      circleStyle: lastCircle.circleStyle,
+      customDescription: lastCircle.customDescription,
+      description: lastCircle.description,
+      detailScaleMultiplier: lastCircle.detailScaleMultiplier,
+      elevation: lastCircle.elevation,
+      fill: lastCircle.baseFill,
+      layerId: lastLine.layerId,
+      linePattern: lastLine.linePattern || null,
+      locked: Boolean(lastCircle.locked),
+      multiPageId: lastCircle.multiPageId,
+      opacity: lastCircle.opacity,
+      ordinal: lastCircle.ordinal + 1,
+      pointText: lastCircle.pointText || '',
+      pointTextBackground: lastCircle.pointTextBackground,
+      pointTextColor: lastCircle.pointTextColor,
+      radius: lastCircle.radius,
+      stroke: lastLine.baseStroke,
+      strokeDashArray: lastLine.baseStrokeDashArray || null,
+      strokeWidth: lastLine.strokeWidth,
+      styleId: lastLine.styleId,
+      symbolPointId: lastCircle.symbolPointId,
+      takeoffId: lastCircle.takeoffId,
+      vertexStroke: lastCircle.baseVertexStroke,
+      workspaceId: lastCircle.workspaceId,
+    };
+  }
+
+  private redrawLine(pointer: { x: number; y: number }) {
+    if (!DisconnectUtils.isDisconnectActive()) {
+      const coords = PolarUtils.getPolarCoords(pointer, this.lineInProgress.x1, this.lineInProgress.y1);
+
+      this.lineInProgress.set({ x2: coords.x, y2: coords.y, scaleX: 1, scaleY: 1 });
+    } else {
+      this.lineInProgress.set({ x2: pointer.x, y2: pointer.y, scaleX: 1, scaleY: 1 });
+    }
+  }
+
+  private removeLineInProgress() {
+    this.canvas.remove(ActiveCanvas.line1Text);
+
+    ObjectUtils.destroy(this.lineInProgress);
+
+    this.lines.pop();
+  }
+
+  private setElevationToElement(elevation, elevationPoint) {
+    const increaseElevation = elevation >= elevationPoint.elevation;
+
+    const bindInfo = {
+      left: elevationPoint.left,
+      top: elevationPoint.top,
+      radius: elevationPoint.radius,
+      solidStroke: true,
+      bindObj: {},
+    };
+
+    elevationPoint.elevation = elevation;
+
+    if (elevationPoint.ordinal > 1) {
+      const indicatorStyle = increaseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+      const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
+      this.decoration.attach(elevationPoint, crossPoint.line1, true);
+      this.decoration.attach(elevationPoint, crossPoint.line2, true);
+    }
+
+    const elevationText = Decoration.drawElevationText(
+      elevationPoint.elevation,
+      Config.DRAWINGSCALE.drawingUoM.abbreviation,
+      null
+    );
+    this.decoration.attach(elevationPoint, elevationText, true);
+
+    elevationPoint.showDecorations(false);
+
+    if (elevationPoint.decorations) {
+      elevationPoint.visibleDecorations = Config.showAdderAndElevation; // force to display the elevation and cross point
+      elevationPoint.updateDecorations(false);
+      elevationPoint.showDecorations(true, true);
+    }
+
+    this.canvas.requestRenderAll();
+  }
+
+  private getContinuedRunValues(runInfo: MultiPageRunInfo) {
+    const continuedRunOptions = {
+      ...runInfo.additionOptions,
+      groupType: AnnotationGroupType.lengthTakeoff,
+      ordinal: 0,
+      counted: true,
+      detailScaleMultiplier: null,
+      workspaceId: '',
+      elevation: 0,
+      multiPageId: runInfo.multiPageId,
+    };
+    return continuedRunOptions;
+  }
+}

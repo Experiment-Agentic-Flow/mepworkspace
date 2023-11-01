@@ -1,0 +1,16 @@
+[
+  {
+    "ActionsHeader": "Actions",
+    "BranchHeader": "Branch",
+    "ContractorAddressHeader": "Address",
+    "ContractorGroupHeader": "Contractor",
+    "ContractorNameHeader": "Name",
+    "PriceColumnHeader": "Price Column",
+    "RelationshipGroupHeader": "Relationship",
+    "StatusDateHeader": "Status Date",
+    "StatusHeader": "Status",
+    "SupplierAddressHeader": "Address",
+    "SupplierGroupHeader": "Supplier",
+    "UserHeader": "User"
+  }
+]

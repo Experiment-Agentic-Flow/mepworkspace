@@ -28,7 +28,7 @@ import {
   QuoteCreateRequestModel,
   SummaryFacade,
   SummaryRequestOptions,
-  StateService
+  StateService,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -274,6 +274,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   exportDataGrid(areSelectedRows: boolean) {
+    /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue. 
+    Temporarily disabling remoteOperations for filtering.*/
+    (this.mepGrid.dxGrid.remoteOperations as any).filtering = !areSelectedRows;
+
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
     // outlineLevelRow = 1 -> groups are collapsed
@@ -290,6 +294,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         selectedRowsOnly: areSelectedRows,
       })
       .then(() => {
+        (this.mepGrid.dxGrid.remoteOperations as any).filtering = true;
+        worksheet.spliceRows(1, 0, [this.translocoService.translate('summary.grid.laborUnfactored')]);
+        worksheet.getCell('A1').alignment = { horizontal: 'center' };
+        worksheet.getCell('A1').font = { italic: true, bold: true };
+        worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
+        worksheet.views = [{ state: 'frozen', ySplit: 2 }];
+
         workbook.xlsx.writeBuffer().then((buffer) => {
           this.fileSaver.saveAs(
             new Blob([buffer], { type: 'application/octet-stream' }),
@@ -500,7 +511,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     // config
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.filterRow.visible = true;
-    this.gridOptions.remoteOperations = true;
+    this.gridOptions.remoteOperations = {
+      filtering: true,
+      paging: true,
+      grouping: true,
+      sorting: true,
+      summary: true,
+    };
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
       mode: 'virtual',
@@ -692,9 +709,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         pricingItem.source = IdentifierSource.CATALOGNUMBER;
         pricingItem.identifier = item.catalogNumber;
         break;
-      case Catalog.Luckins:
-        pricingItem.source = IdentifierSource.LUCKINS;
-        break;
       case Catalog.BuildingData:
         pricingItem.source = IdentifierSource.BUILDINGDATA;
         break;
@@ -871,25 +885,17 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       takeUntil(this.unsubscribe$)
     );
 
-    this.disableGetPriceButton$ = combineLatest([
-      this.stateService.isTrialCustomer$,
-      this.selectedRows$.asObservable(),
-    ]).pipe(
-      map(([isTrialCustomer, rows]) => {
-        return !(!isTrialCustomer && rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
+    this.disableGetPriceButton$ = this.selectedRows$.asObservable().pipe(
+      map((rows) => {
+        return !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
       }),
       takeUntil(this.unsubscribe$)
     );
 
-    this.tooltipTextGetPriceButton$ = combineLatest([
-      this.stateService.isTrialCustomer$,
-      this.selectedRows$.asObservable(),
-    ]).pipe(
-      map(([isTrialCustomer, rows]) => {
+    this.tooltipTextGetPriceButton$ = this.selectedRows$.asObservable().pipe(
+      map((rows) => {
         return this.translocoService.translate(
-          isTrialCustomer
-            ? 'newSummary.pricing.getPriceTrialUserTooltip'
-            : rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+          rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
             ? 'newSummary.pricing.getPrice'
             : 'newSummary.pricing.selectToGetPrice'
         );

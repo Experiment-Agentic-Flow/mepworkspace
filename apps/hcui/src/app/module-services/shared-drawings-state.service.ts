@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -31,15 +31,18 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
   enableOrganizeDrawings$: Observable<boolean>;
+  enableTrimbleConnectProjects$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
+  filesAndFolders$ = this.projectsFacade.filesAndFolders$;
+  documentManagerRouteLink = '/attachments';
 
   constructor(
-    private takeoffService: TakeoffService,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
+    private exportService: ExportService,
     private projectsFacade: ProjectsFacade
   ) {
     super();
@@ -59,11 +62,14 @@ export class SharedDrawingsStateService extends StateService {
     this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
     );
+    this.enableTrimbleConnectProjects$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.LC_TrimbleConnectProjects)
+    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
     //TODO: This kind of logics we can move into corresponding service/facade itself as we are using
-    return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map((takeoff) => takeoff.auditList.length < 1));
+    return of(false);
   }
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
@@ -76,6 +82,10 @@ export class SharedDrawingsStateService extends StateService {
 
   clearSession() {
     this.mepAuthenticateFacade.clearSession();
+  }
+
+  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
+    return this.exportService.exportDrawings(drawingIds, estimateName);
   }
 
   saveEstimate(estimate: Estimate) {
@@ -92,5 +102,9 @@ export class SharedDrawingsStateService extends StateService {
 
   getProject(projectId: string) {
     this.projectsFacade.getProject(projectId);
+  }
+
+  getFilesAndFolders() {
+    this.projectsFacade.getFilesAndFolders();
   }
 }

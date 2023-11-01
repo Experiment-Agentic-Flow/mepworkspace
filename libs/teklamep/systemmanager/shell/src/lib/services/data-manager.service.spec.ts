@@ -121,6 +121,8 @@ describe('DataManagerService', () => {
       providers: [ErrorHandlerService],
     });
     service = TestBed.inject(DataManagerService);
+    spyOn(UserConfig, 'getPortalConfig').and.returnValue(undefined);
+    spyOnProperty(UserConfig, 'BasePortalConfig', 'get').and.returnValue(undefined);
   });
 
   afterEach(() => {

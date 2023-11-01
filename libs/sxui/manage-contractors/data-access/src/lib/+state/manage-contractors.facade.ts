@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { select, Store, Action } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
-import * as ManageContractorsFeature from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
@@ -15,6 +14,9 @@ export class ManageContractorsFacade {
   isAssignPopupVisible$ = this.store.select(ManageContractorsSelectors.isAssignPopupVisible);
   assignPopupData$ = this.store.select(ManageContractorsSelectors.getAssignPopupData);
   isUploadPopupVisible$ = this.store.select(ManageContractorsSelectors.isUploadPopupVisible);
+  getAllRelationships$ = this.store.select(ManageContractorsSelectors.getAllRelationships)
+  getContractorDetails$ = this.store.select(ManageContractorsSelectors.getContractorDetails)
+  getDistributorBranches$ = this.store.select(ManageContractorsSelectors.getDistributorBranches)
   isEditPopupVisible$ = this.store.select(ManageContractorsSelectors.isEditPopupVisible);
   editRelationShipData$ = this.store.select(ManageContractorsSelectors.getRelationShipData);
   uploadPriceData$ = this.store.select(ManageContractorsSelectors.getUploadPriceData);
@@ -32,5 +34,12 @@ export class ManageContractorsFacade {
   openEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.openEditPopUp({editPopupRequest}));
 
   closeEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.closeEditPopUp({editPopupRequest}));
+
+  loadAllRelationships(pageNumber: number, distributorIds : string[], pageSize?: number){this.store.dispatch(ManageContractorsActions.loadAllRelationships({pageNumber, pageSize, distributorIds}))
+  }
+
+  loadDistributorBranches(pageNumber: number, pageSize?: number){this.store.dispatch(ManageContractorsActions.loadDistributorBranches({pageNumber, pageSize}))}
+
+  loadContractorDetails(contractorIds: string[]){this.store.dispatch(ManageContractorsActions.loadContractorDetails({contractorIds}))}
 
 }

@@ -1,18 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedDrawingsStateService', () => {
+  let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
+  let livecountConnectLicenseService: LivecountConnectLicenseService;
+  let estimatesFacade: EstimatesFacade;
 
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
@@ -20,40 +24,45 @@ describe('SharedDrawingsStateService', () => {
     clearSession() {},
   };
 
-  const estimatesFacadeStub = <any>{
-    selectedEstimateId$: of(),
-    isMetric$: of(),
-    editEstimate() {},
-    loadEstimate() {},
-    selectPhysicalDrawing() {},
-  };
-
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
   };
 
   beforeEach(() => {
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimateId$: EMPTY,
+      isMetric$: EMPTY,
+    });
+    spyOnAllFunctions(estimatesFacade);
+
     projectsFacade = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
-      getProject: () => {},
     });
     spyOnAllFunctions(projectsFacade);
+
+    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
+      enableTrimbleConnectProjects$: EMPTY,
+    });
+
+    exportService = MockService(ExportService);
+    spyOnAllFunctions(exportService);
 
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
-        { provide: GraphicalTakeoffFacade, useValue: {} },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: ExportService, useValue: exportService },
+        { provide: LicenseFacade, useValue: licenseFacadeStub },
+        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeStub },
         { provide: ProjectsFacade, useValue: projectsFacade },
       ],
     });
   });
 
   describe('canDeleteDrawing', () => {
-    it('should pass for all drawingid', () => {
+    it('should pass for all drawingId', () => {
       const subject = TestBed.inject(SharedDrawingsStateService);
 
       subject.canDeleteDrawing('drawing-id').subscribe();
@@ -126,18 +135,6 @@ describe('SharedDrawingsStateService', () => {
     expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
   });
 
-  it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
-    const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
-    graphicalTakeoffFacadeStub.updateScale = () => {};
-
-    const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
-    const subject = TestBed.inject(SharedDrawingsStateService);
-    const scaleMultiplierRatio = 2.3333;
-    subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
-
-    expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
-  });
-
   it('should clear auth session when we call clearSession()', () => {
     const mepAuthenticateFacadeStub = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacadeStub.clearSession = () => {};
@@ -163,7 +160,7 @@ describe('SharedDrawingsStateService', () => {
 
   it('selectedEstimateId$ should return selected estimate id', () => {
     const emits = [];
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimateId$ = of('Estimate Id 1');
 
     const subject = TestBed.inject(SharedDrawingsStateService);
@@ -184,42 +181,33 @@ describe('SharedDrawingsStateService', () => {
   });
 
   it('should saveEstimate', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
-
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     const estimate = <any>{};
 
     subject.saveEstimate(estimate);
 
-    expect(editEstimateSpy).toHaveBeenCalledWith(estimate);
+    expect(estimatesFacade.editEstimate).toHaveBeenCalledWith(estimate);
   });
 
   it('should loadEstimate', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const loadEstimateSpy = spyOn(estimatesFacade, 'loadEstimate');
-
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     const id = 'id';
 
     subject.loadEstimate(id);
 
-    expect(loadEstimateSpy).toHaveBeenCalledWith(id);
+    expect(estimatesFacade.loadEstimate).toHaveBeenCalledWith(id);
   });
 
   it('should selectPhysicalDrawing', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const selectPhysicalDrawingSpy = spyOn(estimatesFacade, 'selectPhysicalDrawing');
-
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     const drawingId = 'drawingId';
 
     subject.selectPhysicalDrawing(drawingId);
 
-    expect(selectPhysicalDrawingSpy).toHaveBeenCalledWith(drawingId);
+    expect(estimatesFacade.selectPhysicalDrawing).toHaveBeenCalledWith(drawingId);
   });
 
   describe('featureServerlessConversion$', () => {
@@ -247,6 +235,20 @@ describe('SharedDrawingsStateService', () => {
     );
   });
 
+  describe('enableTrimbleConnectProjects$', () => {
+    [true, false].forEach((featureFlagValue) =>
+      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
+        livecountConnectLicenseService.enableTrimbleConnectProjects$ = hot('a', {
+          a: featureFlagValue,
+        });
+
+        const subject = TestBed.inject(SharedDrawingsStateService);
+
+        expect(subject.enableTrimbleConnectProjects$).toBeObservable(hot('a', { a: featureFlagValue }));
+      })
+    );
+  });
+
   describe('getProject()', () => {
     it('should get and select the project', () => {
       const projectId = 'projectId';
@@ -255,6 +257,16 @@ describe('SharedDrawingsStateService', () => {
       subject.getProject(projectId);
 
       expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
+    });
+  });
+
+  describe('getFilesAndFolders()', () => {
+    it('should get the files and folders', () => {
+      const subject = TestBed.inject(SharedDrawingsStateService);
+
+      subject.getFilesAndFolders();
+
+      expect(projectsFacade.getFilesAndFolders).toHaveBeenCalled();
     });
   });
 });

@@ -1,17 +1,20 @@
-using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core;
+using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.Pages;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class CanvasLayerHelper
   {
-    private WebDriverManager _webDriverManager;
     private CanvasLayerPage _canvasLayerPage;
+    private Spinners _spinners;
+    private WebDriverManager _webDriverManager;
 
     public CanvasLayerHelper(WebDriverManager WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
       _canvasLayerPage = new CanvasLayerPage(_webDriverManager);
+      _spinners = new Spinners(_webDriverManager);
     }
 
     public void CreateCustomLayerWithAssociatedStyle()
@@ -24,6 +27,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasLayerPage.ClickDefaultStyleDropdown();
       _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("_LCN AUTO STYLE");
       _canvasLayerPage.ClickCreateLayerButton();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _canvasLayerPage.ClickCloseLayerSliderButton();
     }
 
@@ -38,8 +43,5 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasLayerPage.ClickAnnotationPropertiesLayerDropdown();
       _canvasLayerPage.ClickSpecificRecordLayerComboBox("Default");
     }
-    
-
-    
   }
 }

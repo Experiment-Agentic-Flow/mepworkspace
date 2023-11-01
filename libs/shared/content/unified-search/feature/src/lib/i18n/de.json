@@ -1,0 +1,36 @@
+{
+  "actionPanel": {
+    "addSearchItem": "Artikel hinzufügen",
+    "createNewItem": "Neuen Artikel anlegen",
+    "filterIconTooltip": "Ergebnisse filtern",
+    "itemsSelected": "Artikel ausgewählt"
+  },
+  "defaultComponents": {
+    "searchBar": {
+      "searchTextPlaceHolder": "Suchbegriff hier eingeben",
+      "search": "Suchen",
+      "clear": "Löschen",
+      "searchTermRequired": "Suchbegriff erforderlich",
+      "searchTheEntireLibrary": "Suchen Sie in der gesamten Bibliothek"
+    },
+    "searchResults": {
+      "noResultsText": "Keine Ergebnisse gefunden",
+      "beginYourSearch": {
+        "title": "Starten Sie Ihre Suche",
+        "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
+      }
+    },
+    "resultFilterPanel": {
+      "applyFilters": "Filter anwenden",
+      "apply": "Übernehmen",
+      "cancel": "Abbrechen",
+      "close": "Schliessen",
+      "seeMore": "Mehr sehen",
+      "seeLess": "Weniger sehen"
+    },
+    "appliedResultFilterPanel": {
+      "filtersApplied": "Angewandte Filter",
+      "clear": "Alle löschen"
+    }
+  }
+}

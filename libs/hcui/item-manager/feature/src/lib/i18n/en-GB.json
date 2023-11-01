@@ -100,11 +100,6 @@
     },
     "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
   },
-  "sidebar": {
-    "itemLibrary": "Item Library",
-    "assemblyLibrary": "Assembly Library",
-    "favoriteLists": "Favourites Lists"
-  },
   "region":{
     "mechanical": "Mechanical",
     "electrical": "Electrical",

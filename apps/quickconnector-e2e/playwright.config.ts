@@ -26,32 +26,28 @@ const config: PlaywrightTestConfig<TestOptions> = {
     {
       name: 'local',
       use: {
-        username: 'taftester2+MEP2@trimbleautomation.com',
-        password: 'XKrmTRK9yx3Q2jYvRfqyUXU74B5srQTh',
+        environment: 'local',
         url: 'https://dev-services.trimbleplatform.ninja/',
       },
     },
     {
       name: 'dev',
       use: {
-        username: 'taftester2+MEP2@trimbleautomation.com',
-        password: 'XKrmTRK9yx3Q2jYvRfqyUXU74B5srQTh',
+        environment: 'dev',
         url: 'https://dev-services.trimbleplatform.ninja/',
       },
     },
     {
       name: 'stg',
       use: {
-        username: 'taftester2+MEP2@trimbleautomation.com',
-        password: 'XKrmTRK9yx3Q2jYvRfqyUXU74B5srQTh',
+        environment: 'stg',
         url: 'https://dev-services.trimbleplatform.ninja/',
       },
     },
     {
       name: 'production',
       use: {
-        username: 'taftester2+MEP2@trimbleautomation.com',
-        password: '1gx6XBKD1j4AMXIce9r7ULaEqNaDyIP0',
+        environment: 'production',
         url: 'https://services.trimbleplatform.com/',
       },
     },

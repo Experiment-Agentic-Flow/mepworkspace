@@ -21,12 +21,11 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
-import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
+import dxDataGrid, { CellPreparedEvent, Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Properties } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
@@ -59,6 +58,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
+  isRowSelected = false;
 
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
@@ -89,19 +89,45 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
 
-    if(this.gridOptions.noDataInfoGraphic)
-    this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
-      if (e.fullName === 'dataSource') {
-        this.setupDataGridEmptyStream(e.value);
-      }
-    });
+    if (this.gridOptions.noDataInfoGraphic)
+      this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
+        if (e.fullName === 'dataSource') {
+          this.setupDataGridEmptyStream(e.value);
+        }
+      });
 
+    //set up toolbar before loading the Group state
+    this.prepareToolbar();
     this.loadColumnGroupingState();
+  }
+
+  // this code is based an an support example from the DevExtreme forum
+  onCellPrepared(event: CellPreparedEvent) {
+    if (event.rowType == 'header') {
+      if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
+        event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) => this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex]));
+      }
+    }
+  }
+
+  mouseOverCellHandler(cellElement: HTMLElement, column: MEPColumnOptions) {
+    const headerElement = cellElement.querySelector('.dx-datagrid-text-content');
+    this.setElementTooltipFromColumn(headerElement, column);
+  }
+
+  setElementTooltipFromColumn(element: Element, column: MEPColumnOptions) {
+    if (element && column) {
+      let tooltip = column.columnHeaderTooltip ?? column.caption;
+      element.setAttribute('title', tooltip);
+    }
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     if (event?.selectedRowKeys?.length) {
+      this.isRowSelected = true;
       this.selectedRowEvent.emit(event.selectedRowsData);
+    } else {
+      this.isRowSelected = false;
     }
   }
 
@@ -133,21 +159,34 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   };
 
-  /**
-   * This event is called multiple times during initialization by the dxGrid.
-   * Consumers of mep-grid will handle this event callback after all here are handled.
-   * **/
-  onToolbarPreparing(e: { toolbarOptions: Properties }) {
+  private prepareToolbar() {
     if (this.gridOptions.toolbarOptions?.visible) {
-      this.setupConsumerToolbarItems(e.toolbarOptions.items);
+      const toolbarItems = [...this.gridOptions.toolbarOptions.items] as any[];
+
+      if (this.gridOptions.searchPanel?.visible) {
+        toolbarItems.unshift({
+          name: 'searchPanel',
+          location: 'before',
+          locateInMenu: 'never',
+          sortIndex: 40,
+        });
+      }
+
+      this.setupConsumerToolbarItems(toolbarItems);
 
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
-        this.setupGridGroupSelectionPicker(e.toolbarOptions.items);
+        this.setupGridGroupSelectionPicker(toolbarItems);
       }
 
       if (this.gridOptions.toolbarOptions.showColumnPicker) {
-        this.setupGridColumnPicker(e.toolbarOptions.items);
+        this.setupGridColumnPicker(toolbarItems);
       }
+
+      this.dxGrid.instance.option('toolbar', {
+        items: [...toolbarItems],
+      });
+      this.dxGrid.instance.repaint();
+      this.addCustomClassToToolbar();
     }
   }
 
@@ -158,6 +197,19 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostListener('window:resize', ['$event'])
   onResize(e) {
     this.renderedGridHeight = this.dxGridElementRef.nativeElement.offsetHeight;
+  }
+
+  private addCustomClassToToolbar() {
+    const toolbarElement = this.dxGrid.instance.element().querySelector('.dx-toolbar');
+    if (!toolbarElement) {
+      return;
+    }
+    if (this.gridOptions.toolbarOptions.elementAttr?.class) {
+      toolbarElement.classList.add(this.gridOptions.toolbarOptions.elementAttr.class);
+    }
+    if (this.gridOptions.toolbarOptions.elementAttr?.id) {
+      toolbarElement.id = this.gridOptions.toolbarOptions.elementAttr.id;
+    }
   }
 
   private addSummaryTotalsLabel(event: any, totalLabelText: string) {
@@ -205,7 +257,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   /**
    * Dynamically load any custom templates defined in the specified column options and set
    * the appropriate cellTemplate name to match that of the custom template.
-   **/
+   */
   private loadColumnsCellTemplates(
     columns: any[],
     customCellTemplates: { templateName: string; component: Type<any> }[]
@@ -236,7 +288,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   /**
    * Dynamically load any custom templates defined in the specified column options and set
    * the appropriate cellTemplate name to match that of the custom template.
-   **/
+   */
   private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
     const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
 
@@ -426,7 +478,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
       if (value && Array.isArray(value)) {
         value = value.map((val) => (val as string).trim());
-      } else {
+      } else if (typeof value === 'string' || value instanceof String) {
         value = (value as string).trim();
       }
       event.newData[key] = value;

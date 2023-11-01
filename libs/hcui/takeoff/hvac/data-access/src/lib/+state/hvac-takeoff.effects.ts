@@ -1,17 +1,67 @@
 import { Injectable } from '@angular/core';
-import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map } from 'rxjs/operators';
+import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
+import { Store } from '@ngrx/store';
+import * as HvacTakeoffQuery from './hvac-takeoff.selectors';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { HvacTakeoffDataAccessStateService } from '../application-services/state.service';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class HvacTakeoffEffects {
-  constructor(private actions$: Actions) {}
+  constructor(
+    private stateService: HvacTakeoffDataAccessStateService,
+    private actions$: Actions,
+    private store: Store
+  ) {}
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HvacTakeoffAction.contentSelected),
-      map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId}))
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId}))
+    )
+  );
+
+  loadContent$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(HvacTakeoffAction.contentSelected),
+    withLatestFrom(this.stateService.contentProviders$),
+    switchMap(([action, providers]) => {
+      return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
+    }),
+    map((content) => HvacTakeoffAction.contentDetailsLoaded({ content }))
+    )
+  );
+
+  generateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HvacTakeoffAction.takeoffCommitted),
+      withLatestFrom(this.store.select(HvacTakeoffQuery.getHvacTakeoffState)),
+      map(([_, state]) => {
+        const line: Partial<EstimateLineItem> = {
+          catalog: Catalog.Custom
+        };
+        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
+      })
+    )
+  );
+
+  takeoffDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HvacTakeoffAction.contentDetailsLoaded),
+      map((action) =>
+        CoreTakeoffAction.detailsLoaded({
+          details: {
+            catalog: action.content.catalog,
+            description: action.content.itemDescription,
+            itemId: action.content.itemId,
+            measureType: action.content.measureType,
+          },
+        })
+      )
     )
   );
 }

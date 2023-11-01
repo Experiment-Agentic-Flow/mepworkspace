@@ -1,5 +1,6 @@
 {
   "name": "livecount",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/livecount/src",
   "projectType": "application",
   "prefix": "mep",

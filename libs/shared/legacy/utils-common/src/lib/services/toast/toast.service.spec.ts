@@ -117,4 +117,25 @@ describe('ToastService', () => {
       expect(result.innerHTML).toEqual(expected);
     });
   });
+
+  describe('multiline error messages', () => {
+    it('should use multiLineToastTemplate for a multi-line error message', () => {
+      const service = TestBed.inject(ToastService);
+      const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
+      spyOn(service, 'multiLineToastTemplate').and.callThrough();
+
+      service.error('', 'toastError', 2000, multilineErrorMessage);
+
+      expect(service.multiLineToastTemplate).toHaveBeenCalled();
+    });
+
+    it('should clear the messageArray after use if a multi-line error message was used', () => {
+      const service = TestBed.inject(ToastService);
+      const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
+
+      service.error('', 'toastError', 2000, multilineErrorMessage);
+
+      expect(service.messageOptions.messageArray).toBeNull();
+    });
+  });
 });

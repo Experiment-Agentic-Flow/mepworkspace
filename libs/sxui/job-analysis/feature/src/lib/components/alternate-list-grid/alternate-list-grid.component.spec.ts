@@ -4,6 +4,9 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
+import { MEPDialogOptions, MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { Subject, of } from 'rxjs';
+import { DxButtonModule } from 'devextreme-angular';
 
 describe('AlternateListGridComponent', () => {
   let component: AlternateListGridComponent;
@@ -159,10 +162,12 @@ describe('AlternateListGridComponent', () => {
       ],
     },
   ];
+  let dialogConfirmation: Subject<boolean>;
+  let dialogService: MepDialogService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxButtonModule],
       declarations: [AlternateListGridComponent],
       providers: [
         { provide: Router, useFactory: () => routerStub },
@@ -173,6 +178,11 @@ describe('AlternateListGridComponent', () => {
     fixture = TestBed.createComponent(AlternateListGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+      dialogConfirmation = new Subject<boolean>();
+      dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
   });
 
   it('should create', () => {
@@ -248,18 +258,19 @@ describe('AlternateListGridComponent', () => {
       const fixture = TestBed.createComponent(AlternateListGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      component.jobRequestDetailsData = mockData[1];
+      component.selectedAlternateItems = [mockData[1].altItems[0]];
       component.onDeleteIconClick();
-      expect(component.showConfirmationPopUp).toBeTrue();
-    });
-  });
-
-  describe('onConfirmationPopUpClose', () => {
-    it(`should close the delete alternates confirmation popup`, () => {
-      const fixture = TestBed.createComponent(AlternateListGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.onConfirmationPopUpClose();
-      expect(component.showConfirmationPopUp).toBeFalse();
+      expect(dialogService.customDialog).toHaveBeenCalledWith({
+        title: `en.${component.translationBaseSelector}.deleteAlternatesTitle`,
+        message: `en.${component.translationBaseSelector}.deleteAlternateConfirmationText`,
+        primaryButtonText: `en.${component.translationBaseSelector}.yesDelete`,
+        secondaryButtonText: `en.${component.translationBaseSelector}.cancel`,
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
     });
   });
 });

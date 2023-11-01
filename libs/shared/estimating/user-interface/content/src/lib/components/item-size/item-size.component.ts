@@ -1,7 +1,8 @@
-import { Component, forwardRef, Input, SimpleChanges } from '@angular/core';
+import { Component, forwardRef, Input } from '@angular/core';
 import {
-  AbstractControl,
   ControlValueAccessor,
+  FormBuilder,
+  FormGroup,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
   ValidationErrors,
@@ -26,22 +27,40 @@ import {
   ],
 })
 export class ItemSizeComponent implements ControlValueAccessor, Validator {
-  @Input() sizes: string[] = [];
+  @Input() availableSizes: string[] = [];
   @Input() isEditable = false;
+  @Input() isRequired = false;
 
   onTouched: any;
   onChange: any;
   selectedSize = null;
+  sizeDimensions: string[] = [];
+  validationResult;
+  sizeForm: FormGroup;
 
-  constructor() {}
+  constructor(private formBuilder: FormBuilder) {}
 
-  validate(control: AbstractControl<any, any>): ValidationErrors {
-    const validationResult = this.sizes.length > 1 && !this.selectedSize ? { required: true } : null;
-    return validationResult;
+  validate(): ValidationErrors {
+    const sizeOne = this.sizeDimensions[0];
+    const sizeTwo = this.sizeDimensions[1];
+    const sizeThree = this.sizeDimensions[2];
+
+    this.validationResult =
+      this.isRequired && !this.selectedSize
+        ? { required: true }
+        : ((sizeTwo || sizeThree) && !sizeOne) || (sizeThree && !sizeTwo)
+        ? { sizeFormatError: true }
+        : null;
+
+    return this.validationResult;
   }
 
-  writeValue(size: string): void {
-    this.selectedSize = size;
+  writeValue(size: any): void {
+    if (Array.isArray(size)) {
+      this.sizeDimensions = size;
+    } else {
+      this.selectedSize = size;
+    }
   }
 
   registerOnChange(fn: any): void {
@@ -59,5 +78,69 @@ export class ItemSizeComponent implements ControlValueAccessor, Validator {
 
   onSizeSelectionFocused() {
     this.onTouched();
+  }
+  onSizeOneChange(sizeOne: string) {
+    this.changeSize(0, sizeOne);
+  }
+
+  onSizeOneFocused() {
+    this.onTouched?.();
+  }
+  onSizeTwoChange(sizeTwo: string) {
+    this.changeSize(1, sizeTwo);
+  }
+
+  onSizeTwoFocused() {
+    this.onTouched?.();
+  }
+  onSizeThreeChange(sizeThree: string) {
+    this.changeSize(2, sizeThree);
+  }
+
+  onSizeThreeFocused() {
+    this.onTouched?.();
+  }
+
+  onClearButtonSizeOneClicked() {
+    this.changeSize(0, '');
+  }
+
+  onClearButtonSizeTwoClicked() {
+    this.changeSize(1, '');
+  }
+
+  onClearButtonSizeThreeClicked() {
+    this.changeSize(2, '');
+  }
+
+  ngOnInit(): void {
+    this.sizeForm = this.formBuilder.group({
+      sizeOne: { value: '', disabled: false },
+      sizeTwo: { value: '', disabled: true },
+      sizeThree: { value: '', disabled: true },
+    });
+  }
+
+  setSizeFieldsDisabled() {
+    const sizeOneControl = this.sizeForm.controls['sizeOne'];
+    const sizeTwoControl = this.sizeForm.controls['sizeTwo'];
+    const sizeThreeControl = this.sizeForm.controls['sizeThree'];
+
+    if (!sizeOneControl?.value) {
+      sizeTwoControl?.disable();
+    } else {
+      sizeTwoControl?.enable();
+    }
+    if (!sizeTwoControl?.value || !sizeOneControl?.value) {
+      sizeThreeControl?.disable();
+    } else {
+      sizeThreeControl?.enable();
+    }
+  }
+
+  private changeSize(i: number, size: string) {
+    this.sizeDimensions = Object.assign([], this.sizeDimensions);
+    this.sizeDimensions[i] = size;
+    this.onChange?.(this.sizeDimensions);
   }
 }

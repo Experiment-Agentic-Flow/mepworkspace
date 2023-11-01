@@ -71,7 +71,6 @@ export class TakeoffContentService {
       catalog: contentItem.catalog as Catalog,
       discountMultiplier: 1,
       drawingId: drawingId,
-      drawingName: drawingName,
       estimateId: estimateId,
       itemType: contentItem.itemType,
       labor: contentItem.laborHours,

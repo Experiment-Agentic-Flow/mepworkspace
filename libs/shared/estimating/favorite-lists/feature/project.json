@@ -1,0 +1,33 @@
+{
+  "name": "shared-estimating-favorite-lists-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/favorite-lists/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/favorite-lists/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/favorite-lists/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/favorite-lists/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-favorite-lists-feature"]
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/favorite-lists/feature/**/*.ts",
+          "libs/shared/estimating/favorite-lists/feature/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

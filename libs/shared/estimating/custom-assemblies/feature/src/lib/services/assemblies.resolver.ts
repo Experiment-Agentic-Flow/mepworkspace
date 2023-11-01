@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { combineLatest, Observable, of, throwError } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 import { AssembliesActions, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -10,7 +10,7 @@ import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class AssembliesResolver implements Resolve<boolean> {
+export class AssembliesResolver {
   constructor(private actions$: Actions, private assembliesFacade: AssembliesFacade, private state: StateService) {}
 
   resolve(): Observable<boolean> {
@@ -30,7 +30,14 @@ export class AssembliesResolver implements Resolve<boolean> {
 
         const success$ = this.actions$.pipe(
           ofType(AssembliesActions.getRootFoldersSuccess),
-          switchMapTo(this.assembliesFacade.isRootFoldersLoaded$),
+          switchMap(({ folders }) => {
+            if (folders.length) {
+              return this.assembliesFacade.isRootFoldersLoaded$;
+            } else {
+              this.assembliesFacade.loadFoldersEmpty();
+              return throwError(folders);
+            }
+          }),
           filter((loaded) => loaded)
         );
 

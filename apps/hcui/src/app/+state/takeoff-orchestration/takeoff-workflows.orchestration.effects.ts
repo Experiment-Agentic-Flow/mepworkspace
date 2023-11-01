@@ -1,0 +1,207 @@
+import { Injectable } from '@angular/core';
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+
+@Injectable()
+export class TakeoffWorkflowsOrchestrationEffects {
+  constructor(
+    private actions$: Actions,
+    private annotationsFacade: AnnotationsFacade,
+    private licenseFacade: LicenseFacade,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {}
+
+  createLineItemSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createLineItemSuccess),
+      map((action) => {
+        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.item });
+      })
+    )
+  );
+
+  generateAutoFittingsWithLineItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.generateAutoFittingsWithLineItems),
+      withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
+      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
+      map(([action, _]) => {
+        const estimateLineItem = action.estimateLineItem;
+        return AutomaticFittingsActions.getConnectorPoints({ estimateLineItem: estimateLineItem });
+      })
+    )
+  );
+
+  updateLineItemAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
+      map((action) => {
+        return GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: action.annotationDetails.annotationGroup,
+          count: action.annotationDetails.countedCount,
+          length: action.annotationDetails.countedLength,
+        });
+      })
+    )
+  );
+
+  createLineItemsWithAutomaticFittings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
+      withLatestFrom(
+        this.licenseFacade.featureAutomaticFittings$,
+        this.annotationsFacade.currentAnnotation$
+      ),
+      filter(
+        ([_, featureAutomaticFittings]) =>
+          featureAutomaticFittings === true
+      ),
+      map(([action, _, annotationGroup]) => {
+        const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
+        return TakeoffOrchestratorActions.createLineItemsAnnotations({
+          lineItems: lineItemsToCreate,
+          annotationGroup: annotationGroup,
+        });
+      })
+    )
+  );
+
+  createAssemblySuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createAssemblySuccess),
+      map((action) => {
+        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.assembly });
+      })
+    )
+  );
+
+  deleteLineItemsByAnnotationGroupSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess),
+        tap((action) => {
+          this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.fittingId);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  takeoffCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.takeoffCreated),
+      mergeMap((action) => {
+        return [
+          EstimateTakeoffActions.saveLineItemsSuccess({
+            lineItems: action.takeoffInformation.estimateLineItems,
+          }),
+          AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
+          WbsActions.setLastUsedWorkBreakdowns({
+            estimateLineItem: action.takeoffInformation.estimateLineItems[0],
+          }),
+        ];
+      })
+    )
+  );
+
+  saveAnnotationGroupBySagaSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.saveAnnotationGroupBySagaSuccess),
+      withLatestFrom(this.estimateTakeoffFacade.isLineItemCreated$),
+      filter(([_, isLineItemCreated]) => isLineItemCreated),
+      map(() => {
+        return GraphicalTakeoffActions.saveTakeoffCompleted();
+      })
+    )
+  );
+
+  takeoffError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.takeoffError),
+      mergeMap((action) => {
+        if (action.takeoffErrorInformation?.descriptionNotUniqueError) {
+          return [
+            EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }),
+            GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+          ];
+        }
+
+        return [
+          EstimateTakeoffActions.saveTakeoffError(),
+          GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+        ];
+      })
+    )
+  );
+
+  unlinkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess),
+      map((action) => {
+        return AnnotationsActions.unlinkAnnotationSuccess({
+          unlinkTakeoffIds: [{ takeoffId: action.unlinkInformation.estimateLineItemId }],
+        });
+      })
+    )
+  );
+
+  unlinkLineItemAnnotationCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.unlinkAnnotationSuccess),
+      map(() => {
+        return TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
+      })
+    )
+  );
+
+  linkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
+      map((action) => {
+        return AnnotationsActions.linkAnnotationSuccess(
+          action.linkInformation.estimateLineItemId,
+          action.linkInformation.annotationGroupId,
+          action.linkInformation.itemDescription
+        );
+      })
+    )
+  );
+
+  linkLineItemAnnotationCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.linkAnnotationSuccess),
+      map(() => {
+        return TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
+      })
+    )
+  );
+
+  deleteTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
+      map((action) => {
+        if (action.deleteInformation.annotationGroupId != null) {
+          return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupId);
+        }
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
+      })
+    )
+  );
+
+  deleteTakeoffCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.deleteTakeoffSuccess),
+      map(() => {
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
+      })
+    )
+  );
+}

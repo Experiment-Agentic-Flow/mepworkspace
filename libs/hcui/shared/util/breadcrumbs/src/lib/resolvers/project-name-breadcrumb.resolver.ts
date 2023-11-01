@@ -1,35 +1,48 @@
 import { Inject, Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest } from 'rxjs';
-import { map, take, } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
 import { BreadcrumbsStateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectNameBreadcrumbResolver implements Resolve<BreadcrumbData[]> {
-
+export class ProjectNameBreadcrumbResolver  {
   private projectsTranslated$: Observable<string[]>;
 
-  constructor(@Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[], private stateService: BreadcrumbsStateService, private translocoService: TranslocoService) {
-    this.projectsTranslated$ = this.translocoService.selectTranslate(['projectsText', 'noProjectText'], {}, scopes.find(x => x.scope === featureScopeName));
-  };
+  constructor(
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
+    private stateService: BreadcrumbsStateService,
+    private translocoService: TranslocoService
+  ) {
+    this.projectsTranslated$ = this.translocoService.selectTranslate(
+      ['projectsText', 'noProjectText'],
+      {},
+      scopes.find((x) => x.scope === featureScopeName)
+    );
+  }
 
-  resolve() {
+  resolve(route: ActivatedRouteSnapshot) {
     const result$ = combineLatest([
       this.projectsTranslated$,
       this.stateService.selectedProject$,
+      this.stateService.allUserProjects$,
     ]).pipe(
-      map(([projectTranslated, selectedProject]) => {
+      map(([projectTranslated, selectedProject, allUserProjects]) => {
         const projectsText = projectTranslated[0];
         const noProjectText = projectTranslated[1];
         let projectBreadCrumb: BreadcrumbData = {
           path: '/projects',
           name: projectsText,
         };
+
+        const id = route.params.projectId;
+        if (id) {
+          selectedProject = allUserProjects.find((pr) => pr.id === id);
+        }
 
         let projectNameBreadCrumb: BreadcrumbData = {
           name: selectedProject && selectedProject.id ? selectedProject.name : noProjectText,
@@ -38,7 +51,8 @@ export class ProjectNameBreadcrumbResolver implements Resolve<BreadcrumbData[]> 
 
         return [projectBreadCrumb, projectNameBreadCrumb];
       }),
-      take(1));
+      take(1)
+    );
 
     return result$;
   }

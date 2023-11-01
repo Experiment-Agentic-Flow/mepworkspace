@@ -39,7 +39,11 @@
       </div>
 
       <div id="styles-settings" *ngIf="selectedSettingLink === 'canvasSettings.stylesSettings'">
-        <mep-styles-overview [isJobStyleLevelVisible]="isJobStyleLevelVisible"></mep-styles-overview>
+        <mep-styles-overview></mep-styles-overview>
+      </div>
+
+      <div id="layer-templates-settings" *ngIf="selectedSettingLink === 'canvasSettings.layerTemplatesSettings'">
+        <mep-layer-templates class="layer-templates"></mep-layer-templates>
       </div>
 
       <div

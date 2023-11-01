@@ -1,22 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BomLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
-import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
 import { BomSupplierGroupingTemplateComponent } from '../templates/bom-supplier-grouping-template.component';
-import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
+import { QuoteAndOrderNotificationCellTemplateComponent } from '../templates/quote-and-order-notification-cell-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
+import { OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('BomGridColumnDefinition', () => {
   beforeEach(() => {
     const bomOrderCalculationServiceStub = MockService(BomOrderCalculationService, {
-      calculateOrderedQuantity(bomLine: BomLineModel) {
+      calculateOrderedQuantity() {
         return 0;
       },
-      calculateOutstandingQuantity(bomLine: BomLineModel) {
+      calculateOutstandingQuantity() {
         return 0;
       },
     });
@@ -69,6 +69,13 @@ describe('BomGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'costCode',
+        expected: {
+          dataField: 'costCode',
+          name: 'costCode',
+        },
+      },
+      {
         propertyName: 'commodity',
         expected: {
           dataField: 'productType',
@@ -81,6 +88,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'sourcePrice',
           name: 'sourcePrice',
+          alignment: 'right',
         },
       },
       {
@@ -156,8 +164,8 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'orders',
           name: 'order',
           customCellTemplate: {
-            templateName: 'orderNotificationCellTemplate',
-            component: OrderNotificationCellTemplateComponent,
+            templateName: 'quoteAndOrderNotificationCellTemplate',
+            component: QuoteAndOrderNotificationCellTemplateComponent,
           },
         },
       },
@@ -215,31 +223,36 @@ describe('BomGridColumnDefinition', () => {
 
   describe('Ordered Quantity', () => {
     it('should sum of each order line quantity in each bom line', () => {
-      const bomLine = {
-        requiredQuantity: 8,
-        orders: [{ quantity: 1 }, { quantity: 2 }],
-      } as BomLineModel;
+      const orders = [{ quantity: 1 }, { quantity: 2 }] as OrderLineModel[];
+      const rowData = {
+        orders: orders
+       };
+
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
-      spyOn(bomOrderCalculationService, 'calculateOrderedQuantity').withArgs(bomLine).and.returnValue(3);
+      spyOn(bomOrderCalculationService, 'calculateOrderedQuantity').withArgs(orders).and.returnValue(3);
 
       const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
-      expect(bomGridColumnDefinition.orderedQuantity.calculateCellValue(bomLine)).toEqual(3);
+      expect(bomGridColumnDefinition.orderedQuantity.calculateCellValue(rowData)).toEqual(3);
     });
   });
 
   describe('Outstanding Quantity', () => {
     it('should show outstanding quantity of bomline based required and ordered quantity', () => {
-      const bomLine = {
-        requiredQuantity: 20,
-        orders: [{ quantity: 3 }, { quantity: 7 }],
-      } as BomLineModel;
+      const requiredQuantity = 20;
+      const orders = [{ quantity: 3 }, { quantity: 7 }] as OrderLineModel[];
+      const rowData = {
+        requiredQuantity: requiredQuantity,
+        orders: orders
+       };
+
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
-      spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity').withArgs(bomLine).and.returnValue(10);
+
+      spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity').withArgs(requiredQuantity, orders).and.returnValue(10);
 
       const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
-      expect(bomGridColumnDefinition.outstandingQuantity.calculateCellValue(bomLine)).toEqual(10);
+      expect(bomGridColumnDefinition.outstandingQuantity.calculateCellValue(rowData)).toEqual(10);
     });
   });
 });

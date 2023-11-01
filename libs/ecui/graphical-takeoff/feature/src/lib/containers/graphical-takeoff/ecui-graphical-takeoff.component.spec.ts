@@ -3,13 +3,13 @@ import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { EMPTY, NEVER, of } from 'rxjs';
@@ -41,12 +41,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     'Number'
   );
 
-  const mainGraphicalTakeoffComponent = {
-    isAnnotationPropertiesOpen$() {
-      return of(false);
-    },
-  };
-
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -72,7 +66,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimateItem$: of(new EstimateItem('1', '')),
       selectedEstimate$: EMPTY,
-      cancelCurrentTakeoff: () => {},
       selectEstimateItem: (estimateItem: EstimateItem) => {},
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
       saveNonTakeoffAnnotations: (annotationGroup: AnnotationGroup) => {},
@@ -90,11 +83,11 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       getUnits: () => {
         return of([]);
       },
-      getBaseLengthUnit: () => { 
-        return "ft";
+      getBaseLengthUnit: () => {
+        return 'ft';
       },
-      getBaseAreaUnit: () => { 
-        return "sqft";
+      getBaseAreaUnit: () => {
+        return 'sqft';
       },
     };
 
@@ -138,7 +131,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     expect(component.selectedEstimateItem.estimateId).toEqual('1');
 
-    component.multiWindowServiceMessageHandler({event: "estimateItemAddedNotVisible"} as Message)
+    component.multiWindowServiceMessageHandler({ event: 'estimateItemAddedNotVisible' } as Message);
   });
 
   describe('onCanvasCallback', () => {
@@ -225,12 +218,9 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'cancelCurrentTakeoff');
-
       component.onCancelCurrentTakeoff();
 
-      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
     });
   });
 
@@ -328,6 +318,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith({id: '', name: estimate.name});
+    expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith({ id: '', name: estimate.name });
   });
 });

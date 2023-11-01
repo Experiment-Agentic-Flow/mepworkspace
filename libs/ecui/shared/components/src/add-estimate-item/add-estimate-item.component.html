@@ -5,17 +5,17 @@
       <div class="p-4 h-100" [ngClass]="singleSelectFromItemsOnly || hideTakeoffSection ? 'col-12': 'col-8'" (click)="clearTakeoffSelection()">
         <div id="titleRow" class="row" (click)="clearSelection()">
           <div *ngIf="!singleSelectFromItemsOnly" id="add-estimate-items-title" class="col title">
-            {{ tl('estimates.estimate.addEstimateItem.addItemToEstimate') }}
+            {{ tl('addFromCostLibraryBrowser.addItemToEstimate') }}
           </div>
           <div *ngIf="singleSelectFromItemsOnly" id="add-estimate-items-title" class="col title">
-            {{ tl('costLibrary.createAssembly.general.chooseItemForAssembly') }}
+            {{ tl('addFromCostLibraryBrowser.chooseItemForAssembly') }}
           </div>
         </div>
         <!-- CL & WBS DropDown Row -->
         <div id="dropdownRow" class="row mb-3 align-items-center" (click)="clearSelection()">
           <div class="col-auto pr-3" *ngIf="!singleSelectFromItemsOnly">
             <div class="row align-items-center">
-              <div class="col-auto mr-1 dropdown-label">{{ tl('estimates.estimate.addEstimateItem.costLibrary') }}</div>
+              <div class="col-auto mr-1 dropdown-label">{{ tl('addFromCostLibraryBrowser.costLibrary') }}</div>
               <div class="col dropdown">
                 <bs-combo-box
                   #costLibraryComboBox
@@ -44,7 +44,7 @@
           </div>
           <div class="col-auto pr-4">
             <div class="row align-items-center">
-              <div class="col-auto mr-1 dropdown-label">{{ tl('estimates.estimate.addEstimateItem.organizedBy') }}</div>
+              <div class="col-auto mr-1 dropdown-label">{{ tl('addFromCostLibraryBrowser.organizedBy') }}</div>
               <div class="col dropdown">
                 <bs-combo-box
                   [id]="'addEstimateItemWbsHierarchies'"
@@ -70,7 +70,7 @@
           </div>
           <div class="col-auto">
             <div class="row align-items-center" *ngIf="!singleSelectFromItemsOnly">
-              <div class="col-auto mr-2 dropdown-label">{{ tl('estimates.estimate.addEstimateItem.browseLabel') }}</div>
+              <div class="col-auto mr-2 dropdown-label">{{ tl('addFromCostLibraryBrowser.browseLabel') }}</div>
               <input
                 id="itemRadioButton"
                 type="radio"
@@ -78,7 +78,7 @@
                 [checked]="browsingForItems"
                 (click)="onBrowseForItems()"
               />
-              <label for="itemRadioButton" class="col-auto ml-2 mb-0" style="margin-top: 1px;">{{tl('estimates.estimate.addEstimateItem.items')}}</label>
+              <label for="itemRadioButton" class="col-auto ml-2 mb-0" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.itemsRadioButton')}}</label>
               <input
                 id="assemblyRadioButton"
                 type="radio"
@@ -86,7 +86,7 @@
                 [checked]="browsingForAssemblies"
                 (click)="onBrowseForAssemblies()"
               />
-              <label for="assemblyRadioButton" class="col-auto ml-2 mb-0" style="margin-top: 1px;">{{tl('estimates.estimate.addEstimateItem.assemblies')}}</label>
+              <label for="assemblyRadioButton" class="col-auto ml-2 mb-0" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.assembliesRadioButton')}}</label>
             </div>
           </div>
         </div>
@@ -94,8 +94,11 @@
         <div id="searchBarRow" class="row pb-3">
           <div class="col">
             <div id="search-bar-view">
-              <div class="search-container prevent-dragdrop" #search (focusout)="closeSearchDropdown($event)" draggable="false">
-                <div (keyup)="onKeyUpSearch($event)" class="search-input mr-3">
+              <div class="search-container prevent-dragdrop" draggable="false">
+                <div class="search-input mr-3">
+              <!-- <div class="search-container prevent-dragdrop" #search (focusout)="closeSearchDropdown($event)" draggable="false"> -->
+                <!-- <div (keyup)="onKeyUpSearch($event)" class="search-input mr-3"> -->
+                  <!-- 
                   <bs-hierarchical-combo-box
                     #searchBox
                     style="width:100%"
@@ -104,41 +107,105 @@
                     [isHierarchyAvailable]="true"
                     [hierarchy]="'childList'"
                     (onItem)="onSearchSelection($event)"
-                    [placeHolder]="tl('estimates.estimate.addEstimateItem.searchBarPlaceholder')"
+                    [placeHolder]="tl('addFromCostLibraryBrowser.searchBarPlaceholder')"
                     [alignMenuRight]="false"
                     menuWidth="100%"
                     [showNoDataFound]="showNoDataFound"
                     [itemFontIcon]="true"
-                    (searchRightIconClicked)="searchTextClear()"
+                    (searchRightIconClicked)="onSearchClear()"
                     (searchedTextChanged)="onSearchedTextChanged()"
                     (focus)="deselectSelectedSearchItem()"
                     (dropdownToggled)="dropdownIndex = -1"
                   ></bs-hierarchical-combo-box>
+                  -->
+                  <bs-combo-box
+                    #searchComboBox
+                    style="width:100%"
+                    id="searchComboBox"
+                    [itemsSource]="recentSearchSource"
+                    [inheritBackground]="true"
+                    [placeholder]="browsingForItems ? tl('addFromCostLibraryBrowser.searchBarPlaceholderItems') : tl('addFromCostLibraryBrowser.searchBarPlaceholderAssemblies')"
+                    (onItem)="onSearchSelection($event)"
+                    (editTextChanged)="onSearchedTextChanged($event)"
+                    height="32px"
+                    width="100%"
+                    menuWidth="100%"
+                    menuHeight="auto"
+                    fontSize="14px"
+                    icon="arrow_drop_down"
+                    iconColor="#8C8B96"
+                    itemFontSize="14px"
+                    iconSize="24px"
+                    [isCssNoBorder]="false"
+                    [editable]="true"
+                    [text]="searchText"
+                    [selectedValue]="searchText"
+                    (focus)="deselectSelectedSearchItem($event)"
+                  ></bs-combo-box>                  
                 </div>
                 <div class="search-buttons">
                   <primary-button
-                    id="estimate-add-item-search-bar"
+                    id="search-button"
                     text="{{tl('searchButton')}}"
                     title="{{tl('searchButton')}}"
                     [rightIcon]="false"
-                    height="2.5em"
-                    [disabled]="searchButtonDisabled"
+                    height="32px"
                     (onButton)="onSearch()"
                     [isColorChanged]="true"
+                    [disabled]="searchButtonDisabled"                    
+                    style="margin-right: 8px"
                   >
+                  <!-- [disabled]="searchButtonDisabled" -->
+
                   </primary-button>
+                  <secondary-button
+                    id="clear-search-text-button"
+                    text="{{tl('clearButton')}}"
+                    title="{{tl('addFromCostLibraryBrowser.clearButtonTooltip')}}"
+                    [rightIcon]="false"
+                    height="32px"
+                    (onButton)="onSearchClear()"
+                    [disabled]="searchClearButtonDisabled"                    
+                    [isColorChanged]="true"
+                  >
+                  <!-- [disabled]="searchButtonDisabled" -->
+
+                  </secondary-button>
+                  <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
+                    [title]="tl('find.matchCase')" (onButton)="onSearchMatchCaseClick()" [iconColor]="'#0063A3'" [pressed]="searchMatchCase"
+                    [pressedColor]="'#0063A3'">
+                  </icon-button>
+                  <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" [id]="'matchwholeword'"
+                    [title]="tl('find.matchWholeWord')" (onButton)="onSearchMatchWholeWordClick()" [iconColor]="'#0063A3'"
+                    [pressed]="searchMatchWholeWord" [pressedColor]="'#0063A3'">
+                  </icon-button>                  
                 </div>
               </div>
             </div>
           </div>
         </div>
         <!-- CL & WBS Column -->
-        <div id="wbsCLRow" class="row" [style.height]="singleSelectFromItemsOnly || hideTakeoffSection ? 'calc(100% - 193px)' : 'calc(100% - 100px)'">
+        <div id="wbsCLRowLabels" class="row">
+          <div class="col-5">
+            <div class="row">
+              <div class="col-8" style="text-overflow: ellipsis;">{{wbsListLabel}}</div>
+              <div class="col-4" style="text-align: right">{{wbsListResultsLabel}}</div> 
+            </div>
+          </div>
+          <div class="col-7 pl-3">
+            <div class="row">
+              <div class="col-3">{{itemOrAssemblyListLabel}}</div>
+              <div class="col-9" style="text-align: right; text-overflow: ellipsis;">{{itemsAndAssembliesListResultsLabel}}</div> 
+            </div>
+          </div>
+        </div>
+        <div id="wbsCLRow" class="row" [style.height]="singleSelectFromItemsOnly || hideTakeoffSection ? 'calc(100% - 213px)' : 'calc(100% - 120px)'">
+     
           <div class="col-5 h-100 scroll-box" (click)="clearSelection()">
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
               <twineworkspace-estimate-wbs-item-container
-                *ngIf="wbses?.length > 0; else noWbses"
-                [wbses]="wbses"
+                *ngIf="displayedWbsItems?.length > 0; else noWbses"
+                [wbses]="displayedWbsItems"
                 [leafWbsHierarchyId]="leafWbsHierarchyId"
               >
               </twineworkspace-estimate-wbs-item-container>
@@ -153,8 +220,11 @@
                     />
                   </div>
                   <div id="no-wbs-items-selected-text" class="col m-2">
-                    <div class="row">
-                      <div class="nocl-item-text" style="font-size: 20px">{{ tl('estimates.estimate.addEstimateItem.noItemsAvailable') }}</div>
+                    <div *ngIf=" ! loading" class="row">
+                      <div class="nocl-item-text" style="font-size: 20px">{{ showingWbsListSearchResults ? tl('addFromCostLibraryBrowser.noWbsItemsMatchSearch') : tl('addFromCostLibraryBrowser.noWbsItemsAvailable') }}</div>
+                    </div>
+                    <div *ngIf="loading" class="row">
+                      <div class="nocl-item-text" style="font-size: 20px">{{ tl('loadingProgressText')}}</div>
                     </div>
                   </div>
                 </div>
@@ -163,7 +233,7 @@
           </div>
           <div class="col-7 h-100 pl-3">
             <div
-              *ngIf="selectedCostLibraryItemsOrAssemblies?.length > 0; else noSelectedCostLibraryItems"
+              *ngIf="displayedItemsOrAssemblies?.length > 0; else noSelectedCostLibraryItems"
               id="estimate-cl-item-card"
               class="card h-100 mw-100 rounded-0 card-border scroll-box"
             >
@@ -172,22 +242,22 @@
                 style="height: auto; min-height: 100%"
               >
                 <twineworkspace-estimate-cl-item-row
-                  *cdkVirtualFor="let item of selectedCostLibraryItemsOrAssemblies; let i = index"
-                  (dblclick)="addItemToTakeoffOnDoubleClick(item)"
-                  (click)="onRowSelection(item, $event)"
+                  *cdkVirtualFor="let item of displayedItemsOrAssemblies; let i = index"
+                  (dblclick)="browserListItemDoubleClick(item)"
+                  (click)="onRowSelection($event, item)"
                   draggable="true"
                   [isSelected]="selectedBrowserListItems? selectedBrowserListItems.indexOf(item) != -1 : ''"
-                  [selectedBrowseItem]="browsingForItemsOrAssemblies"
                   [costTypeIconsInUse] = "costTypeIconsInUse"
                   [costTypeCodeToIcons]="costTypeCodeToIcons"
                   (dragstart)="onDragBrowserListItem($event, item)"
+                  [showCostTypeIcons]="browsingForItems"
                   [itemOrAssembly]="item"
                   [itemCodeWidth]="maxCharItemsOrAssemblies.length"
                   [itemCodeStyleWidth]="itemCodeStyleWidth"
                   (keydown)="onKeyupSelectedBrowserListItems($event, item, i)"
                   (keypress)="onKeypressPreventDefault($event)"
                 >
-                </twineworkspace-estimate-cl-item-row>
+              </twineworkspace-estimate-cl-item-row>
               </cdk-virtual-scroll-viewport>
             </div>
             <ng-template #noSelectedCostLibraryItems>
@@ -199,12 +269,17 @@
                       style="margin-right: 5px; width: 120px; height: 100px"
                     />
                   </div>
-                  <div id="no-items-selected-text" class="col m-2">
+                  <div *ngIf="!loading" id="no-items-selected-text" class="col m-2">
                     <div class="row">
-                      <div id="noItemsSelected" class="nocl-item-text" style="font-size: 20px">{{ tl('estimates.estimate.addEstimateItem.noItemsSelected') }}</div>
+                      <div id="noItemsSelected" class="nocl-item-text" style="font-size: 20px">{{ showingItemsAndAssembliesListSearchResults ? tl(noItemsMatchTranslocoKey) : tl(noItemsSelectedTranslocoKey) }}</div>
                     </div>
                     <div class="row">
-                      <div id="itemsSelectGuide" class="nocl-item-text" style="font-size: 14px">{{ tl('estimates.estimate.addEstimateItem.itemsSelectGuide') }}</div>
+                      <div id="itemsSelectGuide" class="nocl-item-text" style="font-size: 14px">{{ showingItemsAndAssembliesListSearchResults ? tl(itemsSearchGuideTranslocoKey) : tl(itemsSelectGuideTranslocoKey) }}</div>
+                    </div>
+                  </div>
+                  <div *ngIf="loading" id="no-items-selected-text" class="col m-2">
+                    <div class="row">
+                      <div id="noItemsSelected" class="nocl-item-text" style="font-size: 20px">{{ tl('loadingProgressText') }}</div>
                     </div>
                   </div>
                 </div>
@@ -215,7 +290,7 @@
         <div class="row" *ngIf="singleSelectFromItemsOnly || hideTakeoffSection" style="position: absolute; bottom: 10px; right: 20px;">
           <div class="col d-flex justify-content-end align-items-center">
             <secondary-button
-              id="estimate-add-item-cancel-button"
+              id="add-item-cancel-button"
               text="{{tl('cancelButton')}}"
               title="{{tl('cancelButton')}}"
               height="32px"
@@ -224,9 +299,9 @@
               style="margin-right: 8px"
             ></secondary-button>
             <primary-button
-              id="estimate-add-item-add-button"
-              text="{{tl('addButton')}}"
-              title="{{tl('addButton')}}"
+              id="add-item-add-button"
+              text="{{tl(singleSelectFromItemsOnly ? 'ok' : 'addButton')}}"
+              title="{{tl(singleSelectFromItemsOnly ? 'ok' : 'addButton')}}"
               [rightIcon]="false"
               isButtonMedium="true"
               height="32px"
@@ -244,10 +319,7 @@
           <div class="col h-100">
             <div class="row pb-3">
               <div *ngIf="!singleSelectFromItemsOnly" id="takeoff-items-title" class="col title">
-                {{ tl('estimates.estimate.addEstimateItem.takeoffItems', { count: takeoffList?.length }) }}
-              </div>
-              <div *ngIf="singleSelectFromItemsOnly" id="takeoff-items-title" class="col title">
-                {{ tl('costLibrary.createAssembly.general.selectItem', { count: takeoffList?.length }) }}
+                {{ tl('addFromCostLibraryBrowser.takeoffItemsTitle', { count: takeoffList?.length }) }}
               </div>
             </div>
             <div class="row" [style.height]="'calc(100% - 32px)'">
@@ -286,11 +358,11 @@
               <div class="row pb-3">
                 <div class="col title attributes-title">
                   <i class="ticons ticons-model_tree"></i>
-                  {{ tl('estimates.estimate.addEstimateItem.attributes', { count: attributesCount }) }}
+                  {{ tl('addFromCostLibraryBrowser.attributesTitle', { count: attributesCount }) }}
                 </div>
                 <div [ngStyle]="{ 'pointer-events': selectedTakeoffItems.length > 0 ? '': 'none'}" id="add-attribute-button" class="col-auto title add-attributes-title">
                   <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)"
-                    >+ {{ tl('estimates.estimate.addEstimateItem.addAttribute') }}</a
+                    >+ {{ tl('addFromCostLibraryBrowser.addAttributeButton') }}</a
                   >
                 </div>
               </div>
@@ -351,7 +423,7 @@
             <div class="row" style="position: absolute; bottom: 0px; right: 0px">
               <div class="col d-flex justify-content-end align-items-center">
                 <secondary-button
-                  id="estimate-add-item-cancel-button"
+                  id="add-item-cancel-button"
                   text="{{tl('cancelButton')}}"
                   title="{{tl('cancelButton')}}"
                   height="32px"
@@ -361,7 +433,7 @@
                   style="margin-right: 8px"
                 ></secondary-button>
                 <primary-button
-                  id="estimate-add-item-add-button"
+                  id="add-item-add-button"
                   text="{{tl('addButton')}}"
                   title="{{tl('addButton')}}"
                   [rightIcon]="false"
@@ -380,7 +452,7 @@
     </div>
   </div>
 </div>
-<twineworkspace-spinner [loading]="itemsOrAssemblyLoaded || loading"></twineworkspace-spinner>
+<twineworkspace-spinner [loading]="loading"></twineworkspace-spinner>
 <bs-confirm-modal
   #duplicateItemModal
   [id]="'duplicateItem'"
