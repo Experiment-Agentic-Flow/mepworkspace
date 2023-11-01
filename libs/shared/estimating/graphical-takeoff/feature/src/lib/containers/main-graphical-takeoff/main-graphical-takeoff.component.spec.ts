@@ -2020,6 +2020,35 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(autoRenameFacade.autoRenameCancelled).toHaveBeenCalled();
       });
 
+      describe('manualRenameCurrentDrawing Command', () => {
+        beforeEach(fakeAsync(() => {
+          const renameCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.manualRenameCurrentDrawing,
+          };
+          component.renameDrawingComponent = {
+            selectInputText: () => {},
+          } as RenameDrawingComponent;
+          spyOn(component.renameDrawingComponent, 'selectInputText');
+
+          (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+          component.onToolSelected(renameCanvasCommand);
+          tick(550);
+        }));
+
+        it(`should call toggleRenameCurrentDrawingWindow`, () => {
+          expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(true);
+        });
+
+        it(`should show manual rename drawing popup`, () => {
+          expect(component.showManualRenameDrawing).toBeTruthy();
+        });
+
+        it(`should select drawing name input text`, () => {
+          expect(component.renameDrawingComponent.selectInputText).toHaveBeenCalled();
+        });
+      });
+
       describe('downloadActiveDrawing', () => {
         it('should export the active drawing with filtered annotations if annotations are NOT hidden', () => {
           const canvasCommand = <CanvasCommand>{

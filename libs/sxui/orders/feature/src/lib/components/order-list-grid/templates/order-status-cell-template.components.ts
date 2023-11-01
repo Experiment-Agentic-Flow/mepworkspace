@@ -24,16 +24,25 @@ enum BackgroundColor {
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <mep-chip *transloco="let t; read: 'orders.orderStatuses'"
-        id="order-status-{{ cell.rowIndex }}"
-        text="{{ t(getTranslation(cell.data.status.value)) }}"
-        [backgroundColor]="getBackgroundColor(cell.data.status.value)"
-        [color]="getTextColor(cell.data.status.value)"
-        [showClearButton]="false"
-      >
-      </mep-chip>
+      <div class="cell-container" *ngIf="cell.data.status">
+        <mep-chip *transloco="let t; read: 'orders.orderStatuses'"
+          id="order-status-{{ cell.rowIndex }}"
+          text="{{ t(getTranslation(cell.data.status.value)) }}"
+          [backgroundColor]="getBackgroundColor(cell.data.status.value)"
+          [color]="getTextColor(cell.data.status.value)"
+          [showClearButton]="false"
+        >
+        </mep-chip>
+      </div>
     </div>
-  `
+  `,
+   styles: [
+    `
+      .cell-container {
+        padding: 14px 0px
+      }
+    `,
+  ],
 })
 
 export class OrderStatusCellTemplateComponent {

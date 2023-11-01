@@ -1,12 +1,10 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Guid } from 'guid-typescript';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
@@ -765,28 +763,6 @@ describe('EstimateLineItemService', () => {
     configuredOptions.errorHandler(<any>{ message: 'load error' });
 
     expect(toastService.error).toHaveBeenCalledWith('load error');
-  });
-
-  describe('getAssemblyContents', () => {
-    it('should get list of contents of the estimate assembly line item', () => {
-      const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      let emittedResult = null;
-      subject.getAssemblyContents('estimate-id', 'item-id').subscribe((result) => (emittedResult = result));
-
-      const expectedUrl =
-        config.estimateLineItemURI +
-        '/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
-
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('GET');
-      request.flush([]);
-      expect(emittedResult).toBeTruthy();
-    });
   });
 
   [true, false].forEach((isReplaceAllEnabled) =>
