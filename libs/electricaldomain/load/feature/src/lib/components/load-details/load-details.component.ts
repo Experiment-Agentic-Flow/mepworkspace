@@ -9,8 +9,7 @@ import { Observable } from 'rxjs';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './load-details.component.html',
-  styleUrls: ['./load-details.component.scss'],
-  providers: [{ provide: LoadFacade }]
+  styleUrls: ['./load-details.component.scss']
 })
 export class LoadDetailsComponent implements OnInit {
   load$: Observable<ViewLoad | undefined | null>;
