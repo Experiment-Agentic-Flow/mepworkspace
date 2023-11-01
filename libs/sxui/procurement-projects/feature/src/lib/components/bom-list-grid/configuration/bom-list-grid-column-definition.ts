@@ -54,4 +54,20 @@ export class BomListGridColumnDefinition {
     dataType: 'date',
     format: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.dateFormat'),
   });
+
+  projectName = createColumnOptions({
+    allowResizing: false,
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.projectName'),
+    dataField: 'projectName',
+    cssClass: 'read-only-cell',
+  });
+
+  dateCreated = createColumnOptions({
+    allowResizing: false,
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.dateCreated'),
+    dataField: 'createdDate',
+    cssClass: 'read-only-cell',
+    dataType: 'date',
+    format: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.dateFormat'),
+  });
 }

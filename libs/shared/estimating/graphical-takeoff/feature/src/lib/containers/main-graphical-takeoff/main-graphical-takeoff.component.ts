@@ -82,6 +82,7 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -97,6 +98,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
+  @ViewChild(RenameDrawingComponent) renameDrawingComponent: RenameDrawingComponent;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
   @ContentChild('actionBarTemplate') public actionBarTemplate: TemplateRef<any>;
@@ -838,6 +840,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.showAutoRenameDrawingPanel = false;
       this.cancelAutoRename();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      return;
+    }
+
+    if (command.command === COMMAND.manualRenameCurrentDrawing) {
+      this.isRenameDrawingActive = !command.state;
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(true);
+      this.showManualRenameDrawing = true;
+
+      /* Keyboard shortcut not selecting input test as selecting manual rename from menu by clicking rename icon.
+         This is the workaround to select input text box. */
+      setTimeout(() => {
+        this.renameDrawingComponent.selectInputText();
+      }, 550);
       return;
     }
 

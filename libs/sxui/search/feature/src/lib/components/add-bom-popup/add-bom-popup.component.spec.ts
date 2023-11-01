@@ -7,6 +7,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 describe('AddBomPopupComponent', () => {
   let component: AddBomPopupComponent;
@@ -59,6 +60,12 @@ describe('AddBomPopupComponent', () => {
     },
   };
 
+  const bomsServiceStub = {
+    loadAllBoms: (projectId, pageNumber = 1, pageSize = 100) => {
+      return of(projectId, pageNumber, pageSize);
+    }
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -67,6 +74,7 @@ describe('AddBomPopupComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
+        { provide: BomsService, useFactory: () => bomsServiceStub }
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

@@ -44,6 +44,8 @@ import { EditBomLineDialogComponent } from './components/edit-bom-line-dialog/ed
 import { ItemDescriptionCellTemplateComponent } from './components/bom-item-grid/templates/item-description-cell-template.component';
 import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 import { SxuiOrdersFeatureModule } from '@hcworkspace/sxui/orders/feature';
+import { MyBomsComponent } from "./containers/my-boms/my-boms.component";
+import { BomsAllResolverService } from "./services/boms-all-resolver.service";
 
 export const projectRoutes: Route[] = [
   {
@@ -61,6 +63,16 @@ export const projectRoutes: Route[] = [
       menuItemIds: ['menuProjects'],
     },
     resolve: { data: BomsResolverService },
+  },
+  {
+    path: 'myboms',
+    pathMatch: 'full',
+    component: MyBomsComponent,
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuMyBoms'],
+    },
+    resolve: { data: BomsAllResolverService },
   },
   {
     path: 'bom/:bomId',
@@ -116,6 +128,7 @@ export const projectRoutes: Route[] = [
     ProjectDistributorsGridComponent,
     BomListGridComponent,
     BomListComponent,
+    MyBomsComponent,
     BomComponent,
     BomItemGridComponent,
     ManageProcurementProjectComponent,

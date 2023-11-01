@@ -6,4 +6,4 @@ export * from './lib/sxui-procurement-projects-feature.module';
 export * from './lib/services/projects-resolver.service';
 export * from './lib/application-services/state.service';
 export * from './lib/services/manage-procurement-project.service'
-export * from './lib/services/boms.service'
+export * from './lib/services/boms.services'
