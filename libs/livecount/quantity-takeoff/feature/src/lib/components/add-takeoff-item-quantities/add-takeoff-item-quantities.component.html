@@ -10,7 +10,7 @@
         </div>
 
         <div *ngIf="takeoffQuantitiesExpanded">
-            <form [formGroup]="takeoffQuantitiesForm" id="takeoffQuantitiesForm" autocomplete="off"
+            <!-- <form [formGroup]="takeoffQuantitiesForm" id="takeoffQuantitiesForm" autocomplete="off"
                 class="takeoff-quantities-Form" [class.submitted]="isFormSubmitted">
                 <div class="form-group" [formGroup]="takeoffQuantitiesForm">
                     <label for="count">{{ t('count') }}</label>
@@ -21,9 +21,9 @@
                             format="#,##0.##" (onFocusIn)="quantityFocusIn(count)" (clearButtonClicked)="onValueCleared(count)">
                         </dx-number-box>
                     </div>
-                </div>
+                </div> -->
 
-                <div class="row" *ngIf="isWindowItemType">
+               <!--  <div class="row" *ngIf="isWindowItemType">
                     <div class="form-group col-12 col-md-6" [formGroup]="takeoffQuantitiesForm">
                         <label for="width">{{ t('width') }}</label>
                         <div class="input-container">
@@ -73,7 +73,14 @@
                         </dx-number-box>
                     </div>
                 </div>
-            </form>
-        </div>
+            </form> -->
+
+            <div>
+                <mep-dynamic-form id="takeoffQuantitesDynamicForm" [form]="takeoffQuantitiesForm" [formModel]="addQuantitiesFormModel" [fields]="fields"></mep-dynamic-form>
+            </div>
+        </div> 
     </div>
+
+  
 </ng-container>
+

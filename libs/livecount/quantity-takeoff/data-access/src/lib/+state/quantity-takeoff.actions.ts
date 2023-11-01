@@ -19,29 +19,34 @@ export const quantityTakeoffCommitFailure = createAction('[Quantity Takeoff] Com
 
 export const activateQuantityTakeoffPanel = createAction('[Quantity Takeoff] Activate Quantity Takeoff Panel');
 
-export const updateQuantityTakeoffCount = createAction(
-  '[Quantity Takeoff] Update Quantity Takeoff Count',
-  props<{ quantity: QuantityValue }>()
-);
+// export const updateQuantityTakeoffCount = createAction(
+//   '[Quantity Takeoff] Update Quantity Takeoff Count',
+//   props<{ quantity: QuantityValue }>()
+// );
 
-export const updateQuantityTakeoffWidth = createAction(
-  '[Quantity Takeoff] Update Quantity Takeoff Width',
-  props<{ quantity: QuantityValue }>()
-);
+// export const updateQuantityTakeoffWidth = createAction(
+//   '[Quantity Takeoff] Update Quantity Takeoff Width',
+//   props<{ quantity: QuantityValue }>()
+// );
 
-export const updateQuantityTakeoffHeight = createAction(
+// export const updateQuantityTakeoffHeight = createAction(
+//   '[Quantity Takeoff] Update Quantity Takeoff Height',
+//   props<{ quantity: QuantityValue }>()
+// );
+
+// export const updateQuantityTakeoffPerimeter = createAction(
+//   '[Quantity Takeoff] Update Quantity Takeoff Perimeter',
+//   props<{ quantity: QuantityValue }>()
+// );
+
+// export const updateQuantityTakeoffElementSurfaceArea = createAction(
+//   '[Quantity Takeoff] Update Quantity Takeoff Element Surface Area',
+//   props<{ quantity: QuantityValue }>()
+// );
+
+export const updateTakeoffQuantitiesInfo = createAction(
   '[Quantity Takeoff] Update Quantity Takeoff Height',
-  props<{ quantity: QuantityValue }>()
-);
-
-export const updateQuantityTakeoffPerimeter = createAction(
-  '[Quantity Takeoff] Update Quantity Takeoff Perimeter',
-  props<{ quantity: QuantityValue }>()
-);
-
-export const updateQuantityTakeoffElementSurfaceArea = createAction(
-  '[Quantity Takeoff] Update Quantity Takeoff Element Surface Area',
-  props<{ quantity: QuantityValue }>()
+  props<{ quantityName: string, quantity: QuantityValue }>()
 );
 
 export const quantityResolved = createAction('[Quantity Takeoff] Quantity Resolved', props<{ quantityName: string }>());
