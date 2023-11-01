@@ -101,7 +101,7 @@
     "submitted": "Submitted",
     "ordered": "Ordered",
     "declined": "Declined",
-    "changesPending": "Changes Pending",
+    "review": "Review",
     "unknown": "Unknown",
     "resubmitted": "Resubmitted"
   },

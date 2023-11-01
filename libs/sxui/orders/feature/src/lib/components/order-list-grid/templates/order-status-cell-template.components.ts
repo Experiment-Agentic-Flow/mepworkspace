@@ -2,17 +2,19 @@ import { Component } from "@angular/core";
 import { OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 
 enum TextColor {
-  Draft = '#464B52',
-  Submitted = '#0063A3',
-  Ordered = '#006638',
-  Declined = '#AB1F26'
+  Draft = '#252A2E',
+  Submitted = '#FFFFFF',
+  Ordered = '#FFFFFF',
+  Declined = '#FFFFFF',
+  ChangesPending = '#252A2E'
 };
 
-enum BorderColor {
-  Draft = '#464B52',
+enum BackgroundColor {
+  Draft = '#CBCDD6',
   Submitted = '#0063A3',
-  Ordered = '#1E8A44',
-  Declined = '#DA212C'
+  Ordered = '#006638',
+  Declined = '#DA212C',
+  ChangesPending = '#FBAD26'
 }
 
 @Component({
@@ -22,17 +24,25 @@ enum BorderColor {
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <mep-chip *transloco="let t; read: 'orders.orderStatuses'"
-        id="order-status-{{ cell.rowIndex }}"
-        text="{{ t(getTranslation(cell.data.status.value)) }}"
-        [backgroundColor]="'#FFFFFF'"
-        [color]="getTextColor(cell.data.status.value)"
-        [borderColor]="getBorderColor(cell.data.status.value)"
-        [showClearButton]="false"
-      >
-      </mep-chip>
+      <div class="cell-container" *ngIf="cell.data.status">
+        <mep-chip *transloco="let t; read: 'orders.orderStatuses'"
+          id="order-status-{{ cell.rowIndex }}"
+          text="{{ t(getTranslation(cell.data.status.value)) }}"
+          [backgroundColor]="getBackgroundColor(cell.data.status.value)"
+          [color]="getTextColor(cell.data.status.value)"
+          [showClearButton]="false"
+        >
+        </mep-chip>
+      </div>
     </div>
-  `
+  `,
+   styles: [
+    `
+      .cell-container {
+        padding: 14px 0px
+      }
+    `,
+  ],
 })
 
 export class OrderStatusCellTemplateComponent {
@@ -51,41 +61,24 @@ export class OrderStatusCellTemplateComponent {
         return 'declined';
 
       case OrderStatusEnum.ChangesPending.toLocaleLowerCase():
-        return 'changesPending';
+        return 'review';
       default:
         return 'unknown';
     };
   };
 
   public getTextColor = (cellValue: string) => {
-    switch(cellValue.toLocaleLowerCase()) {
-      case OrderStatusEnum.Draft.toLocaleLowerCase():
-        return TextColor.Draft;
-
-      case OrderStatusEnum.Submitted.toLocaleLowerCase():
-        return TextColor.Submitted;
-
-      case OrderStatusEnum.Ordered.toLocaleLowerCase():
-        return TextColor.Ordered;
-
-      case OrderStatusEnum.Declined.toLocaleLowerCase():
-        return TextColor.Declined;
-    };
+    return this.getEnumValue(TextColor, cellValue);
   };
 
-  public getBorderColor = (cellValue: string) => {
-    switch(cellValue.toLocaleLowerCase()) {
-      case OrderStatusEnum.Draft.toLocaleLowerCase():
-        return BorderColor.Draft;
+  public getBackgroundColor = (cellValue: string) => {
+    return this.getEnumValue(BackgroundColor, cellValue);
+  };
 
-      case OrderStatusEnum.Submitted.toLocaleLowerCase():
-        return BorderColor.Submitted;
+  private getEnumValue<T>(enumObject: T, cellValue: string) {
+    const keys = Object.keys(enumObject);
+    const key = keys.find((key: string) => key.toLowerCase() === cellValue.toLowerCase());
 
-      case OrderStatusEnum.Ordered.toLocaleLowerCase():
-        return BorderColor.Ordered;
-
-      case OrderStatusEnum.Declined.toLocaleLowerCase():
-        return BorderColor.Declined;
-    };
+    return key ? enumObject[key] : '';
   };
 }

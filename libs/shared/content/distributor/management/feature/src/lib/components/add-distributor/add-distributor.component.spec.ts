@@ -17,7 +17,7 @@ import { AddDistributorGridConfig } from './configuration/add-distributor-grid.c
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { HttpErrorResponse } from '@angular/common/http';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
 
 @Directive({ selector: '[formGroup]' })
@@ -482,37 +482,37 @@ describe('AddDistributorComponent', () => {
       spyOn(translocoService, 'translate').and.callFake((key) => {
         let translatedValue;
         switch (key) {
-          case `${scopeName}.addDistributors.within1Mile`:
+          case `${featureScopeName}.addDistributors.within1Mile`:
             translatedValue = '1 mile';
             break;
-          case `${scopeName}.addDistributors.within5Miles`:
+          case `${featureScopeName}.addDistributors.within5Miles`:
             translatedValue = '5 miles';
             break;
-          case `${scopeName}.addDistributors.within10Miles`:
+          case `${featureScopeName}.addDistributors.within10Miles`:
             translatedValue = '10 miles';
             break;
-          case `${scopeName}.addDistributors.within15Miles`:
+          case `${featureScopeName}.addDistributors.within15Miles`:
             translatedValue = '15 miles';
             break;
-          case `${scopeName}.addDistributors.within20Miles`:
+          case `${featureScopeName}.addDistributors.within20Miles`:
             translatedValue = '20 miles';
             break;
-          case `${scopeName}.addDistributors.within50Miles`:
+          case `${featureScopeName}.addDistributors.within50Miles`:
             translatedValue = '50 miles';
             break;
-          case `${scopeName}.addDistributors.within100Miles`:
+          case `${featureScopeName}.addDistributors.within100Miles`:
             translatedValue = '100 miles';
             break;
-          case `${scopeName}.addDistributors.within150Miles`:
+          case `${featureScopeName}.addDistributors.within150Miles`:
             translatedValue = '150 miles';
             break;
-          case `${scopeName}.addDistributors.within200Miles`:
+          case `${featureScopeName}.addDistributors.within200Miles`:
             translatedValue = '200 miles';
             break;
-          case `${scopeName}.addDistributors.within350Miles`:
+          case `${featureScopeName}.addDistributors.within350Miles`:
             translatedValue = '350 miles';
             break;
-          case `${scopeName}.addDistributors.within500Miles`:
+          case `${featureScopeName}.addDistributors.within500Miles`:
             translatedValue = '500 miles';
             break;
         }

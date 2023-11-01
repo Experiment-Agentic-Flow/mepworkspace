@@ -15,7 +15,7 @@ import {
   ItemLibrarySearchService,
 } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
@@ -31,7 +31,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     private itemLibrarySearchService: ItemLibrarySearchService
   ) {
     const translationsLoaded$ = this.translocoService.events$.pipe(
-      filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+      filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName),
       take(1)
     );
 
@@ -41,7 +41,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
       translationsLoaded$,
     ]).subscribe(([featureFlags, selectedEstimate, _]) => {
       this.contentSearchConfig = {
-        providerName: this.translocoService.translate(`${scopeName}.itemLibrary.providerName`),
+        providerName: this.translocoService.translate(`${featureScopeName}.itemLibrary.providerName`),
         providerKey: this.providerKey,
         searchAdapter: searchAdapter,
         components: {
@@ -89,50 +89,50 @@ export class ItemLibraryContentProvider implements ContentProvider {
     const allColumns = [
       createColumnOptions({
         dataField: 'catalogNumber',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.catalogNumber`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.catalogNumber`),
       }),
       createColumnOptions({
         dataField: 'description',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemDescription`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.itemDescription`),
       }),
       createColumnOptions({
         dataField: 'sizeString',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.size`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.size`),
       }),
       createColumnOptions({
         dataField: 'material',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.material`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.material`),
         allowHeaderFiltering: true,
       }),
       createColumnOptions({
         dataField: 'itemType',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemType`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.itemType`),
         allowHeaderFiltering: true,
       }),
       createColumnOptions({
         dataField: 'manufacturer',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.manufacturer`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.manufacturer`),
         allowHeaderFiltering: true,
       }),
       createColumnOptions({
         dataField: 'price',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.price`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.price`),
         cellTemplate: 'precisionTwoCell',
         alignment: 'right',
       }),
       createColumnOptions({
         dataField: 'labor',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.labor`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.labor`),
         alignment: 'right',
         cellTemplate: 'precisionThreeCell',
       }),
       createColumnOptions({
         dataField: 'priceQuantity',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.priceUnit`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.priceUnit`),
       }),
       createColumnOptions({
         dataField: 'laborQuantity',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.laborUnit`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.laborUnit`),
       }),
     ];
 
