@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { SplitCanvasFacade } from '@hcworkspace/hcui/split-canvas/data-access';
+import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -110,7 +110,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade,
-    private splitCanvasFacade: SplitCanvasFacade
+    private primaryDrawingFacade: PrimaryDrawingFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -315,7 +315,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
 
-    this.splitCanvasFacade.isCanvasDetached$.pipe(takeUntil(this.unsubscribe$)).subscribe((isDetached) => {
+    this.primaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntil(this.unsubscribe$)).subscribe((isDetached) => {
       if (isDetached) {
         this.hideCanvas();
       } else {

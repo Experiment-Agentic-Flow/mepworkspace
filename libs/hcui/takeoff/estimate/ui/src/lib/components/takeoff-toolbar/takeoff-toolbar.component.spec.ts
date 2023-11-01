@@ -340,14 +340,14 @@ describe('TakeoffToolbarComponent', () => {
     });
   });
 
-  describe('mep-split-canvas router-outlet', () => {
+  describe('mep-split-primary-drawing router-outlet', () => {
     [
       { allowCombinePrimaryDrawing: false, routerExpected: null },
       { allowCombinePrimaryDrawing: true, routerExpected: true },
     ].forEach((testData) => {
       it(`should ${
         testData.routerExpected === null ? 'not ' : ''
-      }have a router-outlet with name mep-split-canvas when allowCombinePrimaryDrawing=${
+      }have a router-outlet with name mep-split-primary-drawing when allowCombinePrimaryDrawing=${
         testData.allowCombinePrimaryDrawing
       }`, () => {
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
@@ -356,7 +356,7 @@ describe('TakeoffToolbarComponent', () => {
         fixture.detectChanges();
 
         const compiled = fixture.nativeElement;
-        expect(compiled.querySelector('router-outlet[name="mep-split-canvas"]')).toEqual(
+        expect(compiled.querySelector('router-outlet[name="mep-split-primary-drawing"]')).toEqual(
           testData.routerExpected ? jasmine.anything() : null
         );
       });

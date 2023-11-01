@@ -85,7 +85,10 @@ import {
   BreadcrumbsStateService as BreadcrumbsStateServiceInterface,
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
-import { HcuiSplitCanvasFeatureModule, PrimaryDrawingButtonStateService as HcuiSplitCanvasFeatureStateServiceInterface } from '@hcworkspace/hcui/split-canvas/feature';
+import {
+  HcuiSplitPrimaryDrawingFeatureModule,
+  PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
+} from '@hcworkspace/hcui/split-primary-drawing/feature';
 import {
   HcuiSummaryDataAccessModule,
   StateService as SummaryStateServiceInterface,
@@ -201,7 +204,7 @@ import {
 } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { SharedEstimatingGraphicalTakeoffFeatureModule, StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import {
@@ -335,7 +338,7 @@ import { FavoriteListsFeatureStateService } from './module-services/favorite-lis
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na-state.service';
 import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
-import { HcuiSplitCanvasFeatureStateService } from './module-services/hcui-split-canvas-feature-state.service';
+import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
 import { HvacTakeoffStateService } from './module-services/hvac-takeoff-state.service';
 import { ItemManagerDataAccessStateService } from './module-services/item-manager-data-access-state.service';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
@@ -466,8 +469,8 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
       useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
     },
     {
-      provide: HcuiSplitCanvasFeatureStateServiceInterface,
-      useExisting: HcuiSplitCanvasFeatureStateService,
+      provide: HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
+      useExisting: HcuiSplitPrimaryDrawingFeatureStateService,
     },
     {
       provide: SharedAutocountFeatureStateServiceInterface,
@@ -671,7 +674,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig),
     HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
-    HcuiSplitCanvasFeatureModule,
+    HcuiSplitPrimaryDrawingFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

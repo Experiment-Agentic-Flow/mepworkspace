@@ -1,0 +1,57 @@
+import { Component, Input, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+
+@Component({
+  selector: 'mep-split-primary-drawing-button',
+  templateUrl: './split-primary-drawing-button.component.html',
+  styleUrls: ['./split-primary-drawing-button.component.scss'],
+})
+export class SplitPrimaryDrawingButtonComponent implements OnInit {
+  @Input() activeDrawingId: string;
+
+  isPrimaryDrawingDetachable$ = this.stateService.isPrimaryDrawingDetachable$;
+  private isPrimaryDrawingDetached: boolean;
+
+  constructor(
+    public stateService: PrimaryDrawingStateService,
+    private primaryDrawingFacade: PrimaryDrawingFacade,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.primaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntilDestroyed()).subscribe((isDetached) => {
+      this.isPrimaryDrawingDetached = isDetached;
+    });
+    this.stateService.activeDrawingId$.pipe(takeUntilDestroyed()).subscribe((activeDrawingId) => {
+      this.activeDrawingId = activeDrawingId;
+    });
+  }
+
+  splitPrimaryDrawingWindow() {
+    if (this.isPrimaryDrawingDetached) {
+      return;
+    }
+    if (!this.activeDrawingId) {
+      return;
+    }
+    const url = this.router.serializeUrl(
+      this.router.createUrlTree(['primary-drawing'], {
+        queryParams: {
+          activeDrawingId: this.activeDrawingId,
+        },
+      })
+    );
+
+    const detachedWindow = window.open(url, '_blank');
+    detachedWindow['stateOptions'] = { activeDrawingId: this.activeDrawingId, isPrimaryDrawingDetached: true };
+
+    this.primaryDrawingFacade.primaryDrawingDetached();
+  }
+
+  combinePrimaryDrawingWindow() {
+    this.primaryDrawingFacade.primaryDrawingCombined();
+  }
+}

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import { DetachPrimaryDrawingButtonComponent } from '@hcworkspace/hcui/split-canvas/feature';
+import { SplitPrimaryDrawingButtonComponent } from '@hcworkspace/hcui/split-primary-drawing/feature';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/favorites/feature';
@@ -29,8 +29,8 @@ export const graphicalTakeoffRoutes: Route[] = [
     children: [
       {
         path: '',
-        component: DetachPrimaryDrawingButtonComponent,
-        outlet: 'mep-split-canvas',
+        component: SplitPrimaryDrawingButtonComponent,
+        outlet: 'mep-split-primary-drawing',
       },
     ],
     component: GraphicalTakeoffComponent,
