@@ -31,6 +31,8 @@ export const loadBomSuccess = createAction('[Procurement Projects] Load Bom Succ
 
 export const loadBomFailure = createAction('[Procurement Projects] Load Bom Failure', props<{ errorMessage: any }>());
 
+export const refreshBoms = createAction('[Procurement Projects] Refresh Boms');
+
 export const loadBoms = createAction(
   '[Procurement Projects] Load Boms',
   props<{ projectId: string; pageNumber: number; pageSize: number }>()
@@ -38,7 +40,7 @@ export const loadBoms = createAction(
 
 export const loadBomsSuccess = createAction(
   '[Procurement Projects] Load Boms Success',
-  props<{ response: Paginated<BomModel> }>()
+  props<{ boms: Paginated<BomModel> }>()
 );
 
 export const loadBomsFailure = createAction(

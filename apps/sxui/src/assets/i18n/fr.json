@@ -25,6 +25,7 @@
   "leftNavigation": {
     "projects": "Projets",
     "myQuotesAndOrders": "My Quotes & Orders",
+    "myBoms": "My BOMs",
     "search": "Recherche",
     "mySuppliers": "Mes fournisseurs",
     "contractorManagement": "Manage Contractors",
