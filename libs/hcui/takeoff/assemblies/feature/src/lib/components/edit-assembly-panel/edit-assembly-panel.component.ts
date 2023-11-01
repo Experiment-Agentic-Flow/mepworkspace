@@ -1,11 +1,13 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { Observable, Subject } from 'rxjs';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Component({
   selector: 'mep-edit-assembly-panel',
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
+  providers: [AssemblyFacade]
 })
 export class EditAssemblyPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
@@ -17,6 +19,7 @@ export class EditAssemblyPanelComponent implements OnInit, OnDestroy {
  
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
+    private assemblyFacade: AssemblyFacade
   ) { }
 
   ngOnInit() {
@@ -24,7 +27,7 @@ export class EditAssemblyPanelComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    console.log('Not Implemented Yet');
+    this.assemblyFacade.takeoffSaveChanges();
   }
 
   onAddAssemblyItemClicked() {

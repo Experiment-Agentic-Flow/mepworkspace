@@ -15,6 +15,7 @@ export interface AssemblyTakeoffState {
   assemblyItems: AssemblyItem[] | undefined;
   assemblyCount: number;
   assemblyLength: number;
+  annotationGroupId: string;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -23,6 +24,7 @@ export const initialState: AssemblyTakeoffState = {
   assemblyItems: undefined,
   assemblyCount: undefined,
   assemblyLength: undefined,
+  annotationGroupId: undefined,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -38,6 +40,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.assemblyLoaded, (state, action) => ({
     ...state,
     assemblyType: action.assembly.assemblyType,
+    annotationGroupId: action.assembly.annotationGroupId,
     assemblyItems: action.assembly.items.map((item) => {
       return {
         ...item,

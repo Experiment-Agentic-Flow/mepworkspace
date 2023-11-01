@@ -137,6 +137,29 @@ export class AssemblyTakeoffEffects {
     )
   );
 
+  editLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.takeoffSaveChanges),
+      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
+      map(([_, assemblyTakeoff, coreTakeoff]) => {
+        // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
+        const line: Partial<EstimateLineItem> = 
+        {
+          assemblyCount: coreTakeoff.count || undefined,
+          assemblyLength: coreTakeoff.length || undefined,
+          assemblyType: assemblyTakeoff.assemblyType,
+          catalog: Catalog.EstimateAssembly,
+          // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
+          children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
+          isAssembly: true,
+          annotationGroupId: assemblyTakeoff.annotationGroupId
+        };
+        
+        return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
+      })
+    )
+  );
+
   calculateAssemblyPriceLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
