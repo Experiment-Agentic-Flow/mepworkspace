@@ -64,7 +64,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
-  featureDevBreadcrumbs$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
