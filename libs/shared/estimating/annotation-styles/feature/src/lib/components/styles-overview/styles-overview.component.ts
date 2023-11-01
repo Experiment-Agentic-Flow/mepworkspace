@@ -8,7 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
 @Component({
@@ -101,7 +101,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         location: 'after',
         template: 'editAction',
         disableItem$: this.menuItemDisabled$,
-        tooltipText: this.translocoService.translate(`${scopeName}.style.edit`),
+        tooltipText: this.translocoService.translate(`${featureScopeName}.style.edit`),
         itemClicked: (_) => this.editStyle(),
       },
       {
@@ -110,20 +110,20 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         templateCssClass: 'ticons ticons-file_copy action-icon',
         iconOnly: true,
         disableItem$: this.menuItemDisabled$,
-        tooltipText: this.translocoService.translate(`${scopeName}.style.duplicate`),
+        tooltipText: this.translocoService.translate(`${featureScopeName}.style.duplicate`),
         itemClicked: (_) => this.duplicateStyle(),
       },
       {
         location: 'after',
         template: 'secondaryButtonAction',
-        text: this.translocoService.translate(`${scopeName}.style.addCompanyStyles`),
+        text: this.translocoService.translate(`${featureScopeName}.style.addCompanyStyles`),
         itemClicked: (_) => this.addCompanyStyles(),
         hideItem$: this.isAddCompanyStylesHidden$,
       },
       {
         location: 'after',
         template: 'createAction',
-        text: this.translocoService.translate(`${scopeName}.style.createStyle`),
+        text: this.translocoService.translate(`${featureScopeName}.style.createStyle`),
         itemClicked: (_) => this.createStyle(),
       },
     ];
@@ -158,14 +158,14 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   createStyle() {
     this.style = null;
     this.isDuplicateStyle = false;
-    this.styleTitle = this.translocoService.translate(`${scopeName}.style.createStyle`);
+    this.styleTitle = this.translocoService.translate(`${featureScopeName}.style.createStyle`);
     this.stylesFacade.toggleCreateStyleDialog();
   }
 
   editStyle() {
     this.style = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
     this.isDuplicateStyle = false;
-    this.styleTitle = this.translocoService.translate(`${scopeName}.style.editStyle`);
+    this.styleTitle = this.translocoService.translate(`${featureScopeName}.style.editStyle`);
     this.stylesFacade.toggleCreateStyleDialog();
   }
 
@@ -174,7 +174,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.style.name = '';
     this.style.id = null;
     this.isDuplicateStyle = true;
-    this.styleTitle = this.translocoService.translate(`${scopeName}.style.duplicateStyle`);
+    this.styleTitle = this.translocoService.translate(`${featureScopeName}.style.duplicateStyle`);
     this.stylesFacade.toggleCreateStyleDialog();
   }
 
@@ -184,7 +184,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
 
   addCompanyStyles() {
     this.stylesFacade.toggleAddCompanyStylesDialog();
-    this.styleTitle = this.translocoService.translate(`${scopeName}.style.addCompanyStyles`);
+    this.styleTitle = this.translocoService.translate(`${featureScopeName}.style.addCompanyStyles`);
   }
 
   onAddCompanyStylesCanceled() {
@@ -192,8 +192,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   deleteStyle() {
-    const deleteCompanyStyleDescription = `${scopeName}.style.deleteCompanyStyleDescription`;
-    const deleteJobStyleDescription = `${scopeName}.style.deleteJobStyleDescription`;
+    const deleteCompanyStyleDescription = `${featureScopeName}.style.deleteCompanyStyleDescription`;
+    const deleteJobStyleDescription = `${featureScopeName}.style.deleteJobStyleDescription`;
     const deleteStyleDescription =
       this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
 
@@ -221,12 +221,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         this.tabs = [
           {
             id: StyleLevel.Job,
-            label: this.translocoService.translate(`${scopeName}.style.job`),
+            label: this.translocoService.translate(`${featureScopeName}.style.job`),
             active: true,
           },
           {
             id: StyleLevel.Company,
-            label: this.translocoService.translate(`${scopeName}.style.company`),
+            label: this.translocoService.translate(`${featureScopeName}.style.company`),
           },
         ];
         break;
@@ -234,7 +234,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         this.tabs = [
           {
             id: StyleLevel.Company,
-            label: this.translocoService.translate(`${scopeName}.style.company`),
+            label: this.translocoService.translate(`${featureScopeName}.style.company`),
             active: true,
           },
         ];

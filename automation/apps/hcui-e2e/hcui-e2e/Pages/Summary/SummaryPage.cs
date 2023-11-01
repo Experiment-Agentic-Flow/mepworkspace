@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.Summary
@@ -48,10 +47,33 @@ namespace hcui_e2e.Pages.Summary
     private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
     private By _byTotalPriceWithGrouping = By.CssSelector(".dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content");
     private By _byUnitPrice = By.CssSelector("[data-test-field='unitPrice']");
+    private By _bySelectAllCheckBox = By.CssSelector("div[aria-label='Select all'] span[class='dx-checkbox-icon']");
+    private By _bySendForQuoteButton = By.Id("summary-send-for-quote");
+    private By _bySendQuoteName = By.Id("send-quote-title-edit");
+    private By _byContact = By.CssSelector("[data-test-field='inputContactEmail']");
+    private By _byConfirmSendQuoteButton = By.Id("confirm-send-quote-button");
 
     #endregion By locators
 
     #region Methods
+
+    public void SubmitSendQuote() => ActionsHelper.Click(_byConfirmSendQuoteButton);
+
+    public void EnterContactName(string emailAddress)
+    {
+      ActionsHelper.Click(_byContact);
+      ActionsHelper.SendKeys(_byContact, emailAddress + Keys.Enter);
+    }
+
+    public void EnterQuoteName(string quoteName)
+    {
+      ActionsHelper.MoveToElement(_bySendQuoteName);
+      ActionsHelper.SendKeys(_bySendQuoteName, quoteName);
+    }
+
+    public void ClickSendForQuoteButton() => ActionsHelper.Click(_bySendForQuoteButton);
+
+    public void ClickSelectAllCheckBox() => ActionsHelper.Click(_bySelectAllCheckBox);
 
     public void ClickClearEmptyItemLink()
     {

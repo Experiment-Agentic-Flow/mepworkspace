@@ -11,7 +11,7 @@ import {
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryUKElectricalContentProvider } from './discovery-uk-electrical-content-provider';
 
 describe('Discovery Uk Electrical Content Provider', () => {
@@ -32,7 +32,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
-            scope: scopeName,
+            scope: featureScopeName,
           },
           multi: true,
         },

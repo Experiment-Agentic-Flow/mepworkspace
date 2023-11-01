@@ -9,7 +9,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { ContractorBranchCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-branch-cell-template.component';
 import { ContractorNameCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-name-cell-template.component';
 import { ContractorStatusCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-status-cell-template.component';
@@ -87,7 +87,7 @@ export const manageContractorsFeatureRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

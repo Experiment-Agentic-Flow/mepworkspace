@@ -122,4 +122,5 @@ export enum COMMAND {
   downloadActiveDrawing = 'downloadActiveDrawing',
   drawingCompare = 'drawingCompare',
   drawingCompareReset = 'drawingCompareReset',
+  manualRenameCurrentDrawing = 'manualRenameCurrentDrawing',
 }

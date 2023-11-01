@@ -45,6 +45,7 @@ import { AddFittingBtnComponent } from './components/add-fitting-btn/add-fitting
 import { PopupRoutingComponent } from './popup-routing/popup-routing.component';
 import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.component';
 
+
 @NgModule({
   imports: [
     CommonModule,
