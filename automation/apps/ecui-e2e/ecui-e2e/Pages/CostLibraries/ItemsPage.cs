@@ -23,6 +23,7 @@ namespace ecui_e2e.Pages.CostLibraries
     private By _byItemCodeTextInput = By.CssSelector("input[id*=':code']");
     private By _byItemDescriptionTextInput = By.CssSelector("input[id*=':description']");
     private By _byCostTypesSelected = By.CssSelector("div[id*=':costTypesSel'] span");
+    private By _byAddButton = By.Id("add-itemButton");
 
     // IReadOnlyCollection<IWebElement> elements
 
@@ -38,12 +39,11 @@ namespace ecui_e2e.Pages.CostLibraries
 
     // IWebElement elements
 
-    private IWebElement _addButton => WebDriver.FindElement(By.Id("add-itemButton"));
     private IWebElement _itemCodeUndefinedRow => WebDriver.FindElement(By.Id("item::code"));
     private IWebElement _undefinedItemRow => WebDriver.FindElement(By.Id("ircundefinedexp"));
     private IWebElement _emptyStateNoItems => WebDriver.FindElement(By.Id("undefined-noitems"));
 
-    public void ClickAddButton() => ActionsHelper.Click(_addButton);
+    public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
 
     public void EnterItemCodeForUndefinedRow(string code) => ActionsHelper.SendKeys(_itemCodeUndefinedRow, code);
 
@@ -51,7 +51,7 @@ namespace ecui_e2e.Pages.CostLibraries
 
     public bool isItemRowExpanded(int index)
     {
-      string result = ActionsHelper.ReturnAttributeValue(_expandCollapseIcon.ElementAt(index), _byExpandCollapseIcons, "class");
+      string result = ActionsHelper.ReturnAttributeValue(_byExpandCollapseIcons, "class", index);
       if (result == "ticons ticons-chevron_down")
       {
         return true;
@@ -87,11 +87,11 @@ namespace ecui_e2e.Pages.CostLibraries
       }
     }
 
-    public string GetItemCodeByIndex(int index) => ActionsHelper.ReturnAttributeValue(_itemCodeTextInput.ElementAt(index), _byItemCodeTextInput, "title");
+    public string GetItemCodeByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemCodeTextInput, "title", index);
 
-    public List<string> GetListOfItemCodes() => ActionsHelper.ReturnAttributeValues(_itemCodeTextInput, _byItemCodeTextInput, "title");
+    public List<string> GetListOfItemCodes() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byItemCodeTextInput, "title");
 
-    public string GetItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_itemDescriptionTextInput.ElementAt(index), _byItemDescriptionTextInput, "title");
+    public string GetItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionTextInput, "title", index);
 
     public List<string> GetCostTypesSelected(int index)
     {

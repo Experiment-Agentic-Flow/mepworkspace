@@ -26,14 +26,15 @@ namespace ecui_e2e.Pages.Projects
     private By _bySelectedProjectType = By.CssSelector("div[id='typeSel']span");
     private By _bySelectedProjectLicense = By.CssSelector("div[id='licenseSel']span");
     private By _byProjectOwner = By.CssSelector("div[class='person-name']");
+    private By _byProjectType = By.CssSelector("button[id='typeButton']");
+    private By _byProjectLicense = By.CssSelector("button[id='licenseButton']");
+    private By _byNextButton = By.Id("nextButton");
 
 
     private IWebElement _wizardTitle => WebDriver.FindElement(_byWizardTitle);
     private IWebElement _projectName => WebDriver.FindElement(_byProjectName);
     private IWebElement _projectCode => WebDriver.FindElement(_byProjectCode);
     private IWebElement _projectOwner => WebDriver.FindElement(_byProjectOwner);
-    private IWebElement _projectType => WebDriver.FindElement(By.CssSelector("button[id='typeButton']"));
-    private IWebElement _projectLicense => WebDriver.FindElement(By.CssSelector("button[id='licenseButton']"));
     private IWebElement _projectLocation => WebDriver.FindElement(_byProjectLocation);
     private IWebElement _projectArchitect => WebDriver.FindElement(_byProjectArchitect);
     private IWebElement _projectDuration => WebDriver.FindElement(_byProjectDuration);
@@ -41,12 +42,12 @@ namespace ecui_e2e.Pages.Projects
     private IWebElement _projectClientName => WebDriver.FindElement(_byProjectClientName);
     private IWebElement _projectClientAddress => WebDriver.FindElement(_byProjectClientAddress);
     private IWebElement _projectSize => WebDriver.FindElement(By.CssSelector("input[id='project-size']"));
-    private IWebElement _nextButton => WebDriver.FindElement(By.Id("nextButton"));
+    
 
-    public void ClickProjectTypeCombobox() => ActionsHelper.Click(_projectType);
-    public void ClickProjectLicenseCombobox() => ActionsHelper.Click(_projectLicense);
-    public void ClickNextButton() => ActionsHelper.Click(_nextButton);
-    public void ClickCreateButton() => ActionsHelper.Click(_nextButton);
+    public void ClickProjectTypeCombobox() => ActionsHelper.Click(_byProjectType);
+    public void ClickProjectLicenseCombobox() => ActionsHelper.Click(_byProjectLicense);
+    public void ClickNextButton() => ActionsHelper.Click(_byNextButton);
+    public void ClickCreateButton() => ActionsHelper.Click(_byNextButton);
 
     public void EnterProjectName(int index, string name) => ActionsHelper.SendKeys(_projectName, name);
 
@@ -62,20 +63,19 @@ namespace ecui_e2e.Pages.Projects
     public void EnterProjectSize(int index, double size) => ActionsHelper.SendKeys(_projectSize, size.ToString());
 
     public string GetProjectName() => _projectName.GetAttribute("title");
-    public string GetProjectLocation() => ActionsHelper.ReturnAttributeValue(_projectLocation, _byProjectLocation, "title");
-    public string GetProjectArchitect() => ActionsHelper.ReturnAttributeValue(_projectArchitect, _byProjectArchitect, "title");
-    public string GetProjectDuration() => ActionsHelper.ReturnAttributeValue(_projectDuration, _byProjectDuration, "title");
-    public string GetProjectClientName() => ActionsHelper.ReturnAttributeValue(_projectClientName, _byProjectClientName, "title");
-    public string GetProjectClientAddress() => ActionsHelper.ReturnAttributeValue(_projectClientAddress, _byProjectClientAddress, "title");
-    public string GetProjectSize() => ActionsHelper.ReturnAttributeValue(_projectSize, _byProjectSize, "title");
+    public string GetProjectLocation() => ActionsHelper.ReturnAttributeValue(_byProjectLocation, "title");
+    public string GetProjectArchitect() => ActionsHelper.ReturnAttributeValue(_byProjectArchitect, "title");
+    public string GetProjectDuration() => ActionsHelper.ReturnAttributeValue(_byProjectDuration, "title");
+    public string GetProjectClientName() => ActionsHelper.ReturnAttributeValue(_byProjectClientName, "title");
+    public string GetProjectClientAddress() => ActionsHelper.ReturnAttributeValue(_byProjectClientAddress, "title");
+    public string GetProjectSize() => ActionsHelper.ReturnAttributeValue(_byProjectSize, "title");
 
     //Settings Panel
     private By _bysettingsIcon = By.CssSelector("div[id='wbs-settingsButton']");
-    private IWebElement _settingsIcon => WebDriver.FindElement(_bysettingsIcon);
     public void ClickProjectSettingsIcon()
     {
       WaitHelper.WaitUntilElementIsVisible(_bysettingsIcon);
-      ActionsHelper.Click(_settingsIcon);
+      ActionsHelper.Click(_bysettingsIcon);
     }
     public IWebElement owner => WebDriver.FindElement(By.Id("attribute-Owner-value"));
     public IWebElement name => WebDriver.FindElement(By.CssSelector("input[id='projectName']"));

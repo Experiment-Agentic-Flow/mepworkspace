@@ -16,7 +16,7 @@ namespace ecui_e2e.Pages.CostLibraries
 
     private By _byCostLibraryName = By.CssSelector("input[id='name']");
 
-    private IWebElement _byCreateButton => WebDriver.FindElement(By.Id("createButton"));
+    private By _byCreateButton => By.Id("createButton");
 
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
 
