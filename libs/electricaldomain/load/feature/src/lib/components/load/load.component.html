@@ -10,10 +10,10 @@
       <mat-sidenav-container class="common-side-nav"  >
         <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
           <mat-nav-list>
-            <mat-list-item routerLink="overview" class="common-nav-list-item" [routerLinkActive]="['is-active']">            
-              Overview
+            <mat-list-item routerLink="Details" class="common-nav-list-item" [routerLinkActive]="['is-active']">            
+              Details
             </mat-list-item>
-            <mat-list-item routerLink="connectionvoltage" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+            <!-- <mat-list-item routerLink="connectionvoltage" class="common-nav-list-item" [routerLinkActive]="['is-active']">
               Connection & Voltage          
             </mat-list-item>
             <mat-list-item routerLink="faultconditions" class="common-nav-list-item" [routerLinkActive]="['is-active']">
@@ -21,7 +21,7 @@
             </mat-list-item>
             <mat-list-item routerLink="protection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
               Protection
-            </mat-list-item>
+            </mat-list-item> -->
           </mat-nav-list>
         </mat-sidenav>
   
@@ -36,9 +36,7 @@
     </div>
   
     <div class="common-nav-button-area">
-      <div class="common-apply-button-container">
-  
-        <modus-spinner color="white" size=".5rem"></modus-spinner>
+      <div class="common-apply-button-container">  
         <!-- <button class="apply-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" [disabled]="!loaded">
           <span *ngIf="!loaded">
             <modus-spinner color="white" size=".5rem"></modus-spinner>
@@ -46,8 +44,7 @@
           </span>
   
           <span *ngIf="loaded">Apply</span>
-        </button> -->
-       
+        </button> -->       
       </div>
   
     </div>

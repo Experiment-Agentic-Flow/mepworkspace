@@ -1,8 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 
 import * as LoadActions from './load.actions';
-import * as LoadFeature from './load.reducer';
 import * as LoadSelectors from './load.selectors';
 
 @Injectable()
@@ -13,15 +12,16 @@ export class LoadFacade {
    * Combine pieces of state using createSelector,
    * and expose them as observables through the facade.
    */
-  loaded$ = this.store.pipe(select(LoadSelectors.selectLoadLoaded));
-  allLoad$ = this.store.pipe(select(LoadSelectors.selectAllLoad));
-  selectedLoad$ = this.store.pipe(select(LoadSelectors.selectEntity));
+  fetchedProjectId$ = this.store.pipe(select(LoadSelectors.fetchedProjectId));
+  fetchedLoadId$ = this.store.pipe(select(LoadSelectors.fetchedLoadId));
+  isLoaded$ = this.store.pipe(select(LoadSelectors.isLoaded));
+  fetchedLoad$ = this.store.pipe(select(LoadSelectors.fetchedLoad));
 
   /**
    * Use the initialization action to perform one
    * or more tasks in your Effects.
    */
-  init() {
-    this.store.dispatch(LoadActions.initLoad());
-  }
+  // init() {
+  //   this.store.dispatch(LoadActions.initLoad());
+  // }
 }

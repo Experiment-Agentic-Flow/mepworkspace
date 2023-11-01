@@ -3,13 +3,16 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as LoadActions from './load.actions';
 import { LoadEntity } from './load.models';
+import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const LOAD_FEATURE_KEY = 'load';
 
-export interface LoadState extends EntityState<LoadEntity> {
-  selectedId?: string | number; // which Load record has been selected
+export interface LoadState extends LoadEntity, ButtonStatus {
+  loadId?: string | undefined; // which Load record has been selected
   loaded: boolean; // has the Load list been loaded
   error?: string | null; // last known error (if any)
+  projectId?: string | undefined;
+  loadEntity?: LoadEntity
 }
 
 export interface LoadPartialState {
@@ -21,13 +24,23 @@ export const loadAdapter: EntityAdapter<LoadEntity> = createEntityAdapter<LoadEn
 export const initialLoadState: LoadState = loadAdapter.getInitialState({
   // set initial required properties
   loaded: false,
+  isApplyEnabled: false,
+  isApplying: false
 });
 
 const reducer = createReducer(
   initialLoadState,
-  on(LoadActions.initLoad, (state) => ({ ...state, loaded: false, error: null })),
-  on(LoadActions.loadLoadSuccess, (state, { load }) => loadAdapter.setAll(load, { ...state, loaded: true })),
-  on(LoadActions.loadLoadFailure, (state, { error }) => ({ ...state, error }))
+  on(LoadActions.getLoadOptions, (state) => ({ ...state, loaded: false, error: null })), 
+  on(LoadActions.getLoadOptionsSuccess, (state, { projectId, loadId, load }) => ({
+    ...state,
+    projectId: projectId,
+    loadId: loadId,
+    loaded: true,
+    loadEntity: load,
+
+
+  })),
+  on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {
