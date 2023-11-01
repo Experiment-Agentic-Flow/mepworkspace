@@ -1,22 +1,41 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+
 import { of } from 'rxjs';
-import { switchMap, catchError } from 'rxjs/operators';
 import * as LoadActions from './load.actions';
 import * as LoadFeature from './load.reducer';
+
+import { LoadService } from '../services/load.services';
+import { LoadEntity } from './load.models';
+import { ApplyResponse, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
+import { LoadFacade } from './load.facade';
 
 @Injectable()
 export class LoadEffects {
   private actions$ = inject(Actions);
+  private loadService$ = inject(LoadService);
+  private loadFacade$ = inject(LoadFacade);
 
-  init$ = createEffect(() =>
+  getLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadActions.initLoad),
-      switchMap(() => of(LoadActions.loadLoadSuccess({ load: [] }))),
-      catchError((error) => {
-        console.error('Error', error);
-        return of(LoadActions.loadLoadFailure({ error }));
-      })
-    )
+      ofType(LoadActions.getLoadOptions),
+      switchMap(
+        action => {
+          return this.loadService$.getLoadOptions(action.projectId, action.loadId).pipe(
+            map(
+              (response: LoadEntity) => {
+                return LoadActions.getLoadOptionsSuccess({
+                  projectId: action.projectId, loadId: action.loadId, load: response
+                });
+              }
+            ),
+            catchError((error) => {
+              console.error('Error', error);
+              return of(LoadActions.getLoadOptionsFailure({ error }));
+            })
+          )
+        }
+      ))
   );
 }
