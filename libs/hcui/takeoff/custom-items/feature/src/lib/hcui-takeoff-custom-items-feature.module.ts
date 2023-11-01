@@ -14,7 +14,7 @@ import { CustomItemGridComponent } from './components/custom-item-grid/custom-it
 import { CustomItemsTakeoffDetailComponent } from './components/custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { CustomItemsTakeoffSearchComponent } from './components/containers/custom-items-takeoff-search/custom-items-takeoff-search.component';
-import { featureScopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
@@ -59,10 +59,7 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     CustomItemGridConfigFactory,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

@@ -20,6 +20,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.type`),
       dataField: 'phaseType',
       name: 'type',
+      minWidth: 100,
       allowSearch: true,
       allowSorting: true,
       allowFiltering: true
@@ -50,6 +51,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
       dataField: 'supplier',
       name: 'supplier',
+      minWidth: 120,
       allowSearch: true,
       allowSorting: true,
       allowFiltering: true
@@ -78,7 +80,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.bomName`),
       dataField: 'bomName',
       name: 'bomName',
-      width: 145,
+      minWidth: 145,
       allowSearch: true,
       customCellTemplate: {
         templateName: 'bomTemplate',
@@ -96,7 +98,7 @@ export class OrderListGridColumnDefinition {
       dataField: 'requiredByDate',
       name: 'needByDate',
       dataType: 'date',
-      width: 185,
+      minWidth: 185,
       format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`),
       allowSorting: true
     });
@@ -109,7 +111,7 @@ export class OrderListGridColumnDefinition {
       dataField: 'lastModifiedDate',
       name: 'lastModifiedDate',
       dataType: 'date',
-      width: 160,
+      minWidth: 160,
       format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`),
       allowSorting: true
     });
@@ -122,7 +124,7 @@ export class OrderListGridColumnDefinition {
       dataField: 'totalCost',
       alignment: 'right',
       name: 'totalOrderAmount',
-      width: 170,
+      minWidth: 170,
       customCellTemplate: {
         templateName: 'orderTotalCostCellTemplate',
         component: OrderTotalCostCellTemplateComponent
@@ -137,7 +139,7 @@ export class OrderListGridColumnDefinition {
       dataField: 'totalQuantity',
       alignment: 'right',
       name: 'totalOfItems',
-      width: 180,
+      minWidth: 180,
       customCellTemplate: {
         templateName: 'orderTotalCostCellTemplate',
         component: OrderTotalCostCellTemplateComponent
@@ -151,7 +153,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.erpSyncStatus`),
       dataField: 'erpSyncStatus.value',
       name: 'erpSyncStatus',
-      width: 175,
+      minWidth: 175,
       customCellTemplate: {
         templateName: 'erpSyncStatusTemplate',
         component: OrderErpSyncStatusCellTemplateComponent
@@ -172,6 +174,7 @@ export class OrderListGridColumnDefinition {
         templateName: 'statusTemplate',
         component: OrderStatusCellTemplateComponent
       },
+      minWidth: 120,
       allowSearch: true,
       allowSorting: true,
       allowFiltering: true
