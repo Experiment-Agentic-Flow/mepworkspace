@@ -4,7 +4,7 @@
     *dxTemplate="let cell of 'countLengthTemplate'"
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
-    title=" {{
+    title="{{
       showAnnotation(cell)
         ? ''
         : (extensionMethods.lengthAndCountCellLookupData(cell)?.cellText
@@ -18,7 +18,13 @@
     <ng-container *ngIf="showAnnotation(cell); else unlinkedQuantity">
       <div class="row">
         <div #annotationIcon id="annotationIcon" class="col-auto link-icon-container" placement="top" container="body">
-          <dx-tooltip [target]="annotationIcon" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <dx-tooltip
+            id="annotationIconTooltip"
+            [target]="annotationIcon"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
             <div *dxTemplate="let data of 'content'" class="count-length-floating-tooltip">
               {{ t('linkedAnnotation') }}
             </div>
