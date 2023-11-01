@@ -258,6 +258,18 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('refreshBoms', () => {
+    it('should dispatch an action to refresh boms from state', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.refreshBoms();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.refreshBoms());
+    });
+  });
+
   describe('BOM', () => {
     it('should dispatch an action to load bom', () => {
       const storeMock = TestBed.inject(Store);
