@@ -19,7 +19,13 @@
           container="body"
           *ngIf="showAnnotation(cell)"
         >
-          <dx-tooltip [target]="annotationIcon" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <dx-tooltip
+            id="annotationIconTooltip"
+            [target]="annotationIcon"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
             <div *dxTemplate="let data of 'content'" class="count-length-floating-tooltip">
               {{ t('linkedAnnotation') }}
             </div>
