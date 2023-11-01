@@ -48,9 +48,9 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the summary grid grouping is displayed with WBS")]
     public void ThenTheSummaryGridGroupingIsDisplayedWithWBS()
     {
-      var _wbsBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[30], summaryDataList[31], summaryDataList[32] };
+      var _wbsBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[33], summaryDataList[34], summaryDataList[35] };
       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithWBSGrouping(_wbsBasedGroupedItems);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[30].TotalLaborInFooter, summaryDataList[30].TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[33].TotalLaborInFooter, summaryDataList[33].TotalPriceInFooter, false);
     }
 
     [When(@"the estimator clear the applied group by Drawing")]
