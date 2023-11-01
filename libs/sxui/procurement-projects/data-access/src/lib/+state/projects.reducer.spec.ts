@@ -98,6 +98,7 @@ describe('Projects Reducer', () => {
     createdBy: 'John',
     lastUpdatedDate: new Date(),
     projectId: 'id',
+    projectName: undefined
   } as BomModel;
 
   const mockBoms = {
@@ -179,15 +180,59 @@ describe('Projects Reducer', () => {
     it('Should set bomList on loadBomsSuccess action', () => {
       const initialState = {
         boms: undefined,
+        projects: [{ id: 'id', projectName: 'test' }]
       };
       const bomsResponse = mockBoms;
-      const action = SxuiProjectsActions.loadBomsSuccess({ response: bomsResponse });
+      const action = SxuiProjectsActions.loadBomsSuccess({ boms: bomsResponse });
       const result = reducer(initialState as any, action);
 
       expect(result.boms.totalItems).toEqual(1);
       expect(result.boms.itemCount).toEqual(1);
       expect(result.boms.totalPages).toEqual(1);
       expect(result.boms.items).toEqual(mockBoms.items);
+    });
+
+    it('Should set boms and the projectName for each bom on loadBomsSuccess action', () => {
+      const initialState = {
+        boms: mockBoms,
+        projects: [{ id: 'id', projectName: 'test' }]
+      };
+      const bomsResponse = mockBoms;
+      const action = SxuiProjectsActions.loadBomsSuccess({ boms: bomsResponse });
+      const result = reducer(initialState as any, action);
+
+      expect(result.boms.totalItems).toEqual(1);
+      expect(result.boms.itemCount).toEqual(1);
+      expect(result.boms.totalPages).toEqual(1);
+      expect(result.boms.items).toContain(mockBoms.items[0]);
+    });
+
+    it('should assign empty list of boms when loadBoms return undefined', () => {
+      const initialState = {
+        boms: undefined,
+        projects: [{ id: 'id', projectName: 'test' }]
+      };
+
+      const action = SxuiProjectsActions.loadBomsSuccess({ boms: undefined });
+      const result = reducer(initialState as any, action);
+
+      expect(result.boms).toBeTruthy();
+      expect(result.boms.items).toEqual([]);
+    });
+  });
+
+  describe('Refresh Boms', () => {
+    it('should clear list of boms when refresh action was called', () => {
+      const action = SxuiProjectsActions.refreshBoms();
+
+      const result = reducer(
+        <SxuiProjectsState>{
+          boms: mockBoms,
+        },
+        action
+      );
+
+      expect(result.boms).toEqual(undefined);
     });
   });
 

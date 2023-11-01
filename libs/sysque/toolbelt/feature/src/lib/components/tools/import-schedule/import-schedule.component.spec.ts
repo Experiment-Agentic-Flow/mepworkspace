@@ -4,6 +4,7 @@ import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { DxFileUploaderModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
@@ -51,7 +52,7 @@ describe('ImportScheduleComponent', () => {
   });
 
   it('should show the alert message when showAlert is called', () => {
-    component.showAlert();
+    component.showAlert('Alert Please select a valid Excel file', AlertType.Warning);
     expect(component.warningMessage).toBe('Alert Please select a valid Excel file');
     expect(component.height).toBe(component.alertHeight);
   });

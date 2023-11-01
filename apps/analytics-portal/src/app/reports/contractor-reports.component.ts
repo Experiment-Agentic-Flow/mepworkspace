@@ -123,6 +123,29 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     }
   }
 
+
+
+  public get reportSecondName(): string {
+    if(!this.reportName){
+      this.displayError('Unrecognized report');
+      return null;
+    }
+    switch(this.reportName.toLowerCase()){
+      case('sysque'):
+        return 'Analytics';
+      case('fabshop'):
+        return 'Analytics';
+      case('accubid'):
+        return 'Anywhere';
+      default:
+        this.displayError('Unrecognized report');
+        return null;
+    }
+  }
+
+
+
+
   async ngOnInit(): Promise<void> {
     if(!this.stateService.currentUser){
       if(this.stateService.hasValidToken){

@@ -127,6 +127,8 @@ describe('FabricExtensionsObject', () => {
         'version',
         'workspaceId',
         'pointText',
+        'pointTextBackground',
+        'pointTextColor',
         'multiPageId',
         'subJobId',
         'description',

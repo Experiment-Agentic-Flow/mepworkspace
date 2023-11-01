@@ -73,7 +73,7 @@ describe('Orders Reducer', () => {
     lastModifiedDate: new Date(),
     totalCost: 1,
     totalQuantity: 1,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
@@ -88,7 +88,7 @@ describe('Orders Reducer', () => {
     lastModifiedDate: new Date(),
     totalCost: 2,
     totalQuantity: 2,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
@@ -269,8 +269,25 @@ describe('Orders Reducer', () => {
   });
 
   describe('Load Order Summaries', () => {
-    it('should clear list of orderSummries when load orderSummaries', () => {
-      const action = OrdersActions.loadOrderSummaries({ pageNumber: 1, pageSize: 1 });
+    it('should assign list of orderSummaries when load orderSummaries got succss', () => {
+      const action = OrdersActions.loadOrderSummariesSuccess({ orderSummaries: mockOrderSummaries });
+      const result = reducer(initialState, action);
+
+      expect(result.orderSummaries).toEqual(mockOrderSummaries);
+    });
+
+    it('should assign empty list of orderSummaries when load orderSummaries return undefined', () => {
+      const action = OrdersActions.loadOrderSummariesSuccess({ orderSummaries: undefined });
+      const result = reducer(initialState, action);
+
+      expect(result.orderSummaries).toBeTruthy();
+      expect(result.orderSummaries.items).toEqual([]);
+    });
+  });
+
+  describe('Refresh Order Summaries', () => {
+    it('should clear list of orderSummries when regresh action was called', () => {
+      const action = OrdersActions.refreshOrderSummaries();
 
       const result = reducer(
         <OrdersState>{
@@ -280,13 +297,6 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.orderSummaries).toEqual(undefined);
-    });
-
-    it('should assign list of orderSummaries when load orderSummaries got succss', () => {
-      const action = OrdersActions.loadOrderSummariesSuccess({ orderSummaries: mockOrderSummaries });
-      const result = reducer(initialState, action);
-
-      expect(result.orderSummaries).toEqual(mockOrderSummaries);
     });
   });
 
@@ -301,24 +311,19 @@ describe('Orders Reducer', () => {
   });
 
   describe('Load OrderSummaries by projectId', () => {
-    it('should clear list of orderSummaries when load order summaries by projectId', () => {
-      const action = OrdersActions.loadOrderSummariesByProjectId({ projectId: '1', pageNumber: 1, pageSize: 1 });
-
-      const result = reducer(
-        <OrdersState>{
-          orderSummaries: mockOrderSummaries,
-        },
-        action
-      );
-
-      expect(result.orderSummaries).toEqual(undefined);
-    });
-
     it('should assign list of orderSummaries when load order summaries by projectId got success', () => {
       const action = OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries: mockOrderSummaries });
       const result = reducer(initialState, action);
 
       expect(result.orderSummaries).toEqual(mockOrderSummaries);
+    });
+
+    it('should assign empty list of orderSummaries when load order summaries by projectId return undefined', () => {
+      const action = OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries: undefined });
+      const result = reducer(initialState, action);
+
+      expect(result.orderSummaries).toBeTruthy();
+      expect(result.orderSummaries.items).toEqual([]);
     });
   });
 
