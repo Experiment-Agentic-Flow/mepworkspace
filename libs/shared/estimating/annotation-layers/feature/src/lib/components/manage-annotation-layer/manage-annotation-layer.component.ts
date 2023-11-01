@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { layersFeatureScopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 
 @Component({
@@ -81,7 +81,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
         location: 'after',
         template: 'deleteAction',
         disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
-        tooltipText: this.translocoService.translate(`${layersFeatureScopeName}.manageLayer.deleteLayer`),
+        tooltipText: this.translocoService.translate(`${featureScopeName}.manageLayer.deleteLayer`),
       },
       {
         location: 'after',
@@ -92,7 +92,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
       {
         location: 'after',
         template: 'addAction',
-        tooltipText: this.translocoService.translate(`${layersFeatureScopeName}.manageLayer.createLayer`),
+        tooltipText: this.translocoService.translate(`${featureScopeName}.manageLayer.createLayer`),
       },
     ] as MEPToolbarItem[];
 
@@ -102,7 +102,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
           location: 'after',
           template: 'customAction',
           tooltipText: this.translocoService.translate(
-            `${layersFeatureScopeName}.importLayerTemplate.importLayerTemplateTitle`
+            `${featureScopeName}.importLayerTemplate.importLayerTemplateTitle`
           ),
           templateCssClass: 'theme-input-icon ticons ticons-content_export action-icon',
         } as MEPToolbarItem);

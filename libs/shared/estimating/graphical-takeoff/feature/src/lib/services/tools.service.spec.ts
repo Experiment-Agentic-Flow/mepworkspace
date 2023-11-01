@@ -413,6 +413,11 @@ describe('ToolsService', () => {
       expect(tools).toContain(toolsProvider.renameCurrentDrawing);
     });
 
+    it('should include rename drawing tool', () => {
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.manualRenameCurrentDrawing);
+    });
+
     it('should include drawing compare tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.downloadActiveDrawing);
