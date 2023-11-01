@@ -535,5 +535,29 @@
     "LaborUnit": "1",
     "TotalPrice": "7,434.24",
     "TotalLabor": "17.600"
+  },
+  // Summary Group by WBS - No WBS
+  {
+    "WorkBreakdown": "",
+    "TotalPrice": "133.80",
+    "TotalLabor": "74.100",
+    "TotalPriceInFooter": "$647.80",
+    "TotalLaborInFooter": "1,133.980"
+  },
+  // Summary Group by WBS - Value as WBS
+  {
+    "WorkBreakdown": "WBS",
+    "TotalPrice": "444.00",
+    "TotalLabor": "999.900",
+    "TotalPriceInFooter": "$647.80",
+    "TotalLaborInFooter": "1,133.980"
+  },
+  // Summary Group by WBS - Value as WBS2
+  {
+    "WorkBreakdown": "WBS2",
+    "TotalPrice": "70.00",
+    "TotalLabor": "59.980",
+    "TotalPriceInFooter": "$647.80",
+    "TotalLaborInFooter": "1,133.980"
   }
 ]
