@@ -10,11 +10,11 @@ import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/est
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from './manage-estimate.component';
@@ -75,7 +75,7 @@ describe('ManageEstimateComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective)],
+      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent) ],
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
       providers: [
         {
@@ -2939,15 +2939,30 @@ describe('ManageEstimateComponent', () => {
     expect((<any>component.doNotCopyFromEstimateOption).name).toEqual('Do not copy from Estimate');
   });
 
-  it('should set estimateSelector to doNotCopyFromEstimateOption when copyFromEstimate is enabled', () => {
+  it('should set estimateSelector to doNotCopyFromEstimateOption when copyFromEstimate and featureDuplicateEstimate are enabled', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
     component.isCopyFromEstimateEnabled = true;
+    component.featureDuplicateEstimate = true;
 
     component.setDefaultValues();
 
     expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
+  });
+
+  using
+  .cases([true, false], [false, true])
+  .it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', (isCopyFromEstimateEnabled, featureDuplicateEstimate) => {
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isCopyFromEstimateEnabled = isCopyFromEstimateEnabled;
+    component.featureDuplicateEstimate = featureDuplicateEstimate;
+
+    component.setDefaultValues();
+
+    expect(component.selectedEstimateForCopy).toBe(undefined);
   });
 
   it('should set selectedEstimateForCopy to the selected value on onEstimateSelectionChanged', () => {

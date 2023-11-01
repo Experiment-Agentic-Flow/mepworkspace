@@ -128,7 +128,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.doNotCopyFromEstimateOption = <any>{
       name: this.translocoService.translateObject('mepEstimates.estimates.doNotCopy'),
     };
-
   }
 
   ngOnInit(): void {
@@ -260,7 +259,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-    if(this.isCopyFromEstimateEnabled) {
+    if(this.featureDuplicateEstimate && this.isCopyFromEstimateEnabled) {
       this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
     }
   }
