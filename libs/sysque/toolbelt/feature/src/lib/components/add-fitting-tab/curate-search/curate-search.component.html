@@ -16,6 +16,7 @@
     placeholder="Search"
     (valueChange)="onUpdateSearchValue(searchValue.value)"
     include-search-icon
+    [ngClass]="{ 'add-font': true }"
   >
   </modus-text-input>
   <div class="search-container">
