@@ -19,13 +19,6 @@ namespace ecui_e2e.Pages.Common
     private By _byUnitCost = By.CssSelector("input[id*=':unitCost']");
     private By _byCostLabels = By.CssSelector("span[id*=':COSTLABEL']");
 
-    // IReadOnlyCollection<IWebElement> elements
-
-    private IReadOnlyCollection<IWebElement> _productivity => WebDriver.FindElements(_byProductivity);
-    private IReadOnlyCollection<IWebElement> _rate => WebDriver.FindElements(_byRate);
-    private IReadOnlyCollection<IWebElement> _unitCost => WebDriver.FindElements(_byUnitCost);
-    private IReadOnlyCollection<IWebElement> _costLabels => WebDriver.FindElements(_byCostLabels);
-
     // Methods
 
     public void EnterProductivity(int index, double value)
@@ -37,7 +30,7 @@ namespace ecui_e2e.Pages.Common
     public double GetProductivity(int index)
     {
       double productivity;
-      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out productivity))
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_byUnitCost, "title", index), out productivity))
       {
         return productivity;
       }
@@ -52,7 +45,7 @@ namespace ecui_e2e.Pages.Common
     public double GetRate(int index)
     {
       double rate;
-      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out rate))
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_byUnitCost, "title", index), out rate))
       {
         return rate;
       }
@@ -65,7 +58,7 @@ namespace ecui_e2e.Pages.Common
     public double GetUnitCost(int index)
     {
       double unitCost;
-      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out unitCost))
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_byUnitCost, "title", index), out unitCost))
       {
         return unitCost;
       }
