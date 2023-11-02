@@ -7,9 +7,14 @@ const getAllModels = createSelector(getModelsState, (state: ModelsState) => stat
 const getModelsLoaded = createSelector(getModelsState, (state: ModelsState) => state.modelsLoaded);
 const getModelsLoadError = createSelector(getModelsState, (state: ModelsState) => state.modelsLoadError);
 const getSelectedConnectFileId = createSelector(getModelsState, (state: ModelsState) => state.selectedConnectFileId);
+const getModel3DTakeoffItemsAdded = createSelector(getModelsState, (state: ModelsState) => state.model3DTakeoffItemsAdded);
+const getModel3DTakeoffItemsAdding= createSelector(getModelsState, (state: ModelsState) => state.model3DTakeoffItemsAdding);
+
 export const ModelsQuery = {
   getAllModels,
   getModelsLoaded,
   getModelsLoadError,
   getSelectedConnectFileId,
+  getModel3DTakeoffItemsAdded,
+  getModel3DTakeoffItemsAdding,
 };

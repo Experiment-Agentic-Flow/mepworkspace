@@ -128,7 +128,7 @@ export class AddModelsComponent {
                   const model: Model3D = {
                     id: Guid.create().toString(),
                     connectFileId: file.connectFileId,
-                    name: file.fileName.split('.')[0],
+                    name: file.fileName,
                     thumbnailPath: base64data,
                     status: '0',
                     createdDate: new Date().toUTCString(),
