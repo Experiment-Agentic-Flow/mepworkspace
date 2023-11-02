@@ -52,6 +52,7 @@ export class LicenseFacade {
   featureDevUkAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Assemblies_UK));
   featurePrimaryDrawingWindow$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow));
   featureDevFavouritesNewUX$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_FavouritesNewUX));
+  featureDevSaveEditedAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_SaveEditedAssembly));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

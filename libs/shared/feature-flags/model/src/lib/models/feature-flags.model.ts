@@ -139,6 +139,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_DuplicateEstimate: boolean;
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
+  TruEst_DEV_SaveEditedAssembly: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -216,4 +217,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_EditAssemblyAfterTO: false,
   TruEst_DEV_DuplicateEstimate: false,
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: false,
+  TruEst_DEV_SaveEditedAssembly: false
 };
