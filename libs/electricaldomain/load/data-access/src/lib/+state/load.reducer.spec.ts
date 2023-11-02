@@ -23,7 +23,7 @@ describe('Load Reducer', () => {
   //   });
   // }); 
   const loadState = createLoadState('PRJ01', 'Load-1');
-  const loadEntity = loadState.loadEntity ?? createLoadEntity('PRJ01', 'SUPP-1');
+  const loadEntity = loadState.loadEntity ?? createLoadEntity('PRJ01', 'Load-1');
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
@@ -86,10 +86,8 @@ describe('Load Reducer', () => {
 
       //Assert
       expect(result).toEqual(loadStateLocal);
-
     });
-  }
-  )
+  })
 });
 
 //Factory method to create a LoadEntity

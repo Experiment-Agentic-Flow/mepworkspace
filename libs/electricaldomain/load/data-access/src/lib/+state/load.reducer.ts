@@ -1,6 +1,5 @@
 import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
-
 import * as LoadActions from './load.actions';
 import { LoadEntity } from './load.models';
 import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -30,7 +29,7 @@ export const initialLoadState: LoadState = loadAdapter.getInitialState({
 
 const reducer = createReducer(
   initialLoadState,
-  on(LoadActions.getLoadOptions, (state) => ({ ...state, loaded: false, error: null })), 
+  on(LoadActions.getLoadOptions, (state) => ({ ...state, loaded: false, error: null })),
   on(LoadActions.getLoadOptionsSuccess, (state, { projectId, loadId, load }) => ({
     ...state,
     projectId: projectId,

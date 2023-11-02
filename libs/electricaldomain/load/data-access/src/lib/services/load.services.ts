@@ -36,9 +36,9 @@ export class LoadService {
         return this.httpClient.post<ApplyResponse>(url, proposedState);
     }
 
-    updateLoad(projectId: string, loadId: string, proposedState: ViewLoad) : Observable<ApplyResponse>{
+    updateLoad(projectId: string, loadId: string, proposedState: ViewLoad): Observable<ApplyResponse> {
         console.log('%cUpdateLoad URL:', 'background: black; color: Orange');
         console.log(`${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/apply/${projectId}/${loadId}`);
-        return this.httpClient.post<ApplyResponse>(`${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/apply/${projectId}/${loadId}`,proposedState);
+        return this.httpClient.post<ApplyResponse>(`${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/apply/${projectId}/${loadId}`, proposedState);
     }
 }

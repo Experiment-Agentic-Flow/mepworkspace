@@ -6,7 +6,6 @@ import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/comp
 import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
 import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
-
 import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
 import { CableOverviewComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-overview/cable-overview.component';
 import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
@@ -72,8 +71,6 @@ export const appRoutes: Route[] = [
       { path: "details", component: CableDetailsComponent },
       { path: "grouping", component: CableGroupingComponent },
     ],
-    //   { path: "VoltageDrop", component: SupplyFaultLevelsComponentSd }
-    // ]
   },
   {
     path: 'load/:projectId/:loadId',
