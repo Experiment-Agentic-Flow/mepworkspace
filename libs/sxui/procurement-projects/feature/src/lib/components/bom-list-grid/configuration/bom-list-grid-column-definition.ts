@@ -1,6 +1,12 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import {
+  OrderProjectNameCellTemplateComponent
+} from "../../../../../../../orders/feature/src/lib/components/order-list-grid/templates/order-project-name-cell-template.component";
+import {
+  BomCellTemplateComponent
+} from "../../../../../../../orders/feature/src/lib/components/order-list-grid/templates/bom-cell-template.component";
 
 @Injectable()
 export class BomListGridColumnDefinition {
@@ -13,6 +19,10 @@ export class BomListGridColumnDefinition {
     sortOrder: 'asc',
     minWidth: 100,
     cssClass: 'read-only-cell',
+    customCellTemplate: {
+      templateName: 'bomTemplate',
+      component: BomCellTemplateComponent
+    },
   });
 
   bomDescription = createColumnOptions({
@@ -60,6 +70,10 @@ export class BomListGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.projectName'),
     dataField: 'projectName',
     cssClass: 'read-only-cell',
+    customCellTemplate: {
+      templateName: 'projectNameTemplate',
+      component: OrderProjectNameCellTemplateComponent
+    },
   });
 
   dateCreated = createColumnOptions({
