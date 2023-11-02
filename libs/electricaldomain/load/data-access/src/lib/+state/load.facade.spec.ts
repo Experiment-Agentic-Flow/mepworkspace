@@ -29,17 +29,17 @@ describe('LoadFacade', () => {
   describe('used in NgModule', () => {
     beforeEach(() => {
       @NgModule({
-        imports: [StoreModule.forFeature(LOAD_FEATURE_KEY, loadReducer), 
-                  EffectsModule.forFeature([LoadEffects]),
-                  HttpClientModule,],
+        imports: [StoreModule.forFeature(LOAD_FEATURE_KEY, loadReducer),
+        EffectsModule.forFeature([LoadEffects]),
+          HttpClientModule,],
         providers: [LoadFacade],
       })
-      class CustomFeatureModule {}
+      class CustomFeatureModule { }
 
       @NgModule({
         imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule, HttpClientModule],
       })
-      class RootModule {}
+      class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.inject(Store);
@@ -50,8 +50,8 @@ describe('LoadFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allLoad$);
-      let isLoaded = await readFirst(facade.loaded$);
+      //let list = await readFirst(facade.allLoad$);
+      let isLoaded = await readFirst(facade.fetchedLoad$);
 
       // expect(list.length).toBe(0);
       // expect(isLoaded).toBe(false);

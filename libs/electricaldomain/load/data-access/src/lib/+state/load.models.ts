@@ -3,8 +3,8 @@
  */
 import { BooleanOptions, NumberOptions, SelectionOptions, Phase, RegulatoryAuthority } from "../../../../../common/data-access/src/lib/common.models";
 export interface LoadEntity {
-  options? : LoadOptions|null;
-  currentState? : ViewLoad | null; 
+  options?: LoadOptions | null;
+  currentState?: ViewLoad | null;
   loadId?: string; // Primary ID
   projectId?: string;
   name?: string;
@@ -12,17 +12,17 @@ export interface LoadEntity {
   applyErrors?: Array<string>
 }
 
-export interface LoadOptions{
+export interface LoadOptions {
   // Loading : LoadingEntity
 }
 
-export interface ViewLoad{
+export interface ViewLoad {
   id: string | number;
   name: string;
   discriminator?: string;
   description?: string;
   phase?: Phase;
-  hasNeutral : boolean;
+  hasNeutral: boolean;
 }
 
 // export interface LoadingEntity {

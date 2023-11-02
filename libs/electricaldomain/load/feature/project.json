@@ -3,7 +3,10 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/electricaldomain/load/feature/src",
   "prefix": "hcworkspace",
-  "tags": ["scope:electricaldomain", "type:feature"],
+  "tags": [
+    "scope:electricaldomain",
+    "type:feature"
+  ],
   "projectType": "library",
   "targets": {}
 }

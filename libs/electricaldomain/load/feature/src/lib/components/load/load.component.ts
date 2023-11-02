@@ -15,7 +15,7 @@ defineCustomElements();
   selector: 'mep-load',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule , MatDividerModule , MatSidenavModule , MatListModule, RouterModule , MatToolbarModule],
+  imports: [CommonModule, MatDividerModule, MatSidenavModule, MatListModule, RouterModule, MatToolbarModule],
   templateUrl: './load.component.html',
   styleUrls: ['./load.component.scss'],
   providers: [{ provide: LoadFacade }]
@@ -25,18 +25,18 @@ defineCustomElements();
 export class LoadComponent implements OnInit {
   public loadId: string;
   public projectId: string;
-  isLoaded$ : Observable<boolean>;
+  isLoaded$: Observable<boolean>;
   load: ViewLoad;
   loadEntity: LoadEntity;
 
-  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>, private route:ActivatedRoute, private readonly router: Router) {
+  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>, private route: ActivatedRoute, private readonly router: Router) {
     this.loadId = route.snapshot.paramMap.get('loadId') ?? '';
-    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';    
+    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
     this.load = {} as ViewLoad;
     this.loadEntity = {} as LoadEntity;
   }
-  
+
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -48,18 +48,18 @@ export class LoadComponent implements OnInit {
     });
   }
   initializeLoad(prjId: string, ldId: string): void {
-    this.store.dispatch(getLoadOptions({projectId: prjId, loadId: ldId}));
-    this.loadFacade.fetchedLoad$.pipe().subscribe((load=> {
+    this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
+    this.loadFacade.fetchedLoad$.pipe().subscribe((load => {
       console.log('%cIn onFetchedLoad$.pipe()', 'background: black; color: LightGreen');
-      if(load !== null && load !== undefined){
+      if (load !== null && load !== undefined) {
         this.load = load;
       }
     }));
-    
+
   }
 
   saveLoad(projectId: string, loadId: string, load: ViewLoad): void {
-    this.store.dispatch(updateLoad({projectId: projectId, loadId: loadId, viewLoad: load}));
+    this.store.dispatch(updateLoad({ projectId: projectId, loadId: loadId, viewLoad: load }));
     console.log(load);
   }
 }

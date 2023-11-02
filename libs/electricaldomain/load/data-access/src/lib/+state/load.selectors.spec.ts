@@ -11,7 +11,7 @@ describe('Load Selectors', () => {
   //     name: name || `name-${id}`,
   //   } as LoadEntity);
 
-   let state: LoadPartialState;
+  let state: LoadPartialState;
 
   beforeEach(() => {
     state = {
@@ -41,16 +41,15 @@ describe('Load Selectors', () => {
   //     expect(selId).toBe('PRODUCT-BBB');
   //   });
 
-    // it('selectLoadLoaded() should return the current "loaded" status', () => {
-    //   const result = LoadSelectors.selectLoadLoaded(state);
+  // it('selectLoadLoaded() should return the current "loaded" status', () => {
+  //   const result = LoadSelectors.selectLoadLoaded(state);
 
-    //   expect(result).toBe(true);
-    // });
+  //   expect(result).toBe(true);
+  // });
 
-    // it('selectLoadError() should return the current "error" state', () => {
-    //   const result = LoadSelectors.selectLoadError(state);
+  // it('selectLoadError() should return the current "error" state', () => {
+  //   const result = LoadSelectors.selectLoadError(state);
 
-    //   expect(result).toBe(ERROR_MSG);
-    // });
-  });
-
+  //   expect(result).toBe(ERROR_MSG);
+  // });
+});
