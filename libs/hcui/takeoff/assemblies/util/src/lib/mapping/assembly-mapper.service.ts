@@ -42,7 +42,6 @@ export class AssemblyMapperService {
       size: assemblyItemContent.size,
       totalQuantity: 0,
       unitPrice: assemblyItemContent.unitPrice,
-      labor: assemblyItemContent.labor,
     };
 
     return item;
@@ -71,7 +70,6 @@ export class AssemblyMapperService {
       size: lineItem.sizeString,
       totalQuantity: 0,
       unitPrice: lineItem.unitPrice,
-      labor: lineItem.labor,
     };
 
     return assemblyItem;
@@ -87,7 +85,7 @@ export class AssemblyMapperService {
       itemDescription: assemblyItem.itemDescription,
       itemId: assemblyItem.itemId,
       itemType: assemblyItem.itemType,
-      labor: assemblyItem.labor,
+      labor: assemblyItem.laborHours,
       laborQuantity: assemblyItem.laborQuantity,
       manufacturer: assemblyItem.manufacturer,
       material: assemblyItem.material,
@@ -162,7 +160,6 @@ export class AssemblyMapperService {
       size: item.sizeString,
       totalQuantity: totalQuantity, //??? Gets calculated in the panel, but should it be stored for when it is shown in the summary sheet?
       unitPrice: item.unitPrice,
-      labor: item.labor,
     } as AssemblyItem;
   }
 
