@@ -15,13 +15,9 @@ namespace ecui_e2e.Pages.CostLibraries
 
     private IReadOnlyCollection<IWebElement> _costLibraryCardNames => WebDriver.FindElements(_byCostLibraryCardNames);
 
-    // IWebElement
-
-    private IWebElement _addCostLibraryButton => WebDriver.FindElement(_byAddCostLibraryButton);
-
     public void WaitUntilAddCostLibraryButtonIsVisible() => ActionsHelper.IsElementVisible(_byAddCostLibraryButton);
 
-    public void ClickAddCostLibraryButton() => ActionsHelper.Click(_addCostLibraryButton);
+    public void ClickAddCostLibraryButton() => ActionsHelper.Click(_byAddCostLibraryButton);
 
     public List<string> GetListOfCostLibraries() => ActionsHelper.ReturnTextFromWebElementsCollection(_byCostLibraryCardNames);
 
