@@ -52,42 +52,6 @@ export class TakeoffItemGridConfig {
     return this.columnDefinitions.getDefaultColumnDefinitions(column, column);
   }
 
-  // getValues(itemType: string) {
-  //   switch (itemType) {
-  //     case QuantityTakeoffItemType.other:
-  //       return this.other;
-  //     case QuantityTakeoffItemType.beam:
-  //       return this.beam;
-  //     case QuantityTakeoffItemType.column:
-  //       return this.column;
-  //     case QuantityTakeoffItemType.curtainWall:
-  //       return this.curtainWall;
-  //     case QuantityTakeoffItemType.door:
-  //       return this.door;
-  //     case QuantityTakeoffItemType.objectType:
-  //       return this.object;
-  //     case QuantityTakeoffItemType.opening:
-  //       return this.opening;
-  //     case QuantityTakeoffItemType.railing:
-  //       return this.railing;
-  //     case QuantityTakeoffItemType.rebar:
-  //       return this.rebar;
-  //     case QuantityTakeoffItemType.roof:
-  //       return this.roof;
-  //     case QuantityTakeoffItemType.room:
-  //       return this.room;
-  //     case QuantityTakeoffItemType.slab:
-  //       return this.slab;
-  //     case QuantityTakeoffItemType.stair:
-  //       return this.stair;
-  //     case QuantityTakeoffItemType.surface:
-  //       return this.surface;
-  //     case QuantityTakeoffItemType.wall:
-  //       return this.wall;
-  //     case QuantityTakeoffItemType.window:
-  //       return this.window;
-  //   }
-  // }
 }
 
 

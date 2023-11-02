@@ -74,7 +74,7 @@ export class ItemTypesQuantitiesMapping {
         ColumnNames.perimeter,
         ColumnNames.elementSurfaceArea,
     ];
-    object = [ColumnNames.count];
+    objectType = [ColumnNames.count];
     opening = [
         ColumnNames.count,
         ColumnNames.width,
