@@ -152,7 +152,8 @@ export class AssemblyTakeoffEffects {
           // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
           isAssembly: true,
-          annotationGroupId: assemblyTakeoff.annotationGroupId
+          annotationGroupId: assemblyTakeoff.annotationGroupId,
+          id: assemblyTakeoff.estimateLineItemId
         };
         
         return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
