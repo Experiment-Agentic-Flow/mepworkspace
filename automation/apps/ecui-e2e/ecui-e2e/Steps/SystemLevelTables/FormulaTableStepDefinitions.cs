@@ -175,7 +175,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
     {
       _formula.FormulaDefinition = variableName;
       _formulaCardPage.DefineTheFormula(variableName);
-      _actionsHelper.HitTabKey();
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
 
     [When(@"the cost library admin deletes the recently added variable")]
