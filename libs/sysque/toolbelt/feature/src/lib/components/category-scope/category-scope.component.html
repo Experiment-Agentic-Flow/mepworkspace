@@ -1,5 +1,5 @@
 <div class="category-container">
-    <div class="category-opt">
+    <div *ngIf="!addFittingMode" class="category-opt" >
         <dx-select-box
         width="185px"
         [items]="categoryList"

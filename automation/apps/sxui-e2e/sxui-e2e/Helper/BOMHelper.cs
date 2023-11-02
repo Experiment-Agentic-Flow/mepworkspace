@@ -29,12 +29,7 @@ namespace sxui_e2e.Helper
 
     public void CreateBOM(BOMCreation bOMFields)
     {
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
-      _projectDetailPage.WaitUntilBOMCountIsVisible();
-      _projectDetailPage.ClickBOMCard();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _bOMListPage.ClickCreateNewBOMButton();
+      _projectDetailPage.ClickCreateNewBOMButton();
       _bOMListPage.WaitUntilCreateBOMPopUpVisible();
       _bOMListPage.EnterBOMName(_scenarioContext.ScenarioInfo.Title);
       _bOMListPage.EnterBOMFormat(bOMFields.Format);

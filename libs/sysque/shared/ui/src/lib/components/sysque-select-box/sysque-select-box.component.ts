@@ -10,10 +10,12 @@ export class SysqueSelectBoxComponent{
   @Input() disabled: boolean;
   @Input() key:string | null;
   @Input() showClearButton:boolean;
-  @Input() placeholder:string
-  @Input() width:string
-  @Input() height:string
+  @Input() placeholder:string;
+  @Input() width:string;
+  @Input!() cssClass:string="";
+  @Input() height:string;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+
   value: string;
   
   onValueChanged($event: any){
