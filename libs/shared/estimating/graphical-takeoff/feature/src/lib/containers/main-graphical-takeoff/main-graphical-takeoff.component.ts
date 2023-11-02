@@ -52,6 +52,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   ActiveCanvasService,
+  CanvasDataSaveOptions,
   CanvasManager,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
@@ -163,7 +164,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isIsoQuantityHandled = true;
   previousAnnotationQuantity = 0;
   isIsometric = false;
-  quantityEventData;
+  quantityEventData: {
+    options: CanvasDataSaveOptions;
+    objects: (UngroupedAnnotation & { rawShape: string })[];
+    groupCount: { countedLength: number; countedCount: number };
+  };
   canRotate = true;
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
@@ -1350,10 +1355,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private dataHandlerOptions: DataHandlerOptions = {
     saveNewIsometricCallback: (data) => {
       this.quantityEventData = data;
-      if (!this.quantityEventData.options.isNew) {
-        this.previousAnnotationQuantity = data.objects[1].totalIsoLength;
+      if (this.quantityEventData.options.isNew) {
+        this.previousAnnotationQuantity = 0;        
       } else {
-        this.previousAnnotationQuantity = 0;
+        this.previousAnnotationQuantity = data.objects[1].totalIsoLength;
       }
       this.toggleQuantityPopup(true);
     },
@@ -1382,19 +1387,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onQuantityCanceled() {
     if (!this.isIsoQuantityHandled) {
-      const existingGroup = this.annotationGroups.find((g) => g.id === this.quantityEventData.objects[0].groupId);
-      //this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
-      // this.annotationsFacade.currentAnnotation$.pipe(take(1)).subscribe((currentAnnotationGroup) => {
-      //   const annotationsToDeleteFromCanvas = this.quantityEventData.objects.filter((annotation) => {
-      //     return currentAnnotationGroup?.annotations?.splice(existingGroup.annotations.length - 1)
-      //   });
-      const allObjects = this.quantityEventData.objects;      
-      const allLentgth = this.quantityEventData.objects.length;
-        const annotationsToDeleteFromCanvas = this.quantityEventData.objects.splice(existingGroup.annotations.length , allLentgth - existingGroup.annotations.length )
-        annotationsToDeleteFromCanvas.
-        this.canvasManager.deleteObjectsFromCanvas(annotationsToDeleteFromCanvas);
-      // });
-      //this.canvasManager.cancelRun(false);
+      this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
       this.toggleQuantityPopup(false);
     }
   }

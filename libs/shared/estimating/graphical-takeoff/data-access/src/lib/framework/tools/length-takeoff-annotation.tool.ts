@@ -561,9 +561,10 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     this.checkedDetailScale = true;
 
     this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
-    if(!ActiveCanvas.isIsoMode) {
-    const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
-    this.decoration.attach(this.lineInProgress, lengthText, false);
+    
+    if (!ActiveCanvas.isIsoMode) {
+      const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
+      this.decoration.attach(this.lineInProgress, lengthText, false);
     }
     this.lines.push(this.lineInProgress);
     this.canvas.add(this.lineInProgress);
