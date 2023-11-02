@@ -6,6 +6,9 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "liveCount-e2e", "apps\liveCount-e2e\liveCount-e2e\liveCount-e2e.csproj", "{1453F6E6-FEC9-424F-A1DA-05C4794C3E71}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "hcui-e2e", "apps\hcui-e2e\hcui-e2e\hcui-e2e.csproj", "{F06E3CF6-0E81-4836-A66A-44EA303EA980}"
+	ProjectSection(ProjectDependencies) = postProject
+		{9C54F7D7-BCCE-4ED5-B001-5344C4734511} = {9C54F7D7-BCCE-4ED5-B001-5344C4734511}
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "apps", "apps", "{8A6E7A14-DBFF-4858-9B9A-C0A1EC59ED11}"
 EndProject
@@ -49,7 +52,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.suppliers", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.quantityTakeoff", "shared\MEP.automation.quantityTakeoff\MEP.automation.quantityTakeoff.csproj", "{382DFDD6-73C0-4DE5-AA6F-43C14BE97BFD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MEP.automation.assemblyLibrary", "shared\MEP.automation.assemblyLibrary\MEP.automation.assemblyLibrary.csproj", "{9C54F7D7-BCCE-4ED5-B001-5344C4734511}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.assemblyLibrary", "shared\MEP.automation.assemblyLibrary\MEP.automation.assemblyLibrary.csproj", "{9C54F7D7-BCCE-4ED5-B001-5344C4734511}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

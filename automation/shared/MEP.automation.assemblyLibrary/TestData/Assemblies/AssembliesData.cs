@@ -6,6 +6,7 @@ namespace MEP.automation.assemblyLibrary.TestData.AssembliesData
   {
     public string assemblyName { get; set; }
     public string assemblyNameEdited { get; set; }
+    public string assemblyNameHCUI { get; set; }
     public string catalogNumber { get; set; }
     public string folderName { get; set; }
     public string folderNameEdited { get; set; }
@@ -28,6 +29,7 @@ namespace MEP.automation.assemblyLibrary.TestData.AssembliesData
     {
       assemblyName = "AssemblyNameBDDCreated" + "_" + DateTime.Now.ToString("yyyyMMdd");
       assemblyNameEdited = "AssemblyNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMdd");
+      assemblyNameHCUI = "AssemblyNameHCUI";
       folderName = "FolderNameBDDAdd" + "_" + DateTime.Now.ToString("yyyyMMdd");
       folderNameEdited = "FolderNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMdd");
       folderNameTop = "FolderNameBDDAddTop" + "_" + DateTime.Now.ToString("yyyyMMdd");
