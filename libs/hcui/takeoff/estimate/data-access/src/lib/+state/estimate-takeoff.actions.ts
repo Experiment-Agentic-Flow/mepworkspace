@@ -180,7 +180,9 @@ const estimateTakeoffActions = union({
   replaceEstimateLineItem,
   replaceEstimateLineItemSuccess,
   setIsLineItemDescriptionUniqueError,
-  updateLineItemQuantities
+  updateLineItemQuantities,
+  editAssembly,
+  editAssemblySuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

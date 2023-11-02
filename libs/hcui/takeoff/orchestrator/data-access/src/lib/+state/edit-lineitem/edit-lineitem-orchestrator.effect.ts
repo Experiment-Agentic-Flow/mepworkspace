@@ -85,14 +85,12 @@ export class EditLineItemOrchestratorEffects {
     )
   );
 
-  takeoffSuccess$ = createEffect(() =>
+  editEstimateLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        TakeoffOrchestratorAction.takeoffCreated,
-        EstimateTakeoffAction.createLineItemSuccess,
-        EstimateTakeoffAction.createAssemblySuccess
+        EstimateTakeoffAction.editAssemblySuccess
       ),
-      map(() => CoreTakeoffAction.takeoffCommitSuccess())
+      map(() => CoreTakeoffAction.takeoffEditSuccess())
     )
   );
 
