@@ -13,8 +13,8 @@ export class SelectCategoryComponent implements OnInit {
   key= "name";
   showClearButton= false;
   placeholder="Categories";
-  width="350px";
-  height="32px";
+  width="305px";
+  height="30px";
   className= "select-category-box"
 
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();

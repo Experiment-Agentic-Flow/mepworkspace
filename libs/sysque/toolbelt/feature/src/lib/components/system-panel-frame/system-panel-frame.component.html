@@ -1,5 +1,6 @@
-<div class="s-panel-frame">
-  <div style="display: flex">
+<div [ngClass]="{'s-panel-frame': true, 
+                'addFitting-mode': addFittingMode?true:false}">
+  <div style="display: flex; height: 30px;">
     <hcworkspace-select-system (valueChanged)="onValueChanged($event)"></hcworkspace-select-system>
     <div class="group-btn">
       <modus-button button-style="borderless">
@@ -8,7 +9,7 @@
     </div>
   </div>
 
-  <div style="display: flex" *ngIf="addFittingMode">
+  <div style="display: flex;height: 30px;" *ngIf="addFittingMode">
     <hcworkspace-select-category (valueChanged)="onValueChanged($event)"></hcworkspace-select-category>
     <div class="group-btn">
       <modus-button button-style="borderless">
@@ -19,7 +20,10 @@
 
   <modus-checkbox *ngIf="!addFittingMode" class="modus-checkbox-r" checked label="Hanger Needed?" ></modus-checkbox>
 
-  <hcworkspace-panel-system *ngIf="isPanelSystem && !addFittingMode" [checkBoxConfigs]="checkBoxConfigs"></hcworkspace-panel-system>
+  <hcworkspace-panel-system 
+      *ngIf="isPanelSystem && !addFittingMode" 
+      [checkBoxConfigs]="checkBoxConfigs" 
+      ></hcworkspace-panel-system>
 
 
   <hcworkspace-cable-tray-system *ngIf="!isPanelSystem && !addFittingMode" [addFittingMode]="addFittingMode"></hcworkspace-cable-tray-system>
