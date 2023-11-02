@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { setAddFittingModeAction } from '../../+state/toolbelt.actions';
+import { sendPopupRoutingAction, setAddFittingModeAction } from '../../+state/toolbelt.actions';
 import { Store } from '@ngrx/store';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
   selector: 'hcworkspace-add-fitting-btn',
@@ -13,5 +14,6 @@ export class AddFittingBtnComponent {
   
   setAddFittingMode(){
     this.store.dispatch(setAddFittingModeAction({mode: true}))
+    this.store.dispatch(sendPopupRoutingAction({ route:  GlobalConstants.ADD_FITTING_DIALOG}));
   }
 }

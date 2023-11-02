@@ -33,7 +33,7 @@ describe('ImportScheduleDialog', () => {
     expect(sysquePopupConfig.dragEnabled).toEqual(true);
     expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(493);
-    expect(sysquePopupConfig.height).toEqual(298);
+    expect(sysquePopupConfig.height).toEqual(282);
     expect(sysquePopupConfig.componentTitle).toEqual('Import Schedule');
     expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
     expect(sysquePopupConfig.showCloseButton).toEqual(true);

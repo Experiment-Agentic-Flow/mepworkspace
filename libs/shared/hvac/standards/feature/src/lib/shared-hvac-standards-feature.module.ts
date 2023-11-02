@@ -1,14 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
     providers: [
         DatePipe,
         {
             provide: TRANSLOCO_SCOPE,
-            useValue: { scope: featureScopeName, loader: featureScopeLoader },
+            useFactory: featureScopeFactory,
             multi: true,
         }
     ],

@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,30 +9,30 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
+    #region // By Locators
+
+    private By _byCostLabels = By.CssSelector("span[id*=':COSTLABEL']");
     private By _byProductivity = By.CssSelector("input[id*=':conversionByUnit']");
     private By _byRate = By.CssSelector("input[id*=':rate']");
     private By _byUnitCost = By.CssSelector("input[id*=':unitCost']");
-    private By _byCostLabels = By.CssSelector("span[id*=':COSTLABEL']");
+    #endregion // By Locators
 
-    // IReadOnlyCollection<IWebElement> elements
-
-    private IReadOnlyCollection<IWebElement> _productivity => WebDriver.FindElements(_byProductivity);
-    private IReadOnlyCollection<IWebElement> _rate => WebDriver.FindElements(_byRate);
-    private IReadOnlyCollection<IWebElement> _unitCost => WebDriver.FindElements(_byUnitCost);
-    private IReadOnlyCollection<IWebElement> _costLabels => WebDriver.FindElements(_byCostLabels);
-
-    // Methods
+    #region // Methods
 
     public void EnterProductivity(int index, double value)
     {
       WaitHelper.WaitUntilElementIsVisible(_byProductivity);
-      ActionsHelper.SendKeys(_productivity.ElementAt(index), value.ToString());
+      ActionsHelper.SendKeys(_byProductivity, value.ToString(), index);
     }
+
+    public void EnterRate(int index, double value) => ActionsHelper.SendKeys(_byRate, value.ToString(), index);
+
+    public string GetCostTypeLabel(int index) => ActionsHelper.ReturnText(_byCostLabels, index);
 
     public double GetProductivity(int index)
     {
       double productivity;
-      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out productivity))
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_byUnitCost, "title", index), out productivity))
       {
         return productivity;
       }
@@ -46,13 +41,10 @@ namespace ecui_e2e.Pages.Common
         return 0;
       }
     }
-
-    public void EnterRate(int index, double value) => ActionsHelper.SendKeys(_rate.ElementAt(index), value.ToString());
-
     public double GetRate(int index)
     {
       double rate;
-      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out rate))
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_byUnitCost, "title", index), out rate))
       {
         return rate;
       }
@@ -65,7 +57,7 @@ namespace ecui_e2e.Pages.Common
     public double GetUnitCost(int index)
     {
       double unitCost;
-      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out unitCost))
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_byUnitCost, "title", index), out unitCost))
       {
         return unitCost;
       }
@@ -74,7 +66,6 @@ namespace ecui_e2e.Pages.Common
         return 0;
       }
     }
-
-    public string GetCostTypeLabel(int index) => ActionsHelper.ReturnText(_costLabels.ElementAt(index), _byCostLabels);
+    #endregion // Methods
   }
 }

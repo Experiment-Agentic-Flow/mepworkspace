@@ -8,7 +8,7 @@ import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -69,10 +69,9 @@ describe('TakeoffContainerComponent', () => {
       activeDrawingId$: EMPTY,
       currentAnnotation$: EMPTY,
       currentAnnotationLinkedQty$: EMPTY,
-      loadAnnotationsForDrawing: jasmine.createSpy(),
-      saveAnnotationGroups: jasmine.createSpy(),
-      deleteAnnotationGroupsByQuantityTakeoffIds: jasmine.createSpy(),
+      loadAnnotationsForDrawing: () => {},
     });
+    spyOnAllFunctions(stateService);
 
     let guidIndex = 0;
     spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` } as Guid));
@@ -183,9 +182,7 @@ describe('TakeoffContainerComponent', () => {
         component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: annotationGroup });
 
         expect(updateTakeoffWithAreaAnnotationSpy).toHaveBeenCalledWith(annotationGroup);
-        expect(stateService.saveAnnotationGroups).toHaveBeenCalledWith([
-          { annotationGroup, crudOperation: CrudOperation.save, actionType: null },
-        ]);
+        expect(quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
         expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
         expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(ColumnNames.perimeter);
       });
@@ -426,7 +423,7 @@ describe('TakeoffContainerComponent', () => {
     });
   });
 
-  it('should delete annotation group by quantity takeoff item id if the quantities are resolved with annotation', () => {
+  it('should reload annotations for drawing to remove the unsaved annotations', () => {
     const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
     quantityTakeoffFacade.quantityTakeoffStarted$ = of(<any>{ id: 'ei-1' });
     quantityTakeoffFacade.quantityTakeoffCancelled$ = of(<any>{ id: '1' });
@@ -438,7 +435,7 @@ describe('TakeoffContainerComponent', () => {
     component.quantitiesResolvedWithAnnotation = true;
     fixture.detectChanges();
 
-    expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).toHaveBeenCalledWith(['1']);
+    expect(stateService.loadAnnotationsForDrawing).toHaveBeenCalled();
   });
 
   it('should set show3D on toggle', () => {
