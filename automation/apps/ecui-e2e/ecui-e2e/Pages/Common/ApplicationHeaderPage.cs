@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,10 +9,18 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
+    #region // By Locators
+
     private By _byHeaderTitle = By.CssSelector("div[id='title-header-text']");
+
+    #endregion // By Locators
+
+    #region // Methods
 
     public string GetHeaderTitle() => ActionsHelper.ReturnText(_byHeaderTitle);
 
     public bool HasHeaderTitle() => ActionsHelper.IsElementVisible(_byHeaderTitle);
+
+    #endregion // Methods
   }
 }

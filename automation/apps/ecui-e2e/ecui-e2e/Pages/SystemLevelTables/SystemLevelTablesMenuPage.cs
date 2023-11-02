@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.SystemLevelTables
 {
@@ -14,27 +9,25 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
     }
 
+    #region // By Locators
+
     private By _byExpandCollapseIcon = By.Id("grid-icon-button");
     private By _byWbsRows = By.CssSelector("div[class*='system-table-row']");
-    private By _byNewTablebutton => By.Id("system-new-tableButton");
     private By _byWorkBreakdownStructuresOption = By.Id("bsdropdown-noroute-item-Work Breakdown Structures (WBS)");
+    private By _byNewTablebutton => By.Id("system-new-tableButton");
 
+    #endregion // By Locators
 
-    // IReadOnlyCollection<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> _expandCollapseIcon => WebDriver.FindElements(By.Id("grid-icon-button"));
-    // private IReadOnlyCollection<IWebElement> _wbsRows => WebDriver.FindElements(By.CssSelector("div[class*='system-table-row']"));
-
-    // Methods
+    #region // Methods
 
     public void ClickNewTableButton() => ActionsHelper.Click(_byNewTablebutton);
 
-    public void ClickWorkBreakDownStructuresOption() => ActionsHelper.Click(_byWorkBreakdownStructuresOption));
-
-    public void GoToWBSCreationWizardFromLibrariesPage()
+    public void ClickWBSRecordByIndex(int index)
     {
-      ClickNewTableButton();
-      ClickWorkBreakDownStructuresOption();
+      ActionsHelper.Click(_byWbsRows, index);
     }
+
+    public void ClickWorkBreakDownStructuresOption() => ActionsHelper.Click(_byWorkBreakdownStructuresOption);
 
     public void ExpandWBSMenu()
     {
@@ -50,9 +43,12 @@ namespace ecui_e2e.Pages.SystemLevelTables
       return ActionsHelper.ReturnCount(_byWbsRows);
     }
 
-    public void ClickWBSRecordByIndex(int index)
+    public void GoToWBSCreationWizardFromLibrariesPage()
     {
-      ActionsHelper.Click(_byWbsRows, index);
+      ClickNewTableButton();
+      ClickWorkBreakDownStructuresOption();
     }
+
+    #endregion // Methods
   }
 }

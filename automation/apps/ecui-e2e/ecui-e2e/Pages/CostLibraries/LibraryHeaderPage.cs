@@ -1,11 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.CostLibraries
 {
@@ -15,18 +10,16 @@ namespace ecui_e2e.Pages.CostLibraries
     {
     }
 
-    private By _byWBSChipText = By.CssSelector("div[id*='panelWbsTypes-'] div[id*='-text']");
+    #region // By Locators
+
+    private By _byAddWBSButton = By.Id("panelWbsTypesAddButton");
     private By _byAddWBSEditor = By.Id("panelWbsTypes-editor");
     private By _byItemsRadioButton = By.Id("itemsRadioButton");
-    private By _byAddWBSButton = By.Id("panelWbsTypesAddButton");
+    private By _byWBSChipText = By.CssSelector("div[id*='panelWbsTypes-'] div[id*='-text']");
 
-    private IWebElement _addWBSEditor => WebDriver.FindElement(_byAddWBSEditor);
+    #endregion // By Locators
 
-    public bool IsItemsRadioButtonSelected() => ActionsHelper.ReturnIsElementSelected(_byItemsRadioButton);
-
-    public void ClickItemsRadioButton() => ActionsHelper.Click(_byItemsRadioButton);
-
-    public void ClickAddWBSButton() => ActionsHelper.Click(_byAddWBSButton);
+    #region // Methods
 
     public void AddWBS(string wbsHierarchyName)
     {
@@ -35,6 +28,14 @@ namespace ecui_e2e.Pages.CostLibraries
       WebDriver.SwitchTo().ActiveElement().SendKeys(wbsHierarchyName + Keys.Enter);
     }
 
+    public void ClickAddWBSButton() => ActionsHelper.Click(_byAddWBSButton);
+
+    public void ClickItemsRadioButton() => ActionsHelper.Click(_byItemsRadioButton);
+
     public List<string> GetWBSChipTexts() => ActionsHelper.ReturnTextFromWebElementsCollection(_byWBSChipText);
+
+    public bool IsItemsRadioButtonSelected() => ActionsHelper.ReturnIsElementSelected(_byItemsRadioButton);
+
+    #endregion // Methods
   }
 }

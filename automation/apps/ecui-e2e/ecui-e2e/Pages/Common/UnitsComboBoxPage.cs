@@ -1,11 +1,5 @@
-using ecui_e2e.Helper.SystemLevelTables;
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -15,18 +9,26 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
+    #region // By Locators
+
     private By _byUnitComboInputs = By.CssSelector("input[id*='unit' i]");
+
+    #endregion // By Locators
+
+    #region // Methods
 
     public void ClickUnitComboInput(int unitComboIndex) => ActionsHelper.Click(_byUnitComboInputs, unitComboIndex);
 
+    public string GetUnitByIndex(int index) => ActionsHelper.ReturnText(_byUnitComboInputs, index);
+
     public void SelectAUnit(int unitComboIndex, string unitName)
     {
-      ActionsHelper.Click(_byUnitComboInputs);
-      ActionsHelper.Clear(_byUnitComboInputs);
-      ActionsHelper.SendKeys(_byUnitComboInputs, unitName);
+      ActionsHelper.Click(_byUnitComboInputs, unitComboIndex);
+      WebDriver.SwitchTo().ActiveElement().Clear();
+      ActionsHelper.SendKeys(_byUnitComboInputs, unitName, unitComboIndex);
       WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
 
-    public string GetUnitByIndex(int index) => ActionsHelper.ReturnText(_byUnitComboInputs, index);
+    #endregion // Methods
   }
 }

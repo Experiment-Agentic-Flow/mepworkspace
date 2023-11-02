@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Estimates
 {
@@ -14,9 +9,16 @@ namespace ecui_e2e.Pages.Estimates
     {
     }
 
+    #region // By Locators
+
     private By _byCreateEstimateButton = By.Id("add-estimate");
 
-    // Methods
+    #endregion // By Locators
+
+    #region // Methods
+
     public void ClickCreateEstimateButton() => ActionsHelper.Click(_byCreateEstimateButton);
+
+    #endregion // Methods
   }
 }

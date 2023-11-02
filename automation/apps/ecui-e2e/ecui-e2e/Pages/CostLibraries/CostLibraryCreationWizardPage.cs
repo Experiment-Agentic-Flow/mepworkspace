@@ -14,9 +14,12 @@ namespace ecui_e2e.Pages.CostLibraries
     {
     }
 
+    #region // By Locators
     private By _byCostLibraryName = By.CssSelector("input[id='name']");
-
     private By _byCreateButton => By.Id("createButton");
+    #endregion // By Locators
+
+    #region // Methods
 
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
 
@@ -37,5 +40,6 @@ namespace ecui_e2e.Pages.CostLibraries
     {
       WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byCostLibraryName, "title", "");
     }
+    #endregion // Methods
   }
 }

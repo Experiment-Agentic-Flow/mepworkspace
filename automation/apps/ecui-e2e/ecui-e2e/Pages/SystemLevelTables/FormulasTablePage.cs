@@ -14,15 +14,14 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
     }
 
+    #region // By Locators
     private By _byFormulaNames = By.CssSelector("div[id*='name']");
     private By _byMoreButton = By.CssSelector("button[id*='more']");
-    private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
     private By _byFormulaRows = By.CssSelector("div[class='row align-items-center w-100 formula-rows pl-2 pr-2']");
-    private By _byMoreEdit = By.Id("bsdropdown-noroute-item-Edit");
     private By _byAddButton = By.Id("add-itemButton");
+    #endregion // By Locators
 
-    private IReadOnlyCollection<IWebElement> _formulaNames => WebDriver.FindElements(_byFormulaNames);
-
+    #region // Methods
     public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
     public List<string> GetListOfFormulas() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byFormulaNames, "title");
     public void WaitUntilVisibilityOfAllFormulaNames() => WaitHelper.WaitUntilVisibilityOfAllElementsLocatedBy(_byFormulaNames);
@@ -55,5 +54,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
     public void WaitUntilFormulaRowCountChanges(int countBeforeTheChangeWasMade) => WaitHelper.WaitUntilCountChanges(_byFormulaRows, countBeforeTheChangeWasMade);
     public void ClickFormulaRowByIndex(int index) => ActionsHelper.Click(_byFormulaNames, index);
+
+    #endregion // Methods
   }
 }
