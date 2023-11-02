@@ -8,12 +8,54 @@ import { By } from '@angular/platform-browser';
 import { MepDynamicFormComponent } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
+import { FieldsService } from '../../services/fields.service';
 
 
 describe('HvacTakeoffDimensionsComponent', () => {
   const stateServiceStub = MockService(TakeoffHvacFeatureStateServiceInterface, {
     featureHvacDynamicForms$: EMPTY
   });
+
+  const fieldsServiceStub = {
+    getFields() {
+      return [
+        {
+          fieldGroupClassName: 'field-group',
+          fieldGroup: [
+            {
+              key: 'w1',
+              type: 'customNumberInput', //custom input type uses the custom wrapper, this is configured in the SharedUserInterfaceMepDynamicFormModule
+              defaultValue: 10,
+              props: {
+                required: true,
+                id: 'w1',
+                label: 'W1',
+                min: 1,
+                max: 10000,
+                maxIntegerDigits: 5,
+                numberFormat: '#,##0.##',
+              },
+            },
+            {
+              key: 'h1',
+              type: 'customNumberInput',
+              defaultValue: 20,
+              props: {
+                required: true,
+                id: 'h1',
+                label: 'H1',
+                min: 1,
+                max: 10000,
+                maxIntegerDigits: 5,
+                numberFormat: '#,##0.##',
+              },
+            },
+          ],
+        }
+      ]
+    }
+  };
+
 
   const formBuilder = new FormBuilder();
 
@@ -29,9 +71,11 @@ describe('HvacTakeoffDimensionsComponent', () => {
       providers: [
         { provide: TakeoffHvacFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: FieldsService, useFactory: () => fieldsServiceStub },
       ],
     }).compileComponents();
   }));
+  
 
   it('should create', () => {
     const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
@@ -94,6 +138,15 @@ describe('HvacTakeoffDimensionsComponent', () => {
       fixture.detectChanges();     
 
       expect(component.takeoffForm.setControl).toHaveBeenCalledWith('dimensions', component.dimensionsForm);
+    });
+
+    it('should set dynamic forms fields from the field service ', () => {
+      const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();     
+
+      expect(component.dynamicFormfields.length).toEqual(4);
     });
   });
 

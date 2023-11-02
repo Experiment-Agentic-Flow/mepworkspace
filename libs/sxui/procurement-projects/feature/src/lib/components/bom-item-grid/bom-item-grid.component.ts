@@ -6,6 +6,7 @@ import {
   BomItemDeleteModalEnum,
   BomLineResponse,
   BomModel,
+  CrossReference,
   SourceEnum,
   UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
@@ -269,11 +270,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     let bomLines = [];
 
     results.forEach((result) => {
+
+      let upcCrossRerence = this.findCrossReference(result.references, SourceEnum.UpcCode);
+
       let bomLine = {
         bomId: result.bomId,
         catalogNumber: this.findIdentifierBySource(result.references, SourceEnum.CatalogNumber),
-        componentId: this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
-        catalog: result.catalog,
+        componentId: upcCrossRerence ? upcCrossRerence.identifier : this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
+        catalog: upcCrossRerence ? upcCrossRerence.source.toUpperCase() : result.catalog,
         description: result.product.description,
         id: result.id,
         lastUpdatedDate: result.lastUpdatedDate,
@@ -301,6 +305,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private findIdentifierBySource(references, sourceEnum) {
     return references.find((reference) => reference.source.toLowerCase() === sourceEnum.toLowerCase())?.identifier;
+  }
+
+  private findCrossReference(references, sourceEnum): CrossReference{
+    return references.find((references) => references.source.toLowerCase() === sourceEnum.toLowerCase());
   }
 
   private onRowUpdating = (event: any) => {
