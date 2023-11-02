@@ -14,7 +14,7 @@ export class AddFittingsDialog implements PopupDialog {
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
         sysquePopupConfig.width = 1227;
-        sysquePopupConfig.height = 950;
+        sysquePopupConfig.height = 850;
         sysquePopupConfig.componentTitle = "Add Fittings";
         sysquePopupConfig.hideOnOutsideClick = false;
         sysquePopupConfig.showCloseButton = true;
