@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,29 +9,34 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
-    private By _byMemoImageTabHeader = By.CssSelector("div[id*='-tab3'][class*='tab-header']");
+    #region // By Locators
+
     private By _byFileName = By.CssSelector("div[class*='filename']");
-    private By _byRemoveFile = By.XPath("//a[contains(text(),'Remove')]");
+    private By _byMemoImageTabHeader = By.CssSelector("div[id*='-tab3'][class*='tab-header']");
     private By _byMemoTextInput = By.Id("exampleFormControlTextarea1");
+    private By _byRemoveFile = By.XPath("//a[contains(text(),'Remove')]");
+    #endregion // By Locators
 
-    // IWebElement elements
+    #region // Methods
 
-    private IWebElement _memoImageTabHeader => WebDriver.FindElement(_byMemoImageTabHeader);
-    private IWebElement _memoTextInput => WebDriver.FindElement(_byMemoTextInput);
-    private IWebElement _addImage => WebDriver.FindElement(By.CssSelector("input[id='file']"));
-    private IWebElement _fileName => WebDriver.FindElement(_byFileName);
-    private IWebElement _removeFile => WebDriver.FindElement(_byRemoveFile);
+    public void AddAMemo(string memo) => ActionsHelper.SendKeys(_byMemoTextInput, memo);
 
-    public void ClickMemoImageTab() => ActionsHelper.Click(_memoImageTabHeader);
+    public void AddImage(string filePath)
+    {
+      //ActionsHelper.UploadFile(_addImage, filePath);
+    }
 
-    public void AddAMemo(string memo) => ActionsHelper.SendKeys(_memoTextInput, memo);
+    public void ClickMemoImageTab() => ActionsHelper.Click(_byMemoImageTabHeader);
+    public void ClickRemove() => ActionsHelper.Click(_byRemoveFile);
 
-    public string GetMemoText() => ActionsHelper.ReturnText(_memoTextInput, _byMemoTextInput);
+    public string GetFileName() => ActionsHelper.ReturnText(_byFileName);
+
+    public string GetMemoText() => ActionsHelper.ReturnText(_byMemoTextInput);
 
     public bool IsMemoTabActive()
     {
-      string className = ActionsHelper.ReturnAttributeValue(_memoImageTabHeader, _byMemoImageTabHeader, "class");
-      if(className.Contains("active"))
+      string className = ActionsHelper.ReturnAttributeValue(_byMemoImageTabHeader, "class");
+      if (className.Contains("active"))
       {
         return true;
       }
@@ -45,16 +45,8 @@ namespace ecui_e2e.Pages.Common
         return false;
       }
     }
+    public bool IsRemoveOptionDisplayed() => ActionsHelper.IsElementDisplayed(_byRemoveFile, 1000);
 
-    public void AddImage(string filePath)
-    {
-      ActionsHelper.UploadFile(_addImage, filePath);
-    }
-
-    public string GetFileName() => ActionsHelper.ReturnText(_fileName, _byFileName);
-
-    public void ClickRemove() => ActionsHelper.Click(_byRemoveFile);
-
-    public bool IsRemoveOptionDisplayed() => ActionsHelper.IsElementVisible(_byRemoveFile, 1000);
+    #endregion // Methods
   }
 }

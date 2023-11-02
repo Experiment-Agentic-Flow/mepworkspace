@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import {
   BuildingDataSearchAdapter,
   BuildingDataSearchService,
@@ -19,7 +19,7 @@ describe('BuildingDataContentProvider', () => {
     const stateService = MockService(StateService);
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
       translate(item) {
         return item;
       },

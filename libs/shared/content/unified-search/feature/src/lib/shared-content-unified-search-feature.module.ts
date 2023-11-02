@@ -11,7 +11,7 @@ import { ResultsPanelComponent } from './components/content-panels/results-panel
 import { ActionPanelComponent } from './components/content-panels/action-panel/action-panel.component';
 import { ContentSearchComponent } from './container/content-search/content-search.component';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NgModule } from '@angular/core';
 import { ResultFilterPanelComponent } from './components/content-panels/result-filter-panel/result-filter-panel.component';
@@ -47,16 +47,9 @@ import { AngularSplitModule } from 'angular-split';
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class SharedContentUnifiedSearchFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedContentUnifiedSearchFeatureModule {}

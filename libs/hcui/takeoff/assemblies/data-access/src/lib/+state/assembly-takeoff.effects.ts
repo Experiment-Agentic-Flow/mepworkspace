@@ -15,7 +15,6 @@ import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions'
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import { AssemblyTakeoffAction } from '../..';
-import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -24,7 +23,6 @@ export class AssemblyTakeoffEffects {
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private assemblyMapperService: AssemblyMapperService,
-    private estimateItemService: EstimateLineItemService,
     private store: Store
   ) {}
 
@@ -97,7 +95,7 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
       concatMap((action) =>
-        this.estimateItemService.getAssemblyContents(action.assembly.estimateId, action.assembly.id).pipe(
+        this.assemblyTakeoffService.getAssemblyContents(action.assembly.estimateId, action.assembly.id).pipe(
           map((content) => {
             const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly(action.assembly, content);
             return AssemblyAction.assemblyLoaded({ assembly: assembly });

@@ -69,7 +69,7 @@
     justify-content: flex-start;
     padding: 0px 0px 0px 30px;
     gap: 14px;
-   
+
 }
 
 .header-text {
@@ -198,11 +198,9 @@
 
 ::ng-deep modus-toast.danger {
     border-radius: 0px;
-    border: 0cap;
 }
 
 ::ng-deep modus-toast {
     border-radius: 0px;
-    border: 0cap;
     box-shadow: none;
 }

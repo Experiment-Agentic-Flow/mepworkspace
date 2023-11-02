@@ -6,15 +6,15 @@
   display: inline-block;
 }
 
-.dimension-label{
+.number-label{
   width: 21px;
   padding-top: 4px;
   text-align: center;
 }
 
-.dimension-input {
-  width: 82px;
-  height:32px;
+.number-input {
+  width: 100%;
+  display: flex;
   border-radius: 0;
 }
 

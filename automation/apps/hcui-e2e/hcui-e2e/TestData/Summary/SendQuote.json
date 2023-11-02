@@ -1,0 +1,7 @@
+[
+  // Send Quote details for a count based Assembly
+  {
+    "QuoteName": "QuoteName",
+    "EmailAddress": "QuoteName@test"
+  }
+]
