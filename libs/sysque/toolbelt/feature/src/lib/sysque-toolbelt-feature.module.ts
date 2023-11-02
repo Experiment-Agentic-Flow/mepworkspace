@@ -44,6 +44,9 @@ import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-t
 import { AddFittingBtnComponent } from './components/add-fitting-btn/add-fitting-btn.component';
 import { PopupRoutingComponent } from './popup-routing/popup-routing.component';
 import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.component';
+import { AddFittingPopupComponent } from './components/add-fitting-popup/add-fitting-popup.component';
+import { ManageBtnComponent } from './components/manage-btn/manage-btn.component';
+import { SelectCategoryComponent } from './components/select-category/select-category.component';
 
 
 @NgModule({
@@ -92,7 +95,10 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
     FittingTreeViewComponent,
     AddFittingBtnComponent,
     PopupRoutingComponent,
-    ApplyIdComponent
+    ApplyIdComponent,
+    AddFittingPopupComponent,
+    ManageBtnComponent,
+    SelectCategoryComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -116,7 +122,10 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
     FittingTreeViewComponent,
     AddFittingBtnComponent,
     PopupRoutingComponent,
-    ApplyIdComponent
+    ApplyIdComponent,
+    AddFittingPopupComponent,
+    ManageBtnComponent,
+    SelectCategoryComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
