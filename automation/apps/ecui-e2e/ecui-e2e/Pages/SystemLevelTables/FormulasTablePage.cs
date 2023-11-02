@@ -19,13 +19,16 @@ namespace ecui_e2e.Pages.SystemLevelTables
     private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
     private By _byFormulaRows = By.CssSelector("div[class='row align-items-center w-100 formula-rows pl-2 pr-2']");
     private By _byMoreEdit = By.Id("bsdropdown-noroute-item-Edit");
-    private By _byAddButton = By.Id("add-itemButton");
 
-  //  private IReadOnlyCollection<IWebElement> _formulaNames => WebDriver.FindElements(_byFormulaNames);
+    private IWebElement _addButton => WebDriver.FindElement(By.Id("add-itemButton"));
+
+    private IReadOnlyCollection<IWebElement> _formulaNames => WebDriver.FindElements(_byFormulaNames);
+    private IReadOnlyCollection<IWebElement> _moreButton => WebDriver.FindElements(_byMoreButton);
     private IReadOnlyCollection<IWebElement> _moreDelete => WebDriver.FindElements(_byMoreDelete);
+    private IReadOnlyCollection<IWebElement> _moreEdit => WebDriver.FindElements(_byMoreEdit);
 
-    public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
-    public List<string> GetListOfFormulas() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byFormulaNames, "title");
+    public void ClickAddButton() => ActionsHelper.Click(_addButton);
+    public List<string> GetListOfFormulas() => ActionsHelper.ReturnAttributeValues(_formulaNames, _byFormulaNames, "title");
     public void WaitUntilVisibilityOfAllFormulaNames() => WaitHelper.WaitUntilVisibilityOfAllElementsLocatedBy(_byFormulaNames);
     public void ClickMoreDeleteByFormulaName(string formulaName)
     {
@@ -44,17 +47,17 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
     public void ClickMoreButtonByIndex(int index)
     {
-      ActionsHelper.Click(_byMoreButton, index);
+      ActionsHelper.Click(_moreButton.ElementAt(index));
     }
     public void ClickMoreEditByIndex(int index)
     {
-      ActionsHelper.Click(_byMoreEdit, index);
+      ActionsHelper.Click(_moreEdit.ElementAt(index));
     }
     public int GetSystemFormulasCount()
     {
       return ActionsHelper.ReturnCount(_byFormulaNames);
     }
     public void WaitUntilFormulaRowCountChanges(int countBeforeTheChangeWasMade) => WaitHelper.WaitUntilCountChanges(_byFormulaRows, countBeforeTheChangeWasMade);
-    public void ClickFormulaRowByIndex(int index) => ActionsHelper.ClickByIndex(_formulaNames, index);
+    public void ClickFormulaRowByIndex(int index) => ActionsHelper.Click(_byFormulaNames, index);
   }
 }

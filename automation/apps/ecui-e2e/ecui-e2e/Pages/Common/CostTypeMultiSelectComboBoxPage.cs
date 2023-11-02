@@ -14,10 +14,9 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
-    // IReadOnlyCollection<IWebElement> elements
+    private By _byCostTypeCombobox = By.CssSelector("button[id*='CostTypes' i]");
 
-    private IReadOnlyCollection<IWebElement> _costTypeCombobox => WebDriver.FindElements(By.CssSelector("button[id*='CostTypes' i]"));
+    public void ClickCostTypeCombobox(int index) => ActionsHelper.Click(_byCostTypeCombobox, index);
 
-    public void ClickCostTypeCombobox(int index) => ActionsHelper.ClickByIndex(_costTypeCombobox, index);
   }
 }

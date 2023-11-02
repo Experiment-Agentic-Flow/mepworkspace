@@ -29,6 +29,10 @@ namespace ecui_e2e.Pages.Common
     private By _byAddVariableButton = By.Id("add-buttonButton");
     private By _byUnitSettingsTab = By.CssSelector("div[id='variable-tab2']");
 
+    private IReadOnlyCollection<IWebElement> _variableRows => WebDriver.FindElements(_byVariableRows);
+    private IReadOnlyCollection<IWebElement> _moreButton => WebDriver.FindElements(_byMoreButton);
+    private IReadOnlyCollection<IWebElement> _moreDelete => WebDriver.FindElements(_byMoreDelete);
+
     public void EditVariableName(string name)
     {
       ActionsHelper.Click(_byVariableNameTextInput);
@@ -66,15 +70,16 @@ namespace ecui_e2e.Pages.Common
     public List<string> GetVariableAttributeValuesByVariableName(string variableName)
     {
       var byValuesFromAVariableRow = By.XPath("//div[@title='" + variableName + "']/ancestor::tr/td/div[@class='useEllipses']");
-      return ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(byValuesFromAVariableRow, "title");
+      var valuesFromAVariableRow = WebDriver.FindElements(byValuesFromAVariableRow);
+      return ActionsHelper.ReturnAttributeValues(valuesFromAVariableRow, byValuesFromAVariableRow, "title");
     }
     public int GetVariableRowsCount()
     {
-      return _variableRows.Count;
+      return ActionsHelper.ReturnCount(_byVariableRows);
     }
-    public void ClickVariableRowByIndex(int index) => ActionsHelper.Click(_byVariableRows, index);
-    public void ClickMoreButtonByIndex(int index) => ActionsHelper.Click(_byMoreButton, index);
-    public void ClickMoreDeleteByIndex(int index) => ActionsHelper.Click(_byMoreDelete, index);
+    public void ClickVariableRowByIndex(int index) => ActionsHelper.Click(_variableRows.ElementAt(index));
+    public void ClickMoreButtonByIndex(int index) => ActionsHelper.Click(_moreButton.ElementAt(index));
+    public void ClickMoreDeleteByIndex(int index) => ActionsHelper.Click(_moreDelete.ElementAt(index));
   }
 }
 

@@ -15,21 +15,21 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
 
     private By _byExpandCollapseIcon = By.Id("grid-icon-button");
-    private By _byNewTablebutton => By.Id("system-new-tableButton");
-    private By _byWorkBreakdownStructuresOption = By.Id("bsdropdown-noroute-item-Work Breakdown Structures (WBS)");
+    private By _byWbsRows = By.CssSelector("div[class*='system-table-row']");
 
-
-
+    // IWebElement elements
+    private IWebElement _newTablebutton => WebDriver.FindElement(By.Id("system-new-tableButton"));
+    private IWebElement _workBreakdownStructuresOption => WebDriver.FindElement(By.Id("bsdropdown-noroute-item-Work Breakdown Structures (WBS)"));
 
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> _expandCollapseIcon => WebDriver.FindElements(By.Id("grid-icon-button"));
-    private IReadOnlyCollection<IWebElement> _wbsRows => WebDriver.FindElements(By.CssSelector("div[class*='system-table-row']"));
+    // private IReadOnlyCollection<IWebElement> _wbsRows => WebDriver.FindElements(By.CssSelector("div[class*='system-table-row']"));
 
     // Methods
 
-    public void ClickNewTableButton() => ActionsHelper.Click(_byNewTablebutton);
+    public void ClickNewTableButton() => ActionsHelper.Click(_newTablebutton);
 
-    public void ClickWorkBreakDownStructuresOption() => ActionsHelper.Click(_byWorkBreakdownStructuresOption);
+    public void ClickWorkBreakDownStructuresOption() => ActionsHelper.Click(_workBreakdownStructuresOption);
 
     public void GoToWBSCreationWizardFromLibrariesPage()
     {
@@ -42,18 +42,18 @@ namespace ecui_e2e.Pages.SystemLevelTables
       string result = ActionsHelper.ReturnAttributeValue(_byExpandCollapseIcon, "class", 0);
       if (result == "ticons ticons-chevron_right")
       {
-        ActionsHelper.ClickByIndex(_expandCollapseIcon, 1);
+        ActionsHelper.Click(_expandCollapseIcon, 1);
       }
     }
 
     public int GetCountOfSystemWBSes()
     {
-      return _wbsRows.Count;
+      return ActionsHelper.ReturnCount(_byWbsRows);
     }
 
     public void ClickWBSRecordByIndex(int index)
     {
-      ActionsHelper.ClickByIndex(_wbsRows, index);
+      ActionsHelper.Click(_byWbsRows, index);
     }
   }
 }

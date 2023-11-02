@@ -9,10 +9,15 @@ using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.SystemLevelTables
 {
-  public class WBSCreationWizardPage: BasePageModel
+  public class WBSCreationWizardPage : BasePageModel
   {
+    private WebDriverManager _webDriverManager;
+
+
     public WBSCreationWizardPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
+      _webDriverManager = webDriverManager;
+
     }
 
     private By _byWBSName = By.Id("name");
@@ -45,8 +50,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     public void ChangeTheNumberOfHierarchyLevelsAndPressTabKey(int noOfHierarchyLevels)
     {
       EditHierarchyLevelsTextInput(noOfHierarchyLevels);
-      ActionsHelper.HitTabKey();
-      if (noOfHierarchyLevels <= 7 && noOfHierarchyLevels >= 1)
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab); if (noOfHierarchyLevels <= 7 && noOfHierarchyLevels >= 1)
       {
         WaitHelper.WaitUntilCountIs(_byHierarchyLevelNameTextInputs, noOfHierarchyLevels);
       }

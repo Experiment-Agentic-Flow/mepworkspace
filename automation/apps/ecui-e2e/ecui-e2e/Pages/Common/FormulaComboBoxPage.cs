@@ -16,12 +16,8 @@ namespace ecui_e2e.Pages.Common
 
     private By _byFormulaComboInputs = By.CssSelector("input[id*=':formulaIdInput']");
 
-    // IReadOnlyCollection<IWebElement> elements
+    public void ClickFormulaComboInput(int index) => ActionsHelper.Click(_byFormulaComboInputs, index);
 
-    private IReadOnlyCollection<IWebElement> _formulaComboInputs => WebDriver.FindElements(_byFormulaComboInputs);
-
-    public void ClickFormulaComboInput(int index) => ActionsHelper.ClickByIndex(_formulaComboInputs, index);
-
-    public string GetFormulaByIndex(int index) => ActionsHelper.ReturnText(_formulaComboInputs.ElementAt(0), _byFormulaComboInputs);
+    public string GetFormulaByIndex(int index) => ActionsHelper.ReturnText(_byFormulaComboInputs, index);
   }
 }
