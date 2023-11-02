@@ -38,4 +38,21 @@ export class LoadEffects {
         }
       ))
   );
+
+  updateLoad$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.updateLoad),
+      switchMap((action) => {
+        return this.loadService$.updateLoad(action.projectId, action.loadId, action.viewLoad).pipe(
+          map(
+            (response: ApplyResponse) => LoadActions.updateLoadSuccess({ applyResponse: response })
+          ),
+          catchError((error) => {
+            console.log(error);
+            return of(LoadActions.updateLoadFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }

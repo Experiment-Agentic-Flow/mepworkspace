@@ -5,6 +5,11 @@ import { BooleanOptions, NumberOptions, SelectionOptions, Phase, RegulatoryAutho
 export interface LoadEntity {
   options? : LoadOptions|null;
   currentState? : ViewLoad | null; 
+  loadId?: string; // Primary ID
+  projectId?: string;
+  name?: string;
+  applySuccess?: boolean;
+  applyErrors?: Array<string>
 }
 
 export interface LoadOptions{
