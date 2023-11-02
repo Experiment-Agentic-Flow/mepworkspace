@@ -7,6 +7,7 @@ import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { PopupDialog } from "../popup-dialog.interface";
 
 export class RemoveSystemDialog implements PopupDialog {
+    
     create(sysquePopupConfig: SysquePopupConfig): any {
         sysquePopupConfig.component = RemoveSystemComponent;
         const removeSystem = new RemoveSystem()
