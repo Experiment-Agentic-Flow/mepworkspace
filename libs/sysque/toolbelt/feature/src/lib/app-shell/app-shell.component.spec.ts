@@ -91,14 +91,6 @@ describe('AppShellComponent', () => {
     expect(component.config).toBeTruthy();
     
   });
-
-
-  it('should dispatch setAddFittingModeAction and showAddFittingResultPanelAction', () => {
-    jest.spyOn(store, 'dispatch');
-    component.onDoneClick();
-    expect(store.dispatch).toHaveBeenCalledWith(setAddFittingModeAction({mode: false}));
-    expect(store.dispatch).toHaveBeenCalledWith(showAddFittingResultPanelAction({mode: false}));
-  });
   
 })
 

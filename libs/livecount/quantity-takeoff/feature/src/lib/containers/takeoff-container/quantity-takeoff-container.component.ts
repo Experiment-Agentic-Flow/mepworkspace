@@ -4,7 +4,7 @@ import {
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -12,7 +12,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../assets/default-data/grid-column-names';
 import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
@@ -109,7 +109,8 @@ export class TakeoffContainerComponent implements OnInit {
   private resetOnTakeoffFinished() {
     this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.quantitiesResolvedWithAnnotation) {
-        this.deleteCancelledTakeoffItemAnnotations();
+        // Reload annotations for drawing to remove the unsaved annotations
+        this.stateService.loadAnnotationsForDrawing(this.selectedDrawingId);
       }
       this.isNewTakeoffInProgress = false;
       this.canvasManager.cancelRun(true);
@@ -143,20 +144,6 @@ export class TakeoffContainerComponent implements OnInit {
         this.setTakeoffTool(takeoff.itemDescription);
       }
     });
-  }
-
-  private deleteCancelledTakeoffItemAnnotations() {
-    this.quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$
-      .pipe(take(1))
-      .subscribe((takeoffQuantities) => {
-        const quantitiesWithAnnotation = Object.values(takeoffQuantities).filter(
-          (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-        );
-        if (quantitiesWithAnnotation) {
-          const quantityTakeoffId = quantitiesWithAnnotation.map((quantity) => quantity.quantityTakeoffId);
-          this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
-        }
-      });
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
@@ -224,8 +211,8 @@ export class TakeoffContainerComponent implements OnInit {
         // Update area annotation quantity takeoff state
         this.updateTakeoffWithAreaAnnotation(e.data);
 
-        // Save annotation group
-        this.saveAnnotationGroup(e.data);
+        // Save committed annotation group to state
+        this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(e.data);
 
         this.quantitiesResolvedWithAnnotation = true;
         this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
@@ -265,10 +252,6 @@ export class TakeoffContainerComponent implements OnInit {
         });
       } 
     }
-  }
-
-  private saveAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
-    this.stateService.saveAnnotationGroups([{ annotationGroup, crudOperation: CrudOperation.save, actionType: null }]);
   }
 
   private getLatestSplitSize() {

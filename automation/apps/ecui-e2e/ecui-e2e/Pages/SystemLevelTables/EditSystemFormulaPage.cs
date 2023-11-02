@@ -1,11 +1,5 @@
-using OpenQA.Selenium;
 using MEP.automation.core;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using ecui_e2e.Helper.SystemLevelTables;
+using OpenQA.Selenium;
 
 namespace ecui_e2e.Pages.SystemLevelTables
 {
@@ -15,15 +9,25 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
     }
 
-    private By _byFormulaNameTextInput = By.CssSelector("input[id='formula-name']");
-    private IWebElement _formulaNameTextInput => WebDriver.FindElement(_byFormulaNameTextInput);
+    #region // By Locators
 
-    public string GetFormulaName() => ActionsHelper.ReturnAttributeValue(_formulaNameTextInput, _byFormulaNameTextInput, "value");
-    public void WaitUntilTextToBePresentInFormulaNameInputField() => WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byFormulaNameTextInput, "value", "");
+    private By _byFormulaNameTextInput = By.CssSelector("input[id='formula-name']");
+
+    #endregion // By Locators
+
+    #region // Methods
+
     public void EditFormulaName(string name)
     {
-      ActionsHelper.ClearAndSendKeys(_formulaNameTextInput, name);
+      ActionsHelper.Click(_byFormulaNameTextInput);
+      ActionsHelper.Clear(_byFormulaNameTextInput);
+      ActionsHelper.SendKeys(_byFormulaNameTextInput, name);
     }
 
+    public string GetFormulaName() => ActionsHelper.ReturnAttributeValue(_byFormulaNameTextInput, "value");
+
+    public void WaitUntilTextToBePresentInFormulaNameInputField() => WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byFormulaNameTextInput, "value", "");
+
+    #endregion // Methods
   }
 }
