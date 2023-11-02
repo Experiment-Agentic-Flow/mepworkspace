@@ -22,3 +22,8 @@ export const getInActiveQuantityName = createSelector(
   getQuantityTakeoffItemQuantitiesState,
   (state: QuantityTakeoffItemQuantitiesState) => state.inActiveQuantityName
 )
+
+export const getAnnotationGroups = createSelector(
+  getQuantityTakeoffItemQuantitiesState,
+  (state: QuantityTakeoffItemQuantitiesState) => state.annotationGroups
+);
