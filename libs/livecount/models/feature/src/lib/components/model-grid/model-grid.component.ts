@@ -9,6 +9,8 @@ import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject } from 'rxjs';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-model-grid',
@@ -21,19 +23,18 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   gridOptions: MEPGridOptions;
   selectAll = false;
   models: Model3D[];
-  private readonly uploadButtonId = 'new-model-list-upload-button';
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
-  uploadButtonElement: HTMLElement;
   isAddModelsModalVisible = false;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
-
+  isSpinnerVisible = false;
   constructor(
     private newModelListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
     private modelsFacade: ModelsFacade,
     private router: Router,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    private toastService: MepToastService
   ) {
     this.configureGridOptions();
   }
@@ -46,15 +47,23 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
       });
       this.gridOptions.dataSource = this.models;
     });
-  }
-
-  ngAfterViewInit(): void {
-    // we can only reference the upload button after mep-grid has registered
-    // its toolbar buttons in the AfterViewInit hook (see HON-22687)
-    setTimeout(() => {
-      this.uploadButtonElement = document.getElementById(this.uploadButtonId);
+    this.modelsFacade.model3DTakeoffItemsAdded$
+      .pipe(filter((model3DTakeoffItemsAdded) => model3DTakeoffItemsAdded !== undefined))
+      .subscribe((model3DTakeoffItemsAdded) => {
+        model3DTakeoffItemsAdded
+          ? this.toastService.success(this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsCompleted`))
+          : this.toastService.error(this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsFailed`));
+      });
+    this.modelsFacade.model3DTakeoffItemsAdding$.subscribe((model3DTakeoffItemsAdding) => {
+      model3DTakeoffItemsAdding
+        ? setTimeout(() => {
+            this.isSpinnerVisible = model3DTakeoffItemsAdding;
+          }, 1000)
+        : (this.isSpinnerVisible = model3DTakeoffItemsAdding);
     });
   }
+
+  ngAfterViewInit(): void {}
 
   private configureGridOptions() {
     this.gridOptions = this.newModelListGridConfig.getGridOptions();

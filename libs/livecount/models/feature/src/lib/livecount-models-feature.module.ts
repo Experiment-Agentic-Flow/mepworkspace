@@ -11,6 +11,7 @@ import { DxFileUploaderModule, DxPopupModule, DxScrollViewModule, DxTemplateModu
 import { AddModelsComponent } from './components/add-models/add-models.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -27,6 +28,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     SharedPlatformProjectFilesFeatureModule,
     RouterModule.forChild(modelRoutes),
     DxTemplateModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],

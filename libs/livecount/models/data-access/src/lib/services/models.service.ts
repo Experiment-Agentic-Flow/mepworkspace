@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Model3D, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import {
@@ -51,6 +51,13 @@ export class ModelsService {
   deleteModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
     return this.httpClient.delete<TC.ServiceResponse<PSetResponse>>(
       `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`
+    );
+  }
+
+  add3DModelTakeoffItems(model3D: Model3D): Observable<boolean> {
+    return this.httpClient.post<boolean>(
+      `${this.models3DConfig.model3DQuantityTakeoffURI}/Connect3DModel`,
+      this.add3DModelTakeoffItemsInput(model3D)
     );
   }
 
@@ -147,5 +154,16 @@ export class ModelsService {
         })
       )
       .toPromise();
+  }
+
+  private add3DModelTakeoffItemsInput(model3D: Model3D): add3DModelTakeoffItemsInput {
+    let model3DInput: add3DModelTakeoffItemsInput = {
+      instanceId: model3D.id,
+      referenceId: model3D.connectFileId,
+      modelVersionId: model3D.versionId ,
+      estimateId: model3D.estimateId,
+      fileName: model3D.name,
+    };
+    return model3DInput;
   }
 }

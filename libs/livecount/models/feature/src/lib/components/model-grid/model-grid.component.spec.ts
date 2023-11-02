@@ -14,12 +14,15 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { DxPopupComponent } from 'devextreme-angular';
 import { AddModelsComponent } from '../add-models/add-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Subject } from 'rxjs';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
   let fixture: ComponentFixture<ModelGridComponent>;
   let modelsFacade: ModelsFacade;
   let mepDialogService: MepDialogService;
+  let toastService: MepToastService;
 
   const router: Router = <any>{
     navigate() {},
@@ -56,6 +59,9 @@ describe('ModelGridComponent', () => {
   });
 
   beforeEach(async () => {
+    toastService = MockService(MepToastService);
+    spyOnAllFunctions(toastService);
+
     modelsFacade = MockService(ModelsFacade, {
       models$: of([
         {
@@ -73,6 +79,8 @@ describe('ModelGridComponent', () => {
       modelsLoaded$: of(true),
       modelsLoadError$: of(false),
       selectedConnectFileId$: of(''),
+      model3DTakeoffItemsAdded$: of(true),
+      model3DTakeoffItemsAdding$: of(true),
     });
     spyOnAllFunctions(modelsFacade);
 
@@ -91,6 +99,7 @@ describe('ModelGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
+        { provide: MepToastService, useValue: toastService },
       ],
     }).compileComponents();
 
@@ -354,20 +363,6 @@ describe('ModelGridComponent', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should get the upload button element', fakeAsync(() => {
-      const btn = document.createElement('button');
-      btn.id = 'new-model-list-upload-button';
-      document.body.appendChild(btn);
-
-      createComponent();
-      expect(component.uploadButtonElement).not.toBeDefined();
-
-      tick();
-      expect(component.uploadButtonElement).toBe(btn);
-    }));
-  });
-
   it('should trigger the Add Models modal when click button', () => {
     createComponent();
 
@@ -475,5 +470,25 @@ describe('ModelGridComponent', () => {
 
     expect(mepDialogService.deleteConfirmation).toHaveBeenCalled();
     expect(modelsFacade.deleteModel).toHaveBeenCalledWith(models[0]);
+  });
+
+  it('should show success toast when 3D takeoff is completed', () => {
+    const mockModel3DTakeoffItemsAdded = true;
+    modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
+    createComponent();
+    expect(toastService.success).toHaveBeenCalledWith('en.modelsFeature.newModelList.addModelTakeoffItemsCompleted');
+  });
+
+  it('should show error toast when 3D takeoff fails', () => {
+    const mockModel3DTakeoffItemsAdded = false;
+    modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
+    createComponent();
+    expect(toastService.error).toHaveBeenCalledWith('en.modelsFeature.newModelList.addModelTakeoffItemsFailed');
+  });
+  it('should set isSpinnerVisible to false', () => {
+    const mockModel3DTakeoffItemsAdding = false;
+    modelsFacade.model3DTakeoffItemsAdding$ = of(mockModel3DTakeoffItemsAdding);
+    createComponent();
+    expect(component.isSpinnerVisible).toBeFalse();
   });
 });
