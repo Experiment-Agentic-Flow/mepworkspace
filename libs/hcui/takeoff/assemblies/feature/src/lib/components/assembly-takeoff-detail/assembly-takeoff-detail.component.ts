@@ -29,12 +29,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
-  isMeasureReadOnly$ = this.assemblyFacade.assemblyIsLinked$.pipe(
-    map((assemblyIsLinked) => {
-      return assemblyIsLinked;
-    })
-  );
-
   constructor(
     private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,

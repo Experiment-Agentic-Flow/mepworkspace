@@ -11,5 +11,5 @@ export interface Assembly {
   measureType: ItemMeasureType;
   length?: number;
   count?: number;
-  isLinked?: boolean;
+  annotationGroupId?: string;
 }

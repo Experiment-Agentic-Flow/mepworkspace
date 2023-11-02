@@ -70,13 +70,13 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
-  describe('getAssemblyIsLinked', () => {
-    it('should return the assembly assemblyIsLinked', () => {
-      featureState.assemblyIsLinked = true;
+  describe('getAssemblyAnnotationGroupId', () => {
+    it('should return the assembly annotationGroupId', () => {
+      featureState.annotationGroupId = "fake_id";
 
-      const result = AssemblyTakeoffSelectors.getAssemblyIsLinked(storeState);
+      const result = AssemblyTakeoffSelectors.getAssemblyAnnotationGroupId(storeState);
 
-      expect(result).toEqual(true);
+      expect(result).toEqual("fake_id");
     });
   });
 });

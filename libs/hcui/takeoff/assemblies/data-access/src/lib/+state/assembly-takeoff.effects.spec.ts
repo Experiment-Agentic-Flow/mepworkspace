@@ -279,7 +279,7 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
           length: undefined,
           count: undefined,
-          isLinked: undefined,
+          annotationGroupId: undefined,
       })
       );
     });
@@ -288,7 +288,7 @@ describe('AssemblyTakeoffEffects', () => {
       const assembly = {...mockAssembly()};
       assembly.length = 5;
       assembly.count = 2;
-      assembly.isLinked = true;
+      assembly.annotationGroupId = "fake_id";
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const emits = [];
@@ -308,7 +308,7 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
           length: 5,
           count: 2,
-          isLinked: true,
+          annotationGroupId: "fake_id",
       })
       );
     });
@@ -348,7 +348,7 @@ describe('AssemblyTakeoffEffects', () => {
         catalog: undefined,
         description: undefined,
         itemId: undefined,
-        isLinked: false,
+        annotationGroupId: undefined,
         items: [{
           estimateLineItemId: undefined,
           assemblyItemId: emits[0].assembly.items[0].assemblyItemId,

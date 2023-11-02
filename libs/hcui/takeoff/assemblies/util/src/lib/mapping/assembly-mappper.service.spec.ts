@@ -223,7 +223,7 @@ describe('AssemblyMapperService', () => {
       measureType: assembly.measureType,
       length: assembly.assemblyLength,
       count: assembly.assemblyCount,
-      isLinked: true,
+      annotationGroupId: "annotation-group-id",
       items: [
         {
           estimateLineItemId: assembly.id,
@@ -296,7 +296,7 @@ describe('AssemblyMapperService', () => {
       measureType: assembly.measureType,
       length: assembly.assemblyLength,
       count: assembly.assemblyCount,
-      isLinked: true,
+      annotationGroupId: assembly.annotationGroupId,
       items: [
         {
           estimateLineItemId: assembly.id,

@@ -15,7 +15,7 @@ export interface AssemblyTakeoffState {
   assemblyItems: AssemblyItem[] | undefined;
   assemblyCount: number;
   assemblyLength: number;
-  assemblyIsLinked: boolean;
+  annotationGroupId: string;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -24,7 +24,7 @@ export const initialState: AssemblyTakeoffState = {
   assemblyItems: undefined,
   assemblyCount: undefined,
   assemblyLength: undefined,
-  assemblyIsLinked: undefined,
+  annotationGroupId: undefined,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -245,12 +245,6 @@ export const assemblyTakeoffReducer = createReducer(
       contentCatalog: Catalog.Custom,
       assemblyItems: [...assemblyItems],
       assemblyType: AssemblyCalc.recalculateAssemblyType(assemblyItems),
-    };
-  }),
-  on(CoreTakeoffAction.detailsLoaded, (state, action) => {
-    return {
-      ...state,
-      assemblyIsLinked: action.isLinked,
     };
   }),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({
