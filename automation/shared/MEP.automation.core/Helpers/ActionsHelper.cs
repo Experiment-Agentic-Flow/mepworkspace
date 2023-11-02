@@ -398,11 +398,19 @@ namespace MEP.automation.core.Helpers
       }
     }
 
-    // DO NOT DELETE due to zero references - instead move the calls from Obsolete method below to this one
-    public string ReturnCssValue(By locator, string propName, double maxWaitMs = Times.MINUTE)
+    public string ReturnCssValue(By locator, string cssAttributeName, int? index = null, double maxWaitMs = Times.MINUTE)
     {
-      var elementName = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      return elementName.GetCssValue(propName);
+      IWebElement element;
+
+      if (index.HasValue)
+      {
+        element = _waitHelper.WaitUntilAllElementsAreVisible(locator, maxWaitMs).ElementAt(index.Value);
+      }
+      else
+      {
+        element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      }
+      return element.GetCssValue(cssAttributeName);
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]

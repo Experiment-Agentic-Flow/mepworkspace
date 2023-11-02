@@ -154,8 +154,8 @@ export class PolygonAnnotationTool extends AnnotationTool {
     //clear placeholder lines
     this.canvas.remove(...this.objectsToRemove);
 
-    Calculate.setAndRenderPolygonPerimeter(polygon);
-    Calculate.setAndRenderPolygonArea(polygon);
+    Calculate.setAndRenderPolygonPerimeter(polygon, false);
+    Calculate.setAndRenderPolygonArea(polygon, false);
     this.objectsToSave.push(polygon);
 
     const notify = polygon.groupType === AnnotationGroupType.areaTakeoff;

@@ -6,7 +6,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import {RouterModule} from '@angular/router'
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -29,7 +29,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

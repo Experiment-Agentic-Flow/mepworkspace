@@ -18,6 +18,19 @@
   overflow-y: auto;
 }
 
+:host ::ng-deep {
+  .colored-chip  {
+    height: 20px !important;
+    border-radius: 2px !important;
+    border-width: 0px !important;
+  }
+
+  .chip-text {
+    font-weight: 700 !important;
+  }
+}
+
+
 :host ::ng-deep #orderGridContainer mep-grid .dx-column-indicators {
   padding: 10px 15px 0px 0px !important;
   .dx-sort {

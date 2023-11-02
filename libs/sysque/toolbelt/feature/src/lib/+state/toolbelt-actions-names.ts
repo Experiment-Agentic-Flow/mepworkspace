@@ -24,6 +24,12 @@ export class ToolbeltActionsNames {
 
   static sendPopupRoutingActionSuccess = (): string => '[Toolbelt] Send popup routing action success';
 
+  static sendClosePopupAction = (): string => '[Add Fittings] Send close popup action';
+
+  static sendClosePopupActionSuccess = (): string => '[Add Fittings] Send close popup action success';
+
+  
+
 
   
 
