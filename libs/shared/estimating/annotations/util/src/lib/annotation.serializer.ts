@@ -186,8 +186,8 @@ export class AnnotationSerializer {
   ): AnnotationGroup<TAnnotation> {
     const partialGroup = this.groupObjects(objects);
     partialGroup.totalIsoLength = partialGroup?.annotations[1]?.isIsometric
-    ? this.tryParseRawShape(objects[1].rawShape)?.totalIsoLength
-    : null;
+      ? this.tryParseRawShape(objects[1].rawShape)?.totalIsoLength
+      : null;
     let annotationGroup: AnnotationGroup<TAnnotation>;
 
     if (existingGroup) {
