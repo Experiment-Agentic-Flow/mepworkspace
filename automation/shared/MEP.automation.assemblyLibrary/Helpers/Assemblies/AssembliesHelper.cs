@@ -123,6 +123,18 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _assemblyBuilderHelper.CloseAssembly();
     }
 
+    public void CreateAssemblyHCUI(string folderName, int index, string assemblyName, string itemName)
+    {
+      AddFolder(folderName);
+      AddAssembly(index);
+      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+      _assemblyBuilderHelper.AddItem(itemName);
+      _assemblyBuilderHelper.SaveAssembly();
+      _assemblyBuilderHelper.CloseAssembly();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void DeleteAllFolders()
     {
       _spinner.WaitForTinyBlueSpinnerToBeVisible();

@@ -6,6 +6,7 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.TakeoffOptions;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
@@ -19,6 +20,7 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
+using MEP.automation.assemblyLibrary.Helpers.Assemblies;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -31,8 +33,9 @@ namespace hcui_e2e.Helpers.Common
 {
   public class CommonHelper
   {
+    private AssembliesHelper _assembliesHelper;
     private AuditTrailPage _auditTrailPage;
-
+    private NavigationMenuPage _navigationMenuPage;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
@@ -83,7 +86,7 @@ namespace hcui_e2e.Helpers.Common
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
-      Spinners spinners, WaitHelper waitHelper)
+      Spinners spinners, WaitHelper waitHelper, NavigationMenuPage navigationMenuPage, AssembliesHelper assembliesHelper)
     {
       _auditTrailPage = auditTrailPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -106,6 +109,8 @@ namespace hcui_e2e.Helpers.Common
       _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
       _waitHelper = waitHelper;
+      _navigationMenuPage = navigationMenuPage;
+      _assembliesHelper = assembliesHelper;
     }
 
     public void CommonStepsTillTakeOffWithDrawings()
@@ -475,6 +480,13 @@ namespace hcui_e2e.Helpers.Common
       _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("large");
       _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneSixteenthToOne);
+    }
+
+    public void CommonStepsAfterTakeoffAssemblyLibrary()
+    {
+      _projectHelper.DeleteAllProjects();
+      _navigationMenuPage.ClickAssemblyLibraryLink();
+      _assembliesHelper.DeleteAllFolders();
     }
   }
 }
