@@ -894,7 +894,7 @@ export class CanvasManager {
   private removeAnnotationGroupById(groupId: string) {
     const group = Selector.getObjectGroup(groupId);
     group.forEach((obj, i) => {
-      ObjectUtils.destroy(group[i]);
+      ObjectUtils.destroy(obj);
     });
     ActiveCanvas.canvas.requestRenderAll();
   }
@@ -1865,7 +1865,8 @@ export class CanvasManager {
   }
 
   cancelGroup(groupId: string, isExternal: boolean) {
-    this.removeAnnotationGroupById(groupId);
+    //this.removeAnnotationGroupById(groupId);
+
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelRunCallBack, { isExternal, groupId });
   }
 
@@ -2325,5 +2326,23 @@ export class CanvasManager {
     }
 
     ActiveCanvas.requestRenderAll();
+  }
+
+  deleteObjectsFromCanvas(annotationsToDeleteFromCanvas: any) {
+
+    this.forEachCanvas((canvas) => {
+      ActiveCanvas.canvas.remove(annotationsToDeleteFromCanvas);
+    });
+    // ActiveCanvas.canvas.requestRenderAll();
+    // annotationsToDeleteFromCanvas.forEach(element => {
+    //   this.annotationDeleteProcessor.deleteObject(element, true);
+    // });
+    //this.annotationDeleteProcessor.deleteObjects(annotationsToDeleteFromCanvas, true);
+    // annotationsToDeleteFromCanvas.forEach((obj) => {
+    //   ObjectUtils.destroy(obj);
+    // });
+    // ActiveCanvas.canvas.remove(...annotationsToDeleteFromCanvas);
+    this.annotationDeleteProcessor.deleteObjects(annotationsToDeleteFromCanvas, false);
+    ActiveCanvas.canvas.requestRenderAll();
   }
 }

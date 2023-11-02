@@ -113,7 +113,7 @@ export class CanvasContextMenuComponent implements OnDestroy {
         this.items.push({
           id: 'addToRunMenuItem',
           text: this.translocoService.translate('canvas.contextMenu.addToRun'),
-          disabled: this.isIsometric,
+          disabled: false,
           callback: () => {
             this.canvasManager.changeTool(tool);
           },

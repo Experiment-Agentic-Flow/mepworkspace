@@ -164,6 +164,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   isIsoQuantityHandled = true;
+  previousAnnotationQuantity = 0;
   isIsometric = false;
   quantityEventData;
   canRotate = true;
@@ -1332,6 +1333,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private dataHandlerOptions: DataHandlerOptions = {
     saveNewIsometricCallback: (data) => {
       this.quantityEventData = data;
+      if (!this.quantityEventData.options.isNew) {
+        this.previousAnnotationQuantity = data.objects[1].totalIsoLength;
+      } else {
+        this.previousAnnotationQuantity = 0;
+      }
       this.toggleQuantityPopup(true);
     },
     saveAnnotationGroupsCallBack: (data) => {
@@ -1359,7 +1365,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onQuantityCanceled() {
     if (!this.isIsoQuantityHandled) {
-      this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
+      const existingGroup = this.annotationGroups.find((g) => g.id === this.quantityEventData.objects[0].groupId);
+      //this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
+      // this.annotationsFacade.currentAnnotation$.pipe(take(1)).subscribe((currentAnnotationGroup) => {
+      //   const annotationsToDeleteFromCanvas = this.quantityEventData.objects.filter((annotation) => {
+      //     return currentAnnotationGroup?.annotations?.splice(existingGroup.annotations.length - 1)
+      //   });
+      const allObjects = this.quantityEventData.objects;      
+      const allLentgth = this.quantityEventData.objects.length;
+        const annotationsToDeleteFromCanvas = this.quantityEventData.objects.splice(existingGroup.annotations.length , allLentgth - existingGroup.annotations.length )
+        annotationsToDeleteFromCanvas.
+        this.canvasManager.deleteObjectsFromCanvas(annotationsToDeleteFromCanvas);
+      // });
+      //this.canvasManager.cancelRun(false);
       this.toggleQuantityPopup(false);
     }
   }
@@ -1368,7 +1386,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     //updating isoLength and isIsometric to first segment of rawShape here
     const line = this.quantityEventData.objects[1];
     const shape = JSON.parse(line.rawShape);
-    shape.totalIsoLength = quantity;
+    shape.totalIsoLength = quantity; /**/
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
 
