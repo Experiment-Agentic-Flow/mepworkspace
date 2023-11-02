@@ -18,6 +18,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
       this.WorkBreakdown = workBreakdown;
     }
 
+    #region // By Locators
     private By _byHierarchyLevelsApplied = By.CssSelector("div[id='wbs-hierarchy-levels-applied'] span");
     private By _byWBSLevelNameTextInputs = By.CssSelector("input[id*='wbsType']");
     private By _byGearIcon = By.Id("wbs-settingsButton");
@@ -29,24 +30,9 @@ namespace ecui_e2e.Pages.SystemLevelTables
     private By _byDescriptionField = By.CssSelector("div[class='col-6 pl-2 text-left'][id='wbs-description']");
     private By _byWbsItemRows = By.Id("wbs-row");
     private By _byaddChildLevelButton = By.Id("wbs-child-level-add");
+    #endregion // By Locators
 
-    // IWebElement elements
-
-    //  private IWebElement _gearIcon => WebDriver.FindElement(_byGearIcon);
-    // private IWebElement _hierarchyLevelsApplied => WebDriver.FindElement(_byHierarchyLevelsApplied);
-    // private IWebElement _addLevel1Button => WebDriver.FindElement(_byAddLevel1Button);
-    //private IWebElement _codeTextInput => WebDriver.FindElement(_byCodeTextInput);
-    //  private IWebElement _descriptionTextInput => WebDriver.FindElement(_byDescriptionTextInput);
-
-    // IReadOnlyCollection<IWebElement> elements
-
-    //  private IReadOnlyCollection<IWebElement> _wbsLevelNameTextInputs => WebDriver.FindElements(_byWBSLevelNameTextInputs);
-    // private IReadOnlyCollection<IWebElement> _wbsItemRows => WebDriver.FindElements(By.Id("wbs-row"));
-   // private IReadOnlyCollection<IWebElement> _addChildLevelButton => WebDriver.FindElements(By.Id("wbs-child-level-add"));
-    private IReadOnlyCollection<IWebElement> _wbsCodeField => WebDriver.FindElements(_byCodeField);
-    private IReadOnlyCollection<IWebElement> _wbsDescriptionField => WebDriver.FindElements(_byDescriptionField);
-
-    // Methods
+    #region // Methods
 
     public int GetNoOfHierarchyLevelsApplied() 
     {
@@ -119,5 +105,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
       int totalCount = ActionsHelper.ReturnCount(_byaddChildLevelButton);
       ActionsHelper.Click(_byaddChildLevelButton, totalCount - 1);
     }
+    #endregion // Methods
   }
 }

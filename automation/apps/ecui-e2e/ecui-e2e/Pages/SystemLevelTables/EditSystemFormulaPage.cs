@@ -1,11 +1,5 @@
-using OpenQA.Selenium;
 using MEP.automation.core;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using ecui_e2e.Helper.SystemLevelTables;
+using OpenQA.Selenium;
 
 namespace ecui_e2e.Pages.SystemLevelTables
 {
@@ -15,10 +9,14 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
     }
 
+    #region // By Locators
+
     private By _byFormulaNameTextInput = By.CssSelector("input[id='formula-name']");
 
-    public string GetFormulaName() => ActionsHelper.ReturnAttributeValue(_byFormulaNameTextInput, "value");
-    public void WaitUntilTextToBePresentInFormulaNameInputField() => WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byFormulaNameTextInput, "value", "");
+    #endregion // By Locators
+
+    #region // Methods
+
     public void EditFormulaName(string name)
     {
       ActionsHelper.Click(_byFormulaNameTextInput);
@@ -26,5 +24,10 @@ namespace ecui_e2e.Pages.SystemLevelTables
       ActionsHelper.SendKeys(_byFormulaNameTextInput, name);
     }
 
+    public string GetFormulaName() => ActionsHelper.ReturnAttributeValue(_byFormulaNameTextInput, "value");
+
+    public void WaitUntilTextToBePresentInFormulaNameInputField() => WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byFormulaNameTextInput, "value", "");
+
+    #endregion // Methods
   }
 }
