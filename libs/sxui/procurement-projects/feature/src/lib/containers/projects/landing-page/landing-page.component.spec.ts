@@ -1,19 +1,19 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProcurementProject, CardModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { ProcurementProject, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService, MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
-import { CardComponent } from '../../../components/card/card.component';
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
 import { LandingPageComponent } from './landing-page.component';
 import { StateService } from '../../../application-services/state.service';
 import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
@@ -80,7 +80,7 @@ describe('LandingPageComponent', () => {
         lastModifiedDate: new Date(),
         totalCost: 1,
         totalQuantity: 1,
-        status: OrderStatusEnum.Draft
+        status: { value: OrderStatusEnum.Draft }
       } as OrderSummaryResponse;
 
       mockOrderSummary2 = {
@@ -95,7 +95,7 @@ describe('LandingPageComponent', () => {
         lastModifiedDate: new Date(),
         totalCost: 2,
         totalQuantity: 2,
-        status: OrderStatusEnum.Draft
+        status: { value: OrderStatusEnum.Draft }
       } as OrderSummaryResponse;
 
       mockOrderSummaries = {
@@ -124,20 +124,22 @@ describe('LandingPageComponent', () => {
         },
         langChanges$: of(),
       };
+
       const stateServiceStub = MockService(StateService, {
         orderSummaries$: EMPTY,
-        address$: EMPTY
+        address$: EMPTY,
+        loadOrderSummariesByProjectId() {}
       });
 
       TestBed.configureTestingModule({
         declarations: [
           LandingPageComponent,
           MockComponent(ProjectDetailsComponent),
-          MockComponent(CardComponent),
           MockComponent(ManageProcurementProjectComponent),
         ],
         providers: [
           {
+            BomsService,
             provide: SxuiProjectsFacade,
             useFactory: () => projectsFacadeStub,
           },
@@ -197,6 +199,31 @@ describe('LandingPageComponent', () => {
       expect(component.addressResponse).toEqual(addressMock);
     });
 
+    it('should populate the orderSummaries with the infromation from state', () => {
+      const fixture = TestBed.createComponent(LandingPageComponent);
+      const component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      stateService.orderSummaries$ = of(mockOrderSummaries);
+      spyOn(stateService, 'loadOrderSummariesByProjectId');
+
+      const bomsService = TestBed.inject(BomsService);
+      spyOn(bomsService, 'loadAllBoms');
+
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacadeSub, 'selectProject');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject));
+
+      fixture.detectChanges();
+
+      component.orderSummaries$.subscribe((orderSummaries) => {
+        expect(orderSummaries).toEqual(mockOrderSummaries.items);
+      });
+
+      expect(stateService.loadOrderSummariesByProjectId).toHaveBeenCalledWith(currentProject.id, 1, 25);
+      expect(bomsService.loadAllBoms).toHaveBeenCalledWith(currentProject.id, 1, 25);
+    });
+
     using
       .cases([null], [undefined])
       .it('should not call mapToProjectDetails when selected project is null', (value) => {
@@ -215,135 +242,6 @@ describe('LandingPageComponent', () => {
         expect(component.projectDetails).not.toBeNull();
         expect(functionSpy).not.toHaveBeenCalled();
       });
-
-    it('should set totalsText in BOM card for 0 or more then 1 BOMS', () => {
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      const testCases = [{ count: 0 }, { count: 6 }];
-      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
-
-      spyOn(projectsFacadeSub, 'selectProject');
-      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
-      spyOn(translocoServiceStub, 'translate').and.returnValue('BOMS');
-      testCases.forEach((test) => {
-        mockBoms.totalItems = test.count;
-        projectsFacadeSub.boms$ = of(mockBoms);
-
-        fixture = TestBed.createComponent(LandingPageComponent);
-        component = fixture.componentInstance;
-
-        fixture.detectChanges();
-
-        expect(component.bomsCardModel).not.toBeNull();
-        expect(component.bomsCardModel.totalsText).toEqual(`${test.count} BOMS`);
-      });
-    });
-
-    it('should set totalsText in BOM card for 1 BOM', () => {
-      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      spyOn(projectsFacadeSub, 'selectProject');
-      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
-      spyOn(translocoServiceStub, 'translate').and.returnValue('BOM');
-
-      projectsFacadeSub.boms$ = of(mockBoms);
-
-      fixture = TestBed.createComponent(LandingPageComponent);
-      component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      expect(component.bomsCardModel).not.toBeNull();
-      expect(component.bomsCardModel.totalsText).toEqual('1 BOM');
-    });
-
-    it('should set totalsText in QuotesAndOrders card for more then 1 Quote/Order', () => {
-      const totalItems = 6;
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      const service = TestBed.inject(StateService);
-      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
-
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Quotes & Orders');
-      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
-
-      mockOrderSummaries.totalItems = totalItems;
-      service.orderSummaries$ = of(mockOrderSummaries);
-
-      fixture = TestBed.createComponent(LandingPageComponent);
-      component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      expect(component.quotesAndOrdersCardModel).not.toBeNull();
-      expect(component.quotesAndOrdersCardModel.totalsText).toEqual(`${totalItems} Quotes & Orders`);
-    });
-
-    it('should set totalsText in QuotesAndOrders card for 0 when no one order was found', () => {
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      const service = TestBed.inject(StateService);
-      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
-
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Quotes & Orders');
-      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
-
-      mockOrderSummaries.totalItems = undefined;
-      service.orderSummaries$ = of(mockOrderSummaries);
-
-      fixture = TestBed.createComponent(LandingPageComponent);
-      component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      expect(component.quotesAndOrdersCardModel).not.toBeNull();
-      expect(component.quotesAndOrdersCardModel.totalsText).toEqual('0 Quotes & Orders');
-    });
-
-    it('should set totalsText in QuotesAndOrders card for 1 Quote/Order', () => {
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      const service = TestBed.inject(StateService);
-      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
-
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Quote / Order');
-      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
-
-      mockOrderSummaries.totalItems = 1;
-      service.orderSummaries$ = of(mockOrderSummaries);
-
-      fixture = TestBed.createComponent(LandingPageComponent);
-      component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      expect(component.quotesAndOrdersCardModel).not.toBeNull();
-      expect(component.quotesAndOrdersCardModel.totalsText).toEqual('1 Quote / Order');
-    });
-
-    it('should create bomsCard component', () => {
-      expect(component.bomsCardModel).toBeTruthy();
-      expect(component.bomsCardModel).toEqual(
-        {
-          id: "bomCard",
-          titleId: "bomCardTitle",
-          title: "procurementProjects.boms",
-          imageId: 'bomCardImage',
-          image: "bom",
-          totalId: "bomTotal",
-          totalsText: ""
-        } as CardModel);
-    });
-
-    it('should create QuotesAndOrdersCard component', () => {
-      expect(component.quotesAndOrdersCardModel).toBeTruthy();
-      expect(component.quotesAndOrdersCardModel).toEqual(
-        {
-          id: "quotesAndOrdersCard",
-          titleId: "orderCardTitle",
-          title: "procurementProjects.quotesAndOrders",
-          imageId: "orderCardImage",
-          image: "orders",
-          totalId: "orderTotal",
-          totalsText: ""
-        } as CardModel);
-    });
   });
 
   describe('mapToProjectDetails', () => {

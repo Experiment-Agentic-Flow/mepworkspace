@@ -14,7 +14,6 @@
       "complete": "Complete"
     },
     "addModels": "Add Models",
-    "addFromFile": "Document Manager",
     "addModelsTo": "Add models from the Document Manager to",
     "canSelectMoreFiles": ". You can select more than one file at a time.",
     "modelName": "Model Name",

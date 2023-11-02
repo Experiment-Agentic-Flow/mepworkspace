@@ -25,6 +25,7 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
+import { Navigation, NavigationExtras, Router } from '@angular/router';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -122,7 +123,8 @@ describe('BomListGridComponent', () => {
       isDeleteBomFailure$: of(),
       isDeleteBomLinesSuccess$: EMPTY,
       boms$: EMPTY,
-      loadBoms: EMPTY,
+      bomsAll$: EMPTY,
+      loadBoms: () => {},
       deleteBom: () => {},
       loadBomLines: () => {}
     };
@@ -189,7 +191,7 @@ describe('BomListGridComponent', () => {
     );
     deleteBomToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
       (i) => i.id === "deleteBom"
-    )
+    );
   });
 
   it('should create', () => {
@@ -204,6 +206,39 @@ describe('BomListGridComponent', () => {
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
+    });
+
+    it('should set the grid dataSource on My Boms Page', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const mockBom = {
+        id: '1',
+        name: 'test BOM',
+        description: 'Description of the test BOM',
+        applicationName: 'MEP',
+        createDate: new Date(),
+        createdBy: 'John',
+        lastUpdatedDate: new Date(),
+        projectId: 'id',
+        projectName: 'test project'
+      };
+
+      const mockBoms = {
+        itemCount: 1,
+        items: [
+          mockBom
+        ],
+        pageNumber: 1,
+        pageSize: 1,
+        totalItems: 1,
+        totalPages: 1
+      };
+
+      sxuiProjectsFacade.boms$ = of(mockBoms);
+      (component as any).isMyBomsPage = true;
+      (component as any).setupDatasource();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      fixture.detectChanges();
       expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
     });
 
@@ -229,7 +264,74 @@ describe('BomListGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.onCreateNewBomClicked).toHaveBeenCalled();
-    })
+    });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
+      it('should show/not show the title of grid', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const gridTitle = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'bomGridTitle'
+        );
+
+        expect(gridTitle).toBeTruthy();
+        expect(gridTitle.id).toEqual('bomGridTitle');
+        expect(gridTitle.location).toEqual('before');
+        expect(gridTitle.template).toEqual('labelToolbarItem');
+        expect(gridTitle.visible).toEqual(testCase.exepected);
+      });
+    });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
+      it('should dispaly/not display the showAll button', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const showAll = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'showAllBoms'
+        );
+
+        expect(showAll).toBeTruthy();
+        expect(showAll.id).toEqual('showAllBoms');
+        expect(showAll.location).toEqual('after');
+        expect(showAll.template).toEqual('linkWithImageAction');
+        expect(showAll.imageSrc).toEqual('assets/icons/show-all.svg');
+        expect(showAll.url).toEqual('/bomlist')
+        expect(showAll.visible).toEqual(testCase.exepected);
+      });
+    });
+
+    it('should set the previous route when the show all is clicked', () => {
+      const showAllBtn = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === "showAllBoms"
+      );
+      const router = TestBed.inject(Router);
+
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/bom/1',
+        },
+      });
+
+      showAllBtn.itemClicked({});
+
+      let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
+
+      expect(previousRoute.route).toEqual("/bom/1");
+    });
   });
 
   describe('SignalR events', () => {
@@ -353,17 +455,19 @@ describe('BomListGridComponent', () => {
   });
 
   describe('isDeleteBomSuccess$ subscription', () => {
-    it('should show success toaster', fakeAsync(() => {
+    it('should show success toaster and set delete button to disabled state', fakeAsync(() => {
       let isDeleteBomSuccessSubject: Subject<any> = new Subject<any>;
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
       projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccessSubject.asObservable();
       const toastService = TestBed.inject(MepToastService);
           toastService.success = jasmine.createSpy('success');
+      const toolBarDeleteButtonDisabledSpy = spyOn(component.toolbarDeleteItemDisabled$, 'next')
       component.ngOnInit();
       isDeleteBomSuccessSubject.next()
       tick()
       expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
+      expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(true);
     }));
   });
 

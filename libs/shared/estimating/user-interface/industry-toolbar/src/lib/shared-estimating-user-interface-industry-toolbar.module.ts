@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { IndustryToolbarComponent } from './components/industry-toolbar/industry-toolbar.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -27,10 +27,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

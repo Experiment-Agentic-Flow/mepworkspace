@@ -41,8 +41,19 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _bySelectRow1Drilldown = By.CssSelector("[aria-rowindex='1']");
     private By _bySelectRow2Drilldown = By.CssSelector("[aria-rowindex='2']");
     private By _bySelectRow3Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='3']");
+    private By _bySelectRow4Drilldown = By.CssSelector("[aria-level='4'][aria-rowindex='4']");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("add-search-item");
+    private By _bySelectSizeDropdown = By.CssSelector("[data-test-select='itemSize']");
+    private By _bySelectSizeDropdownOptions = By.CssSelector(".ng-dropdown-panel-items.scroll-host .ng-option-label");
+    private By _byCatalogNumber = By.CssSelector("div[data-test-info-text='itemCatalogNumber']");
+    private By _bySize = By.CssSelector("div[data-test-readonly-info-text='itemSize']");
+    private By _byItemDescription = By.CssSelector("div[data-test-info-text='itemDescription']"); 
+    private By _byItemType = By.Id("measureType");
+    private By _byPrice = By.CssSelector("div[data-test-field=\"price\"]");
+    private By _byLabour = By.CssSelector("div[data-test-field=\"labor\"]");
+    private By _byPriceUnit = By.CssSelector("div[data-test-field=\"priceQuantity\"]");
+    private By _bylaborUnit = By.CssSelector("div[data-test-field=\"laborQuantity\"]");
 
     #endregion By locators
 
@@ -86,7 +97,11 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickRow3Drilldown() => ActionsHelper.Click(_bySelectRow3Drilldown);
 
+    public void ClickRow4Drilldown() => ActionsHelper.Click(_bySelectRow4Drilldown);
+
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
+    public void ClickSelectSizeDropdown() => ActionsHelper.Click(_bySelectSizeDropdown);
+    public bool IsSelectSizeDropDownDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropdown);
 
     public void ClickTakeoffButton()
     {
@@ -122,6 +137,15 @@ namespace hcui_e2e.Pages.ContentSearch
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);
 
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.FIVE_SECONDS);
+    public void SelectSize(string size) => ActionsHelper.ClickOnEqualText(_bySelectSizeDropdownOptions, size);
+    public string CatalogNumber() => ActionsHelper.ReturnText(_byCatalogNumber);
+    public string Size() => ActionsHelper.ReturnText(_bySize);
+    public string ItemDescription() => ActionsHelper.ReturnText(_byItemDescription);
+    public string ItemType() => ActionsHelper.ReturnText(_byItemType);
+    public string Price() => ActionsHelper.ReturnText(_byPrice);
+    public string Labor() => ActionsHelper.ReturnText(_byLabour);
+    public string PriceUnit() => ActionsHelper.ReturnText(_byPriceUnit);
+    public string LaborUnit() => ActionsHelper.ReturnText(_bylaborUnit);
 
     #endregion methods
   }

@@ -22,8 +22,6 @@ import { featureScopeName } from '../../transloco.scope';
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
 
-  readonly addFromFileTabId = 'addFromFileId';
-  activeTabId = this.addFromFileTabId;
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
@@ -31,7 +29,6 @@ export class AddModelsComponent {
   selectedEstimateName: string;
   selectedProjectId: string;
   selectedCustomerId: string;
-  isDropZoneActive = false;
   rootFolderId: string;
   fileName: string;
 
@@ -96,26 +93,9 @@ export class AddModelsComponent {
   }
 
   cancelAddModelsModal() {
-    this.activeTabId = this.addFromFileTabId;
     this.close.emit();
   }
-
-  onTabChange(event) {
-    this.activeTabId = event.detail;
-  }
-
-  onDropZoneEnter(e) {
-    if (e.dropZoneElement.id === 'dropzone-external') {
-      this.isDropZoneActive = true;
-    }
-  }
-
-  onDropZoneLeave(e) {
-    if (e.dropZoneElement.id === 'dropzone-external') {
-      this.isDropZoneActive = false;
-    }
-  }
-
+  
   addModels() {
     this.close.emit();
 

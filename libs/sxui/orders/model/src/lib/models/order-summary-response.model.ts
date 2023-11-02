@@ -14,6 +14,6 @@ export class OrderSummaryResponse {
   lastModifiedDate: Date;
   totalCost: number;
   totalQuantity: number;
-  status: OrderStatusEnum;
+  status: Status<OrderStatusEnum>;
   erpSyncStatus: Status<ProgressStatusEnum>;
 }

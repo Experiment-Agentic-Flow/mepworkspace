@@ -42,7 +42,7 @@ describe('OrderStatusCellTemplateComponent', () => {
       },
       {
         status: OrderStatusEnum.ChangesPending,
-        expectedTranslation: 'changesPending'
+        expectedTranslation: 'review'
       },
       {
         status: 'Unknown',
@@ -66,19 +66,23 @@ describe('OrderStatusCellTemplateComponent', () => {
     const cases = [
       {
         status: OrderStatusEnum.Draft,
-        expectedTextColor: '#464B52'
+        expectedTextColor: '#252A2E'
       },
       {
         status: OrderStatusEnum.Submitted,
-        expectedTextColor: '#0063A3'
+        expectedTextColor: '#FFFFFF'
       },
       {
         status: OrderStatusEnum.Ordered,
-        expectedTextColor: '#006638'
+        expectedTextColor: '#FFFFFF'
       },
       {
         status: OrderStatusEnum.Declined,
-        expectedTextColor: '#AB1F26'
+        expectedTextColor: '#FFFFFF'
+      },
+      {
+        status: OrderStatusEnum.ChangesPending,
+        expectedTextColor: '#252A2E'
       }
     ];
 
@@ -94,34 +98,42 @@ describe('OrderStatusCellTemplateComponent', () => {
     });
   });
 
-  describe('getBorderColor', () => {
+  describe('getBackgroundColor', () => {
     const cases = [
       {
         status: OrderStatusEnum.Draft,
-        expectedBorderColor: '#464B52'
+        expectedBackgroundColor: '#CBCDD6'
       },
       {
         status: OrderStatusEnum.Submitted,
-        expectedBorderColor: '#0063A3'
+        expectedBackgroundColor: '#0063A3'
       },
       {
         status: OrderStatusEnum.Ordered,
-        expectedBorderColor: '#1E8A44'
+        expectedBackgroundColor: '#006638'
       },
       {
         status: OrderStatusEnum.Declined,
-        expectedBorderColor: '#DA212C'
+        expectedBackgroundColor: '#DA212C'
+      },
+      {
+        status: OrderStatusEnum.ChangesPending,
+        expectedBackgroundColor: '#FBAD26'
+      },
+      {
+        status: 'unknown',
+        expectedBackgroundColor: ''
       }
     ];
 
     cases.forEach((testData) => {
-      it(`should display the correct border color for status ${testData.status}`, () => {
+      it(`should display the correct background color for status ${testData.status}`, () => {
         const fixture = TestBed.createComponent(OrderStatusCellTemplateComponent);
         const component = fixture.componentInstance;
 
-        const result = component.getBorderColor(testData.status);
+        const result = component.getBackgroundColor(testData.status);
 
-        expect(result).toEqual(testData.expectedBorderColor);
+        expect(result).toEqual(testData.expectedBackgroundColor);
       });
     });
   });

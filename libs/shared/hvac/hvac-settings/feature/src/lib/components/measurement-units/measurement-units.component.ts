@@ -1,14 +1,22 @@
 import { NgFor } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
-  standalone:true, 
-  imports: [TranslocoModule, NgFor],
   selector: 'mep-csui-measurement-units',
   templateUrl: './measurement-units.component.html',
   styleUrls: ['./measurement-units.component.scss'],
+  standalone:true,
+  imports: [TranslocoModule, NgFor],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ]
 })
 export class MeasurementUnitsComponent {
   @Input() selectedMeasurementUnit: string | undefined;
