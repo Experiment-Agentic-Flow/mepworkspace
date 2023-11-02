@@ -39,7 +39,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
 
     public void ExpandWBSMenu()
     {
-      string result = ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byExpandCollapseIcon, "class").First();
+      string result = ActionsHelper.ReturnAttributeValue(_byExpandCollapseIcon, "class", 0);
       if (result == "ticons ticons-chevron_right")
       {
         ActionsHelper.ClickByIndex(_expandCollapseIcon, 1);

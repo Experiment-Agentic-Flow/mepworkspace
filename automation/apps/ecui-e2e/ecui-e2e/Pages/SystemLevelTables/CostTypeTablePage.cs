@@ -47,7 +47,8 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
     public string GetCostTypeNameFromTheLastCostTypeRow()
     {
-      return ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byCostTypeNameInputFields, "title").Last();
+      int index = GetCostTypeRowsCount() - 1;
+      return ActionsHelper.ReturnAttributeValue(_byCostTypeNameInputFields, "title", index);
     }
     public void ClickMoreButtonOnTheLastCostTypeRow()
     {
@@ -65,7 +66,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
     public int GetCostTypeRowsCount()
     {
-      return _costTypeRows.Count();
+      return ActionsHelper.ReturnCount(_byCostTypeRows);
     }
 
     public List<string> GetListOfCostTypes() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byCostTypeNameInputFields, "title");
