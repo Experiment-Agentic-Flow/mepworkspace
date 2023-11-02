@@ -72,16 +72,16 @@ describe('PdfAnnotator', () => {
         bitmapId: 'bitmap-id',
         isSvg: false,
         pageIndex: 0,
-        rect: pageViewport.viewBox,
-        rotation: pageViewport.rotation,
+        rect: [0, 0, 3024, 2160],
+        rotation: 90,
         structTreeParentId: null,
       };
 
       const blob = await pdfAnnotator.annotatePdf('drawing.pdf', image);
 
       expect(window.createImageBitmap as any).toHaveBeenCalledWith(image);
-      expect(expectedBitmapAnnotation.rect).toEqual([0, 0, 3024, 2160]);
-      expect(expectedBitmapAnnotation.rotation).toEqual(90);
+      expect(expectedBitmapAnnotation.rect).toEqual(pageViewport.viewBox);
+      expect(expectedBitmapAnnotation.rotation).toEqual(pageViewport.rotation);
       expect(pdfDocumentProxy.annotationStorage.setValue).toHaveBeenCalledWith(
         'pdfjs_internal_editor_' + 'bitmap-annotation-id',
         expectedBitmapAnnotation
