@@ -98,7 +98,6 @@ export class CanvasCallbackHandler {
     switch (event?.action) {
       case 'save': {
         if (
-          event.data.options.isNew &&
           event.data.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
           event.data.objects[1]?.isIsometric
         ) {
