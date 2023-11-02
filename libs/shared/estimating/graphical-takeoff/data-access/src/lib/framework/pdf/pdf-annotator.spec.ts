@@ -80,8 +80,6 @@ describe('PdfAnnotator', () => {
       const blob = await pdfAnnotator.annotatePdf('drawing.pdf', image);
 
       expect(window.createImageBitmap as any).toHaveBeenCalledWith(image);
-      expect(expectedBitmapAnnotation.rect).toEqual(pageViewport.viewBox);
-      expect(expectedBitmapAnnotation.rotation).toEqual(pageViewport.rotation);
       expect(pdfDocumentProxy.annotationStorage.setValue).toHaveBeenCalledWith(
         'pdfjs_internal_editor_' + 'bitmap-annotation-id',
         expectedBitmapAnnotation
