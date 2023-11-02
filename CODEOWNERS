@@ -104,10 +104,11 @@ libs/hcui/wbs/	                                                    @@Quantum
 libs/fmsconnect/                                                    @@A-Team
 
 libs/livecount/	                                                    @@PinkPanther @@Phoenix @@Galaxy
-libs/livecount/quantity-takeoff/                                    @@BlackPanthers
-libs/livecount/models/                                              @@BlackPanthers
 libs/livecount/connect-viewer/                                      @@BlackPanthers
 libs/livecount/mep-grid-views/                                      @@BlackPanthers
+libs/livecount/models/                                              @@BlackPanthers
+libs/livecount/projects/                                            @@PinkPanther
+libs/livecount/quantity-takeoff/                                    @@BlackPanthers
 
 libs/shared/	                                                      @@EstimationGroup
 libs/shared/platform/mep-license/	                                  @@EstimationGroup
