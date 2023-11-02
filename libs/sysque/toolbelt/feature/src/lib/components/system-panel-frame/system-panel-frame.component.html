@@ -2,10 +2,11 @@
   <div style="display: flex">
     <hcworkspace-select-system (valueChanged)="onValueChanged($event)"></hcworkspace-select-system>
     <div class="group-btn">
-      <modus-button button-style="borderless">
+      <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
         <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
       </modus-button>
     </div>
+    <hcworkspace-context-menu #contextMenu (contextMenuItemSelected)="handleContextMenuItem($event)" [system]="system"></hcworkspace-context-menu>
   </div>
 
   <modus-checkbox class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
