@@ -29,7 +29,7 @@ namespace ecui_e2e.Pages.Common
     public string GetSnackbarText()
     {
       WaitForSnackbarToBeVisible();
-      return ActionsHelper.ReturnText(_snackbarText, _bySnackbarText);
+      return ActionsHelper.ReturnText(_bySnackbarText);
     }
 
     public void ClickSnackbarUndo()

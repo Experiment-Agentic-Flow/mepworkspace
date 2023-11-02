@@ -18,7 +18,7 @@ namespace ecui_e2e.Pages.Common
 
     private IWebElement _headerTitle => WebDriver.FindElement(_byHeaderTitle);
 
-    public string GetHeaderTitle() => ActionsHelper.ReturnText(_headerTitle, _byHeaderTitle);
+    public string GetHeaderTitle() => ActionsHelper.ReturnText(_byHeaderTitle);
 
     public bool HasHeaderTitle() => ActionsHelper.IsElementVisible(_byHeaderTitle);
   }

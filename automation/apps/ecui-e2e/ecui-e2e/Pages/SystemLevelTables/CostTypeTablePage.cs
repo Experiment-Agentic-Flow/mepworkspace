@@ -21,12 +21,14 @@ namespace ecui_e2e.Pages.SystemLevelTables
     private By _byAddButton = By.Id("Button");
     private By _byCostTypeNameInputFields = By.CssSelector("input[id*='costcategory-name']");
     private By _byCostTypeRows = By.CssSelector("twineworkspace-cost-type-row[id='costcategory']");
+    private By _byUndefinedRowCostTypeName = By.Id("costcategory-name-undefined");
 
     private IReadOnlyCollection<IWebElement> _costTypeNameInputFields => WebDriver.FindElements(_byCostTypeNameInputFields);
     private IReadOnlyCollection<IWebElement> _costTypeRows => WebDriver.FindElements(_byCostTypeRows);
     private IReadOnlyCollection<IWebElement> _undefinedRowCostCategoriesListItems => WebDriver.FindElements(By.CssSelector("ul[id='costtype-undefinedList'] a[class='dropdown-item useEllipses centerVertical']"));
 
 
+    private IWebElement _addButton => WebDriver.FindElement(_byAddButton);
     private IWebElement _undefinedRowCostTypeName => WebDriver.FindElement(By.Id("costcategory-name-undefined"));
     private IWebElement _undefinedRowCostCategory => WebDriver.FindElement(By.Id("costtype-undefinedSel"));
     private IWebElement _undefinedCostCategoriesListItems => _undefinedRowCostCategoriesListItems.ElementAt(0);
@@ -34,8 +36,8 @@ namespace ecui_e2e.Pages.SystemLevelTables
     private IWebElement _moreDelete => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Delete")).Last();
     private IWebElement _moreDuplicate => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Duplicate")).Last();
 
-    public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
-    public void EnterCostTypeNameForTheUndefinedRow(string name) => ActionsHelper.SendKeys(_undefinedRowCostTypeName, name);
+    public void ClickAddButton() => ActionsHelper.Click(_addButton);
+    public void EnterCostTypeNameForTheUndefinedRow(string name) => ActionsHelper.SendKeys(_byUndefinedRowCostTypeName, name);
     public void ClickCostCategoryDropDown()
     {
       _undefinedRowCostCategory.Click();
@@ -47,8 +49,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
     public string GetCostTypeNameFromTheLastCostTypeRow()
     {
-      int index = GetCostTypeRowsCount() - 1;
-      return ActionsHelper.ReturnAttributeValue(_byCostTypeNameInputFields, "title", index);
+      return ActionsHelper.ReturnAttributeValue(_costTypeNameInputFields.Last(), _byCostTypeNameInputFields, "title");
     }
     public void ClickMoreButtonOnTheLastCostTypeRow()
     {
@@ -69,7 +70,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
       return ActionsHelper.ReturnCount(_byCostTypeRows);
     }
 
-    public List<string> GetListOfCostTypes() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byCostTypeNameInputFields, "title");
+    public List<string> GetListOfCostTypes() => ActionsHelper.ReturnAttributeValues(_costTypeNameInputFields, _byCostTypeNameInputFields, "title");
 
   }
 }

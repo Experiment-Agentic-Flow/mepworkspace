@@ -23,6 +23,7 @@ namespace ecui_e2e.Pages.Common
 
     private IReadOnlyCollection<IWebElement> _productivity => WebDriver.FindElements(_byProductivity);
     private IReadOnlyCollection<IWebElement> _rate => WebDriver.FindElements(_byRate);
+    private IReadOnlyCollection<IWebElement> _unitCost => WebDriver.FindElements(_byUnitCost);
     private IReadOnlyCollection<IWebElement> _costLabels => WebDriver.FindElements(_byCostLabels);
 
     // Methods
@@ -30,13 +31,13 @@ namespace ecui_e2e.Pages.Common
     public void EnterProductivity(int index, double value)
     {
       WaitHelper.WaitUntilElementIsVisible(_byProductivity);
-      ActionsHelper.SendKeys(_productivity.ElementAt(index), value.ToString());
+      ActionsHelper.SendKeys(_byProductivity, value.ToString(), index);
     }
 
     public double GetProductivity(int index)
     {
       double productivity;
-      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_byUnitCost, "title", index), out productivity))
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out productivity))
       {
         return productivity;
       }
@@ -46,12 +47,12 @@ namespace ecui_e2e.Pages.Common
       }
     }
 
-    public void EnterRate(int index, double value) => ActionsHelper.SendKeys(_rate.ElementAt(index), value.ToString());
+    public void EnterRate(int index, double value) => ActionsHelper.SendKeys(_byRate, value.ToString(), index);
 
     public double GetRate(int index)
     {
       double rate;
-      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_byUnitCost, "title", index), out rate))
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out rate))
       {
         return rate;
       }
@@ -64,7 +65,7 @@ namespace ecui_e2e.Pages.Common
     public double GetUnitCost(int index)
     {
       double unitCost;
-      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_byUnitCost, "title", index), out unitCost))
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out unitCost))
       {
         return unitCost;
       }
@@ -74,6 +75,6 @@ namespace ecui_e2e.Pages.Common
       }
     }
 
-    public string GetCostTypeLabel(int index) => ActionsHelper.ReturnText(_costLabels.ElementAt(index), _byCostLabels);
+    public string GetCostTypeLabel(int index) => ActionsHelper.ReturnText(_byCostLabels, index);
   }
 }

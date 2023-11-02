@@ -16,8 +16,6 @@ namespace ecui_e2e.Pages.CostLibraries
 
     private By _byWBSChipText = By.CssSelector("div[id*='panelWbsTypes-'] div[id*='-text']");
     private By _byAddWBSEditor = By.Id("panelWbsTypes-editor");
-    private By _byItemsRadioButton = By.Id("itemsRadioButton");
-    private By _byAddWBSButton = By.Id("panelWbsTypesAddButton");
 
     // IReadOnlyCollection<IWebElement> elements
 
@@ -25,13 +23,15 @@ namespace ecui_e2e.Pages.CostLibraries
 
     // IWebElement elements
 
+    private IWebElement _itemsRadioButton => WebDriver.FindElement(By.Id("itemsRadioButton"));
+    private IWebElement _addWBSButton => WebDriver.FindElement(By.Id("panelWbsTypesAddButton"));
     private IWebElement _addWBSEditor => WebDriver.FindElement(_byAddWBSEditor);
 
     public bool IsItemsRadioButtonSelected() => _itemsRadioButton.Selected;
 
-    public void ClickItemsRadioButton() => ActionsHelper.Click(_byItemsRadioButton);
+    public void ClickItemsRadioButton() => ActionsHelper.Click(_itemsRadioButton);
 
-    public void ClickAddWBSButton() => ActionsHelper.Click(_byAddWBSButton);
+    public void ClickAddWBSButton() => ActionsHelper.Click(_addWBSButton);
 
     public void AddWBS(string wbsHierarchyName)
     {
@@ -40,6 +40,6 @@ namespace ecui_e2e.Pages.CostLibraries
       WebDriver.SwitchTo().ActiveElement().SendKeys(wbsHierarchyName + Keys.Enter);
     }
 
-    public List<string> GetWBSChipTexts() => ActionsHelper.ReturnTexts(_wbsChipText, _byWBSChipText);
+    public List<string> GetWBSChipTexts() => ActionsHelper.ReturnTextFromWebElementsCollection(_byWBSChipText);
   }
 }
