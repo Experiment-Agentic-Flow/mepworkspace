@@ -1,8 +1,11 @@
 import { Component } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { ContextMenuComponent } from '../context-menu/context-menu.component';
-import { Router } from '@angular/router';
 import { SelectSystemComponent } from '../select-system/select-system.component';
+import { sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { ToolBeltState } from '../../+state/tool-belt.reducer';
+import { Store } from '@ngrx/store';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
   selector: 'hcworkspace-system-panel-frame',
@@ -44,7 +47,7 @@ export class SystemPanelFrameComponent {
 
   system: string = '';
 
-  constructor(private router: Router) {}
+  constructor(private store: Store<ToolBeltState>) {}
 
   onValueChanged(e: any) {
     this.isPanelSystem = !this.isPanelSystem;
@@ -55,15 +58,15 @@ export class SystemPanelFrameComponent {
   handleContextMenuItem(item: string) {
     switch (item) {
       case 'Create System':
-        this.router.navigate(['dialog', 'create-system-dialog']);
+        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CREATE_SYSTEM_NAME_DIALOG }));
         break;
 
       case 'Rename System':
-        this.router.navigate(['dialog', 'rename-system-dialog']);
+        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.RENAME_SYSTEM_NAME_DIALOG }));
         break;
 
       case 'Remove System':
-        this.router.navigate(['dialog', 'remove-system-dialog']);
+        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG }));
         break;
 
       default:

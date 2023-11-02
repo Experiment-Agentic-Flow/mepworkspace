@@ -1,19 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
-import { Router } from '@angular/router';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
-  let router: Router;
+  let store: MockStore;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [ SystemPanelFrameComponent ],
       providers: [
-        { provide: Router, useValue: { navigate: jest.fn() } }
+        provideMockStore()
       ]
     })
     .compileComponents();
@@ -22,7 +24,7 @@ describe('SystemPanelFrameComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemPanelFrameComponent);
     component = fixture.componentInstance;
-    router = TestBed.inject(Router);
+    store = TestBed.inject(MockStore);
     fixture.detectChanges();
   });
 
@@ -39,18 +41,21 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.system).toBe('test');
   });
 
-  it('should navigate to create-system-dialog when Create System is selected', () => {
+  it('should dispatch create system action when Create System is selected', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     component.handleContextMenuItem('Create System');
-    expect(router.navigate).toHaveBeenCalledWith(['dialog', 'create-system-dialog']);
+    expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.CREATE_SYSTEM_NAME_DIALOG }));
   });
 
-  it('should navigate to rename-system-dialog when Rename System is selected', () => {
+  it('should dispatch rename system action when Rename System is selected', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     component.handleContextMenuItem('Rename System');
-    expect(router.navigate).toHaveBeenCalledWith(['dialog', 'rename-system-dialog']);
+    expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.RENAME_SYSTEM_NAME_DIALOG }));
   });
 
-  it('should navigate to remove-system-dialog when Remove System is selected', () => {
+  it('should dispatch remove system action when Remove System is selected', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     component.handleContextMenuItem('Remove System');
-    expect(router.navigate).toHaveBeenCalledWith(['dialog', 'remove-system-dialog']);
+    expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG }));
   });
 });
