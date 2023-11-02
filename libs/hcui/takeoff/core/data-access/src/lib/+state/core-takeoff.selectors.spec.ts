@@ -68,7 +68,6 @@ describe('Core Takeoff Selectors', () => {
         length: 0,
         measureType: ItemMeasureType.Count,
         isTakeoffMeasureReadOnly: true,
-        isLinked: true,
       };
       featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1 };
       featureState.pricing = { price: 100, priceQuantity: 1, priceTotal: 100 };
@@ -87,7 +86,6 @@ describe('Core Takeoff Selectors', () => {
         manufacturer: featureState.detail.manufacturer,
         measureType: featureState.measure.measureType,
         pricing: featureState.pricing,
-        isLinked: featureState.measure.isLinked,
       } as any;
 
       const result = getTakeoff(storeState);

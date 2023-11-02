@@ -45,7 +45,7 @@
           data-test-input="length"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="measureForm.controls.length.disabled || (isMeasureReadOnly$ | async) || isMeasureTypeReadOnly"
+          [readOnly]="measureForm.controls.length.disabled || (isMeasureReadOnly$ | async)"
           [min]="minLengthValue"
         >
         </dx-number-box>
@@ -75,12 +75,12 @@
           data-test-input="count"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="measureForm.controls.count.disabled || (isMeasureReadOnly$ | async) || isMeasureTypeReadOnly"
+          [readOnly]="measureForm.controls.count.disabled || (isMeasureReadOnly$ | async)"
           [min]="minCountValue"
         >
         </dx-number-box>
       </div>
     </div>
   </div>
-  <label *ngIf="isMeasureTypeReadOnly" class="theme-input-label">{{ t('theseValuesAreLinked') }}</label>
+  <label *ngIf="isMeasureReadOnly$ | async" class="theme-input-label">{{ t('theseValuesAreLinked') }}</label>
 </form>

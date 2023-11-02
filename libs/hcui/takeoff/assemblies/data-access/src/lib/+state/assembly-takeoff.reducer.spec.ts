@@ -1150,7 +1150,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: ItemMeasureType.Length, quantity: 4, frequency: 2, itemId: '131415' },
         ],
         assemblyType: AssemblyType.LengthAndCount,
-        assemblyIsLinked: false,
+        annotationGroupId: "fake_id",
       };
 
       const result = assemblyTakeoffReducer(
@@ -1158,7 +1158,7 @@ describe('AssemblyTakeoffReducer', () => {
         CoreTakeoffAction.detailsLoaded({ isLinked: true } as any)
       );
 
-      expect(result.assemblyIsLinked).toEqual(true);
+      expect(result.annotationGroupId).toEqual("fake_id");
     });
   });
 });
