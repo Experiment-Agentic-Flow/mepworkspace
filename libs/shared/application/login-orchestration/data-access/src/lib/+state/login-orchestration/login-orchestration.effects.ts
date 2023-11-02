@@ -126,8 +126,8 @@ export class LoginOrchestrationEffects {
 
           userFields.id = sessionToken.uuid;
           userFields.email = sessionToken.email;
-          userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
-          userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
+          userFields.lastName = userDetails.family_name;
+          userFields.firstName = userDetails.given_name;
 
           userFields.subscriptionId = license?.productSku;
           userFields.RegionNameCustom = companySettings.region;

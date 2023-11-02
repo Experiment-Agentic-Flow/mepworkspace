@@ -36,6 +36,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() defaultConfiguration = true;
   @Output() bomDblClick = new EventEmitter<BomModel>();
+  @Input() isMyBomsPage: boolean = false;
   gridOptions: MEPGridOptions;
   public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
@@ -107,7 +108,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       );
 
       this.isLoading = false;
-      
+
       this.toolbarDeleteItemDisabled$.next(true);
     });
 
@@ -121,7 +122,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   setupGridOptions(): void {
-    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions = this.gridConfig.getGridOptions(this.isMyBomsPage);
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.width = '100%';
