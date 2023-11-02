@@ -171,7 +171,7 @@ export class CanvasCallbackHandler {
       this.subJobId,
       existingGroup
     );
-    if (this.isLinked(annotationGroup)) {
+    if (this.isLinked(annotationGroup)) { /**/ 
       if (options.runEnded && options.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
 
