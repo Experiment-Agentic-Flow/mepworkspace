@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderSummaryResponse, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../../application-services/state.service';
 
 @Component({
@@ -13,20 +12,20 @@ import { StateService } from '../../../application-services/state.service';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <a class="text-wrap" (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId }}">
-        {{ cell.data.bomName }}
+      <a class="text-wrap" (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId || cell.data.id }}">
+        {{ cell.data.bomName || cell.data.name }}
       </a>
 
       <div>
         <dx-tooltip
-          *ngIf="cell.data.bomName"
+          *ngIf="cell.data.bomName || cell.data.name"
           [target]="bomNameElement"
           position="bottom"
           animation="{show: {delay:300}}"
           showEvent="dxhoverstart"
           hideEvent="dxhoverend"
         >
-          <div class="multiline">{{ cell.data.bomName }}</div>
+          <div class="multiline">{{ cell.data.bomName || cell.data.name }}</div>
         </dx-tooltip>
       </div>
     </div>
