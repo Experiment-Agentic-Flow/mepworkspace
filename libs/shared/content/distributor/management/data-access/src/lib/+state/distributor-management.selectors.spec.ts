@@ -1,8 +1,26 @@
-import { myDistributorsQuery } from './distributor-management.selectors';
-import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { distributorManagementQuery } from './distributor-management.selectors';
 
 describe('DistributorManagement Selectors', () => {
   let storeState: any = null;
+
+  const mockErpVendorsResponse = {
+    itemCount: 2,
+    items: [
+      {
+        name: 'erpVendorName-1',
+        erpVendorCode: 'erpVendorCode-1'
+      },
+      {
+        name: 'erpVendorName-2',
+        erpVendorCode: 'erpVendorCode-2'
+      }
+  ] as ErpVendorResponse[],
+    pageNumber: 1,
+    pageSize: 2,
+    totalItems: 2,
+    totalPages: 1
+  } as Paginated<ErpVendorResponse>;
 
   const mockDistributors = {
     items: [
@@ -41,7 +59,7 @@ describe('DistributorManagement Selectors', () => {
   });
 
   it('getMyDistributors() should return the distributors', () => {
-    const result = myDistributorsQuery.getMyDistributors({
+    const result = distributorManagementQuery.getMyDistributors({
       ...storeState,
       distributorManagement: {
         ...storeState.distributorManagement,
@@ -50,10 +68,10 @@ describe('DistributorManagement Selectors', () => {
     });
 
     expect(result).toEqual(mockDistributors);
-  })
+  });
 
   it('getApprovedDistributors() should return the approved distributors', () => {
-    const result = myDistributorsQuery.getApprovedDistributors({
+    const result = distributorManagementQuery.getApprovedDistributors({
       ...storeState,
       distributorManagement: {
         ...storeState.distributorManagement,
@@ -62,5 +80,17 @@ describe('DistributorManagement Selectors', () => {
     });
 
     expect(result).toEqual([mockDistributors.items[2]]);
+  });
+
+  it('getErpVendors() should return the erpVendors', () => {
+    const result = distributorManagementQuery.getErpVendors({
+      ...storeState,
+      distributorManagement: {
+        ...storeState.distributorManagement,
+        erpVendors: mockErpVendorsResponse,
+      },
+    });
+
+    expect(result).toEqual(mockErpVendorsResponse);
   });
 });

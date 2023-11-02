@@ -25,10 +25,10 @@ describe('customItemTypeGroupingTemplateComponent', () => {
       const fixture = TestBed.createComponent(customItemTypeGroupingTemplateComponent);
       const component = fixture.componentInstance;
       const rowData = { column: { dataField: 'itemType' }, data: { key: '1' }, value: 0 };
-      const cellLookupData = [{ id: 'manual', name: 'Manual' }];
+      const cellLookupData = [{ id: 'other', name: 'Other' }];
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Manual');
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Other');
 
       spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
 

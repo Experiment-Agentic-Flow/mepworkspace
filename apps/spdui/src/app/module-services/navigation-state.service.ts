@@ -17,7 +17,6 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
-  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(private readonly mepAuthenticationFacade: MepAuthenticateFacade, private licenseFacade: LicenseFacade) {
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -26,9 +25,6 @@ export class NavigationStateService implements StateService {
     this.userName$ = this.mepAuthenticationFacade.userName$;
 
     this.headerText$ = of();
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
   }
 
   logout() {

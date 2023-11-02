@@ -258,7 +258,7 @@ export class OrchestrationEffects {
       withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
       filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
       map(([action, pendingEstimate, pendingEstimateMode]) => {
-        pendingEstimate.projectId = action.payload.id;
+        pendingEstimate = { ...pendingEstimate, projectId: action.payload.id }
 
         return EstimateActions.editEstimate({ estimate: pendingEstimate });
       })
@@ -272,6 +272,7 @@ export class OrchestrationEffects {
         map((_) => {
           const error = this.translocoService.translate('takeoff.assemblyLibraryUnavailable');
           this.toastService.error('', 'toastError', 5000, [error]);
+          this.router.navigate([this.router.url]);
         })
       ),
     { dispatch: false }

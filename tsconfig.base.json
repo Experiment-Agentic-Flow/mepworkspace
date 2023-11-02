@@ -424,6 +424,8 @@
       ],
       "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
+      "@hcworkspace/shared/platform/project-files/feature": ["libs/shared/platform/project-files/feature/src/index.ts"],
+      "@hcworkspace/shared/platform/project-files/util": ["libs/shared/platform/project-files/util/src/index.ts"],
       "@hcworkspace/shared/platform/projects/data-access": ["libs/shared/platform/projects/data-access/src/index.ts"],
       "@hcworkspace/shared/platform/projects/feature": ["libs/shared/platform/projects/feature/src/index.ts"],
       "@hcworkspace/shared/platform/projects/model": ["libs/shared/platform/projects/model/src/index.ts"],
@@ -446,20 +448,21 @@
       "@hcworkspace/shared/user-interface/mep-alternate-dialog": [
         "libs/shared/user-interface/mep-alternate-dialog/src/index.ts"
       ],
+      "@hcworkspace/shared/user-interface/mep-applied-result-filter": [
+        "libs/shared/user-interface/mep-applied-result-filter/src/index.ts"
+      ],
       "@hcworkspace/shared/user-interface/mep-card": ["libs/shared/user-interface/mep-card/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-chips": ["libs/shared/user-interface/mep-chips/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-civic-address": [
         "libs/shared/user-interface/mep-civic-address/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
-      "@hcworkspace/shared/user-interface/mep-applied-result-filter" : [
-        "libs/shared/user-interface/mep-applied-result-filter/src/index.ts"
-      ],
       "@hcworkspace/shared/user-interface/mep-dynamic-form": [
         "libs/shared/user-interface/mep-dynamic-form/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-item-info": ["libs/shared/user-interface/mep-item-info/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs": [
         "libs/shared/user-interface/mep-navigation-breadcrumbs/src/index.ts"
       ],
@@ -473,10 +476,12 @@
       "@hcworkspace/shared/user-interface/mep-tree": ["libs/shared/user-interface/mep-tree/src/index.ts"],
       "@hcworkspace/shared/user-interface/toggle-button": ["libs/shared/user-interface/toggle-button/src/index.ts"],
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
+      "@hcworkspace/shared/utilities/download": ["libs/shared/utilities/download/src/index.ts"],
       "@hcworkspace/shared/utilities/image": ["libs/shared/utilities/image/src/index.ts"],
       "@hcworkspace/shared/utilities/retry-strategy": ["libs/shared/utilities/retry-strategy/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],
+      "@hcworkspace/shared/utilities/transloco": ["libs/shared/utilities/transloco/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
@@ -504,7 +509,6 @@
       "@hcworkspace/sxui/settings/feature": ["libs/sxui/settings/feature/src/index.ts"],
       "@hcworkspace/sxui/settings/model": ["libs/sxui/settings/model/src/index.ts"],
       "@hcworkspace/sxui/utils-common": ["libs/sxui/utils-common/src/index.ts"],
-      "@hcworkspace/sysque/import-schedule/feature": ["libs/sysque/import-schedule/feature/src/index.ts"],
       "@hcworkspace/sysque/shared/ui": ["libs/sysque/shared/ui/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/data-access": ["libs/sysque/toolbelt/data-access/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/feature": ["libs/sysque/toolbelt/feature/src/index.ts"],

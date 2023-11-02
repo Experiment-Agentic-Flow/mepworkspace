@@ -46,7 +46,13 @@
     "within5Miles": "within 5 miles",
     "within10Miles": "within 10 miles",
     "within15Miles": "within 15 miles",
-    "anyDistance": "any distance",
+    "within20Miles": "within 20 miles",
+    "within50Miles": "within 50 miles",
+    "within100Miles": "within 100 miles",
+    "within150Miles": "within 150 miles",
+    "within200Miles": "within 200 miles",
+    "within350Miles": "within 350 miles",
+    "within500Miles": "within 500 miles",
     "companyInfo": "Company Information",
     "companyName": "Company Name",
     "branch": "Branch",
@@ -97,5 +103,6 @@
     "available": "Available",
     "failed": "Failed",
     "unknown": "Unknown"
-  }
+  },
+  "erpVendrCodePlaceholder": "Select ERP Vendor Code"
 }

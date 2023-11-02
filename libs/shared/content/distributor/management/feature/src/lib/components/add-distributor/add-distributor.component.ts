@@ -22,7 +22,7 @@ import {
 } from '@hcworkspace/shared/content/distributor/management/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -41,11 +41,17 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   searchCriteriaForm: FormGroup;
   industries: { industryKey: string; industryValue: any }[];
   distances: DistributorDistance[] = [
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.within1Mile`), distance: 1609 },
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.within5Miles`), distance: 8047 },
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.within10Miles`), distance: 16093 },
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.within15Miles`), distance: 24140 },
-    { description: this.translocoService.translate(`${scopeName}.addDistributors.anyDistance`), distance: 804672 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within1Mile`), distance: 1609 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within5Miles`), distance: 8047 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within10Miles`), distance: 16093 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within15Miles`), distance: 24140 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within20Miles`), distance: 32187 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within50Miles`), distance: 80467 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within100Miles`), distance: 160934 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within150Miles`), distance: 241402 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within200Miles`), distance: 321869 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within350Miles`), distance: 563270 },
+    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within500Miles`), distance: 804672 },
   ];
 
   private countryCode: string;

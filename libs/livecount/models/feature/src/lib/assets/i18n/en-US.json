@@ -1,20 +1,31 @@
 {
-    "noModelList": {
-        "title": "There are no models to display!",
-        "message": "Click Add Models to add your first model to this list."
-      },
-      "newModelsList":{
-        "name": "Name",
-        "status": "Status",
-        "dateFormat": "MM/dd/yyyy",
-        "uploaded": "Uploaded",
-        "modelStatus": {
-          "none": "None",
-          "inProgress": "In Progress",
-          "complete": "Complete"
-        }
-      },
-      "validations":{
-        "modelNameRequiredMessage":"Model name is required"
-      }
+  "noModelList": {
+    "title": "There are no models to display!",
+    "message": "Click Add Models to add your first model to this list."
+  },
+  "newModelList": {
+    "name": "Name",
+    "status": "Status",
+    "dateFormat": "MM/dd/yyyy",
+    "uploaded": "Uploaded",
+    "modelStatus": {
+      "none": "None",
+      "inProgress": "In Progress",
+      "complete": "Complete"
+    },
+    "addModels": "Add Models",
+    "addModelsTo": "Add models from the Document Manager to",
+    "canSelectMoreFiles": ". You can select more than one file at a time.",
+    "modelName": "Model Name",
+    "modelsSelected": "models selected",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "selectContextMenu": {
+      "all": "All"
+    }
+  },
+  "validations": {
+    "modelNameRequiredMessage": "Model name is required"
+  }
 }

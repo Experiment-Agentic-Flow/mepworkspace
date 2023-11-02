@@ -7,14 +7,15 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { ngrxSignalr, TakeoffOrchestratorEffects } from './takeoff-orchestrator.effects';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { ISignalRHub, SIGNALR_DISCONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr-core';
-import { createAction } from '@ngrx/store';
+import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -32,6 +33,12 @@ describe('TakeoffOrchestratorEffects', () => {
       },
     });
 
+    const automaticFittingsFacadeStub = MockService(AutomaticFittingsFacade, {
+      clearSolutionsFromState() {}
+    });
+
+    const configStub = {};
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -42,6 +49,8 @@ describe('TakeoffOrchestratorEffects', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
+        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub }
       ],
     });
   });
@@ -84,7 +93,7 @@ describe('TakeoffOrchestratorEffects', () => {
         }) as any);
 
         actions$ = hot('a|', {
-          a: createAction(SIGNALR_HUB_UNSTARTED),
+          a: signalrHubUnstarted,
         });
 
         const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -112,11 +121,13 @@ describe('TakeoffOrchestratorEffects', () => {
         const toastService: ToastService = TestBed.inject(ToastService);
         toastService.success = jasmine.createSpy('success');
 
+        const fittingSolution = { id: '2', annotationId: '112', isAutomaticFitting: true } as EstimateLineItem;
+
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
+
         const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
-          estimateLineItems: [
-            mainLineItem,
-            { id: '2', annotationId: '112', isAutomaticFitting: true } as EstimateLineItem,
-          ],
+          estimateLineItems: [mainLineItem, fittingSolution],
           annotationGroup: { id: '3' } as AnnotationGroup,
         };
 
@@ -141,7 +152,7 @@ describe('TakeoffOrchestratorEffects', () => {
         }) as any);
 
         actions$ = hot('a|', {
-          a: createAction(SIGNALR_HUB_UNSTARTED),
+          a: signalrHubUnstarted,
         });
 
         const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -158,6 +169,8 @@ describe('TakeoffOrchestratorEffects', () => {
         expect(toastService.success).toHaveBeenCalledWith(
           'en.estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
         );
+
+        expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -191,7 +204,7 @@ describe('TakeoffOrchestratorEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: createAction(SIGNALR_HUB_UNSTARTED),
+        a: signalrHubUnstarted,
       });
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -237,7 +250,7 @@ describe('TakeoffOrchestratorEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: createAction(SIGNALR_HUB_UNSTARTED),
+        a: signalrHubUnstarted,
       });
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -277,7 +290,7 @@ describe('TakeoffOrchestratorEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: createAction(SIGNALR_HUB_UNSTARTED),
+        a: signalrHubUnstarted,
       });
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -323,7 +336,7 @@ describe('TakeoffOrchestratorEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: createAction(SIGNALR_HUB_UNSTARTED),
+        a: signalrHubUnstarted,
       });
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -349,7 +362,7 @@ describe('TakeoffOrchestratorEffects', () => {
         .withArgs('estimateTakeoffFeature.linkAnnotation.successLink')
         .and.returnValue(message);
 
-      const  linkResult = { success: true,  estimateLineItemId: 'lineItem_id1', annotationGroupId: 'annotationGroup_id1'};
+      const  linkResult = { success: true,  estimateLineItemId: 'lineItem_id1', annotationGroupId: 'annotationGroup_id1', itemDescription: 'itemDescription'};
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'LinkLineItemAnnotationCompleted') {
@@ -371,7 +384,7 @@ describe('TakeoffOrchestratorEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: createAction(SIGNALR_HUB_UNSTARTED),
+        a: signalrHubUnstarted,
       });
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -379,7 +392,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
           a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
-            linkInformation: linkResult ,
+            linkInformation: linkResult,
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
@@ -416,7 +429,7 @@ describe('TakeoffOrchestratorEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: createAction(SIGNALR_HUB_UNSTARTED),
+        a: signalrHubUnstarted,
       });
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -437,7 +450,7 @@ describe('TakeoffOrchestratorEffects', () => {
         annotationGroupId?: string;
       } = {
         errorMessage: 'Error message',
-        annotationGroupId: 'annotationGroupId'
+        annotationGroupId: 'annotationGroupId',
       };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
@@ -461,7 +474,7 @@ describe('TakeoffOrchestratorEffects', () => {
       }) as any);
 
       actions$ = hot('a|', {
-        a: createAction(SIGNALR_HUB_UNSTARTED),
+        a: signalrHubUnstarted,
       });
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -469,7 +482,10 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
           a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-            deleteErrorInformation: { errorMessage: deleteErrorInformation.errorMessage, annotationGroupId: deleteErrorInformation.annotationGroupId },
+            deleteErrorInformation: {
+              errorMessage: deleteErrorInformation.errorMessage,
+              annotationGroupId: deleteErrorInformation.annotationGroupId,
+            },
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
@@ -479,8 +495,14 @@ describe('TakeoffOrchestratorEffects', () => {
 
   it('should return takeoffOrchestratorDisconnected on SIGNALR_DISCONNECTED', () => {
     actions$ = hot('a|', {
-      a: createAction(SIGNALR_DISCONNECTED),
+      a: signalrDisconnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service' }),
     });
+
+    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
+    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
+      hubName:'TakeoffHub',
+      url: 'http://takeoffOrchestrator.service'
+    }
 
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -658,7 +680,9 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.deleteTakeoff$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: {errorMessage: errorMessage, annotationGroupId: item.annotationGroupId }}),
+          a: TakeoffOrchestratorActions.deleteTakeoffFailed({
+            deleteErrorInformation: { errorMessage: errorMessage, annotationGroupId: item.annotationGroupId },
+          }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -744,7 +768,9 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const annotationGroupId = 'groupId';
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: annotationGroupId } }),
+        a: TakeoffOrchestratorActions.deleteTakeoffFailed({
+          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: annotationGroupId },
+        }),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -765,7 +791,8 @@ describe('TakeoffOrchestratorEffects', () => {
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
-        length: 0
+        length: 0,
+        itemDescription: 'itemDescription'
       };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item }),
@@ -786,7 +813,8 @@ describe('TakeoffOrchestratorEffects', () => {
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
-        length: 0
+        length: 0,
+        itemDescription: 'itemDescription'
       };
 
       actions$ = hot('a', {
@@ -795,13 +823,17 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'linkLineItemAnnotation').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'linkLineItemAnnotation').and.returnValue(
+        throwError(errorMessage)
+      );
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.linkAnnotation$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: errorMessage } }),
+          a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({
+            linkErrorInformation: { errorMessage: errorMessage },
+          }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -820,7 +852,9 @@ describe('TakeoffOrchestratorEffects', () => {
         .and.returnValue(message);
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: "Server error" }}),
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({
+          linkErrorInformation: { errorMessage: 'Server error' },
+        }),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -845,7 +879,9 @@ describe('TakeoffOrchestratorEffects', () => {
         .and.returnValue(message);
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: "Server error" }}),
+        a: TakeoffOrchestratorActions.takeoffError({
+          takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: 'Server error' },
+        }),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);

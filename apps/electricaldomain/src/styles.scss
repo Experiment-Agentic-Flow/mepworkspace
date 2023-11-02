@@ -52,3 +52,25 @@
     margin: 0px;
     padding: auto;
 }
+
+.large-tooltip .mdc-tooltip__surface {
+  max-width: fit-content !important;
+  max-height: fit-content !important;
+  white-space: pre-line;
+}
+
+*::-webkit-scrollbar {
+  display: flex;
+  padding: 20px 2px;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  align-self: stretch;
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: var(--neutral-gray-2, #B7B9C3);
+}

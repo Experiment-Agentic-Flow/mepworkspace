@@ -12,7 +12,6 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _byBOMComponentIdGouping = By.Id("bomComponentIdGrouping");
     private By _byBOMName = By.Id("bomName");
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
@@ -28,6 +27,7 @@ namespace sxui_e2e.Pages
     private By _byProjectName = By.Id("projectName");
     private By _byRequiredQuantity = By.CssSelector("[data-test-field='requiredQuantity']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
+    private By _byStatusBackground = By.CssSelector(".status-background");
     private By _bySupplierName = By.CssSelector("[data-test-field='supplierName']");
     private By _bySupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
 
@@ -67,13 +67,15 @@ namespace sxui_e2e.Pages
 
     public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_bySupplierPrice);
 
-    public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byBOMComponentIdGouping);
+    public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byButtonDisabled);
 
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
+
+    public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
 
     #endregion Methods
   }

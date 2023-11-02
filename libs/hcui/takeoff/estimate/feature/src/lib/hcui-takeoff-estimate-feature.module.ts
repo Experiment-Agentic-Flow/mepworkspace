@@ -11,7 +11,6 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -35,7 +34,6 @@ import {
 } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { scopeName } from '../translocoFeatureScope';
 import { TakeoffAuditTrailGridConfigFactory } from './components/takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
@@ -50,7 +48,9 @@ import { ReplaceSizeCellTemplateComponent } from './components/templates/replace
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template/source-cell-template.component';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
-import { overrideTranslations, scopeLoader } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
+import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -170,6 +170,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedUserInterfaceToggleButtonModule,
     HcuiTakeoffCustomItemsFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
+    HcuiTakeoffCoreFeatureModule,
+    HcuiTakeoffAssembliesFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -190,10 +192,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffAuditTrailGridConfigFactory,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
@@ -208,9 +207,5 @@ export class HcuiTakeoffEstimateFeatureModule {
       ngModule: HcuiTakeoffEstimateFeatureModule,
       providers: [{ provide: EstimateTakeoffConfig, useValue: config }],
     };
-  }
-
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
   }
 }

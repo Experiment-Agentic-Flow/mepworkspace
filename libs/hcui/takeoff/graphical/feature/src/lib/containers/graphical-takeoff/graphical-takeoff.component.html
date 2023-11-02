@@ -3,11 +3,12 @@
 <!-- In the future we may want to setup a separate route /compare-drawings and use state to pass values back and forth -->
 
 <div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="large" mepSpinnerPosition="centre"
-  [ngClass]="{'hasBreadcrumbs' : featureDevBreadcrumbs}">
+  class="hasBreadcrumbs">
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
       <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
         <mep-main-graphical-takeoff
+          [class.disabled]="disableGraphicalTakeoff"
           [selectedItemId]="estimateLineItemId"
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
@@ -20,7 +21,7 @@
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
-          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"
+          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"      
         >
         </mep-main-graphical-takeoff>
         <mep-snackbar
@@ -42,7 +43,7 @@
             <mep-takeoff-toolbar
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-              [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async) || (isBottomPanelOpen$ | async)"
+              [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
               [(activeToolbarItem)]="activeToolbarItem"
               [showNextButton]="false"
               [nextButtonText]="t('nextSummary')"
@@ -59,7 +60,6 @@
           <div class="bottom-panel-container">
             <mep-takeoff-bottom-panel
               [activePanel]="activeBottomPanel"
-              [annotationGroupId]="annotationGroupId"
               [isPanelOpen]="isBottomPanelOpen"
               [isQuantityReadOnly]="isQuantityReadOnly"
               (close)="closeBottomPanel()"

@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,7 +18,7 @@ import { Store } from '@ngrx/store';
 import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { CanvasCommandBuilder } from '../services/canvas-command.builder';
@@ -43,109 +43,6 @@ export class AnnotationsEffects {
     private drawingsFacade: DrawingsFacade,
     private toastService: MepToastService
   ) {}
-
-  createAnnotationGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.createAnnotationGroup),
-      withLatestFrom(this.stylesFacade.activeStyle$),
-      concatMap(([action, activeStyle]) => {
-        const {
-          lineColor: stroke,
-          fillColor: fill,
-          strokeWidth,
-          pointStyle: circleStyle,
-          pointColor: vertexStroke,
-          pointSize: radius,
-          highlighterColor,
-          highlighterWidth,
-          pointText,
-          id: styleId,
-          opacity,
-        } = activeStyle;
-
-        const commandRequest: CanvasCommandRequest = {
-          command: COMMAND.startRun,
-          commandArgs: {
-            type: action.payload.measureType,
-            id: action.payload.id,
-            style: {
-              stroke,
-              strokeWidth,
-              fill,
-              circleStyle,
-              vertexStroke,
-              radius,
-              highlighterColor,
-              highlighterWidth,
-              pointText,
-              styleId,
-              opacity,
-            },
-          },
-          message: '',
-        };
-        return this.canvasCommandBuilder.buildCommand(commandRequest).pipe(
-          map((data: CanvasCommand) => {
-            return AnnotationActions.setActiveCanvasCommand(data);
-          })
-        );
-      })
-    )
-  );
-
-  cancelTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.cancelTakeoff.type),
-      concatMap(() => {
-        const commandRequest: CanvasCommandRequest = {
-          command: COMMAND.cancelRun,
-          commandArgs: null,
-          message: null,
-        };
-        return this.canvasCommandBuilder.buildCommand(commandRequest).pipe(
-          map((data: CanvasCommand) => {
-            return AnnotationActions.setActiveCanvasCommand(data);
-          })
-        );
-      })
-    )
-  );
-
-  resetCurrentTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.resetCurrentTakeoff),
-      concatMap(() => {
-        const cancelCommandRequest: CanvasCommandRequest = {
-          command: COMMAND.cancelRun,
-          commandArgs: null,
-          message: null,
-        };
-        return this.canvasCommandBuilder.buildCommand(cancelCommandRequest).pipe(
-          mergeMap((data: CanvasCommand) => {
-            return [AnnotationActions.setActiveCanvasCommand(data)];
-          })
-        );
-      })
-    )
-  );
-
-  endRun$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.saveAnnotationGroupSuccess.type),
-      concatMap(() => {
-        const commandRequest: CanvasCommandRequest = {
-          command: COMMAND.endRun,
-          commandArgs: null,
-          message: null,
-        };
-        return this.canvasCommandBuilder.buildCommand(commandRequest).pipe(
-          map((data: CanvasCommand) => {
-            return AnnotationActions.setActiveCanvasCommand(data);
-          })
-        );
-      })
-    )
-  );
 
   loadAnnotationsForDrawing$ = createEffect(() =>
     this.actions$.pipe(
@@ -465,23 +362,6 @@ export class AnnotationsEffects {
           text: action.text,
         };
         const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectNoteText, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  annotationPointTextChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.annotationPointTextChanged),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
-      concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
-        const commandArgs = {
-          groupId: selectedAnnotation?.id,
-          pointText: action.pointText,
-          selectedAnnotationIds,
-        };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectPointText, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -894,6 +774,22 @@ export class AnnotationsEffects {
               this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
             );
             return of(AnnotationActions.getMeasurementReportDataError());
+          })
+        );
+      })
+    )
+  );
+
+  deleteAnnotationGroupsByItemIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteAnnotationGroupsByItemIds),
+      concatMap((action) => {
+        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
+          map(() => {
+            return AnnotationActions.deleteAnnotationGroupsByItemIdsSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
           })
         );
       })

@@ -35,10 +35,10 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from './components/annotation-color/annotation-color.component';
+import { AnnotationDetailsStyleCreator } from './components/annotation-details-style-creator/annotation-details-style-creator.component';
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
-import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { AnnotationStyleInputsComponent } from './components/annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
@@ -48,8 +48,7 @@ import { CreateWorkspacePopupComponent } from './components/create-workspace-pop
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { AnnotationDetailsStyleCreator } from './components/annotation-details-style-creator/annotation-details-style-creator.component';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -99,7 +98,6 @@ import { AnnotationDetailsStyleCreator } from './components/annotation-details-s
     AnnotationStyleComponent,
     AdderElevationPaneComponent,
     AnnotationDetailsComponent,
-    AnnotationPointTextComponent,
     QuantityPopupComponent,
     AnnotationAdderElevationComponent,
     DebugToolsPanelComponent,
@@ -129,10 +127,7 @@ import { AnnotationDetailsStyleCreator } from './components/annotation-details-s
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

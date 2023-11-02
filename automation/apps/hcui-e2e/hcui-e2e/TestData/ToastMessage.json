@@ -6,5 +6,9 @@
   //Green Toast Message after unlinked item from annotation
   {
     "Message": "Successfully unlinked item from annotation"
+  },
+  //Green Toast Message after sending quote request
+  {
+    "Message": "Quote request sent"
   }
 ]

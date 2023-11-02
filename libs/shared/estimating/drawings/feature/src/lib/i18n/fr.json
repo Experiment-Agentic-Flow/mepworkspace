@@ -76,12 +76,6 @@
     "unmanagedDrawings": "Dessins non gérés",
     "upload": "Télécharger",
     "addDrawingsTo": "Ajoutez des dessins du gestionnaire de documents à",
-    "projectIsEmpty": {
-      "title": "Il n'y a rien ici",
-      "messageBeforeLink": "Vous pouvez utiliser l'onglet Télécharger ou accéder au ",
-      "messageLink": "Gestionnaire de documents",
-      "messageAfterLink": " pour ajouter des fichiers et des dossiers."
-    },
     "uploadDrawingsTo": "Téléchargez des dessins dans",
     "uploadMore": "Télécharger plus",
     "uploadAreaMessageTop": "Faites glisser les fichiers ici",
@@ -138,6 +132,7 @@
     "upload": "Télécharger",
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
     "isometricMultiPageWarningToast": "Vous ne pouvez pas continuer l'exécution sur un dessin à l'échelle isométrique. Veuillez sélectionner un autre dessin.",
-    "detachedWindowTooltip": "Ouvrir dans un nouvel onglet"
+    "detachedWindowTooltip": "Ouvrir dans un nouvel onglet",
+    "noDrawing": "Aucun dessin"
   }
 }

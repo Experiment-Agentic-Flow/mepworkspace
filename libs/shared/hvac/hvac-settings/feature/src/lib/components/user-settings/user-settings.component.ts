@@ -1,13 +1,32 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { MeasurementUnitsComponent } from '../measurement-units/measurement-units.component';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-csui-user-settings',
   templateUrl: './user-settings.component.html',
   styleUrls: ['./user-settings.component.scss'],
+  standalone: true,
+  imports: [
+    SharedLegacyUiModule,
+    MeasurementUnitsComponent,
+    TranslocoModule,
+    SharedUserInterfaceMepSpinnerModule
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ]
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
@@ -21,7 +40,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {
-      if(userSettings) {
+      if (userSettings) {
         this.measurementUnit = userSettings.measurementUnit;
       }
       this.isSpinnerVisible = false;
@@ -33,7 +52,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   }
 
   onUserSettingsFormSubmit(event: any) {
-    const measurementUnit = {measurementUnit: this.measurementUnit};
+    const measurementUnit = { measurementUnit: this.measurementUnit };
     this.stateService.saveUserSettings(measurementUnit);
     this.router.navigateByUrl('/home');
   }

@@ -1,5 +1,5 @@
 import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
   IndustryType,
@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
-import { layersFeatureScopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-create-edit-layer-template',
@@ -55,7 +55,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       name: new FormControl(this.layerTemplate?.name ?? '', Validators.required),
       industries: new FormControl(this.layerTemplate?.industries ?? null, [this.industriesValidator.bind(this)]),
       description: new FormControl(this.layerTemplate?.description ?? ''),
-      layers: new FormArray([]),
+      layers: new FormArray([], this.duplicateLayerNamesValidator.bind(this)),
     });
 
     if (!this.layerTemplate) {
@@ -93,7 +93,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     const industries = Object.keys(IndustryType).map((key) => {
       return {
         key: key,
-        value: this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.${key.toLowerCase()}`),
+        value: this.transloco.translate(`${featureScopeName}.layerTemplates.${key.toLowerCase()}`),
       };
     });
 
@@ -108,6 +108,22 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       return { required: true };
     }
 
+    return null;
+  }
+
+  duplicateLayerNamesValidator(control: AbstractControl) {
+    const duplicateIndexes = [];
+    const layerNames = control?.value?.map((layer) => layer?.layerName?.toLowerCase());
+
+    layerNames?.forEach((layerName, index) => {
+      if (layerName && layerNames.indexOf(layerName) !== index) {
+        duplicateIndexes.push(index);
+      }
+    });
+
+    if (duplicateIndexes.length > 0) {
+      return { hasDuplicateLayerNames: { duplicateIndexes: duplicateIndexes } };
+    }
     return null;
   }
 
@@ -146,7 +162,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         const createLayer: LayerNodeToCreate = {
           nodeName:
             layer.layerName ||
-            `${this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.layer`)} ${index + 1}`,
+            `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
         return createLayer;
@@ -165,7 +181,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         const changedLayer: LayerNodeChange = {
           nodeName:
             layer.layerName ||
-            `${this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.layer`)} ${index + 1}`,
+            `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
 

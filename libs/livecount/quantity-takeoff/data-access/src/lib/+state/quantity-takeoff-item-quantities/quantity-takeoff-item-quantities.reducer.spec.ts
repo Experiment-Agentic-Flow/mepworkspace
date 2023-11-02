@@ -1,12 +1,13 @@
+import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import cloneDeep from 'lodash/cloneDeep';
+import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import {
   QuantityTakeoffItemQuantitiesState,
   initialQuantitiesState,
   quantityTakeoffItemQuantitiesReducer,
 } from './quantity-takeoff-item-quantities.reducer';
-import cloneDeep from 'lodash/cloneDeep';
-import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 
-describe('QunatityTakeoffItemDetailReducer', () => {
+describe('quantityTakeoffItemQuantitiesReducer', () => {
   let state: QuantityTakeoffItemQuantitiesState;
 
   beforeEach(() => {
@@ -22,66 +23,6 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('quantityTakeoffItemCountUpdated', () => {
-    it('should update count', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(
-        state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: { quantityTakeoffId: '1', value, annotationId: '123' } })
-      );
-
-      expect(result.count).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
-    });
-  });
-
-  describe('quantityTakeoffItemElementSurfaceAreaUpdated', () => {
-    it('should update elementSurfaceArea', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(
-        state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: { quantityTakeoffId: '1', value, annotationId: '123' } })
-      );
-
-      expect(result.elementSurfaceArea).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
-    });
-  });
-
-  describe('quantityTakeoffItemHeightUpdated', () => {
-    it('should update height', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(
-        state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: {quantityTakeoffId: '1', value, annotationId: '123' } })
-      );
-
-      expect(result.height).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
-    });
-  });
-
-  describe('quantityTakeoffItemPerimeterUpdated', () => {
-    it('should update perimeter', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(
-        state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: {quantityTakeoffId: '1', value, annotationId: '123' } })
-      );
-
-      expect(result.perimeter).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
-    });
-  });
-
-  describe('quantityTakeoffItemWidthUpdated', () => {
-    it('should update width', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(
-        state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: {quantityTakeoffId: '1', value, annotationId: '123' } })
-      );
-
-      expect(result.width).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
-    });
-  });
-
   describe('clearState', () => {
     it('shouldclear state on item type change', () => {
       const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.clearState());
@@ -91,10 +32,12 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('setActiveQuantity', () => {
     it('should set active quantity', () => {
-      const quantity = { name: 'count', annotationType: 'count' };
+      const quantity = { name: 'count', annotationType: QuantityAnnotationType.count };
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.setActiveQuantity({ quantity: { name: 'count', annotationType: 'count' } })
+        quantityTakeoffItemQuantitiesAction.setActiveQuantity({
+          quantity: { name: 'count', annotationType: QuantityAnnotationType.count },
+        })
       );
 
       expect(result.activeQuantity).toEqual(quantity);
@@ -115,6 +58,23 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
       expect(result.inActiveQuantityName).toBe('count');
       expect(result.count).toBeUndefined();
+    });
+  });
+
+  describe('quantityValueUpdated', () => {
+    it('should Update the quantity Value on change', () => {
+      const currentState = <any>{
+        count: { value: 1, annotationId: '1' },
+      };
+
+      const updatedCount = { quantityTakeoffId: '1', value: 123, annotationId: '1'};
+
+      const result = quantityTakeoffItemQuantitiesReducer(
+        currentState,
+        quantityTakeoffItemQuantitiesAction.quantityValueUpdated({ quantity: 'count', value: updatedCount })
+      );
+
+      expect(result.count).toEqual(updatedCount);
     });
   });
 });

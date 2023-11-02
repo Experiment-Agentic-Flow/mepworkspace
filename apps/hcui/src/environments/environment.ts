@@ -25,7 +25,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: false,
     settings: true,
-    drawingLegend: false,
     symbolPoints: false,
     layerTemplates: false,
     autoCountTool: false,
@@ -36,7 +35,7 @@ export const environment: IEnvironment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
@@ -117,9 +116,20 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
     //return 'https://localhost:59445/copyjoborchestrators'
   },
+  get copyJobSagaHubConfig() {
+    return {
+      hubName: 'DuplicateHub',
+      url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
+    };
+    //return { hubName: 'DuplicateHub', url: 'https://localhost:59445/copyjoborchestrators/duplicatehub' };
+  },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
     //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
+  },
+  get contractorIntegrationURI() {
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
+    // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
   },
   get distributorPricingURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
@@ -146,11 +156,11 @@ export const environment: IEnvironment = {
   },
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
-    //return 'http://localhost:50013/estimatedata/estimate';
+    //return 'https://localhost:50013/estimatedata/estimate';
   },
   get estimateDataURIV2() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
-    //return 'http://localhost:50013/estimatedata/v2/estimate/';
+    //return 'https://localhost:50013/estimatedata/v2/estimate';
   },
   get drawingCompareSettings() {
     return {

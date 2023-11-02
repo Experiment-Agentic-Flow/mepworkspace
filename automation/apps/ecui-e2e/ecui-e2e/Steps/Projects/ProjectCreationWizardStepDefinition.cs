@@ -4,7 +4,7 @@ using ecui_e2e.Helper.Projects;
 using ecui_e2e.Helper.SystemLevelTables;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
-using ecui_e2e.Pages.NavigationMenu;
+using MEP.automation.navigation.Pages;
 using ecui_e2e.Pages.Projects;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -28,7 +28,6 @@ namespace ecui_e2e.Steps.Projects
     private ProjectCreationWizardPage _projectCreationWizardPage;
     private WebDriverManager _webDriverManager;
     private ActionsHelper _actionsHelper;
-    private NavigationMenuPage _navigationMenuPage;
     private ScenarioContext _scenarioContext;
     private Project _project;
     private Project _projectExpected;
@@ -39,12 +38,11 @@ namespace ecui_e2e.Steps.Projects
     private SpinnerContainerPage _spinnerContainerPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
     public ProjectCreationWizardStepDefinition(ProjectCreationWizardPage projectCreationWizardPage, Project project, Project projectExpected, UnitsComboBoxPage unitsComboBoxPage, SpinnerContainerPage spinnerContainerPage,
-          ProjectsHelper projectsHelper, MemoImageTab memoImageTab, WebDriverManager webDriverManager, ActionsHelper actionsHelper, NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
+          ProjectsHelper projectsHelper, MemoImageTab memoImageTab, WebDriverManager webDriverManager, ActionsHelper actionsHelper, ScenarioContext scenarioContext, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
     {
       _projectCreationWizardPage = projectCreationWizardPage;
       _webDriverManager = webDriverManager;
       _actionsHelper = actionsHelper;
-      _navigationMenuPage = navigationMenuPage;
       _scenarioContext = scenarioContext;
       _project = project;
       _projectExpected = projectExpected;

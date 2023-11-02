@@ -33,7 +33,6 @@ describe('PricingLaborComponent', () => {
       quantity: 1,
       priceUnit: 1,
       laborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     fixture.detectChanges();
   });
@@ -52,7 +51,6 @@ describe('PricingLaborComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     component.priceLaborQuantity = priceLaborQuantity;
 
@@ -63,14 +61,8 @@ describe('PricingLaborComponent', () => {
     });
 
     expect(component.laborDataSource[0].labor).toEqual(priceLaborQuantity.labor.labor);
-    expect(component.laborDataSource[0].priceLaborUnitDisplayValue).toEqual(
-      priceLaborQuantity.priceLaborUnitDisplayValue
-    );
 
     expect(component.priceDataSource[0].price).toEqual(priceLaborQuantity.price.price);
-    expect(component.priceDataSource[0].priceLaborUnitDisplayValue).toEqual(
-      priceLaborQuantity.priceLaborUnitDisplayValue
-    );
   });
 
   it('ngOnChanges() should set priceLaborQuantity to default if current value is null', async () => {
@@ -83,7 +75,6 @@ describe('PricingLaborComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     component.priceLaborQuantity = priceLaborQuantity;
 
@@ -105,7 +96,6 @@ describe('PricingLaborComponent', () => {
       quantity: 0,
       priceUnit: 0,
       laborUnit: 0,
-      priceLaborUnitDisplayValue: '',
     } as any);
   });
 
@@ -127,7 +117,6 @@ describe('PricingLaborComponent', () => {
       quantity: 0,
       priceUnit: 0,
       laborUnit: 0,
-      priceLaborUnitDisplayValue: '',
     } as any);
   });
 
@@ -141,7 +130,6 @@ describe('PricingLaborComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     const newPrice = 100;
     component.priceLaborQuantity = priceLaborQuantity;
@@ -176,7 +164,6 @@ describe('PricingLaborComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     const newPrice = 0;
     component.priceLaborQuantity = priceLaborQuantity;
@@ -210,7 +197,6 @@ describe('PricingLaborComponent', () => {
         priceUnit: 1,
         laborUnit: 1,
         priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
       };
       component.priceLaborQuantity = priceLaborQuantity;
 
@@ -246,7 +232,6 @@ describe('PricingLaborComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     const newPriceUnit = 100;
     component.priceLaborQuantity = priceLaborQuantity;
@@ -284,7 +269,6 @@ describe('PricingLaborComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     const newLabor = 100;
     component.priceLaborQuantity = priceLaborQuantity;
@@ -320,7 +304,6 @@ describe('PricingLaborComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     const newLabor = 0;
     component.priceLaborQuantity = priceLaborQuantity;
@@ -355,7 +338,6 @@ describe('PricingLaborComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     const newLaborUnit = 100;
     component.priceLaborQuantity = priceLaborQuantity;
@@ -395,7 +377,6 @@ describe('PricingLaborComponent', () => {
         priceUnit: 1,
         laborUnit: 1,
         priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
       };
       component.priceLaborQuantity = priceLaborQuantity;
 
@@ -435,7 +416,6 @@ describe('PricingLaborComponent', () => {
         priceUnit: 1,
         laborUnit: 1,
     //    priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
       };
 
       const rowData = { price: 30, priceLaborUnit: 6, priceUnit: 6, laborUnit: 6 };
@@ -463,7 +443,6 @@ describe('PricingLaborComponent', () => {
         priceUnit: 1,
         laborUnit: 1,
   //      priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
       };
 
       const rowData = { price: 0, priceLaborUnit: 6, priceUnit: 6, laborUnit: 6 };
@@ -490,7 +469,6 @@ describe('PricingLaborComponent', () => {
         priceUnit: 0,
         laborUnit: 0,
   //      priceLaborUnit: undefined,
-        priceLaborUnitDisplayValue: '1',
       };
 
       const rowData = { price: 0, priceLaborUnit: undefined, priceUnit: 0, laborUnit: 0 };
@@ -517,7 +495,6 @@ describe('PricingLaborComponent', () => {
         priceUnit: 1,
         laborUnit: 1,
   //      priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
       };
 
       const rowData = { price: 2, priceLaborUnit: 1, priceUnit: 1 };
@@ -543,7 +520,6 @@ describe('PricingLaborComponent', () => {
         priceUnit: 1,
         laborUnit: 1,
    //     priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
       };
 
       const rowData = { price: 1, priceLaborUnit: 1, priceUnit: 1 };
@@ -569,7 +545,6 @@ describe('PricingLaborComponent', () => {
         priceUnit: 0,
         laborUnit: 0,
     //    priceLaborUnit: 0,
-        priceLaborUnitDisplayValue: '0',
       };
 
       const rowData = { price: 0, priceLaborUnit: 0, priceUnit: 0 };
@@ -614,7 +589,6 @@ describe('PricingLaborComponent', () => {
         labor: { labor: undefined, totalLabor: undefined },
         quantity: 10,
         priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
       };
       const rowData = { labor: 40, priceLaborUnit: 5, laborUnit: 5 };
 
@@ -798,24 +772,6 @@ describe('PricingLaborComponent', () => {
     });
   });
 
-  it('should not set priceLaborUnitDisplayValue for priceDataSource and laborDataSource if the component is editable', async () => {
-    const fixture = TestBed.createComponent(PricingLaborComponent);
-    const component = fixture.componentInstance;
-    component.priceLaborQuantity = {
-      price: { price: 30, totalPrice: 20 },
-      labor: { labor: 40, totalLabor: 80 },
-      quantity: 10,
-      priceUnit: 1,
-      laborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
-    };
-    component.editable = true;
-    fixture.detectChanges();
-
-    expect(component.laborDataSource[0].priceLaborUnitDisplayValue).toBeUndefined();
-    expect(component.priceDataSource[0].priceLaborUnitDisplayValue).toBeUndefined();
-  });
-
   it('should set price to 0 if the priceLaborQuantity.price is not set', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
@@ -825,7 +781,6 @@ describe('PricingLaborComponent', () => {
       quantity: 10,
       priceUnit: 1,
       laborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
 
     fixture.detectChanges();
@@ -861,7 +816,6 @@ describe('PricingLaborComponent', () => {
       quantity: 10,
       priceUnit: 1,
       laborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     component.showPriceLaborUnitColumn = true;
 
@@ -895,7 +849,6 @@ describe('PricingLaborComponent', () => {
       quantity: 10,
       priceUnit: 1,
       laborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
     component.showPriceLaborUnitColumn = false;
 

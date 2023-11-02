@@ -230,8 +230,7 @@
       "itemsFilteredOn": "Articles filtrés par",
       "clear": "Supprimer",
       "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
-      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur",
-      "alternateItemTooltip": "Il s'agit d'un article alternatif"
+      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -616,7 +615,8 @@
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Assemblage personnalisé",
-    "AssemblyLibrary": "Bibliothèque des assemblages"
+    "AssemblyLibrary": "Bibliothèque des assemblages",
+    "UPCCODE": "Prix ​​du fournisseur"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -716,7 +716,7 @@
       "noScaleSet": "Aucune échelle définie",
       "calibrateDrawing": "Calibrer le dessin"
     },
-    "assemblyLibraryUnavailable":"[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
+    "assemblyLibraryUnavailable": "[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Définir les groupes",

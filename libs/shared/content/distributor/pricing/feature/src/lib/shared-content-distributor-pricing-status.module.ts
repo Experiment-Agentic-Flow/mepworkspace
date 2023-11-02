@@ -4,7 +4,7 @@ import { PricingStatusComponent } from './components/pricing-status/pricing-stat
 import { PricingStatusService } from './services/pricing-status.service';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [CommonModule, TranslocoModule, TranslocoLocaleModule],
@@ -13,18 +13,11 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
 export class SharedContentDistributorPricingStatusModule {
   constructor(_: PricingStatusService) {}
-
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
 }

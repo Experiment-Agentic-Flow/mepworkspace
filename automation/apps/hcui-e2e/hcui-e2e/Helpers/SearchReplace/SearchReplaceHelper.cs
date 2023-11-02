@@ -70,6 +70,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
       SearchAndSelectTradeServiceItem(item);
+      SelectSize(item.Size);
       ClickOnReplaceItemButton();
     }
     public void SearchReplaceWithItemLibraryItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
@@ -140,6 +141,15 @@ namespace hcui_e2e.Helpers.SearchReplace
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(region, estimateLineItemData, lineItemRowindex);
       _projectHelper.DeleteAllProjects();
+    }
+    public void SelectSize(string size)
+    {
+      if (_searchAndReplacePage.IsSelectSizeDisplayed())
+      {
+        _searchAndReplacePage.ClickSelectSizeDropDownArrow();
+        _searchAndReplacePage.ClickSelectSize();
+        _searchAndReplacePage.SelectSize(size);
+      }
     }
   }
 }

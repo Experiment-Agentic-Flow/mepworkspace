@@ -38,29 +38,42 @@ export class PurchaseOrderCellTemplateComponent {
     this.stateService.selectedProject$
       .pipe(
         map((selectedProject) => {
-          if (this.currentRoute === '/orders/myquotesandorders') {
-            return [
-              {
-                name: this.translocoService.translateObject('orders.myQuotesAndOrders'),
-                path: '/orders/myquotesandorders',
-              },
-            ];
-          }
-          if (this.currentRoute === '/orders/quoteandorderlist') {
-            return [
-              {
-                name: this.translocoService.translateObject('orders.projects'),
-                path: '/projects',
-              },
-              {
-                name: selectedProject.name,
-                path: '/projects/' + selectedProject?.id,
-              },
-              {
-                name: this.translocoService.translateObject('orders.quotesAndOrders'),
-                path: '/orders/quoteandorderlist',
-              },
-            ];
+          switch(this.currentRoute) {
+            case '/orders/myquotesandorders':
+              return [
+                {
+                  name: this.translocoService.translateObject('orders.myQuotesAndOrders'),
+                  path: '/orders/myquotesandorders',
+                },
+              ];
+
+            case '/orders/quoteandorderlist':
+              return [
+                {
+                  name: this.translocoService.translateObject('orders.projects'),
+                  path: '/projects',
+                },
+                {
+                  name: selectedProject.name,
+                  path: '/projects/' + selectedProject?.id,
+                },
+                {
+                  name: this.translocoService.translateObject('orders.quotesAndOrders'),
+                  path: '/orders/quoteandorderlist',
+                },
+              ];
+
+            default:
+              return [
+                {
+                  name: this.translocoService.translateObject('orders.projects'),
+                  path: '/projects',
+                },
+                {
+                  name: selectedProject.name,
+                  path: '/projects/' + selectedProject?.id,
+                },
+              ]
           }
         }),
         take(1)

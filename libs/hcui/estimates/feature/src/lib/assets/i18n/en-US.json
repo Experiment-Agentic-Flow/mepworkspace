@@ -93,7 +93,10 @@
     "saveEstimateError": "Failed to save estimate",
     "deleteEstimateError": "Failed to delete estimate",
     "save": "Save",
-    "create": "Create"
+    "create": "Create",
+    "duplicateSuccess": "Estimate successfully duplicated",
+    "doNotCopy":"– Do not copy from Estimate –",
+    "createFromEstimate":"Create From Estimate"
   },
   "status": {
     "draft": "Draft",

@@ -1,79 +1,51 @@
-<ng-container *ngIf="isLoaded$ | async; else spinner">
-    <form class="marginLeft">
-        <section id="general-section">
-            <h3>General Section</h3>
-            <div>
-                <label>Name</label>
-                &nbsp;
-                <input type="text" [(ngModel)]="cable.name" name="Name"/>
-            </div>
-            <br>
-            <div>
-                <label>Description</label>
-                &nbsp;
-                <input type="text" [(ngModel)]="cable.description" name="Description"/>
-            </div>
-        </section>
-        <section id="cable-section">
-            <h3>Cable</h3>
-            <mep-cable-type
-                [cableType]="cable.cableType"
-                [cableTypeOptions]="cableTypeOptions"
-                (isValid)="isValidCableType=$event">
-            </mep-cable-type>
-            <br>
-            <mep-cable-euro-class
-                [inputCableEuroClassification]="cable.euroClassification"
-                [cableEuroClassificationOptions]="cableEuroClassificationOptions">
-            </mep-cable-euro-class>
-            <mep-cable-length #cableLength
-                    [storedCableLength]="cable.cableLength"
-                    [cableLengthOptions]="cableLengthOptions"
-                    >
-            </mep-cable-length>
-            <br>
-            <mep-cable-installation-method
-                [installationMethod]="cable.installationMethod"
-                [installationMethodOptions]="installationMethodOptions">       
-            </mep-cable-installation-method>
-            <mep-cable-configuration
-                [configuration]="cable.configuration"
-                [configurationOptions]="configurationOptions">       
-            </mep-cable-configuration>
-            <mep-cable-compliance-rule/>
-            <mep-cable-size-and-rating/>
-            <mep-cable-distance
-                (isValid)="isValidDistance=$event">     
-            </mep-cable-distance>
-            <mep-cable-depth-of-lay
-                [inGroundProperties]="cable.inGroundProperties"
-                [inGroundPropertiesOptions]="inGroundPropertiesOptions"
-                [calculatedCd]="calculatedCd"
-                (isValid)="isValidDepthOfLay=$event">     
-            </mep-cable-depth-of-lay>
-            <mep-cable-soil-thermal-resistivity
-                [inGroundProperties]="cable.inGroundProperties"
-                [inGroundPropertiesOptions]="inGroundPropertiesOptions"
-                [calculatedCs]="calculatedCs"
-                (isValid)="isValidSoilThermalResistivity=$event">
-            </mep-cable-soil-thermal-resistivity>     
-            <mep-cable-temperature (isValid)="isValidTemperature=$event">
-            </mep-cable-temperature>
-            <mep-cable-neutral-conductor-sizing/>
-            <mep-cable-phase/>
-            <mep-cable-earth-fault-disconnection-limit/>
-            <mep-cable-parallel-cables
-                (isValid)="isValidParallelCables=$event">
-            </mep-cable-parallel-cables>
-        </section>
-        <br><br><br>
-        <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>
-        <br><br>
-    </form>
-</ng-container>
-
-<ng-template #spinner>
-    <div id="loading" style="position: relative" class="container-fluid">
-        <mat-spinner mode="indeterminate" style="margin:auto;" ></mat-spinner>
+<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen>
+    <div style="width:100%">
+        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+            <span class="common-toolbar-text">Cable Settings</span>
+            <span class="common-toolbar-spacer"></span>
+        </mat-toolbar>
     </div>
-</ng-template>
+
+    <div class="common-contentarea" style="width:100%">
+        <mat-sidenav-container class="common-side-nav">
+            <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
+                <mat-nav-list>
+                    <mat-list-item routerLink="overview" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Overview
+                    </mat-list-item>
+                    <mat-list-item routerLink="details" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Details
+                    </mat-list-item>
+                    <mat-list-item routerLink="grouping" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Grouping
+                    </mat-list-item>
+                    <mat-list-item routerLink="protection" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Protection
+                    </mat-list-item>
+                </mat-nav-list>
+            </mat-sidenav>
+        </mat-sidenav-container>
+        <mat-sidenav-container class="common-nav-content-area" style="width:100%">
+            <mat-sidenav-content opened="true" style="width:100%">
+                <router-outlet></router-outlet>
+            </mat-sidenav-content>
+        </mat-sidenav-container>
+    </div>
+
+    <div class="common-footer-button-area">
+        <div class="common-footer-button-container">
+            <button class="common-footer-button" style="width: 100%;" (click)="saveCable(projectId,cableId,cable)"
+                [disabled]="!isLoaded">
+                <span *ngIf="!isLoaded">
+                    <modus-spinner color="white" size=".5rem"></modus-spinner>
+                    &nbsp;Applying...
+                </span>
+                <span *ngIf="isLoaded">Apply</span>
+            </button>
+        </div>
+    </div>
+</div>

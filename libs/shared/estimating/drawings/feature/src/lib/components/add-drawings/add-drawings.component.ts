@@ -1,10 +1,12 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import {
   DrawingsFacade,
-  DrawingsService,
-  filterAndSortFoldersWithoutDrawings,
-  mapToConnectFileOrFolderItems,
+  DrawingsService
 } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  excludeFilesAndEmptyFoldersAndSortByName,
+  mapToConnectFileOrFolderItems,
+} from '@hcworkspace/shared/platform/project-files/util';
 import {
   ACCEPTED_FILE_EXTENSIONS,
   ConnectFileOrFolderItem,
@@ -14,6 +16,8 @@ import {
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -42,6 +46,7 @@ export class AddDrawingsComponent implements OnDestroy {
   }[] = [];
   rootFolderId: string;
   isNotInvitedToProjectDialogVisible: boolean;
+  fileName: string;
 
   readonly drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -70,44 +75,18 @@ export class AddDrawingsComponent implements OnDestroy {
         }
       });
 
-      return filterAndSortFoldersWithoutDrawings(itemsFilteredByExtension);
-    })
-  );
-
-  readonly projectIsEmpty$ = this.drawingsFilesOrFolders$.pipe(
-    map((filesOrFolders) => {
-      return filesOrFolders.length < 1;
-    })
-  );
-
-  readonly activeFiles$ = combineLatest([
-    this.drawingsFilesOrFolders$,
-    this.activeFolderId$,
-    this.selectedFileIds$,
-  ]).pipe(
-    map(([drawingsFilesOrFolders, activeFolderId, selectedFileIds]) => {
-      return drawingsFilesOrFolders
-        .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
-        .map((file) => {
-          return {
-            ...file,
-            selected: selectedFileIds.includes(file.id),
-          };
-        });
-    })
-  );
-
-  readonly allActiveFilesSelected$ = this.activeFiles$.pipe(
-    map((activeFiles) => {
-      return activeFiles.every((activeFile) => activeFile.selected);
+      return excludeFilesAndEmptyFoldersAndSortByName(itemsFilteredByExtension);
     })
   );
 
   constructor(
     private readonly drawingsFacade: DrawingsFacade,
     private readonly drawingsService: DrawingsService,
-    private readonly stateService: StateService
+    private readonly stateService: StateService,
+    private translocoService: TranslocoService,
   ) {
+    this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
+
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.selectedEstimateId = selectedEstimate.id;
@@ -126,58 +105,9 @@ export class AddDrawingsComponent implements OnDestroy {
     this.unsubscribe$.next();
   }
 
-  activateFolder(folderId: string) {
-    this.activeFolderId$.next(folderId);
-  }
-
-  onFileSelectionChanged(file: ConnectFileOrFolderItem) {
-    file.selected = !file.selected;
-
-    const shouldBeSelected = file.selected;
-    if (shouldBeSelected) {
-      this.selectedFileIds$.next([...this.selectedFileIds$.value, file.id]);
-    } else {
-      this.selectedFileIds$.next(this.selectedFileIds$.value.filter((selectedFileId) => selectedFileId !== file.id));
-    }
-  }
-
-  onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
-    // When the folder selection is changed the active files should be the ones of the selection changed folder
-    this.activateFolder(folder.id);
-
-    this.drawingsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
-      const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
-      filesOrFolders.forEach((fileOrFolder) => {
-        if (
-          fileOrFolder.type === FILE_TYPE &&
-          this.isFileOrFolderInFolderOrNestedFolder(fileOrFolder, folder.id, filesOrFolders)
-        ) {
-          if (folder.selected) {
-            uniqueSelectedFileIds.add(fileOrFolder.id);
-          } else {
-            uniqueSelectedFileIds.delete(fileOrFolder.id);
-          }
-        }
-      });
-      this.selectedFileIds$.next([...uniqueSelectedFileIds]);
-    });
-  }
-
-  toggleActiveFilesSelection() {
-    combineLatest([this.activeFiles$, this.allActiveFilesSelected$])
-      .pipe(take(1))
-      .subscribe(([activeFiles, allActiveFilesSelected]) => {
-        const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
-        const shouldSelectActiveFiles = !allActiveFilesSelected;
-        activeFiles.forEach((activeFile) => {
-          if (shouldSelectActiveFiles) {
-            uniqueSelectedFileIds.add(activeFile.id);
-          } else {
-            uniqueSelectedFileIds.delete(activeFile.id);
-          }
-        });
-        this.selectedFileIds$.next([...uniqueSelectedFileIds]);
-      });
+  onFileSelectionChanged(files: ConnectFileOrFolderItem[]) {
+    const selectedFileIds = files.filter((file) => file.type === FILE_TYPE).map((file) => file.id);
+    this.selectedFileIds$.next(selectedFileIds);
   }
 
   cancelAddDrawingsModal() {
@@ -263,23 +193,6 @@ export class AddDrawingsComponent implements OnDestroy {
     this.uploadInProgress = false;
     this.uploadMoreEnabled = false;
     this.filesToUpload = [];
-  }
-
-  private isFileOrFolderInFolderOrNestedFolder(
-    fileOrFolder: ConnectFileOrFolderItem,
-    folderId: string,
-    allFilesOrFolders: ConnectFileOrFolderItem[]
-  ): boolean {
-    if (fileOrFolder.parentId === folderId) {
-      return true;
-    }
-
-    const parentFolder = allFilesOrFolders.find((f) => f.id === fileOrFolder.parentId);
-    if (parentFolder) {
-      return this.isFileOrFolderInFolderOrNestedFolder(parentFolder, folderId, allFilesOrFolders);
-    }
-
-    return false;
   }
 
   toggleNotInvitedToProjectDialog(visible: boolean) {

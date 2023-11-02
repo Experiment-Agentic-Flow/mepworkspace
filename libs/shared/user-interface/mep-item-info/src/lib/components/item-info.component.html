@@ -1,0 +1,22 @@
+<div class="item-info-container">
+  <div class="header">
+    <div class="title">
+      {{ title }}
+    </div>
+    <div class="close-icon">
+      <button type="button" class="btn close-icon-button" (click)="onCloseClick()">
+        <i class="ticons ticons-content_close"></i>
+      </button>
+    </div>
+  </div>
+  <div class="details">
+    <div class="detail" *ngFor="let item of items">
+      <div class="label">
+        {{ item.fieldName }}
+      </div>
+      <div class="value">
+        {{ item.fieldValue }}
+      </div>
+    </div>
+  </div>
+</div>

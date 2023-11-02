@@ -27,8 +27,7 @@
       [mepSpinner]="isSpinnerVisible$ | async"
       mepSpinnerSize="medium"
     >
-      <ng-container *ngTemplateOutlet="applicationId === 'mep' ? hcuiForm : liveCountForm"></ng-container>
-      <ng-template #hcuiForm>
+      <ng-container>
         <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
@@ -61,6 +60,15 @@
               [placeholder]="t('mepEstimates.estimates.estimateIdPlaceholder')"
               mepClearButton
             />
+          </div>
+
+          <div class="form-group" *ngIf="featureDuplicateEstimate && isCopyFromEstimateEnabled">
+            <label class="theme-input-label">{{t('mepEstimates.estimates.createFromEstimate')}}</label>
+            <mep-select-estimate
+              [selectedEstimateForCopy]="selectedEstimateForCopy"
+              (notCopyFromEstimateOptionClicked)="onDoNotCopyFromEstimateOptionClicked()"
+              (estimateSelectionChanged)="onEstimateSelectionChanged($event)"
+            ></mep-select-estimate>
           </div>
 
           <div>
@@ -217,53 +225,7 @@
             ></mep-select-project>
           </div>
         </form>
-      </ng-template>
-      <ng-template #liveCountForm>
-        <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
-          <input type="hidden" name="id" formControlName="id" />
-          <div class="form-group">
-            <label class="theme-input-label theme-input-required-asterisk">{{
-              t('mepEstimates.estimates.estimateNameLabel')
-            }}</label>
-            <input
-              #estimateName
-              id="estimateName"
-              class="theme-input input-with-clear"
-              [class.invalid]="showWarningForInvalidEstimateName"
-              name="estimateName"
-              formControlName="estimateName"
-              [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
-              mepClearButton
-            />
-            <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
-              {{ t('mepEstimates.estimates.nameRequired') }}
-            </label>
-          </div>
-
-          <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-            <label class="theme-input-label theme-input-required-asterisk">{{
-              t('mepEstimates.estimates.measurementUnits')
-            }}</label>
-            <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
-              <input
-                [id]="choice"
-                type="radio"
-                [value]="choice"
-                [class.invalid]="showWarningForInvalidMeasurementUnits"
-                formControlName="measurementUnits"
-                [checked]="currentMeasuringUnit == choice"
-                [attr.disabled]="isNewEstimate ? null : true"
-              />
-              <label class="theme-radio-label" [for]="choice">{{
-                t('mepEstimates.estimates.measurementUnitTypes.' + choice)
-              }}</label>
-            </div>
-            <label class="theme-input-error-message" *ngIf="showWarningForInvalidMeasurementUnits">
-              {{ t('mepEstimates.estimates.unitsRequired') }}
-            </label>
-          </div>
-        </form>
-      </ng-template>
+      </ng-container>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">

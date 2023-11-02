@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   AnnotationGroup,
@@ -12,19 +12,12 @@ import {
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import {
-  CanvasCommand,
-  COMMAND,
-  ToolStyle,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
@@ -64,50 +57,6 @@ describe('AnnotationEffects', () => {
   const annotationsFacade = {
     currentAnnotation$: of(<AnnotationGroup>{}),
     selectedAnnotationGroup$: of(),
-  };
-
-  const mockCancelRunCommand = <CanvasCommand>{
-    id: 'id', // single use commands need a guid so we can remove them easily after execution
-    type: TOOL_TYPE.simple,
-    command: COMMAND.cancelRun,
-    commandArgs: 'args',
-    category: TOOL_CATEGORY.singleUseCommand,
-    name: 'name',
-    enabled: true,
-  };
-  const mockStyle: ToolStyle = {
-    baseFill: '',
-    baseStroke: '',
-    baseVertexStroke: '',
-    strokeWidth: 3,
-    highlighterColor: '',
-    highlighterWidth: 7,
-    pointText: '',
-    layerId: '',
-    label: '',
-    styleId: '',
-    linePattern: LinePatternProvider.getLinePatternFromLinePatternType(LinePatternType.Solid),
-  };
-
-  const mockStartRunCommand = <CanvasCommand>{
-    id: 'id', // single use commands need a guid so we can remove them easily after execution
-    type: TOOL_TYPE.simple,
-    command: COMMAND.changeTool,
-    commandArgs: 'args',
-    category: TOOL_CATEGORY.singleUseCommand,
-    name: 'name',
-    enabled: true,
-    tool: { style: mockStyle },
-  };
-
-  const mockEndRunCommand = <CanvasCommand>{
-    id: 'id', // single use commands need a guid so we can remove them easily after execution
-    type: TOOL_TYPE.simple,
-    command: COMMAND.endRun,
-    commandArgs: 'args',
-    category: TOOL_CATEGORY.singleUseCommand,
-    name: 'name',
-    enabled: true,
   };
 
   const drawingFacadeStub = {
@@ -1377,58 +1326,6 @@ describe('AnnotationEffects', () => {
     }));
   });
 
-  describe('createAnnotationGroup$', () => {
-    it('should start the current takeoff', () => {
-      spyOn(canvasCommandBuilder, 'buildCommand').and.returnValue(of(mockStartRunCommand));
-      actions$ = hot('-a-|', { a: AnnotationsActions.createAnnotationGroup({}) });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.createAnnotationGroup$).toBeObservable(
-        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockStartRunCommand) })
-      );
-    });
-  });
-
-  describe('cancelTakeoff$', () => {
-    it('should cancel the current takeoff', () => {
-      spyOn(canvasCommandBuilder, 'buildCommand').and.returnValue(of(mockCancelRunCommand));
-      actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.cancelTakeoff$).toBeObservable(
-        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockCancelRunCommand) })
-      );
-    });
-  });
-
-  describe('resetTakeoff$', () => {
-    it('should reset the current takeoff', () => {
-      spyOn(canvasCommandBuilder, 'buildCommand').and.returnValue(of(mockCancelRunCommand));
-      actions$ = hot('-a-|', { a: AnnotationsActions.resetCurrentTakeoff() });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.resetCurrentTakeoff$).toBeObservable(
-        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockCancelRunCommand) })
-      );
-    });
-  });
-
-  describe('endRun$', () => {
-    it('should dispatch end run command upon save annotation success', () => {
-      spyOn(canvasCommandBuilder, 'buildCommand').and.returnValue(of(mockEndRunCommand));
-      actions$ = hot('-a-|', { a: AnnotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}) });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.endRun$).toBeObservable(
-        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockEndRunCommand) })
-      );
-    });
-  });
-
   describe('updateAnnotationGroup$', () => {
     it('should call saveAnnotationGroup() and dispatch updateAnnotationGroupSuccess action when service result is valid', () => {
       const annotationGroup: AnnotationGroup = {
@@ -2014,58 +1911,7 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('annotationPointTextChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const text = 'test';
-      const selectedAnnotationIds = ['test-1', 'test-2'];
-      const mockCommand = <any>{
-        command: 'updateObjectPointText',
-        commandArgs: {
-          groupId: 'group-id',
-          pointText: text,
-          selectedAnnotationIds,
-        },
-        executeImmediately: true,
-      };
-
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      annotationFacade.selectedAnnotationIds$ = of(<any>selectedAnnotationIds);
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationPointTextChanged(text) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationPointTextChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-    it('should dispatch action when selectedAnnotationGroup is null', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const text = 'test';
-      const selectedAnnotationIds = ['test-1', 'test-2'];
-      const mockCommand = <any>{
-        command: 'updateObjectPointText',
-        commandArgs: {
-          groupId: 'group-id',
-          pointText: text,
-          selectedAnnotationIds,
-        },
-        executeImmediately: true,
-      };
-
-      annotationFacade.selectedAnnotationGroup$ = of(null);
-      annotationFacade.selectedAnnotationIds$ = of(<any>selectedAnnotationIds);
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationPointTextChanged(text) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationPointTextChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-  });
+ 
 
   describe('includeInCountChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
@@ -2757,7 +2603,7 @@ describe('AnnotationEffects', () => {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
 
-      jasmine.clock().mockDate(new Date('2022-01-01'));
+      jasmine.clock().mockDate(new Date('2022-01-01 08:00:00')); // some jasmine clock issue?
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
       actions$ = hot('a', {
@@ -2791,7 +2637,7 @@ describe('AnnotationEffects', () => {
         layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
       };
 
-      jasmine.clock().mockDate(new Date('2022-01-01'));
+      jasmine.clock().mockDate(new Date('2022-01-01 08:00:00')); // jasmine clock issue?
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
       actions$ = hot('a', {
@@ -2845,6 +2691,38 @@ describe('AnnotationEffects', () => {
       expect(toastService.error).toHaveBeenCalledWith(
         translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
       );
+    });
+  });
+
+  describe('deleteAnnotationGroupsByItemIds$', () => {
+    it('should call deleteAnnotationGroupsByItemIds and dispatch deleteAnnotationGroupsByItemIdsSuccess() action when service result is valid', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIds(['lineItemId']) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(
+        of(true)
+      );
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteAnnotationGroupsByItemIds$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsSuccess(['lineItemId']) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call deleteAnnotationGroupsByItemIds$ method and dispatch deleteAnnotationGroupsByItemIdsError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIds(['lineItemId']) });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(
+        throwError('Delete annotations error')
+      );
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteAnnotationGroupsByItemIds$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -3,23 +3,23 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 class MockRouter {
   public navigate() {}
 }
 
-@Component({ selector: 'mep-estimate-grid', template: 'content' })
+@Component({ selector: 'mep-hcui-estimate-grid', template: 'content' })
 class ViewEstimatesStubComponent {
   @Input() allEstimatesCopy: HcuiEstimate[];
 }
@@ -36,6 +36,8 @@ describe('EstimatesComponent', () => {
       loadThumbNails(a) {},
       clearSelectedEstimate() {},
       selectEstimate(id: string) {},
+      disconnectDuplicateEstimateHub(){},
+      duplicateEstimateHubConnection: () => {},
     };
 
     const activatedRouteMock = <any>{
@@ -54,8 +56,9 @@ describe('EstimatesComponent', () => {
       selectedProjectId$: of(),
       featureFlagData$: of({
         TruEst_OpenFromProjectSight: true,
+        TruEst_DEV_DuplicateEstimate: false
       }),
-      featureDevBreadcrumbs$: EMPTY,
+      userId$: EMPTY,
       setProjectId() {},
     };
 
@@ -220,16 +223,76 @@ describe('EstimatesComponent', () => {
     expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
   });
 
-  [true, false].forEach((testCase) => {
-    it('should set featureDevBreadcrumbs with stateService.featureDevBreadcrumbs$', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureDevBreadcrumbs$ = of(testCase);
+  it('should call duplicateEstimateHubConnection and set userId with stateService.userId$ when TruEst_DEV_DuplicateEstimate is true', () => {
+    const stateService = TestBed.inject(StateService);
+    const userId = 'UserId';
+    stateService.userId$ = of(userId);
+    stateService.featureFlagData$ = of({
+      TruEst_DEV_DuplicateEstimate: true,
+    } as FeatureToggleData);
 
-      const fixture = TestBed.createComponent(EstimatesComponent);
-      const subject = fixture.componentInstance;
-      fixture.detectChanges();
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const duplicateHubConnectionSpy = spyOn(estimatesFacade, 'duplicateEstimateHubConnection');
 
-      expect(subject.featureDevBreadcrumbs).toEqual(testCase);
-    });
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(subject.userId).toEqual(userId);
+    expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  it('should call duplicateEstimateHubConnection when TruEst_DEV_DuplicateEstimate is false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureFlagData$ = of({
+      TruEst_DEV_DuplicateEstimate: false,
+    } as FeatureToggleData);
+
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const duplicateHubConnectionSpy = spyOn(estimatesFacade, 'duplicateEstimateHubConnection');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(duplicateHubConnectionSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call disconnectDuplicateEstimateHub with the userId when TruEst_DEV_DuplicateEstimate is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const userId = 'userId1';
+    stateService.userId$ = of(userId);
+    stateService.featureFlagData$ = of({
+      TruEst_DEV_DuplicateEstimate: true,
+    } as FeatureToggleData);
+
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const disconnectDuplicateHubSpy = spyOn(estimatesFacade, 'disconnectDuplicateEstimateHub');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.ngOnDestroy();
+
+    expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  it('should not call disconnectDuplicateEstimateHub when TruEst_DEV_DuplicateEstimate is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureFlagData$ = of({
+      TruEst_DEV_DuplicateEstimate: true,
+    } as FeatureToggleData);
+
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const disconnectDuplicateHubSpy = spyOn(estimatesFacade, 'disconnectDuplicateEstimateHub');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.ngOnDestroy();
+
+    expect(disconnectDuplicateHubSpy).not.toHaveBeenCalled();
   });
 });

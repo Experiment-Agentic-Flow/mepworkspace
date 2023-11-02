@@ -134,12 +134,12 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
-    public List<string> GetReportsData(string role)
+    public List<string> GetReportsData(string reportPage)
     {
       List<string> result;
       ReportsDataRoot rdata = ReadReportsData();
 
-      switch (role)
+      switch (reportPage)
       {
         case "Manufacturer":
         case "ManufacturerBasic":
@@ -150,6 +150,16 @@ namespace analyticsPortal_e2e.Helper
           break;
         case "InternalUser":
           result = rdata.ReportsPageTabs.Internaluser;
+          break;
+        case "ManufacturerUrls":
+        case "ManufacturerBasicUrls":
+          result = rdata.ReportsPageUrls.Manufacturer;
+          break;
+        case "ContractorUrls":
+          result = rdata.ReportsPageUrls.Contractor;
+          break;
+        case "InternalUserUrls":
+          result = rdata.ReportsPageUrls.Internaluser;
           break;
         default:
           _output.WriteLine("~~~~ Invalid request for Reports data");
@@ -168,10 +178,16 @@ namespace analyticsPortal_e2e.Helper
       switch (reportName)
       {
         case "ItemSearchSummary":
-          result = reportsdata.ItemSearchReport.SummaryStatistics;
+          result = reportsdata.ItemSearch.SummaryStatistics;
           break;
         case "ItemSearchFilters":
-          result = reportsdata.ItemSearchReport.Filters;
+          result = reportsdata.ItemSearch.Filters;
+          break;
+        case "ContentHealthSummary":
+          result = reportsdata.ContentHealth.SummaryStatistics;
+          break;
+        case "ContentHealthFilters":
+          result = reportsdata.ContentHealth.Filters;
           break;
         default:
           _output.WriteLine("~~~~ Invalid request for Reports data");
@@ -203,6 +219,33 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
+    public List<string> GetProfileData(string profile)
+    {
+      List<string> result;
+      var jsondata = File.ReadAllText(@"TestData/MyProfileData.json");
+      MyProfileDataRoot profiledata = JsonConvert.DeserializeObject<MyProfileDataRoot>(jsondata);
+      var test = profile;
+      switch (profile)
+      {
+        case "ChooseCustomerMFG":
+          result = profiledata.ChooseCustomer.Manufacturer;
+          break;
+        case "ChooseCustomerMFGbasic":
+          result = profiledata.ChooseCustomer.ManufacturerBasic;
+          break;
+        case "MyProfileMFG":
+          result = profiledata.MyProfile.Manufacturer;
+          break;
+        case "MyProfileMFGbasic":
+          result = profiledata.MyProfile.ManufacturerBasic;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid request for MyProfile data");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
 
     public string ReadAlertsDataByKey(string testName, string settingRequested)
     {

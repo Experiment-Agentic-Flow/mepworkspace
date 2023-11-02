@@ -1,4 +1,10 @@
-import { Annotation, AnnotationWith, DrawingCount, MultiDrawingLink, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationWith,
+  DrawingCount,
+  MultiDrawingLink,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 
 export interface MultiPageRunInfo {
   drawingCounts: DrawingCount[];
@@ -23,8 +29,10 @@ export interface MultiPageRunInfo {
     layerId: Annotation['layerId'];
     linePattern: AnnotationWith<'linePattern'>['linePattern'];
     opacity: Annotation['opacity'];
-    ordinal: AnnotationWith<'elevation'>['ordinal'];
+    ordinal: AnnotationWith<'ordinal'>['ordinal'];
     pointText: AnnotationWith<'pointText'>['pointText'];
+    pointTextBackground: AnnotationWith<'pointTextBackground'>['pointTextBackground'];
+    pointTextColor: AnnotationWith<'pointTextColor'>['pointTextColor'];
     radius: AnnotationWith<'radius'>['radius'];
     stroke: Annotation['baseStroke'];
     strokeDashArray: AnnotationWith<'baseStrokeDashArray'>['baseStrokeDashArray'];

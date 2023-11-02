@@ -27,10 +27,9 @@ describe('TakeoffPanelComponent', () => {
     });
 
     const takeoffItemDetailFacade = MockService(QuantityTakeoffItemDetailsFacade, {
-      isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of("test"),
-      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.manual),
+      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.other),
     });
 
     TestBed.configureTestingModule({
@@ -186,11 +185,8 @@ describe('TakeoffPanelComponent', () => {
       component.onItemTypeChange('window');
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
 
-      component.onItemTypeChange('manual');
+      component.onItemTypeChange('other');
       expect(component.showTakeoffQuantitiesSection).toBeFalsy();
-
-      component.onItemTypeChange('pipeFitting');
-      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
     })
   })
 });

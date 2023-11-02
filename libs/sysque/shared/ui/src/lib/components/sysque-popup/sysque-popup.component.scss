@@ -1,0 +1,31 @@
+.component-title {
+    border-radius: 7px;
+    margin-top: 10px;
+    margin-left: 30px;
+    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+::ng-deep #sysque-popup {
+     .dx-popup-title.dx-toolbar .dx-toolbar-items-container {
+        height: 0px;
+    }
+
+     .dx-popup-title.dx-toolbar {
+        height: 0px;
+        padding: 0px;
+    }
+
+     .dx-button-has-icon .dx-button-content {
+        padding: 8px 15px;
+    }
+
+    .dx-popup-title {
+        min-height: 0px;
+        border-bottom: 0px ;
+        border-bottom-width: 0px;
+        border-bottom-style: unset;
+    }
+}

@@ -58,6 +58,8 @@
     "highlighterWidthRequired": "Une largeur du surligneur est requise",
     "highlighterValidation": "La largeur du surligneur doit être comprise entre 0.1 et 50",
     "pointText": "Texte de puce",
+    "pointTextColor": "Texte du point",
+    "pointTextBackground": "Arrière-plan",
     "enterPointText": "Entrer le texte de puce",
     "transparency": "Transparence",
     "pointColor": "Point",
