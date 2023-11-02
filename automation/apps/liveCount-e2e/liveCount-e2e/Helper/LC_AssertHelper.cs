@@ -5,6 +5,8 @@ using liveCount_e2e.TestData.UnlinkedArea;
 using MEP.automation.graphicalTakeoff.Pages;
 using Xunit;
 using MEP.automation.drawingUpload.Helper;
+using MEP.automation.quantityTakeoff.Configs;
+using System.Collections.Generic;
 
 namespace liveCount_e2e.Helper
 {
@@ -130,6 +132,16 @@ namespace liveCount_e2e.Helper
     public void AutoRenamedDrawingsFromDrawingsPageAssertHelper(string[] expectedDrawingsNames)
     {
       Assert.Equal(expectedDrawingsNames, _drawingsHelper.ReturnTextActualDrawingNames());
+    }
+
+    public void AssertTakeoffQuantitiesAreEqual(Dictionary<Quantity, decimal> expected, Dictionary<Quantity, decimal> actual)
+    {
+      Assert.Equal(expected.Count, actual.Count);
+      foreach (var key in expected.Keys)
+      {
+        Assert.True(actual.ContainsKey(key));
+        Assert.Equal(expected[key], actual[key]);
+      }
     }
   } 
 }

@@ -3,7 +3,7 @@ import { filter } from 'rxjs/operators';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryHvacRectangularProvider } from './hvac-rectangular-content-provider';
 import {
   DiscoverySearchRectangularAdapter,
@@ -56,7 +56,7 @@ describe('HvacRectangularContentProvider', () => {
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
-            scope: scopeName,
+            scope: featureScopeName,
           },
           multi: true,
         },

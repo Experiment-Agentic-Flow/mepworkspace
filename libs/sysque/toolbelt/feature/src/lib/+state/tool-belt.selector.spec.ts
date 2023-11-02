@@ -1,7 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as toolbeltReducer from './tool-belt.reducer';
-import { selectElectricalToolBeltState, selectHangerSpecifications, selectShowAddFittingResultPanel, selectSysquePopup, selectSystemDef, selectToolBeltItems } from './tool-belt.selector';
+import {
+  selectElectricalToolBeltState,
+  selectHangerSpecifications,
+  selectShowAddFittingResultPanel,
+  selectSysquePopup,
+  selectSystemDef,
+  selectToolBeltItems,
+} from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
 
 describe('toolbelt Selectors', () => {
@@ -18,7 +25,7 @@ describe('toolbelt Selectors', () => {
             systemDef: [],
             hangerSpecifications: [],
             sysquePopup: undefined,
-            showAddFittingResultPanel: false
+            showAddFittingResultPanel: false,
           },
         }),
       ],
@@ -35,7 +42,7 @@ describe('toolbelt Selectors', () => {
 
   it('should select the electrical toolbelt items', () => {
     const result = selectToolBeltItems.projector(state);
-    expect(result).toEqual(toolGroupsData.filter(s=>s.apps.includes('Electrical')));
+    expect(result).toEqual(toolGroupsData.filter((s) => s.apps.includes('Electrical')));
   });
 
   it('should select the system definition', () => {

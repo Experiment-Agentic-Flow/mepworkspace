@@ -1,10 +1,5 @@
 @import 'trimbleThemes/theme.scss';
 
-.form-group-container {
-    display: flex;
-    width: 100%;
-}
-
 ::ng-deep formly-group.field-group {
     display: flex;
     flex-direction: row;
