@@ -2,10 +2,11 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import { CableEntity, CalculatedValues } from './cable.models';
+import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const CABLE_FEATURE_KEY = 'cable';
 
-export interface CableState extends CableEntity {
+export interface CableState extends CableEntity, ButtonStatus {
   projectId?: string| undefined;
   cableId?: string | undefined;
   loaded: boolean; // has the Cable list been loaded
@@ -21,6 +22,8 @@ export interface CablePartialState {
 export const initialCableState: CableState = {
   // set initial required properties
   loaded: false,
+  isApplyEnabled: false,
+  isApplying: false
 };
 
 const reducer = createReducer(
@@ -461,6 +464,57 @@ on(CableActions.setIsSpacedMoreThanTwo, (state, {isSpacedMoreThanTwo}) => ({...s
     }
   })),
   
+on(CableActions.setNoGroupedCircuits, (state, {noGroupedCircuits}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        groupedCablesSettings: 
+        {...state.cableEntity?.currentState?.groupedCablesSettings!, noInGroup: noGroupedCircuits
+        }
+      }
+    }
+  })),
+
+on(CableActions.setLiableToSimOverload, (state, {isLiableToSimOverload}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        groupedCablesSettings: 
+        {...state.cableEntity?.currentState?.groupedCablesSettings!, isSimultaneousOverload: isLiableToSimOverload
+        }
+      }
+    }
+  })),
+
+on(CableActions.setGroupingArrangement, (state, {groupingArrangement}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        groupedCablesSettings: 
+        {...state.cableEntity?.currentState?.groupedCablesSettings!, groupingArrangement: groupingArrangement
+        }
+      }
+    }
+  })),
+
+on(CableActions.setNoOfSupports, (state, {noOfSupports}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        groupedCablesSettings: 
+        {...state.cableEntity?.currentState?.groupedCablesSettings!, noOfSupports: noOfSupports
+        }
+      }
+    }
+  })),
+
+on(CableActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
+on(CableActions.setApplyingStatus, (state, {isApplying}) => ({...state,isApplying : isApplying})),
+
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

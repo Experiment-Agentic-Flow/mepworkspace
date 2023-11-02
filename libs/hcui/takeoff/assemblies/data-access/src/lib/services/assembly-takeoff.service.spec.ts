@@ -25,6 +25,29 @@ describe('AssemblyTakeoffService', () => {
     const service: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
     expect(service).toBeTruthy();
   });
+
+  describe('getAssemblyContents', () => {
+    it('should get list of contents of the estimate assembly line item', () => {
+      const config = TestBed.inject(AssemblyTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+
+      let emittedResult = null;
+      subject.getAssemblyContents('estimate-id', 'item-id').subscribe((result) => (emittedResult = result));
+
+      const expectedUrl =
+        config.estimateLineItemURI +
+        '/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
+
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('GET');
+      request.flush([]);
+      expect(emittedResult).toBeTruthy();
+    });
+  });
+
   describe('calculateLengthCountAssemblyPriceLabor', () => {
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
       const config = TestBed.inject(AssemblyTakeoffConfig);

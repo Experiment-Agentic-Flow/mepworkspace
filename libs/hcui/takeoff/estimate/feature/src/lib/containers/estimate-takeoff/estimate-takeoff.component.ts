@@ -6,11 +6,13 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/es
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-estimate-takeoff',
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss'],
+  providers: [TakeoffPanelFacade]
 })
 export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
@@ -21,15 +23,21 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = ToolbarOptions.AuditTrail;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
-  hasBreadcrumbs$: Observable<boolean>;
+  disableTakeoff = false;
 
   constructor(
     private router: Router,
     private stateService: StateService,
-    private customItemTakeoffFacade: CustomItemsTakeoffFacade
+    private customItemTakeoffFacade: CustomItemsTakeoffFacade,
+    private takeoffPanelFacade: TakeoffPanelFacade,
   ) {}
 
   ngOnInit() {
+    this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$.pipe(
+      takeUntil(this.isDestroyed$)).subscribe((isTakeoffPanelOpenForEdit) => {
+        this.disableTakeoff = isTakeoffPanelOpenForEdit;
+    });
+
     this.showHvacTakeoff$ = combineLatest([
       this.stateService.hvacIndustryEnabled$,
       this.stateService.selectedEstimate$,
@@ -40,8 +48,6 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
         return hvacIndustryEnabled && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
       })
     );
-
-    this.hasBreadcrumbs$ = this.stateService.featureDevBreadcrumbs$;
 
     this.showAssembliesTakeoff$ = combineLatest([
       this.stateService.isAssembliesTakeoffEnabled$,

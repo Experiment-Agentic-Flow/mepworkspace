@@ -67,12 +67,6 @@
     "addDrawings": "Add Drawings",
     "allDrawings": "All Drawings",
     "unmanagedDrawings": "Unmanaged Drawings",
-    "projectIsEmpty": {
-      "title": "[There's nothing here]",
-      "messageBeforeLink": "[You can use the upload tab or go to the ]",
-      "messageLink": "[Document Manager]",
-      "messageAfterLink": " [to add files and folders.]"
-    },
     "dateFormat": "MM/dd/yyyy",
     "search": "Search",
     "drawingNameRequired": "Drawing name is required",
@@ -117,6 +111,7 @@
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings",
     "isometricMultiPageWarningToast": "You cannot continue the run on an isometric scale drawing. Please select another drawing.",
-    "detachedWindowTooltip": "Open in new tab"
+    "detachedWindowTooltip": "Open in new tab",
+    "noDrawing": "No drawing"
   }
 }

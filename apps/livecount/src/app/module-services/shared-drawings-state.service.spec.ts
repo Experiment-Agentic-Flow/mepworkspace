@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -16,6 +16,7 @@ describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
+  let estimatesFacade: EstimatesFacade;
 
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
@@ -23,22 +24,19 @@ describe('SharedDrawingsStateService', () => {
     clearSession() {},
   };
 
-  const estimatesFacadeStub = <any>{
-    selectedEstimateId$: of(),
-    isMetric$: of(),
-    editEstimate() {},
-    loadEstimate() {},
-    selectPhysicalDrawing() {},
-  };
-
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
   };
 
   beforeEach(() => {
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimateId$: EMPTY,
+      isMetric$: EMPTY,
+    });
+    spyOnAllFunctions(estimatesFacade);
+
     projectsFacade = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
-      getProject: () => {},
     });
     spyOnAllFunctions(projectsFacade);
 
@@ -53,7 +51,7 @@ describe('SharedDrawingsStateService', () => {
       providers: [
         SharedDrawingsStateService,
         { provide: AnnotationsFacade, useValue: {} },
-        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ExportService, useValue: exportService },
         { provide: LicenseFacade, useValue: licenseFacadeStub },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
@@ -64,7 +62,7 @@ describe('SharedDrawingsStateService', () => {
   });
 
   describe('canDeleteDrawing', () => {
-    it('should pass for all drawingid', () => {
+    it('should pass for all drawingId', () => {
       const subject = TestBed.inject(SharedDrawingsStateService);
 
       subject.canDeleteDrawing('drawing-id').subscribe();
@@ -162,7 +160,7 @@ describe('SharedDrawingsStateService', () => {
 
   it('selectedEstimateId$ should return selected estimate id', () => {
     const emits = [];
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimateId$ = of('Estimate Id 1');
 
     const subject = TestBed.inject(SharedDrawingsStateService);
@@ -183,42 +181,33 @@ describe('SharedDrawingsStateService', () => {
   });
 
   it('should saveEstimate', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
-
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     const estimate = <any>{};
 
     subject.saveEstimate(estimate);
 
-    expect(editEstimateSpy).toHaveBeenCalledWith(estimate);
+    expect(estimatesFacade.editEstimate).toHaveBeenCalledWith(estimate);
   });
 
   it('should loadEstimate', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const loadEstimateSpy = spyOn(estimatesFacade, 'loadEstimate');
-
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     const id = 'id';
 
     subject.loadEstimate(id);
 
-    expect(loadEstimateSpy).toHaveBeenCalledWith(id);
+    expect(estimatesFacade.loadEstimate).toHaveBeenCalledWith(id);
   });
 
   it('should selectPhysicalDrawing', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const selectPhysicalDrawingSpy = spyOn(estimatesFacade, 'selectPhysicalDrawing');
-
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     const drawingId = 'drawingId';
 
     subject.selectPhysicalDrawing(drawingId);
 
-    expect(selectPhysicalDrawingSpy).toHaveBeenCalledWith(drawingId);
+    expect(estimatesFacade.selectPhysicalDrawing).toHaveBeenCalledWith(drawingId);
   });
 
   describe('featureServerlessConversion$', () => {

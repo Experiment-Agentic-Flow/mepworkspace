@@ -12,12 +12,12 @@ import {
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeUntil } from 'rxjs/operators';
-import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
@@ -65,10 +65,10 @@ export class MainGraphicalTakeoffToolbarComponent
     activeCanvasService: ActiveCanvasService,
     private legendProcessor: LegendProcessor,
     toolsService: ToolsService,
-    private scalesService: ScalesService,
+    protected scalesService: ScalesService,
     protected stateService: StateService
   ) {
-    super(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
+    super(activeCanvasService, false, stateService.featureSaveOverlays$, toolsService);
 
     this.workspaceTools = this.toolsService.getWorkspaceTools();
     this.drawingTools = this.toolsService.getDrawingTools();
@@ -95,11 +95,12 @@ export class MainGraphicalTakeoffToolbarComponent
 
     this.scalesService.selectedScale$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedScale) => {
       this._selectedScaleId = selectedScale?.id || '';
-      const isIsometric = selectedScale?.scaleType === ScaleType.NoScale;
+
+      const isScaleNotSetOrIso = selectedScale ? selectedScale.scaleType === ScaleType.NoScale : true;
 
       this.nonTakeoffTools.forEach((tool) => {
         if ([AnnotationGroupType.dimension as string].includes(tool?.tool?.name)) {
-          tool.enabled = !isIsometric;
+          tool.enabled = !isScaleNotSetOrIso;
         }
       });
     });

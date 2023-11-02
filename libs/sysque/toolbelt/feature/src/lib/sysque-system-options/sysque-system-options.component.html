@@ -1,0 +1,29 @@
+<sysque-popup [visible]="visible" [componentTitle]="componentTitle" [width]="width" [height]="height"
+  [dragEnabled]="dragEnabled" [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton"
+  (onHiding)="closeWindow()">
+  <div class="content-container">
+
+    <div class="system-name-container">
+      <input type="text" [placeholder]="'System Name'" [(ngModel)]="systemName" class="system-name-input"
+        pattern="[a-zA-Z].*" (input)="onUserInputChanged()" />
+
+    </div>
+    <dx-select-box class="input-selectbox" [items]="categories" displayExpr="text" [showClearButton]="true"
+      [placeholder]="'System Type'" (onValueChanged)="getSelectedVal($event)">
+      <div *dxTemplate="let data of 'item'">
+        {{ data.text }}
+      </div>
+    </dx-select-box>
+
+    <div style="margin-top: 20px; width: 100%;">
+      <sysque-alert [alertType]="alertType" [message]="alertMessage" [isDissmisible]="showClose"
+        *ngIf="showOrNotShow" (closeButtonClicked)="onDismissClick($event)"></sysque-alert>
+   </div>
+  </div>
+
+  <div class="bottom-container">
+    <dx-button class="system-button" [ngClass]="{ 'disabled-system-button': isCreateButtonDisabled }"
+      [disabled]="isCreateButtonDisabled" (click)="createSystem()" text="{{data.buttonLabel}}">
+    </dx-button>
+  </div>
+</sysque-popup>

@@ -109,6 +109,10 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
         key: Catalog.ItemLibrary,
         translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
+      {
+        key: Catalog.UpcCode,
+        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
+      },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);

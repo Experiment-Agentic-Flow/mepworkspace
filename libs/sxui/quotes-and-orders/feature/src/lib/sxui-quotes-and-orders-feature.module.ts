@@ -5,7 +5,7 @@ import { Route, RouterModule } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule, DxDataGridModule, DxDrawerModule, DxDropDownButtonModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule, DxPopupModule, DxNumberBoxModule } from 'devextreme-angular';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { QuotesAndOrdersStatusCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-status-cell-template.component';
 import { QuotesAndOrdersActionsCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-actions-cell-template.component';
@@ -19,6 +19,8 @@ import { QuotesAndOrdersDetailsCustomCellTemplateComponent } from './components/
 import { QuotesAndOrdersDetailsHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-header-custom-cell-template';
 import { QuotesAndOrdersDetailsDateCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-date-cell-template.component';
 import { QuotesAndOrdersDetailsGroupHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-group-header-cell-template.component';
+import { SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export const QuoteAndOrdersFeatureRoute: Route[] = [
   {
@@ -48,7 +50,9 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     DxTextBoxModule,
     DxPopupModule,
     DxNumberBoxModule,
-    FormsModule
+    FormsModule,
+    SharedUserInterfaceMepAppliedResultFilterModule,
+    SharedUserInterfaceMepGridModule
   ],
   declarations: [
     QuotesAndOrdersListGridComponent,
@@ -66,7 +70,7 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

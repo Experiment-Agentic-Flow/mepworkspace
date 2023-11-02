@@ -16,7 +16,7 @@ export class MenuHomeConfig {
   private getMenuItems() {
     let menuTopItems: Menu[] = [];
     menuTopItems.push(this.menuDefinition.companyHVAC());
-    menuTopItems.push(this.menuDefinition.projects());  
+    menuTopItems.push(this.menuDefinition.projects());
 
     const menuBottomItems: Menu[] = [];
 

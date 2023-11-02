@@ -192,6 +192,8 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       circle.pointText = ActiveTool.properties.pointText;
     }
 
+    circle.pointText = circle.counted ? circle.pointText : undefined;
+
     if (circle.pointText) {
       const pointText = Decoration.drawText(circle.pointText, <any>{
         position: ActiveCanvas.isInAdderMode || ActiveCanvas.isElevationMode ? 'bottom-right' : 'top-right',
@@ -559,9 +561,10 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     this.checkedDetailScale = true;
 
     this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
-    if(!ActiveCanvas.isIsoMode) {
-    const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
-    this.decoration.attach(this.lineInProgress, lengthText, false);
+    
+    if (!ActiveCanvas.isIsoMode) {
+      const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
+      this.decoration.attach(this.lineInProgress, lengthText, false);
     }
     this.lines.push(this.lineInProgress);
     this.canvas.add(this.lineInProgress);
@@ -633,6 +636,8 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       opacity: lastCircle.opacity,
       ordinal: lastCircle.ordinal + 1,
       pointText: lastCircle.pointText || '',
+      pointTextBackground: lastCircle.pointTextBackground,
+      pointTextColor: lastCircle.pointTextColor,
       radius: lastCircle.radius,
       stroke: lastLine.baseStroke,
       strokeDashArray: lastLine.baseStrokeDashArray || null,

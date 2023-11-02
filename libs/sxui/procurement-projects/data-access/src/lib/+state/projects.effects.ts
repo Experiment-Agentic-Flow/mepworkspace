@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, act, createEffect, ofType } from '@ngrx/effects';
-import { Observable, of } from 'rxjs';
-import { catchError, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { forkJoin, Observable, of } from 'rxjs';
+import {catchError, concatMap, map, mergeMap, switchMap, tap} from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
@@ -17,34 +17,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
-  constructor(
-    protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
-    protected toastService: ToastService,
-    protected translocoService: TranslocoService,
-    protected projectsService: ProjectsService,
-    protected profilesService: ProfilesService,
-    protected projectsFacade: SxuiProjectsFacade,
-    private bomService: BomService,
-    private distributorIntegrationService: DistributorIntegrationService,
-    private contractorIntegrationService: ContractorIntegrationService,
-    public signalRService: CreateBomSignalRReceiverService,
-  ) {
-    super(actions$, toastService, translocoService, projectsService, profilesService, projectsFacade);
-  }
-
-  public currentProjectId : string;
 
   loadBoms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBoms),
-      switchMap((action) => {
-        return this.bomService.getBoms(action.projectId).pipe(
-          map((bomList) => {
-            this.currentProjectId = action.projectId;
-            return SxuiProjectsActions.loadBomsSuccess({ boms: bomList });
+      concatMap((action) => {
+        return this.bomService.getBoms(action.projectId, action.pageNumber, action.pageSize).pipe(
+          map((boms) => {
+            return SxuiProjectsActions.loadBomsSuccess({ boms: boms });
           }),
           catchError((error) => {
-            console.error('Boms Load Error', error);
             return of(SxuiProjectsActions.loadBomsFailure({ errorMessage: error }));
           })
         );
@@ -58,14 +40,16 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       switchMap((action) => {
         return this.distributorIntegrationService.getErpRegistrations(action.distributorId, action.queryType).pipe(
           map((response) => {
-            if(response.status === 204){
-              return SxuiProjectsActions.loadErpRegistrationsFailure({errorMessage: 'No ErpRegistrations were found'});
+            if (response.status === 204) {
+              return SxuiProjectsActions.loadErpRegistrationsFailure({
+                errorMessage: 'No ErpRegistrations were found',
+              });
             }
 
             return SxuiProjectsActions.loadErpRegistrationsSuccess();
           }),
           catchError((error) => {
-            return of(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: error }))
+            return of(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: error }));
           })
         );
       })
@@ -101,6 +85,22 @@ export class SxuiProjectsEffects extends ProjectsEffects {
             return of(SxuiProjectsActions.loadErpProjectsFailure({ errorMessage: error }));
           })
         )
+      })
+    )
+  );
+
+  createNewBom$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.addNewBom),
+      switchMap((action) => {
+        return this.bomService.addNewBom(action.bom).pipe(
+          map(({ bomId }) => {
+            return SxuiProjectsActions.addNewBomSuccess({ bomId });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.addNewBomFailed({ errorMessage: error }));
+          })
+        );
       })
     )
   );
@@ -146,7 +146,6 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
-
   loadBomLines$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBomLines),
@@ -167,7 +166,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     this.actions$.pipe(
       ofType(SxuiProjectsActions.updateBomLine),
       concatMap((action) => {
-        return this.bomService.updateBomLine(action.bomLineId, action.operation, action.path, action.value).pipe(
+        return this.bomService.updateBomLine(action.bomLineId, action.operations).pipe(
           map((response) => {
             if(response.status === 204) {
               return SxuiProjectsActions.updateBomLineSuccess();
@@ -202,4 +201,61 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       })
     )
   );
+
+  deleteBomLines$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.deleteBomLines),
+      concatMap((action) => {
+        const requests = [];
+        action.bomLineIds.forEach(id => requests.push(this.bomService.deleteBomLine(id)));
+        return forkJoin(requests).pipe(
+          map((response: any) => {
+            if(response.every(resp => resp.status === 204)) {
+              return SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds: action.bomLineIds });
+            }
+            const errorMessage = response.map(resp => resp.body).join(' ');
+            return SxuiProjectsActions.deleteBomLinesFailure({ errorMessage });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteBom$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.deleteBom),
+      switchMap((action) => {
+        return this.bomService.deleteBom(action.bomId).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return SxuiProjectsActions.deleteBomSuccess({ bomId: action.bomId });
+            } else  {
+              return SxuiProjectsActions.deleteBomFailure({ errorMessage: '' });
+            }
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.deleteBomFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  constructor(
+    protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
+    protected toastService: ToastService,
+    protected translocoService: TranslocoService,
+    protected projectsService: ProjectsService,
+    protected profilesService: ProfilesService,
+    protected projectsFacade: SxuiProjectsFacade,
+    private bomService: BomService,
+    private distributorIntegrationService: DistributorIntegrationService,
+    private contractorIntegrationService: ContractorIntegrationService,
+    public signalRService: CreateBomSignalRReceiverService
+  ) {
+    super(actions$, toastService, translocoService, projectsService, profilesService, projectsFacade);
+  }
 }

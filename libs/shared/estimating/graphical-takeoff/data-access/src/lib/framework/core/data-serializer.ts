@@ -1,9 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationQuantityProcessor,
-  AnnotationSerializer,  
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -64,15 +61,18 @@ export default class DataSerializer {
    * @param objectToSave the object to serialize..
    * returns new object with rawShape in json format
    */
-  saveObject(objectToSave, options: SaveOptions) {
+  saveObject(objectToSave, options: CanvasDataSaveOptions) {
     var objectsToSave = [];
     objectsToSave.push(objectToSave);
     this.saveObjects(objectsToSave, options);
   }
 
   //will send all objects that have changed as one transaction.
-  saveAnnotationGroups(annotationGroupSaveObjects: { group: any[]; crudOperation: string }[], options: SaveOptions) {
-    const defaultOptions: SaveOptions = {
+  saveAnnotationGroups(
+    annotationGroupSaveObjects: { group: any[]; crudOperation: string }[],
+    options: CanvasDataSaveOptions
+  ) {
+    const defaultOptions: CanvasDataSaveOptions = {
       isNew: false,
       unCount: false,
       notify: false,
@@ -106,13 +106,13 @@ export default class DataSerializer {
    * Saves objects to the database
    * @param objectToSave the object to serialize.
    */
-  saveObjects(objectsToSave: any[], options: SaveOptions, takeoffIdsToDelete?: any[]) {
+  saveObjects(objectsToSave: any[], options: CanvasDataSaveOptions, takeoffIdsToDelete?: any[]) {
     if (objectsToSave.length === 1 && objectsToSave[0].groupType === MiscFabricGroupType.legend) {
       this.saveLegendPosition(objectsToSave[0]);
       return;
     }
 
-    const defaultOptions: SaveOptions = {
+    const defaultOptions: CanvasDataSaveOptions = {
       isNew: false,
       unCount: false,
       notify: false,
@@ -267,7 +267,7 @@ export default class DataSerializer {
   }
 }
 
-interface SaveOptions {
+export interface CanvasDataSaveOptions {
   isNew?: boolean;
   unCount?: boolean;
   notify?: boolean;

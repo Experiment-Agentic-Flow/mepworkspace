@@ -132,7 +132,7 @@ describe('TakeoffCalculatorState coverage', () => {
         // Catch errors
         state.calculateQuantityResult([undefined], undefined, undefined, undefined);
         expect(state.status).toBe(TakeoffCalculatorStatus.None);
-        state.formulaLoaded(undefined);
+        //state.formulaLoaded(undefined);
 
         // else paths
         state.itemUnitChanged('ft');
@@ -148,7 +148,7 @@ describe('TakeoffCalculatorState coverage', () => {
 
         formula.formulaDefinition = 'Length of Wall 1';
         const engine = new MockFormulaEngineManager();
-        // state.formulaEngineManager = <any>engine;
+        state.formulaEngineManager = <any>engine;
 
         [MockEngineModes.noResult, MockEngineModes.FirstHasError].forEach(mode => {
             engine.mode = mode;

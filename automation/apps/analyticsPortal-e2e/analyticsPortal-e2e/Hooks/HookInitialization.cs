@@ -47,18 +47,18 @@ namespace analyticsPortal_e2e.Hooks
         seq = seq + 1;
         scenarioContext.Add("Sequence", seq);             // makes the variable for Test execution sequence number available to the TEST being executed
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
-        outputHelper.WriteLine(" >>>>>>>> Sequence= " + seq);
+        outputHelper.WriteLine(" ~~~~~ Sequence= " + seq);
         webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {scenarioContext.ScenarioInfo.Title} ");
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-          new Helper.CALoginHelper(webDriverManager, outputHelper).StartByClickingSigninButton();
+          new Helper.CALoginHelper(webDriverManager).StartByClickingSigninButton();
           new LoginHelper(webDriverManager).LoginToSite(
             login.UserName,
             login.Password);
-          new Helper.CALoginHelper(webDriverManager, outputHelper).WaitForLoginToFinish();
+          new Helper.CALoginHelper(webDriverManager).WaitForLoginToFinish();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
@@ -94,9 +94,9 @@ namespace analyticsPortal_e2e.Hooks
     [AfterScenario]
     public static void OnError(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
     {
-      int def = scenarioContext.ScenarioInfo.Arguments.Count;
-      scenarioContext.ScenarioInfo.Arguments.Add("seq", 1);
-      specFlowOutputHelper.WriteLine(" AfterScenario[] - ScenarioContext.ScenarioInfo.Arguments.Count = " + def.ToString());
+      int sequenceCount = scenarioContext.ScenarioInfo.Arguments.Count;
+      scenarioContext.ScenarioInfo.Arguments.Add("sequenceCount", 1);
+      specFlowOutputHelper.WriteLine(" AfterScenario[] - ScenarioContext.ScenarioInfo.Arguments.Count = " + sequenceCount.ToString());
       if (scenarioContext.TestError == null)
       {
         return;
@@ -108,6 +108,7 @@ namespace analyticsPortal_e2e.Hooks
       specFlowOutputHelper.AddAttachment(fileName);
       specFlowOutputHelper.WriteLine("An error was encountered: " + scenarioContext.TestError.Message);
       specFlowOutputHelper.WriteLine("Error was of type: " + scenarioContext.TestError.GetType().Name);
+      new UICommonPage(webDriverManager).PressEscKey();                 // in Error condition: closes any modals remaining open
     }
 
     [AfterTestRun]

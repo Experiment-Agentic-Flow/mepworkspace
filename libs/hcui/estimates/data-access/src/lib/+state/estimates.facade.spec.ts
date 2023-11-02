@@ -7,11 +7,19 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
-import { HcuiEstimatesFacade } from './estimates.facade';
+import { HcuiEstimatesFacade, ngrxSignalr } from './estimates.facade';
 import { EstimatesPartialState, HcuiEstimatesState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
+import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 
 describe('HcuiEstimatesFacade', () => {
+  const copyJobOrchestratorConfigStub = {
+    copyJobSagaHubConfig:  {
+      url: 'test_url',
+      hubName: 'duplicateEstimateTest',
+    }
+  } as CopyJobOrchestratorConfig;
+
   beforeEach(() => {
     const initialState: HcuiEstimatesState = {
       estimateList: [
@@ -45,6 +53,7 @@ describe('HcuiEstimatesFacade', () => {
       estimatesNavigationList: {},
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
+      hasEstimatesWithoutProject: false,
     };
     TestBed.configureTestingModule({
       imports: [],
@@ -53,68 +62,22 @@ describe('HcuiEstimatesFacade', () => {
         provideMockStore({
           initialState,
         }),
+        { provide: CopyJobOrchestratorConfig, useFactory: () => copyJobOrchestratorConfigStub },
       ],
     });
   });
 
   describe('hasEstimatesWithoutAProject$', () => {
-    it('hasEstimatesWithoutAProject$ should return true if there are estimates that are not V1 without a project', () => {
+    it('hasEstimatesWithoutAProject$ should return true if there are estimates without a project', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const estimates = [
-        <HcuiEstimate>{
-          id: 'estimateId',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: '',
-          estimateid: 'estimateid',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-          version: 2,
-        },
-        {
-          id: 'estimateId1',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: 'projectId1',
-          estimateid: 'estimateid1',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-          version: 1,
-        },
-      ];
-
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(estimates);
+          return of(true);
         }
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       const emits = [];
 
       subject.hasEstimatesWithoutAProject$.subscribe((result) => {
@@ -126,80 +89,14 @@ describe('HcuiEstimatesFacade', () => {
 
     it('hasEstimatesWithoutAProject$ should return false if there are not estimates without a project', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const estimates = [];
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(estimates);
+          return of(false);
         }
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
-      const emits = [];
-
-      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
-        emits.push(result);
-      });
-
-      expect(emits[0]).toEqual(false);
-    });
-
-    it('hasEstimatesWithoutAProject$ should return false if there are only estimates without a project that are V1', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const estimates = [
-        {
-          id: 'estimateId1',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: 'projectId1',
-          estimateid: 'estimateid1',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-          version: 1,
-        },
-        {
-          id: 'estimateId2',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: 'projectId2',
-          estimateid: 'estimateid2',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-        },
-      ];
-
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(estimates);
-        }
-        return EMPTY;
-      });
-
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       const emits = [];
 
       subject.hasEstimatesWithoutAProject$.subscribe((result) => {
@@ -220,7 +117,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       const emits = [];
 
       subject.estimatesForProjectStatus$.subscribe((result) => {
@@ -251,7 +148,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
 
       const emits = [];
       subject.wbsTreeList$.subscribe((val) => {
@@ -277,7 +174,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
 
       const emits = [];
       subject.pendingEstimate$.subscribe((estimate) => {
@@ -299,7 +196,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
 
       const emits = [];
       subject.pendingEstimateMode$.subscribe((estimate) => {
@@ -315,7 +212,7 @@ describe('HcuiEstimatesFacade', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
       const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       subject.manageEstimateWithNewProject(<any>{ id: 'test' }, PendingEstimateMode.Create);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
@@ -323,6 +220,30 @@ describe('HcuiEstimatesFacade', () => {
           pendingEstimate: <any>{ id: 'test' },
           pendingEstimateMode: PendingEstimateMode.Create,
         })
+      );
+    });
+
+    it('should dispatch a loadEstimatesByProjectId action when loadByProjectId is called', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      subject.loadByProjectId('projectId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.loadEstimatesByProjectId({ projectId: 'projectId' })
+      );
+    });
+
+    it('should dispatch a checkEstimatesWithoutProject action when checkEstimatesWithoutProject is called', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      subject.checkEstimatesWithoutProject();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.checkEstimatesWithoutProject()
       );
     });
   });
@@ -349,7 +270,7 @@ describe('HcuiEstimatesFacade', () => {
       return EMPTY;
     });
 
-    const subject = new HcuiEstimatesFacade(store);
+    const subject = TestBed.inject(HcuiEstimatesFacade);
 
     const emits = [];
     subject.duplicateEstimateInformation$.subscribe((result) => {
@@ -357,5 +278,49 @@ describe('HcuiEstimatesFacade', () => {
     });
 
     expect(emits[0]).toEqual(duplicateEstimateInformation);
+  });
+
+  it('duplicateEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
+    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
+    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
+      url: 'test_url',
+      hubName: 'createTakeoffTest',
+    };
+    spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+
+    const userId = 'userId112';
+    subject.duplicateEstimateHubConnection(userId);
+
+    const expectedHubConnection = {
+      hubName: copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
+      url: `${copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      automaticReconnect: true
+    };
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
+  });
+
+  it('disconnectDuplicateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
+    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
+    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
+      url: 'test_url',
+      hubName: 'createTakeoffTest',
+    };
+    spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
+
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+
+    const userId = 'userId112';
+    subject.disconnectDuplicateEstimateHub(userId);
+
+    const expectedHubConnection = {
+      hubName: copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
+      url: `${copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+    };
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
   });
 });

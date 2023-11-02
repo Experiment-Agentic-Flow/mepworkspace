@@ -1,9 +1,16 @@
+
+@import 'trimbleThemes/theme.scss';
+@import 'trimbleStyles/colors.scss';
+
 .custom-wrapper-container {
   padding: 2px;
 }
 
-.dimension-label {
-  padding: 8px;
+.label {
+  padding-top: 8px;
+  padding-right: 3px;
+  min-width: 30px;
+  text-align: right;
 }
 
 .inline {
@@ -12,5 +19,11 @@
 
 .col {
   display: flex;
-  width: 50%;
+  width: 100%;
+}
+
+.validation-message{
+  margin-left: 10px;
+  margin-top: 0px;
+  width: 104px;
 }

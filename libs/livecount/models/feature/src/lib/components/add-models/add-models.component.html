@@ -1,0 +1,34 @@
+<div id="addModelsContainer" *transloco="let t; read: 'modelsFeature'">
+    <ng-container>
+      <div id="addModelsDescription">
+        {{ t('newModelList.addModelsTo') }} <b>{{ selectedEstimateName }}</b
+        >{{ t('newModelList.canSelectMoreFiles') }}
+      </div>
+
+      <mep-project-files-selector
+        [filesOrFolders]="modelsFilesOrFolders$ | async"
+        [rootFolderId]="rootFolderId"
+        [fileName]="fileName"
+        [documentManagerRouteLink]="documentManagerRouteLink"
+        (selectionChanged)="onFileSelectionChanged($event)"
+      ></mep-project-files-selector>
+
+      <div class="add-models-modal-buttons">
+        <span id="selected-models-counter">
+          {{ (selectedFileIds$ | async).length }} {{ t('newModelList.modelsSelected') }}
+        </span>
+        <button id="add-models-cancel" class="theme-button-outline" (click)="cancelAddModelsModal()">
+          {{ t('newModelList.cancel') }}
+        </button>
+        <button
+          id="add-models-confirm"
+          class="theme-button-primary btn-primary"
+          [disabled]="(selectedFileIds$ | async).length < 1"
+          (click)="addModels()"
+          *ngIf="activeTabId === addFromFileTabId"
+        >
+          {{ t('newModelList.addModels') }}
+        </button>
+      </div>
+    </ng-container>
+</div>

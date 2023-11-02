@@ -5,11 +5,29 @@ import { EMPTY, of } from 'rxjs';
 import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
-import { myDistributorsQuery } from './distributor-management.selectors';
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { distributorManagementQuery } from './distributor-management.selectors';
+import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementFacade', () => {
   let store: MockStore<DistributorManagementPartialState>;
+
+  const mockErpVendorsResponse = {
+    itemCount: 2,
+    items: [
+      {
+        name: 'erpVendorName-1',
+        erpVendorCode: 'erpVendorCode-1'
+      },
+      {
+        name: 'erpVendorName-2',
+        erpVendorCode: 'erpVendorCode-2'
+      }
+  ] as ErpVendorResponse[],
+    pageNumber: 1,
+    pageSize: 2,
+    totalItems: 2,
+    totalPages: 1
+  } as Paginated<ErpVendorResponse>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -35,7 +53,7 @@ describe('DistributorManagementFacade', () => {
       }
 
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === myDistributorsQuery.getMyDistributors) {
+        if (selector === distributorManagementQuery.getMyDistributors) {
           return of(dummyDistributors);
         }
         return EMPTY;
@@ -81,6 +99,49 @@ describe('DistributorManagementFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
       );
+    });
+  });
+
+  describe('loadErpVendors', () => {
+    it('should dispatch an action to load erpVendors with provided pageNumber and pageSize', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.loadErpVendors(1, 2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.loadErpVendors({ pageNumber: 1, pageSize: 2 })
+      );
+    });
+
+    it('should dispatch an action to load erpVendors with default pageNumber and pageSize', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.loadErpVendors();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.loadErpVendors({ pageNumber: 1, pageSize: 100 })
+      );
+    });
+  });
+
+  describe('erpVendors$', () => {
+    it('should return erpVendorsResponse', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === distributorManagementQuery.getErpVendors) {
+          return of(mockErpVendorsResponse);
+        }
+        return EMPTY;
+      });
+      const facade = TestBed.inject(DistributorManagementFacade);
+      let expectedErpVendors: Paginated<ErpVendorResponse> = undefined;
+
+      facade.erpVendors$.subscribe((erpVendors) => (expectedErpVendors = erpVendors));
+
+      expect(expectedErpVendors).toEqual(mockErpVendorsResponse);
     });
   });
 });

@@ -129,14 +129,43 @@ describe('Customer Selectors', () => {
 
   describe('getSku()', () => {
     it('getSku() should return the sku from the customer state', () => {
+      const selectedCustomer = createCustomer('456', 'bar', LicenseType.EmsNamed, 'sku-product-2');
+      const storeState = {
+        customer: {
+          list: [
+            createCustomer('123', 'foo', LicenseType.EmsNamed, 'sku-product-1'),
+            selectedCustomer,
+            createCustomer('456', 'bar', LicenseType.EmsPooled, 'sku-product-2'),
+            createCustomer('879', 'foobar', LicenseType.EmsPooled, 'sku-product-3'),
+          ],
+          selectedId: selectedCustomer.accountId,
+          error: ERROR_MSG,
+          loaded: true,
+          showCustomerSelection: false,
+          customer: selectedCustomer
+        },
+      };
+
       const result = customerQuery.getSku(storeState);
 
       expect(result).toEqual('sku-product-2');
     });
 
     it('should return null if the current customer is not found', () => {
-      storeState.customer.selectedId = 'incorrect';
-
+      const storeState = {
+        customer: {
+          list: [
+            createCustomer('123', 'foo', LicenseType.EmsNamed, 'sku-product-1'),
+            createCustomer('456', 'bar', LicenseType.EmsPooled, 'sku-product-2'),
+            createCustomer('879', 'foobar', LicenseType.EmsPooled, 'sku-product-3'),
+          ],
+          selectedId: undefined,
+          error: ERROR_MSG,
+          loaded: true,
+          showCustomerSelection: false,
+          customer: undefined
+        },
+      };
       const result = customerQuery.getSku(storeState);
       expect(result).toEqual(null);
     });

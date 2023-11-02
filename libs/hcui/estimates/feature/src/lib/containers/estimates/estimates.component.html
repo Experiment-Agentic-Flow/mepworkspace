@@ -1,5 +1,5 @@
-<div id="estimatesContainer" [ngClass]="{ hasBreadcrumbs: featureDevBreadcrumbs }">
-  <mep-estimate-grid *ngIf="isAuthenticated$ | async"></mep-estimate-grid>
+<div id="estimatesContainer" class="hasBreadcrumbs">
+  <mep-hcui-estimate-grid *ngIf="isAuthenticated$ | async"></mep-hcui-estimate-grid>
 
   <div class="logout-container" *ngIf="!(isAuthenticated$ | async)">
     <div class="logout-message" *transloco="let t; read: 'estimates'">

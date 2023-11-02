@@ -14,27 +14,29 @@ namespace sxui_e2e.Steps.ProjectSteps
   [Binding]
   public sealed class ProjectsSteps
   {
-    public string CreateProjectName = "CreateProject";
-    public string DeleteProjectName = "DeleteProject";
-    public string EditProjectName = "EditProject";
-    public string NewEditProjectName = "NewEditProject";
+    private static List<ProjectFields> _projectFieldsDataAll;
     private Messages _message;
     private ProjectDetailPage _projectDetailPage;
     private ProjectFields _projectFields;
     private ProjectFields _projectFieldsEdited;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
+    private ScenarioContext _scenarioContext;
     private Spinners _spinner;
 
-    public ProjectsSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper, ProjectsPage projectsPage, Spinners spinner)
+    public ProjectsSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper,
+                                ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner)
+
     {
       _projectDetailPage = projectDetailPage;
       _projectHelper = projectHelper;
       _projectsPage = projectsPage;
       _spinner = spinner;
-      _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
-      _projectFieldsEdited = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[1];
+      _scenarioContext = scenarioContext;
       _message = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
+      _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
+      _projectFields = _projectFieldsDataAll[0];
+      _projectFieldsEdited = _projectFieldsDataAll[1];
     }
 
     [Then(@"all the projects are deleted")]
@@ -46,16 +48,15 @@ namespace sxui_e2e.Steps.ProjectSteps
     [Then(@"the project is created")]
     public void ThenTheProjectIsCreated()
     {
-      AssertProject(CreateProjectName, _projectFields);
+      AssertProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
       _projectsPage.ClickCancelButton();
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the project is edited")]
     public void ThenTheProjectIsEdited()
     {
-      AssertProject(NewEditProjectName, _projectFieldsEdited);
+      AssertProject(_scenarioContext.ScenarioInfo.Title + " Project Edited", _projectFieldsEdited);
       _projectsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
@@ -63,7 +64,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user creates a project")]
     public void WhenTheUserCreatesAProject()
     {
-      SetUpProject(CreateProjectName, _projectFields);
+      SetUpProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
       _projectDetailPage.ClickEditIcon();
       _projectsPage.WaitUntilInviteEmailIsVisible();
     }
@@ -71,7 +72,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user deletes all projects")]
     public void WhenTheUserDeletesAllProjects()
     {
-      SetUpProject(DeleteProjectName, _projectFields);
+      SetUpProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
       _projectHelper.DeleteAllProjects();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
@@ -79,11 +80,11 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user edits a project")]
     public void WhenTheUserEditsAProject()
     {
-      SetUpProject(EditProjectName, _projectFields);
+      SetUpProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
       _projectHelper.NavigateToProjects();
-      _projectHelper.EditProject(EditProjectName, NewEditProjectName, _projectFieldsEdited);
+      _projectHelper.EditProject(_scenarioContext.ScenarioInfo.Title + " Project", _scenarioContext.ScenarioInfo.Title + " Project Edited", _projectFieldsEdited);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _projectsPage.ClickOnProjectName(NewEditProjectName);
+      _projectsPage.ClickOnProjectName(_scenarioContext.ScenarioInfo.Title + " Project Edited");
       _projectsPage.ClickEditIcon();
       _projectsPage.WaitUntilInviteEmailIsVisible();
     }
@@ -114,7 +115,6 @@ namespace sxui_e2e.Steps.ProjectSteps
     {
       _projectHelper.CreateProject(projectName, projectFields);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
     }
   }
 }

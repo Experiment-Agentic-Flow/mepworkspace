@@ -278,6 +278,6 @@ export class AnnotationObjectInfo {
    * should the annotation group and its annotations as non-multi-page ones.
    */
   getValidMultiDrawingLink(group: AnnotationGroup) {
-    return this.isMultiPageRun(group) ? this.getNonPendingMultiDrawingLink(group.annotations) : undefined; /**/
+    return this.isMultiPageRun(group) ? this.getNonPendingMultiDrawingLink(group.annotations) : undefined;
   }
 }

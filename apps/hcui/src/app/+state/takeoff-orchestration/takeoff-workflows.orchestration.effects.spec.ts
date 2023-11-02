@@ -1,12 +1,10 @@
 import { TakeoffWorkflowsOrchestrationEffects } from './takeoff-workflows.orchestration.effects';
 import { inject, TestBed } from '@angular/core/testing';
-import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade, AnnotationsState } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -40,12 +38,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       get featureAutomaticFittings$() {
-        return EMPTY;
-      },
-      get featureDevRefactorTakeoff$() {
-        return EMPTY;
-      },
-      get featureDeleteTakeoffSaga$() {
         return EMPTY;
       },
     };
@@ -190,7 +182,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     it('should dispatch createLineItemsAnnotations action with the automatic fittings lineItems and the annotationGroup', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = {
@@ -375,9 +366,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return AnnotationsActions.deleteTakeoffSuccess when annotationGroupId is set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
-
     const deletedAnnotationGroupId = 'testid1';
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
@@ -395,9 +383,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted() when annotationGroupId is not set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
-
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
         deleteInformation: { success: true, annotationGroupId: null },
@@ -414,9 +399,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted on AnnotationsActions.deleteTakeoffSuccess', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
-
     const deletedAnnotationGroupId = 'testid1';
     actions$ = hot('a', {
       a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
@@ -432,13 +414,13 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess', () => {
-
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
         linkInformation: {
           success: true,
           estimateLineItemId: 'estimateLineItemId',
           annotationGroupId: 'annoationGroupId',
+          itemDescription: 'itemDescription',
         },
       }),
     });
@@ -446,20 +428,22 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
+    const itemDescription = 'itemDescription';
 
     expect(effect.linkAnnotation$).toBeObservable(
       hot('a', {
-        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
+        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
       })
     );
   });
 
   it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess', () => {
-
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
+    const itemDescription = 'itemDescription';
+
     actions$ = hot('a', {
-      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
+      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
     });
 
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);

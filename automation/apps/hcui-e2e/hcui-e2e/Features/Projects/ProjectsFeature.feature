@@ -20,7 +20,7 @@ Scenario: Create Project pop up test
 
 Scenario: Create Project
 	Given the estimator for <regionIndustry> has logged in
-	When the estimator clicks on Create Project button and enters Project Name and clicks on Create button
+	When estimator clicks on Create Project button and inputs data in all fields and clicks on Create button
   Then Project is created and displayed in project overview page grid
  Examples:
 		| regionIndustry |

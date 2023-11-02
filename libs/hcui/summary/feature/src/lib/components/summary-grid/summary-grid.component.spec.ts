@@ -943,42 +943,6 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Alternate item Notifications', () => {
-    it('should show icon on item description when item is an alternate', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.itemDescription.dataField = 'itemDescription';
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.itemDescription.dataField },
-        data: {
-          replacedId: 'replaced-id-1',
-        },
-      });
-
-      expect(result.visible).toEqual(true);
-    });
-
-    it('should not show icon on item description when item is not an alternate', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.itemDescription.dataField = 'itemDescription';
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.itemDescription.dataField },
-        data: {},
-      });
-
-      expect(result.visible).toEqual(false);
-    });
-  });
-
   describe('Grid Loading / Filtering', () => {
     it('should load the grid data with the default filter when grid state is NOT loaded ', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
@@ -1821,25 +1785,24 @@ describe('SummaryGridComponent', () => {
         [
           {
             item: {
-              itemDescription: 'description',
-              priceLaborUnitDisplayValue: '',
+              itemDescription: 'description'
             },
             expected: { itemDescription: 'description' },
           },
           {
-            item: { quantity: 10, priceLaborUnitDisplayValue: '' },
+            item: { quantity: 10 },
             expected: { quantity: 10 },
           },
           {
-            item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '' },
+            item: { sizeString: '1x1x1' },
             expected: { size: '1x1x1' },
           },
           {
-            item: { priceTotal: 200, priceLaborUnitDisplayValue: '' },
+            item: { priceTotal: 200 },
             expected: { budget: 200 },
           },
           {
-            item: { priceQuantity: 1, priceLaborUnitDisplayValue: '' },
+            item: { priceQuantity: 1 },
             expected: { uom: 1 },
           },
         ].forEach((testCase) => {
@@ -1862,19 +1825,19 @@ describe('SummaryGridComponent', () => {
 
         [
           {
-            item: { itemId: 'bd-001', catalog: Catalog.BuildingData, priceLaborUnitDisplayValue: '' },
+            item: { itemId: 'bd-001', catalog: Catalog.BuildingData },
             expected: { identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
           },
           {
-            item: { itemId: 'assembly-001', catalog: Catalog.Assemblies, priceLaborUnitDisplayValue: '' },
+            item: { itemId: 'assembly-001', catalog: Catalog.Assemblies },
             expected: { identifier: 'assembly-001', source: IdentifierSource.TOPAZID },
           },
           {
-            item: { itemId: 'luckins-001', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
+            item: { itemId: 'luckins-001', catalog: Catalog.Luckins },
             expected: { identifier: 'luckins-001', source: IdentifierSource.TOPAZID },
           },
           {
-            item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+            item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical },
             expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
           },
         ].forEach((testCase) => {
@@ -1904,8 +1867,8 @@ describe('SummaryGridComponent', () => {
           spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              { itemId: 'item-id1', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
-              { itemId: 'item-id2', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
+              { itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { itemId: 'item-id2', catalog: Catalog.Custom },
             ],
           });
 
@@ -1945,7 +1908,7 @@ describe('SummaryGridComponent', () => {
             ])
           );
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
-            selectedRowsData: [{ itemId: 'item-id', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' }],
+            selectedRowsData: [{ itemId: 'item-id', catalog: Catalog.ItemLibrary }],
           });
 
           // Act
@@ -1964,7 +1927,6 @@ describe('SummaryGridComponent', () => {
                 itemDescription: 'Description 1',
                 quantity: 10,
                 sizeString: '1x1',
-                priceLaborUnitDisplayValue: '1',
                 catalog: Catalog.BuildingData,
                 priceTotal: 100,
               },

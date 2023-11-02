@@ -230,8 +230,7 @@
       "itemsFilteredOn": "Items filtered on",
       "clear": "Clear",
       "supplierPriceTooltip": "Net Price set by Supplier Pricing",
-      "summaryNetPriceTooltip": "Net Price set by user",
-      "alternateItemTooltip": "This is an alternative item"
+      "summaryNetPriceTooltip": "Net Price set by user"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -616,7 +615,8 @@
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Custom Assembly",
-    "AssemblyLibrary": "Assembly Library"
+    "AssemblyLibrary": "Assembly Library",
+    "UPCCODE": "Supplier Priced"
   },
   "takeoff": {
     "countBased": "Count Based",

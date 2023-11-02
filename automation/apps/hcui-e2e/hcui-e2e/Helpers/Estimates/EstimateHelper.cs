@@ -1,9 +1,11 @@
 using hcui_e2e.Pages.Estimates;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
@@ -16,54 +18,53 @@ namespace hcui_e2e.Helpers.Estimates
     private EstimatesPage _estimatesPage;
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
-    public CreateEstimateDataModel Estimate;
     public string ScenarioRegionIndustry;
     private Spinners _spinner;
+    private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
+    private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[1];
 
-    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner)
+    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager)
     {
       _estimatePopUpPage = estimatePopUpPage;
       _estimatesPage = estimatesPage;
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
-
-      Estimate = JsonConvert.DeserializeObject<CreateEstimateDataModel>(File.ReadAllText(@"../../../TestData/estimateData.json"));
       ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinner;
+      _webDriverManager = webDriverManager;
     }
+
+    public string GetUrl() => _webDriverManager.WebDriver.Url;
 
     #region Cancel methods
 
-    public void CancelCreateEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate,
-      string contentLanguage, string laborUnits, string measurementUnits)
+    public void CancelCreateEstimate()
     {
       _estimatesPage.ClickCreateEstimateButton();
-      CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry,_createEstimateData);
       _estimatePopUpPage.ClickCancelButton();
     }
 
-    public void CancelEditEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate,
-      string contentLanguage, string laborUnits, string measurementUnits)
+    public void CancelEditEstimate()
     {
-      CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
+      CommonStepsToEditAnEstimate(ScenarioRegionIndustry,_editEstimateData);
       _estimatePopUpPage.ClickCancelButton();
     }
 
-    public void CancelEstimateFromProjectPageNewProject(string regionIndustry, string estimateName, string estimateId, string status, string submitDate,
-      string contentLanguage, string laborUnits, string measurementUnits)
+    public void CancelEstimateFromProjectPageNewProject()
     {
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
-      CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry,_createEstimateData);
       _estimatePopUpPage.SelectCreatNewProject();
       _estimatePopUpPage.ClickCancelButton();
     }
 
-    public void CancelEstimateFromProjectPageSelectExistingProject(string projectName, string regionIndustry, string estimateName, string estimateId,
-      string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
+    public void CancelEstimateFromProjectPageSelectExistingProject(string projectName)
     {
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
-      CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry,_createEstimateData);
       _estimatePopUpPage.SelectProject(projectName);
       _estimatePopUpPage.ClickCancelButton();
     }
@@ -72,30 +73,27 @@ namespace hcui_e2e.Helpers.Estimates
 
     #region Create Methods
 
-    public void CreateEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate,
-      string contentLanguage, string laborUnits, string measurementUnits)
+    public void CreateEstimate()
     {
       _estimatesPage.ClickCreateEstimateButton();
-      CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry,_createEstimateData);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CreateEstimateFromProjectPageNewProject(string regionIndustry, string estimateName, string estimateId, string status, string submitDate,
-      string contentLanguage, string laborUnits, string measurementUnits)
+    public void CreateEstimateFromProjectPageNewProject()
     {
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
-      CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry,_createEstimateData);
       _estimatePopUpPage.SelectCreatNewProject();
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CreateEstimateFromProjectPageSelectExistingProject(string projectName, string regionIndustry, string estimateName, string estimateId,
-      string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
+    public void CreateEstimateFromProjectPageSelectExistingProject(string projectName)
     {
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
-      CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry,_createEstimateData);
       _estimatePopUpPage.SelectProject(projectName);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -105,18 +103,17 @@ namespace hcui_e2e.Helpers.Estimates
 
     #region Other Methods
 
-    public void EditEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate,
-      string contentLanguage, string laborUnits, string measurementUnits)
+    public void EditEstimate()
     {
-      CommonStepsToCreateOrEditAnEstimate(regionIndustry, estimateName, estimateId, status, submitDate, contentLanguage, laborUnits, measurementUnits);
+      CommonStepsToEditAnEstimate(ScenarioRegionIndustry,_editEstimateData);
       _estimatePopUpPage.ClickSaveButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _estimatesPage.WaitUntilPopUpInvisible();
     }
 
-    public void OpenEstimate(string estimateName)
+    public void OpenEstimate()
     {
-      _estimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+      _estimatesPage.EnterValueInFilterEstimatesTextbox(_createEstimateData.Status);
       _estimatesPage.DoubleClickFirstEstimateDisplayed();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -135,25 +132,35 @@ namespace hcui_e2e.Helpers.Estimates
 
     #region Private Methods
 
-    private void CommonStepsToCreateOrEditAnEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage,
-      string laborUnits, string measurementUnits)
+    private void CommonStepsToCreateAnEstimate
+    (string regionIndustry,CreateEstimateDataModel createEstimateData)
     {
       _waitHelper.PowerNap();
-      _estimatePopUpPage.EnterEstimateName(estimateName);
-      _estimatePopUpPage.EnterEstimateId(estimateId);
-      _estimatePopUpPage.SelectStatus(status);
-      submitDate = DateTime.Today.ToString("MM/dd/yyyy");
-      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
-
-      if (regionIndustry == "CHMech" || regionIndustry == "CHElec")
-      {
-        _estimatePopUpPage.SelectContentLanguage(contentLanguage);
-      }
-
+      _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateId(createEstimateData.EstimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.SelectStatus(createEstimateData.Status);
+      createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(createEstimateData.BidDateTime);
       if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
       {
-        _estimatePopUpPage.SelectLaborUnits(laborUnits);
-        _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
+        _estimatePopUpPage.SelectLaborUnits(createEstimateData.LaborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
+      }
+    }
+
+    private void CommonStepsToEditAnEstimate
+    (string regionIndustry,CreateEstimateDataModel editEstimateData)
+    {
+      _waitHelper.PowerNap();
+      _estimatePopUpPage.EnterEstimateName(editEstimateData.EstimateName = "EditEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateId(editEstimateData.EstimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.SelectStatus(editEstimateData.Status);
+      editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
+      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
+      {
+        _estimatePopUpPage.SelectLaborUnits(editEstimateData.LaborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(editEstimateData.MeasurementUnits);
       }
     }
 

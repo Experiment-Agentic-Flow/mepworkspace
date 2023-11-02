@@ -6,13 +6,16 @@ import { appRoutes } from './app.routes';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer } from '@hcworkspace/sysque/toolbelt/feature';
+import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer ,ApplyPanelDataReducer,ApplyPanelDataEffects, ApplyPanelDataKey} from '@hcworkspace/sysque/toolbelt/feature';
+import { DxTemplateModule } from 'devextreme-angular';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
+      DxTemplateModule,
       BrowserModule, 
       RouterModule.forRoot(appRoutes), 
+      DxTemplateModule,
       StoreModule.forRoot( {},
         { runtimeChecks:{
           strictActionImmutability: false,
@@ -21,7 +24,9 @@ import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer } from '@hcworkspa
 }}),
       EffectsModule.forRoot([]),
       StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
-      EffectsModule.forFeature([ToolbeltEffects]),
+      StoreModule.forFeature(ApplyPanelDataKey, ApplyPanelDataReducer),
+      
+      EffectsModule.forFeature([ToolbeltEffects,ApplyPanelDataEffects]),
       StoreDevtoolsModule.instrument({ maxAge: 25 }),
       
       ],

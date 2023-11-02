@@ -109,7 +109,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: true,
     settings: true,
-    drawingLegend: true,
     symbolPoints: false,
     layerTemplates: false,
     autoCountTool: false,
@@ -122,7 +121,7 @@ export const environment: IEnvironment = {
     subJobs: true,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
     organizeDrawings: false,
     isProjectAddressVisible: false
   },

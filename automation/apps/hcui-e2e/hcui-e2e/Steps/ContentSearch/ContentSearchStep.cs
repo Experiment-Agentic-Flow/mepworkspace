@@ -1,10 +1,13 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.TestData;
 using MEP.automation.project.Helper;
+using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -19,6 +22,7 @@ namespace hcui_e2e.Steps.ContentSearch
   public sealed class ContenteSearchStep
   {
     private AuditTrailPage _auditTrailPage;
+    private NavigationMenuPage _navigationMenuPage;
     private EstimateLineItemData _cancelContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
     private CommonHelper _commonHelper;
     private ContentSearchHelper _contentSearchHelper;
@@ -26,6 +30,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private CustomAssemblyHelper _customAssemblyHelper;
+    private EstimateHelper _estimateHelper;
     private ProjectHelper _projectHelper;
     private string _scenarioRegionIndustry;
     private EstimateLineItemData chContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[3];
@@ -45,18 +50,25 @@ namespace hcui_e2e.Steps.ContentSearch
     private string quantity = "  10  ";
     private EstimateLineItemData ukContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
     private EstimateLineItemData _naElecNoSize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[22];
-
+    private EstimateLineItemData _naMechCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[23];
+    private EstimateLineItemData _naMechLengthBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[26];
+    private EstimateLineItemData naElecdrilldownitem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[28];
+    private Spinners _spinner;
     public ContenteSearchStep(AuditTrailPage auditTrailPage,
       CommonHelper commonHelper, ContentSearchPage contentSearchPage,
       CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper,
-      ProjectHelper projectHelper, ScenarioContext scenarioContext)
+      NavigationMenuPage navigationMenuPage,
+      ProjectHelper projectHelper, EstimateHelper estimateHelper, ScenarioContext scenarioContext, Spinners spinner)
     {
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
       _contentSearchHelper = contentSearchHelper;
       _contentSearchPage = contentSearchPage;
       _customAssemblyHelper = customAssemblyHelper;
+      _estimateHelper = estimateHelper;
+      _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
+      _spinner = spinner;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
@@ -304,6 +316,19 @@ namespace hcui_e2e.Steps.ContentSearch
       WhenTheEstimatorTakesOffTheCountBasedAssemblyContent();
     }
 
+    [When(@"the estimator drillsdown and opens an assembly")]
+    public void WhenTheEstimatorDrillsdownAndOpensAnAssembly()
+    {
+      _contentSearchHelper.DrilldownForAssembly();
+    }
+
+    [Then(@"the correct details are shown in the side panel")]
+    public void ThenTheCorrectDetailsAreShownInTheSidePanel()
+    {
+      Assert.Equal(_contentSearchPage.ReturnTextForAssemblyDescription(), _contentSearchPage.ReturnTextForAssemblyName());
+      _projectHelper.DeleteAllProjects();
+    }
+
     [When(@"the estimator creates and commits a count based trade service item")]
     public void WhenTheEstimatorCreatesAndCommitsACountBasedTradeServiceItem()
     {
@@ -380,7 +405,7 @@ namespace hcui_e2e.Steps.ContentSearch
         _contentSearchHelper.TakeoffContent(_countBasedTradeServiceContent, quantity, true);
       }
     }
-    
+
     [Given(@"the estimator takeoff multiple instance length based trade service item")]
     public void GivenTheEstimatorTakeoffMultipleInstanceLengthBasedTradeServiceItem()
     {
@@ -416,6 +441,14 @@ namespace hcui_e2e.Steps.ContentSearch
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphical();
     }
 
+    [Given(@"the estimator takeoff Count only Assembly items in Graphical Estimates")]
+    public void GivenTheEstimatorTakeoffCountOnlyAssemblyItemsInGraphicalEstimates()
+    {
+      _commonHelper.CommonStepsToTakeoffCountOnlyAssemblyItemsWithMultipleDrawingsAndNoDrawingInGraphical();
+
+      _navigationMenuPage.ClickSummaryLink();
+    }
+
     [Given(@"the estimator takeoff a Length only Assembly item in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffALengthOnlyAssemblyItemInGraphicalTakeoff()
     {
@@ -444,6 +477,24 @@ namespace hcui_e2e.Steps.ContentSearch
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInGraphicalTakeoffWithoutAnnotations()
     {
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations();
+    }
+
+    [Given(@"the estimator takeoff a Length only Assembly item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthOnlyAssemblyItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphicalWithoutAnnotations();
+    }
+
+    [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphicalWithoutAnnotations();
+    }
+
+    [Given(@"the estimator takeoff a Length based Trade Service item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphicalWithoutAnnotations();
     }
 
     [When(@"the estimator takes off a count based Trade service item")]
@@ -553,6 +604,63 @@ namespace hcui_e2e.Steps.ContentSearch
       Assert.Equal(contentIndustry.Origin, _auditTrailPage.ReturnTextForOrigin(index));
 
       Assert.Equal(contentIndustry.Source, _auditTrailPage.ReturnTextForSource(index));
+    }
+
+    [Given(@"the estimator takeoff multiple instance NA Mech count based trade service item")]
+    public void GivenTheEstimatorTakeoffMultipleInstanceNAMechCountBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForContent(_naMechCountBasedTradeServiceItem.Source, _naMechCountBasedTradeServiceItem.SearchString);
+        _contentSearchHelper.TakeoffContent(_naMechCountBasedTradeServiceItem, _naMechCountBasedTradeServiceItem.Quantity, true);
+      }
+    }
+    [Given(@"the estimator takeoff multiple instance NA Mech length based trade service item")]
+    public void GivenTheEstimatorTakeoffMultipleInstanceNAMechLengthBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForContent(_naMechLengthBasedTradeServiceItem.Source, _naMechLengthBasedTradeServiceItem.SearchString);
+        _contentSearchHelper.TakeoffContent(_naMechLengthBasedTradeServiceItem, _naMechLengthBasedTradeServiceItem.Quantity, true);
+      }
+    }
+
+    [When(@"the estimator searches for count based Trade Service using the drilldown search")]
+    public void WhenTheEstimatorSearchesForCountBasedTradeServiceUsingTheDrilldownSearch()
+    {
+      _contentSearchHelper.DrilldownForTradeService();
+    }
+
+    [Then(@"the Takeoff Panel Grid contains correct count based Trade Service item details")]
+    public void ThenTheTakeoffPanelGridContainsCorrectCountBasedTradeServiceItemDetails()
+    {
+      _contentSearchPage.ClickFirstDataRow();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      AssertHelperforDrilldown(naElecdrilldownitem);
+      _contentSearchPage.ClickCancelButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _projectHelper.DeleteAllProjects();
+    }
+   private void AssertHelperforDrilldown(EstimateLineItemData contentIndustry)
+    {
+      Assert.Equal(contentIndustry.CatalogNumber, _contentSearchPage.CatalogNumber());
+
+      Assert.Equal(contentIndustry.Size, _contentSearchPage.Size());
+
+      Assert.Equal(contentIndustry.ItemDescription, _contentSearchPage.ItemDescription());
+
+      Assert.Equal(contentIndustry.MeasureType, _contentSearchPage.ItemType());
+
+      Assert.Equal(contentIndustry.Price, _contentSearchPage.Price());
+
+      Assert.Equal(contentIndustry.Labor, _contentSearchPage.Labor());
+
+      Assert.Equal(contentIndustry.PriceUnit, _contentSearchPage.PriceUnit());
+
+      Assert.Equal(contentIndustry.LaborUnit, _contentSearchPage.LaborUnit());
     }
   }
 }

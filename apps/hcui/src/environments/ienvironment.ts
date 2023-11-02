@@ -38,7 +38,9 @@ export interface IEnvironment {
   readonly contactsURI: string;
   readonly contentPricingSignalrURI: string;
   readonly copyJobOrchestratorURI: string;
+  readonly copyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorManagementURI: string;
+  readonly contractorIntegrationURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly trimbleConversionURI: string;
@@ -104,7 +106,6 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  drawingLegend: boolean;
   symbolPoints: boolean;
   layerTemplates: boolean;
   autoCountTool: boolean;
@@ -160,7 +161,9 @@ export class IEnvironmentTest implements IEnvironment {
   contactsURI = null;
   contentPricingSignalrURI = null;
   copyJobOrchestratorURI = null;
+  copyJobSagaHubConfig = null;
   distributorManagementURI = null;
+  contractorIntegrationURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   trimbleConversionURI = null;

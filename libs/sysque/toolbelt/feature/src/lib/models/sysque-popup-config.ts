@@ -1,8 +1,9 @@
 export class SysquePopupConfig{
     component: any;
-    data:any;
+    data!:any;
     visible!: boolean;
-    title!: string;
+    componentTitle!: string;
+    applicationTitle!: string;
     width!: number;
     height!: number;
     dragEnabled!: boolean;
