@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { ContextMenuComponent } from '../context-menu/context-menu.component';
-import { NavigationExtras, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { SelectSystemComponent } from '../select-system/select-system.component';
 
 @Component({
@@ -54,10 +54,10 @@ export class SystemPanelFrameComponent {
 
   handleContextMenuItem(item: string) {
     switch (item) {
-
       case 'Create System':
         this.router.navigate(['dialog', 'create-system-dialog']);
         break;
+
       case 'Rename System':
         this.router.navigate(['dialog', 'rename-system-dialog']);
         break;
