@@ -11,6 +11,7 @@ using System.Linq.Expressions;
 using Shouldly;
 using ecui_e2e.Pages.Common;
 using System.Reflection;
+using OpenQA.Selenium;
 
 namespace ecui_e2e.Steps.SystemLevelTables
 {
@@ -129,7 +130,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _wbsEditorPage.ClickAddLevel1Button();
       _wbsEditorPage.ClickWBSItemCodeFieldByIndex(0);
       _wbsEditorPage.EnterWBSItemCode(_randomGeneratorHelper.RandomString(5));
-      _actionsHelper.HitTabKey();
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
       _snackbarPage.WaitForSnackbarToBeVisible();
       _snackbarPage.WaitForSnackbarToBeInvisible();
     }

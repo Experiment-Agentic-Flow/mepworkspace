@@ -11,6 +11,7 @@ import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/m
 import jsPDF from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
 import { LegendProcessor } from './legend.processor';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 
 export const libs = {
   jsPDF,
@@ -32,6 +33,7 @@ export class ExportProcessor {
     private annotationObjectLoader: AnnotationObjectLoader,
     private canvasManager: CanvasManager,
     private connection: Connection,
+    private imageService: ImageService,
     private legendProcessor: LegendProcessor
   ) {}
 
@@ -65,7 +67,6 @@ export class ExportProcessor {
 
     return canvas;
   }
-
   private async createCanvasFromOverlay(overlay: DrawingOverlay) {
     const canvas = new fabric.Canvas(null, {
       renderOnAddRemove: false,
@@ -98,6 +99,27 @@ export class ExportProcessor {
     this.setCanvasSizeFromImages([backgroundImage, overlayImage], canvas);
 
     return canvas;
+  }
+
+  async getAnnotationsImage(
+    drawing: Drawing,
+    annotationGroups: AnnotationGroup[],
+    dimensions: { width: number; height: number }
+  ) {
+    const canvas = new fabric.Canvas(null, {
+      renderOnAddRemove: false,
+      enableRetinaScaling: false,
+    });
+    canvas.setWidth(dimensions.width);
+    canvas.setHeight(dimensions.height);
+
+    await this.addAnnotationsToCanvas(canvas, drawing, annotationGroups);
+
+    const dataUrl = this.canvasToDataURL(canvas, 'PNG');
+    canvas.dispose();
+
+    const image = await this.imageService.loadImage(dataUrl);
+    return image;
   }
 
   private setCanvasSizeFromImages(images: fabric.Image[], canvas: fabric.Canvas) {
@@ -208,23 +230,23 @@ export class ExportProcessor {
     });
   }
 
-  public exportCanvasToPdf(canvas: fabric.Canvas): jsPDF {
+  exportCanvasToPdf(canvas: fabric.Canvas): jsPDF {
     const INCH_TO_MM = 25.4;
     const DPI = 96;
 
     const orientation = canvas.width > canvas.height ? 'l' : 'p';
     const mmWidth = +((canvas.width * INCH_TO_MM) / DPI).toFixed(2);
     const mmHeight = +((canvas.height * INCH_TO_MM) / DPI).toFixed(2);
-    const dataUrl = this.canvasToDataURL(canvas);
+    const dataUrl = this.canvasToDataURL(canvas, 'JPEG');
 
     const exportedDoc = new libs.jsPDF(orientation, 'mm', [mmWidth, mmHeight]);
     exportedDoc.addImage(dataUrl, 'JPEG', 0, 0, mmWidth, mmHeight);
     return exportedDoc;
   }
 
-  private canvasToDataURL(canvas: fabric.Canvas) {
+  private canvasToDataURL(canvas: fabric.Canvas, format: 'JPEG' | 'PNG') {
     return canvas.toDataURL({
-      format: 'JPEG',
+      format,
       quality: 1,
       multiplier: 1,
       left: -canvas.width / 2 + this.OFFSET_LEFT, //if 0, origin point is center of the image

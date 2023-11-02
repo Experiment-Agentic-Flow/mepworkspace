@@ -176,6 +176,105 @@ describe('ItemManagerComponent', () => {
     });
   });
 
+  describe('Add New Button', () => {
+    it('should be hidden when the active area is Item Lists', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
+      component.isItemListActive = true;
+
+      const addNewButton = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNew');
+      expect(addNewButton).toBeNull();
+    });
+
+    it('should have a dropdown when the active area is Item Library ', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.isItemLibraryActive = true;
+
+      fixture.detectChanges();
+
+      const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
+      expect(addNewDropDown).not.toBeNull();
+    });
+
+    it('should NOT have a dropdown when the active area is Favorite Lists', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{ addItem() {}, toolbarItems: [{ id: '123456' }] };
+      component.isFavoritesActive = true;
+
+      const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
+      expect(addNewDropDown).toBeNull();
+    });
+
+    it('should call addItem on the active component with the list option "folder"', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
+
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of({
+        region: Discriminator.CA,
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
+      } as CompanySettings);
+
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        addItem: jasmine.createSpy('addItem'),
+        clearSelectedItem() {},
+      };
+      component.isItemLibraryActive = true;
+
+      fixture.detectChanges();
+      tick(50);
+      fixture.detectChanges();
+
+      const addNewFolder = fixture.debugElement.nativeElement.querySelector('#addNewFolderOption');
+      addNewFolder.click();
+      fixture.detectChanges();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('folder');
+    }));
+
+    it('should call addItem on the active component with the list option "itemList"', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
+
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of({
+        region: Discriminator.US,
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
+      } as CompanySettings);
+
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        addItem: jasmine.createSpy('addItem'),
+        clearSelectedItem() {},
+      };
+      component.isItemLibraryActive = true;
+
+      fixture.detectChanges();
+      tick(50);
+      fixture.detectChanges();
+
+      const addNewList = fixture.debugElement.nativeElement.querySelector('#addNewItemListOption');
+      addNewList.click();
+      fixture.detectChanges();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
+    }));
+  });
+
   describe('onDestroy', () => {
     it('should set alive to false', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -186,6 +285,36 @@ describe('ItemManagerComponent', () => {
       component.ngOnDestroy();
 
       expect(component.alive).toEqual(false);
+    });
+  });
+
+  describe('editButtonClicked', () => {
+    it('should call editItem on the activeComponent', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        editItem() {},
+      };
+
+      component.activeComponent.editItem = jasmine.createSpy('editItem');
+      component.editButtonClick();
+
+      expect(component.activeComponent.editItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteButtonClicked', () => {
+    it('should call deleteItem on the activeComponent', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        deleteItem() {},
+      };
+
+      component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
+      component.deleteButtonClick();
+
+      expect(component.activeComponent.deleteItem).toHaveBeenCalled();
     });
   });
 
