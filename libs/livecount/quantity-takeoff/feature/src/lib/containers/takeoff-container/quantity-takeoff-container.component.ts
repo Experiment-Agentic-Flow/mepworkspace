@@ -15,6 +15,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../assets/default-data/grid-column-names';
+import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -51,7 +52,8 @@ export class TakeoffContainerComponent implements OnInit {
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private stateService: StateService,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
+    private quantitiesAnnotationTypeMapping: QuantitiesAnnotationTypeMapping
   ) {}
 
   ngOnInit(): void {
@@ -164,7 +166,7 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (this.activeQuantity.name === ColumnNames.count) {
+        if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(ColumnNames[this.activeQuantity.name])) {
           this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(ColumnNames.count, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedCount,
@@ -180,18 +182,12 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (this.activeQuantity.name === ColumnNames.width || this.activeQuantity.name === ColumnNames.height) {
+        if (this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(ColumnNames[this.activeQuantity.name])) {
           this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedLength,
           });
         } 
-        // else if (this.activeQuantity.name === ColumnNames.height) {
-        //   this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(ColumnNames.height, {
-        //     quantityTakeoffId: this.activeQuantityTakeoffId,
-        //     value: qty.countedLength,
-        //   });
-        // }
       });
   }
 
@@ -261,20 +257,13 @@ export class TakeoffContainerComponent implements OnInit {
 
   updateTakeoffWithAreaAnnotation(annotationGroup: LegacyAnnotationGroup) {
     if (this.activeQuantity.annotationType === 'area') {
-      if (this.activeQuantity.name === ColumnNames.perimeter || this.activeQuantity.name === ColumnNames.elementSurfaceArea) {
+      if (this.quantitiesAnnotationTypeMapping.areaTypeQuantities.includes(ColumnNames[this.activeQuantity.name])) {
         this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(this.activeQuantity.name, {
           quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].length,
           annotationId: annotationGroup.id,
         });
       } 
-      // else if (this.activeQuantity.name === ColumnNames.elementSurfaceArea) {
-      //   this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(ColumnNames.elementSurfaceArea, {
-      //     quantityTakeoffId: this.activeQuantityTakeoffId,
-      //     value: annotationGroup.annotations[0].area,
-      //     annotationId: annotationGroup.id,
-      //   });
-      // }
     }
   }
 

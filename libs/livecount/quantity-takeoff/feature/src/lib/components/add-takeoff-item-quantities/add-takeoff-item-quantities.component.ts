@@ -15,6 +15,7 @@ import { FormlyFieldConfig, FormlyFormOptions } from '@ngx-formly/core';
 import { ColumnNames } from '../../assets/default-data/grid-column-names';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
+import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
 
 @Component({
   selector: 'mep-add-takeoff-item-quantities',
@@ -48,7 +49,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping
+    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
+    private quantitiesAnnotationTypeMapping: QuantitiesAnnotationTypeMapping
   ) { }
 
   ngOnInit(): void {
@@ -141,6 +143,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((itemType) => {
         if (itemType) {
+          console.log("item type", itemType);
           this.fields = [];
           let applicableQuantities = this.itemTypesQuantitiesMapping[itemType];
           this.setupItemTypeConfig(applicableQuantities);
