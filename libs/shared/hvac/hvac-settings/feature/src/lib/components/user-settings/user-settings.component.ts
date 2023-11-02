@@ -3,12 +3,16 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { MeasurementUnitsComponent } from '../measurement-units/measurement-units.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
+  selector: 'mep-csui-user-settings',
+  templateUrl: './user-settings.component.html',
+  styleUrls: ['./user-settings.component.scss'],
   standalone: true,
   imports: [
     SharedLegacyUiModule,
@@ -16,9 +20,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     TranslocoModule,
     SharedUserInterfaceMepSpinnerModule
   ],
-  selector: 'mep-csui-user-settings',
-  templateUrl: './user-settings.component.html',
-  styleUrls: ['./user-settings.component.scss'],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ]
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();

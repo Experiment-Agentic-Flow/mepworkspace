@@ -1,14 +1,14 @@
 @import 'trimbleThemes/theme.scss';
 
-#bomListContainer {
+#bomGridContainer {
   height: 100%;
 }
 
-:host ::ng-deep #bomListContainer mep-grid .dx-sort {
+:host ::ng-deep #bomGridContainer mep-grid .dx-sort {
   display: none !important;
 }
 
-:host ::ng-deep #bomListGrid {
+:host ::ng-deep #bomGrid {
   .dx-template-wrapper {
     font-size: $font-size-14;
     white-space: nowrap;

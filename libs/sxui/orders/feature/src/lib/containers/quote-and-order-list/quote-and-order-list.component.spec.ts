@@ -18,7 +18,7 @@ describe('QuoteAndOrderListComponent', () => {
   let component: QuoteAndOrderListComponent;
   let fixture: ComponentFixture<QuoteAndOrderListComponent>;
   let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
-  let mockOrderSummaries1, mockOrderSummaries2, mockOrderSummaries3: Paginated<OrderSummaryResponse>
+  let mockOrderSummaries: Paginated<OrderSummaryResponse>
 
   beforeEach(async () => {
     mockOrderSummary1 = {
@@ -33,7 +33,7 @@ describe('QuoteAndOrderListComponent', () => {
       lastModifiedDate: new Date(),
       totalCost: 1,
       totalQuantity: 1,
-      status: OrderStatusEnum.Draft
+      status: { value: OrderStatusEnum.Draft }
     } as OrderSummaryResponse;
 
     mockOrderSummary2 = {
@@ -48,29 +48,16 @@ describe('QuoteAndOrderListComponent', () => {
       lastModifiedDate: new Date(),
       totalCost: 2,
       totalQuantity: 2,
-      status: OrderStatusEnum.Draft
+      status: { value: OrderStatusEnum.Draft }
     } as OrderSummaryResponse;
 
-    mockOrderSummaries1 = {
+    mockOrderSummaries = {
       items: [mockOrderSummary1, mockOrderSummary2],
       itemCount: 2,
       totalPages: 2,
       totalItems: 2,
       pageNumber: 1,
       pageSize: 2
-    } as Paginated<OrderSummaryResponse>;
-
-    mockOrderSummaries2 = {
-      items: [mockOrderSummary1],
-      itemCount: 1,
-      totalPages: 2,
-      totalItems: 1,
-      pageNumber: 2,
-      pageSize: 2
-    } as Paginated<OrderSummaryResponse>;
-
-    mockOrderSummaries3 = {
-      items: [mockOrderSummary1, mockOrderSummary2, mockOrderSummary1],
     } as Paginated<OrderSummaryResponse>;
 
     const stateServiceStub = {
@@ -160,37 +147,15 @@ describe('QuoteAndOrderListComponent', () => {
     it('should get order summaries from server', () => {
       const stateService = TestBed.inject(StateService);
       const ordersFcade = TestBed.inject(OrdersFacade);
-      const orderService = TestBed.inject(OrderService);
 
-      spyOn(orderService, 'getOrderSummaries').and.returnValue(of(mockOrderSummaries2));
-      ordersFcade.orderSummaries$ = of(mockOrderSummaries1);
+      ordersFcade.orderSummaries$ = of(mockOrderSummaries);
       stateService.selectedProject$ = of({ id: 'projectId-1', name: 'test-project' } as ProjectResponse);
-
-      fixture = TestBed.createComponent(QuoteAndOrderListComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.orderSummaries$.subscribe((orderSummaries) => {
-        expect(orderSummaries).toEqual(mockOrderSummaries3.items);
-      });
-    });
-
-    it('should orderFacade.loadOrderSummariesByProjectId called with the expected value', () => {
-      const ordersFcade = TestBed.inject(OrdersFacade);
-      const stateService = TestBed.inject(StateService);
-      const orderService = TestBed.inject(OrderService);
-
-      spyOn(orderService, 'getOrderSummaries').and.returnValue(of(mockOrderSummaries1));
-      ordersFcade.orderSummaries$ = of(mockOrderSummaries1);
-      stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
       spyOn(ordersFcade, 'loadOrderSummariesByProjectId');
 
       fixture = TestBed.createComponent(QuoteAndOrderListComponent);
-      component = fixture.componentInstance;
       fixture.detectChanges();
-      component.ngOnInit();
 
-      expect(ordersFcade.loadOrderSummariesByProjectId).toHaveBeenCalledWith('1');
+      expect(ordersFcade.loadOrderSummariesByProjectId).toHaveBeenCalledWith('projectId-1', 1, 100);
     });
   });
 });

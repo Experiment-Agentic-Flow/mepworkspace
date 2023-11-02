@@ -6,6 +6,7 @@ import {
   CommonContinuationPointProps,
   CommonCountableAnnotationProps,
   CommonLineAnnotationProps,
+  CommonPointTextProps,
   CommonTakeoffAnnotationProps,
 } from './common-annotation-props';
 
@@ -19,13 +20,13 @@ type CommonLengthTakeoffAnnotationProps = CommonTakeoffAnnotationProps &
 export type LengthTakeoffCircleAnnotation = CommonLengthTakeoffAnnotationProps &
   CommonContinuationPointProps &
   CommonConnectedAnnotationProps &
-  CommonCircleAnnotationProps & {
+  CommonCircleAnnotationProps &
+  CommonPointTextProps & {
     adder?: number;
     /** NOT USED for length takeoff circles, but it is defined because every circle defines this as the circumference. */
     length: number;
     circleStyle: CircleStyle;
     symbolPointId?: string;
-    pointText?: string;
   };
 
 export type LengthTakeoffLineAnnotation = CommonLengthTakeoffAnnotationProps &

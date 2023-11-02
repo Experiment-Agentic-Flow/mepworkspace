@@ -6,8 +6,8 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 describe('OrderListGridConfig', () => {
   beforeEach(() => {
     const orderListGridColumnDefinition = MockService(OrderListGridColumnDefinition, {
-      po: {
-        dataField: 'po'
+      id: {
+        dataField: 'id'
       },
       supplier: {
         dataField: 'supplier'
@@ -53,7 +53,7 @@ describe('OrderListGridConfig', () => {
 
   it('should provide right columns to the order list grid and right setup for pagination and searchPanel', () => {
     const dataFields = [
-      'po',
+      'id',
       'supplier',
       'phaseType',
       'projectName',

@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { CableComponent } from './components/cable/cable.component';
+import { CableOldComponent } from './components/cable/cable.old.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
@@ -24,11 +24,12 @@ import { CableEarthFaultDisconnectionLimitComponent } from "./components/cable-e
 import { CableParallelCablesComponent } from "./components/cable-parallel-cables/cable-parallel-cables.component";
 import { GroupedCablesComponent } from './components/grouped-cables/grouped-cables.component';
 import { CableArrangementComponent } from './components/cable-arrangement/cable-arrangement.component';
+import { CableSupportComponent } from './components/cable-support/cable-support.component';
 
 export const cableRoutes: Route[] = [
   {
     path: '',
-    component: CableComponent,
+    component: CableOldComponent,
   },
 ];
 
@@ -45,9 +46,10 @@ export const cableRoutes: Route[] = [
     CableParallelCablesComponent,
     GroupedCablesComponent,
     CableArrangementComponent,
+    CableSupportComponent,
   ],
   declarations: [
-    CableComponent,
+    CableOldComponent,
     CableTypeComponent,
     CableEuroClassComponent,
     CableInstallationMethodComponent,
@@ -63,6 +65,6 @@ export const cableRoutes: Route[] = [
     CableComplianceRuleComponent,
   ],
 
-  exports: [CableComponent],
+  exports: [CableOldComponent],
 })
 export class ElectricaldomainCableFeatureModule {}

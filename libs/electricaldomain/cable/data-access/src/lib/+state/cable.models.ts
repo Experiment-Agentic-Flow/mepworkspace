@@ -82,7 +82,6 @@ export enum ConduitTrunkingMaterial {
 export interface CableGrouping {
   deratingForXCables: number;
   spacing: number;
-  noOfTrays: number;
   noOfCablesPerTray: number;
   inGroudDuctConfig: InGroudDuctConfig;
 }
@@ -237,6 +236,7 @@ export interface GroupedCablesSettings {
   noInGroup: number;
   isSimultaneousOverload: boolean;
   groupingArrangement?: GroupingArrangement;
+  noOfSupports: number;
 }
 
 export enum GroupingArrangement {
@@ -377,6 +377,7 @@ export interface GroupedCablesSettingsOptions {
   showThermoSettingCableWarning: boolean;
   thermoSettingCableWarningToolTip: string;
   groupingArrangement: SelectionOptions<GroupingArrangement>;
+  noOfSupports: SelectionOptions<number>;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.

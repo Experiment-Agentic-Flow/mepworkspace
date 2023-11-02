@@ -8,30 +8,6 @@
     margin: 18px 0px;
   }
 
-  .add-from-file-tab {
-    display: flex;
-    border: 1px solid $col_neutral_gray_2;
-  }
-
-  #tabsContainer {
-    display: flex;
-    gap: 16px;
-    border-bottom: 1px solid $col_neutral_gray_2;
-    cursor: default;
-
-    div {
-      font-size: $font-size-16;
-      padding: 0px 24px 13px;
-    }
-
-    .active-tab {
-      border-bottom-style: solid;
-      border-bottom-color: $col_blue_light;
-      border-bottom-width: 3px;
-      color: $col_blue_light;
-    }
-  }
-
   .add-models-modal-buttons {
     display: flex;
     justify-content: flex-end;

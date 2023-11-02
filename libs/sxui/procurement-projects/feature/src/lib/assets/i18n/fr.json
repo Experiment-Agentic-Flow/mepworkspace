@@ -24,6 +24,7 @@
       "bomDescription": "Description de la liste BOM",
       "sourceType": "Type source",
       "createDate": "Créé le",
+      "dateCreated": "Date Created",
       "createdBy": "Créé par",
       "lastUpdatedDate": "Dernière mise à jour",
       "noData": "Pas de données",
@@ -38,7 +39,9 @@
       "deleteBOMFailed": "Error deleting BOM",
       "cancel": "Cancel",
       "yesDelete": "Yes, Delete",
-      "close": "Close"
+      "close": "Close",
+      "showAll": "Show all",
+      "projectName": "Project Name"
     },
     "bomGrid": {
       "manufacturer": "Fabricant",
@@ -58,7 +61,7 @@
       "ordersTooltip": "Number of orders",
       "quotesTooltip": "Number of quotes",
       "orderButton": {
-        "tooltipForNoItemSelected": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
+        "tooltipForNoItemSelected": "To create an order, select item(s) first",
         "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Commande"
       },
@@ -66,23 +69,23 @@
         "text": "Ajouter de nouveaux éléments"
       },
       "quoteButton": {
-        "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
+        "tooltipForNoItemSelected": "To create a quote, select item(s) first",
         "text": "Quote"
       },
       "editButton": {
-        "tooltip": "To edit a bom line, select an item(s) first",
+        "tooltip": "To edit a BOM line, select item(s) first",
         "text": "Edit"
       },
       "pricing": {
         "getPrice": "Obtenir des prix",
-        "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
+        "selectToGetPrice": "To get prices, select item(s) first",
         "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
         "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
       },
       "deleteBomLinesButton": {
-        "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
+        "tooltipForNoItemSelected": "To remove a BOM line, select item(s) first",
         "text": "Remove item(s) from BOM"
       },
       "deleteBomLinesDialogForbidden": {

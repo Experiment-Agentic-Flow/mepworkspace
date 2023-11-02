@@ -6,7 +6,7 @@ import { TakeoffItemGridComponent } from './components/takeoff-item-grid/quantit
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Route, RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { featureScopeName, featureScopeLoader } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/templates/item-type-cell-template/item-type-cell-template.component';
 import {
@@ -99,10 +99,7 @@ export const takeoffRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

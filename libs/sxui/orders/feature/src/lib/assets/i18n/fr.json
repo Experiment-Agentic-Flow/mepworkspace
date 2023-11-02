@@ -14,6 +14,7 @@
   "deliveryDetails": "Détails de livraison",
   "deliveryMethod": "Delivery Method",
   "delivery": "Delivery",
+  "deliveryPlaceholder": "Select delivery method",
   "pickup": "Pickup",
   "requiredDate": "Requis(e) d'ici",
   "datePlaceholder": "jj/mm/aaaa",
@@ -101,7 +102,7 @@
     "submitted": "Soumis(e)",
     "ordered": "Commandé(e)",
     "declined": "Refusé(e)",
-    "changesPending": "Modifications en attente",
+    "review": "Revue",
     "unknown": "Inconnu",
     "resubmitted": "Resoumis"
   },
@@ -194,7 +195,7 @@
     "continue": "Proceed"
   },
   "orderListGrid": {
-    "po#": "Quote/Order #",
+    "id": "ID",
     "type": "Type",
     "supplier": "Fournisseur",
     "projectName": "Nom du projet",
@@ -206,7 +207,9 @@
     "status": "Statut",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd/MM/yyyy",
-    "noData": "Pas de données"
+    "noData": "Pas de données",
+    "title": "Quotes & Orders",
+    "showAll": "Show all"
   },
   "projects": "Projets",
   "orders": "Commandes",
@@ -232,9 +235,9 @@
   "vendorCode": "Vendor Code",
   "erpJobCode": "ERP Job Code",
   "sameAddress": "Same address as billing",
-  "orderDetailsTab": "Order Details",
+  "orderDetailsTab": "ORDER DETAILS",
   "quoteDetailsTab": "Quote Details",
-  "deliveryDetailsTab": "Delivery Details",
+  "deliveryDetailsTab": "DELIVERY DETAILS",
   "convertToOrder": {
     "buttonLabel": "Convert Quote to Order",
     "noResolutionTooltip": "All changes must be resolved to convert to order",
@@ -247,5 +250,15 @@
     "message": "Items with a resolution of declined will be removed from the order"
   },
   "convertToOrderSuccess": "The quote {{number}} was successfully converted to order",
-  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order"
+  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order",
+  "comparisonItem": {
+    "title": "Item Comparison",
+    "itemOrigin": "Origin",
+    "catalogNumber": "Catalog Number",
+    "description": "Description",
+    "manufacturer": "Manufacturer",
+    "size": "Size",
+    "original": "Original",
+    "alternate": "Alternate"
+  }
 }
