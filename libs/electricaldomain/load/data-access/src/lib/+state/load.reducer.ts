@@ -37,10 +37,17 @@ const reducer = createReducer(
     loadId: loadId,
     loaded: true,
     loadEntity: load,
-
-
   })),
   on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.updateLoad, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.updateLoadSuccess, (state, { applyResponse }) => ({
+    ...state,
+    loaded: true,
+    applySuccess: applyResponse.success,
+    applyErrors: applyResponse.errors
+  })),
+  on(LoadActions.updateLoadFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {
