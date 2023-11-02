@@ -4,7 +4,8 @@ import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 import { StateService } from '@hcworkspace/sxui/manage-contractors/feature';
 import { SearchStateService } from '@hcworkspace/sxui/search/feature';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 
 describe('MenuHomeConfig', () => {
   const menuDefinitionStub = {
@@ -13,6 +14,9 @@ describe('MenuHomeConfig', () => {
     },
     myQuotesAndOrders() {
       return <any>{ id: 'menuMyQuotesAndOrders' };
+    },
+    myBoms() {
+      return <any>{ id: 'menuMyBoms' };
     },
     search() {
       return <any>{ id: "menuSearch" };
@@ -43,6 +47,12 @@ describe('MenuHomeConfig', () => {
 
    const SearchStateServiceStub: any = <any>{
     isSearchItemEnabled$: of(true),
+  };
+
+  const licenseFacadeStub: LicenseFacade = <any>{
+    get featureFlagData$() {
+      return EMPTY;
+    },
   };
 
   const mockMenuObj = {
@@ -88,6 +98,7 @@ describe('MenuHomeConfig', () => {
         MenuHomeConfig,
         { provide: StateService, useFactory: () => StateServiceStub },
         { provide: SearchStateService, useFactory: () => SearchStateServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
       ],
     });
@@ -119,6 +130,22 @@ describe('MenuHomeConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(7);
     expect(emissions[0].menuTop[1].id).toEqual('menuMyQuotesAndOrders');
+  });
+
+  it('should get the home menu with MyBoms', () => {
+    let licenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
+      of(<any>{ SX_MyBomsGrid: true })
+    );
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(8);
+    expect(emissions[0].menuTop[2].id).toEqual('menuMyBoms');
   });
 
   it('should get the home menu with MyDistributors', () => {
