@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,21 +9,26 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
+    #region // By Locators
+
     private By _byUnitComboInputs = By.CssSelector("input[id*='unit' i]");
 
-    // IReadOnlyCollection<IWebElement> elements
+    #endregion // By Locators
 
-    private IReadOnlyCollection<IWebElement> _unitSuggestions => WebDriver.FindElements(By.CssSelector("li[id*='Suggestion']"));
-    private IReadOnlyCollection<IWebElement> _unitComboInputs => WebDriver.FindElements(_byUnitComboInputs);
+    #region // Methods
 
-    public void ClickUnitComboInput(int unitComboIndex) => ActionsHelper.ClickByIndex(_unitComboInputs, unitComboIndex);
+    public void ClickUnitComboInput(int unitComboIndex) => ActionsHelper.Click(_byUnitComboInputs, unitComboIndex);
+
+    public string GetUnitByIndex(int index) => ActionsHelper.ReturnText(_byUnitComboInputs, index);
 
     public void SelectAUnit(int unitComboIndex, string unitName)
     {
-      ActionsHelper.ClearAndSendKeys(_unitComboInputs.ElementAt(unitComboIndex), unitName);
+      ActionsHelper.Click(_byUnitComboInputs, unitComboIndex);
+      WebDriver.SwitchTo().ActiveElement().Clear();
+      ActionsHelper.SendKeys(_byUnitComboInputs, unitName, unitComboIndex);
       WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
 
-    public string GetUnitByIndex(int index) => ActionsHelper.ReturnText(_unitComboInputs.ElementAt(0), _byUnitComboInputs);
+    #endregion // Methods
   }
 }

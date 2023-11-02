@@ -24,7 +24,7 @@ export class PdfAnnotator {
         isSvg: false,
         pageIndex: 0,
         rect: pageViewport.viewBox, // the given image will stretch to fill the entire viewport
-        rotation: 0,
+        rotation: pageViewport.rotation,
         structTreeParentId: null,
       };
 

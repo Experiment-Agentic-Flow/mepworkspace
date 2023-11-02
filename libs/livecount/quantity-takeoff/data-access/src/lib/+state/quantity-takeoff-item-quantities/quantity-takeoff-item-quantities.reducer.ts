@@ -1,6 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export interface QuantityTakeoffItemQuantitiesState {
   count: QuantityValue;
@@ -37,6 +38,7 @@ export interface QuantityTakeoffItemQuantitiesState {
 
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
   inActiveQuantityName: string;
+  annotationGroups: LegacyAnnotationGroup[];
 }
 
 export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
@@ -73,6 +75,7 @@ export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
   horizontalMullions: undefined,
   activeQuantity: undefined,
   inActiveQuantityName: undefined,
+  annotationGroups: [],
 };
 
 export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeoffItemQuantitiesState>(
@@ -97,13 +100,21 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
   }),
   on(quantityTakeoffItemQuantitiesAction.quantityValueUpdated, (state, action) => {
     let clonedState = { ...state };
-    if(action.value){
+    if (action.value) {
       clonedState[action.quantity] = {
         quantityTakeoffId: action.value.quantityTakeoffId,
         value: action.value.value,
         annotationId: action.value.annotationId,
-      }
+      };
     }
     return { ...clonedState };
   }),
+  on(quantityTakeoffItemQuantitiesAction.commitAnnotationGroup, (state, action) => ({
+    ...state,
+    annotationGroups: [...state.annotationGroups, action.annotationGroup],
+  })),
+  on(quantityTakeoffItemQuantitiesAction.clearCommittedAnnotationGroup, (state, action) => ({
+    ...state,
+    annotationGroups: state.annotationGroups.filter((group) => group.id !== action.annotationGroupId),
+  })),
 );

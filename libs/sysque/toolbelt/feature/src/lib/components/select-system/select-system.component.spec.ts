@@ -53,8 +53,8 @@ describe('SelectSystemComponent', () => {
     expect(component.key).toBe('name');
     expect(component.showClearButton).toBe(true);
     expect(component.placeholder).toBe('System');
-    expect(component.width).toBe('350px');
-    expect(component.height).toBe('32px');
+    expect(component.width).toBe('323px');
+    expect(component.height).toBe('30px');
     expect(component.className).toBe('select-system-box');
   });
   

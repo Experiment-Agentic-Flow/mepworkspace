@@ -8,12 +8,13 @@ import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/qu
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxNumberBoxModule } from 'devextreme-angular';
-import { MockService } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../assets/default-data/grid-column-names';
 import { AddTakeoffItemQuantitiesComponent } from './add-takeoff-item-quantities.component';
 import { Guid } from 'guid-typescript';
+import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('AddTakeoffItemQuantitiesComponent', () => {
   let component: AddTakeoffItemQuantitiesComponent;
@@ -49,7 +50,6 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     stateService = MockService(StateService, {
       currentAnnotation$: EMPTY,
-      deleteAnnotationGroupsByQuantityTakeoffIds: jasmine.createSpy(),
     });
     
     let guidIndex = 0;
@@ -57,7 +57,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, DxNumberBoxModule],
-      declarations: [AddTakeoffItemQuantitiesComponent],
+      declarations: [AddTakeoffItemQuantitiesComponent, MockDirective(ClearButtonDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
@@ -405,9 +405,14 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.currentAnnotationId = '1';
 
     const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
+    const quantityFocusInSpy = spyOn<any>(component, 'quantityFocusIn');
+    const quantity = { element: { nativeElement: { id: ColumnNames.count } }, readOnly: true };
 
-    component.onValueCleared({ element: { nativeElement: { id: ColumnNames.count } }, readOnly: true });
-    expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).toHaveBeenCalledWith([component.currentQuantityTakeoffId]);
+    component.onValueCleared(quantity);
+
+    expect(quantityTakeoffItemQuantitiesFacade.clearCommittedAnnotationGroup).toHaveBeenCalledWith('1');
+    expect(canvasManager.hideAnnotationsByTakeoffIdsOnCanvas).toHaveBeenCalledWith([component.currentQuantityTakeoffId]);
     expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.count, false);
-  })
+    expect(quantityFocusInSpy).toHaveBeenCalledWith(quantity);
+  });
 });
