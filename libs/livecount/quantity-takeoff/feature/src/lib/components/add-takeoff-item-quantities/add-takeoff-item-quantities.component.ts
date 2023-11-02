@@ -259,20 +259,45 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   getAnnotationTypeByQuantity(quantityName: string): QuantityAnnotationType {
     switch (quantityName) {
       case ColumnNames.count:
+      case ColumnNames.holeCount:
         return QuantityAnnotationType.count;
 
       case ColumnNames.width:
       case ColumnNames.height:
+      case ColumnNames.length:
+      case ColumnNames.verticalMullions:
+      case ColumnNames.horizontalMullions:
         return QuantityAnnotationType.length;
 
       case ColumnNames.perimeter:
       case ColumnNames.elementSurfaceArea:
+      case ColumnNames.netVolume:
+      case ColumnNames.grossVolume:
+      case ColumnNames.bottomSurfaceArea:
+      case ColumnNames.edgePerimeter:
+      case ColumnNames.edgeSurfaceArea:
+      case ColumnNames.endsSurfaceArea:
+      case ColumnNames.floorSurfaceArea:
+      case ColumnNames.holePerimeter:
+      case ColumnNames.holeSurfaceArea:
+      case ColumnNames.netBottomSurfaceArea:
+      case ColumnNames.netOppositeReferenceSideSurfaceArea:
+      case ColumnNames.netReferenceSideSurfaceArea:
+      case ColumnNames.netTopSurfaceArea:
+      case ColumnNames.oppositeReferenceSideOpeningSurfaceArea:
+      case ColumnNames.oppositeReferenceSideSurfaceArea:
+      case ColumnNames.referenceSideOpeningSurfaceArea:
+      case ColumnNames.referenceSideSurfaceArea:
+      case ColumnNames.sideSurfaceArea:
+      case ColumnNames.surfaceArea:
+      case ColumnNames.topSurfaceArea:
+      case ColumnNames.treadSurfaceArea:
+      case ColumnNames.verticalSurfaceArea:
         return QuantityAnnotationType.area;
     }
   }
 
-  onValueCleared(quantity: any) {
-    let quantityName = quantity.element.nativeElement.id;
+  onValueCleared(quantityName: any) {
     this.takeoffQuantitiesForm.controls[quantityName].reset();
     if (this.currentQuantityTakeoffId && this.currentAnnotationId) {
       this.setQuantityFieldAsReadOnly(quantityName, false);
@@ -317,9 +342,9 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
             label: this.translocoService.translate(`quantityTakeoffFeature.addTakeoff.addTakeoffPanel.takeoffQuantities.${quantity}`),
             height: "32px",
             min: 1,
-            max: 90,
             required: false,
             numberFormat: '#,##0.##',
+            alwaysShowClearButton: true,
             change: (field: FormlyFieldConfig, key: any) => {
               console.log("change", field, key, this.addQuantitiesFormModel);
               this.onQuantityValueChange(field, key);
@@ -327,6 +352,9 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
             focus: (event, key) => {
               console.log("focus", event);
               this.quantityFocusIn(event, key);
+            },
+            onValueCleared:(key)=>{
+              this.onValueCleared(key);
             }
           },
           modelOptions:{
