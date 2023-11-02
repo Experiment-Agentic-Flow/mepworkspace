@@ -1,9 +1,5 @@
 import { createAction } from '@ngrx/store';
 
-export const PrimaryDrawingDetached = createAction(
-  '[Primary Drawing] Primary Drawing Detached'
-);
+export const primaryDrawingDetached = createAction('[Primary Drawing] Primary Drawing Detached');
 
-export const PrimaryDrawingCombined = createAction(
-  '[Primary Drawing] Primary Drawing Combined'
-);
+export const primaryDrawingCombined = createAction('[Primary Drawing] Primary Drawing Combined');

@@ -17,11 +17,11 @@ export const initialState: PrimaryDrawingState = {
 
 const reducer = createReducer(
   initialState,
-  on(primaryDrawingActions.PrimaryDrawingDetached, (state) => ({
+  on(primaryDrawingActions.primaryDrawingDetached, (state) => ({
     ...state,
     isDetached: true,
   })),
-  on(primaryDrawingActions.PrimaryDrawingCombined, (state) => ({
+  on(primaryDrawingActions.primaryDrawingCombined, (state) => ({
     ...state,
     isDetached: false,
   }))

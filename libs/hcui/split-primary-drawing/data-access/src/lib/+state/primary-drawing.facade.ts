@@ -13,10 +13,10 @@ export class PrimaryDrawingFacade {
   constructor(private store: Store<PrimaryDrawingPartialState>) {}
 
   primaryDrawingDetached() {
-    this.store.dispatch(primaryDrawingActions.PrimaryDrawingDetached());
+    this.store.dispatch(primaryDrawingActions.primaryDrawingDetached());
   }
 
   primaryDrawingCombined() {
-    this.store.dispatch(primaryDrawingActions.PrimaryDrawingCombined());
+    this.store.dispatch(primaryDrawingActions.primaryDrawingCombined());
   }
 }
