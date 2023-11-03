@@ -38,6 +38,7 @@ describe('LoadFacade', () => {
 
       @NgModule({
         imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule, HttpClientModule],
+        providers: [LoadDataAccessConfig]
       })
       class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule] });
@@ -49,9 +50,9 @@ describe('LoadFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    it('loadAll() should return empty list with loaded == true', async () => {
+    it('loaded == false when facade is initialized', async () => {
       //let list = await readFirst(facade.allLoad$);
-      let isLoaded = await readFirst(facade.fetchedLoad$);
+      let isLoaded = await readFirst(facade.isLoaded$);
 
       // expect(list.length).toBe(0);
       // expect(isLoaded).toBe(false);
