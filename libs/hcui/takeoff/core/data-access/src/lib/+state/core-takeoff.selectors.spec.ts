@@ -71,7 +71,7 @@ describe('Core Takeoff Selectors', () => {
       };
       featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1 };
       featureState.pricing = { price: 100, priceQuantity: 1, priceTotal: 100 };
-      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false, isTakeoffPanelOpenForEdit: false };
+      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false, isInEditMode : false };
 
       const expectedTakeoff: ActiveTakeoff = {
         id: featureState.id.value,

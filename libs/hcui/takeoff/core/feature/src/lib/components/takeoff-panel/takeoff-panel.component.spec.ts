@@ -207,7 +207,7 @@ describe('TakeoffPanelComponent', () => {
     ];
     commitActions.forEach((commitAction) => {
       describe('Form valid', () => {
-        it('should notify that the panel has been committed', () => {
+        it('should notify that the panel has been committed when not in edit mode', () => {
           const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
           spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
 
@@ -223,6 +223,26 @@ describe('TakeoffPanelComponent', () => {
 
           expect(component.committed.emit).toHaveBeenCalled();
           expect(takeoffPanelFacade.takeoffPanelCommitted).toHaveBeenCalled();
+        });
+
+        it('should notify that the panel has been saved when in edit modee', () => {
+          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+          spyOn(takeoffPanelFacade, 'takeoffPanelSaveChanges');
+
+          const fixture = TestBed.createComponent(TakeoffPanelComponent);
+          const component = fixture.componentInstance;
+          component.inEditMode = true;
+
+          fixture.detectChanges();
+          spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(true);
+          spyOn(component.committed, 'emit');
+          fixture.detectChanges();
+
+          // Act
+          commitAction(component);
+
+          expect(component.committed.emit).toHaveBeenCalled();
+          expect(takeoffPanelFacade.takeoffPanelSaveChanges).toHaveBeenCalled();
         });
 
         it('should NOT revalidate all form controls', () => {

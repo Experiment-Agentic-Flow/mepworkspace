@@ -1,5 +1,5 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -321,6 +321,48 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
+  describe('editLineItem$', () => {
+    it('should dispatch the takeoff orchestrator editLineItem action', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+        assemblyType: AssemblyType.LengthAndCount,
+        annotationGroupId: '123',
+        estimateLineItemId: '567',
+        assemblyItems: [
+          { 
+            itemId: '1234'
+          }
+        ] 
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        count: 15,
+        length: 25
+      } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.editLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffSaveChanges);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.editLineItem({
+        estimateLineItem: {
+          assemblyCount: 15,
+          assemblyLength: 25,
+          assemblyType: AssemblyType.LengthAndCount,
+          catalog: Catalog.EstimateAssembly,
+          children: [
+            jasmine.objectContaining({itemId: '1234'})
+          ],
+          isAssembly: true,
+          annotationGroupId: '123',
+          id: '567'
+        }
+      } as any)));
+    });
+  });
+
   describe('loadAssemblyForEdit$', () => {
     it('should dispatch AssemblyAction.assemblyLoaded action', fakeAsync(() => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -339,7 +381,6 @@ describe('AssemblyTakeoffEffects', () => {
         description: undefined,
         itemId: undefined,
         items: [{
-          estimateLineItemId: undefined,
           assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
           catalog: undefined, 
           catalogNumber: undefined, 
@@ -358,11 +399,13 @@ describe('AssemblyTakeoffEffects', () => {
           quantityManuallyChanged: false, 
           size: undefined, 
           totalQuantity: 0, 
-          unitPrice: undefined 
+          unitPrice: undefined, 
         }],
         measureType: undefined,
         length: undefined,
         count: undefined,
+        annotationGroupId: undefined,
+        estimateLineItemId: '123',
       } } as any)));
     }));
 

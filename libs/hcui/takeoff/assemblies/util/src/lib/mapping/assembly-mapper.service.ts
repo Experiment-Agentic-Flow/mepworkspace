@@ -155,7 +155,7 @@ export class AssemblyMapperService {
       material: item.material,
       measureType: item.measureType,
       priceQuantity: item.priceQuantity,
-      quantity: item.quantity, //TODO: howMany
+      quantity: item.assemblyItemQuantity, //TODO: howMany
       quantityManuallyChanged: false, //???
       size: item.sizeString,
       totalQuantity: totalQuantity, //??? Gets calculated in the panel, but should it be stored for when it is shown in the summary sheet?

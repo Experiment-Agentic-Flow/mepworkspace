@@ -24,13 +24,13 @@ describe('TakeoffPanelReducer', () => {
     it('should reset the panel state', () => {
       state.isTakeoffPanelBusy = true;
       state.isTakeoffPanelOpen = true;
-      state.isTakeoffPanelOpenForEdit = true;
+      state.isInEditMode  = true;
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.panelCancelled());
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeFalse();
-      expect(result.isTakeoffPanelOpenForEdit).toBeFalse();
+      expect(result.isInEditMode ).toBeFalse();
     });
   });
 
@@ -38,13 +38,13 @@ describe('TakeoffPanelReducer', () => {
     it('should reset the panel state', () => {
       state.isTakeoffPanelBusy = true;
       state.isTakeoffPanelOpen = true;
-      state.isTakeoffPanelOpenForEdit = true;
+      state.isInEditMode  = true;
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.panelClosed());
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeFalse();
-      expect(result.isTakeoffPanelOpenForEdit).toBeFalse();
+      expect(result.isInEditMode ).toBeFalse();
     });
   });
 
@@ -58,13 +58,23 @@ describe('TakeoffPanelReducer', () => {
     });
   });
 
+  describe('panelSaveChanges', () => {
+    it('should busy the panel', () => {
+      state.isTakeoffPanelBusy = false;
+
+      const result = takeoffPanelReducer(state, TakeoffPanelAction.panelSaveChanges());
+
+      expect(result.isTakeoffPanelBusy).toBeTrue();
+    });
+  });
+
   describe('takeoffContentLoading', () => {
     it('should open the panel and show as busy', () => {
       const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoading({} as any));
 
       expect(result.isTakeoffPanelBusy).toBeTrue();
       expect(result.isTakeoffPanelOpen).toBeTrue();
-      expect(result.isTakeoffPanelOpenForEdit).toBeFalse();
+      expect(result.isInEditMode ).toBeFalse();
     });
   });
 
@@ -74,7 +84,7 @@ describe('TakeoffPanelReducer', () => {
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeTrue();
-      expect(result.isTakeoffPanelOpenForEdit).toBeTrue();
+      expect(result.isInEditMode ).toBeTrue();
     });
   });
 
