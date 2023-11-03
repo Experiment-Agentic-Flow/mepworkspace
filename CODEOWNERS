@@ -97,6 +97,7 @@ libs/hcui/shared/ui/src/lib/components/takeoff-add-custom-item/	    @@Quantum
 libs/hcui/shared/ui/src/lib/components/takeoff-add-item/	        @@Beethoven
 libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/    @@Quantum
 libs/hcui/shared/ui/src/lib/components/price-and-labor/	            @@Beethoven
+libs/hcui/split-primary-drawing                                     @@Beethoven
 libs/hcui/summary/	                                                @@Willow
 libs/hcui/takeoff/	                                                @@EstimationGroup
 libs/hcui/takeoff/orchestrator                                      @@Quantum
@@ -104,10 +105,11 @@ libs/hcui/wbs/	                                                    @@Quantum
 libs/fmsconnect/                                                    @@A-Team
 
 libs/livecount/	                                                    @@PinkPanther @@Phoenix @@Galaxy
-libs/livecount/quantity-takeoff/                                    @@BlackPanthers
-libs/livecount/models/                                              @@BlackPanthers
 libs/livecount/connect-viewer/                                      @@BlackPanthers
 libs/livecount/mep-grid-views/                                      @@BlackPanthers
+libs/livecount/models/                                              @@BlackPanthers
+libs/livecount/projects/                                            @@PinkPanther
+libs/livecount/quantity-takeoff/                                    @@BlackPanthers
 
 libs/shared/	                                                      @@EstimationGroup
 libs/shared/platform/mep-license/	                                  @@EstimationGroup
