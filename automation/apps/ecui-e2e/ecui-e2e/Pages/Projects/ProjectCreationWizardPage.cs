@@ -27,12 +27,22 @@ namespace ecui_e2e.Pages.Projects
 
     //Settings Panel
     private By _bysettingsIcon = By.CssSelector("div[id='wbs-settingsButton']");
-
-    private By _byWizardTitle = By.Id("wizard-title");
+    private By _byOwnerSettingsPanel = By.Id("attribute-Owner-value");
+    private By _byNameSettingsPanel = By.CssSelector("input[id='projectName']");
+    private By _byCodeSettingsPanel = By.Id("attribute-Project Code-value");
+    private By _byTypeSettingsPanel = By.Id("attribute-Project Type-value");
 
     #endregion // By Locators
 
     #region // Methods
+
+    public string GetProjectOwnerNameSettingsPanel() => ActionsHelper.ReturnText(_byOwnerSettingsPanel);
+
+    public string GetProjectNameSettingsPanel() => ActionsHelper.ReturnAttributeValue(_byNameSettingsPanel, "title");
+
+    public string GetProjectCodeSettingsPanel() => ActionsHelper.ReturnText(_byCodeSettingsPanel);
+
+    public string GetProjectTypeSettingsPanel() => ActionsHelper.ReturnText(_byTypeSettingsPanel);
 
     public void ClickCreateButton() => ActionsHelper.Click(_byNextButton);
 
