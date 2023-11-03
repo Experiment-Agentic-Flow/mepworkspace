@@ -28,7 +28,7 @@
   }
 }
 
-::ng-deep .count-length-floating-tooltip {
-  z-index: 1503;
-  top: -50px !important;
+.count-length-floating-tooltip {
+  white-space: normal;
+  max-width: 160px;
 }

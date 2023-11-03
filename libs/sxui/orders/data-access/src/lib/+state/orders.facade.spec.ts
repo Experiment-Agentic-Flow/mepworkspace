@@ -517,6 +517,18 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('refreshOrderSummaries', () => {
+    it('should dispatch an action to refresh order summaries from state', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.refreshOrderSummaries();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.refreshOrderSummaries());
+    });
+  });
+
   describe('loadOrdersByOrderIds', () => {
     it('should dispatch an action to load orders by order ids', () => {
       const storeMock = TestBed.inject(Store);

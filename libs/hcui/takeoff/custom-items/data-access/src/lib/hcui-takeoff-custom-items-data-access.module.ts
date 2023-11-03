@@ -11,7 +11,7 @@ import { CustomItemsTakeoffEffects } from './+state/custom-items-takeoff.effects
 import { CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY, customItemsTakeoffReducer } from './+state/custom-items-takeoff.reducer';
 import { CustomItemsConfig } from './config/custom-items.config';
 import { CustomItemDataSourceBuilderService } from './services/custom-item-datasource-builder.service';
-import { featureScopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -27,10 +27,7 @@ import { featureScopeLoader, scopeName } from './transloco.scope';
     CustomItemDataSourceBuilderService,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

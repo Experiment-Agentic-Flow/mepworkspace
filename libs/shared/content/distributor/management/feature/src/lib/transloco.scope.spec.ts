@@ -1,72 +1,11 @@
-import { SharedContentDistributorManagementFeatureModule } from './shared-content-distributor-management-feature.module';
-import { scopeLoader } from './transloco.scope';
+import { featureTranslationImporter } from './transloco.scope';
 
-describe('Distributor management transloco scope', () => {
-  beforeEach(() => {
-    SharedContentDistributorManagementFeatureModule.overrideTranslations({});
-  });
-
-  describe('Language translations', () => {
-    it('should load translations for US', async () => {
-      const result = await scopeLoader['en-US']();
-      expect(result).toEqual(
-        jasmine.objectContaining({
-          myDistributors: 'My Suppliers',
-        })
-      );
+describe('Translation Loader', async () => {
+  const languages = ['de', 'en-GB', 'en-US', 'fr'];
+  for (const lang of languages) {
+    it(`should resolve the feature translation for language ${lang}`, async () => {
+      const translations = await featureTranslationImporter(lang, 'i18n');
+      expect(translations.default).toBeDefined();
     });
-
-    it('should load translations for UK', async () => {
-      const result = await scopeLoader['en-GB']();
-      expect(result).toEqual(
-        jasmine.objectContaining({
-          myDistributors: 'My Suppliers',
-        })
-      );
-    });
-
-    it('should load translations for Swiss German', async () => {
-      const result = await scopeLoader['de']();
-      expect(result).toEqual(
-        jasmine.objectContaining({
-          myDistributors: 'Meine Lieferanten',
-        })
-      );
-    });
-
-    it('should load translations for Swiss French', async () => {
-      const result = await scopeLoader['fr']();
-      expect(result).toEqual(
-        jasmine.objectContaining({
-          myDistributors: 'Mes Fournisseurs',
-        })
-      );
-    });
-  });
-
-  describe('Translation override', () => {
-    it('should override value when US translation called', async () => {
-      SharedContentDistributorManagementFeatureModule.overrideTranslations({
-        'en-US': {
-          distributorsGrid: {
-            status: 'sts',
-          },
-        },
-      });
-      const result = await scopeLoader['en-US']();
-      expect(result.distributorsGrid.status).toEqual('sts');
-    });
-
-    it('should not override value when UK translation called', async () => {
-      SharedContentDistributorManagementFeatureModule.overrideTranslations({
-        'en-US': {
-          distributorsGrid: {
-            status: 'sts',
-          },
-        },
-      });
-      const result = await scopeLoader['en-GB']();
-      expect(result.distributorsGrid.status).not.toEqual('sts');
-    });
-  });
+  }
 });

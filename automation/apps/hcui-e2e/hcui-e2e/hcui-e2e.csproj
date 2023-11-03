@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\ContentSearch\DrillDown Search.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\DeleteAnItemFromGraphicalTakeoff - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\GraphicalTakeOff_ContentSearch - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Summary\EditItemDetails - Copy.feature.cs" />
@@ -106,6 +107,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\SearchReplaceAssertion\SearchReplaceSingleInstance.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Summary\SendQuote.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Takeoff.json">

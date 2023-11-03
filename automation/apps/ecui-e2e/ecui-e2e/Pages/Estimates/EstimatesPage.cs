@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Estimates
 {
@@ -14,18 +9,16 @@ namespace ecui_e2e.Pages.Estimates
     {
     }
 
-    // IReadOnlyCollection<IWebElement>
+    #region // By Locators
 
-    private IReadOnlyCollection<IWebElement> _moreButton => WebDriver.FindElements(By.CssSelector("button[id='Button']"));
-    private IReadOnlyCollection<IWebElement> _moreDelete => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Delete"));
-    private IReadOnlyCollection<IWebElement> _moreDuplicate => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Duplicate"));
+    private By _byCreateEstimateButton = By.Id("add-estimate");
 
+    #endregion // By Locators
 
-    // IWebElement
+    #region // Methods
 
-    private IWebElement _createEstimateButton => WebDriver.FindElement(By.Id("add-estimate"));
+    public void ClickCreateEstimateButton() => ActionsHelper.Click(_byCreateEstimateButton);
 
-    // Methods
-    public void ClickCreateEstimateButton() => ActionsHelper.Click(_createEstimateButton);
+    #endregion // Methods
   }
 }

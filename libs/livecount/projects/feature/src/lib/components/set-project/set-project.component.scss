@@ -16,11 +16,23 @@
 }
 
 #select-project-popup-description {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 #select-existing-project-popup-description {
-  font-size: 15px;
+  font-size: 14px;
+
+  div {
+    margin-top: 8px;
+    background-color: $col_neutral_gray_light;
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+
+    i {
+      font-size: 20px;
+    }
+  }
 }
 
 #projectPopupCreateNewButton {
@@ -70,7 +82,7 @@
 }
 
 #projects-list-virtual-scroll {
-  height: 300px;
+  height: 240px;
 
   ::-webkit-scrollbar {
     width: 7px;

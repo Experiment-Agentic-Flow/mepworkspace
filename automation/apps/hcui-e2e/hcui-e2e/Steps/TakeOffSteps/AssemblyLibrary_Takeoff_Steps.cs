@@ -1,12 +1,10 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Content;
-using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.TestData;
 using MEP.automation.assemblyLibrary.Helpers.Assemblies;
 using MEP.automation.assemblyLibrary.TestData.AssembliesData;
-using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -27,7 +25,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private NavigationMenuPage _navigationMenuPage;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
-    private EstimateLineItemData AssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[28];
+    private EstimateLineItemData AssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[29];
     private string quantity = "2";
 
     public AssemblyLibrary_Takeoff_Steps(NavigationMenuPage navigationMenuPage, AssembliesHelper assembliesHelper, ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, AssertHelper assertHelper, ScenarioContext scenarioContext)
