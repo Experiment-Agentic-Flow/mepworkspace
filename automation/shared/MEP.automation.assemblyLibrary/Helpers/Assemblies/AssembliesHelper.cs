@@ -123,7 +123,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _assemblyBuilderHelper.CloseAssembly();
     }
 
-    public void CreateAssemblyHCUI(string folderName, int index, string assemblyName, string itemName)
+    public void CreateAssemblyInEstimation(string folderName, int index, string assemblyName, string itemName)
     {
       AddFolder(folderName);
       AddAssembly(index);

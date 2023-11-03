@@ -43,7 +43,7 @@ namespace hcui_e2e.Helpers.AssertHelper
         Assert.Equal(estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
         Assert.Equal(estimateLineItemData.Length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
       }
-      if (estimateLineItemData.WorkBreakdown != null)
+      if (!string.IsNullOrEmpty(estimateLineItemData.WorkBreakdown))
       {
         Assert.Equal(estimateLineItemData.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
       }
