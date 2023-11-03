@@ -47,6 +47,7 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
 import { AddFittingPopupComponent } from './components/add-fitting-popup/add-fitting-popup.component';
 import { ManageBtnComponent } from './components/manage-btn/manage-btn.component';
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
+import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 
 
 @NgModule({
@@ -98,7 +99,8 @@ import { SelectCategoryComponent } from './components/select-category/select-cat
     ApplyIdComponent,
     AddFittingPopupComponent,
     ManageBtnComponent,
-    SelectCategoryComponent
+    SelectCategoryComponent,
+    ContextMenuComponent
   ],
   exports: [
     ShiftSegmentComponent,
