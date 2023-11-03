@@ -26,7 +26,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private EstimateLineItemData AssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[29];
-    private string quantity = "2";
 
     public AssemblyLibrary_Takeoff_Steps(NavigationMenuPage navigationMenuPage, AssembliesHelper assembliesHelper, ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, AssertHelper assertHelper, ScenarioContext scenarioContext)
     {
@@ -55,7 +54,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorSearchesAndTakeoffAnAssembly()
     {
       _contentSearchHelper.SearchForAssembly(AssemblyContent.Source, AssemblyContent.SearchString);
-      _contentSearchHelper.TakeoffContent(AssemblyContent, quantity, true);
+      _contentSearchHelper.TakeoffContent(AssemblyContent, AssemblyContent.Quantity, true);
     }
 
     [Then(@"the assembly is displayed in the audit trail")]

@@ -75,7 +75,7 @@ namespace hcui_e2e.Helpers.Common
     private WaitHelper _waitHelper;
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
 
-    public CommonHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
+    public CommonHelper(AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
       CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
       ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
@@ -84,11 +84,12 @@ namespace hcui_e2e.Helpers.Common
       ItemHelper itemHelper, FavoritesListsHelper favoritesListsHelper, ScenarioContext scenarioContext,
       ItemLibraryHelper itemLibraryHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
+      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
-      Spinners spinners, WaitHelper waitHelper, NavigationMenuPage navigationMenuPage, AssembliesHelper assembliesHelper)
+      Spinners spinners, WaitHelper waitHelper)
     {
       _auditTrailPage = auditTrailPage;
+      _assembliesHelper = assembliesHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasSetupHelper = canvasSetupHelper;
@@ -104,15 +105,19 @@ namespace hcui_e2e.Helpers.Common
       _lcuiDrawingHelper = lcuiDrawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
+      _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
       _waitHelper = waitHelper;
-      _navigationMenuPage = navigationMenuPage;
-      _assembliesHelper = assembliesHelper;
     }
-
+    public void CommonStepsAfterTakeoffAssemblyLibrary()
+    {
+      _projectHelper.DeleteAllProjects();
+      _navigationMenuPage.ClickAssemblyLibraryLink();
+      _assembliesHelper.DeleteAllFolders();
+    }
     public void CommonStepsTillTakeOffWithDrawings()
     {
       _projectHelper.NavigateToProjects();
@@ -480,13 +485,6 @@ namespace hcui_e2e.Helpers.Common
       _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("large");
       _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneSixteenthToOne);
-    }
-
-    public void CommonStepsAfterTakeoffAssemblyLibrary()
-    {
-      _projectHelper.DeleteAllProjects();
-      _navigationMenuPage.ClickAssemblyLibraryLink();
-      _assembliesHelper.DeleteAllFolders();
     }
   }
 }
