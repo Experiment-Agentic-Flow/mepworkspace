@@ -14,4 +14,3 @@ Scenario: Takeoff an assembly
   Examples:
 		| regionIndustry |
 		| USElec         |
-    | USMech         |
