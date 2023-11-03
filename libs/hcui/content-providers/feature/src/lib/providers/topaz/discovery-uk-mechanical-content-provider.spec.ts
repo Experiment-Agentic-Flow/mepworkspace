@@ -12,6 +12,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryUKMechanicalContentProvider } from './discovery-uk-mechanical-content-provider';
+import { ContentPropertyMapper } from '../../utils/content-property-mapper';
 
 describe('Discovery UK Mechanical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
@@ -69,6 +70,9 @@ describe('Discovery UK Mechanical Content Provider', () => {
       { measureType: 'Length', measureTypeEnum: ItemMeasureType.Length },
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
+        const componentPropsMapper = TestBed.inject(ContentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapComponentProperties').and.returnValue({ } as any);
+        
         (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails')
@@ -105,9 +109,9 @@ describe('Discovery UK Mechanical Content Provider', () => {
           measureType: measureType.measureTypeEnum,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnitMeasure: '',
           size: 'size-1',
           unitPrice: 1000,
+          itemProps: {}
         });
       });
     });

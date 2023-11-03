@@ -1,66 +1,103 @@
-import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
-import { AddListItemComponent } from "./add-list-item.component";
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { AddListItemComponent } from './add-list-item.component';
+import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { MockService } from 'ng-mocks';
+import { Subject } from 'rxjs';
 
 describe('AddListItemComponent', () => {
-    let component: AddListItemComponent;
-    let fixture: ComponentFixture<AddListItemComponent>;
-  
-    beforeEach(waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [],
-        declarations: [
-          AddListItemComponent,
-        ],
-        providers: [],
-      }).compileComponents();
-    }));
-  
-    function initComponent() {
-      fixture = TestBed.createComponent(AddListItemComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    }
+  let component: AddListItemComponent;
+  let fixture: ComponentFixture<AddListItemComponent>;
 
-    it('should create', () => {
-        initComponent();
-        expect(component).toBeTruthy();
+  beforeEach(waitForAsync(() => {
+    const addListItemFacade = MockService(AddListItemFacade);
+    TestBed.configureTestingModule({
+      imports: [],
+      declarations: [AddListItemComponent],
+      providers: [AddListItemFacade],
+    }).compileComponents();
+
+    TestBed.overrideProvider(AddListItemFacade, { useFactory: () => addListItemFacade });
+  }));
+
+  function setupFixture() {
+    fixture = TestBed.createComponent(AddListItemComponent);
+    component = fixture.componentInstance;
+    component.options = { searchConfigs: []}
+    return fixture;
+  }
+
+  it('should create', () => {
+    setupFixture().detectChanges();
+    expect(component).toBeTruthy();
+  });
+
+  describe('onSliderPanelClose', () => {
+    it('should emit isOpen as false', () => {
+      setupFixture().detectChanges();
+      spyOn(component.isOpenChange, 'emit');
+      // Act
+      component.onSliderPanelClose();
+
+      // Assert
+      expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
     });
 
-    describe('onClose', () => {
-        it('should emit true', () => {
-            initComponent();
-            spyOn(component.isClosed, 'emit');
-            component.onClose();
-            expect(component.isClosed.emit).toHaveBeenCalledWith(true);
-        });
-        it('should set isOpen to false', () => {
-            initComponent();
-            component.isOpen = true;
-            component.onClose();
-            expect(component.isOpen).toBeFalsy();
-        });
+    it('should set isOpen to false', () => {
+      setupFixture().detectChanges();
+      component.isOpen = true;
+      // Act
+      component.onSliderPanelClose();
+
+      // Assert
+      expect(component.isOpen).toBeFalsy();
+    });
+  });
+
+  describe('clickOnOutsideOfSliderPanel', () => {
+    it('should set isOpen to false when the current target is equal to the target', () => {
+      setupFixture().detectChanges();
+      component.isOpen = true;
+      // Act
+      component.onClickOutsideOfSliderPanel(new MouseEvent('click'));
+
+      // Assert
+      expect(component.isOpen).toBeFalsy();
+    });
+    it('should emit isOpen as false when the current target is equal to the target', () => {
+      setupFixture();
+      spyOn(component.isOpenChange, 'emit');
+      // Act
+      component.onClickOutsideOfSliderPanel(new MouseEvent('click'));
+
+      // Assert
+      expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
     });
 
-    describe('clickOnOutsideOfSliderPanel', () => {   
-        it('should set isOpen to false when the current target is equal to the target', () => {
-            initComponent();
-            component.isOpen = true;
-            component.clickOnOutsideOfSliderPanel(new MouseEvent('click'));
-            expect(component.isOpen).toBeFalsy();
-        });
-        it('should emit true the current target is equal to the target', () => {
-            initComponent();
-            spyOn(component.isClosed, 'emit');
-            component.clickOnOutsideOfSliderPanel(new MouseEvent('click'));
-            expect(component.isClosed.emit).toHaveBeenCalledWith(true);
-        });
-    });
+    it('should NOT emit isOpen as false when the current target is not equal to the target', () => {
+      setupFixture();
+      spyOn(component.isOpenChange, 'emit');
+      // Act
+      const args ={ currentTarget: 1, target: 2 } as any;
+      component.onClickOutsideOfSliderPanel(args);
 
-    describe('getImageSource', () => { 
-      it('should return the correct image source', () => {
-        initComponent();
-        const result = component.getImageSource('Library');
-        expect(result).toEqual('/assets/shared/images/library.svg');
-      });
+      // Assert
+      expect(component.isOpenChange.emit).not.toHaveBeenCalled();
     });
+  });
+
+  it('should call the facade with the item that was selected to be added to the list', () => {
+    const addItemFacade = TestBed.inject(AddListItemFacade);
+    spyOn(addItemFacade, 'itemSelectedToAdd');
+
+    const itemAddedSubject = new Subject();
+    setupFixture().detectChanges();
+    const searchOptions = { api: { events: { searchItemsAdded$: itemAddedSubject.asObservable() }} } as any
+    component.onContentSearchReady(searchOptions);
+
+    // Act
+    itemAddedSubject.next({ providerKey: 'provider', data: [{ id: 'item-id' }]});
+
+    // Assert
+    expect(addItemFacade.itemSelectedToAdd).toHaveBeenCalledWith('provider', 'item-id');
+  });
 });

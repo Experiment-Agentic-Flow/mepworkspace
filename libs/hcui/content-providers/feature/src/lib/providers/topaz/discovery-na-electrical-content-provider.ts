@@ -9,16 +9,17 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { map } from 'rxjs/operators';
-import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
+import { ContentPropertyMapper } from '../../utils/content-property-mapper';
 
-@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
+@Injectable({ providedIn: 'root' })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+    private componentPropertyMapper: ContentPropertyMapper
   ) {
     this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((config) => {
       this.contentSearchConfig = config;
@@ -41,8 +42,9 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           itemType: discoveryItem.itemType,
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
-          priceLaborUnitMeasure: '',
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+
+          itemProps: this.componentPropertyMapper.mapComponentProperties(discoveryItem),
         };
         return item;
       })

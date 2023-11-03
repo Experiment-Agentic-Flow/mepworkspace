@@ -173,7 +173,6 @@ describe('Item Library Provider Config', () => {
           measureType: ItemMeasureType.Count,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnitMeasure: '',
           size: 'size',
           unitPrice: 50,
         });
@@ -215,7 +214,6 @@ describe('Item Library Provider Config', () => {
           measureType: ItemMeasureType.Count,
           priceQuantity: 1,
           laborQuantity: 1,
-          priceLaborUnitMeasure: '',
           size: 'size',
           unitPrice: 0,
         });

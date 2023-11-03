@@ -70,7 +70,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
           measureType: itemLibraryItem.quantityIs?.toString() === '0' ? ItemMeasureType.Count : ItemMeasureType.Length,
           priceQuantity: itemLibraryItem.priceQuantity || 1,
           laborQuantity: itemLibraryItem.laborQuantity || 1,
-          priceLaborUnitMeasure: '',
           itemId: itemLibraryItem.id,
           manufacturerName: itemLibraryItem.manufacturer,
           catalogNumber: itemLibraryItem.catalogNumber,
