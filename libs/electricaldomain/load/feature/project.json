@@ -2,11 +2,32 @@
   "name": "electricaldomain-load-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/electricaldomain/load/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "tags": [
     "scope:electricaldomain",
     "type:feature"
   ],
   "projectType": "library",
-  "targets": {}
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/electricaldomain/load/feature/**/*.ts",
+          "libs/electricaldomain/load/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/load/feature/src/test.ts",
+        "tsConfig": "libs/electricaldomain/load/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/load/feature/karma.conf.js"
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/electricaldomain-load-feature"
+      ]
+    }
+  }
 }
