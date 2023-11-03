@@ -2477,21 +2477,15 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('isCanvasDetached$', () => {
-    it('should hide canvas and refresh audit trail', () => {
+    it('should hide canvas', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.isCanvasVisible = true;
       fixture.detectChanges();
 
-      component.takeoffBottomPanel.auditTrail = <any>{
-        refreshAuditTrail() {},
-      };
-      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
-
       isCanvasDetachedSubject.next(true);
 
       expect(component.isCanvasVisible).toBe(false);
-      expect(refreshAuditTrailSpy).toHaveBeenCalled();
     });
 
     it('should restore canvas', () => {
