@@ -62,6 +62,26 @@ describe('AssemblyTakeoffReducer', () => {
       );
     });
 
+    it('should hydrate the assembly items when loading assembly that has already been taken off', () => {
+      const items = <any>[
+        { frequency: 2, quantity: 4, measureType: ItemMeasureType.Count },
+        { frequency: 1, quantity: 3, measureType: ItemMeasureType.Length },
+      ];
+
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.assemblyLoaded({
+          assembly: { assemblyType: AssemblyType.Count, count: 6, items: items } as Assembly,
+        })
+      );
+      expect(result.assemblyItems[0]).toEqual(
+        jasmine.objectContaining({ totalQuantity: 12, priceQuantity: 1, laborQuantity: 1 })
+      );
+      expect(result.assemblyItems[1]).toEqual(
+        jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 1, laborQuantity: 1 })
+      );
+    });
+
     it('should account for possible NaN values in the assembly items priceQuantity or laborQuantity and default to 1', () => {
       const items = <any>[
         { priceQuantity: NaN, laborQuantity: 2 },
