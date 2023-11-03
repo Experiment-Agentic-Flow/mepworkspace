@@ -45,7 +45,7 @@
     <dx-popup
       id="select-existing-project-popup-id"
       *transloco="let t; read: 'projects'"
-      [height]="600"
+      [height]="auto"
       [width]="400"
       [showTitle]="true"
       title="{{ t('selectExistingProject') }}"
@@ -57,6 +57,12 @@
     >
       <div id="select-existing-project-popup-description">
         {{ t('selectExistingProjectsDescription') }}
+        <div>
+          <i class="ticons ticons-info_outline"></i>
+          <span>
+            {{ t('beAwareOnlyProjectsSharedAreVisible') }}
+          </span>
+        </div>
       </div>
       <div class="existing-projects-filter">
         <div class="theme-input-icon ticons ticons-search"></div>

@@ -14,8 +14,8 @@ export class SelectSystemComponent implements OnInit {
   key= "name";
   showClearButton= false;
   placeholder="System";
-  width="350px";
-  height="32px";
+  width="323px";
+  height="30px";
   className= "select-system-box"
 
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();

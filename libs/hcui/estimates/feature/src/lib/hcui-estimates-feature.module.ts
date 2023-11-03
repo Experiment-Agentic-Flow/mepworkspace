@@ -6,7 +6,6 @@ import { RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import {
   SharedEstimatingEstimatesFeatureModule,
-  sharedEstimatesFeatureScopeName,
 } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
@@ -39,7 +38,8 @@ import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { featureScopeLoader } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
+import { SelectEstimateComponent } from './components/select-estimate/select-estimate.component';
 
 @NgModule({
   imports: [
@@ -73,7 +73,13 @@ import { featureScopeLoader } from './transloco.scope';
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
   ],
-  declarations: [EstimatesComponent, ManageEstimateComponent, HcuiEstimateGridComponent, DuplicateEstimateComponent],
+  declarations: [
+    EstimatesComponent,
+    ManageEstimateComponent,
+    HcuiEstimateGridComponent,
+    DuplicateEstimateComponent,
+    SelectEstimateComponent,
+  ],
   exports: [EstimatesComponent, ManageEstimateComponent],
   providers: [
     EstimatesResolverService,
@@ -81,7 +87,7 @@ import { featureScopeLoader } from './transloco.scope';
     EstimatesProjectGuard,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: sharedEstimatesFeatureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

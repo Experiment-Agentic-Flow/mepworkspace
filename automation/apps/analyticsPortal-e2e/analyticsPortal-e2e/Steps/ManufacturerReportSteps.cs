@@ -113,7 +113,7 @@ namespace analyticsPortal_e2e.Steps
     {
       bool result = false;
       IDictionary<string, bool> validationResults = null;
-      string reportName = _scenarioContext.Get<string>("ReportName");;
+      string reportName = _scenarioContext.Get<string>("ReportName");
 
       switch (reportName)                      // run validation after filters selected and new values captured from Report
       {

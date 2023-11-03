@@ -160,4 +160,8 @@ describe('Projects Actions', () => {
   it('should return deleteBomFailure action', () => {
     expect(fromProjects.deleteBomFailure.type).toBe('[Procurement Projects] Delete Bom Failure');
   });
+
+  it('should return refreshBoms action', () => {
+    expect(fromProjects.refreshBoms.type).toBe('[Procurement Projects] Refresh Boms');
+  });
 });

@@ -50,6 +50,8 @@ export const loadOrderSuccess = createAction(
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
 
+export const refreshOrderSummaries = createAction('[Orders] Refresh Order Summaries');
+
 export const loadOrderSummaries = createAction(
   '[Orders] Load Order Summaries',
   props<{ pageNumber: number; pageSize: number }>()

@@ -611,6 +611,20 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
+    };
+  }
+
+  get manualRenameCurrentDrawing(): CanvasCommand {
+    return {
+      id: 'canvasManualRenameCurrentDrawing',
+      type: TOOL_TYPE.drawing,
+      command: COMMAND.manualRenameCurrentDrawing,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      enabled: true,
+      invisible: true,
+      active: false,
+      state: false,
       hotkey: KEY_BINDING_ACTION.renameDrawing,
     };
   }

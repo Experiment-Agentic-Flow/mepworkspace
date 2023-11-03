@@ -7,6 +7,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
   providedIn: 'root',
 })
 export class BackendService {
+  
      popupRoutingValue = '';
 
      constructor(private messageHandler: DotNetRequestMessageService) {}
@@ -20,6 +21,12 @@ export class BackendService {
             console.log(this.popupRoutingValue);
           }
         return of("OK");
+    }
+
+
+    sendClosePopupAction() {
+      this.messageHandler.sendRequest('OnClosePopupAction');
+      return of("OK");
     }
     
 }
