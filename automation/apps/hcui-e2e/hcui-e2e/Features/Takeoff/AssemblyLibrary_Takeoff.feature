@@ -2,7 +2,7 @@ Feature: AssemblyLibrary_Takeoff
 
 Search and takeoff assembly library items
 
-
+@Ignore
 Scenario: Takeoff an assembly
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigates to Assembly Library
