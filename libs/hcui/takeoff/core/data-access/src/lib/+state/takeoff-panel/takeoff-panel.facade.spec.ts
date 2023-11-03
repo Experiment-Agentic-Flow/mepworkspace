@@ -112,6 +112,16 @@ describe('TakeoffPanelFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelCommitted());
   });
 
+  it('panelSaveChanges() should dispatch takeoff panel save changes action', () => {
+    const store = TestBed.inject(Store);
+    const subject = TestBed.inject(TakeoffPanelFacade);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    subject.takeoffPanelSaveChanges();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelSaveChanges());
+  });
+
   it('panelDestroyed() should dispatch takeoff panel destroyed action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);

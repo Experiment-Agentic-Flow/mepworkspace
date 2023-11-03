@@ -37,14 +37,22 @@ describe('AssemblyTakeoffReducer', () => {
   });
 
   describe('assemblyLoaded', () => {
-    it('should set the assembly type', () => {
+    it('should set assembly properties', () => {
       const result = assemblyTakeoffReducer(
         state,
         AssemblyAction.assemblyLoaded({
-          assembly: { assemblyType: AssemblyType.LengthAndCount, items: <any>[] } as Assembly,
+          assembly: { 
+            assemblyType: AssemblyType.LengthAndCount, 
+            items: <any>[],
+            annotationGroupId: '123456',
+            estimateLineItemId: '5678912', 
+            
+          } as Assembly,
         })
       );
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+      expect(result.annotationGroupId).toEqual('123456');
+      expect(result.estimateLineItemId).toEqual('5678912');
     });
 
     it('should hydrate the assembly items with default values for totalQuantity, priceQuantity, laborQuantity', () => {

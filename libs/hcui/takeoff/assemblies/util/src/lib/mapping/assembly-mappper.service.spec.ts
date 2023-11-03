@@ -209,6 +209,7 @@ describe('AssemblyMapperService', () => {
     //"old" assemblies don't have an assemblyItemFrequency property
     assembly.assemblyItemFrequency = undefined;
     content[1].measureType = ItemMeasureType.Count;
+    content[1].id = undefined;
 
     // Act
     const result = subject.mapEstimateLineItemToAssembly(assembly, content);
@@ -223,10 +224,11 @@ describe('AssemblyMapperService', () => {
       measureType: assembly.measureType,
       length: assembly.assemblyLength,
       count: assembly.assemblyCount,
+      annotationGroupId: assembly.annotationGroupId,
+      estimateLineItemId: assembly.id,
       items: [
         {
-          estimateLineItemId: assembly.id,
-          assemblyItemId: result.items[0].assemblyItemId,
+          assemblyItemId: 'item-id',
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
           frequency: 1,
@@ -247,7 +249,6 @@ describe('AssemblyMapperService', () => {
           unitPrice: assembly.unitPrice
         } as AssemblyItem,
         {
-          estimateLineItemId: assembly.id,
           assemblyItemId: result.items[1].assemblyItemId,
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
