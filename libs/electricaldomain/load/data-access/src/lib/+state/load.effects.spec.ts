@@ -9,6 +9,8 @@ import { NgModule } from '@angular/core';
 import { LoadFacade } from './load.facade';
 import * as LoadActions from './load.actions';
 import { LoadEffects } from './load.effects';
+import { HttpClientModule } from '@angular/common/http';
+import { LoadDataAccessConfig } from '../config/load.config';
 
 describe('LoadEffects', () => {
   let actions: Observable<Action>;
@@ -16,8 +18,8 @@ describe('LoadEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [],
-      providers: [LoadFacade, LoadEffects, provideMockActions(() => actions), provideMockStore()],
+      imports: [HttpClientModule],
+      providers: [LoadFacade, LoadEffects, provideMockActions(() => actions), provideMockStore(), LoadDataAccessConfig],
     });
 
     effects = TestBed.inject(LoadEffects);
