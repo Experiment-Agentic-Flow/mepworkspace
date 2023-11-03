@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ContentListManagementService } from './content-list-management.service';
 import { ContentListManagementConfig } from '../config/content-list-management.config';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListManagementService', () => {
   const config: ContentListManagementConfig = {
@@ -117,6 +117,35 @@ describe('ContentListManagementService', () => {
         categories: ['Electrical'],
         parentId: 'id',
       });
+    });
+  });
+
+  describe('addItemToList', () => {
+    it('should POST to the specified lists items URI', () => {
+      const config = TestBed.inject(ContentListManagementConfig);
+      const uri = 'https://list-management-config';
+      config.listManagementURI = uri;
+      const listId = 'list-id';
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+
+      const resolvedItem = {
+        description: 'item-description',
+        source: 'item-source',
+        sourceIdentifier: 'item-id',
+        itemProps: { prop: 'item-prop' },
+      };
+
+      subject.addItemToList(listId, { ...resolvedItem }).subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${config.listManagementURI}/contentlist/lists/${listId}/items`
+      );
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual(resolvedItem);
     });
   });
 

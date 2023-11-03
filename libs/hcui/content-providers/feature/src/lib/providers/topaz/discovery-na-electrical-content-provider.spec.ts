@@ -12,6 +12,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
+import { ContentPropertyMapper } from '../../utils/content-property-mapper';
 
 describe('Discovery NA Electrical Content Provider', () => {
   beforeEach(() => {
@@ -68,6 +69,9 @@ describe('Discovery NA Electrical Content Provider', () => {
       { measureType: 'Length', measureTypeEnum: ItemMeasureType.Length },
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
+        const componentPropsMapper = TestBed.inject(ContentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapComponentProperties').and.returnValue({ } as any);
+        
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
@@ -103,9 +107,9 @@ describe('Discovery NA Electrical Content Provider', () => {
           measureType: measureType.measureTypeEnum,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnitMeasure: '',
           size: 'size-1',
           unitPrice: 1000,
+          itemProps: {}
         });
       });
     });

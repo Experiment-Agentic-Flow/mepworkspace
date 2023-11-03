@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { Observable, Subject } from 'rxjs';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
@@ -6,7 +6,8 @@ import { StateService } from '../application-services/state.service';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { combineLatest } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
+import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-favorite-lists-container',
@@ -16,11 +17,9 @@ import { switchMap } from 'rxjs/operators';
 export class FavoriteListsContainerComponent {
   availableIndustries: DiscriminatorIndustry[] = [];
   contentSearchProviderConfigs: ContentSearchProviderConfig[];
+  contentListOptions$: Observable<ContentListOptions>;
 
   private defaultCategory = 'Favorites';
-  categories: string[];
-
-  ngOnInit(): void {}
 
   constructor(private favoriteListsFacade: FavoriteListsFacade, private stateService: StateService) {
     combineLatest([this.stateService.hvacFeatureEnabled$, this.stateService.applicationSettings$])
@@ -31,20 +30,24 @@ export class FavoriteListsContainerComponent {
           : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
       });
 
-    this.favoriteListsFacade.activeIndustry$
-      .pipe(
-        takeUntilDestroyed(),
-        switchMap((activeIndustry) => {
-          this.categories = [this.defaultCategory, DiscriminatorIndustry[activeIndustry]];
-          return this.stateService.getProviders(activeIndustry);
-        })
-      )
-      .subscribe((contentSearchProviderConfigs) => {
-        this.contentSearchProviderConfigs = contentSearchProviderConfigs;
-      });
+    this.contentListOptions$ = this.favoriteListsFacade.activeIndustry$.pipe(
+      takeUntilDestroyed(),
+      switchMap((activeIndustry) => {
+        return this.stateService.getSearchConfigs(DiscriminatorIndustry[activeIndustry]).pipe(
+          map((searchConfigs) => {
+            const options: ContentListOptions = {
+              scope: this.defaultCategory,
+              categories: [this.defaultCategory, DiscriminatorIndustry[activeIndustry]],
+              addListItemOptions: { searchConfigs: searchConfigs },
+            };
+            return options;
+          })
+        );
+      })
+    );
   }
 
-  industryTabChanged(selectedIndustry: DiscriminatorIndustry) {
+  onIndustryTabChanged(selectedIndustry: DiscriminatorIndustry) {
     this.favoriteListsFacade.industrySelected(selectedIndustry);
   }
 

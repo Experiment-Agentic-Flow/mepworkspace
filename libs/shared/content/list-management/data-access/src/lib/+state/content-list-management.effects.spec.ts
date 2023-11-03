@@ -2,25 +2,41 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Observable } from 'rxjs';
+import { Observable, ReplaySubject, of, throwError } from 'rxjs';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { ContentListManagementEffects } from './content-list-management.effects';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import * as contentListManagementActions from './content-list-management.actions';
 import * as contentListSelectors from './content-list-management.selectors';
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import {
+  CONTENT_LIST_ITEM_RESOLVER,
+  ContentList,
+  ContentListItem,
+  ContentListItemResolver,
+  ResolvedListItem,
+} from '@hcworkspace/shared/content/list-management/model';
+import { ScopeService } from '../services/scope.service';
 
 describe('ContentListManagementEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
+    const resolverMock = { scope: '', resolveItem: () => of() };
+    const scopeService = MockService(ScopeService, {
+      get scope() {
+        return '';
+      },
+    });
+
     TestBed.configureTestingModule({
       providers: [
         ContentListManagementEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
+        { provide: ScopeService, useFactory: () => scopeService },
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
+        { provide: CONTENT_LIST_ITEM_RESOLVER, useFactory: () => [resolverMock] },
       ],
     });
   });
@@ -93,7 +109,7 @@ describe('ContentListManagementEffects', () => {
         {
           id: '1234',
         },
-      ] as ListItem[];
+      ] as ContentListItem[];
 
       const contentListManagementServiceResponse = cold('a', { a: itemsResponse });
       const serviceSpy = spyOn(serviceStub, 'loadItems').and.returnValue(contentListManagementServiceResponse);
@@ -336,12 +352,148 @@ describe('ContentListManagementEffects', () => {
 
       const listsResponse = cold('#', {}, errorResponse);
       spyOn(serviceStub, 'loadLists').and.returnValue(listsResponse);
+
       actions$ = hot('-a', {
         a: contentListManagementActions.listDeletedSuccess(),
       });
 
       expect(subject.listsReloaded$).toBeObservable(
         hot('-a', { a: contentListManagementActions.listsReloadedFailure() })
+      );
+    });
+  });
+
+  describe('resolveListItem', () => {
+    it('should dispatch a success action with the resolved list item when resolved succesfully', () => {
+      const SCOPE_KEY = 'A';
+      const resolver = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
+      const resolvedItem = { description: 'description' } as any;
+      spyOn(resolver, 'resolveItem')
+        .withArgs('provider', 'item-id')
+        .and.callFake(() => {
+          return of(resolvedItem);
+        });
+      TestBed.overrideProvider(CONTENT_LIST_ITEM_RESOLVER, { useFactory: () => [resolver] });
+
+      const scopeService = TestBed.inject(ScopeService);
+      spyOnProperty(scopeService, 'scope').and.returnValue(SCOPE_KEY);
+      const subject = TestBed.inject(ContentListManagementEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: contentListManagementActions.itemSelectedToAdd({
+          itemProvider: 'provider',
+          itemId: 'item-id',
+        }),
+      });
+
+      // Assert
+      expect(subject.resolveListItem$).toBeObservable(
+        hot('-a', {
+          a: contentListManagementActions.itemResolveSuccess({
+            item: resolvedItem,
+          }),
+        })
+      );
+    });
+
+    it('should dispatch a failure action when the item was NOT resolved succesfully', () => {
+      const SCOPE_KEY = 'A';
+      const resolverA = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
+      spyOn(resolverA, 'resolveItem').and.callFake(() => throwError('error resolving'));
+      TestBed.overrideProvider(CONTENT_LIST_ITEM_RESOLVER, { useFactory: () => [resolverA] });
+
+      const scopeService = TestBed.inject(ScopeService);
+      spyOnProperty(scopeService, 'scope').and.returnValue(SCOPE_KEY);
+      const subject = TestBed.inject(ContentListManagementEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: contentListManagementActions.itemSelectedToAdd({
+          itemProvider: 'provider',
+          itemId: 'item-id',
+        }),
+      });
+
+      // Assert
+      expect(subject.resolveListItem$).toBeObservable(
+        hot('-(a|)', {
+          a: contentListManagementActions.itemResolveFailure(),
+        })
+      );
+    });
+
+    it('should dispatch a failure action when no resolver was found', () => {
+      const scopeService = TestBed.inject(ScopeService);
+      spyOnProperty(scopeService, 'scope').and.returnValue('-');
+      const subject = TestBed.inject(ContentListManagementEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: contentListManagementActions.itemSelectedToAdd({
+          itemProvider: 'provider',
+          itemId: 'item-id',
+        }),
+      });
+
+      // Assert
+      expect(subject.resolveListItem$).toBeObservable(
+        hot('-(a|)', { a: contentListManagementActions.itemResolveFailure() })
+      );
+    });
+  });
+
+  describe('addItemToList', () => {
+    it('should dispatch a success action when the resolved item was successfully added to the selected list', () => {
+      const resolvedItem: ResolvedListItem = {
+        description: 'description',
+        source: 'source',
+        sourceIdentifier: 'identifier',
+        itemProps: { propA: 'prop-a' },
+      };
+      const addedItem: ContentListItem = {
+        id: 'id',
+        listId: 'list-id',
+        ...resolvedItem,
+      };
+
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getSelectedList, { id: 'list-id' } as any);
+
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      spyOn(listManagementService, 'addItemToList')
+        .withArgs('list-id', resolvedItem)
+        .and.callFake(() => of(addedItem));
+
+      const subject = TestBed.inject(ContentListManagementEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: contentListManagementActions.itemResolveSuccess({ item: resolvedItem }),
+      });
+
+      // Assert
+      expect(subject.addItemToList$).toBeObservable(
+        hot('-a', { a: contentListManagementActions.itemAddedToListSuccess({ item: addedItem }) })
+      );
+    });
+
+    it('should dispatch a failure action when the resolved item failed to be added to the list', () => {
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      spyOn(listManagementService, 'addItemToList').and.callFake(() => throwError('error adding'));
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getSelectedList, { id: 'list-id' } as any);
+
+      const subject = TestBed.inject(ContentListManagementEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: contentListManagementActions.itemResolveSuccess({ item: {} as any }),
+      });
+
+      // Assert
+      expect(subject.addItemToList$).toBeObservable(
+        hot('-(a)', { a: contentListManagementActions.itemAddedToListFailure() })
       );
     });
   });
