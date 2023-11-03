@@ -69,14 +69,4 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toEqual(84);
     });
   });
-
-  describe('getAssemblyAnnotationGroupId', () => {
-    it('should return the assembly annotationGroupId', () => {
-      featureState.annotationGroupId = "fake_id";
-
-      const result = AssemblyTakeoffSelectors.getAssemblyAnnotationGroupId(storeState);
-
-      expect(result).toEqual("fake_id");
-    });
-  });
 });

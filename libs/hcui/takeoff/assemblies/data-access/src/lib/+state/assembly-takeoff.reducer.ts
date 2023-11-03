@@ -15,7 +15,6 @@ export interface AssemblyTakeoffState {
   assemblyItems: AssemblyItem[] | undefined;
   assemblyCount: number;
   assemblyLength: number;
-  annotationGroupId: string;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -24,7 +23,6 @@ export const initialState: AssemblyTakeoffState = {
   assemblyItems: undefined,
   assemblyCount: undefined,
   assemblyLength: undefined,
-  annotationGroupId: undefined,
 };
 
 export interface AssemblyTakeoffPartialState {

@@ -27,8 +27,3 @@ export const getAssemblyLength = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyLength
 );
-
-export const getAssemblyAnnotationGroupId = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.annotationGroupId
-);
