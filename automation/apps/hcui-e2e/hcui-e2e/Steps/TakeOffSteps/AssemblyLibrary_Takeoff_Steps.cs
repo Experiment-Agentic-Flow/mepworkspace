@@ -50,7 +50,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Given(@"the estimator creates a new assembly")]
     public void GivenTheEstimatorCreatesANewAssembly()
     {
-      _assembliesHelper.CreateAssemblyHCUI(_assembliesData.folderUniqueName, 0, _assembliesData.assemblyNameHCUI, _assembliesData.itemName);
+      _assembliesHelper.CreateAssemblyInEstimation(_assembliesData.folderUniqueName, 0, _assembliesData.assemblyNameHCUI, _assembliesData.itemName);
     }
 
     [When(@"the estimator searches and takeoff an assembly")]
