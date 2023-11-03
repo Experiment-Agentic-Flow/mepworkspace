@@ -683,7 +683,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private hideCanvas() {
     if (this.splitArea && this.splitComponent) {
       this.isCanvasVisible = false;
-      this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
     }
   }
 
