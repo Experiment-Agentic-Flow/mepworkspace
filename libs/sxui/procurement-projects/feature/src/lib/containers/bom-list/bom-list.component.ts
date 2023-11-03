@@ -4,7 +4,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Router } from '@angular/router';
 
 @Component({
@@ -46,11 +45,6 @@ export class BomListComponent implements OnInit, OnDestroy {
         path: '/bomlist',
       },
     ];
-  }
-
-  bomDoubleClicked(bom: BomModel) {
-    this.projectsFacade.bomSelected(bom);
-    this.router.navigate([`/bom/${bom.id}`]);
   }
 
   ngOnDestroy(): void {

@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
+import { StateService } from "@hcworkspace/sxui/orders/feature";
 
 @Component({
   selector: 'mep-project-name-cell-template',
@@ -9,7 +11,7 @@ import { Component } from '@angular/core';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <a class="text-wrap" routerLink="/projects/{{ cell.data.projectId }}">{{ cell.data.projectName }} </a>
+      <a class="text-wrap" (click)="getProjectInfo(cell.data)" routerLink="/projects/{{ cell.data.projectId }}">{{ cell.data.projectName }} </a>
 
       <div>
         <dx-tooltip
@@ -43,5 +45,9 @@ import { Component } from '@angular/core';
   ],
 })
 export class ProjectNameCellTemplateComponent {
-  constructor() {}
+  constructor(private stateService: StateService) {}
+
+  public getProjectInfo(bom: BomModel) {
+    this.stateService.selectProject(bom.projectId);
+  }
 }
