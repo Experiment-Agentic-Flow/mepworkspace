@@ -127,7 +127,6 @@ describe('DrawingGridComponent', () => {
 
     drawingsFacade = MockService(DrawingsFacade, {
       activeSort$: EMPTY,
-      allScales$: EMPTY,
       busy$: of(false),
       convertingDrawings$: EMPTY,
       currentDrawings$: EMPTY,
@@ -742,7 +741,6 @@ describe('DrawingGridComponent', () => {
     const scaleService = TestBed.inject(ScalesService);
     scaleService.scales$ = of([]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
     drawingsFacade.currentDrawings$ = of([
       <any>{
@@ -758,12 +756,10 @@ describe('DrawingGridComponent', () => {
 
     createComponent();
     spyOn(component.mepGrid.dxGrid.instance, 'option');
-    component.oldScales = [];
 
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(component.oldScales).toEqual(<Scale[]>[{ id: 'oldscale1', name: 'oldScale' }]);
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
   });
 
@@ -771,14 +767,12 @@ describe('DrawingGridComponent', () => {
     const scaleService = TestBed.inject(ScalesService);
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
     drawingsFacade.currentDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
     ]);
     createComponent();
     spyOn(component.mepGrid.dxGrid.instance, 'option');
-    component.oldScales = [<Scale>{ id: 'oldscale1', name: 'oldScale' }];
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -789,7 +783,6 @@ describe('DrawingGridComponent', () => {
     const scaleService = TestBed.inject(ScalesService);
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allScales$ = of(<any>[]);
     drawingsFacade.convertingDrawings$ = of([]);
     drawingsFacade.currentDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
@@ -965,7 +958,6 @@ describe('DrawingGridComponent', () => {
 
     it('should assign  scale for scaleId dataField when it does not exist in scalesData ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allScales$ = of(<any>[{ id: 'test123' }]);
       drawingsFacade.convertingDrawings$ = of([]);
 
       createComponent();
@@ -989,7 +981,6 @@ describe('DrawingGridComponent', () => {
 
     it('should not assign  scale for scaleId dataField  when row editing ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allScales$ = of(<any>[{ id: 'test123' }]);
       drawingsFacade.convertingDrawings$ = of([]);
 
       createComponent();
@@ -1583,11 +1574,9 @@ describe('DrawingGridComponent', () => {
       // or clicking outside the grid. If we are not creating a copy of the state data the page will break
       // and all the functionalities will not work anymore.
       const drawings = Object.freeze([{ name: 'drawing-name' }]) as Drawing[];
-      const allScales = [{ name: 'scale-name1' }, { name: 'scale-name2' }] as Scale[];
       const scales = [{ name: 'scale-name1' }] as Scale[];
       drawingsFacade.currentDrawings$ = of(drawings);
       drawingsFacade.convertingDrawings$ = of([]);
-      drawingsFacade.allScales$ = of(allScales);
       scalesServiceStub.scales$ = of(scales);
 
       createComponent();

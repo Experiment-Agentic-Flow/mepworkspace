@@ -36,9 +36,6 @@ export const environment = {
   get drawingConvertServerlessURI() {
     return '';
   },
-  get drawingScalesURI() {
-    return 'https://stg-services.trimbleplatform.ninja/canvasutilities';
-  },
   get azureSignalRConnectionInfoURI() {
     return '';
   },
