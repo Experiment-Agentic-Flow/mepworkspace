@@ -23,17 +23,49 @@ describe('AddListItemFacade', () => {
     const subject = TestBed.inject(AddListItemFacade);
     expect(subject).toBeTruthy();
   });
-  
+
+  describe('addItemSuccess$', () => {
+    it('should emit when an item was succesfully added', () => {
+      const subject = TestBed.inject(AddListItemFacade);
+      const emits = [];
+
+      subject.addItemSuccess$.subscribe((emit) => emits.push(emit));
+
+      // Act
+      actions$.next(ContentListAction.itemAddedToListSuccess({ item: {} as any }));
+
+      // Assert
+      expect(emits.length).toEqual(1);
+    });
+  });
+
+  describe('addItemFailure$', () => {
+    it('should emit when an item failed to be added', () => {
+      const subject = TestBed.inject(AddListItemFacade);
+      const emits = [];
+
+      subject.addItemFailure$.subscribe((emit) => emits.push(emit));
+
+      // Act
+      actions$.next(ContentListAction.itemAddedToListFailure());
+
+      // Assert
+      expect(emits.length).toEqual(1);
+    });
+  });
+
   describe('itemSelectedToAdd', () => {
     it('should dispatch an action containing the item provider and item id ', () => {
       const store = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
       const subject = TestBed.inject(AddListItemFacade);
-      
+
       subject.itemSelectedToAdd('provider', 'item-id');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ContentListAction.itemSelectedToAdd({ itemProvider: 'provider', itemId: 'item-id'}));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ContentListAction.itemSelectedToAdd({ itemProvider: 'provider', itemId: 'item-id' })
+      );
     });
   });
 });

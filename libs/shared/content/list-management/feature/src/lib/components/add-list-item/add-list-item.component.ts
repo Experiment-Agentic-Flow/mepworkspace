@@ -1,7 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { AddListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { featureScopeName } from '../../transloco.scope';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-add-list-item',
@@ -17,7 +21,22 @@ export class AddListItemComponent {
 
   contentSearchOptions = new ContentSearchOptions();
 
-  constructor(private addListItemFacade: AddListItemFacade) {}
+  constructor(
+    private addListItemFacade: AddListItemFacade,
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
+  ) {
+    this.addListItemFacade.addItemSuccess$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() =>
+        this.toastService.success(this.translocoService.translate(`${featureScopeName}.addListItem.addItemSuccess`))
+      );
+    this.addListItemFacade.addItemFailure$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() =>
+        this.toastService.error(this.translocoService.translate(`${featureScopeName}.addListItem.addItemFailure`))
+      );
+  }
 
   ngOnInit() {
     this.contentSearchOptions.providers = this.options.searchConfigs;
