@@ -2,18 +2,27 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AddListItemComponent } from './add-list-item.component';
 import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { MockService } from 'ng-mocks';
-import { Subject } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('AddListItemComponent', () => {
   let component: AddListItemComponent;
   let fixture: ComponentFixture<AddListItemComponent>;
 
   beforeEach(waitForAsync(() => {
-    const addListItemFacade = MockService(AddListItemFacade);
+    const addListItemFacade = MockService(AddListItemFacade, { addItemSuccess$: EMPTY, addItemFailure$: EMPTY });
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [TranslocoTestingModule],
       declarations: [AddListItemComponent],
-      providers: [AddListItemFacade],
+      providers: [
+        AddListItemFacade,
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(AddListItemFacade, { useFactory: () => addListItemFacade });
@@ -22,7 +31,7 @@ describe('AddListItemComponent', () => {
   function setupFixture() {
     fixture = TestBed.createComponent(AddListItemComponent);
     component = fixture.componentInstance;
-    component.options = { searchConfigs: []}
+    component.options = { searchConfigs: [] };
     return fixture;
   }
 
@@ -77,7 +86,7 @@ describe('AddListItemComponent', () => {
       setupFixture();
       spyOn(component.isOpenChange, 'emit');
       // Act
-      const args ={ currentTarget: 1, target: 2 } as any;
+      const args = { currentTarget: 1, target: 2 } as any;
       component.onClickOutsideOfSliderPanel(args);
 
       // Assert
@@ -91,13 +100,49 @@ describe('AddListItemComponent', () => {
 
     const itemAddedSubject = new Subject();
     setupFixture().detectChanges();
-    const searchOptions = { api: { events: { searchItemsAdded$: itemAddedSubject.asObservable() }} } as any
+    const searchOptions = { api: { events: { searchItemsAdded$: itemAddedSubject.asObservable() } } } as any;
     component.onContentSearchReady(searchOptions);
 
     // Act
-    itemAddedSubject.next({ providerKey: 'provider', data: [{ id: 'item-id' }]});
+    itemAddedSubject.next({ providerKey: 'provider', data: [{ id: 'item-id' }] });
 
     // Assert
     expect(addItemFacade.itemSelectedToAdd).toHaveBeenCalledWith('provider', 'item-id');
+  });
+
+  describe('Status Toasts', () => {
+    it('should show a success message when the item was added succesfully', () => {
+      const itemAddedSuccessSubject = new Subject<void>();
+
+      const addItemFacade = TestBed.inject(AddListItemFacade);
+      addItemFacade.addItemSuccess$ = itemAddedSuccessSubject.asObservable();
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+      setupFixture().detectChanges();
+
+      // Act
+      itemAddedSuccessSubject.next();
+
+      // Assert
+      expect(toastService.success).toHaveBeenCalledWith('en.listManagement.addListItem.addItemSuccess');
+    });
+
+    it('should show an error message when the item failed to be added', () => {
+      const itemAddedFailedSubject = new Subject<void>();
+
+      const addItemFacade = TestBed.inject(AddListItemFacade);
+      addItemFacade.addItemFailure$ = itemAddedFailedSubject.asObservable();
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      setupFixture().detectChanges();
+
+      // Act
+      itemAddedFailedSubject.next();
+
+      // Assert
+      expect(toastService.error).toHaveBeenCalledWith('en.listManagement.addListItem.addItemFailure');
+    });
   });
 });
