@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -122,7 +123,6 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { DetachPrimaryDrawingButtonComponent } from '../../components/detach-primary-drawing-button/detach-primary-drawing-button.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -425,9 +425,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SnackbarComponent),
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
-        MockComponent(DetachPrimaryDrawingButtonComponent),
       ],
-      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
+      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule, RouterTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -5569,6 +5568,15 @@ describe('MainGraphicalTakeoffComponent', () => {
           .injector.get(RenameDrawingComponent);
         expect(manualDrawingRename).not.toBeNull();
       });
+    });
+  });
+
+  describe('mep-split-primary-drawing router-outlet', () => {
+    it('should have router-outlet with name=mep-split-primary-drawing', () => {
+      createComponent();
+
+      const compiled = fixture.nativeElement;
+      expect(compiled.querySelector('router-outlet[name="mep-split-primary-drawing"]')).toBeTruthy();
     });
   });
 });

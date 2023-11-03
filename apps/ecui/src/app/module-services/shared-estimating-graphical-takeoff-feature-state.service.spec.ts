@@ -677,17 +677,4 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
-
-  describe('isPrimaryDrawingWindowDetachable$', () => {
-    it(`should provide false for isPrimaryDrawingWindowDetachable$`, () => {
-      const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-      licenseFacadeStub.featurePrimaryDrawingWindow$ = of(true);
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      let result: boolean;
-      service.isPrimaryDrawingWindowDetachable$.subscribe((res) => (result = res));
-
-      expect(result).toBeFalsy();
-    });
-  });
 });

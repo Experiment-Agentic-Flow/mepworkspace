@@ -84,7 +84,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       };
     })
   );
-  isPrimaryDrawingWindowDetachable$ = of(false);
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = () => {};
   downloadDrawingOverlay = (overlay: DrawingOverlay) => {};
