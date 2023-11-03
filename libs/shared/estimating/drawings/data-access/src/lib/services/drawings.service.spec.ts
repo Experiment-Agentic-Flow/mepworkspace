@@ -18,7 +18,6 @@ describe('DrawingService', () => {
     };
 
     drawingsDataAccessConfig = MockService(DrawingsDataAccessConfig, {
-      drawingScalesURI: 'http://service/drawing-scale',
       drawingsURI: 'http://service/drawings',
       drawingsConvertServerlessURI: serverlessUrl,
       connectURI: 'trimble-connect-url',

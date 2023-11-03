@@ -39,27 +39,22 @@ describe('SharedAnnotationStateService', () => {
     activeDrawingScale$: of(),
     allCalibratedDrawingScales$: of(),
     selectedId$: of(),
-    scalesLoaded$: of(),
     allDrawingScales$: of(),
     selectedScaleId$: of(),
     selectedScale$: of(),
     suggestedScale$: of(),
     allDrawings$: of(),
-    allScales$: of(),
     allLayers$: of(),
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
     conversionResults$: of(),
     drawingsListFilterText$: of(),
     loadAll() {},
-    loadAllScales() {},
     selectDrawing() {},
     clearSelectedDrawing() {},
     editDrawingOrder() {},
     editDrawingRotation() {},
     editDrawingScale() {},
-    selectDrawingScale() {},
-    setCalibratedDrawingScale() {},
     saveCalibratedDrawingScale() {},
     uploadDrawingBatch() {},
     queryDrawings() {},
@@ -156,18 +151,6 @@ describe('SharedAnnotationStateService', () => {
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
-  });
-
-  it('should call loadAllScales on the drawingsFacade', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.loadAllScales = () => {};
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.loadAllScales();
-
-    expect(facadeSpy).toHaveBeenCalled();
   });
 
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {

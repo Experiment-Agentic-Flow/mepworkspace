@@ -28,7 +28,6 @@ describe('DrawingTabComponent', () => {
   beforeEach(waitForAsync(() => {
     drawingsFacade = MockService(DrawingsFacade, {
       currentDrawings$: of([]),
-      allScales$: of([]),
       drawingsListFilterText$: of(''),
     });
     spyOnAllFunctions(drawingsFacade);
@@ -81,13 +80,12 @@ describe('DrawingTabComponent', () => {
   });
 
   describe('currentFilteredDrawingsWithScale$', () => {
-    it('should return unfiltered list with drawings scales', (done) => {
+    it('should return unfiltered list with drawings', (done) => {
       drawingsFacade.currentDrawings$ = of(<Drawing[]>[
         { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
         { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
         { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
       ]);
-      drawingsFacade.allScales$ = of(<Scale[]>[]);
       drawingsFacade.drawingsListFilterText$ = of('');
       createComponent();
 
@@ -100,71 +98,18 @@ describe('DrawingTabComponent', () => {
       });
     });
 
-    it('should return filtered list with drawings scales', (done) => {
+    it('should return filtered list with drawings', (done) => {
       drawingsFacade.currentDrawings$ = of(<Drawing[]>[
         { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
         { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
         { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
       ]);
-      drawingsFacade.allScales$ = of(<Scale[]>[]);
       drawingsFacade.drawingsListFilterText$ = of('2');
       createComponent();
 
       component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
         expect(drawings.length).toBe(1);
         expect(drawings[0].name).toBe('Drawing2');
-        done();
-      });
-    });
-
-    it('should return unfiltered list with old scales', (done) => {
-      drawingsFacade.currentDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scaleId: 'scale-id-1' },
-        { name: 'Drawing2', id: 'drawing-id-2', scaleId: 'scale-id-2' },
-        { name: 'Drawing3', id: 'drawing-id-3', scaleId: 'scale-id-3' },
-      ]);
-      drawingsFacade.allScales$ = of(<Scale[]>[
-        { name: 'Scale1', id: 'scale-id-1' },
-        { name: 'Scale2', id: 'scale-id-2' },
-        { name: 'Scale3', id: 'scale-id-3' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('');
-      createComponent();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(3);
-        expect(drawings[0].name).toBe('Drawing1');
-        expect(drawings[0].scale.name).toBe('Scale1');
-        expect(drawings[1].name).toBe('Drawing2');
-        expect(drawings[1].scale.name).toBe('Scale2');
-        expect(drawings[2].name).toBe('Drawing3');
-        expect(drawings[2].scale.name).toBe('Scale3');
-        done();
-      });
-    });
-
-    it('should return unfiltered list with not set scales', (done) => {
-      drawingsFacade.currentDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scaleId: NOT_SET_SCALE_ID },
-        { name: 'Drawing2', id: 'drawing-id-2', scaleId: NOT_SET_SCALE_ID },
-        { name: 'Drawing3', id: 'drawing-id-3', scaleId: NOT_SET_SCALE_ID },
-      ]);
-      drawingsFacade.allScales$ = of(<Scale[]>[
-        { name: 'Scale1', id: 'scale-id-1' },
-        { name: 'Scale2', id: 'scale-id-2' },
-        { name: 'Scale3', id: 'scale-id-3' },
-      ]);
-      drawingsFacade.drawingsListFilterText$ = of('');
-      createComponent();
-
-      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(3);
-        expect(drawings[0].name).toBe('Drawing1');
-        expect(drawings[0].scale).not.toBeDefined();
-        expect(drawings[1].name).toBe('Drawing2');
-        expect(drawings[1].scale).not.toBeDefined();
-        expect(drawings[2].name).toBe('Drawing3');
-        expect(drawings[2].scale).not.toBeDefined();
         done();
       });
     });

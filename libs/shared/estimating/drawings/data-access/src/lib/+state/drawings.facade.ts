@@ -28,7 +28,6 @@ import {
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
   GetDrawingsWithAnnotations,
-  LoadDrawingScales,
   LoadDrawings,
   NextDrawing,
   PreviousDrawing,
@@ -44,10 +43,8 @@ import {
   SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
-  SelectDrawingScale,
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
-  SetCalibratedDrawingScale,
   SetCurrentDrawingsSelection,
   SetDrawingsListFilterText,
   SortDrawings,
@@ -79,8 +76,6 @@ export class DrawingsFacade {
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
-  scalesLoaded$ = this.store.select(drawingsQuery.getScalesLoaded);
-
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
 
   selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
@@ -95,8 +90,6 @@ export class DrawingsFacade {
       return drawings.filter((drawing) => drawing.estimateId === estId);
     })
   );
-
-  allScales$ = this.store.select(drawingsQuery.getLoadedScales);
 
   convertingDrawings$ = this.store.select(drawingsQuery.getConvertingDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),
@@ -169,10 +162,6 @@ export class DrawingsFacade {
     this.store.dispatch(new RefreshDrawings(estimateId));
   }
 
-  loadAllScales() {
-    this.store.dispatch(new LoadDrawingScales());
-  }
-
   /** Begin conversion via Trimble.Conversion */
   saveDocumentToConvert(fileName: string, estimateId: string, drawingId: string, connectFileId: string) {
     this.store.dispatch(new SaveDocumentToConvert(fileName, estimateId, drawingId, connectFileId));
@@ -238,14 +227,6 @@ export class DrawingsFacade {
     this.store.dispatch(
       new SwapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix)
     );
-  }
-
-  selectDrawingScale(scaleId: string) {
-    this.store.dispatch(new SelectDrawingScale(scaleId));
-  }
-
-  setCalibratedDrawingScale(calibratedScale: Scale) {
-    this.store.dispatch(new SetCalibratedDrawingScale(calibratedScale));
   }
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {

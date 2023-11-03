@@ -31,7 +31,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allDrawings$ = of(this.mockService.loadDrawings());
   currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
-  allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = of(true);
   canBranchLengthTakeoff$ = of(false);
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -63,6 +62,12 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   isCountedUpdated$ = of(false);
   isDrawingsLoaded$ = of(true);
   isDownloadDrawingOverlayInProgress$ = of(false);
+  replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
+  updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
+  saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
+  saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
+    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
+  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(this.mockService.loadDrawings()[0].id);
   selectedDrawing$ = of(this.mockService.loadDrawings()[0]);
   selectedEstimateId$ = of(this.mockService.loadEstimate().id);
   selectedEstimate$ = of(this.mockService.loadEstimate());
@@ -89,13 +94,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   downloadDrawingOverlay = (overlay: DrawingOverlay) => {};
   downloadMultipleDrawingOverlays = (overlays: DrawingOverlay[]) => {};
   getDrawingOverlays = (estimateId: string) => {};
-  loadAllScales = () => this.mockService.loadScales();
-  replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
-  updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
-  saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
-  saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
-    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
-  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(this.mockService.loadDrawings()[0].id);
   setSelectedSearchId = (searchId: string) => {};
   swapDrawings = () => {};
   updateCounts = () => {};
