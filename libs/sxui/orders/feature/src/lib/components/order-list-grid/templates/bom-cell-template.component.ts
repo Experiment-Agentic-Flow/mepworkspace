@@ -19,7 +19,7 @@ import { StateService } from '../../../application-services/state.service';
 
       <div>
         <dx-tooltip
-          *ngIf="cell.data.bomName || cell.data.name"
+          *ngIf="cell.data.bomName"
           [target]="bomNameElement"
           position="bottom"
           animation="{show: {delay:300}}"
