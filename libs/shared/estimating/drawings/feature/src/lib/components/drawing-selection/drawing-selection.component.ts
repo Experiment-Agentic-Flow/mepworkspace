@@ -1,9 +1,6 @@
 import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawing-selection',
@@ -19,33 +16,21 @@ export class DrawingSelectionComponent implements OnInit {
   selectedDrawing: any;
   allDrawings: any[];
   drawings: any[];
-  allScales: any[] = [];
 
   constructor(
-    private translocoService: TranslocoService,
-    private drawingsFacade: DrawingsFacade,
-    private stateService: StateService
+    private drawingsFacade: DrawingsFacade
   ) {}
 
   ngOnInit() {
-    combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.allScales$])
+    this.drawingsFacade.allDrawings$
       .pipe(take(1))
-      .subscribe(([drawings, scales]) => {
+      .subscribe((drawings) => {
         this.drawings = drawings;
         this.allDrawings = drawings;
-        this.allScales = scales;
         this.allDrawings.some((drawing) =>
           drawing.id === this.selectedDrawingId ? (this.selectedDrawing = drawing) : null
         );
       });
-  }
-
-  getScaleStringById(scaleId) {
-    const foundScale = this.allScales.find((x) => x.id === scaleId);
-    if (foundScale) {
-      return foundScale.name;
-    }
-    return this.translocoService.translate('takeoff.drawingScale.noScale');
   }
 
   onSelectedDrawingChanged(newSelection) {

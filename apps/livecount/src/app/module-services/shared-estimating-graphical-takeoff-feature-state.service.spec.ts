@@ -165,18 +165,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(drawingsFacade.selectNextSelectedDrawing).toHaveBeenCalled();
   });
 
-  it('should call loadAllScales on the drawingsFacade', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade);
-    drawingFacadeStub.loadAllScales = () => {};
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    service.loadAllScales();
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade);
     drawingFacadeStub.selectDrawing = () => {};
