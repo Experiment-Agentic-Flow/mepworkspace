@@ -82,7 +82,7 @@ export class AssemblyTakeoffEffects {
         CoreTakeoffAction.detailsLoaded({
           count: action.assembly.count,
           length: action.assembly.length,
-          annotationGroupId: action.assembly.annotationGroupId,
+          isLinked: !!action.assembly.annotationGroupId,
           details: {
             catalog: action.assembly.catalog,
             description: action.assembly.description,
