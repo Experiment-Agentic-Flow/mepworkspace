@@ -279,7 +279,7 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
           length: undefined,
           count: undefined,
-          annotationGroupId: undefined,
+          isLinked: false,
       })
       );
     });
@@ -308,7 +308,7 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
           length: 5,
           count: 2,
-          annotationGroupId: "fake_id",
+          isLinked: true,
       })
       );
     });
