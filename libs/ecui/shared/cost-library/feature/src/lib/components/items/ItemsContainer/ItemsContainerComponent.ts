@@ -24,6 +24,8 @@ import {
   SnackbarEntryMessageType,
   MoreKeys,
   TrackableChangeUpdate,
+  SortingColumnHeadersLogic,
+  DropdownItem,
 } from '@hcworkspace/ecui/ui-common';
 import {
   LocalizationManager,
@@ -32,6 +34,7 @@ import {
   RowHelper,
   FocusHelper,
   FieldPath,
+  DataType,
 } from '@hcworkspace/ecui/utils-common';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
@@ -116,27 +119,15 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   public testItemUniqueItemCode: TestCollectionField<Item>;
   public jobCostCategoryWbsItems: WbsItem[] = [];
   public keyQuantityTypes: KeyQuantityType[];
-
-  // Total width = 1300px; paddings include 40 (left) and 36 (right)
-  public itemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string; align?: string }[] = [];
-  public allItemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string; align?: string }[] = [
-      //{fieldName: "id", fieldDisplayName: "id", width: 100},
-    { fieldName: FieldPath.nameof<Item>("code"), fieldDisplayName: "Item Code", width: "12%" }, //150
-    { fieldName: FieldPath.nameof<Item>("description"), fieldDisplayName: "Description", width: "30%" }, //500
-    { fieldName: FieldPath.nameof<Item>("takeoffUnit"), fieldDisplayName: "Unit", width: "8%" }, //150
-    { fieldName: FieldPath.nameof<Item>("keyQuantityType"), fieldDisplayName: "Unit", width: "12%" }, //150
-    { fieldName: FieldPath.nameof<Item>("formulaId"), fieldDisplayName: "Formula", width: "12%" }, //250
-    { fieldName: FieldPath.nameof<Item>("isTaxable"), fieldDisplayName: "Taxable", width: "8%", align: "center" }, //150
-    { fieldName: ItemFieldNames.costTypes, fieldDisplayName: "Cost Type", width: "18%" }, //250
-  ];
-
   public focusHelper = new FocusHelper();
 
   public expanded: Expanded = new Expanded();
   itemsLoaded = false;
   imageLoaded: boolean;
   isLoading = true;
-
+  columnHeadersLogic: SortingColumnHeadersLogic<ItemRow>;
+  public menuItems: DropdownItem[] = [];
+  
   // Remember clone item to show snackbar after clicking Duplicate menu
   public cloneItem: CLItem;
 
@@ -149,9 +140,29 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     private readonly translation: TranslocoService,
     private readonly router?: Router
   ) {
-    this.itemColumnInfos = [...this.allItemColumnInfos];
     this.rowHelper.reset();
+    this.columnHeadersLogic = new SortingColumnHeadersLogic<ItemRow>();
+    this.columnHeadersLogic.addSort(FieldPath.nameof<ItemRow>('code'), DataType.String, false);
+    
+    let menuItem = new DropdownItem(this.translation.translate("duplicate"));
+    menuItem.key = MoreKeys.Duplicate;
+    this.menuItems.push(menuItem);
+
+    menuItem = new DropdownItem(this.translation.translate("delete"));
+    menuItem.key = MoreKeys.Delete;
+    this.menuItems.push(menuItem);    
   }
+
+  moreClicked(itemRow: ItemRow, key: string) {
+    if (key === MoreKeys.Duplicate) {
+      // Don't disable menu since duplicate is similar to add and not destructive
+      if (itemRow && !itemRow.hasErrors) {
+        this.onItemDuplicated(itemRow);
+      }
+    } else if (key === MoreKeys.Delete) {
+      this.deleteItemRow(itemRow);
+    }
+  }  
 
   private initializeForNewLibrary() {
     const jobCostCategoryWbsType = this.library.jobCostCategoryWbsTypes && this.library.jobCostCategoryWbsTypes.length > 0
@@ -161,22 +172,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     if (jobCostCategoryWbsType) 
         this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
-
     this.keyQuantityTypes = this.library.keyQuantityTypes ?? [];        
-    if (this.keyQuantityTypes.length === 0)
-      this.itemColumnInfos = this.allItemColumnInfos.filter(ci => ci.fieldName !== FieldPath.nameof<Item>("keyQuantityType"));
-    else
-      this.itemColumnInfos = [...this.allItemColumnInfos];
-
-    /*
-    if (!this.library.formulas || this.library.formulas.length === 0) {
-      this.library.formulas = [];
-      // TODO: remove this mock data at some point
-      //this.library.formulas.push({ id: '1', name: this.translate('comingSoon') });
-      this.library.formulas.push({id: "1", name: "Slab Area"});
-      this.library.formulas.push({id: "2", name: "Slab Volume"});
-    }
-    */
 
     this.buildItemRows(this.library.items);
     this.padContentWrapper();
@@ -193,35 +189,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     return this.translation.translate("itemsContainer." + key);
   }
 
-  waitFormulas() {
-    if (!this.library) return;
-
-    if (this.library.formulas) {
-      this.buildItemRows(this.library.items);
-      this.isLoading = false;
-    } else {
-      setTimeout(() => {
-        this.waitFormulas();
-      }, 500);
-    }
-  }
-
   ngOnInit() {
-    this.waitFormulas();
-
     //this.initializeForNewLibrary();
     const elems = document.getElementsByClassName("cdk-virtual-scroll-content-wrapper");
     this.contentWrapper = elems[0] as HTMLDivElement;
     this.padContentWrapper();
 
-    const holders: { [key: string]: string } = {};
-    holders[FieldPath.nameof<Item>("code")] = this.translate("placeHolders.code");
-    holders[FieldPath.nameof<Item>("description")] = this.translate("placeHolders.description");
-    holders[FieldPath.nameof<Item>("formulaId")] = this.translate("placeHolders.formulaName");
-    holders[FieldPath.nameof<Item>("takeoffUnit")] = this.translate("placeHolders.takeoffUnit");
-    holders[FieldPath.nameof<Item>("keyQuantityType")] = this.translate("placeHolders.keyQuantityType");
-    holders[ItemFieldNames.costTypes] = this.translate("placeHolders.costTypes");
-    ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
   }
 
   ngAfterViewChecked() {
@@ -290,6 +263,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       this.library.items,
       (item: Item, code: string) => item.code === code
     );
+
+    this.columnHeadersLogic.rows = this.itemRows;  
+    this.columnHeadersLogic.sortRows();      
   }
 
   // return true if a new row was added
@@ -353,20 +329,30 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
+  resortedRows() {
+    // force angular to refresh with a new array
+    this.itemRows = [...this.columnHeadersLogic.rows];
+  }
+
   // Still need the string part?
   public deleteItemRow(itemIdOrRow: string | ItemRow) {
     let itemRow: ItemRow;
 
-    if (itemIdOrRow instanceof ItemRow) itemRow = itemIdOrRow;
-    else itemRow = this.itemRows.firstOrDefault((ir) => ir.id === itemIdOrRow);
+    if (itemIdOrRow instanceof ItemRow) 
+      itemRow = itemIdOrRow;
+    else 
+      itemRow = this.itemRows.firstOrDefault((ir) => ir.id === itemIdOrRow);
 
     if (itemRow) {
       if (!itemRow.isNewRow) {
+        itemRow.pendingDelete = true;
         this.itemService.delete(itemRow.id).subscribe(
           () => {
+            itemRow.pendingDelete = false;
             this.onItemRowDeleted(itemRow);
           },
           (error) => {
+            itemRow.pendingDelete = false;
             console.log('TODO: Handle error', error);
             this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.deletingItem'),SnackbarEntryMessageType.Error, SnackbarEntryActionType.None, undefined);
           }
@@ -375,6 +361,27 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         this.onItemRowDeleted(itemRow);
       }
     }
+  }
+
+  public itemRowClicked(itemRow: ItemRow) {
+    this.expanded.itemRow = itemRow;
+  }
+
+  public costTypesText (itemRow: ItemRow): string {
+    if (itemRow.costTypesText == undefined) {
+      let costTypesTexts = [];
+
+      Object.keys(itemRow.item.costItemsByCode).forEach(key => {
+        const ct = itemRow.item.costItemsByCode[key].costType;
+        if (ct) {
+          costTypesTexts.push (ct.name);
+        }
+      });
+
+    itemRow.costTypesText = costTypesTexts.join(",");
+    }
+
+  return itemRow.costTypesText;
   }
 
   private onItemRowDeleted(itemRow: ItemRow) {
@@ -495,14 +502,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  public onItemDuplicated(clone: { itemRow: ItemRow; item: Item | CostItem }) {
-    if (clone.item instanceof CostItem) {
-      console.log('TODO: Duplicate cost item?');
-    }
-
-    if (clone.item instanceof CLItem) {
-      this.duplicateItemRow(clone.itemRow);
-    }
+  public onItemDuplicated(itemRow: ItemRow) {
+      this.duplicateItemRow(itemRow);
   }
 
   // Still need the string part?
@@ -567,6 +568,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   public onItemFieldChanged(change: { itemRow: ItemRow; item: Item | CostItem | GrandCostItem; trackableChangeUpdate: TrackableChangeUpdate }) {
     if (change.trackableChangeUpdate && change.trackableChangeUpdate.toValues && change.trackableChangeUpdate.toValues['id']) {
+      if (change.itemRow)
+        change.itemRow.costTypesText = undefined;
+      
       if (!this.cloneItem) {
         this.showSnackbar(
           this.translation.translate('itemsContainer.snackbar.itemAdded'),

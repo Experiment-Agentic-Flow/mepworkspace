@@ -395,13 +395,10 @@ describe(ItemsContainerComponent.name, () => {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
       comp.itemRows.push(itemr);
     }
-    const duplicateItem = { itemRow: itemRows, item: item };
+    const duplicateItem = itemRows[0];
 
     comp.onItemDuplicated(duplicateItem);
     expect(comp.itemRows.length).toBe(4);
-
-    const duplicate = { itemRow: itemRows, item: new CostItem() };
-    comp.onItemDuplicated(duplicate);
 
     const itemWithItemId = 'id';
     comp.duplicateItemRow(itemWithItemId);
@@ -922,7 +919,6 @@ describe(ItemsContainerComponent.name, () => {
 
     comp.library = library;
     comp.isLoading = true;
-    comp.waitFormulas();
     expect(comp.isLoading ).toBeFalsy();
   });
 
@@ -938,5 +934,27 @@ describe(ItemsContainerComponent.name, () => {
     comp.expanded.itemRow = comp.itemRows[0];
     comp.collapseRow();
     expect(comp.expanded.itemRow).toBeUndefined();
-  })
+  });
+
+  
+  it('should click duplicate from more button', () => {
+    let itemRow = {} as ItemRow;
+    spyOn(comp, 'duplicateItemRow');
+    spyOn(comp, 'deleteItemRow');
+    comp.moreClicked(itemRow, MoreKeys.Duplicate);
+
+    // Else part
+    itemRow = undefined;
+    comp.moreClicked(itemRow, MoreKeys.Duplicate);
+    comp.moreClicked(itemRow, 'invalidkey');
+    expect(comp.duplicateItemRow).toHaveBeenCalled();
+  });
+
+  it('should click delete from more button', () => {
+    const itemRow = {} as ItemRow;
+    spyOn(comp, 'deleteItemRow');
+    comp.moreClicked(itemRow, MoreKeys.Delete);
+    expect(comp.deleteItemRow).toHaveBeenCalled();
+  });
+
 });
