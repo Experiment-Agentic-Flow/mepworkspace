@@ -37,7 +37,6 @@ namespace ecui_e2e.Steps.Projects
     private UnitsComboBoxPage _unitsComboBoxPage;
     private SpinnerContainerPage _spinnerContainerPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
-
     public ProjectCreationWizardStepDefinition(ProjectCreationWizardPage projectCreationWizardPage, Project project, Project projectExpected, UnitsComboBoxPage unitsComboBoxPage, SpinnerContainerPage spinnerContainerPage,
           ProjectsHelper projectsHelper, MemoImageTab memoImageTab, WebDriverManager webDriverManager, ActionsHelper actionsHelper, ScenarioContext scenarioContext, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
     {
@@ -183,16 +182,15 @@ namespace ecui_e2e.Steps.Projects
       GetProjectHelper();
       Assert.Equal(_project, _projectExpected);
     }
-
     public void GetProjectHelper()
     {
       _projectCreationWizardPage.ClickProjectSettingsIcon();
       _spinnerContainerPage.WaitForSpinnerToBeVisible();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _projectExpected.Name = _projectCreationWizardPage.name.GetAttribute("title");
-      _projectExpected.Code = _projectCreationWizardPage.code.Text;
-      _projectExpected.Owner = _projectCreationWizardPage.owner.Text;
-      _projectExpected.ProjectType = _projectCreationWizardPage.type.Text;
+      _projectExpected.Name = _projectCreationWizardPage.GetProjectNameSettingsPanel();
+      _projectExpected.Code = _projectCreationWizardPage.GetProjectCodeSettingsPanel();
+      _projectExpected.Owner = _projectCreationWizardPage.GetProjectOwnerNameSettingsPanel();
+      _projectExpected.ProjectType = _projectCreationWizardPage.GetProjectTypeSettingsPanel();
       _projectExpected.Unit = _unitsComboBoxPage.GetUnitByIndex(0);
       _projectExpected.Location = _projectCreationWizardPage.GetProjectLocation();
       _projectExpected.Architect = _projectCreationWizardPage.GetProjectArchitect();
@@ -201,5 +199,6 @@ namespace ecui_e2e.Steps.Projects
       _projectExpected.ClientAddress = _projectCreationWizardPage.GetProjectClientAddress();
       _projectExpected.ProjectSize = Convert.ToDouble(_projectCreationWizardPage.GetProjectSize());
     }
+
   }
 }
