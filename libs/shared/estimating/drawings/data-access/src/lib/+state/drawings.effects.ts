@@ -4,7 +4,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { fetch } from '@ngrx/router-store/data-persistence';
 import { NEVER, of } from 'rxjs';
 import {
   catchError,
@@ -15,7 +14,6 @@ import {
   mergeMap,
   sampleTime,
   switchMap,
-  take,
   tap,
   withLatestFrom,
 } from 'rxjs/operators';
@@ -23,7 +21,6 @@ import {
 import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
-import { ScalesService } from '../services/scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {
@@ -42,8 +39,6 @@ import {
   DeleteDrawingSuccess,
   DrawingCreated,
   DrawingsActionTypes,
-  DrawingScalesLoaded,
-  DrawingScalesLoadError,
   DrawingsLoaded,
   DrawingsLoadError,
   EditDrawingName,
@@ -71,7 +66,6 @@ import {
   GetDrawingsWithAnnotationsError,
   GetDrawingsWithAnnotationsSuccess,
   LoadDrawings,
-  LoadDrawingScales,
   LowPriorityRefreshDrawings,
   NextDrawing,
   NextDrawingSuccess,
@@ -124,17 +118,14 @@ import { DrawingsState } from './drawings.reducer';
 })
 export class DrawingsEffects implements OnInitEffects {
   constructor(
-    private drawingsStateStore: Store<DrawingsState>,
     private drawingService: DrawingsService,
     private actions$: Actions,
     private toastService: ToastService,
-    private scalesService: ScalesService,
     private store: Store<any>,
     private translocoService: TranslocoService,
     private trimbleConversionService: TrimbleConversionService,
     private trimbleNotificationsService: TrimbleNotificationsService,
     private stateService: StateService,
-    private isometricScaleService: IsometricScalesService,
     private drawingFacade: DrawingsFacade
   ) {}
 
@@ -427,36 +418,6 @@ export class DrawingsEffects implements OnInitEffects {
             return of(new EditDrawingRotationError(action.drawingId, action.oldRotation));
           })
         );
-      })
-    )
-  );
-
-  loadDrawingScales$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(DrawingsActionTypes.LoadDrawingScales),
-      withLatestFrom(this.drawingsStateStore),
-      fetch({
-        run: (action: LoadDrawingScales, state: any) => {
-          const isMetric: boolean = state.estimates.estimateList
-            .find((x) => x.id === state.estimates.selectedId)
-            .measurementSystem.startsWith('Metric');
-          const selectedDrawingId = state.drawings.selectedId;
-          return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId).pipe(
-            take(1),
-            map((data) => {
-              if (isMetric) {
-                data.push(this.isometricScaleService.getIsoMetricScale());
-              } else {
-                data.push(this.isometricScaleService.getIsoScale());
-              }
-
-              return new DrawingScalesLoaded(data);
-            })
-          );
-        },
-        onError: (action: LoadDrawingScales, error) => {
-          return new DrawingScalesLoadError(error);
-        },
       })
     )
   );

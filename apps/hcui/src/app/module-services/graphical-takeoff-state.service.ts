@@ -38,7 +38,6 @@ export class GraphicalTakeoffStateService extends StateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
-  featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   isLinkedSuccessfully$: Observable<boolean>;
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
@@ -101,7 +100,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
 
-    this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;

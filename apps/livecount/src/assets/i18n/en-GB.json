@@ -242,7 +242,8 @@
     "createNew": "Create New",
     "selectExisting": "Select Existing",
     "selectExistingProject": "Select Existing Project",
-    "selectExistingProjectsDescription": "Please choose the existing project you wish to associate the job with.",
+    "selectExistingProjectsDescription": "Choose the project you'd like to add this job to.",
+    "beAwareOnlyProjectsSharedAreVisible": "Please be aware that only the projects you have either created yourself or those shared with you will be visible.",
     "cancel": "Cancel",
     "selectProject": "Select Project",
     "searchTextForExistingProjects": "Search"

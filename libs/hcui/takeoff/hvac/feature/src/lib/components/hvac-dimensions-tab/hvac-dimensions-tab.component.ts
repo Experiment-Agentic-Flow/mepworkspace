@@ -3,11 +3,14 @@ import { TakeoffHvacFeatureStateServiceInterface } from '../../application-servi
 import { filter, map, startWith } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { FormArray, FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
+import { FormlyFieldConfig } from '@ngx-formly/core';
+import { FieldsService } from '../../services/fields.service';
 
 @Component({
   selector: 'mep-hvac-dimensions-tab',
   templateUrl: './hvac-dimensions-tab.component.html',
   styleUrls: ['./hvac-dimensions-tab.component.scss'],
+  providers: [FieldsService]
 })
 export class HvacDimensionsTabComponent implements OnInit{
   @Input() isRequired = false;
@@ -19,9 +22,11 @@ export class HvacDimensionsTabComponent implements OnInit{
   errors$: Observable<string[]>;
 
   isDynamicFormsEnabled$: Observable<boolean>;
-
-  constructor(private stateService: TakeoffHvacFeatureStateServiceInterface, private formBuilder: FormBuilder ) { 
+  dynamicFormfields: FormlyFieldConfig[];
+  
+  constructor(private stateService: TakeoffHvacFeatureStateServiceInterface, private formBuilder: FormBuilder, private fieldsService: FieldsService ) { 
     this.isDynamicFormsEnabled$ = this.stateService.featureHvacDynamicForms$;
+    this.dynamicFormfields = this.fieldsService.getFields();
   }
 
   ngOnInit(): void {

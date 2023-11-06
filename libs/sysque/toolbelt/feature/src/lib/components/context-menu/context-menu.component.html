@@ -1,0 +1,8 @@
+<div class="context-menu" *ngIf="isContextMenuVisible">
+    <ul>
+      <li><button (click)="addSystem()">Create System</button></li>
+      <li><button [disabled]="system === ''" (click)="editSystem()">Rename System</button></li>
+      <li><button [disabled]="system === ''" (click)="removeSystem()">Remove System</button></li>
+    </ul>
+  </div>
+  

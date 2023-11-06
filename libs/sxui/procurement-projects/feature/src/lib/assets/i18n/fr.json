@@ -24,6 +24,7 @@
       "bomDescription": "Description de la liste BOM",
       "sourceType": "Type source",
       "createDate": "Créé le",
+      "dateCreated": "Date Created",
       "createdBy": "Créé par",
       "lastUpdatedDate": "Dernière mise à jour",
       "noData": "Pas de données",
@@ -39,7 +40,8 @@
       "cancel": "Cancel",
       "yesDelete": "Yes, Delete",
       "close": "Close",
-      "showAll": "Show all"
+      "showAll": "Show all",
+      "projectName": "Project Name"
     },
     "bomGrid": {
       "manufacturer": "Fabricant",

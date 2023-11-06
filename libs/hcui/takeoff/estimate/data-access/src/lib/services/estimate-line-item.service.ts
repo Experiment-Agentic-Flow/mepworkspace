@@ -81,14 +81,6 @@ export class EstimateLineItemService {
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
-  getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
-    return this.httpClient.get<EstimateLineItem[]>(
-      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/records/get-assembly-contents` +
-        `?estimateId=${estimateId}` +
-        `&assemblyLineItemId=${assemblyLineItemId}`
-    );
-  }
-
   duplicateAssembly(assembly: EstimateLineItem, isDuplicate: boolean) {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;

@@ -37,7 +37,7 @@ namespace liveCount_e2e.Helper
     {
       LaunchDebugToolsAndSetDrawMode(takeoffMode);
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
-      _actionsHelper.PressDisconnectedShortcutKey();
+      _canvasKeyboardShortcutsHelper.DisconnectedDefaultKeyboardShortcut();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
     }
 

@@ -22,15 +22,12 @@ import {
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { AssemblyTakeoffAction } from '../..';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import * as TakeoffMeasureAction from '../../../../../core/data-access/src/lib/+state/takeoff-measure/takeoff-measure.actions';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
-  let mockEstimateLineItemService;
 
   beforeEach(() => {
     actions$ = new Subject();
@@ -42,15 +39,12 @@ describe('AssemblyTakeoffEffects', () => {
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
-    });
-
-    let initialState = {} as any;
-
-    mockEstimateLineItemService = MockService(EstimateLineItemService, {
       getAssemblyContents: (estimateId, assemblyLineItemId) => {
         return of([{}] as EstimateLineItem[]);
       },
     });
+
+    let initialState = {} as any;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -58,7 +52,6 @@ describe('AssemblyTakeoffEffects', () => {
         AssemblyTakeoffEffects,
         { provide: AssemblyTakeoffDataAccessStateServiceInterface, useFactory: () => mockStateService },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
-        { provide: EstimateLineItemService, useFactory: () => mockEstimateLineItemService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
@@ -374,7 +367,7 @@ describe('AssemblyTakeoffEffects', () => {
     }));
 
     it('should return an error when getAssemblyContents fails', fakeAsync(() => {
-      spyOn(mockEstimateLineItemService, 'getAssemblyContents').and.returnValue(
+      spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(
         throwError('an error happened')
       );
 

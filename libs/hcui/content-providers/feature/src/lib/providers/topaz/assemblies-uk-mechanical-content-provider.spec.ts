@@ -3,7 +3,7 @@ import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspac
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { AssembliesUKMechanicalContentProvider } from './assemblies-uk-mechanical-content-provider';
 import {
   AssemblySearchAdapter,
@@ -15,7 +15,7 @@ import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/c
 describe('AssembliesUKMechanicalContentProvider', () => {
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
       translate(item) {
         return item;
       },
