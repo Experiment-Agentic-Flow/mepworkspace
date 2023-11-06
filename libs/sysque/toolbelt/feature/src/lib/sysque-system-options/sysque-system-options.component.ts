@@ -24,8 +24,8 @@ export class SysqueSystemOptionsComponent {
   isCreateButtonDisabled: boolean = true;
   alertMessage: string;
   alertType: string;
-  alertHeight = 385;
-  nonAlertHeight = 331;
+  alertHeight = 355;
+  nonAlertHeight = 301;
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;

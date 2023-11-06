@@ -36,48 +36,48 @@ export class SysqueAlertComponent {
   }
 
   getClassType() {
-    switch (this.alertType) {
-      case AlertType.Success:
-        this.imagePath = 'assets/img/Success.png';
-        this.altText = 'success';
-        this.classList = "sysque-alert-content success msg-single";
-        break;
-      case AlertType.Error:
-        this.imagePath = 'assets/img/Error.png';
-        this.altText = 'error';
-        this.classList = "sysque-alert-content error msg-single";
-        break;
-      case AlertType.Warning:
-        this.imagePath = 'assets/img/warning.png';
-        this.altText = 'warning';
-        this.classList = "sysque-alert-content warning msg-single";
-        break;
-      case AlertType.Info:
-        this.imagePath = 'assets/img/Information.png';
-        this.altText = 'info';
-        this.classList = "sysque-alert-content info msg-single";
-        break;
-      case AlertType.SuccessNextLine:
-        this.imagePath = 'assets/img/Success.png';
-        this.altText = 'success';
-        this.classList = "sysque-alert-content success msg-multi";
-        break;
-      case AlertType.ErrorNextLine:
-        this.imagePath = 'assets/img/Error.png';
-        this.altText = 'error';
-        this.classList = "sysque-alert-content error msg-multi";
-        break;
-      case AlertType.WarningNextLine:
-        this.imagePath = 'assets/img/warning.png';
-        this.altText = 'warning';
-        this.classList = "sysque-alert-content warning msg-multi";
-        break;
-      case AlertType.InfoNextLine:
-        this.imagePath = 'assets/img/Information.png';
-        this.altText = 'info';
-        this.classList = "sysque-alert-content info msg-multi";
-        break;
-    }
+    const alertTypeToClassMap = {
+      [AlertType.Success]: 'success msg-single',
+      [AlertType.Error]: 'error msg-single',
+      [AlertType.Warning]: 'warning msg-single',
+      [AlertType.Info]: 'info msg-single',
+      [AlertType.SuccessNextLine]: 'success msg-multi',
+      [AlertType.ErrorNextLine]: 'error msg-multi',
+      [AlertType.WarningNextLine]: 'warning msg-multi',
+      [AlertType.InfoNextLine]: 'info msg-multi',
+    };
+
+    const alertImageToClassMap = {
+      [AlertType.Success]: 'assets/img/Success.png',
+      [AlertType.Error]: 'assets/img/Error.png',
+      [AlertType.Warning]: 'assets/img/warning.png',
+      [AlertType.Info]: 'assets/img/Information.png',
+      [AlertType.SuccessNextLine]: 'assets/img/Success.png',
+      [AlertType.ErrorNextLine]: 'assets/img/Error.png',
+      [AlertType.WarningNextLine]: 'assets/img/warning.png',
+      [AlertType.InfoNextLine]: 'assets/img/Information.png'
+    };
+
+    const alertAltToClassMap = {
+      [AlertType.Success]: 'success',
+      [AlertType.Error]: 'error',
+      [AlertType.Warning]: 'warning',
+      [AlertType.Info]: 'info',
+      [AlertType.SuccessNextLine]: 'success',
+      [AlertType.ErrorNextLine]: 'error',
+      [AlertType.WarningNextLine]: 'warning',
+      [AlertType.InfoNextLine]: 'info'
+    };
+
+
+    const classList = alertTypeToClassMap[this.alertType];
+    const imageList = alertImageToClassMap[this.alertType];
+    const altList = alertAltToClassMap[this.alertType];
+
+    this.imagePath = imageList;
+    this.altText = altList;
+    this.classList = `sysque-alert-content ${classList}`;
+
     return this.classList;
   }
 }
