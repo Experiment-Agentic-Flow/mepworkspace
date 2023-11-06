@@ -94,10 +94,9 @@ export class AssemblyMapperService {
       quantity: assemblyItem.totalQuantity,
       sizeString: assemblyItem.size,
       unitPrice: assemblyItem.unitPrice,
-      
     };
 
-    return lineItem
+    return lineItem;
   };
 
 
