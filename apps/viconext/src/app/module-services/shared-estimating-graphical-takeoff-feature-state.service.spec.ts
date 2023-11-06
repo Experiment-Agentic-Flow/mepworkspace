@@ -194,11 +194,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(service.getDrawingOverlays(<any>{})).toBeUndefined();
   });
 
-  it('loadAllScales should return all scales', () => {
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    expect(service.loadAllScales().length).toBe(20);
-  });
-
   describe('saveDrawingOverlay', () => {
     it('should call saveDrawingOverlay from DrawingsFacade', () => {
       const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;

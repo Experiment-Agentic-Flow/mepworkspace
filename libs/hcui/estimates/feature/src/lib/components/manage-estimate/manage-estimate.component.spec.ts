@@ -1382,6 +1382,11 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
         fixture.detectChanges();
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.setDefaultValues();
 
         component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
@@ -1412,6 +1417,13 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
 
         fixture.detectChanges();
+
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.setDefaultValues();
+
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.estimateViewModel.name = 'EstimatorName';
         component.currentStatus = { type: 'draft', name: 'Draft' };
@@ -1432,6 +1444,13 @@ describe('ManageEstimateComponent', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
+
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.setDefaultValues();
+
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         spyOn(component, 'mapFormFieldsToViewModel');
         spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
@@ -1478,6 +1497,12 @@ describe('ManageEstimateComponent', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.setDefaultValues();
+        
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = true;

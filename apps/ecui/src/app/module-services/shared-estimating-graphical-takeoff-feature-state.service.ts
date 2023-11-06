@@ -33,7 +33,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allDrawings$ = this.drawingsFacade.allDrawings$;
   currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
-  allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = this.licenseFacade.featureDevAutoRenameDrawing$;
   canBranchLengthTakeoff$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -95,7 +94,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  isPrimaryDrawingWindowDetachable$ = of(false);
 
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = (drawingOverlayId: string) => {
@@ -104,7 +102,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   getDrawingOverlays = (estimateId: string) => {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   };
-  loadAllScales = () => this.drawingsFacade.loadAllScales();
   replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
   updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
