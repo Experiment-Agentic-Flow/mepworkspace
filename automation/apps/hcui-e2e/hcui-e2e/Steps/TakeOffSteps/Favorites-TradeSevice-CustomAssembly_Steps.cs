@@ -22,6 +22,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private string quantity = "  10  ";
 
     private EstimateLineItemData count_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
+    private EstimateLineItemData lncAssembly02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[5];
     private EstimateLineItemData length_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
     private EstimateLineItemData length_Assembly_02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
     private EstimateLineItemData lncAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
@@ -60,7 +61,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _customAssemblyHelper.AddFavoriteToCustomAssembly();
 
-      _contentSearchHelper.TakeoffCustomAssembly(count_Assembly, quantity, true);
+      _contentSearchHelper.TakeoffCustomAssembly(lncAssembly02, quantity, true);
     }
 
     [When(@"the estimator choose to take off a Custom Length only assembly and length based Favorites item")]
