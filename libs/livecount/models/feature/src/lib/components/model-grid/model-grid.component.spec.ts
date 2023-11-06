@@ -485,10 +485,18 @@ describe('ModelGridComponent', () => {
     createComponent();
     expect(toastService.error).toHaveBeenCalledWith('en.modelsFeature.newModelList.addModelTakeoffItemsFailed');
   });
-  it('should set isSpinnerVisible to false', () => {
+
+  it('should show spinner when 3D takeoff is in progress', () => {
+    const mockModel3DTakeoffItemsAdding = true;
+    modelsFacade.model3DTakeoffItemsAdding$ = of(mockModel3DTakeoffItemsAdding);
+    createComponent();
+    component.isSpinnerVisible$.subscribe((visible) => expect(visible).toBeTruthy());
+  });
+
+  it('should stop spinner when 3D takeoff completed', () => {
     const mockModel3DTakeoffItemsAdding = false;
     modelsFacade.model3DTakeoffItemsAdding$ = of(mockModel3DTakeoffItemsAdding);
     createComponent();
-    expect(component.isSpinnerVisible).toBeFalse();
+    component.isSpinnerVisible$.subscribe((visible) => expect(visible).toBeFalsy());
   });
 });

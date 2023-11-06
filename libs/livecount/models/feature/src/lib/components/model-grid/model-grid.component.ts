@@ -7,7 +7,7 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -28,6 +28,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   isAddModelsModalVisible = false;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject();
+  isSpinnerVisible$: Observable<boolean> = of(false);
   constructor(
     private newModelListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
@@ -40,6 +41,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.isSpinnerVisible$ = this.modelsFacade.model3DTakeoffItemsAdding$;
     this.modelsFacade.models$.subscribe((models) => {
       this.models = models.map((model) => {
         model = { ...model };
