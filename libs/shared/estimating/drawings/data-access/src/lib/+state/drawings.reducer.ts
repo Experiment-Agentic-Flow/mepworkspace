@@ -1,4 +1,4 @@
-import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ConversionResult,
   Drawing,
@@ -18,14 +18,10 @@ export interface DrawingsState {
   previousSelectedIds: string[];
   nextSelectedIds: string[];
   scales: Scale[];
-  uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
   selectedDrawingScaleId?: string; // selected drawing scale
   calibratedDrawingScale?: Scale;
-  selectedUoMId?: string;
   loaded: boolean; // has the Drawings list been loaded
-  scalesLoaded: boolean;
-  uomsLoaded: boolean;
   error?: any; // last none error (if any)
   busy?: boolean;
 
@@ -52,9 +48,6 @@ export const initialState: DrawingsState = {
   nextSelectedIds: [],
   loaded: false,
   scales: [],
-  uoms: [],
-  scalesLoaded: false,
-  uomsLoaded: false,
   selectedDrawingScaleId: null,
 
   // Conversion Serverless
@@ -449,28 +442,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.DrawingScalesLoaded: {
-      state = {
-        ...state,
-        scales: action.payload,
-        scalesLoaded: true,
-      };
-      break;
-    }
-    case DrawingsActionTypes.SelectDrawingScale: {
-      state = {
-        ...state,
-        selectedDrawingScaleId: action.scaleId,
-      };
-      break;
-    }
-    case DrawingsActionTypes.SetCalibratedDrawingScale: {
-      state = {
-        ...state,
-        calibratedDrawingScale: action.calibratedScale,
-      };
-      break;
-    }
+
     case DrawingsActionTypes.CalibratedScaleSaved: {
       const oldScales = state.scales.filter((d) => d.drawingId !== state.selectedId);
       const newScalesList = [...oldScales, action.calibratedScale];
@@ -491,14 +463,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: setProperties(state.drawingsList, changes),
-      };
-      break;
-    }
-    case DrawingsActionTypes.UnitsOfMeasurementLoaded: {
-      state = {
-        ...state,
-        uoms: action.payload,
-        scalesLoaded: true,
       };
       break;
     }

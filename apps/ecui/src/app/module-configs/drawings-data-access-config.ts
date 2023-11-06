@@ -5,7 +5,6 @@ export const drawingsConfig: DrawingsDataAccessConfig = {
   production: environment.production,
   drawingsURI: environment.drawingsURI,
   drawingsConvertServerlessURI: environment.drawingConvertServerlessURI,
-  drawingScalesURI: environment.drawingScalesURI,
   azureSignalRConnectionInfoURI: environment.azureSignalRConnectionInfoURI,
   annotationsURI: environment.annotationsURI,
   trimbleConversionURI: environment.trimbleConversionURI,
