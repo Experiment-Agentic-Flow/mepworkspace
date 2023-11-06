@@ -20,7 +20,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private ContentSearchHelper _contentSearchHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
-    private EstimateLineItemData AssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[29];
+    private EstimateLineItemData AssemblyLibraryContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[29];
 
     public AssemblyLibrary_Takeoff_Steps(ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, AssertHelper assertHelper, ScenarioContext scenarioContext)
     {
@@ -40,14 +40,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator searches and takeoff an assembly library")]
     public void WhenTheEstimatorSearchesAndTakeoffAnAssemblyLibrary()
     {
-      _contentSearchHelper.SearchForAssembly(AssemblyContent.Source, AssemblyContent.SearchString);
-      _contentSearchHelper.TakeoffContent(AssemblyContent, AssemblyContent.Quantity, true);
+      _contentSearchHelper.SearchForAssembly(AssemblyLibraryContent.Source, AssemblyLibraryContent.SearchString);
+      _contentSearchHelper.TakeoffContent(AssemblyLibraryContent, AssemblyLibraryContent.Quantity, true);
     }
 
     [Then(@"the assembly library is displayed in the audit trail")]
     public void ThenTheAssemblyLibraryIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, AssemblyContent, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, AssemblyLibraryContent, 0);
       _commonHelper.CommonStepsAfterTakeoffAssemblyLibrary();
     }
   }
