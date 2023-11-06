@@ -6,50 +6,70 @@ import { Project } from "../models/project.models";
 @Injectable({
     providedIn: 'root'
 })
-export class CreateEventService{
+export class CreateEventService {
 
-constructor(private httpClient: HttpClient, @Inject(ControlPanelDataAccessConfig) private env: ControlPanelDataAccessConfig) {}
+    constructor(private httpClient: HttpClient, @Inject(ControlPanelDataAccessConfig) private env: ControlPanelDataAccessConfig) { }
 
-deleteComponent(projectId: string, componentId: string) : Observable<any>{
-    let url = `${this.env.createEvent_URI}/DeleteComponent`;
-    return this.httpClient.post(url, {
-        ProjectId: projectId,
-        ComponentId: componentId
-    }, { responseType: 'text'});
-}
-
-addComponent(projectId: string, componentType: string) : Observable<any>{
-    let componentEnd = "";
-    let body = {};
-    switch(componentType){
-        case "Supply":{
-            componentEnd = "AddSupplyToProject";
-            body = {
-                "ProjectId": projectId,
-                "Name": "New Supply",
-                "Phase": 4,
-            };
-            break;
-        }
-        case "Cable":{
-            componentEnd = "AddCableToProject";
-            body = {
-                "ProjectId": projectId,
-                "Name": "New Cable",
-                "Phase": 4,
-                "CableType": {
-                    "Id": 406786912
-                }
-            };
-            break;
-        }
-        default:{
-            throw new Error(`Unrecognised component type ${componentType}`);
-        }
-
+    deleteComponent(projectId: string, componentId: string): Observable<any> {
+        let url = `${this.env.createEvent_URI}/DeleteComponent`;
+        return this.httpClient.post(url, {
+            ProjectId: projectId,
+            ComponentId: componentId
+        }, { responseType: 'text' });
     }
-    let url = `${this.env.createEvent_URI}/${componentEnd}`;
-    return this.httpClient.post(url, body, { responseType: 'text'});
-}
 
+    addComponent(projectId: string, componentType: string): Observable<any> {
+        let componentEnd = "";
+        let body = {};
+        switch (componentType) {
+            case "Supply": {
+                componentEnd = "AddSupplyToProject";
+                body = {
+                    "ProjectId": projectId,
+                    "Name": "New Supply",
+                    "Phase": 4,
+                };
+                break;
+            }
+            case "Cable": {
+                componentEnd = "AddCableToProject";
+                body = {
+                    "ProjectId": projectId,
+                    "Name": "New Cable",
+                    "Phase": 4,
+                    "CableType": {
+                        "Id": 406786912
+                    }
+                };
+                break;
+            }
+            case "Load": {
+                componentEnd = "AddLoadToProject";
+                body = {
+                    "ProjectId": projectId,
+                    "Name": "New Load",
+                    "Phase": 4,
+                    "discriminator": "Load",
+                    "description": "Load - 1_Desc_New",
+                    "hasNeutral": false,
+                    "loadType": null,
+                    "disconnection": null,
+                    "diversity": null,
+                    "voltageDrop": null,
+                    "loading": {
+                        "current": 10,
+                        "powerFactor": 1,
+                        "thirdHarmonic": 0
+                    }
+                };
+                break;
+            }
+            default: {
+                throw new Error(`Unrecognised component type ${componentType}`);
+            }
+
+        }
+        let url = `${this.env.createEvent_URI}/${componentEnd}`;
+        return this.httpClient.post(url, body, { responseType: 'text' });
+    }
 }
