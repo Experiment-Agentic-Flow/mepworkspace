@@ -71,6 +71,7 @@ namespace hcui_e2e.Helpers.Common
     private TakeoffOptionsPage _takeoffOptionsPage;
     private WaitHelper _waitHelper;
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
+    private UserSettingsHelper _userSettingsHelper;
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
 
     public CommonHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
@@ -84,7 +85,7 @@ namespace hcui_e2e.Helpers.Common
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
-      Spinners spinners, WaitHelper waitHelper)
+      Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper)
     {
       _auditTrailPage = auditTrailPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -107,6 +108,7 @@ namespace hcui_e2e.Helpers.Common
       _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
       _waitHelper = waitHelper;
+      _userSettingsHelper = userSettingsHelper;
     }
 
     public void CommonStepsTillTakeOffWithDrawings()
@@ -124,6 +126,16 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+
+    public void CommonStepsTillMCAATakeOffWithoutDrawings()
+    {
+      _userSettingsHelper.UpdateMCAAToken();
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateMechanicalMCAAEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
