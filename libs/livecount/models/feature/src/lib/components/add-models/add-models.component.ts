@@ -67,7 +67,7 @@ export class AddModelsComponent {
     private readonly stateService: StateService,
     private readonly modelsFacade: ModelsFacade,
     private readonly modelsService: ModelsService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newModelList.modelName`);
 
@@ -95,7 +95,7 @@ export class AddModelsComponent {
   cancelAddModelsModal() {
     this.close.emit();
   }
-  
+
   addModels() {
     this.close.emit();
 

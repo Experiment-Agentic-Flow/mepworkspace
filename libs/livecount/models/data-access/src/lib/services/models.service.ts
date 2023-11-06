@@ -160,7 +160,7 @@ export class ModelsService {
     let model3DInput: add3DModelTakeoffItemsInput = {
       instanceId: model3D.id,
       referenceId: model3D.connectFileId,
-      modelVersionId: model3D.versionId ,
+      modelVersionId: model3D.versionId,
       estimateId: model3D.estimateId,
       fileName: model3D.name,
     };
