@@ -1,7 +1,7 @@
 import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { ItemDescriptionCellTemplateComponent } from './item-description-cell-template.component';
 import { Component } from '@angular/core';
-import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { AlternateDialogComponent } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
@@ -27,7 +27,7 @@ describe('ItemDescriptionCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule],
+        imports: [DxDataGridModule, DxTemplateModule, DxTooltipModule, TranslocoTestingModule],
         declarations: [WrapperComponent, ItemDescriptionCellTemplateComponent, MockComponent(AlternateDialogComponent)],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -79,39 +79,5 @@ describe('ItemDescriptionCellTemplateComponent', () => {
     const alternateImg = cellTemplate.querySelector('#alternateIcon') as HTMLImageElement;
 
     expect(alternateImg).toBe(null);
-  }));
-
-  it('should display alternate dialog on mouseEnter', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.detectChanges();
-
-    tick(100);
-
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    const alternateImg = cellTemplate.querySelector('#alternateIcon') as HTMLImageElement;
-
-    alternateImg.dispatchEvent(new Event('mouseenter'));
-    fixture.detectChanges();
-
-    const alternateDialog = cellTemplate.querySelector('#alternateDialog') as HTMLImageElement;
-
-    expect(alternateDialog).not.toBe(null);
-  }));
-
-  it('should hidden alternate dialog on mouseLeave', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.detectChanges();
-
-    tick(100);
-
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    const alternateImg = cellTemplate.querySelector('#alternateIcon') as HTMLImageElement;
-
-    alternateImg.dispatchEvent(new Event('mouseleave'));
-    fixture.detectChanges();
-
-    const alternateDialog = cellTemplate.querySelector('#alternateDialog') as HTMLImageElement;
-
-    expect(alternateDialog).toBe(null);
   }));
 });
