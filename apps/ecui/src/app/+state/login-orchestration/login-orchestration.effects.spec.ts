@@ -221,7 +221,8 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it('should setup the gain sight with customer details and set the first name and last name with values from the token claims', () => {
+    it(`should setup the gain sight with customer details and set the first name and last name with null since the
+      token claims family_name and given_name are null`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -236,8 +237,6 @@ describe('LoginOrchestrationEffects', () => {
       const tokenValue = {
         family_name: null,
         given_name: null,
-        'http://wso2.org/claims/firstname': 'test',
-        'http://wso2.org/claims/lastname': 'test2',
       };
       const tokenParserService = TestBed.inject(TokenParserService);
       spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
@@ -247,8 +246,8 @@ describe('LoginOrchestrationEffects', () => {
       subject.sendGainSightInfo$.subscribe(() => {
         expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
           jasmine.objectContaining({
-            firstName: 'test',
-            lastName: 'test2',
+            firstName: null,
+            lastName: null,
             id: 'uuid',
             email: 'email',
             subscriptionId: 'productSku',

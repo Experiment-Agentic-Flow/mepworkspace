@@ -7,7 +7,7 @@
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-drawing-tab>
-  <mep-detach-primary-drawing-button [activeDrawing]="activeDrawing"></mep-detach-primary-drawing-button>
+  <router-outlet name="mep-split-primary-drawing" ></router-outlet>
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
   <mep-main-graphical-takeoff-toolbar

@@ -24,8 +24,10 @@ export class TakeoffToolbarComponent {
   @Input() showAssembliesTakeoff = false;
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
+  @Input() allowCombinePrimaryDrawing = false;
 
   private _activeToolbarItem: ToolbarOptions;
+
   get activeToolbarItem() {
     return this._activeToolbarItem;
   }

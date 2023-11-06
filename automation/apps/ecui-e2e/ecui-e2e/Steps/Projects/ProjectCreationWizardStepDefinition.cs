@@ -89,7 +89,7 @@ namespace ecui_e2e.Steps.Projects
     {
       Assert.Equal(_scenarioContext["projectName"], _breadcrumbsPage.GetTextFrom1stBreadcrumb());
     }
-    
+
     [Given(@"an project image ""([^""]*)"" was uploaded")]
     public void GivenAnProjectImageWasUploaded(string filePath)
     {
@@ -187,10 +187,10 @@ namespace ecui_e2e.Steps.Projects
       _projectCreationWizardPage.ClickProjectSettingsIcon();
       _spinnerContainerPage.WaitForSpinnerToBeVisible();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _projectExpected.Name = _projectCreationWizardPage.name.GetAttribute("title");
-      _projectExpected.Code = _projectCreationWizardPage.code.Text;
-      _projectExpected.Owner = _projectCreationWizardPage.owner.Text;
-      _projectExpected.ProjectType = _projectCreationWizardPage.type.Text;
+      _projectExpected.Name = _projectCreationWizardPage.GetProjectNameSettingsPanel();
+      _projectExpected.Code = _projectCreationWizardPage.GetProjectCodeSettingsPanel();
+      _projectExpected.Owner = _projectCreationWizardPage.GetProjectOwnerNameSettingsPanel();
+      _projectExpected.ProjectType = _projectCreationWizardPage.GetProjectTypeSettingsPanel();
       _projectExpected.Unit = _unitsComboBoxPage.GetUnitByIndex(0);
       _projectExpected.Location = _projectCreationWizardPage.GetProjectLocation();
       _projectExpected.Architect = _projectCreationWizardPage.GetProjectArchitect();

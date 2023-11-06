@@ -223,7 +223,7 @@ describe('ProjectsEffects', () => {
       actions$.next(SxuiProjectsActions.loadBoms({projectId: 'id', pageNumber: 1, pageSize: 1}));
 
       expect(service.getBoms).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SxuiProjectsActions.loadBomsSuccess({ response: mockBoms }));
+      expect(result).toEqual(SxuiProjectsActions.loadBomsSuccess({ boms: mockBoms }));
     });
 
     it('should dispatch loadBomsFailure action when error is thrown from getBomList() on the service ', () => {

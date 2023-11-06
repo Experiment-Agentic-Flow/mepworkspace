@@ -6,15 +6,15 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from './manage-estimate.component';
@@ -75,7 +75,7 @@ describe('ManageEstimateComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective)],
+      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent) ],
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
       providers: [
         {
@@ -1079,7 +1079,9 @@ describe('ManageEstimateComponent', () => {
           .withArgs('mepEstimates.selectProject' as any)
           .and.returnValue('Select project' as any)
           .withArgs('mepEstimates.createNewProject' as any)
-          .and.returnValue('Create project' as any);
+          .and.returnValue('Create project' as any)
+          .withArgs('mepEstimates.estimates.doNotCopy' as any)
+          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
 
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -1142,7 +1144,9 @@ describe('ManageEstimateComponent', () => {
           .withArgs('mepEstimates.selectProject' as any)
           .and.returnValue('Select project' as any)
           .withArgs('mepEstimates.createNewProject' as any)
-          .and.returnValue('Create project' as any);
+          .and.returnValue('Create project' as any)
+          .withArgs('mepEstimates.estimates.doNotCopy' as any)
+          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -1216,7 +1220,9 @@ describe('ManageEstimateComponent', () => {
             .withArgs('mepEstimates.selectProject' as any)
             .and.returnValue('Select project' as any)
             .withArgs('mepEstimates.createNewProject' as any)
-            .and.returnValue('Create project' as any);
+            .and.returnValue('Create project' as any)
+            .withArgs('mepEstimates.estimates.doNotCopy' as any)
+            .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
           const translateSpy = spyOn(translateService, 'translate').and.returnValue(
             <any>testData.expectedContentLanguage.name
           );
@@ -1265,7 +1271,9 @@ describe('ManageEstimateComponent', () => {
             .withArgs('mepEstimates.selectProject' as any)
             .and.returnValue('Select project' as any)
             .withArgs('mepEstimates.createNewProject' as any)
-            .and.returnValue('Create project' as any);
+            .and.returnValue('Create project' as any)
+            .withArgs('mepEstimates.estimates.doNotCopy' as any)
+            .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
@@ -1374,6 +1382,11 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
         fixture.detectChanges();
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.setDefaultValues();
 
         component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
@@ -1404,6 +1417,13 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
 
         fixture.detectChanges();
+
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.setDefaultValues();
+
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.estimateViewModel.name = 'EstimatorName';
         component.currentStatus = { type: 'draft', name: 'Draft' };
@@ -1424,6 +1444,13 @@ describe('ManageEstimateComponent', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
+
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.setDefaultValues();
+
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         spyOn(component, 'mapFormFieldsToViewModel');
         spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
@@ -1470,6 +1497,12 @@ describe('ManageEstimateComponent', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.setDefaultValues();
+        
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = true;
@@ -2079,6 +2112,7 @@ describe('ManageEstimateComponent', () => {
         contentLanguageSelector: '',
         projectSelector: null,
         industry: null,
+        estimateSelector: null,
       });
 
       fixture.detectChanges();
@@ -2104,6 +2138,7 @@ describe('ManageEstimateComponent', () => {
         contentLanguageSelector: '',
         projectSelector: null,
         industry: null,
+        estimateSelector: null,
       });
 
       fixture.detectChanges();
@@ -2695,7 +2730,9 @@ describe('ManageEstimateComponent', () => {
       const translateService = TestBed.inject(TranslocoService);
       spyOn(translateService, 'translateObject')
         .withArgs('mepEstimates.createNewProject' as any)
-        .and.returnValue({ createProject: 'CreateProject' } as any);
+        .and.returnValue({ createProject: 'CreateProject' } as any)
+        .withArgs('mepEstimates.estimates.doNotCopy' as any)
+        .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
       const translateSpy = spyOn(translateService, 'translate')
         .withArgs('mepEstimates.estimates.mcaaLaborTranslationKey')
         .and.returnValue(expectedTranslation);
@@ -2714,7 +2751,9 @@ describe('ManageEstimateComponent', () => {
       const translateService = TestBed.inject(TranslocoService);
       spyOn(translateService, 'translateObject')
         .withArgs('mepEstimates.createNewProject' as any)
-        .and.returnValue({ createProject: 'CreateProject' } as any);
+        .and.returnValue({ createProject: 'CreateProject' } as any)
+        .withArgs('mepEstimates.estimates.doNotCopy' as any)
+        .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
       const translateSpy = spyOn(translateService, 'translate')
         .withArgs('mepEstimates.estimates.trimbleLaborTranslationKey')
         .and.returnValue(expectedTranslation);
@@ -2902,5 +2941,77 @@ describe('ManageEstimateComponent', () => {
       expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
       expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
     });
+  });
+
+  it('should set doNotCopyFromEstimateOption', () => {
+    const translateService = TestBed.inject(TranslocoService);
+    spyOn(translateService, 'translateObject')
+      .withArgs('mepEstimates.status' as any)
+      .and.returnValue({ won: 'Won' } as any)
+      .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
+      .and.returnValue({ DECH: 'German (Switzerland)' } as any)
+      .withArgs('mepEstimates.selectProject' as any)
+      .and.returnValue('Select project' as any)
+      .withArgs('mepEstimates.createNewProject' as any)
+      .and.returnValue('Create project' as any)
+      .withArgs('mepEstimates.estimates.doNotCopy' as any)
+      .and.returnValue('Do not copy from Estimate' as any);
+
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect((<any>component.doNotCopyFromEstimateOption).name).toEqual('Do not copy from Estimate');
+  });
+
+  it('should set estimateSelector to doNotCopyFromEstimateOption when copyFromEstimate and featureDuplicateEstimate are enabled', () => {
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isCopyFromEstimateEnabled = true;
+    component.featureDuplicateEstimate = true;
+
+    component.setDefaultValues();
+
+    expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
+  });
+
+  using
+  .cases([true, false], [false, true])
+  .it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', (isCopyFromEstimateEnabled, featureDuplicateEstimate) => {
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isCopyFromEstimateEnabled = isCopyFromEstimateEnabled;
+    component.featureDuplicateEstimate = featureDuplicateEstimate;
+
+    component.setDefaultValues();
+
+    expect(component.selectedEstimateForCopy).toBe(undefined);
+  });
+
+  it('should set selectedEstimateForCopy to the selected value on onEstimateSelectionChanged', () => {
+    const selectedEstimateForCopy = {
+      id: 'testId',
+      name: 'estimateName',
+    } as Estimate;
+
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onEstimateSelectionChanged(selectedEstimateForCopy);
+
+    expect(component.selectedEstimateForCopy).toEqual(selectedEstimateForCopy);
+  });
+
+  it('should set selectedEstimateForCopy with the doNotCopyFromEstimateOption when it is selected', () => {
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onDoNotCopyFromEstimateOptionClicked();
+
+    expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
   });
 });

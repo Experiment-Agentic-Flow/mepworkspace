@@ -8,6 +8,8 @@ import {
   InitializeSystemDefSuccess,
   InitializeToolbeltAccordionGroups,
   InitializeToolbeltAccordionGroupsSuccess,
+  sendClosePopupAction,
+  sendClosePopupActionSuccess,
   sendPopupRoutingAction,
   sendPopupRoutingActionSuccess,
 } from './toolbelt.actions';
@@ -61,4 +63,16 @@ export class ToolbeltEffects {
           )
         );
       });
+
+
+      SendClosePopupAction$ = createEffect(() => {
+        return this.actions$.pipe(
+          ofType(sendClosePopupAction),
+          concatMap((action) =>
+            this.backendService
+              .sendClosePopupAction()
+              .pipe(map((data) => data && sendClosePopupActionSuccess({response: data})))
+              )
+            );
+          });
 }

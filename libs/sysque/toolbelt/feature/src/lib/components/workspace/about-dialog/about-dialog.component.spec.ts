@@ -45,8 +45,6 @@ describe('AboutDialogComponent', () => {
     component.data = new AboutInfo();
     component.data.companyName = "test"
     component.data.copyrights = "test"
-    component.data.useremail = "test"
-    component.data.version = "test"
     fixture.detectChanges();
   });
 
