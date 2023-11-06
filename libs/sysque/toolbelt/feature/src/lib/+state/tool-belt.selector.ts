@@ -14,6 +14,8 @@ export const selectSysquePopup= createSelector(selectElectricalToolBeltState, (s
 
 export const selectAddFittingMode= createSelector(selectElectricalToolBeltState, (state) => state.addFittingMode);
 
+export const selectManageMode = createSelector(selectElectricalToolBeltState, (state) => state.manageMode);
+
 export const selectShowAddFittingResultPanel= createSelector(selectElectricalToolBeltState, (state) => state.showAddFittingResultPanel);
 
 

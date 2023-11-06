@@ -8,8 +8,11 @@ import {
   InitializeSystemDef,
   sendClosePopupAction,
   setAddFittingModeAction,
+  setManageModeAction,
   showAddFittingResultPanelAction,
 } from '../../+state/toolbelt.actions';
+import { Observable } from 'rxjs';
+import { selectManageMode } from '../../+state/tool-belt.selector';
 
 @Component({
   selector: 'add-fitting-popup',
@@ -28,16 +31,27 @@ export class AddFittingPopupComponent implements OnInit {
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
+  isManageMode$: Observable<boolean>;
   id: string = '';
   addFittingMode = true;
+  isManageMode = false;
   isApplyButtonDisabled: boolean = true;
 
   constructor(private store: Store) {}
   ngOnInit(): void {
     this.store.dispatch(InitializeSystemDef());
+    this.isManageMode$ = this.store.select(selectManageMode);
+    this.isManageMode$.subscribe((data) => {
+      this.isManageMode = data;
+    });
   }
 
   onDoneClick() {
-    this.store.dispatch(sendClosePopupAction());
+    if(this.isManageMode){
+      this.store.dispatch(setManageModeAction({mode: false}))
+    }else{
+      this.store.dispatch(sendClosePopupAction());
+    }
+    
   }
 }
