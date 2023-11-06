@@ -115,28 +115,6 @@ export class AssemblyMapperService {
   }
   
   private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem, assemblyCount: number, assemblyLength: number): AssemblyItem {
-    let totalQuantity = 0;
-
-    if (! item.assemblyItemFrequency) {
-      // fix up old items
-      let factor = 0;
-      let assemblyQuantity = 0;
-      totalQuantity = 0;
-      if (item.measureType === ItemMeasureType.Count) {
-        factor = item.quantity / assemblyCount;
-        assemblyQuantity = assemblyCount;
-      } else if (item.measureType === ItemMeasureType.Length) {
-        factor = item.quantity / assemblyLength;
-        assemblyQuantity = assemblyLength;
-      }
-
-      if (factor && assemblyQuantity) {
-        item.assemblyItemFrequency = 1;
-        item.quantity = factor;
-        totalQuantity = assemblyQuantity * factor;
-      }
-    }
-
     return {
       estimateLineItemId: item.id,
       assemblyItemId: Guid.create().toString(),
