@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { StateService } from '@hcworkspace/sxui/orders/feature';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Component({
   selector: 'mep-bom-cell-template',
@@ -48,7 +48,7 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
   ],
 })
 export class BomCellTemplateComponent {
-  constructor(private stateService: StateService, private router: Router) {}
+  constructor(private router: Router, private projectsFacade: SxuiProjectsFacade) {}
 
   public getProjectInfo(bom: BomModel) {
     let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
@@ -56,6 +56,6 @@ export class BomCellTemplateComponent {
 
     sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
 
-    this.stateService.selectProject(bom.projectId);
+    this.projectsFacade.selectProject(bom.projectId);
   }
 }

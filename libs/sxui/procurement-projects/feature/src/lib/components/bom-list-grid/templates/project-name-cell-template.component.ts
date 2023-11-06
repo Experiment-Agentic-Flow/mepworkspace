@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
-import { StateService } from "@hcworkspace/sxui/orders/feature";
+import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 
 @Component({
   selector: 'mep-project-name-cell-template',
@@ -45,9 +45,9 @@ import { StateService } from "@hcworkspace/sxui/orders/feature";
   ],
 })
 export class ProjectNameCellTemplateComponent {
-  constructor(private stateService: StateService) {}
+  constructor(private projectsFacade: SxuiProjectsFacade) {}
 
   public getProjectInfo(bom: BomModel) {
-    this.stateService.selectProject(bom.projectId);
+    this.projectsFacade.selectProject(bom.projectId);
   }
 }

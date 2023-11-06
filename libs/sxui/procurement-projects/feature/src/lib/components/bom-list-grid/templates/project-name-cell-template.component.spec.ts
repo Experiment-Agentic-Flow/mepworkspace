@@ -3,9 +3,10 @@ import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { ProjectNameCellTemplateComponent } from "./project-name-cell-template.component";
 import { DxDataGridModule, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
 import { RouterTestingModule } from "@angular/router/testing";
-import { StateService } from "@hcworkspace/sxui/orders/feature";
-import { MockService } from "ng-mocks";
 import { BomCellTemplateComponent } from "./bom-cell-template.component";
+import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
+import { ProjectsFacade } from "@hcworkspace/shared/platform/projects/data-access";
+import { EMPTY } from "rxjs";
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -27,9 +28,10 @@ class WrapperComponent {
   ];
 };
 
-const stateServiceStub = MockService(StateService, {
-  selectProject: () => {},
-});
+const projectsFacadeStub = <any>{
+  selectedProjectId$: EMPTY,
+  selectProject() {},
+};
 
 describe('ProjectNameCellTemplateComponent', () => {
   beforeEach(
@@ -40,7 +42,10 @@ describe('ProjectNameCellTemplateComponent', () => {
           DxTemplateModule,
           RouterTestingModule.withRoutes([{ path: 'projects/projectId', component: BomCellTemplateComponent }]),
         ],
-        providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+        providers: [
+          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        ],
         declarations: [ProjectNameCellTemplateComponent, DxTooltipComponent, WrapperComponent]
       }).compileComponents();
     })
@@ -90,9 +95,9 @@ describe('ProjectNameCellTemplateComponent', () => {
   }));
 
   it('should selectProject', fakeAsync(() => {
-    const stateService = TestBed.inject(StateService);
     const fixture = TestBed.createComponent(WrapperComponent);
-    spyOn(stateService, 'selectProject');
+    const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
+    spyOn(projectsFacade, 'selectProject');
     fixture.detectChanges();
     tick(100);
 
@@ -101,6 +106,6 @@ describe('ProjectNameCellTemplateComponent', () => {
 
     projectName.click();
 
-    expect(stateService.selectProject).toHaveBeenCalledWith('projectId');
+    expect(projectsFacade.selectProject).toHaveBeenCalledWith('projectId');
   }));
 });
