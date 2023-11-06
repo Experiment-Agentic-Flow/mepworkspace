@@ -121,3 +121,27 @@ Scenario: Cancel Takeoff a length based Trade Service item
 Examples:
   | regionIndustry |
   | USElec         |
+
+@contentSearch
+Scenario: Search and Takeoff NA Mech MCAA count based Trade Service item in full screen
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, MCAA estimate and clicks the takeoff without drawings button
+  When the estimator searches for NA Mech count based Trade Service
+  And the estimator takes off the NA Mech count based Trade Service content
+  Then the Audit Trail Grid contains the NA Mech count based Trade Service item
+
+Examples:
+  | regionIndustry |
+  | USMech         |
+
+@contentSearch
+Scenario: Search and Takeoff NA Mech MCAA length based Trade Service item in full screen
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, MCAA estimate and clicks the takeoff without drawings button
+  When the estimator searches for NA Mech length based Trade Service
+  And the estimator takes off the NA Mech length based Trade Service content
+  Then the Audit Trail Grid contains the NA Mech length based Trade Service item
+
+Examples:
+  | regionIndustry |
+  | USMech         |
