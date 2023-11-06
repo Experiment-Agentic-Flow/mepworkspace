@@ -1,53 +1,47 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angular/core';
 
 @Component({
   selector: 'mep-item-description-cell-template',
+  styleUrls: ['./item-description-cell-template.component.scss'],
   template: `
-  <div
-    *dxTemplate="let cell of 'itemDescriptionTemplate'"
-    [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-field]="cell.column.dataField"
-    class="item-description-cell"
-  >
-    <div *transloco="let t; read: 'distributorPricing'">
-      <div class="cell-container">
-        <img
-          id="alternateIcon"
-          *ngIf="cell.data.isAlternate"
-          [attr.data-test-field] = "alternateIcon"
-          src="assets/shared/images/alternate-item.svg"
-          (mouseenter)="onMouseEnter(cell)"
-          (mouseleave)="onMouseLeave(cell)"
-        />
+    <div
+      *dxTemplate="let cell of 'itemDescriptionTemplate'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+      class="item-description-cell"
+    >
+      <div class="cell-container" *transloco="let t; read: 'distributorPricing'">
+        <div class="tooltip-container" #alternateTooltip>
+          <img
+            id="alternateIcon"
+            *ngIf="cell.data.isAlternate"
+            [attr.data-test-field]="alternateIcon"
+            src="assets/shared/images/alternate-item.svg"
+          />
 
-        {{ cell.data.itemDescription }}
+          <dx-tooltip
+            [target]="alternateTooltip"
+            [showEvent]="'mouseenter'"
+            [hideEvent]="'mouseleave'"
+            width="auto"
+            height="138"
+            [wrapperAttr]="{
+              class: 'custom-tooltip'
+            }">
+            <mep-alternate-dialog
+              id="alternateDialog"
+              [title]="t('dialogTitle')"
+              [itemDetails]="cell.data">
+            </mep-alternate-dialog>
+          </dx-tooltip>
+        </div>
+
+        <div class="text-truncate">
+          {{ cell.data.itemDescription }}
+        </div>
       </div>
-
-      <mep-alternate-dialog
-        id="alternateDialog"
-        *ngIf="cell.data.dialogVisible"
-        [title]="t('dialogTitle')"
-        [itemDetails]="cell.data">
-      </mep-alternate-dialog>
     </div>
-  </div>
   `,
-   styles: [`
-    .cell-container {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      gap: 10px;
-    }
- `],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ItemDescriptionCellTemplateComponent {
-  onMouseEnter(cell: any): void {
-    cell.data.dialogVisible = true;
-  }
-
-  onMouseLeave(cell: any): void {
-    cell.data.dialogVisible = false;
-  }
- }
+export class ItemDescriptionCellTemplateComponent {}
