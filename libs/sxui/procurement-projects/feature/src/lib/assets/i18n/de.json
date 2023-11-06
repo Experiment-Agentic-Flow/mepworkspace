@@ -26,7 +26,7 @@
       "createDate": "Erstellt am",
       "dateCreated": "Date Created",
       "createdBy": "Erstellt von",
-      "lastUpdatedDate": "Zuletzt aktualisiert",
+      "lastUpdatedDate": "Date Last Updated",
       "noData": "Keine Daten",
       "dateFormat": "dd.MM.yyyy",
       "deleteBom": "Delete BOM?",
