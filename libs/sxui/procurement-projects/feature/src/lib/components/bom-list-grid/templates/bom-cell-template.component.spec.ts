@@ -3,10 +3,8 @@ import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/tes
 import { RouterTestingModule } from '@angular/router/testing';
 import { DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { MockService } from 'ng-mocks';
 import { BomCellTemplateComponent } from './bom-cell-template.component';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
-import { StateService } from '@hcworkspace/sxui/orders/feature';
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { EMPTY } from "rxjs";
 
@@ -27,10 +25,6 @@ class WrapperComponent {
   ];
 }
 
-const stateServiceStub = MockService(StateService, {
-  selectProject: () => {},
-});
-
 const projectsFacadeStub = <any>{
   selectedProjectId$: EMPTY,
   selectProject() {},
@@ -46,7 +40,6 @@ describe('BomNameTemplateComponent', () => {
       ],
       declarations: [BomCellTemplateComponent, WrapperComponent, DxTooltipComponent],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     }).compileComponents();
