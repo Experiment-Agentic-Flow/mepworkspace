@@ -1,4 +1,4 @@
-import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
   DrawingOverlay,
@@ -73,11 +73,6 @@ export enum DrawingsActionTypes {
   SetCurrentDrawingsSelection = '[Drawing] Set Current Drawings Selection',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
-  LoadDrawingScales = '[Drawing Scales] Load Scales',
-  DrawingScalesLoaded = '[Drawing Scales] Scales Loaded',
-  DrawingScalesLoadError = '[Drawing Scales] Scales Load Error',
-  SelectDrawingScale = '[Drawing Scales] Select Drawing Scale',
-  SetCalibratedDrawingScale = '[Drawing Scales] Calibrated Drawing Scale Set',
   SaveCalibratedDrawingScale = '[Drawing Scales] Save Calibrated Drawing Scale',
   CalibratedScaleSaved = '[Drawing Scales] Calibrated Scale Saved',
   SaveCalibratedDrawingScaleError = '[Drawing Scales] Revert Calibrated Drawing Scale Error',
@@ -90,8 +85,6 @@ export enum DrawingsActionTypes {
   RestoreDrawingSuccess = '[Drawings] Restore Drawing Success',
   RestoreDrawingError = '[Drawings] Restore Drawing Error',
 
-  // Drawing Scales TODO verify this goes here and not somewhere else
-  UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
   ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
 
   // Serverless Conversion Actions
@@ -429,31 +422,6 @@ export class EditMultipleDrawingsScaleError implements Action {
   constructor() {}
 }
 
-export class LoadDrawingScales implements Action {
-  readonly type = DrawingsActionTypes.LoadDrawingScales;
-  constructor() {}
-}
-
-export class DrawingScalesLoaded implements Action {
-  readonly type = DrawingsActionTypes.DrawingScalesLoaded;
-  constructor(public payload: Scale[]) {}
-}
-
-export class DrawingScalesLoadError implements Action {
-  readonly type = DrawingsActionTypes.DrawingScalesLoadError;
-  constructor(public payload: any) {}
-}
-
-export class SelectDrawingScale implements Action {
-  readonly type = DrawingsActionTypes.SelectDrawingScale;
-  constructor(public scaleId: string) {}
-}
-
-export class SetCalibratedDrawingScale implements Action {
-  readonly type = DrawingsActionTypes.SetCalibratedDrawingScale;
-  constructor(public calibratedScale: Scale) {}
-}
-
 export class SaveCalibratedDrawingScale implements Action {
   readonly type = DrawingsActionTypes.SaveCalibratedDrawingScale;
   constructor(public calibratedScale: Scale) {}
@@ -497,11 +465,6 @@ export class RestoreDrawingSuccess implements Action {
 export class RestoreDrawingError implements Action {
   readonly type = DrawingsActionTypes.RestoreDrawingError;
   constructor(public error: any, public drawingId: string) {}
-}
-
-export class UnitsOfMeasurementLoaded implements Action {
-  readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
-  constructor(public payload: UnitOfMeasure[]) {}
 }
 
 // Conversion Serverless
@@ -725,11 +688,6 @@ export type DrawingsAction =
   | EditMultipleDrawingsScale
   | EditMultipleDrawingsScaleSuccess
   | EditMultipleDrawingsScaleError
-  | LoadDrawingScales
-  | DrawingScalesLoaded
-  | DrawingScalesLoadError
-  | SelectDrawingScale
-  | UnitsOfMeasurementLoaded
   | SetCurrentDrawingsSelection
   // Conversion Serverless
   | RequestUploadDrawingBatch
@@ -745,7 +703,6 @@ export type DrawingsAction =
   | QueryUploadedDrawings
   | QueryUploadedDrawingsError
   | QueryUploadedDrawingsSuccess
-  | SetCalibratedDrawingScale
   | SaveCalibratedDrawingScale
   | CalibratedScaleSaved
   | SaveCalibratedDrawingScaleError
@@ -830,16 +787,9 @@ export const fromDrawingsActions = {
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleSuccess,
   EditMultipleDrawingsScaleError,
-  LoadDrawingScales,
-  DrawingScalesLoaded,
-  DrawingScalesLoadError,
-  SelectDrawingScale,
-  SetCalibratedDrawingScale,
   SaveCalibratedDrawingScale,
   CalibratedScaleSaved,
   SaveCalibratedDrawingScaleError,
-
-  UnitsOfMeasurementLoaded,
 
   SetCurrentDrawingsSelection,
 

@@ -1,0 +1,30 @@
+.context-menu {
+    position: absolute;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    list-style: none;
+    padding: 0;
+  }
+  
+  .context-menu li {
+    padding: 8px 16px;
+    cursor: pointer;
+    list-style: none;
+    margin-left: 0;
+  }
+  
+  .context-menu li:hover {
+    background-color: #f0f0f0;
+  }
+
+  button {
+    border: none;
+    background: none;
+  }
+
+  .context-menu ul{
+    padding: 0;
+    list-style: none;
+  }
+  

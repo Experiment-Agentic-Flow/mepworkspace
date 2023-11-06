@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'hcworkspace-category-scope',
@@ -6,6 +6,7 @@ import { Component } from '@angular/core';
   styleUrls: ['./category-scope.component.scss'],
 })
 export class CategoryScopeComponent {
+  @Input() addFittingMode: boolean;
   categoryList: string[] = [];
   items: string[] = ["ItemImage.png", "ItemImage.png", "ItemImage.png",
   "ItemImage.png", "ItemImage.png", "ItemImage.png",
