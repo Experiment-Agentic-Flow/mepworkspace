@@ -1,6 +1,6 @@
 <div
   id="models-container"
-  [mepSpinner]="isSpinnerVisible"
+  [mepSpinner]="modelsFacade.model3DTakeoffItemsAdding$ | async"
   mepSpinnerSize="small"
   mepSpinnerPosition="centre"
 >

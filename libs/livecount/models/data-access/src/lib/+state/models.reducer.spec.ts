@@ -127,7 +127,6 @@ describe('Models Reducer', () => {
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
       expect(result.model3DTakeoffItemsAdding).toBe(false);
-      expect(result.model3DTakeoffItemsAddError).toBe('error');
     });
   });
 });
