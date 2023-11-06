@@ -70,4 +70,15 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toEqual(quantity.name);
     });
   });
+
+  describe('getAnnotationGroups', () => {
+    it('should return the annotation groups', () => {
+      const annotationGroups = [<any>{ id: '1', name: 'group 1', annotations: [] }];
+      quantityTakeoffItemQuantitiesState.annotationGroups = annotationGroups;
+
+      const result = TakeoffItemQuantitiesQuery.getAnnotationGroups(storeState);
+
+      expect(result).toEqual(annotationGroups);
+    });
+  });
 });
