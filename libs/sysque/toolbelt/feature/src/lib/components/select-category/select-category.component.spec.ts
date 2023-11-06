@@ -16,7 +16,6 @@ describe('SelectSystemComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
 
     }).compileComponents();
-
     fixture = TestBed.createComponent(SelectCategoryComponent);
     component = fixture.componentInstance;
     store = TestBed.inject(Store);
@@ -47,6 +46,8 @@ describe('SelectSystemComponent', () => {
   });
 
   it('should set default values for component properties', () => {
+    jest.spyOn(store, 'select').mockReturnValue(of(false));
+    component.ngOnInit();
     expect(component.disabled).toBe(false);
     expect(component.key).toBe('name');
     expect(component.showClearButton).toBe(true);
