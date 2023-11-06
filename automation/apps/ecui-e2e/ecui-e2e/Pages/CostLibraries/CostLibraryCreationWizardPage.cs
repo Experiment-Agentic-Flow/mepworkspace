@@ -14,27 +14,32 @@ namespace ecui_e2e.Pages.CostLibraries
     {
     }
 
+    #region // By Locators
     private By _byCostLibraryName = By.CssSelector("input[id='name']");
+    private By _byCreateButton => By.Id("createButton");
+    #endregion // By Locators
 
-    private IWebElement _costLibraryName => WebDriver.FindElement(_byCostLibraryName);
-    private IWebElement _createButton => WebDriver.FindElement(By.Id("createButton"));
+    #region // Methods
 
-    public void ClickCreateButton() => ActionsHelper.Click(_createButton);
+    public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
 
     public string GetCostLibraryName()
     {
-      return ActionsHelper.ReturnAttributeValue(_costLibraryName, _byCostLibraryName, "title");
+      return ActionsHelper.ReturnAttributeValue(_byCostLibraryName, "title");
     }
 
     public void EditCostLibraryName(string name)
     {
       WaitUntilCostLibraryNameIsNotBlank();
-      ActionsHelper.ClearAndSendKeys(_costLibraryName, name);
+      ActionsHelper.Click(_byCostLibraryName);
+      ActionsHelper.Clear(_byCostLibraryName);
+      ActionsHelper.SendKeys(_byCostLibraryName, name);
     }
 
     public void WaitUntilCostLibraryNameIsNotBlank()
     {
       WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byCostLibraryName, "title", "");
     }
+    #endregion // Methods
   }
 }
