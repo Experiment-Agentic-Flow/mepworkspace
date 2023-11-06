@@ -71,7 +71,8 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceToggleButtonModule,
-    SharedUserInterfaceMepAlternateDialogModule
+    SharedUserInterfaceMepAlternateDialogModule,
+    DxTooltipModule
   ],
   declarations: [
     DistributorPricingComponent,
