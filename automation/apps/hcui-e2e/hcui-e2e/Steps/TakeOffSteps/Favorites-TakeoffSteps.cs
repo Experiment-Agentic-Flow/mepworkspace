@@ -32,12 +32,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
       AssertHelper assertHelper,
       CommonHelper commonHelper, Spinners spinners,
       ContentSearchHelper contentSearchHelper,
+      ScenarioContext scenarioContext,
       ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper
       )
     {
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
       _contentSearchHelper = contentSearchHelper;
+      _scenarioContext = scenarioContext;
       _itemLibraryHelper = itemLibraryHelper;
       _projectHelper = projectHelper;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
