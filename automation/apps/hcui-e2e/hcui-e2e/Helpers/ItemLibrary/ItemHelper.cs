@@ -73,7 +73,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("large");
       _itemsPage.ClickCreateItemButton();
       _itemsPage.EnterItemDescription(item.ItemDescription);
       _itemsPage.EnterCatalogueNumber(item.CatalogNumber);
