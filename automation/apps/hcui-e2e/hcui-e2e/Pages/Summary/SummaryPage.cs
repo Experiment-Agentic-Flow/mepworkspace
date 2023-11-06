@@ -94,15 +94,12 @@ namespace hcui_e2e.Pages.Summary
 
     public void ClickMissingLaborButton()
     {
-      //_waitHelper.WaitUntilElementIsVisible(_byMissingLaborButton);
       ActionsHelper.MoveToElement(_byMissingLaborButton);
       ActionsHelper.Click(_byMissingLaborButton);
     }
 
     public void ClickMissingPriceButton()
     {
-      //_waitHelper.WaitUntilElementIsClickable(_byMissingPriceButton);
-      //_waitHelper.WaitUntilElementIsVisible(_byMissingPriceButton);
       ActionsHelper.MoveToElement(_byMissingPriceButton);
       ActionsHelper.Click(_byMissingPriceButton);
     }
@@ -118,7 +115,6 @@ namespace hcui_e2e.Pages.Summary
     public void ClickShowOnlyRowsWithNotification()
     {
       ActionsHelper.MoveToElement(_byShowOnlyRowsWithNotification);
-      //_waitHelper.WaitUntilElementIsClickable(_byShowOnlyRowsWithNotification);
       ActionsHelper.Click(_byShowOnlyRowsWithNotification);
     }
 
