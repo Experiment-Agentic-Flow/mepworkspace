@@ -14,7 +14,6 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 
 import { DistributorsGuard } from './distributors.guard';
-import { truncate } from 'fs';
 
 describe('DistributorsGuard', () => {
   let distributorGuard: DistributorsGuard;
