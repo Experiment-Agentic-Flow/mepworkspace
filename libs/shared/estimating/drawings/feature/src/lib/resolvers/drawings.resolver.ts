@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsActionTypes, DrawingsFacade, DrawingsLoaded } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { combineLatest, merge, of, throwError, zip } from 'rxjs';
+import { Observable, combineLatest, merge, of, throwError, zip } from 'rxjs';
 import { filter, map, mapTo, switchMap, switchMapTo, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
@@ -18,7 +18,7 @@ export class DrawingsResolver  {
     private stateService: StateService
   ) {}
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
     if (this.stateService.setProjectOnEstimateRoute) {
       return this.resolveOrRedirectToSetProject();
     }
@@ -26,7 +26,7 @@ export class DrawingsResolver  {
     return this._resolve();
   }
 
-  private _resolve() {
+  private _resolve(): Observable<boolean> {
     let selectedEstimateId;
 
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
@@ -40,7 +40,6 @@ export class DrawingsResolver  {
         take(1)
       )
       .subscribe((_) => {
-        this.drawingsFacade.loadAllScales();
         this.drawingsFacade.getDrawingsWithAnnotations(selectedEstimateId);
       });
 
@@ -49,32 +48,26 @@ export class DrawingsResolver  {
       return of(true);
     }
 
-    const success$ = zip(
-      this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
-      this.actions$.pipe(ofType(DrawingsActionTypes.DrawingScalesLoaded))
-    ).pipe(
-      switchMapTo(combineLatest([this.drawingsFacade.loaded$, this.drawingsFacade.scalesLoaded$])),
-      filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
-      switchMapTo(this.drawingsFacade.allDrawings$),
-      map((drawings) => {
-        if (drawings.filter((x) => x.isDigitalDrawing).length > 0) {
-          this.router.navigate(['estimate-takeoff']);
-        } else {
-          this.router.navigate(['graphical-takeoff']);
-        }
-      }),
-      mapTo(true)
-    );
+    const success$ = 
+      this.actions$.pipe(
+        ofType<DrawingsLoaded>(DrawingsActionTypes.DrawingsLoaded),    
+        switchMap((action) => {
+          if (action.payload.filter((x) => x.isDigitalDrawing).length > 0) {
+            this.router.navigate(['estimate-takeoff']);
+          } else {
+            this.router.navigate(['graphical-takeoff']);
+          }
+          return of(true);    
+        }));
 
     const error$ = merge(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError)),
-      this.actions$.pipe(ofType(DrawingsActionTypes.DrawingScalesLoadError))
-    ).pipe(switchMap((drawingsError, scaleError) => throwError(drawingsError ? drawingsError : scaleError)));
+    ).pipe(switchMap((drawingsError) => throwError(drawingsError)));
 
     return merge(success$, error$).pipe(take(1));
   }
 
-  private resolveOrRedirectToSetProject() {
+  private resolveOrRedirectToSetProject(): Observable<boolean> {
     return this.stateService.enableTrimbleConnectProjects$.pipe(
       take(1),
       switchMap((enableProjectsFeature) => {

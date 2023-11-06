@@ -21,37 +21,37 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void AddToRunDefaultKeyboardShortcut()
     {
       _actions.Reset();
-      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown(Keys.LeftControl).SendKeys("a").KeyUp(Keys.LeftControl).Perform();
+      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown(Keys.LeftControl).SendKeys("a").KeyUp(Keys.LeftControl).Build().Perform();
     }
 
     public void DisconnectedDefaultKeyboardShortcut()
     {
       _actions.Reset();
-      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown("g").Perform();
+      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown("g").Build().Perform();
     }
 
     public void ToggleVerticalTakeoffShortcut()
     {
       _actions.Reset();
-      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).SendKeys(Keys.Space).Perform();
+      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).SendKeys(Keys.Space).Build().Perform();
     }
 
     public void UncountDefaultShortcutKeyDown()
     {
       _actions.Reset();
-      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown(Keys.Shift).Perform();
+      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown(Keys.Shift).Build().Perform();
     }
 
     public void UncountDefaultShortcutKeyUp()
     {
       _actions.Reset();
-      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyUp(Keys.Shift).Perform();
+      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyUp(Keys.Shift).Build().Perform();
     }
 
     public void UndoDefaultKeyboardShortcut()
     {
       _actions.Reset();
-      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown(Keys.LeftControl).SendKeys("z").KeyUp(Keys.LeftControl).Perform();
+      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas()).KeyDown(Keys.LeftControl).SendKeys("z").KeyUp(Keys.LeftControl).Build().Perform();
     }
   }
 }

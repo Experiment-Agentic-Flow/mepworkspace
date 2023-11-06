@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MockService } from 'ng-mocks';
-import { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy, PageViewport } from 'pdfjs-dist';
 import { PdfAnnotator } from './pdf-annotator';
 import { PdfLoader, libs } from './pdf-loader';
 
@@ -10,6 +9,7 @@ describe('PdfAnnotator', () => {
   let pdfLoader: PdfLoader;
   let pdfPageProxy: PDFPageProxy;
   let pdfDocumentProxy: PDFDocumentProxy;
+  let pageViewport: PageViewport;
 
   beforeEach(() => {
     pdfLoader = MockService(PdfLoader);
@@ -45,9 +45,10 @@ describe('PdfAnnotator', () => {
       }) as any,
     } as PDFDocumentProxy;
 
+    pageViewport = { viewBox: [0, 0, 3024, 2160], rotation: 90 } as PageViewport;
     pdfPageProxy = {
       getViewport: jasmine.createSpy('getViewport').and.callFake(function () {
-        return { viewBox: [0, 0, 3024, 2160] };
+        return pageViewport;
       }) as any,
     } as PDFPageProxy;
 
@@ -72,7 +73,7 @@ describe('PdfAnnotator', () => {
         isSvg: false,
         pageIndex: 0,
         rect: [0, 0, 3024, 2160],
-        rotation: 0,
+        rotation: 90,
         structTreeParentId: null,
       };
 

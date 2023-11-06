@@ -40,7 +40,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
-  oldScales: Array<Scale> = [];
   scalesMenuData;
   scaleMultiplier = null;
   selectAll = false;
@@ -143,14 +142,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       ])
     );
 
-    combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$])
+    combineLatest([this.drawings$, this.scalesService.scales$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([allDrawings, oldScales, allScales]) => {
+      .subscribe(([allDrawings, allScales]) => {
         this.drawings = allDrawings.map((drawing) => {
-          const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);
-          const orphanedScale = this.oldScales.find((x) => x.id === oldScale?.id);
-          const scale = allScales.find((x) => x.id === drawing?.scaleId);
-
           drawing = { ...drawing };
 
           if (!drawing.imagePath && !drawing.pngPath) {
@@ -159,13 +154,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
           if (!drawing.scaleId || drawing.scaleId === NOT_SET_SCALE_ID) {
             drawing.scaleId = this.translocoService.translate(`${featureScopeName}.newDrawingList.noScaleSelected`);
-          } else if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
-            this.oldScales.push(oldScale);
           }
 
           return drawing;
         });
-        this.scalesData = [...this.oldScales, ...allScales];
+        this.scalesData = [...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
       });

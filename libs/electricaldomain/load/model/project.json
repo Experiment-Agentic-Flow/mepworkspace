@@ -1,0 +1,9 @@
+{
+  "name": "electricaldomain-load-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/load/model/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:electricaldomain", "type:model"],
+  "projectType": "library",
+  "targets": {}
+}

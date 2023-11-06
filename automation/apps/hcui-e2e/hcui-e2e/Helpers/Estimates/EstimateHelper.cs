@@ -24,6 +24,7 @@ namespace hcui_e2e.Helpers.Estimates
     private Spinners _spinner;
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
     private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[1];
+    private CreateEstimateDataModel _createMechanicalMCAAEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[2];
 
     public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager)
     {
@@ -77,6 +78,14 @@ namespace hcui_e2e.Helpers.Estimates
     {
       _estimatesPage.ClickCreateEstimateButton();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry,_createEstimateData);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CreateMechanicalMCAAEstimate()
+    {
+      _estimatesPage.ClickCreateEstimateButton();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createMechanicalMCAAEstimateData);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -136,8 +145,8 @@ namespace hcui_e2e.Helpers.Estimates
     (string regionIndustry,CreateEstimateDataModel createEstimateData)
     {
       _waitHelper.PowerNap();
-      _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
-      _estimatePopUpPage.EnterEstimateId(createEstimateData.EstimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateId(createEstimateData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
       _estimatePopUpPage.SelectStatus(createEstimateData.Status);
       createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(createEstimateData.BidDateTime);
@@ -152,8 +161,8 @@ namespace hcui_e2e.Helpers.Estimates
     (string regionIndustry,CreateEstimateDataModel editEstimateData)
     {
       _waitHelper.PowerNap();
-      _estimatePopUpPage.EnterEstimateName(editEstimateData.EstimateName = "EditEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
-      _estimatePopUpPage.EnterEstimateId(editEstimateData.EstimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateName(editEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateId(editEstimateData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
       _estimatePopUpPage.SelectStatus(editEstimateData.Status);
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
