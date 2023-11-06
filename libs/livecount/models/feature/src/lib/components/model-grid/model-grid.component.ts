@@ -7,10 +7,10 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { filter } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-model-grid',
@@ -27,7 +27,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   private readonly deleteModelsButtonId = 'delete-models-button';
   isAddModelsModalVisible = false;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
-  isSpinnerVisible = false;
+  private unsubscribe$ = new Subject();
   constructor(
     private newModelListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
@@ -48,23 +48,25 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
       this.gridOptions.dataSource = this.models;
     });
     this.modelsFacade.model3DTakeoffItemsAdded$
-      .pipe(filter((model3DTakeoffItemsAdded) => model3DTakeoffItemsAdded !== undefined))
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((model3DTakeoffItemsAdded) => model3DTakeoffItemsAdded !== undefined)
+      )
       .subscribe((model3DTakeoffItemsAdded) => {
         model3DTakeoffItemsAdded
-          ? this.toastService.success(this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsCompleted`))
-          : this.toastService.error(this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsFailed`));
+          ? this.toastService.success(
+              this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsCompleted`)
+            )
+          : this.toastService.error(
+              this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsFailed`)
+            );
       });
-    this.modelsFacade.model3DTakeoffItemsAdding$.subscribe((model3DTakeoffItemsAdding) => {
-      model3DTakeoffItemsAdding
-        ? setTimeout(() => {
-            this.isSpinnerVisible = model3DTakeoffItemsAdding;
-          }, 1000)
-        : (this.isSpinnerVisible = model3DTakeoffItemsAdding);
-    });
   }
 
   ngAfterViewInit(): void {}
-
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
   private configureGridOptions() {
     this.gridOptions = this.newModelListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';

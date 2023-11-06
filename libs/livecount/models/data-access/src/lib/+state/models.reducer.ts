@@ -13,7 +13,6 @@ export interface ModelsState {
   selectedConnectFileId?: string;
   model3DTakeoffItemsAdding?: boolean;
   model3DTakeoffItemsAdded?: boolean;
-  model3DTakeoffItemsAddError: any;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -24,7 +23,6 @@ export const initialState: ModelsState = {
   selectedConnectFileId: undefined,
   model3DTakeoffItemsAdding: false,
   model3DTakeoffItemsAdded: undefined,
-  model3DTakeoffItemsAddError: undefined,
 };
 
 export const modelsReducer = createReducer<ModelsState>(
@@ -97,6 +95,5 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     model3DTakeoffItemsAdded: false,
     model3DTakeoffItemsAdding: false,
-    model3DTakeoffItemsAddError: action.error,
   }))
 );
