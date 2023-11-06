@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { Route, RouterModule } from '@angular/router';
+import { SplitPrimaryDrawingButtonComponent } from '@hcworkspace/hcui/split-primary-drawing/feature';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/favorites/feature';
@@ -20,11 +22,17 @@ import { AngularSplitModule } from 'angular-split';
 import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
-import { Route, RouterModule } from '@angular/router';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
+    children: [
+      {
+        path: '',
+        component: SplitPrimaryDrawingButtonComponent,
+        outlet: 'mep-split-primary-drawing',
+      },
+    ],
     component: GraphicalTakeoffComponent,
   },
 ];
