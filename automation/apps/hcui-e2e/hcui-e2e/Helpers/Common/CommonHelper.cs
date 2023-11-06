@@ -28,11 +28,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using MEP.automation.assemblyLibrary.TestData.AssembliesData;
 
 namespace hcui_e2e.Helpers.Common
 {
   public class CommonHelper
   {
+    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
     private AssembliesHelper _assembliesHelper;
     private AuditTrailPage _auditTrailPage;
     private NavigationMenuPage _navigationMenuPage;
@@ -117,6 +119,12 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.DeleteAllProjects();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assembliesHelper.DeleteAllFolders();
+    }
+
+    public void CommonStepsBeforeTakeoffAssemblyLibrary()
+    {
+      _navigationMenuPage.ClickAssemblyLibraryLink();
+      _assembliesHelper.CreateAssemblyInEstimation(_assembliesData.folderUniqueName, 0, _assembliesData.assemblyNameHCUI, _assembliesData.itemName);
     }
     public void CommonStepsTillTakeOffWithDrawings()
     {
