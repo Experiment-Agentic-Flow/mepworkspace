@@ -31,7 +31,7 @@ it('should create an instance of CreateSystemComponent', () => {
     expect(sysquePopupConfig.dragEnabled).toEqual(true);
     expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(493);
-    expect(sysquePopupConfig.height).toEqual(331);
+    expect(sysquePopupConfig.height).toEqual(301);
     expect(sysquePopupConfig.componentTitle).toEqual('Create System');
     expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
     expect(sysquePopupConfig.showCloseButton).toEqual(true);
