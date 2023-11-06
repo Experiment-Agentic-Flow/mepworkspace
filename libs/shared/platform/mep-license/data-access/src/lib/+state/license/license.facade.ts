@@ -42,14 +42,20 @@ export class LicenseFacade {
   featureOverlaySettings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));
   featureDevAutoRenameDrawing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_DEV_RecogniseDrawingNameOCR));
   featureDevTopazDiscoveryNAMech$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazDiscoveryNAMech));
-  featureDevAutomaticFittingsPreview$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_AutomaticFittingsPreview));
+  featureDevAutomaticFittingsPreview$ = this.featureFlagData$.pipe(
+    map((data) => data.TruEst_DEV_AutomaticFittingsPreview)
+  );
   featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms));
   featureDevEditAssemblyAfterTO$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EditAssemblyAfterTO));
   featureDuplicateEstimate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_DuplicateEstimate));
   featureDevUkAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Assemblies_UK));
-  featureSplitPrimaryDrawing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow));
+  featureSplitPrimaryDrawing$ = this.featureFlagData$.pipe(
+    map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow)
+  );
   featureDevFavouritesNewUX$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_FavouritesNewUX));
-  featureDistributorManagementNAMech$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management_NAMech));
+  featureDistributorManagementNAMech$ = this.featureFlagData$.pipe(
+    map((data) => data.CX_Distributor_Management_NAMech)
+  );
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
