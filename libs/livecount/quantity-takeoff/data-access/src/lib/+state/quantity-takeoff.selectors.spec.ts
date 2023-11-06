@@ -47,6 +47,7 @@ describe('Takeoff Selectors', () => {
         width: { quantityTakeoffId: '1', value: 5, annotationId: '5' },
         activeQuantity: { name: 'count', annotationType: QuantityAnnotationType.count },
         inActiveQuantityName: 'length',
+        annotationGroups: [],
       };
 
       const result = getQuantityTakeoffState(storeState);
@@ -70,6 +71,7 @@ describe('Takeoff Selectors', () => {
         width: { quantityTakeoffId: '1', value: 5, annotationId: '5' },
         activeQuantity: { name: 'count', annotationType: QuantityAnnotationType.count },
         inActiveQuantityName: 'length',
+        annotationGroups: [],
       };
 
       const result = getQuantityTakeoff(storeState);
@@ -99,6 +101,7 @@ describe('Takeoff Selectors', () => {
         width: { quantityTakeoffId: '1', value: 5, annotationId: '5' },
         activeQuantity: { name: 'count', annotationType: QuantityAnnotationType.count },
         inActiveQuantityName: 'length',
+        annotationGroups: [],
       };
 
       const result = getQuantityTakeoffIdState(storeState);
