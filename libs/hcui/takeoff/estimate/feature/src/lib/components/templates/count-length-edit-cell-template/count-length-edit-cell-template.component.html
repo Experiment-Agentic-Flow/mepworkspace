@@ -12,14 +12,24 @@
     <ng-container *ngIf="extensionMethods.lengthAndCountCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
       <div disabled="true" class="row">
         <div
+          #annotationIcon
           id="annotationIcon"
           class="col-auto link-icon-container"
           placement="top"
           container="body"
-          ngbTooltip="{{ t('linkedAnnotation') }}"
-          tooltipClass="count-length-floating-tooltip"
           *ngIf="showAnnotation(cell)"
         >
+          <dx-tooltip
+            id="annotationIconTooltip"
+            [target]="annotationIcon"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div *dxTemplate="let data of 'content'" class="count-length-floating-tooltip">
+              {{ t('linkedAnnotation') }}
+            </div>
+          </dx-tooltip>
           <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon>
           <svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
         </div>

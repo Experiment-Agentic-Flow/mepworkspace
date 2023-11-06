@@ -54,6 +54,9 @@ export class ProjectSummaryComponent implements OnInit {
     else if (component.Discriminator === "Cable"){
       this.router.navigate(['/cable/' + this.projectId + '/' + component.Id]);
     }
+    else if (component.Discriminator === "Load"){
+      this.router.navigate(['/load/' + this.projectId + '/' + component.Id]);
+    }
   }
 
   refresh(): void{

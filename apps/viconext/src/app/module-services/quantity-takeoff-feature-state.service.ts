@@ -19,6 +19,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   userId$: Observable<string>;
   isAnnotationGroupDeleted$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupDeleted$;
   isAnnotationGroupDeletionFailed$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupError$;
+  annotationsSaved$ = this.annotationsFacade.annotationsSaved$;
 
   viewSettingsGroupKey: string;
   views$: Observable<View[]> = this.mepGridViewsFacade.views$;

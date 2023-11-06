@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
@@ -157,6 +157,49 @@ describe('ToolsProvider', () => {
     it('should define COMMAND.renameCurrentDrawing', () => {
       const canvasCommand = toolsProvider.renameCurrentDrawing;
       expect(canvasCommand.command).toEqual(COMMAND.renameCurrentDrawing);
+    });
+  });
+
+  describe('manualRenameCurrentDrawing', () => {
+    let canvasCommand: CanvasCommand;
+    beforeEach(() => {
+      canvasCommand = toolsProvider.manualRenameCurrentDrawing;
+    });
+
+    it('should define id', () => {
+      expect(canvasCommand.id).toEqual('canvasManualRenameCurrentDrawing'); 
+    });
+
+    it('should define type', () => {
+      expect(canvasCommand.type).toEqual(TOOL_TYPE.drawing); 
+    });
+
+    it('should define command', () => {
+      expect(canvasCommand.command).toEqual(COMMAND.manualRenameCurrentDrawing); 
+    });
+
+    it('should define category', () => {
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.drawing); 
+    });
+
+    it('should define executeImmediately', () => {
+      expect(canvasCommand.executeImmediately).toBeTruthy()
+    });
+
+    it('should define canvas tool enabled', () => {
+      expect(canvasCommand.enabled).toBeTruthy()
+    });
+
+    it('should not visible in the canvas toolbar', () => {
+      expect(canvasCommand.invisible).toBeTruthy()
+    });
+
+    it('should not active in the canvas toolbar', () => {
+      expect(canvasCommand.active).toBeFalsy()
+    });
+
+    it('should define keyboard shortcut', () => {
+      expect(canvasCommand.hotkey).toEqual(KEY_BINDING_ACTION.renameDrawing)
     });
   });
 

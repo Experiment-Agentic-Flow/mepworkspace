@@ -85,16 +85,9 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
       var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
-      int[] xyCoords;
 
-      if (_scenarioContext.ScenarioInfo.Tags.Contains("AutoAlignment"))
-      {
-        xyCoords = new int[] { 87, 127 };
-      }
-      else
-      {
-        xyCoords = new int[] { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-      }
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
       switch (unitOfMeasure)

@@ -48,7 +48,7 @@ export class SysqueAlertComponent {
         this.classList = "sysque-alert-content error msg-single";
         break;
       case AlertType.Warning:
-        this.imagePath = 'assets/img/Warning.png';
+        this.imagePath = 'assets/img/warning.png';
         this.altText = 'warning';
         this.classList = "sysque-alert-content warning msg-single";
         break;
@@ -68,7 +68,7 @@ export class SysqueAlertComponent {
         this.classList = "sysque-alert-content error msg-multi";
         break;
       case AlertType.WarningNextLine:
-        this.imagePath = 'assets/img/Warning.png';
+        this.imagePath = 'assets/img/warning.png';
         this.altText = 'warning';
         this.classList = "sysque-alert-content warning msg-multi";
         break;

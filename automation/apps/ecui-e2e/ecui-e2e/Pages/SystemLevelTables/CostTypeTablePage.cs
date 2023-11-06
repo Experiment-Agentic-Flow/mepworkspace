@@ -1,14 +1,5 @@
 using MEP.automation.core;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using ecui_e2e.Helper.CostLibraries;
-using ecui_e2e.Pages.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using ecui_e2e.Helper.Common;
 
 namespace ecui_e2e.Pages.SystemLevelTables
 {
@@ -18,58 +9,69 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
     }
 
+    #region // By Locators
+
     private By _byAddButton = By.Id("Button");
     private By _byCostTypeNameInputFields = By.CssSelector("input[id*='costcategory-name']");
     private By _byCostTypeRows = By.CssSelector("twineworkspace-cost-type-row[id='costcategory']");
+    private By _byMoreButton = By.CssSelector("button[id*='cost-type-more-menu']");
+    private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
+    private By _byMoreDuplicate = By.Id("bsdropdown-noroute-item-Duplicate");
+    private By _byUndefinedCostCategoriesListItems = By.CssSelector("ul[id='costtype-undefinedList'] a[class='dropdown-item useEllipses centerVertical']");
+    private By _byUndefinedRowCostCategory = By.Id("costtype-undefinedSel");
+    private By _byUndefinedRowCostTypeName = By.Id("costcategory-name-undefined");
 
-    private IReadOnlyCollection<IWebElement> _costTypeNameInputFields => WebDriver.FindElements(_byCostTypeNameInputFields);
-    private IReadOnlyCollection<IWebElement> _costTypeRows => WebDriver.FindElements(_byCostTypeRows);
-    private IReadOnlyCollection<IWebElement> _undefinedRowCostCategoriesListItems => WebDriver.FindElements(By.CssSelector("ul[id='costtype-undefinedList'] a[class='dropdown-item useEllipses centerVertical']"));
+    #endregion // By Locators
 
+    #region // Methods
 
-    private IWebElement _addButton => WebDriver.FindElement(_byAddButton);
-    private IWebElement _undefinedRowCostTypeName => WebDriver.FindElement(By.Id("costcategory-name-undefined"));
-    private IWebElement _undefinedRowCostCategory => WebDriver.FindElement(By.Id("costtype-undefinedSel"));
-    private IWebElement _undefinedCostCategoriesListItems => _undefinedRowCostCategoriesListItems.ElementAt(0);
-    private IWebElement _moreButton => WebDriver.FindElements(By.CssSelector("button[id*='cost-type-more-menu']")).Last();
-    private IWebElement _moreDelete => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Delete")).Last();
-    private IWebElement _moreDuplicate => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Duplicate")).Last();
+    public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
 
-    public void ClickAddButton() => ActionsHelper.Click(_addButton);
-    public void EnterCostTypeNameForTheUndefinedRow(string name) => ActionsHelper.SendKeys(_undefinedRowCostTypeName, name);
     public void ClickCostCategoryDropDown()
     {
-      _undefinedRowCostCategory.Click();
+      ActionsHelper.Click(_byUndefinedRowCostCategory);
     }
+
+    public void ClickMoreButtonOnTheLastCostTypeRow()
+    {
+      int index = ActionsHelper.ReturnCount(_byMoreButton) - 1;
+      ActionsHelper.Click(_byMoreButton, index);
+    }
+
+    public void EnterCostTypeNameForTheUndefinedRow(string name) => ActionsHelper.SendKeys(_byUndefinedRowCostTypeName, name);
+
+    public string GetCostTypeNameFromTheLastCostTypeRow()
+    {
+      return ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byCostTypeNameInputFields, "title").Last();
+    }
+
+    public int GetCostTypeRowsCount()
+    {
+      return ActionsHelper.ReturnCount(_byCostTypeRows);
+    }
+
+    public List<string> GetListOfCostTypes() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byCostTypeNameInputFields, "title");
+
     public void SelectACostCategory()
     {
       this.ClickCostCategoryDropDown();
-      _undefinedCostCategoriesListItems.Click();
+      ActionsHelper.Click(_byUndefinedCostCategoriesListItems, 0);
     }
-    public string GetCostTypeNameFromTheLastCostTypeRow()
+
+    public void SelectDeleteOptionFromTheMoreMenuOnTheLastCostTypeRow()
     {
-      return ActionsHelper.ReturnAttributeValue(_costTypeNameInputFields.Last(), _byCostTypeNameInputFields, "title");
+      int index = ActionsHelper.ReturnCount(_byMoreDelete) - 1;
+      ActionsHelper.Click(_byMoreDelete, index);
     }
-    public void ClickMoreButtonOnTheLastCostTypeRow()
-    {
-      _moreButton.Click();
-    }
+
     public void SelectDuplicateOptionFromTheMoreMenuOnTheLastCostTypeRow()
     {
       int count = GetCostTypeRowsCount();
-      _moreDuplicate.Click();
+      int index = count - 1;
+      ActionsHelper.Click(_byMoreDuplicate, index);
       WaitHelper.WaitUntilCountChanges(_byCostTypeRows, count);
     }
-    public void SelectDeleteOptionFromTheMoreMenuOnTheLastCostTypeRow()
-    {
-      _moreDelete.Click();
-    }
-    public int GetCostTypeRowsCount()
-    {
-      return _costTypeRows.Count();
-    }
 
-    public List<string> GetListOfCostTypes() => ActionsHelper.ReturnAttributeValues(_costTypeNameInputFields, _byCostTypeNameInputFields, "title");
-
+    #endregion // Methods
   }
 }

@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -40,7 +41,7 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
   selector: 'mep-graphical-takeoff',
   templateUrl: './graphical-takeoff.component.html',
   styleUrls: ['./graphical-takeoff.component.scss'],
-  providers: [TakeoffPanelFacade]
+  providers: [TakeoffPanelFacade],
 })
 export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
@@ -90,6 +91,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   //measure type used for AF code
   measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
   isSaveEditedAssembliesEnabled: boolean;
+  isCanvasVisible = true;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -109,6 +111,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade,
+    private primaryDrawingFacade: PrimaryDrawingFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -132,10 +135,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$.pipe(
-      takeUntil(this.unsubscribe$)).subscribe((isTakeoffPanelOpenForEdit) => {
+    this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isTakeoffPanelOpenForEdit) => {
         this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit;
-    });
+      });
 
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
@@ -145,6 +149,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.resetOnTakeoffFinished();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+    this.onTakeOffToolbarAuditTrail();
 
     this.stateService.userId$
       .pipe(
@@ -312,6 +317,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
+
+    this.primaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntil(this.unsubscribe$)).subscribe((isDetached) => {
+      if (isDetached) {
+        this.hideCanvas();
+      } else {
+        this.restoreCanvas();
+      }
+    });
   }
 
   private setupSaveAnnotations() {
@@ -667,6 +680,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.splitComponent.unit = 'percent';
       this.applyLatestSplitSize();
       this.isSplitDisabled = false;
+    }
+  }
+
+  private hideCanvas() {
+    if (this.splitArea && this.splitComponent) {
+      this.isCanvasVisible = false;
+    }
+  }
+
+  private restoreCanvas() {
+    if (this.splitArea && this.splitComponent) {
+      this.isCanvasVisible = true;
     }
   }
 

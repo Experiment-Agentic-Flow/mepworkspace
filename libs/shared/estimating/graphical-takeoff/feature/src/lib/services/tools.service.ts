@@ -186,6 +186,7 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     tools.push(this.toolsProvider.drawingCompare);
     tools.push(this.toolsProvider.renameCurrentDrawing);
+    tools.push(this.toolsProvider.manualRenameCurrentDrawing);
     tools.push(this.toolsProvider.measurementSummary);
     tools.push(this.toolsProvider.downloadActiveDrawing);
 
