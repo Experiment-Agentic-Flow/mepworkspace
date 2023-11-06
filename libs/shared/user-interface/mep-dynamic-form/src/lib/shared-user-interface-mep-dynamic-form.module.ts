@@ -44,8 +44,8 @@ export function maxValidationMessage(error: any, field: FormlyFieldConfig) {
       ],
     }),
     ReactiveFormsModule,
+    SharedLegacyUiModule,
     DxNumberBoxModule,
-    SharedLegacyUiModule
   ],
   declarations:[
     MepDynamicFormComponent,
