@@ -11,7 +11,6 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { MockService } from 'ng-mocks';
 import { MenuDefinition } from '../menu/menu-definition';
 import { MyDistributorsMenuService } from './my-distributors-menu.service';
-import { tr } from 'date-fns/locale';
 
 const config: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
