@@ -39,4 +39,24 @@ describe('RemoveSystemComponent', () => {
     component.removeSystem();
     expect(component.closeWindow).toHaveBeenCalled();
   });
+
+  it('should call messageHandler.sendRequest with correct arguments', () => {
+    const spy = jest.spyOn(component.messageHandler, 'sendRequest');
+    component.removeSystem();
+    expect(spy).toHaveBeenCalledWith('removeSystem', component.data.msgSystemName);
+  });
+  
+  it('should call closeWindow() if response is not null', () => {
+    jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue('some response' as any);
+    const spy = jest.spyOn(component, 'closeWindow');
+    component.removeSystem();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should not call closeWindow() if response is null', () => {
+    jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(null as any);
+    const spy = jest.spyOn(component, 'closeWindow');
+    component.removeSystem();
+    expect(spy).not.toHaveBeenCalled();
+  });
 });

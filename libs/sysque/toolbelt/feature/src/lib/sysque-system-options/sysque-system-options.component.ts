@@ -1,7 +1,8 @@
-import { Component, OnInit, EventEmitter, Input, Output} from '@angular/core';
+import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Component({
   selector: 'sysque-system-options',
@@ -21,6 +22,7 @@ export class SysqueSystemOptionsComponent {
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   systemName: string = '';
+  oldSystemName: string = '';
   isCreateButtonDisabled: boolean = true;
   alertMessage: string;
   alertType: string;
@@ -29,6 +31,7 @@ export class SysqueSystemOptionsComponent {
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;
+  constructor(public messageHandler: DotNetRequestMessageService) { }
 
   onUserInputChanged() {
     this.validateCreateButton();
@@ -38,24 +41,23 @@ export class SysqueSystemOptionsComponent {
     this.selectedCategory = event.value.text;
   }
 
-  validateCreateButton() {   
+  validateCreateButton() {
     this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);
-    if(this.isCreateButtonDisabled) {    
+    if (this.isCreateButtonDisabled || this.systemName.trim() === '') {
       this.showAlert();
     }
-    else{
+    else {
       this.hideAlert();
     }
   }
 
-  onDismissClick(event: any){
-    if(event)
-    {
+  onDismissClick(event: any) {
+    if (event) {
       this.height = this.nonAlertHeight;
     }
   }
 
-  showAlert() {   
+  showAlert() {
     this.showOrNotShow = true;
     this.height = this.alertHeight;
     this.showAlertInput();
@@ -64,14 +66,21 @@ export class SysqueSystemOptionsComponent {
   showAlertInput() {
     this.showClose = false;
     this.alertType = AlertType.Info;
-    this.alertMessage =  "<strong>Hint</strong>" + "  " + "Name must start with alphabetic character";
+    this.alertMessage = "<strong>Hint</strong>" + "  " + "Name must start with alphabetic character";
   }
 
   showAlertSelection() {
-    this.showAlert();    
+    this.showAlert();
     this.showClose = true;
     this.alertType = AlertType.Warning;
     this.alertMessage = "<strong>Failure</strong>" + "  " + "Please select System Type";
+  }
+
+  showAlertOnSystemExists() {
+    this.showAlert();
+    this.showClose = false;
+    this.alertType = AlertType.Warning;
+    this.alertMessage = "<strong>Failure</strong>" + "  " + "System name already exist.";
   }
 
   hideAlert() {
@@ -82,15 +91,32 @@ export class SysqueSystemOptionsComponent {
     this.height = this.nonAlertHeight;
   }
 
-  createSystem() {    
-    if (typeof this.selectedCategory=='undefined' && !this.selectedCategory){
+  createSystem() {
+    if (typeof this.selectedCategory == 'undefined' && !this.selectedCategory) {
       this.showAlertSelection()
     }
-    else{
-      //TODO: Need to implement the logic for create system 
+    else {
+      //TODO: Need to implement the logic for create system
       this.hideAlert();
-      this.closeWindow();
+      console.log(this.systemName, this.selectedCategory);
+      const response = this.requestSystemOptions();
+      console.log(response);
+      if (response != null) {
+        if (response.item1 == 'systemExists') {
+          console.log('systemExists');
+          this.showAlertOnSystemExists()
+        }
+        else {
+          this.closeWindow();
+        }
+      }
     }
+  }
+
+  requestSystemOptions() {
+     return this.data.buttonLabel == 'Create'
+      ? this.messageHandler.sendRequest('OnCreateSystemDialogClick', [this.systemName, this.selectedCategory])
+      : this.messageHandler.sendRequest('OnRenameSystemDialogClick', [this.systemName, this.oldSystemName, this.selectedCategory]);
   }
 
   closeWindow() {

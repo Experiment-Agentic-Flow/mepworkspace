@@ -69,7 +69,6 @@ export class SysqueAlertComponent {
       [AlertType.InfoNextLine]: 'info'
     };
 
-
     const classList = alertTypeToClassMap[this.alertType];
     const imageList = alertImageToClassMap[this.alertType];
     const altList = alertAltToClassMap[this.alertType];
