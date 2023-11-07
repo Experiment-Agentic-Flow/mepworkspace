@@ -78,4 +78,12 @@ describe('ContentListManagement Selectors', () => {
 
     expect(result).toBeTruthy();
   });
+
+  it("getIsSpinnerVisible should return the 'isSpinnerVisible", () => {
+    storeState.contentListManagement.isSpinnerVisible = true;
+
+    const result = contentListManagementQuery.getIsSpinnerVisible(storeState);
+
+    expect(result).toBeTruthy();
+  });
 });

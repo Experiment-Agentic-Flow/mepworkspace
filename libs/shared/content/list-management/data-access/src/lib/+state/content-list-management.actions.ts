@@ -51,6 +51,19 @@ export const listsReloadedSuccess = createAction(
   props<{ loadedLists: ContentList[] }>()
 );
 
+export const listMoved = createAction(
+  '[Content List Management] List Moved',
+  props<{ sourceListId: string; destinationListId: string }>()
+);
+
+export const listMovedSuccess = createAction('[Content List Management] List Moved Success');
+
+export const listMovedFailure = createAction('[Content List Management] List Moved Failure');
+
+export const listMovedDuplicateNameFailure = createAction(
+  '[Content List Management] List Moved Duplicate Name Failure'
+);
+
 export const listsReloadedFailure = createAction('[Content List Management] Lists Reloaded Failure');
 
 export const itemsLoadedFailure = createAction('[Content List Management] Items Loaded Failure');

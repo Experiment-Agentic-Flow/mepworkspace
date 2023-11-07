@@ -6,6 +6,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import { Store } from '@ngrx/store';
+import { ErrorMessage, MoveListResponse } from '@hcworkspace/shared/content/list-management/model';
 
 @Injectable()
 export class ContentListManagementEffects {
@@ -103,9 +104,29 @@ export class ContentListManagementEffects {
     )
   );
 
+  listMoved$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.listMoved),
+      switchMap((action) =>
+        this.contentListManagementService.moveList(action.sourceListId, action.destinationListId).pipe(
+          map(() => {
+            return ContentListManagementActions.listMovedSuccess();
+          }),
+          catchError((serviceError) => {
+            const errorResponse = serviceError.error as MoveListResponse;
+            if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
+              return of(ContentListManagementActions.listMovedDuplicateNameFailure());
+            }
+            return of(ContentListManagementActions.listMovedFailure());
+          })
+        )
+      )
+    )
+  );
+
   listsReloaded$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.listDeletedSuccess),
+      ofType(ContentListManagementActions.listDeletedSuccess, ContentListManagementActions.listMovedSuccess),
       withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
       switchMap(([_, categories]) =>
         this.contentListManagementService.loadLists(categories).pipe(
