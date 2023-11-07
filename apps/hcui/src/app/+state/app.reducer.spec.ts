@@ -1,5 +1,4 @@
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { createPromiseCapability } from 'pdfjs-dist';
 import { clearState } from './app.reducer';
 
 describe('App Reducer', () => {

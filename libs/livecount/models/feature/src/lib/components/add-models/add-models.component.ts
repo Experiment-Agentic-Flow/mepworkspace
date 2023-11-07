@@ -67,7 +67,7 @@ export class AddModelsComponent {
     private readonly stateService: StateService,
     private readonly modelsFacade: ModelsFacade,
     private readonly modelsService: ModelsService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newModelList.modelName`);
 
@@ -95,7 +95,7 @@ export class AddModelsComponent {
   cancelAddModelsModal() {
     this.close.emit();
   }
-  
+
   addModels() {
     this.close.emit();
 
@@ -128,7 +128,7 @@ export class AddModelsComponent {
                   const model: Model3D = {
                     id: Guid.create().toString(),
                     connectFileId: file.connectFileId,
-                    name: file.fileName.split('.')[0],
+                    name: file.fileName,
                     thumbnailPath: base64data,
                     status: '0',
                     createdDate: new Date().toUTCString(),

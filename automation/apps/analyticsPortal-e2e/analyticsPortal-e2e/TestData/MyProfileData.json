@@ -1,0 +1,78 @@
+{
+  "ChooseCustomer": {
+    "Manufacturer": [
+      "NIBCO",
+      "NIBCO",
+      "WEBSTONE COMPANY INC (A NIBCO COMPANY)"
+    ],
+    "ManufacturerBasic": [
+      "ABB USA",
+      "ABB USA",
+      "BLACKBURN",
+      "BOWERS",
+      "CANSTRUT",
+      "CARLON",
+      "CARLON NONMETALLIC BOXES",
+      "CATAMOUNT",
+      "COMMANDER",
+      "ELECTROLINE",
+      "EMERGI-LITE",
+      "GE INDUSTRIAL SYSTEMS",
+      "HAZLUX LIGHTING",
+      "HMC INDUSTRIES",
+      "LIGHT ALARMS",
+      "LUMACELL INC",
+      "MARRETTE",
+      "MICROELECTRIC",
+      "NUTEK",
+      "OCAL",
+      "READY-LITE",
+      "RED-DOT",
+      "REZNOR",
+      "RUSSELLSTOLL AMERACE",
+      "SHAMROCK",
+      "STEEL CITY",
+      "STEEL CITY PERFECT-LINE",
+      "THOMAS & BETTS",
+      "THOMAS & BETTS",
+      "THOMAS & BETTS LIGHTING MOUNTING EQUIPMENT",
+      "THOMAS & BETTS PRODUCTS",
+      "THOMAS & BETTS SUPERSTRUT"
+    ],
+    "Contractor": [
+      "TRIMBLE CONTRACTOR",
+      "TEST INDUSTRIES",
+      "TRIMBLE CONTRACTOR"
+    ],
+    "Internaluser": [
+      "TRIMBLE INTERNAL",
+      "TRIMBLE INTERNAL"
+    ]
+  },
+  "MyProfile": {
+    "Manufacturer": [
+      "NIBCO",
+      "mep1-nibco@trimbleautomation.com trimbleautomation.com",
+      "mep1-nibco@trimbleautomation.com",
+      "MANUFACTURER"
+    ],
+    "ManufacturerBasic": [
+      "ABB USA",
+      "mep1-abb@trimbleautomation.com trimbleautomation.com",
+      "mep1-abb@trimbleautomation.com",
+      "MANUFACTURER"
+    ],
+    "Contractor": [
+      "TRIMBLE CONTRACTOR",
+      "mep1-sysque@trimbleautomation.com trimbleautomation.com",
+      "mep1-sysque@trimbleautomation.com",
+      "CONTRACTOR"
+    ],
+    "Internaluser": [
+      "TRIMBLE INTERNAL",
+      "mep1-internal@trimbleautomation.com trimbleautomation.com",
+      "mep1-internal@trimbleautomation.com",
+      "INTERNAL"
+    ]
+  }
+}

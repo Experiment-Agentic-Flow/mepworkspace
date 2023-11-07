@@ -30,7 +30,7 @@ import { ProjectsComponent } from './containers/projects/list/projects.component
 import { BomsResolverService } from './services/boms-resolver.service';
 import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
 import { ProjectsResolverService } from './services/projects-resolver.service';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
 import { QuoteAndOrderNotificationCellTemplateComponent } from './components/bom-item-grid/templates/quote-and-order-notification-cell-template.component';
@@ -44,6 +44,12 @@ import { EditBomLineDialogComponent } from './components/edit-bom-line-dialog/ed
 import { ItemDescriptionCellTemplateComponent } from './components/bom-item-grid/templates/item-description-cell-template.component';
 import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 import { SxuiOrdersFeatureModule } from '@hcworkspace/sxui/orders/feature';
+import { MyBomsComponent } from "./containers/my-boms/my-boms.component";
+import { BomsAllResolverService } from "./services/boms-all-resolver.service";
+import { BomCellTemplateComponent } from "./components/bom-list-grid/templates/bom-cell-template.component";
+import {
+  ProjectNameCellTemplateComponent
+} from "./components/bom-list-grid/templates/project-name-cell-template.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -61,6 +67,16 @@ export const projectRoutes: Route[] = [
       menuItemIds: ['menuProjects'],
     },
     resolve: { data: BomsResolverService },
+  },
+  {
+    path: 'myboms',
+    pathMatch: 'full',
+    component: MyBomsComponent,
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuMyBoms'],
+    },
+    resolve: { data: BomsAllResolverService },
   },
   {
     path: 'bom/:bomId',
@@ -116,6 +132,7 @@ export const projectRoutes: Route[] = [
     ProjectDistributorsGridComponent,
     BomListGridComponent,
     BomListComponent,
+    MyBomsComponent,
     BomComponent,
     BomItemGridComponent,
     ManageProcurementProjectComponent,
@@ -125,12 +142,14 @@ export const projectRoutes: Route[] = [
     BomSupplierGroupingTemplateComponent,
     CreateBomComponent,
     EditBomLineDialogComponent,
-    ItemDescriptionCellTemplateComponent
+    ItemDescriptionCellTemplateComponent,
+    BomCellTemplateComponent,
+    ProjectNameCellTemplateComponent
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
     BomBreadcrumbsService,

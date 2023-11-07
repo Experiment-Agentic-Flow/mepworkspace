@@ -6,6 +6,7 @@ import * as quantityTakeoffItemQuantitiesQuery from './quantity-takeoff-item-qua
 import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
+import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Ngrx facade for the AddTakeoffItemDetailsComponent
@@ -30,6 +31,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
   quantitiesResolved$: Observable<{ quantityName: string }>;
 
   getInActiveQuantityName$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getInActiveQuantityName);
+  annotationGroups$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getAnnotationGroups);
 
   constructor(private store: Store<any>, actions$: Actions) {
     this.quantitiesResolved$ = actions$.pipe(ofType(QuantityTakeoffAction.quantityResolved));
@@ -63,5 +65,13 @@ export class QuantityTakeoffItemQuantitiesFacade {
 
   quantityValueCleared(quantityName: string){
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityValueCleared({quantityName}));
+  }
+
+  commitAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+    this.store.dispatch(quantityTakeoffItemQuantitiesAction.commitAnnotationGroup({ annotationGroup }));
+  }
+
+  clearCommittedAnnotationGroup(annotationGroupId: string) {
+    this.store.dispatch(quantityTakeoffItemQuantitiesAction.clearCommittedAnnotationGroup({ annotationGroupId }));
   }
 }

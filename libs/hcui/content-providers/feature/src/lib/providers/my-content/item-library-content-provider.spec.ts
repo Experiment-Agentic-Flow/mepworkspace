@@ -8,7 +8,7 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngn
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemLibraryContentProvider } from './item-library-content-provider';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 describe('Item Library Provider Config', () => {
   beforeEach(() => {
@@ -16,7 +16,7 @@ describe('Item Library Provider Config', () => {
     const itemLibrarySearchServiceStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
       translate(item) {
         return item;
       },

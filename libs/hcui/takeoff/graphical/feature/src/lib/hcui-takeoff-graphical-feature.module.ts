@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { Route, RouterModule } from '@angular/router';
+import { SplitPrimaryDrawingButtonComponent } from '@hcworkspace/hcui/split-primary-drawing/feature';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/favorites/feature';
@@ -19,12 +21,18 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
 import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { Route, RouterModule } from '@angular/router';
+import { featureScopeFactory } from './transloco.scope';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
+    children: [
+      {
+        path: '',
+        component: SplitPrimaryDrawingButtonComponent,
+        outlet: 'mep-split-primary-drawing',
+      },
+    ],
     component: GraphicalTakeoffComponent,
   },
 ];
@@ -56,7 +64,7 @@ export const graphicalTakeoffRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

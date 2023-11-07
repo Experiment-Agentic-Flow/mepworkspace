@@ -111,6 +111,7 @@
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings",
     "isometricMultiPageWarningToast": "You cannot continue the run on an isometric scale drawing. Please select another drawing.",
-    "detachedWindowTooltip": "Open in new tab"
+    "detachedWindowTooltip": "Open in new tab",
+    "noDrawing": "No drawing"
   }
 }

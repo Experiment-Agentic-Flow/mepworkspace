@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,8 +9,16 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
-    private IWebElement _modal => WebDriver.FindElement(By.CssSelector("div[id*='DeleteConfirmModal' i][class='modal-content flex-column']"));
+    #region // By Locators
 
-    public bool IsDeleteConfirmModalDisplayed() => _modal.Displayed;
+    private By _byDeleteConfirmModal = By.CssSelector("div[id*='DeleteConfirmModal' i][class='modal-content flex-column']");
+
+    #endregion // By Locators
+
+    #region // Methods
+
+    public bool IsDeleteConfirmModalDisplayed() => ActionsHelper.IsElementDisplayed(_byDeleteConfirmModal);
+
+    #endregion // Methods
   }
 }

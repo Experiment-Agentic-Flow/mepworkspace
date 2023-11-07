@@ -3,6 +3,9 @@
 
 :host ::ng-deep .ng-select {
   width: 100%;
+  border: 1px solid #e0e1e9;
+  border-bottom: 1px solid #6a6e79;
+
   & .ng-dropdown-panel {
     margin-top: 4px;
     border-radius: 0px;
@@ -51,10 +54,11 @@
 
       & .ng-placeholder {
         top: 2.5px;
-        font-size: $font-size-regular;
         font-style: italic;
         color: $col_gray_4;
         line-height: 220%;
+        font-size: 12px;
+        color: #b7b9c3;
       }
     }
   }
@@ -81,7 +85,7 @@
   border-bottom-width: 2px;
 }
 
-:host ::ng-deep .ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+:host ::ng-deep .ng-select-focused:not(.ng-select-opened)>.ng-select-container {
   border: 1px solid $col_gray_1;
   border-radius: 0px;
   box-shadow: none;
