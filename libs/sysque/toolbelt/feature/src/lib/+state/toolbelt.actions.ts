@@ -34,6 +34,11 @@ export const setAddFittingModeAction = createAction(
   props<{ mode: boolean }>()
 );
 
+export const setManageModeAction = createAction(
+  ToolbeltActionsNames.setManageModeAction(),
+  props<{ mode: boolean }>()
+);
+
 export const showAddFittingResultPanelAction = createAction(
   ToolbeltActionsNames.showAddFittingResultPanelAction(),
   props<{ mode: boolean }>()
@@ -41,7 +46,7 @@ export const showAddFittingResultPanelAction = createAction(
 
 export const sendPopupRoutingAction = createAction(
   ToolbeltActionsNames.sendPopupRoutingAction(),
-  props<{ route: string }>()
+  props<{ route: string, width: number, height: number }>()
 );
 
 export const sendPopupRoutingActionSuccess = createAction(

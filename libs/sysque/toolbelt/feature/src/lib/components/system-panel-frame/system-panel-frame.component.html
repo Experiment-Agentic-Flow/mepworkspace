@@ -1,5 +1,6 @@
 <div [ngClass]="{'s-panel-frame': true, 
-                'addFitting-mode': addFittingMode?true:false}">
+                 'addFitting-mode': addFittingMode ? true : false,
+                 'manage-mode': manageMode ? true : false}">
   <div style="display: flex; height: 30px;">
     <hcworkspace-select-system (valueChanged)="onValueChanged($event)"></hcworkspace-select-system>
     <div class="group-btn">
@@ -35,9 +36,9 @@
     <div class="h-line"></div>
   </div>
 
-<hcworkspace-category-scope [addFittingMode]="addFittingMode"></hcworkspace-category-scope>
+<hcworkspace-category-scope [addFittingMode]="addFittingMode" [manageMode]="manageMode"></hcworkspace-category-scope>
 <hcworkspace-add-fitting-btn *ngIf="showAddFittingBtn && !addFittingMode"></hcworkspace-add-fitting-btn>
-<hcworkspace-manage-btn *ngIf="addFittingMode"></hcworkspace-manage-btn>
-  <hcworkspace-root-path-selector></hcworkspace-root-path-selector>
+<hcworkspace-manage-btn *ngIf="addFittingMode && !manageMode"></hcworkspace-manage-btn>
+  <hcworkspace-root-path-selector *ngIf="showRootPath" [manageMode]="manageMode"></hcworkspace-root-path-selector>
 </div>
 

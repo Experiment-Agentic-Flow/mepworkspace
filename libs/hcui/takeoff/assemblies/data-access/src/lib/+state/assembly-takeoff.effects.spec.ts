@@ -357,7 +357,7 @@ describe('AssemblyTakeoffEffects', () => {
           quantity: undefined, 
           quantityManuallyChanged: false, 
           size: undefined, 
-          totalQuantity: 0, 
+          totalQuantity: undefined, 
           unitPrice: undefined 
         }],
         measureType: undefined,

@@ -98,7 +98,7 @@ export const environment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
   },
 };
 ///log rocket account: vasistan account
