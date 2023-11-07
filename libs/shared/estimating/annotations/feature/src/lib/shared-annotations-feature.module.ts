@@ -48,7 +48,7 @@ import { CreateWorkspacePopupComponent } from './components/create-workspace-pop
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -127,10 +127,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

@@ -7,28 +7,45 @@ import { BomListGridColumnDefinition } from './bom-list-grid-column-definition';
  **/
 @Injectable()
 export class BomListGridConfig {
-  options: MEPGridOptions;
+
+  private allowedPageSizes: number[] = [25, 50, 100];
 
   constructor(private columnDefinitions: BomListGridColumnDefinition) {
-    this.options = createGridOptions({
-      columns: this.getGridColumns(),
+  }
+
+  getGridOptions(isMyBomsPage = false): MEPGridOptions {
+    if (isMyBomsPage) {
+      return createGridOptions({
+        columns: this.getMyBomsGridColumns(),
+        paging: this.getPagingConfig(),
+        pager: this.getPagerConfig(),
+      });
+    }
+    return createGridOptions({
+      columns: this.getDefaultGridColumns(),
       paging: this.getPagingConfig(),
       pager: this.getPagerConfig(),
     });
   }
 
-  private allowedPageSizes: number[] = [25, 50, 100];
-
-  getGridOptions = (): MEPGridOptions => {
-    return this.options;
-  };
-
-  private getGridColumns() {
+  private getDefaultGridColumns() {
     return [
       this.columnDefinitions.bomName,
       this.columnDefinitions.bomDescription,
       this.columnDefinitions.applicationName,
       this.columnDefinitions.createDate,
+      this.columnDefinitions.createdBy,
+      this.columnDefinitions.lastUpdatedDate,
+    ];
+  }
+
+  private getMyBomsGridColumns() {
+    return [
+      this.columnDefinitions.bomName,
+      this.columnDefinitions.bomDescription,
+      this.columnDefinitions.applicationName,
+      this.columnDefinitions.projectName,
+      this.columnDefinitions.dateCreated,
       this.columnDefinitions.createdBy,
       this.columnDefinitions.lastUpdatedDate,
     ];

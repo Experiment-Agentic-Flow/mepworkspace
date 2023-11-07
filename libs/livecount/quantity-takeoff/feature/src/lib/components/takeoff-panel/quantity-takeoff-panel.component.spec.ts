@@ -6,18 +6,21 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffPanelComponent } from './quantity-takeoff-panel.component';
-import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AddTakeoffItemDetailsComponent } from '../add-takeoff-item-details/add-takeoff-item-details.component';
 import { AddTakeoffItemQuantitiesComponent } from '../add-takeoff-item-quantities/add-takeoff-item-quantities.component';
+import { StateService } from '../../application-services/state.service';
 
 describe('TakeoffPanelComponent', () => {
   const commitTakeoffSubject = new Subject<any>();
   const cancelTakeoffSubject = new Subject<any>();
   const initialState = {  };
+  let stateService: StateService;
+  let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
 
   beforeEach(waitForAsync(() => {
     const takeoffPanelFacade = MockService(QuantityTakeoffPanelFacade, {
@@ -31,6 +34,16 @@ describe('TakeoffPanelComponent', () => {
       takeoffItemDescription$: of("test"),
       takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.other),
     });
+
+    quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
+      annotationGroups$: of([]),
+    });
+
+    stateService = MockService(StateService, {
+      annotationsSaved$: EMPTY,
+      saveAnnotationGroups:() => {},
+    });
+    spyOnAllFunctions(stateService);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
@@ -48,7 +61,8 @@ describe('TakeoffPanelComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockStore({ initialState }),
         { provide: QuantityTakeoffItemDetailsFacade, useFactory: () => takeoffItemDetailFacade },
-
+        { provide: StateService, useFactory: () => stateService },
+        { provide: QuantityTakeoffItemQuantitiesFacade, useFactory: () => quantityTakeoffItemQuantitiesFacade },
       ],
     }).compileComponents();
   }));
@@ -151,31 +165,85 @@ describe('TakeoffPanelComponent', () => {
   });
 
   describe('onFormSubmit', () => {
-    it('should emit an event that the panel has been committed', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      spyOn(component.takeoffCommitted, 'emit');
+    it('should not call saveAnnotationGroups if no annotation group has drawn and emit an event that the panel has been committed', () => {
+      quantityTakeoffItemQuantitiesFacade.annotationGroups$ = of([]);
 
-      component.onFormSubmit();
-
-      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
-    });
-
-    it('should dispatch an action that the panel has been committed', () => {
       const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
       spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted');
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
+      spyOn(component.takeoffCommitted, 'emit');
+
+      const saveAnnotationGroupsSubject = new Subject();
+      component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
+
+      saveAnnotationGroupsSubject.next();
+      fixture.detectChanges();
 
       component.onFormSubmit();
 
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
       expect(takeoffPanelFacade.quantityTakeoffPanelCommitted).toHaveBeenCalled();
+      expect(stateService.saveAnnotationGroups).not.toHaveBeenCalled();
+    });
+
+    it('should call saveAnnotationGroups if annotation group has drawn', () => {
+      quantityTakeoffItemQuantitiesFacade.annotationGroups$ = of([<any>{ id: '1', name: 'group 1', annotations: [] }]);
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.takeoffCommitted, 'emit');
+
+      const saveAnnotationGroupsSubject = new Subject();
+      component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
+
+      saveAnnotationGroupsSubject.next();
+      fixture.detectChanges();
+
+      component.onFormSubmit();
+
+      expect(component.addTakeoffInProgress).toBeTruthy();
+      expect(stateService.saveAnnotationGroups).toHaveBeenCalled();
+    });
+  });
+
+  describe('annotationsSaved$', () => {
+    it('should emit an event that the panel has been committed after annotation has been saved when addTakeoff in progress', () => {
+      stateService.annotationsSaved$ = of(<any>{ annotationGroupIds: ['1'] });
+      const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
+      spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted');
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.takeoffCommitted, 'emit');
+
+      component.addTakeoffInProgress = true;
+      fixture.detectChanges();
+
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+      expect(takeoffPanelFacade.quantityTakeoffPanelCommitted).toHaveBeenCalled();
+    });
+
+    it('should not emit an event that the panel has been committed after annotation has been saved when addTakeoff not in progress', () => {
+      stateService.annotationsSaved$ = of(<any>{ annotationGroupIds: ['1'] });
+      const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
+      spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted');
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.takeoffCommitted, 'emit');
+
+      component.addTakeoffInProgress = false;
+      fixture.detectChanges();
+
+      expect(component.takeoffCommitted.emit).not.toHaveBeenCalled();
+      expect(takeoffPanelFacade.quantityTakeoffPanelCommitted).not.toHaveBeenCalled();
     });
   });
 
   describe('onItemTypeChange',()=>{
-    it('should show Quantities section only on clicking Window or Pipe Fitting Item Type',()=>{
+    it('should show Quantities section only on clicking Window or Other Item Type',()=>{
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();

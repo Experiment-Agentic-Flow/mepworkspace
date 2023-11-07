@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,14 +9,20 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
+    #region // By Locators
+
     private By _bySpinner = By.ClassName("spinner-container");
 
-    private IWebElement _spinner => WebDriver.FindElement(_bySpinner);
+    #endregion // By Locators
 
-    public void WaitForSpinnerToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySpinner);
+    #region // Methods
+
+    public bool IsSpinnerVisible() => ActionsHelper.IsElementVisible(_bySpinner, 1000);
 
     public void WaitForSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinner);
 
-    public bool IsSpinnerVisible() => ActionsHelper.IsElementVisible(_bySpinner, 1000);
+    public void WaitForSpinnerToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySpinner);
+
+    #endregion // Methods
   }
 }

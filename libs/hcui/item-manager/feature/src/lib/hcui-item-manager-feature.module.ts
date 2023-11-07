@@ -5,7 +5,7 @@ import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import {
@@ -173,10 +173,7 @@ export const itemManagerRoutes: Route[] = [
     FavouritesGridConfig,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
@@ -200,9 +197,6 @@ export const itemManagerRoutes: Route[] = [
   exports: [ItemListQuantityIsCellTemplateComponent],
 })
 export class HcuiItemManagerFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
   static forRoot(config: ItemManagerFeatureConfig): ModuleWithProviders<HcuiItemManagerFeatureModule> {
     return {
       ngModule: HcuiItemManagerFeatureModule,

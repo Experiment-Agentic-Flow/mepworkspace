@@ -36,9 +36,6 @@ export const environment = {
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
   },
-  get drawingScalesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/canvasutilities';
-  },
   get azureSignalRConnectionInfoURI() {
     return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
   },
@@ -101,7 +98,7 @@ export const environment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
   },
 };
 ///log rocket account: vasistan account

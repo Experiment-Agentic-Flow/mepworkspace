@@ -4,7 +4,7 @@ import { PriceFileProcessingListGridComponent } from './components/price-file-pr
 import { Route, RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { DxButtonModule, DxDropDownBoxModule, DxDataGridModule, DxTooltipModule, DxPopupModule, DxSelectBoxModule, DxProgressBarModule, DxPopoverModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { PriceFileProcessingHeaderCustomCellTemplateComponent } from './components/price-file-processing-list-grid/templates/price-file-processing-header-custom-cell-template';
@@ -63,7 +63,7 @@ export const priceFileProcessingFeatureRoute: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
