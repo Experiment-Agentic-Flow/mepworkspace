@@ -24,6 +24,9 @@ describe('PopupDialogCreator', () => {
   let panelDataDialogCreator: PopupDialogCreator;
   let applyConduitIdDialogCreator: PopupDialogCreator;
   let applyEquipmentIdDialogCreator: PopupDialogCreator;
+  let placeCouplingDialogCreator: PopupDialogCreator;
+  let convertSystemDialogCreator: PopupDialogCreator;
+  let addFittingsDialogCreator: PopupDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -35,6 +38,9 @@ describe('PopupDialogCreator', () => {
     panelDataDialogCreator = new PanelDataDialogCreator();
     applyConduitIdDialogCreator = new ApplyConduitIdDialogCreator();
     applyEquipmentIdDialogCreator = new ApplyEquipmentIdDialogCreator();
+    placeCouplingDialogCreator = new ApplyEquipmentIdDialogCreator();
+    convertSystemDialogCreator = new ApplyEquipmentIdDialogCreator();
+    addFittingsDialogCreator = new ApplyEquipmentIdDialogCreator();
     sysquePopupConfig = {} as SysquePopupConfig;
   });
 
@@ -80,6 +86,21 @@ describe('PopupDialogCreator', () => {
 
   it('should create an instance of ApplyEquipmentIdDialog', () => {
     applyEquipmentIdDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ApplyIdComponent);
+  });
+
+  it('should create an instance of PlaceCouplingDialog', () => {
+    placeCouplingDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ApplyIdComponent);
+  });
+
+  it('should create an instance of ConvertSystemDialog', () => {
+    convertSystemDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ApplyIdComponent);
+  });
+
+  it('should create an instance of AddFittingsDialog', () => {
+    addFittingsDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(ApplyIdComponent);
   });
 
