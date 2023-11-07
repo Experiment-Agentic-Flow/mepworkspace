@@ -23,7 +23,6 @@ import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quant
   styleUrls: ['./add-takeoff-item-quantities.component.scss'],
 })
 export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
-  @ViewChildren(DxNumberBoxComponent) dxNumberBoxComponents: QueryList<DxNumberBoxComponent>;
 
   @Input() takeoffItemForm: FormGroup;
   @Input() isOpen: boolean;
@@ -187,7 +186,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   }
 
   onValueCleared(event: any, quantityName: any) {
-    this.takeoffQuantitiesForm.controls[quantityName].reset();
+    this.takeoffQuantitiesForm.controls[quantityName]?.reset();
     if (this.currentQuantityTakeoffId && this.currentAnnotationId) {
       this.setQuantityFieldAsReadOnly(quantityName, false);
       this.itemQuantitiesFacade.quantityValueCleared(quantityName);

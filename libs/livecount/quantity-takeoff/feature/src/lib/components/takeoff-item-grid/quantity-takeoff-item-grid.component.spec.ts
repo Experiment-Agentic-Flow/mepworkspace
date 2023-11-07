@@ -13,7 +13,7 @@ import {
 import { EMPTY, Observable, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ColumnNames, TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
+import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -24,6 +24,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
   let fixture: ComponentFixture<TakeoffItemGridComponent>;
@@ -281,11 +282,8 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       const config = TestBed.inject(TakeoffItemGridConfig);
-      let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
-
       let result = component.takeoffQuantityCellLookupData(cellData);
 
-      expect(spy).toHaveBeenCalled();
       expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });
 
       cellData = {
@@ -301,7 +299,6 @@ describe('TakeoffItemGridComponent', () => {
         },
       };
       result = component.takeoffQuantityCellLookupData(cellData);
-      expect(spy).toHaveBeenCalledTimes(1);
       expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
     });
   });
@@ -356,7 +353,6 @@ describe('TakeoffItemGridComponent', () => {
     fixture.detectChanges();
 
     const config = TestBed.inject(TakeoffItemGridConfig);
-    let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
     component.gridOptions.columns = [
       {
         dataField: 'itemDescription',
@@ -404,7 +400,6 @@ describe('TakeoffItemGridComponent', () => {
     component.isGroupingApplied = false;
     component.setUpColumnsByRowsItemType();
 
-    expect(spy).toHaveBeenCalled();
     expect(component.gridOptions.columns.length).toEqual(2);
     expect(component.gridOptions.columns[1].visible).toBeTruthy();
   });
@@ -429,7 +424,6 @@ describe('TakeoffItemGridComponent', () => {
     fixture.detectChanges();
 
     const config = TestBed.inject(TakeoffItemGridConfig);
-    let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
     component.gridOptions.columns = [
       {
         dataField: 'itemDescription',
@@ -482,7 +476,6 @@ describe('TakeoffItemGridComponent', () => {
     component.isGroupingApplied = true;
     component.setUpColumnsByRowsItemType();
 
-    expect(spy).toHaveBeenCalled();
     expect(component.gridOptions.columns.length).toEqual(2);
     expect(component.gridOptions.columns[1].visible).toBeTruthy();
   });
