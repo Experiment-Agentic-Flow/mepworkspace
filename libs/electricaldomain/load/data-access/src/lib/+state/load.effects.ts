@@ -47,7 +47,10 @@ export class LoadEffects {
             map(
               (response: LoadEntity) => LoadActions.updateLoadOptionsSuccess({ load: response })
             ),
-            catchError((error) => of(LoadActions.updateLoadOptionsFailure({ error }))
+            catchError((error) => {
+              console.log(error);
+              return of(LoadActions.updateLoadOptionsFailure({ error }));
+            }
             )
           )
         }
@@ -66,7 +69,6 @@ export class LoadEffects {
             ),
             catchError((error) => {
               console.log(error);
-
               return of(LoadActions.applyLoadChangesFailure({ error }));
             }
             )
