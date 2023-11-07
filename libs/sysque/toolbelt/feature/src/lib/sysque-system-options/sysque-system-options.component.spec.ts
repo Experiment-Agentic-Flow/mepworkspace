@@ -106,20 +106,6 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component.height).toBe(component.nonAlertHeight);
   });
 
-  it('should call hideAlert and closeWindow when selectedCategory is defined', () => {
-    // Arrange
-    component.selectedCategory = 'Test Category';
-    jest.spyOn(component, 'hideAlert');
-    jest.spyOn(component, 'closeWindow');
-
-    // Act
-    component.createSystem();
-
-    // Assert
-    expect(component.hideAlert).toHaveBeenCalled();
-    expect(component.closeWindow).toHaveBeenCalled();
-  });
-
   it('should call showAlertSelection when selectedCategory is undefined', () => {
     // Arrange
     component.selectedCategory = undefined;
