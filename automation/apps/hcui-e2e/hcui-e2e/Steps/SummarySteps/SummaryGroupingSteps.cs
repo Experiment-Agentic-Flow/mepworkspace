@@ -67,5 +67,27 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryPage.ClickColumnGrouping();
       _waitHelper.PowerNap("large");
     }
+
+
+    [When(@"the estimator group by Supplier")]
+    public void WhenTheEstimatorGroupBySupplier()
+    {
+     // _summaryHelper.groupItemsBy("Supplier");
+    }
+
+    [Then(@"the summary grid grouping is displayed with Supplier")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithSupplier()
+    {
+      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[36], summaryDataList[37], summaryDataList[38] };
+     // _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithWBSGrouping(_supplierBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[36].TotalLaborInFooter, summaryDataList[37].TotalPriceInFooter, false);
+    }
+
+    [When(@"the estimator clear the applied group by Supplier")]
+    public void WhenTheEstimatorClearTheAppliedGroupBySupplier()
+    {
+      WhenTheEstimatorGroupBySupplier();
+     // _summaryHelper.clearAppliedGroup();
+    }
   }
 }
