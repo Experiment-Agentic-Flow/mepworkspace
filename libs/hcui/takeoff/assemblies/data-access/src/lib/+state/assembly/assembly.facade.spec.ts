@@ -94,7 +94,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       subject.takeoffSaveChanges();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffSaveChanges());
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited());
     });
   });
 });

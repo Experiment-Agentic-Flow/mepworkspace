@@ -27,7 +27,7 @@ export class EditAssemblyPanelComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    this.assemblyFacade.takeoffSaveChanges();
+    this.assemblyFacade.takeoffEdited();
   }
 
   onAddAssemblyItemClicked() {

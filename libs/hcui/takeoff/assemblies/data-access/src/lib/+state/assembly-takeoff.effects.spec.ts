@@ -343,7 +343,7 @@ describe('AssemblyTakeoffEffects', () => {
       effect.editLineItem$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyAction.takeoffSaveChanges);
+      actions$.next(AssemblyAction.takeoffEdited);
 
       // Assert
       expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.editLineItem({
@@ -383,7 +383,7 @@ describe('AssemblyTakeoffEffects', () => {
       effect.editLineItem$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyAction.takeoffSaveChanges);
+      actions$.next(AssemblyAction.takeoffEdited);
 
       // Assert
       expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.editLineItem({
