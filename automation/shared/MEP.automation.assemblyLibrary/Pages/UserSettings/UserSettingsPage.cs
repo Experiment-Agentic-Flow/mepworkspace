@@ -1,8 +1,7 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System.Linq;
 
-namespace ctui_e2e.Pages.UserSettings
+namespace MEP.automation.assemblyLibrary.Pages.UserSettings
 {
   public class UserSettingsPage : BasePageModel
   {
@@ -10,12 +9,17 @@ namespace ctui_e2e.Pages.UserSettings
     private IWebElement signOutButton => WebDriver.FindElement(By.Id("signOut"));
     private IWebElement signOutPromptSignoutButton => WebDriver.FindElements(By.CssSelector(".dx-button-content")).Last();
     private IWebElement signOutPromptCancelButton => WebDriver.FindElement(By.CssSelector("[aria-label=\"Cancel\"]"));
+
     public UserSettingsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
+
     public void ClickUserSettings() => ActionsHelper.Click(userSettings);
+
     public void ClickSignOutButton() => ActionsHelper.Click(signOutButton);
+
     public void ClickConfirmSignOutButton() => ActionsHelper.Click(signOutPromptSignoutButton);
+
     public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton);
   }
 }
