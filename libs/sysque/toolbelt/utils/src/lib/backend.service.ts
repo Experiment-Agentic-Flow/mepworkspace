@@ -11,13 +11,13 @@ export class BackendService {
      popupRoutingValue = '';
 
      constructor(private messageHandler: DotNetRequestMessageService) {}
-    sendPopupRouting(route:string){
+    sendPopupRouting(route:string, width: number, height: number){
         const values = Array.from(dialogMap.values());
         const keys = Array.from(dialogMap.keys());        
         if(values.filter(v=> v === route).length > 0){
             const routingKey =   keys.find(key => dialogMap.get(key) === route);
             this.popupRoutingValue = `dialog/${routingKey}`;;
-            this.messageHandler.sendRequest('OnToolBeltItemClick', [this.popupRoutingValue]);
+            this.messageHandler.sendRequest('OnToolBeltItemClick', [this.popupRoutingValue, width, height]);
             console.log(this.popupRoutingValue);
           }
         return of("OK");

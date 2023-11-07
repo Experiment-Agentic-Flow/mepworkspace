@@ -24,7 +24,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 
 describe('BomListGridComponent', () => {
@@ -635,13 +634,14 @@ describe('BomListGridComponent', () => {
     }));
   });
 
-  describe('onBomRowDblClick', () => {
-    it('should emit onBomRowDblClick output emitter ', () => {
-      const spy = spyOn(component.bomDblClick, 'emit');
+  describe('tableBuffering', () => {
+    it('should add buffering around table / grid',()=>{
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/id');
 
-      component.onBomRowDblClick({data: mockedBom} as RowDblClickEvent<BomModel>);
+      component.ngOnInit();
 
-      expect(spy).toHaveBeenCalled();
+      expect(component.tableBuffering).toBe(true);
     });
   });
 });

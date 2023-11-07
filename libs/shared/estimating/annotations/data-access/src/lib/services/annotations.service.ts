@@ -12,6 +12,7 @@ import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
+import { tap } from 'rxjs/operators';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
@@ -52,7 +53,19 @@ export class AnnotationsService {
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
-    return this.httpClient.get<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId);
+    return this.httpClient
+      .get<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId)
+      .pipe(
+        tap((groups) => {
+          // Drawing id should be consistent for annotations in a group.
+          // see HON-24127, HON-24130
+          groups.forEach((group: AnnotationGroup) => {
+            group.annotations.forEach((annotation) => {
+              annotation.drawingId = group.drawingId;
+            });
+          });
+        })
+      );
   }
 
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {

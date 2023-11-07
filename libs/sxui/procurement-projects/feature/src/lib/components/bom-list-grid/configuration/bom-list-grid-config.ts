@@ -46,6 +46,8 @@ export class BomListGridConfig {
       this.columnDefinitions.applicationName,
       this.columnDefinitions.projectName,
       this.columnDefinitions.dateCreated,
+      this.columnDefinitions.createdBy,
+      this.columnDefinitions.lastUpdatedDate,
     ];
   }
 
