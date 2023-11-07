@@ -7,6 +7,7 @@ import { appRoutes } from './app.routes';
 import { supplyConfig } from './module-configs/supply-data-access.config';
 import { projectConfig } from './module-configs/controlpanel-data-access.config';
 import { cableConfig } from './module-configs/cable-data-access.config';
+import { loadConfig } from './module-configs/load-data-access.config';
 import {
   ElectricaldomainSupplyDataAccessModule,
   ElectricalDomainAuthInterceptor
@@ -21,6 +22,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import * as env from '../environments/environment';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ElectricaldomainCableDataAccessModule } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ElectricaldomainLoadDataAccessModule } from '@hcworkspace/electricaldomain/load/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
@@ -32,6 +34,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
      ElectricaldomainSupplyDataAccessModule.forRoot(supplyConfig),
      ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
      ElectricaldomainCableDataAccessModule.forRoot(cableConfig),
+     ElectricaldomainLoadDataAccessModule.forRoot(loadConfig),
      StoreModule.forRoot(reducers, {
        metaReducers,
        runtimeChecks: {

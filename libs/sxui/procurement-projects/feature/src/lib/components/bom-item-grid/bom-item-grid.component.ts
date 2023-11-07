@@ -6,6 +6,7 @@ import {
   BomItemDeleteModalEnum,
   BomLineResponse,
   BomModel,
+  CrossReference,
   SourceEnum,
   UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
@@ -256,6 +257,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         uomQuantity: row.priceQuantity,
         quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row.requiredQuantity, row.orders),
       },
+      isAlternate: row.isAlternate,
+      originalItem: row.originalItem
     };
   }
 
@@ -267,11 +270,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     let bomLines = [];
 
     results.forEach((result) => {
+
+      let upcCrossRerence = this.findCrossReference(result.references, SourceEnum.UpcCode);
+
       let bomLine = {
         bomId: result.bomId,
         catalogNumber: this.findIdentifierBySource(result.references, SourceEnum.CatalogNumber),
-        componentId: this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
-        catalog: result.catalog,
+        componentId: upcCrossRerence ? upcCrossRerence.identifier : this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
+        catalog: upcCrossRerence ? upcCrossRerence.source.toUpperCase() : result.catalog,
         description: result.product.description,
         id: result.id,
         lastUpdatedDate: result.lastUpdatedDate,
@@ -288,11 +294,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         unitPrice: result.pricing.unitPrice,
         costCode: result.workBreakdown.costCode,
         isAlternate: result.isAlternate,
-        originalItem: {
-          ...result.originalItem,
-          itemDescription: result.originalItem?.componentName,
-          manufacturer: result.originalItem?.manufacturerName
-        }
+        originalItem: result.originalItem
       };
 
       bomLines.push(bomLine);
@@ -303,6 +305,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private findIdentifierBySource(references, sourceEnum) {
     return references.find((reference) => reference.source.toLowerCase() === sourceEnum.toLowerCase())?.identifier;
+  }
+
+  private findCrossReference(references, sourceEnum): CrossReference{
+    return references.find((references) => references.source.toLowerCase() === sourceEnum.toLowerCase());
   }
 
   private onRowUpdating = (event: any) => {
@@ -826,7 +832,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     const pricingItem: PricingItem = {
       itemDescription: item.description,
       quantity: item.requiredQuantity,
-      size: null,
+      size: item.size,
       uom: item.priceQuantity,
       budget: item.sourcePrice,
       identifier: item.componentId,

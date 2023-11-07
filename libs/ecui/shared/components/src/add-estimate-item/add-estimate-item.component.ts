@@ -1362,8 +1362,8 @@ wbsItemClicked(browserListWbsItem) {
         this.previouslySelectedTakeoffItems = item;
       } else {
         this.selectedTakeoffItems.remove(item);
-        this.selectedTakeoffItems = [...this.selectedTakeoffItems];
       }
+      this.selectedTakeoffItems = [...this.selectedTakeoffItems];
     } else {
       this.selectedTakeoffItems = [];
       this.selectedTakeoffItems.push(item);

@@ -16,7 +16,7 @@ namespace MEP.automation.pricing.Pages
     private By _byAcceptedPriceColumnHeader = By.CssSelector("[data-test-header='acceptedPrice']");
     private By _byApplySelectionsButton = By.Id("btnApplySelections");
     private By _byBudgetColumnHeader = By.CssSelector("[data-test-header='budget']");
-    private By _byItemDescription = By.CssSelector("[data-test-field='Item Description']");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byItemDescriptionColumnHeader = By.CssSelector("[data-test-header='itemDescription']");
     private By _byItemDescriptionSearch = By.CssSelector(".dx-texteditor-input");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");

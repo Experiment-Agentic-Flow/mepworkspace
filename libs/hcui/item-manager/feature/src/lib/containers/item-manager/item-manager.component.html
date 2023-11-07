@@ -9,6 +9,26 @@
       <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
     </div>
 
+    <ng-container *ngIf="isItemLibraryActive">
+      <button
+        *ngIf="selectedItemId$ | async"
+        id="editNameButton"
+        class="theme-button-secondary action-bar-button"
+        (click)="editButtonClick()"
+        lang="{{ browserLang }}"
+      >
+        {{ t('editName') }}
+      </button>
+      <button
+        *ngIf="selectedItemId$ | async"
+        id="deleteButton"
+        class="theme-button-danger action-bar-button"
+        (click)="deleteButtonClick()"
+      >
+        {{ t('delete') }}
+      </button>
+    </ng-container>
+
     <ng-container class="dropdown" *ngIf="isItemLibraryActive">
       <button
         class="btn btn-primary action-bar-button"

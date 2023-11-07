@@ -50,7 +50,6 @@ namespace sxui_e2e.Steps.ProjectSteps
     {
       AssertProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
       _projectsPage.ClickCancelButton();
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -116,7 +115,6 @@ namespace sxui_e2e.Steps.ProjectSteps
     {
       _projectHelper.CreateProject(projectName, projectFields);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
     }
   }
 }
