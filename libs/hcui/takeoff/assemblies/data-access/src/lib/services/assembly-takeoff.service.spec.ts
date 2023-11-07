@@ -3,6 +3,8 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { AssemblyTakeoffService } from './assembly-takeoff.service';
 import { AssemblyTakeoffConfig } from '../config/assembly-takeoff.config';
 import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model'
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffService', () => {
   beforeEach(() => {
@@ -24,6 +26,47 @@ describe('AssemblyTakeoffService', () => {
   it('should be created', () => {
     const service: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
     expect(service).toBeTruthy();
+  });
+
+  describe('editAssembly()', () => {
+    it('should post the AssemblyLineItem to the replace endpoint', () => {
+      const config = TestBed.inject(AssemblyTakeoffConfig);
+      config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const assembly: EstimateLineItem = <EstimateLineItem>{
+        id: '55',
+        isAssembly: true,
+        assemblyCount: 1,
+        assemblyLength: 10,
+        children: [
+          {
+            discountMultiplier: 1,
+            quantity: 2,
+            unitPrice: 3,
+            laborTotal: 5,
+            measureType: ItemMeasureType.Count,
+            assemblyLength: 0,
+            assemblyCount: 1,
+          },
+          {
+            discountMultiplier: 6,
+            quantity: 7,
+            unitPrice: 8,
+            laborTotal: 10,
+            measureType: ItemMeasureType.Length,
+            assemblyLength: 10,
+            assemblyCount: 0,
+          },
+        ],
+      };
+      subject.editAssembly(assembly).subscribe();
+
+      const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem/replace`);
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual(assembly);
+    });
   });
 
   describe('getAssemblyContents', () => {

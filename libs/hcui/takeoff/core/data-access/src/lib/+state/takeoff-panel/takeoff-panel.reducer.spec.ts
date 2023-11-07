@@ -58,16 +58,6 @@ describe('TakeoffPanelReducer', () => {
     });
   });
 
-  describe('panelSaveChanges', () => {
-    it('should busy the panel', () => {
-      state.isTakeoffPanelBusy = false;
-
-      const result = takeoffPanelReducer(state, TakeoffPanelAction.panelSaveChanges());
-
-      expect(result.isTakeoffPanelBusy).toBeTrue();
-    });
-  });
-
   describe('takeoffContentLoading', () => {
     it('should open the panel and show as busy', () => {
       const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoading({} as any));

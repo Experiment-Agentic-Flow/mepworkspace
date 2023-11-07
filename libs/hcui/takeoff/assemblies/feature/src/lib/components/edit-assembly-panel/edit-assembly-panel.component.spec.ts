@@ -68,14 +68,14 @@ describe('EditAssemblyPanelComponent', () => {
   describe('onTakeoffCommitted', () => {
     it('should call takeoffSaveChanges when take off is committed', () => {
       let assemblyFacade = TestBed.inject(AssemblyFacade);
-      spyOn(assemblyFacade, "takeoffSaveChanges");
+      spyOn(assemblyFacade, "takeoffEdited");
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);      
 
       const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
 
       panel.committed.emit();
 
-      expect(assemblyFacade.takeoffSaveChanges).toHaveBeenCalled();
+      expect(assemblyFacade.takeoffEdited).toHaveBeenCalled();
     });
   });
 

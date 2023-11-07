@@ -190,44 +190,6 @@ describe('EstimateLineItemService', () => {
     expect(request.request.body).toEqual(assembly);
   });
 
-  it('editAssembly() should post the AssemblyLineItem to the replace endpoint', () => {
-    const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'https://estimatelineitemservice';
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    const assembly: EstimateLineItem = <EstimateLineItem>{
-      id: '55',
-      isAssembly: true,
-      assemblyCount: 1,
-      assemblyLength: 10,
-      children: [
-        {
-          discountMultiplier: 1,
-          quantity: 2,
-          unitPrice: 3,
-          laborTotal: 5,
-          measureType: ItemMeasureType.Count,
-          assemblyLength: 0,
-          assemblyCount: 1,
-        },
-        {
-          discountMultiplier: 6,
-          quantity: 7,
-          unitPrice: 8,
-          laborTotal: 10,
-          measureType: ItemMeasureType.Length,
-          assemblyLength: 10,
-          assemblyCount: 0,
-        },
-      ],
-    };
-    subject.editAssembly(assembly).subscribe();
-
-    const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem/replace`);
-    expect(request.request.method).toEqual('POST');
-    expect(request.request.body).toEqual(assembly);
-  });
 
   it('duplicateAssembly() should duplicate the AssemblyLineItem', () => {
     const config = TestBed.inject(EstimateTakeoffConfig);

@@ -24,6 +24,8 @@ import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import { AssemblyTakeoffAction } from '../..';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
@@ -37,11 +39,17 @@ describe('AssemblyTakeoffEffects', () => {
       libraryContentProviders$: [],
     };
 
+    const toastServiceStub: ToastService = <any>{
+      success(): any {},
+      error(message: string) {},
+    };
+
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
       getAssemblyContents: (estimateId, assemblyLineItemId) => {
         return of([{}] as EstimateLineItem[]);
       },
+
     });
 
     let initialState = {} as any;
@@ -53,6 +61,7 @@ describe('AssemblyTakeoffEffects', () => {
         { provide: AssemblyTakeoffDataAccessStateServiceInterface, useFactory: () => mockStateService },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
       ],
@@ -601,5 +610,64 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits.length).toEqual(1);
     }));
+  });
+
+  describe('editAssembly$', () => {
+    it('should call editAssembly() service method and dispatch editAssemblySuccess() action when service result is valid', () => {
+      const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const serviceSpy = spyOn(assemblyTakeoffService, 'editAssembly').and.returnValue(of(assembly));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const editToastSpy = spyOn(toastServiceStub, 'success');
+      
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.editAssembly$.subscribe((action) => emits.push(action));   
+      actions$.next(EstimateTakeoffActions.editAssembly({ assembly }));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.editAssemblySuccess({ assembly }));
+      expect(serviceSpy).toHaveBeenCalledWith(assembly);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(editToastSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.editAssembly()', () => {
+      const estimateLineItem: EstimateLineItem = <any>{ id: '12313', isAssembly: true };
+     
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const errorMessage = { message: '500 Server error', status: 500 };
+      const serviceSpy = spyOn(assemblyTakeoffService, 'editAssembly').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const editToastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      effect.editAssembly$.subscribe((result) => {
+        expect(editToastSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+      actions$.next(EstimateTakeoffActions.editAssembly({ assembly: estimateLineItem }));
+      expect(serviceSpy).toHaveBeenCalledWith(estimateLineItem);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.editAssembly()', () => {
+      const estimateLineItem: EstimateLineItem = <any>{ id: '12313', isAssembly: true };
+      
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const errorMessage = { message: 'Server error', status: 409 };
+      const serviceSpy = spyOn(assemblyTakeoffService, 'editAssembly').and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      effect.editAssembly$.subscribe((result) => {
+        expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
+      });
+      actions$.next(EstimateTakeoffActions.editAssembly({ assembly: estimateLineItem }));
+
+      expect(serviceSpy).toHaveBeenCalledWith(estimateLineItem);
+    });
   });
 });
