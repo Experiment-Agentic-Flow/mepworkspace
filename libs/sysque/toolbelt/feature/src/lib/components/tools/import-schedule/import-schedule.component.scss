@@ -25,30 +25,26 @@
   background: var(--light-background-fill-color-layer-alt, #FFF);
 }
 
-.file-uploader ::ng-deep .dx-fileuploader-button.dx-widget {
-  width: 91px;
-  flex-direction: column;
-  justify-content: center;
+.browse-container {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  border-radius: 4px;
-  border: 1px solid var(--light-elevation-accent-control-border, rgba(255, 255, 255, 0.08));
-  background: var(--light-fill-color-accent-default, #005FB8);
+  max-width: 430px;
 }
 
-.file-uploader ::ng-deep .dx-fileuploader-button.dx-widget ::content {
-  color: var(--light-fill-color-text-on-accent-primary, #FFF);
-  text-align: center;
+.file-name-label{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  margin-left: 20px;
+  color: var(--light-fill-color-text-secondary, rgba(0, 0, 0, 0.61));
+  font-family: "Segoe UI Variable", system-ui, sans-serif;
   font-feature-settings: 'rclt' off;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
   line-height: 20px;
-}
-
-.file-uploader ::ng-deep .dx-fileuploader-files-container {
-  padding: 0px;  
-  width: 0px;  
-  height: 0px;
 }
 
 .schedule-name-container {
@@ -57,7 +53,8 @@
   align-items: flex-start;
   gap: 10px;
   align-self: stretch;
-  padding-left: 10px;
+  margin-left: 10px;
+  margin-top: 20px;
 }
 
 .schedule-name-input {
