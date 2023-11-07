@@ -479,6 +479,38 @@ describe('TakeoffMeasureComponent', () => {
       });
     });
 
+    describe('Is Not Editable', () => {
+      [
+        { editMode: false, readOnly: false, noteditable: false },
+        { editMode: false, readOnly: true, noteditable: false },
+        { editMode: true, readOnly: false, noteditable: false },
+        { editMode: true, readOnly: true, noteditable: true },
+      ].forEach((testCase) => {
+        it('should make the count control not editable when the measure is in edit mode and is readonly', () => {
+          const isTakeoffMeasureReadOnly = new Subject<boolean>();
+          const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+          mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = isTakeoffMeasureReadOnly.asObservable();
+
+          const isInEditMode = new Subject<boolean>();
+          mockTakeoffMeasureFacade.isInEditMode$ = isInEditMode.asObservable();
+
+          const fixture = setupFixture().fixture;
+          fixture.detectChanges();
+
+          // Act
+          isTakeoffMeasureReadOnly.next(testCase.readOnly);
+          isInEditMode.next(testCase.editMode);
+          fixture.detectChanges();
+
+          // Assert
+          const countInput = fixture.debugElement
+            .query(By.css(`[data-test-input='count']`))
+            .injector.get(DxNumberBoxComponent);
+          expect(countInput.readOnly).toBe(testCase.noteditable);
+        });
+      });
+    });
+
     describe('Placeholder Text', () => {
       it('should hide the placeholder text when disabled', () => {
         const { fixture, component } = setupFixture();
