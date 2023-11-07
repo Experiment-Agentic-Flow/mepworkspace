@@ -12,8 +12,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private DrawingsPage _drawingsPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-    private WaitHelper _waitHelper;
     private Spinners _spinner;
+    private WaitHelper _waitHelper;
 
     public DrawingRenameHelper(WebDriverManager webDriverManager, Spinners spinner)
     {
@@ -24,16 +24,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _spinner = spinner;
     }
 
-    public void ManualRenameActiveDrawingCanvas(string updatedDrawingName)
-    {
-      _graphicalTakeoffAnnotationPage.ClickDrawingRenameButtonCanvas();
-      _graphicalTakeoffAnnotationPage.ClickManualDrawingRenameMenuItem();
-      _graphicalTakeoffAnnotationPage.ClickDrawingRenameTextFieldCanvas();
-      _graphicalTakeoffAnnotationPage.SendKeysDrawingRenameTextField(updatedDrawingName);
-      _graphicalTakeoffAnnotationPage.ClickDrawingRenameCommitButtonCanvas();
-      _waitHelper.PowerNap("large");
-    }
-
     public void AutoRenameActiveDrawingCanvas(int[] xyCoordsDrawingName, int[] xyCoordsSheetNumber)
     {
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameButtonCanvas();
@@ -41,11 +31,22 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsDrawingName);
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsSheetNumber);
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameSidePanelButton();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameModalButton();
       _graphicalTakeoffAnnotationPage.ClickRenameDrawingButton();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void ManualRenameActiveDrawingCanvas(string updatedDrawingName)
+    {
+      _graphicalTakeoffAnnotationPage.ClickDrawingRenameButtonCanvas();
+      _graphicalTakeoffAnnotationPage.ClickManualDrawingRenameMenuItem();
+      _graphicalTakeoffAnnotationPage.ClickDrawingRenameTextFieldCanvas();
+      _graphicalTakeoffAnnotationPage.SendKeysDrawingRenameTextField(updatedDrawingName);
+      _graphicalTakeoffAnnotationPage.ClickDrawingRenameCommitButtonCanvas();
       _waitHelper.PowerNap("large");
     }
 
