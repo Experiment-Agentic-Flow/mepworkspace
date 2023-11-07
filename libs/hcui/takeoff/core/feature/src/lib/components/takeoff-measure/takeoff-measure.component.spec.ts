@@ -499,6 +499,7 @@ describe('TakeoffMeasureComponent', () => {
 
           // Act
           isTakeoffMeasureReadOnly.next(testCase.readOnly);
+          fixture.detectChanges();
           isInEditMode.next(testCase.editMode);
           fixture.detectChanges();
 
@@ -506,7 +507,7 @@ describe('TakeoffMeasureComponent', () => {
           const countInput = fixture.debugElement
             .query(By.css(`[data-test-input='count']`))
             .injector.get(DxNumberBoxComponent);
-          expect(countInput.readOnly).toBe(testCase.noteditable);
+          expect(countInput.disabled).toBe(testCase.noteditable);
         });
       });
     });
