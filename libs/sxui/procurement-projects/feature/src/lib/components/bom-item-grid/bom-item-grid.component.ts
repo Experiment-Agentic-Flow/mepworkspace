@@ -832,7 +832,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     const pricingItem: PricingItem = {
       itemDescription: item.description,
       quantity: item.requiredQuantity,
-      size: null,
+      size: item.size,
       uom: item.priceQuantity,
       budget: item.sourcePrice,
       identifier: item.componentId,

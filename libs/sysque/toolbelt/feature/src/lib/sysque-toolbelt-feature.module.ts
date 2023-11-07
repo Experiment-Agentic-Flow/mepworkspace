@@ -48,6 +48,7 @@ import { AddFittingPopupComponent } from './components/add-fitting-popup/add-fit
 import { ManageBtnComponent } from './components/manage-btn/manage-btn.component';
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
+import { NoAccessComponent } from './components/no-access/no-access.component';
 
 
 @NgModule({
@@ -100,7 +101,8 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     AddFittingPopupComponent,
     ManageBtnComponent,
     SelectCategoryComponent,
-    ContextMenuComponent
+    ContextMenuComponent,
+    NoAccessComponent,
   ],
   exports: [
     ShiftSegmentComponent,
@@ -127,7 +129,8 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     ApplyIdComponent,
     AddFittingPopupComponent,
     ManageBtnComponent,
-    SelectCategoryComponent
+    SelectCategoryComponent,
+    NoAccessComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
