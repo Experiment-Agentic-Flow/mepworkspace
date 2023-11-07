@@ -3,20 +3,22 @@ import { ImportDialogComponent } from './import-dialog.component';
 import { DxDropDownBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 
-describe('ImportPopoverComponent', () => {
+describe('ImportDialogComponent', () => {
   let component: ImportDialogComponent;
   let fixture: ComponentFixture<ImportDialogComponent>;
   let spyOnUnselectAll: any;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent]
+      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent],
     }).compileComponents();
     
     TestBed.overrideComponent(ImportDialogComponent, {
       set: {
-        imports: [],
+        imports: [TranslocoTestingModule],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }], 
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });
