@@ -27,22 +27,35 @@
 
                   <div class="items" *ngFor="let item of circuit$ |async">
 
-                     <div class="checkbox-checkbox">
+                     <div class="sysque-checkbox-container">
 
-                        <input type="checkbox" [checked]="item.isChecked" class="checkbox-icon" alt
+                        <!-- <input type="checkbox" [checked]="item.isChecked" class="checkbox-icon" alt
                            src="assets/img/checkbox.png">
-
+                           
                         <div class="text-wrapper2">
                            <div class="text">{{item.circuitName}}</div>
                            <div class="minwidth">
                            </div>
-                        </div>
+                        </div> -->
+                   
+                     <div class="sysque-checkbox-input">
+                        <input type="checkbox" [checked]="item.isChecked" />
+                        <label class="sysque-checkbox-label">{{item.circuitName}}</label>
+                      </div>
                      </div>
-
                   </div>
-
+                  <br>
+                 
                </div>
             </dx-scroll-view>
+            <div style="margin-left: 10px;  flex-wrap: wrap;"  class="sysque-radio-input" *ngFor="let item of circuit$ |async">
+               <input type="radio" name="radio"  [id]="item.circuitName"
+               type="radio"
+               [value]="item"
+               [checked]="item.isChecked">
+               <label class="sysque-radio-label" >{{ item.circuitName}}</label>
+              
+            </div>
          </div>
       </div>
       <div style="width: 100%;">
@@ -60,4 +73,5 @@
       <dx-button class="apply-button btnbutton-button btnmin-width" text="Apply"
          (onClick)="saveData()"></dx-button>
    </span>
+
 </sysque-popup>

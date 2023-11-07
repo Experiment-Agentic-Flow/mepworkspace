@@ -1,3 +1,6 @@
+@import "libs/sysque/shared/ui/src/lib/styles/radio-button.scss";
+@import "libs/sysque/shared/ui/src/lib/styles/checkbox.scss";
+
 .title {
     align-self: stretch;
     position: relative;
@@ -114,7 +117,7 @@
     flex-direction: row;
     align-items: flex-start;
     justify-content: flex-start;
-    padding: 0px 8px 0px 4px;
+    padding: 0px 8px 8px 4px;
     gap: 12px;
 }
 
