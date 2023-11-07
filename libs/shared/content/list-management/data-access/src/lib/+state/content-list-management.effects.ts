@@ -47,11 +47,12 @@ export class ContentListManagementEffects {
             `Item resolver for current scope '${this.scopeService.scope}' was not found. A resolver must be registered using the token: CONTENT_LIST_ITEM_RESOLVER`
           );
         }
-        return resolver.resolveItem(action.itemProvider, action.itemId).pipe(
-          map((item) => {
-            return ContentListManagementActions.itemResolveSuccess({ item });
-          })
-        );
+        return resolver.resolveItem(action.itemProvider, action.itemId);
+      }),
+      map((item) => {
+        return !item
+          ? ContentListManagementActions.itemResolveFailure()
+          : ContentListManagementActions.itemResolveSuccess({ item });
       }),
       catchError((e) => {
         return of(ContentListManagementActions.itemResolveFailure());

@@ -19,7 +19,7 @@ export class FavoriteListsContainerComponent {
   contentSearchProviderConfigs: ContentSearchProviderConfig[];
   contentListOptions$: Observable<ContentListOptions>;
 
-  private defaultCategory = 'Favorites';
+  private scope = 'Favorites';
 
   constructor(private favoriteListsFacade: FavoriteListsFacade, private stateService: StateService) {
     combineLatest([this.stateService.hvacFeatureEnabled$, this.stateService.applicationSettings$])
@@ -36,8 +36,8 @@ export class FavoriteListsContainerComponent {
         return this.stateService.getSearchConfigs(DiscriminatorIndustry[activeIndustry]).pipe(
           map((searchConfigs) => {
             const options: ContentListOptions = {
-              scope: this.defaultCategory,
-              categories: [this.defaultCategory, DiscriminatorIndustry[activeIndustry]],
+              scope: this.scope,
+              categories: [this.scope, DiscriminatorIndustry[activeIndustry]],
               addListItemOptions: { searchConfigs: searchConfigs },
             };
             return options;

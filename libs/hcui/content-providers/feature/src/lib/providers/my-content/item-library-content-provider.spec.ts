@@ -9,9 +9,12 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemLibraryContentProvider } from './item-library-content-provider';
 import { featureScopeName } from '../../transloco.scope';
+import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
+import { MockService } from 'ng-mocks';
 
 describe('Item Library Provider Config', () => {
   beforeEach(() => {
+    const componentMapper = MockService(ComponentPropertyMapper);
     const itemLibrarySearchAdapterStub = {};
     const itemLibrarySearchServiceStub = {};
 
@@ -40,6 +43,7 @@ describe('Item Library Provider Config', () => {
         { provide: ItemLibrarySearchAdapter, useFactory: () => itemLibrarySearchAdapterStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub },
+        { provide: ComponentPropertyMapper, useFactory: () => componentMapper }
       ],
     });
   });
@@ -61,6 +65,12 @@ describe('Item Library Provider Config', () => {
       const subject = TestBed.inject(ItemLibraryContentProvider);
 
       expect(subject.providerKey).toEqual(Catalog.ItemLibrary);
+    });
+
+    it('should declare the provider name', () => {
+      const subject = TestBed.inject(ItemLibraryContentProvider);
+
+      expect(subject.providerName).toBeDefined();
     });
 
     describe('Content Search Configuration', () => {
@@ -136,6 +146,9 @@ describe('Item Library Provider Config', () => {
 
     describe('Content Details', () => {
       it('should return the correctly mapped content item', () => {
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapLibraryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
+        
         const searchService = TestBed.inject(ItemLibrarySearchService);
 
         searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
@@ -175,6 +188,7 @@ describe('Item Library Provider Config', () => {
           laborQuantity: 100,
           size: 'size',
           unitPrice: 50,
+          itemProps: { componentProp: 'value' }
         });
       });
 
@@ -216,6 +230,7 @@ describe('Item Library Provider Config', () => {
           laborQuantity: 1,
           size: 'size',
           unitPrice: 0,
+          itemProps: {}
         });
       });
     });

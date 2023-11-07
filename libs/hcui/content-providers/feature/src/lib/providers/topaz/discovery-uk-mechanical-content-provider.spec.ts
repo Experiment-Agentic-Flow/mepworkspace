@@ -12,7 +12,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryUKMechanicalContentProvider } from './discovery-uk-mechanical-content-provider';
-import { ContentPropertyMapper } from '../../utils/content-property-mapper';
+import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 
 describe('Discovery UK Mechanical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
@@ -47,6 +47,12 @@ describe('Discovery UK Mechanical Content Provider', () => {
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
+  it('should declare the provider name', () => {
+    const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
+
+    expect(subject.providerName).toBeDefined();
+  });
+
   it('should provide expected search configuration', () => {
     const expectedConfig = { providerName: 'uk-mechanical' } as ContentSearchProviderConfig;
     (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of(expectedConfig));
@@ -70,8 +76,8 @@ describe('Discovery UK Mechanical Content Provider', () => {
       { measureType: 'Length', measureTypeEnum: ItemMeasureType.Length },
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
-        const componentPropsMapper = TestBed.inject(ContentPropertyMapper);
-        spyOn(componentPropsMapper, 'mapComponentProperties').and.returnValue({ } as any);
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
         
         (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
         const searchService = TestBed.inject(DiscoverySearchService);
@@ -111,7 +117,7 @@ describe('Discovery UK Mechanical Content Provider', () => {
           laborQuantity: 100,
           size: 'size-1',
           unitPrice: 1000,
-          itemProps: {}
+          itemProps: { componentProp: 'value' }
         });
       });
     });

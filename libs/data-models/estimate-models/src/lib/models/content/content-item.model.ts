@@ -3,7 +3,7 @@ import { AssemblyType } from './assembly-type.enum';
 import { ContentItemSize } from './content-item-size.model';
 import { ItemMeasureType } from './item-measure-type.enum';
 
-export interface ContentItem {
+export interface ContentItem<T = any> {
   assemblyType?: AssemblyType;
   catalogNumber: string;
   children?: ContentItem[];
@@ -25,5 +25,5 @@ export interface ContentItem {
   itemId: string;
   catalog: string;
   itemDescription: string;
-  itemProps?: any;
+  itemProps?: T;
 }

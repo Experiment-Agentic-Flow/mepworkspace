@@ -8,5 +8,5 @@ export interface ContentListItemResolver {
     /** Scope name identifying the consuming feature. This scope should match that configured as part of the feature options */
     scope: string;
     
-    resolveItem(itemProvider: string, itemId: string): Observable<ResolvedListItem>;
+    resolveItem(itemProvider: string, itemId: string): Observable<ResolvedListItem | null>;
 }

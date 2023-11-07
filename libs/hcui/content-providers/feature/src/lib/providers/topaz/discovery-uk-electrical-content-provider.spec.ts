@@ -13,7 +13,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryUKElectricalContentProvider } from './discovery-uk-electrical-content-provider';
-import { ContentPropertyMapper } from '../../utils/content-property-mapper';
+import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 
 describe('Discovery Uk Electrical Content Provider', () => {
   beforeEach(() => {
@@ -54,6 +54,12 @@ describe('Discovery Uk Electrical Content Provider', () => {
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
+  it('should declare the provider name', () => {
+    const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
+
+    expect(subject.providerName).toBeDefined();
+  });
+
   it('should provide UK Electrical search configuration', () => {
     const expectedConfig = { provider: 'uk-elec' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
@@ -72,8 +78,8 @@ describe('Discovery Uk Electrical Content Provider', () => {
       { measureType: 'Length', measureTypeEnum: ItemMeasureType.Length },
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
-        const componentPropsMapper = TestBed.inject(ContentPropertyMapper);
-        spyOn(componentPropsMapper, 'mapComponentProperties').and.returnValue({ } as any);
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
         
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails')
@@ -112,7 +118,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
           laborQuantity: 100,
           size: 'size-1',
           unitPrice: 1000,
-          itemProps: {}
+          itemProps: { componentProp: 'value' }
         });
       });
     });

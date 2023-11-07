@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
@@ -9,17 +9,18 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { map } from 'rxjs/operators';
-import { ContentPropertyMapper } from '../../utils/content-property-mapper';
+import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
+  providerName = "Trade Service"
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
-    private componentPropertyMapper: ContentPropertyMapper
+    private componentPropertyMapper: ComponentPropertyMapper,
   ) {
     this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((config) => {
       this.contentSearchConfig = config;
@@ -44,7 +45,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           laborQuantity: discoveryItem.laborQuantity,
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
 
-          itemProps: this.componentPropertyMapper.mapComponentProperties(discoveryItem),
+          itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
         };
         return item;
       })
