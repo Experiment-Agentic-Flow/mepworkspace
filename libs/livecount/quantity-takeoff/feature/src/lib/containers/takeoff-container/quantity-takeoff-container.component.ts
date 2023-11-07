@@ -154,7 +154,7 @@ export class TakeoffContainerComponent implements OnInit {
       )
       .subscribe((qty) => {
         if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
-          this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(QuantityNames.count, {
+          this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedCount,
           });

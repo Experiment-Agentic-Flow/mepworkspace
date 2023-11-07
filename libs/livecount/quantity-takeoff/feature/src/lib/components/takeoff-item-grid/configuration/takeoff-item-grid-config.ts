@@ -15,8 +15,6 @@ import { QuantityNames } from '../../../assets/default-data/quantity-names';
 export class TakeoffItemGridConfig {
   options: MEPGridOptions;
 
-  
-
   validEditOperations = [
     ValidEditOperations.filtering,
     ValidEditOperations.grouping,
@@ -53,8 +51,6 @@ export class TakeoffItemGridConfig {
   }
 
 }
-
-
 
 export enum ValidEditOperations {
   grouping = 'groupIndex',
