@@ -39,6 +39,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { PhaseTypeEnum, Pricing as OrderPricing } from '@hcworkspace/sxui/orders/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { EditBomLineDialogComponent } from '../edit-bom-line-dialog/edit-bom-line-dialog.component';
+import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -142,8 +143,8 @@ describe('BomGridComponent', () => {
       sessionToken$: EMPTY,
       userId$: EMPTY,
       isDigitalOrdersEnabled$: of(false),
-      createOrders: () => {},
-      publishItemsForDistributorPricing: () => {},
+      createOrders: () => { },
+      publishItemsForDistributorPricing: () => { },
     });
 
     dialogServiceStub = MockService(MepDialogService, {
@@ -165,7 +166,7 @@ describe('BomGridComponent', () => {
     });
 
     const bomServiceStub = {
-      getDataSourceConfiguration: () => {},
+      getDataSourceConfiguration: () => { },
     } as any;
 
     const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
@@ -873,12 +874,12 @@ describe('BomGridComponent', () => {
       undefined,
       null
     ].forEach((componentId) => {
-    it(`should disable get prices button if all the selected items are custom items and have componentId = ${componentId} in the grid`, () => {
-      let emit: boolean;
-      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, catalog: 'Custom', componentId: componentId }],
-      } as any);
+      it(`should disable get prices button if all the selected items are custom items and have componentId = ${componentId} in the grid`, () => {
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+          selectedRowsData: [{ id: 1, catalog: 'Custom', componentId: componentId }],
+        } as any);
 
         expect(emit).toEqual(true);
       });
@@ -907,6 +908,28 @@ describe('BomGridComponent', () => {
         'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
       );
     });
+    
+
+    it(`should show disabled tooltip text and disable button of get prices button if over ${GENERAL_CONSTANTS.LIMIT_ITEMS} rows are selected from the grid`, () => {
+      let emit: boolean;
+      const rows: { id: number, componentId: string }[] = [];
+      for (let index = 0; index <= GENERAL_CONSTANTS.LIMIT_ITEMS; index++) {
+        rows.push({ id: index, componentId: `componentId-${index}` })
+      }
+
+      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: rows
+      } as any);
+
+      expect(emit).toEqual(true);
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.pricing.limitItems'
+      );
+    });
 
     [
       "MISSING",
@@ -914,15 +937,15 @@ describe('BomGridComponent', () => {
       undefined,
       null
     ].forEach((componentId) => {
-    it(`should show disabled tooltip text of get prices button if every rows selected from the grid have componentId = ${componentId}`, () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
-      getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: componentId, catalog: 'Luckins' }] } as any);
+      it(`should show disabled tooltip text of get prices button if every rows selected from the grid have componentId = ${componentId}`, () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate');
+        getPricesToolbarItem.tooltipText$.subscribe();
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: componentId, catalog: 'Luckins' }] } as any);
 
-      expect(translocoService.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.bomGrid.operationNotAllowed'
-      );
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'procurementProjects.projectDetails.bomGrid.operationNotAllowed'
+        );
       });
     });
 
@@ -1004,7 +1027,7 @@ describe('BomGridComponent', () => {
         } as any);
 
         component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
         getPricesToolbarItem.itemClicked({});
 
@@ -1453,7 +1476,7 @@ describe('BomGridComponent', () => {
     fixture.detectChanges();
     component.mepGrid.dxGrid = {
       instance: {
-        refresh: () => {},
+        refresh: () => { },
       },
     } as any;
 
@@ -2187,7 +2210,7 @@ describe('BomGridComponent', () => {
         } as any);
 
         component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
         quoteButtonToolbarItem.itemClicked({});
 
