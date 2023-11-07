@@ -6,6 +6,7 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.TakeoffOptions;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
@@ -19,6 +20,7 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
+using MEP.automation.assemblyLibrary.Helpers.Assemblies;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -26,13 +28,16 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using MEP.automation.assemblyLibrary.TestData.AssembliesData;
 
 namespace hcui_e2e.Helpers.Common
 {
   public class CommonHelper
   {
+    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssembliesHelper _assembliesHelper;
     private AuditTrailPage _auditTrailPage;
-
+    private NavigationMenuPage _navigationMenuPage;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
@@ -74,7 +79,7 @@ namespace hcui_e2e.Helpers.Common
     private UserSettingsHelper _userSettingsHelper;
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
 
-    public CommonHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
+    public CommonHelper(AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
       CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
       ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
@@ -83,11 +88,12 @@ namespace hcui_e2e.Helpers.Common
       ItemHelper itemHelper, FavoritesListsHelper favoritesListsHelper, ScenarioContext scenarioContext,
       ItemLibraryHelper itemLibraryHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
+      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper)
     {
       _auditTrailPage = auditTrailPage;
+      _assembliesHelper = assembliesHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasSetupHelper = canvasSetupHelper;
@@ -103,6 +109,7 @@ namespace hcui_e2e.Helpers.Common
       _lcuiDrawingHelper = lcuiDrawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
+      _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
@@ -110,7 +117,18 @@ namespace hcui_e2e.Helpers.Common
       _waitHelper = waitHelper;
       _userSettingsHelper = userSettingsHelper;
     }
+    public void CommonStepsAfterTakeoffAssemblyLibrary()
+    {
+      _projectHelper.DeleteAllProjects();
+      _navigationMenuPage.ClickAssemblyLibraryLink();
+      _assembliesHelper.DeleteAllFolders();
+    }
 
+    public void CommonStepsBeforeTakeoffAssemblyLibrary()
+    {
+      _navigationMenuPage.ClickAssemblyLibraryLink();
+      _assembliesHelper.CreateAssemblyInEstimation(_assembliesData.folderUniqueName, 0, _assembliesData.assemblyNameHCUI, _assembliesData.itemName);
+    }
     public void CommonStepsTillTakeOffWithDrawings()
     {
       _projectHelper.NavigateToProjects();

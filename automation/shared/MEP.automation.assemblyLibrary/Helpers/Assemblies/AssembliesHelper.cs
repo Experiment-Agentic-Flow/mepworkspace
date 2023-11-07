@@ -1,12 +1,12 @@
-using ctui_e2e.Helpers.AssemblyBuilder;
-using ctui_e2e.Pages.Assemblies;
-using ctui_e2e.Pages.AssemblyBuilder;
+using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
+using MEP.automation.assemblyLibrary.Pages.Assemblies;
+using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using Xunit;
 
-namespace ctui_e2e.Helpers.Assemblies
+namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
 {
   public class AssembliesHelper : BasePageModel
   {
@@ -121,6 +121,18 @@ namespace ctui_e2e.Helpers.Assemblies
       _assemblyBuilderHelper.AddItem(itemName);
       _assemblyBuilderHelper.SaveAssembly();
       _assemblyBuilderHelper.CloseAssembly();
+    }
+
+    public void CreateAssemblyInEstimation(string folderName, int index, string assemblyName, string itemName)
+    {
+      AddFolder(folderName);
+      AddAssembly(index);
+      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+      _assemblyBuilderHelper.AddItem(itemName);
+      _assemblyBuilderHelper.SaveAssembly();
+      _assemblyBuilderHelper.CloseAssembly();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void DeleteAllFolders()

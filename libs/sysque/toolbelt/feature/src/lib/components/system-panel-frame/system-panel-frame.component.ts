@@ -6,6 +6,8 @@ import { sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { Store } from '@ngrx/store';
 import { GlobalConstants } from '../../constants/global-constants';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 
 @Component({
   selector: 'hcworkspace-system-panel-frame',
@@ -57,17 +59,19 @@ export class SystemPanelFrameComponent {
   }
 
   handleContextMenuItem(item: string) {
+    let sysquePopupConfig = new SysquePopupConfig();
+    let dialog = createDialog(sysquePopupConfig, item);
     switch (item) {
       case 'Create System':
-        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CREATE_SYSTEM_NAME_DIALOG }));
+        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
         break;
 
       case 'Rename System':
-        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.RENAME_SYSTEM_NAME_DIALOG }));
+        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
         break;
 
       case 'Remove System':
-        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG }));
+        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
         break;
 
       default:

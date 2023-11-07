@@ -12,7 +12,8 @@ export class ModelsFacade {
   modelsLoaded$ = this.store.pipe(select(ModelsQuery.getModelsLoaded));
   modelsLoadError$ = this.store.pipe(select(ModelsQuery.getModelsLoadError));
   selectedConnectFileId$ = this.store.select(ModelsQuery.getSelectedConnectFileId);
-
+  model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
+  model3DTakeoffItemsAdding$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdding);
   constructor(private store: Store<any>) {}
 
   loadModels(psetParams: PsetParams) {
