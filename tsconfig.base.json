@@ -149,9 +149,7 @@
       "@hcworkspace/hcui/shared/feature": ["libs/hcui/shared/feature/src/index.ts"],
       "@hcworkspace/hcui/shared/ui": ["libs/hcui/shared/ui/src/index.ts"],
       "@hcworkspace/hcui/shared/util/breadcrumbs": ["libs/hcui/shared/util/breadcrumbs/src/index.ts"],
-      "@hcworkspace/hcui/split-primary-drawing/data-access": [
-        "libs/hcui/split-primary-drawing/data-access/src/index.ts"
-      ],
+      "@hcworkspace/hcui/split-primary-drawing/data-access": ["libs/hcui/split-primary-drawing/data-access/src/index.ts"],
       "@hcworkspace/hcui/split-primary-drawing/feature": ["libs/hcui/split-primary-drawing/feature/src/index.ts"],
       "@hcworkspace/hcui/summary/data-access": ["libs/hcui/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
