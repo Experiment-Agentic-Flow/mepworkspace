@@ -27,7 +27,7 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
             const { catalogNumber, size, itemType, manufacturerName } = item.itemProps || {};
             return {
               description: item.itemDescription,
-              identifier: item.itemId,
+              sourceIdentifier: item.itemId,
               source: provider.providerKey,
               itemProps: {
                 catalogNumber,

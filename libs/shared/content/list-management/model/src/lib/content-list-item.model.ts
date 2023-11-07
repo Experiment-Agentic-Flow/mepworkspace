@@ -15,7 +15,7 @@ export interface ContentListItem {
   sourceName: string;
 
   /** Identifier of the item in relation to the source */
-  identifier: string;
+  sourceIdentifier: string;
 
   /** Set of additional properties relating to the item */
   itemProps: any;
