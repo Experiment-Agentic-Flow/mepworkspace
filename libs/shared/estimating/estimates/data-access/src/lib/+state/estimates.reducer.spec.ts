@@ -363,7 +363,7 @@ describe('Estimates Reducer', () => {
       expect(result.isActionResultSuccessfull).toBeTruthy();
     });
 
-    it('should remove estimate from the list and set isSpinnerVisible to false and isActionResultSuccessfull to true when updated estimate is moved into another project', () => {
+    it('should set isSpinnerVisible to false and isActionResultSuccessfull to true when updated estimate is moved into another project', () => {
       const state = {
         estimateList: [
           { id: 'id1', name: 'estimate1', projectId: 'project-id' },
@@ -384,8 +384,8 @@ describe('Estimates Reducer', () => {
 
       const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
 
-      expect(result.estimateList).not.toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
-      expect(result.estimateList.length).toEqual(1);
+      expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
+      expect(result.estimateList.length).toEqual(2);
       expect(result.isSpinnerVisible).toBeFalsy();
       expect(result.isActionResultSuccessfull).toBeTruthy();
     });
