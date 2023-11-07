@@ -17,7 +17,7 @@ describe('FavoriteListsContainerComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const stateService = MockService(StateService, {
-      contentProviders$: of([]),
+      componentProviders$: of([]),
       applicationSettings$: of({} as any),
       hvacFeatureEnabled$: of(false),
       getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {

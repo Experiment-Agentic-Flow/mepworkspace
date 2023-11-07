@@ -132,7 +132,7 @@ describe('ContentListManagementService', () => {
 
       const resolvedItem = {
         description: 'item-description',
-        identifier: 'item-id',
+        sourceIdentifier: 'item-id',
         itemProps: { prop: 'item-prop' },
         source: 'source',
         sourceName: 'source-name',

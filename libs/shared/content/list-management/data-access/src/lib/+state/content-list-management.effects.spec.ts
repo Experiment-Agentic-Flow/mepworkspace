@@ -475,7 +475,7 @@ describe('ContentListManagementEffects', () => {
         description: 'description',
         source: 'source',
         sourceName: 'source-name',
-        identifier: 'identifier',
+        sourceIdentifier: 'identifier',
         itemProps: { propA: 'prop-a' },
       };
       const addedItem: ContentListItem = {
