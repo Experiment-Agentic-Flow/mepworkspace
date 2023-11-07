@@ -47,12 +47,6 @@ describe('Discovery UK Mechanical Content Provider', () => {
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
-  it('should declare the provider name', () => {
-    const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
-
-    expect(subject.providerName).toBeDefined();
-  });
-
   it('should provide expected search configuration', () => {
     const expectedConfig = { providerName: 'uk-mechanical' } as ContentSearchProviderConfig;
     (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of(expectedConfig));

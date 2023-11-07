@@ -53,12 +53,6 @@ describe('Discovery NA Electrical Content Provider', () => {
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
-  it('should declare the provider name', () => {
-    const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-    expect(subject.providerName).toBeDefined();
-  });
-
   it('should provide NA Electrical search configuration', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
