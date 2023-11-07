@@ -68,6 +68,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const stateServiceStub = {
       contentViewType$: of(ContentViewType.NAMechanical),
       userId$: EMPTY,
+      selectedEstimateId$: EMPTY,
       customerWbsNodes$: of(),
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
@@ -787,10 +788,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ]);
   });
 
-  it('should provide a storage key for saving grid state that is unique for the user and the audit trail grid', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.contentViewType$ = of(ContentViewType.UK);
-    stateservice.userId$ = of('user-id-1');
+  it('should provide a storage key for saving grid state that is unique for the user, for a specific estimate and the audit trail grid', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.contentViewType$ = of(ContentViewType.UK);
+    stateService.userId$ = of('user-id-1');
+    stateService.selectedEstimateId$ = of('estimate-id-1');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -799,8 +801,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     fixture.detectChanges();
 
-    const expectedStorageKey = 'audit-trail-grid-user-state-user-id-1';
+    const expectedStorageKey = 'audit-trail-grid-user-state-user-id-1-estimateId-estimate-id-1';
     expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
+  });
+
+  it('should not set storage key for saving grid state if no userId', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.contentViewType$ = of(ContentViewType.UK);
+    stateService.userId$ = of(null);
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+
+    fixture.detectChanges();
+
+    expect(component.gridOptions.stateStoring.storageKey).toEqual('');
+  });
+
+  it('should not set storage key for saving grid state if no selectedEstimateId', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.contentViewType$ = of(ContentViewType.UK);
+    stateService.userId$ = of('user-id-1');
+    stateService.selectedEstimateId$ = of(null);
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+
+    fixture.detectChanges();
+
+    expect(component.gridOptions.stateStoring.storageKey).toEqual('');
   });
 
   it('should disable the delete button if row has NOT been selected', async () => {
@@ -2262,11 +2296,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   [
-    {  deleteErrorInformation: { errorMessage: null } },
-    {  deleteErrorInformation: { errorMessage: undefined } },
+    { deleteErrorInformation: { errorMessage: null } },
+    { deleteErrorInformation: { errorMessage: undefined } },
     { deleteErrorInformation: undefined },
-    {  deleteErrorInformation: null },
-    {  deleteErrorInformation: { errorMessage: undefined } },
+    { deleteErrorInformation: null },
+    { deleteErrorInformation: { errorMessage: undefined } },
   ].forEach((item) => {
     it(`should not call refreshGrid and stop the spinner when deleteErrorInformation$ is undefined`, () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
