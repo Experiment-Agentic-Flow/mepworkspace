@@ -77,7 +77,7 @@ describe('FavoriteListsFeatureStateService', () => {
     });
   });
 
-  describe('contentProviders$', () => {
+  describe('componentProviders$', () => {
     it('should provide a list of all the available content providers', () => {
       TestBed.inject(FavoriteListsFeatureStateService);
       TestBed.inject(DiscoveryNAElectricalContentProvider);
@@ -91,7 +91,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualProviders;
-      subject.contentProviders$.subscribe((providers) => (actualProviders = providers));
+      subject.componentProviders$.subscribe((providers) => (actualProviders = providers));
 
       expect(actualProviders).toEqual(expectedProviders);
     });
