@@ -4,7 +4,8 @@ import { Observable, of } from 'rxjs';
 import { AsyncPipe, UpperCasePipe } from '@angular/common';
 import { DxTemplateModule } from 'devextreme-angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-import-dialog',
@@ -20,6 +21,13 @@ import { TranslocoModule } from '@ngneat/transloco';
     AsyncPipe,
     UpperCasePipe,
   ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class ImportDialogComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;
