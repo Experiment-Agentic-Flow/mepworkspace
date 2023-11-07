@@ -126,7 +126,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
         this.dataSourceChangedCount++;
 
-        this.mepGrid.dxGrid.instance.endUpdate();
+        this.mepGrid?.dxGrid?.instance.endUpdate();
         this.isGridRefreshing = false;
 
         if(this.noDistributorPricingFound && this.dataSourceChangedCount === 2) {
@@ -339,6 +339,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     // Seperating the loading and rendering stages appears to resolve this somewhat bizarre issue, which needs some further investigation
     // and will be carried out as part of: https://jira.trimble.tools/browse/HON-15723
     this.isGridRefreshing = true;
+    this.mepGrid?.dxGrid?.instance.refresh();
     (this.gridOptions.dataSource as DataSource).reload();
   }
 
