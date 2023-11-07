@@ -1,5 +1,5 @@
 export interface MoveListResponse {
-  IsListSuccessfullyMoved: boolean;
+  isListSuccessfullyMoved: boolean;
   error: string;
 }
 
