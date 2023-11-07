@@ -16,6 +16,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
     annotationsFacadeStub.isAnnotationGroupDeleted$ = EMPTY;
     annotationsFacadeStub.isAnnotationGroupError$ = EMPTY;
+    annotationsFacadeStub.annotationsSaved$ = EMPTY;
     spyOnAllFunctions(annotationsFacadeStub);
 
     mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
@@ -69,8 +70,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
   });
 
   it('should set userId$ with the userId$ from MepAuthenticateFacade', () => {
-    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.userId$ = of('userId');
+    mepAuthenticateFacadeStub.userId$ = of('userId');
 
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     let result = '';
@@ -132,8 +132,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
   });
 
   it('should set isAnnotationGroupDeleted$ from AnnotationsFacade', () => {
-    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.isAnnotationGroupDeleted$ = of(true);
+    annotationsFacadeStub.isAnnotationGroupDeleted$ = of(true);
 
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     let result = false;
@@ -143,14 +142,29 @@ describe('QuantityTakeoffFeatureStateService', () => {
   });
 
   it('should set isAnnotationGroupDeletionFailed$ from AnnotationsFacade', () => {
-    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.isAnnotationGroupError$ = of(true);
+    annotationsFacadeStub.isAnnotationGroupError$ = of(true);
 
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     let result = false;
     service.isAnnotationGroupDeletionFailed$.subscribe((error) => (result = error));
 
     expect(result).toBeTruthy();
+  });
+
+  it('should set annotationsSaved$ from AnnotationsFacade', () => {
+    const annotationsSaved = {
+      annotationGroupIds: ['1'],
+      drawingId: '1',
+      replacedAnnotationGroups: [],
+      correlationId: '1',
+    };
+    annotationsFacadeStub.annotationsSaved$ = of(annotationsSaved);
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    let result = {};
+    service.annotationsSaved$.subscribe((saved) => (result = saved));
+
+    expect(result).toEqual(annotationsSaved);
   });
 
   it('should get All Mep Grid Views from facade', () => {

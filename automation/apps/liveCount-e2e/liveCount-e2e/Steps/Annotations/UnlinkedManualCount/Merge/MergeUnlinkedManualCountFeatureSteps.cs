@@ -17,56 +17,40 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
   [Binding]
   internal class MergeUnlinkedManualCountFeatureSteps
   {
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-
     private CanvasSetupHelper _canvasSetupHelper;
-
     private CanvasToasterPage _canvasToasterPage;
-
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
     private WaitHelper _waitHelper;
 
-    //Annotation Properties Data - Imperial / Metric
+    #endregion Private Variables
+
+    #region Data
+
     private AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
-
     private Imperial cancelMergeGroup1 = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Merge/ImperialMetric.json"))[0];
-
     private Imperial cancelMergeGroup2 = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Merge/ImperialMetric.json"))[1];
-
     private Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
-
     private Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
-
     private CanvasToasterMessages invalidMergeDifferingType = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[2];
-
-    // Toaster Message Text
     private CanvasToasterMessages invalidMergeOnSameAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[0];
-
     private Imperial manualCount5CommonData = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Common/Common.json"))[0];
-
     private Imperial manualCount5PointGroup = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/BasicDraw/ImperialMetric.json"))[0];
-
     private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-
     private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-
     private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-
     private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-
     private CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
-
-    //Coordinate Data
     private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public MergeUnlinkedManualCountFeatureSteps
     (
@@ -77,7 +61,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
       CanvasSetupHelper canvasSetupHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       WaitHelper waitHelper
     )
     {
@@ -88,39 +71,40 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator merges the two separate unlinked manual count annotation groups")]
     public void ThenTheEstimatorMergesTheTwoSeparateUnlinkedManualCountAnnotationGroups()
     {
-      int[] xyCoords = {
-        xy300CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
+      int[] xyCoords = { xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator merges the unlinked count annotation into itself")]
     public void ThenTheEstimatorMergesTheUnlinkedCountAnnotationIntoItself()
     {
-      int[] xyCoords = {
-        xy200CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
+      int[] xyCoords = { xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator validates the first unlinked manual count point group via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheFirstUnlinkedManualCountPointGroupViaTheAnnotationPropertiesSidePanel()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
@@ -146,10 +130,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
     [Then(@"the estimator validates the second unlinked manual count point group via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheSecondUnlinkedManualCountPointGroupViaTheAnnotationPropertiesSidePanel()
     {
-      int[] xyCoords = {
-        xy300CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
+      int[] xyCoords = { xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
@@ -163,21 +145,22 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
     [Then(@"the estimator validates the toaster message for merged annotations of differing type")]
     public void ThenTheEstimatorValidatesTheToasterMessageForMergedAnnotationsOfDifferingType()
     {
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(invalidMergeDifferingType.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
     [Then(@"the estimator validates the toaster message for unlinked count merged into itself")]
     public void ThenTheEstimatorValidatesTheToasterMessageForUnlinkedCountMergedIntoItself()
     {
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(invalidMergeOnSameAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
     [When(@"the estimator draws an unlinked manual counted point to merge")]
     public void WhenTheEstimatorDrawsAnUnlinkedManualCountedPointToMerge()
     {
-      int[] xyCoords = {
-        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
+      int[] xyCoords = { xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedManualCount", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();

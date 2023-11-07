@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
@@ -36,7 +37,6 @@ import { CanvasComponent } from './components/canvas/canvas.component';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
-import { DetachPrimaryDrawingButtonComponent } from './components/detach-primary-drawing-button/detach-primary-drawing-button.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
@@ -52,11 +52,12 @@ import { CompareDrawingsComponent } from './containers/compare-drawings/compare-
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
     CommonModule,
+    RouterModule,
     ScrollingModule,
     ColorPickerModule,
     FormsModule,
@@ -117,17 +118,13 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     OverlaySettingsComponent,
     RenameDrawingMenuComponent,
     RenameDrawingComponent,
-    DetachPrimaryDrawingButtonComponent,
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [
     DetachedGraphicalTakeoffStore,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

@@ -1,0 +1,11 @@
+{
+  "ItemTypeToQuantities": {
+    "Window": [
+      "count",
+      "width",
+      "height",
+      "perimeter",
+      "elementSurfaceArea"
+    ]
+  }
+}

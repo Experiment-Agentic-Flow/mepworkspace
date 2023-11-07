@@ -27,7 +27,7 @@ describe('Service: ProjectsSharedStateService', () => {
     lastModifiedDate: new Date(),
     totalCost: 1,
     totalQuantity: 1,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
@@ -42,7 +42,7 @@ describe('Service: ProjectsSharedStateService', () => {
     lastModifiedDate: new Date(),
     totalCost: 2,
     totalQuantity: 2,
-    status: OrderStatusEnum.Draft
+    status: { value: OrderStatusEnum.Draft }
   } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
@@ -92,7 +92,8 @@ describe('Service: ProjectsSharedStateService', () => {
       isCreateOrdersFailure$: EMPTY,
       orderSummaries$: EMPTY,
       createOrders: () => { },
-      loadOrdersByOrderIds: () => { }
+      loadOrdersByOrderIds: () => { },
+      refreshOrderSummaries: () => { }
     });
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
@@ -287,7 +288,9 @@ describe('Service: ProjectsSharedStateService', () => {
               quantity: 10,
               totalPrice: 10
             },
-            catalog: 'catalog-test'
+            catalog: 'catalog-test',
+            isAlternate: false,
+            originalItem: undefined
           },
         ],
       };
@@ -337,11 +340,14 @@ describe('Service: ProjectsSharedStateService', () => {
   describe('loadOrderSummariesByProjectId', () => {
     it('should load order summaries by projectId', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
+
+      spyOn(ordersFacade, 'refreshOrderSummaries');
       spyOn(ordersFacade, 'loadOrderSummariesByProjectId');
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
       subject.loadOrderSummariesByProjectId('1', 1, 2);
 
+      expect(ordersFacade.refreshOrderSummaries).toHaveBeenCalled();
       expect(ordersFacade.loadOrderSummariesByProjectId).toHaveBeenCalled();
     });
   })

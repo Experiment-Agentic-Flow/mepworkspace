@@ -20,7 +20,7 @@ namespace liveCount_e2e.TestData.LinkedLength.MultiPage
     {
       return new MultiPageLinkedLengthData
       {
-        TotalLength = "31.9 ft",
+        TotalLength = "18.93 ft",
       };
     }
 
@@ -28,7 +28,7 @@ namespace liveCount_e2e.TestData.LinkedLength.MultiPage
     {
       return new MultiPageLinkedLengthData
       {
-        TotalLength = "50.65 m",
+        TotalLength = "30.07 m",
       };
     }
   }

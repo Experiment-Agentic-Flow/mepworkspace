@@ -1,11 +1,8 @@
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.TestData;
 using hcui_e2e.Pages.Summary;
+using hcui_e2e.TestData;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.IO;
 
 namespace hcui_e2e.Helpers.AssertHelper
 {
@@ -43,7 +40,7 @@ namespace hcui_e2e.Helpers.AssertHelper
         Assert.Equal(estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
         Assert.Equal(estimateLineItemData.Length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
       }
-      if (estimateLineItemData.WorkBreakdown != null)
+      if (!string.IsNullOrEmpty(estimateLineItemData.WorkBreakdown))
       {
         Assert.Equal(estimateLineItemData.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
       }

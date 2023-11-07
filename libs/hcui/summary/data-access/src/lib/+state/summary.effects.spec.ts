@@ -128,7 +128,6 @@ describe('SummaryEffects', () => {
           catalog: 'luckins',
           labor: 10,
           unitPrice: 20,
-          priceLaborUnitDisplayValue: '1',
           sizeString: '1',
         },
       ];
@@ -185,7 +184,6 @@ describe('SummaryEffects', () => {
           catalog: 'luckins',
           labor: 10,
           unitPrice: 20,
-          priceLaborUnitDisplayValue: '1',
           sizeString: '1',
         },
       ];

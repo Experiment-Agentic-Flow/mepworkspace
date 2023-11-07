@@ -16,7 +16,7 @@ import { DrawingsSelectionGridComponent } from './components/auto-rename-drawing
 import { DrawingsRenameReviewPopupComponent } from './components/drawings-rename-review-popup/drawings-rename-review-popup.component';
 import { DrawingsRenameReviewGridComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/drawings-rename-review-grid.component';
 import { AutoRenameDrawingsContainerComponent } from './containers/auto-rename-drawings-containter.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AutoRenameResultCellTemplateComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/auto-rename-cell-template/auto-rename-result-cell-template.component';
@@ -52,10 +52,7 @@ import { AutoRenameResultEditCellTemplateComponent } from './components/drawings
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

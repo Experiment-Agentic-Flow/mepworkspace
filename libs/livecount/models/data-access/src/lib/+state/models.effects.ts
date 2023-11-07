@@ -49,7 +49,7 @@ export class ModelsEffects {
       })
     )
   );
-  
+
   createLibrarySuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.createLibrarySuccess),
@@ -134,5 +134,20 @@ export class ModelsEffects {
     )
   );
 
+  add3DModelTakeoffItems = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.addModelSuccess),
+      concatMap((_action) => {
+        return this.modelsService.add3DModelTakeoffItems(_action.model).pipe(
+          map((isSuccess) => {
+            return ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess });
+          }),
+          catchError((error) => {
+            return of(ModelsActions.add3DModelTakeoffItemsError(error));
+          })
+        );
+      })
+    )
+  );
   constructor(private actions$: Actions, private modelsService: ModelsService) {}
 }
