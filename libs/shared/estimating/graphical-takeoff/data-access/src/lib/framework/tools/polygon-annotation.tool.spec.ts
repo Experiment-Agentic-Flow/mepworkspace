@@ -201,8 +201,8 @@ describe('PolygonAnnotationTool', () => {
         })
       );
 
-      expect(Calculate.setAndRenderPolygonPerimeter as jasmine.Spy).toHaveBeenCalled();
-      expect(Calculate.setAndRenderPolygonArea as jasmine.Spy).toHaveBeenCalled();
+      expect(Calculate.setAndRenderPolygonPerimeter as jasmine.Spy).toHaveBeenCalledWith(polygon, false);
+      expect(Calculate.setAndRenderPolygonArea as jasmine.Spy).toHaveBeenCalledWith(polygon, false);
 
       const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
 

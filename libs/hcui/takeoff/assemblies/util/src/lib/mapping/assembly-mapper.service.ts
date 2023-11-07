@@ -96,7 +96,7 @@ export class AssemblyMapperService {
       unitPrice: assemblyItem.unitPrice,
     };
 
-    return lineItem
+    return lineItem;
   };
 
 
@@ -116,34 +116,12 @@ export class AssemblyMapperService {
   }
   
   private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem, assemblyCount: number, assemblyLength: number): AssemblyItem {
-    let totalQuantity = 0;
-
-    if (! item.assemblyItemFrequency) {
-      // fix up old items
-      let factor = 0;
-      let assemblyQuantity = 0;
-      totalQuantity = 0;
-      if (item.measureType === ItemMeasureType.Count) {
-        factor = item.quantity / assemblyCount;
-        assemblyQuantity = assemblyCount;
-      } else if (item.measureType === ItemMeasureType.Length) {
-        factor = item.quantity / assemblyLength;
-        assemblyQuantity = assemblyLength;
-      }
-
-      if (factor && assemblyQuantity) {
-        item.assemblyItemFrequency = 1;
-        item.quantity = factor;
-        totalQuantity = assemblyQuantity * factor;
-      }
-    }
-
     return {
       estimateLineItemId: item.id,
       assemblyItemId: Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
-      frequency: item.assemblyItemFrequency, //TODO: howOften
+      frequency: item.assemblyItemFrequency,
       frequencyManuallyChanged: false, //???
       itemDescription: item.itemDescription,
       itemId: item.itemId,
@@ -154,10 +132,10 @@ export class AssemblyMapperService {
       material: item.material,
       measureType: item.measureType,
       priceQuantity: item.priceQuantity,
-      quantity: item.quantity, //TODO: howMany
+      quantity: item.assemblyItemQuantity,
       quantityManuallyChanged: false, //???
       size: item.sizeString,
-      totalQuantity: totalQuantity, //??? Gets calculated in the panel, but should it be stored for when it is shown in the summary sheet?
+      totalQuantity: item.quantity,
       unitPrice: item.unitPrice,
     } as AssemblyItem;
   }

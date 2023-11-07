@@ -138,4 +138,24 @@ describe('ModelsService', () => {
       expect(request.request.method).toEqual('DELETE');
     });
   });
+  describe('add3DModelTakeoffItems', () => {
+    it('should add 3DModelTakeoffItems', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      let model: Model3D = {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'mode1.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        projectId: 'projectId',
+        customerId: 'customerId',
+        connectFileId: 'connectFileId',
+      };
+      subject.add3DModelTakeoffItems(model).subscribe();
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(`${models3DConfig.model3DQuantityTakeoffURI}/Connect3DModel`);
+      expect(request.request.method).toEqual('POST');
+    });
+  });
 });

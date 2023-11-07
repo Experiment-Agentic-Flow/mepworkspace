@@ -12,11 +12,13 @@ import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
 import { ExportProcessor, libs } from './export.processor';
 import { LegendProcessor } from './legend.processor';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 
 describe('ExportProcessor', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
   let canvasManager: CanvasManager;
   let connection: Connection;
+  let imageService: ImageService;
   let legendProcessor: LegendProcessor;
   let mockPdf: jsPDF;
   let exportProcessor: ExportProcessor;
@@ -30,6 +32,9 @@ describe('ExportProcessor', () => {
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
+
+    imageService = MockService(ImageService);
+    spyOnAllFunctions(imageService);
 
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
@@ -45,6 +50,7 @@ describe('ExportProcessor', () => {
         { provide: AnnotationObjectLoader, useFactory: () => annotationObjectLoader },
         { provide: CanvasManager, useFactory: () => canvasManager },
         { provide: Connection, useFactory: () => connection },
+        { provide: ImageService, useFactory: () => imageService },
         { provide: LegendProcessor, useFactory: () => legendProcessor },
       ],
     });
@@ -761,6 +767,61 @@ describe('ExportProcessor', () => {
         0,
         expectedInitialDrawingOpacity
       );
+    });
+  });
+
+  describe('getAnnotationsImage', () => {
+    it('should return the annotations image', async () => {
+      const drawing = { id: 'drawing-id', scale: { id: 'drawing-scale' } } as Drawing;
+      const annotationGroups = [{ id: 'annotation-id-1' }, { id: 'annotation-id-2' }] as AnnotationGroup[];
+      const dimensions = { width: 100, height: 200 };
+      const dataUrl = 'data:image/png;base64,iVBORw0KGgoAA...';
+      const canvas = {
+        add: jasmine.createSpy('canvas.add'),
+        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+          this.width = width;
+        }),
+        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+          this.height = height;
+        }),
+        getHeight: jasmine.createSpy('canvas.getHeight').and.returnValue(100),
+        getWidth: jasmine.createSpy('canvas.getWidth').and.returnValue(200),
+        toDataURL: jasmine.createSpy('canvas.toDataURL').and.returnValue(dataUrl),
+        dispose: jasmine.createSpy('canvas.dispose'),
+      } as any as fabric.Canvas;
+      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+        {
+          top: -10,
+          left: 30,
+          decorations: [
+            {
+              top: 20,
+              left: -40,
+            },
+          ],
+        },
+      ];
+      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
+      (imageService.loadImage as jasmine.Spy).and.returnValue(
+        Promise.resolve({ src: 'html-image' } as HTMLImageElement)
+      );
+
+      const annotationsImage = await exportProcessor.getAnnotationsImage(drawing, annotationGroups, dimensions);
+
+      expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(drawing.scale);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(imageService.loadImage).toHaveBeenCalledWith(dataUrl);
+      expect(annotationsImage.src).toEqual('html-image');
     });
   });
 });

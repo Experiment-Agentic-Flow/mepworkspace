@@ -1,10 +1,11 @@
 .category-container {
     display: flex;
     flex-direction: column;
-    height: 400px;
-    width: 100%;
+    height: 500px;
+    width: 372px;
     word-wrap: break-word;
     margin-top: 0px;
+    padding: 18px;
 
     .custom-select-system-icon {
         color: rgba(0, 0, 0, 0.61);
@@ -34,7 +35,9 @@
         justify-content: flex-start;
         margin-top: 15px;
         overflow-y: auto;
-        max-height: 395px;
+        max-height: 500px;
+        height: 500px;
+        width: 372px;
         scrollbar-width: thin;
     }
 
@@ -130,5 +133,20 @@
     /* Handle on hover */
     ::-webkit-scrollbar-thumb:hover {
         background: #555;
+    }
+}
+
+.category-container-manage-mode{
+    width: 540px;
+    height: 410px;
+
+    .category-img-container-manage-mode{
+        width: 510px;
+        margin-top: 30px;
+    }
+
+    .mds-btn-img-manage-mode {
+        margin-left: 8px;
+        gap: 10px;
     }
 }

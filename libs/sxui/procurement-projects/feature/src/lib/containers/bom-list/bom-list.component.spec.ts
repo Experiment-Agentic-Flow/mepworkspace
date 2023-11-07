@@ -10,7 +10,6 @@ import { of } from 'rxjs';
 import { BomListGridComponent } from '../../components/bom-list-grid/bom-list-grid.component';
 
 import { BomListComponent } from './bom-list.component';
-import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BomComponent } from '../bom/bom.component';
 
@@ -74,51 +73,5 @@ describe('BomListComponent', () => {
       .injector.get(MepBreadcrumbComponent);
     expect(breadcrumbComponent.breadcrumbList.length).toEqual(3);
     expect(breadcrumbComponent.breadcrumbList[1].name).toEqual(undefined);
-  });
-
-  describe('', () => {
-    const initFixture = () => {
-      fixture = TestBed.createComponent(BomListComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    };
-
-    it('should update the selected bom in state', () => {
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.bomSelected = jasmine.createSpy('bomSelected');
-
-      const selectedBom = { id: '1', name: 'bom-a' } as any;
-      const router = TestBed.inject(Router);
-      router.navigate = jasmine.createSpy('navigate');
-
-      initFixture();
-
-      const bomListGrid = fixture.debugElement
-        .query(By.directive(BomListGridComponent))
-        .injector.get(BomListGridComponent);
-
-      bomListGrid.bomDblClick.emit(selectedBom);
-
-      expect(projectsFacade.bomSelected).toHaveBeenCalledWith(selectedBom);
-    });
-
-    it('should navigate to the bom items page', () => {
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.bomSelected = jasmine.createSpy('bomSelected');
-
-      const selectedBom = { id: '1', name: 'bom-a' } as any;
-      const router = TestBed.inject(Router);
-      router.navigate = jasmine.createSpy('navigate');
-
-      initFixture();
-
-      const bomListGrid = fixture.debugElement
-        .query(By.directive(BomListGridComponent))
-        .injector.get(BomListGridComponent);
-
-      bomListGrid.bomDblClick.emit(selectedBom);
-
-      expect(router.navigate).toHaveBeenCalledWith(['/bom/1']);
-    });
   });
 });

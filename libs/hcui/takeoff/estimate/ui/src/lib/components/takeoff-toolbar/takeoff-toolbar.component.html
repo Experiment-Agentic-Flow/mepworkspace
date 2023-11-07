@@ -17,6 +17,11 @@
     <dxi-item [template]="'searchTemplate'" location="before"></dxi-item>
     <dxi-item [template]="'customItemTemplate'" location="before"></dxi-item>
     <dxi-item *ngIf="showNextButton" [template]="'nextButtonTemplate'" location="after"></dxi-item>
+    <dxi-item
+      *ngIf="allowCombinePrimaryDrawing"
+      [template]="'combinePrimaryDrawingButtonTemplate'"
+      location="after"
+    ></dxi-item>
 
     <div *dxTemplate="let data of 'favoritesTakeoffTemplate'">
       <a
@@ -102,6 +107,10 @@
           {{ nextButtonText }}
         </button>
       </div>
+    </div>
+
+    <div *dxTemplate="let data of 'combinePrimaryDrawingButtonTemplate'">
+      <router-outlet name="mep-split-primary-drawing"></router-outlet>
     </div>
   </dx-toolbar>
 </div>

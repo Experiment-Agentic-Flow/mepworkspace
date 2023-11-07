@@ -68,7 +68,7 @@ export class MEPAppliedResultFilterComponent implements OnInit {
   getFilterValues() {
     const result = new Map<string, string[]>();
 
-    const store = this.gridInstance.getDataSource().store();
+    const store = this.gridInstance.getDataSource()?.store();
     const columns = this.gridInstance.getVisibleColumns();
 
     columns.forEach((column) => {
