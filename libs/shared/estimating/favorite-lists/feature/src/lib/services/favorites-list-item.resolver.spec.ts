@@ -118,7 +118,6 @@ describe('FavoritesListItemResolver', () => {
           manufacturerName: undefined,
         },
         source: provider.providerKey,
-        sourceName: provider.providerName,
         sourceIdentifier: item.itemId,
       });
     });
