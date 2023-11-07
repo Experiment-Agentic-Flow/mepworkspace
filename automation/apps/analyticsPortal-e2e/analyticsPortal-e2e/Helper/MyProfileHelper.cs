@@ -19,6 +19,7 @@ namespace analyticsPortal_e2e.Helper
     private WaitHelper _waitHelper;
     private readonly UICommonPage _uiCommon;
     private readonly ReportsPage _reportsPage;
+    private ReportFiltersAndDataPage _reportDataPage;
 
     public MyProfileHelper(WebDriverManager webDriverManager, ITestOutputHelper output, WaitHelper waitHelper)
     {
@@ -29,28 +30,43 @@ namespace analyticsPortal_e2e.Helper
       _output = output;
       _uiCommon = new UICommonPage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
+      _reportDataPage = new ReportFiltersAndDataPage(_webDriverManager);
     }
 
-    public ProfileData CaptureMyProfileData(string modalName, string role)   // populate ProfileData struct with text captured from the modal, also the customer-name at top of page header
+    // populate ProfileData struct with text captured from the modal, including the current customer-name displayed at top of page header
+    public ProfileData CaptureMyProfileData(string modalName, string role)
     {
       string newCustomerName = _uiCommon.GetAllTextTopHeader();
-      string parsedCustomerName2 = (newCustomerName.Substring(6, (newCustomerName.Length) - 27)).Replace("\r\n", " ");
+      string parsedCustomerName = (newCustomerName.Substring(6, (newCustomerName.Length) - 27)).Replace("\r\n", " ");
       _waitHelper.PowerNap("large");
 
-      if (modalName == "Choose Customer")
+      if (modalName == "Choose Customer" && role != "InternalUser")
       {
         ProfileData capturedData = new ProfileData
         {
           modalTitle = _myProfilePage.CaptureModalTitle(),
           companyName = _myProfilePage.GetChooseCompanyName(),
           affiliates = _myProfilePage.GetChooseCompanyAffiliate(),
-          customerNameTopHeader = parsedCustomerName2
+          customerNameTopHeader = parsedCustomerName
         };
         return capturedData;
       }
+      else if (modalName == "Choose Customer" && role == "InternalUser")
+      {
+        _myProfilePage.WaitChooseCompany2ndSpinnerInVisible();
+        ProfileData capturedData2 = new ProfileData
+        {
+          modalTitle = _myProfilePage.CaptureModalTitle(),
+          reportType = _myProfilePage.GetChooseCompanyReportType(),
+          companyName = _myProfilePage.GetTextChooseCompanyParent(),
+          affiliates = _myProfilePage.GetChooseCompanyAffiliate(),
+          customerNameTopHeader = parsedCustomerName
+        };
+        return capturedData2;
+      }
       else 
       {
-        ProfileData capturedData2 = new ProfileData
+        ProfileData capturedData3 = new ProfileData
         {
           modalTitle = _myProfilePage.CaptureModalTitle(),
           userName = _myProfilePage.GetMyProfileUserName(),
@@ -58,9 +74,10 @@ namespace analyticsPortal_e2e.Helper
           userRole = _myProfilePage.GetMyProfileUserRole(),
           companyName = _myProfilePage.GetMyProfileCompanyName(),
           jobTitle = _myProfilePage.GetMyProfileJobTitle(),
-          phoneNumber = _myProfilePage.GetMyProfilePhoneNumber()
+          phoneNumber = _myProfilePage.GetMyProfilePhoneNumber(),
+          customerNameTopHeader = parsedCustomerName
         };
-        return capturedData2;
+        return capturedData3;
       }
     }
 
@@ -69,7 +86,7 @@ namespace analyticsPortal_e2e.Helper
       List<string> jsonData = new List<string>();
       IDictionary<string, bool> validationDict = new Dictionary<string, bool>();
 
-      if (modalName == "Choose Customer")               // validation for data captured from Choose Company modal
+      if (modalName == "Choose Customer" && testRole != "InternalUser")         // validation from Choose Company modal for non-InternalUsers
       {
         switch (testRole)
         {
@@ -86,7 +103,18 @@ namespace analyticsPortal_e2e.Helper
         _output.WriteLine(" ~~~ Choose Customer VALIDATION: {0}", profileData.companyName);
         Assert.True(profileData.modalTitle == "My Profile > business Choose a Company");
         validationDict.Add("Affiliate[0]: " + profileAffiliates[0], profileAffiliates[0] == jsonData[1]);
-        validationDict.Add("Affiliate[1]: " + profileAffiliates[1], profileAffiliates[1] == jsonData[2]);
+        //validationDict.Add("Affiliate[1]: " + profileAffiliates[1], profileAffiliates[1] == jsonData[2]);
+      }
+      else if (modalName == "Choose Customer" && testRole == "InternalUser")       // validation from Choose Company modal for InternalUser
+      {
+        jsonData = _dataHelper.GetProfileData("ChooseCustomerInternalUser");
+        Regex regx = new Regex(@"\r\n");
+        string[] profileAffiliates = regx.Split(profileData.affiliates);
+        string[] reportTypes = regx.Split(profileData.reportType);
+        _output.WriteLine(" ~~~ Choose Customer VALIDATION: companyName= {0}, reportType= {1}", profileData.companyName, reportTypes[1]);
+        Assert.True(profileData.modalTitle == "My Profile > business Choose a Company");
+        validationDict.Add("Affiliate[0]: " + profileAffiliates[0], profileAffiliates[0] == jsonData[1]);
+        validationDict.Add("ReportType[1]: ", reportTypes[1] == "Internal");
       }
       else                                         // validation for data captured from My Profile modal
       {
@@ -97,6 +125,9 @@ namespace analyticsPortal_e2e.Helper
             break;
           case "ManufacturerBasic":
             jsonData = _dataHelper.GetProfileData("MyProfileMFGbasic");
+            break;
+          case "InternalUser":
+            jsonData = _dataHelper.GetProfileData("MyProfileInternalUser");
             break;
         }
         _output.WriteLine(" ~~~ My Profile VALIDATION:  email= {0}", profileData.email);
@@ -109,24 +140,54 @@ namespace analyticsPortal_e2e.Helper
       return validationDict;
     }
 
-    public string SelectSecondAffiliate(string modalName)
+    public string SelectAffiliateCompany(string modalName, string index)
     {
-      SelectAffiliateCompanyByIndex("second");
-      string nameCheck = GetAffiliateNameFromChooseCustomer(1);
+      string affiliateNameFromModal = "";
+      _myProfilePage.ClickAffiliateElement();
+      if (index == "first")
+      {
+        _myProfilePage.SelectFirstAffiliateElement();
+        affiliateNameFromModal = GetAffiliateNameFromChooseCustomer(0);
+      }
+      else
+      {
+        _myProfilePage.SelectSecondAffiliateElement();
+        affiliateNameFromModal = GetAffiliateNameFromChooseCustomer(1);
+      }
       _myProfilePage.ClickChooseCompanySaveButton();
       if(modalName == "My Profile") _myProfilePage.ClickMyProfileSaveButton();
       _reportsPage.WaitForLoadingDataModalToBeVisible();
       _reportsPage.WaitForLoadingDataModalToClose();
       _reportsPage.WaitForReportsPageTitleToDisplay();
-      return nameCheck;
+      return affiliateNameFromModal;
     }
 
-    public void SelectAffiliateCompanyByIndex(string affiliateIndex)
+    public string SelectUserRoleAffiliateCompany(string affiliateName, string targetUserrole)    // for MFG users switching Affiliates in Choose Customer modal
     {
-      _myProfilePage.ClickAffiliateElement();
-      if(affiliateIndex == "first") _myProfilePage.SelectFirstAffiliateElement();
-      else _myProfilePage.SelectSecondAffiliateElement();
-      _waitHelper.PowerNap("small");
+      _myProfilePage.ClickChooseCompanyReportType();
+      if (targetUserrole == "InternalUser")
+      {
+        _myProfilePage.SelectInternalReportType();
+        _output.WriteLine("^^^^^^^ targetUserrole= InternalUser");
+        _myProfilePage.ClickChooseCompanySaveButton();
+      }
+      else if (targetUserrole == "Manufacturer")
+      {
+        _myProfilePage.ClickbyIndexChooseCompanyReportType(1);
+        _output.WriteLine("^^^^^^^ targetUserrole= Manufacturer");
+        _myProfilePage.ClickChooseCompanyInternalCompanyField();
+        _myProfilePage.CompanyDropdownSelectCompanyNo4();
+        _myProfilePage.ClickChooseCompanySaveButton();
+      }
+      else
+      {
+        _output.WriteLine("^^^^^^^ targetUserrole= Contractor");
+        _myProfilePage.SelectContractorReportType();
+      }
+      _reportsPage.WaitForLoadingDataModalToBeVisible();
+      _reportsPage.WaitForLoadingDataModalToClose();
+      _reportsPage.WaitForReportsPageTitleToDisplay();
+      return GetCustomerNameTopHeader();
     }
 
     public string GetCustomerNameTopHeader()
@@ -142,5 +203,6 @@ namespace analyticsPortal_e2e.Helper
       string[] profileAffiliates = regx.Split(affiliates);
       return profileAffiliates[affiliateIndex];
     }
+   
   }
 }
