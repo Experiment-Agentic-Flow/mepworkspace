@@ -32,3 +32,47 @@
 	Examples:
 		| regionIndustry |
     | USElec         |
+
+  Scenario: Takeoff a count based Trade Service item and apply Group By Supplier in a Fullscreen Estimate
+
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff a count based Trade Service item in Fullscreen Takeoff
+	When the estimator group by Supplier
+  Then the summary grid grouping is displayed with Supplier
+
+	Examples:
+		| regionIndustry |
+    | USElec         |
+
+  Scenario: Takeoff a count based Trade Service item and apply Group By Supplier in a Graphical Estimate
+
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff a count based Trade Service item in Graphical Takeoff
+	When the estimator group by Supplier
+  Then the summary grid grouping is displayed with Supplier
+
+	Examples:
+		| regionIndustry |
+    | USElec         |
+
+  Scenario: Clear the applied Group By Supplier in a Fullscreen Estimate
+
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff a count based Trade Service item in Fullscreen Takeoff
+  When the estimator clear the applied group by Supplier
+  Then the summary grid is displayed with no Supplier grouping header
+
+  	Examples:
+		| regionIndustry |
+    | USElec         |
+
+  Scenario: Takeoff a count only Assembly item and apply Group By Supplier in a Fullscreen Estimate
+
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff
+	When the estimator group by Supplier
+  Then the summary grid grouping is displayed with No Suppliers grouping
+
+	Examples:
+		| regionIndustry |
+    | USElec         |

@@ -122,6 +122,15 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
     }
 
+    [Then(@"the summary grid is displayed with no Supplier grouping header")]
+    public void ThenTheSummaryGridIsDisplayedWithNoSupplierGroupingHeader()
+    {
+     // Assert.True(_summaryPage.IsWBSFilterInvisible());
+      Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+     // var _customItemsInSummaryGrid = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
+     // _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Custom Item", _customItemsInSummaryGrid);
+    }
+
     [Then(@"the length and count Assembly item is displayed in Summary grid")]
     public void ThenTheLengthAndCountAssemblyItemIsDisplayedInSummaryGrid()
     {
@@ -214,6 +223,13 @@ namespace hcui_e2e.Steps.SummarySteps
     public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffACountBasedTradeServiceItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
+      _navigationMenuPage.ClickSummaryLink();
+    }
+
+    [Given(@"the estimator navigate to summary page after takeoff a count based Trade Service item in Graphical Takeoff")]
+    public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffACountBasedTradeServiceItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();
       _navigationMenuPage.ClickSummaryLink();
     }
 
