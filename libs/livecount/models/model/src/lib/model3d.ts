@@ -8,6 +8,7 @@ export interface Model3D {
   thumbnailPath: string;
   createdDate: string;
   status: string;
+  versionId?: string;
 }
 
 export enum StatusType {
@@ -17,3 +18,11 @@ export enum StatusType {
 }
 
 export const MODEL_3D_ACCEPTED_FILE_EXTENSIONS = ['ifc', 'skp', 'rvt', 'tekla'];
+
+export interface add3DModelTakeoffItemsInput {
+  instanceId: string;
+  referenceId: string;
+  modelVersionId: string;
+  estimateId: string;
+  fileName: string;
+}
