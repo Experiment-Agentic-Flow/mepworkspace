@@ -74,4 +74,11 @@ describe('ApplyIdComponent', () => {
     component.onDoneClick();
     expect(store.dispatch).toHaveBeenCalledWith(setManageModeAction({mode: false}));
   });
+
+  it('should unsubscribe from isManageMode$ when component is destroyed', () => {
+    const spy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
+    component.ngOnDestroy();
+    expect(spy).toHaveBeenCalled();
+  });
+
 });

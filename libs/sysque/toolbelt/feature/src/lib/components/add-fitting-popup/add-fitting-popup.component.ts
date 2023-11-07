@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
 import {
   InitializeSystemDef,
@@ -11,7 +11,7 @@ import {
   setManageModeAction,
   showAddFittingResultPanelAction,
 } from '../../+state/toolbelt.actions';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { selectManageMode } from '../../+state/tool-belt.selector';
 
 @Component({
@@ -19,7 +19,7 @@ import { selectManageMode } from '../../+state/tool-belt.selector';
   templateUrl: './add-fitting-popup.component.html',
   styleUrls: ['./add-fitting-popup.component.scss'],
 })
-export class AddFittingPopupComponent implements OnInit {
+export class AddFittingPopupComponent implements OnInit, OnDestroy {
   @Input() title: string;
   @Input() data: any;
   @Input() visible: boolean;
@@ -36,12 +36,14 @@ export class AddFittingPopupComponent implements OnInit {
   addFittingMode = true;
   isManageMode = false;
   isApplyButtonDisabled: boolean = true;
+  isManageModeSubscription: Subscription;
 
   constructor(private store: Store) {}
+
   ngOnInit(): void {
     this.store.dispatch(InitializeSystemDef());
     this.isManageMode$ = this.store.select(selectManageMode);
-    this.isManageMode$.subscribe((data) => {
+    this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.isManageMode = data;
     });
   }
@@ -54,4 +56,11 @@ export class AddFittingPopupComponent implements OnInit {
     }
     
   }
+
+  ngOnDestroy(): void {
+    if (this.isManageModeSubscription) {
+      this.isManageModeSubscription.unsubscribe();
+    }
+  }
+
 }
