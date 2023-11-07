@@ -18,25 +18,10 @@ describe('DrawingSelectionComponent', () => {
     { id: 'id2', name: 'abc' },
     { id: 'id3', name: 'def' },
   ] as any;
-  const scalesList = [
-    {
-      id: 'scale-1',
-      name: 'scale 1',
-    },
-    {
-      id: 'scale-2',
-      name: 'scale 2',
-    },
-    {
-      id: 'scale-3',
-      name: 'scale 3',
-    },
-  ] as any;
 
   beforeEach(async () => {
     drawingsFacadeStub = <any>{
       allDrawings$: of([]),
-      allScales$: of([]),
     };
     await TestBed.configureTestingModule({
       imports: [FormsModule, MockModule(NgSelectModule), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
@@ -68,7 +53,6 @@ describe('DrawingSelectionComponent', () => {
     component = fixture.componentInstance;
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(drawingList);
-    drawingsFacade.allScales$ = of(scalesList);
     component.selectedDrawingId = 'id1';
     fixture.detectChanges();
     expect(component.selectedDrawing).toEqual({ id: 'id1', name: 'ABC' });
@@ -79,7 +63,6 @@ describe('DrawingSelectionComponent', () => {
     component = fixture.componentInstance;
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(drawingList);
-    drawingsFacade.allScales$ = of(scalesList);
     component.selectedDrawingId = 'id1';
     fixture.detectChanges();
 
@@ -186,25 +169,6 @@ describe('DrawingSelectionComponent', () => {
       component.handleDrawingSearch(expected);
 
       expect(component.drawings).toEqual([]);
-    });
-  });
-
-  describe('getScaleStringById()', () => {
-    it('should return the scale name if the given string matches an id in the scales array', () => {
-      component.allScales = scalesList;
-      expect(component.getScaleStringById('scale-1')).toEqual('scale 1');
-      expect(component.getScaleStringById('scale-2')).toEqual('scale 2');
-      expect(component.getScaleStringById('scale-3')).toEqual('scale 3');
-    });
-
-    it('should return "No Scale" if the given string does not match any id in the scales array', () => {
-      component.allScales = scalesList;
-      const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('takeoff.drawingScale.noScale').and.returnValue('No Scale');
-      translateSpy.and.callThrough();
-
-      expect(component.getScaleStringById('sclae-4')).toEqual('No Scale');
     });
   });
 });

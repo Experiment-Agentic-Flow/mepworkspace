@@ -55,9 +55,25 @@ const projectsReducer = createReducer(
     bom: action.bom,
   })),
 
+  on(SxuiProjectsActions.refreshBoms, (state) => ({
+    ...state,
+    boms: undefined
+  })),
+
   on(SxuiProjectsActions.loadBomsSuccess, (state, action) => ({
     ...state,
-    boms: action.response,
+    boms: {
+      ...action.boms,
+      items: [
+        ...(state.boms?.items.map((bom) => ({
+          ...bom,
+          projectName: state.projects.find(project => project.id === bom.projectId)?.name })) || []),
+
+        ...(action.boms?.items.map((bom) => ({
+          ...bom,
+          projectName: state.projects.find(project => project.id === bom.projectId)?.name })) || [])
+      ]
+    },
   })),
 
   on(SxuiProjectsActions.bomSelected, (state, action) => ({
