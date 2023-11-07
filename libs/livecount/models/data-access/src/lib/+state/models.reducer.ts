@@ -11,6 +11,8 @@ export interface ModelsState {
   psetLibraryCreated: boolean;
   psetDefinitionCreated: boolean;
   selectedConnectFileId?: string;
+  model3DTakeoffItemsAdding?: boolean;
+  model3DTakeoffItemsAdded?: boolean;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -19,19 +21,24 @@ export const initialState: ModelsState = {
   psetLibraryCreated: false,
   psetDefinitionCreated: false,
   selectedConnectFileId: undefined,
+  model3DTakeoffItemsAdding: false,
+  model3DTakeoffItemsAdded: undefined,
 };
 
 export const modelsReducer = createReducer<ModelsState>(
   initialState,
   on(ModelsActions.loadModels, (state, action) => {
     const previousEstimateId = state.modelsList[0]?.estimateId;
-    
+
     return {
       ...state,
       modelsList: [],
       modelsLoaded: false,
       modelsLoadError: undefined,
-      selectedConnectFileId: action.psetParams.estimateId !== previousEstimateId ? undefined : state.selectedConnectFileId,
+      model3DTakeoffItemsAdded: undefined,
+      model3DTakeoffItemsAdding: false,
+      selectedConnectFileId:
+        action.psetParams.estimateId !== previousEstimateId ? undefined : state.selectedConnectFileId,
     };
   }),
   on(ModelsActions.modelsLoaded, (state, action) => ({
@@ -63,6 +70,8 @@ export const modelsReducer = createReducer<ModelsState>(
   })),
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
+    model3DTakeoffItemsAdded: undefined,
+    model3DTakeoffItemsAdding: true,
     modelsList: [...state.modelsList, action.model],
   })),
   on(ModelsActions.selectedModel, (state, action) => ({
@@ -77,4 +86,14 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
   })),
+  on(ModelsActions.add3DModelTakeoffItemsSuccess, (state, action) => ({
+    ...state,
+    model3DTakeoffItemsAdded: action.isSuccess,
+    model3DTakeoffItemsAdding: false,
+  })),
+  on(ModelsActions.add3DModelTakeoffItemsError, (state, action) => ({
+    ...state,
+    model3DTakeoffItemsAdded: false,
+    model3DTakeoffItemsAdding: false,
+  }))
 );

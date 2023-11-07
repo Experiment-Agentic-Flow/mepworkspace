@@ -10,6 +10,7 @@ export * from './lib/components/category-scope/category-scope.component';
 export * from './lib/components/system-options/panel-system/panel-system.component';
 export * from './lib/components/system-options/cable-tray-system/cable-tray-system.component';
 export * from './lib/components/system-panel-frame/system-panel-frame.component';
+export * from './lib/components/no-access/no-access.component';
 export * from './lib/models/shift-action';
 export * from './lib/models/about-info';
 export * from './lib/models/tool-item-group';
