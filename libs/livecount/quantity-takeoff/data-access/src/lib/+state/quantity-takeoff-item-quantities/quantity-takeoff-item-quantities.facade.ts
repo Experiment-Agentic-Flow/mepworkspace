@@ -16,11 +16,6 @@ import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotation
 export class QuantityTakeoffItemQuantitiesFacade {
   takeoffItemQuantitiesDetails$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getQuantityTakeoffItemQuantities);
 
-  // updateQuantityTakeoffCount$: Observable<{ quantity: QuantityValue }>;
-  // updateQuantityTakeoffWidth$: Observable<{ quantity: QuantityValue }>;
-  // updateQuantityTakeoffHeight$: Observable<{ quantity: QuantityValue }>;
-  // updateQuantityTakeoffPerimeter$: Observable<{ quantity: QuantityValue }>;
-  // updateQuantityTakeoffElementSurfaceArea$: Observable<{ quantity: QuantityValue }>;
   updateTakeoffQuantitiesInfo$: Observable<{ quantityName: string, quantity: QuantityValue }>;
 
   activeQuantityChanged$ = this.store.select(
@@ -28,20 +23,13 @@ export class QuantityTakeoffItemQuantitiesFacade {
   );
 
   quantityValueCleared$: Observable<{ quantityName: string }>;
-
   quantitiesResolved$: Observable<{ quantityName: string }>;
-
   getInActiveQuantityName$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getInActiveQuantityName);
   annotationGroups$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getAnnotationGroups);
 
   constructor(private store: Store<any>, actions$: Actions) {
     this.quantitiesResolved$ = actions$.pipe(ofType(QuantityTakeoffAction.quantityResolved));
     this.quantityValueCleared$ = actions$.pipe(ofType(quantityTakeoffItemQuantitiesAction.quantityValueCleared))
-    // this.updateQuantityTakeoffCount$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffCount));
-    // this.updateQuantityTakeoffWidth$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffWidth));
-    // this.updateQuantityTakeoffHeight$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffHeight));
-    // this.updateQuantityTakeoffPerimeter$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffPerimeter));
-    // this.updateQuantityTakeoffElementSurfaceArea$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffElementSurfaceArea));
     this.updateTakeoffQuantitiesInfo$ = actions$.pipe(ofType(QuantityTakeoffAction.updateTakeoffQuantitiesInfo));
    }
 

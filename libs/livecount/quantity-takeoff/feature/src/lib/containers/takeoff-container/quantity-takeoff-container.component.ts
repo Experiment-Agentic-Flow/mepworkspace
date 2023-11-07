@@ -14,7 +14,7 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ColumnNames } from '../../assets/default-data/grid-column-names';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
 
 @Component({
@@ -153,8 +153,8 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(ColumnNames[this.activeQuantity.name])) {
-          this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(ColumnNames.count, {
+        if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+          this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(QuantityNames.count, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedCount,
           });
@@ -169,7 +169,7 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(ColumnNames[this.activeQuantity.name])) {
+        if (this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
           this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedLength,
@@ -244,13 +244,20 @@ export class TakeoffContainerComponent implements OnInit {
 
   updateTakeoffWithAreaAnnotation(annotationGroup: LegacyAnnotationGroup) {
     if (this.activeQuantity.annotationType === 'area') {
-      if (this.quantitiesAnnotationTypeMapping.areaTypeQuantities.includes(ColumnNames[this.activeQuantity.name])) {
+      if (this.quantitiesAnnotationTypeMapping.areaTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+        this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(this.activeQuantity.name, {
+          quantityTakeoffId: this.activeQuantityTakeoffId,
+          value: annotationGroup.annotations[0].area,
+          annotationId: annotationGroup.id,
+        });
+      }
+      else if (this.quantitiesAnnotationTypeMapping.perimeterTypesQuantities.includes(QuantityNames[this.activeQuantity.name])) {
         this.quantityTakeoffFacade.updateTakeoffQuantitiesInfo(this.activeQuantity.name, {
           quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].length,
           annotationId: annotationGroup.id,
         });
-      } 
+      }
     }
   }
 

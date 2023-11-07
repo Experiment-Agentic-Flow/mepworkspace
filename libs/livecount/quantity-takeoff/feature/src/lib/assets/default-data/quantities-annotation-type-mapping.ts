@@ -1,42 +1,43 @@
-import { Injectable } from "@angular/core";
-import { ColumnNames } from "./grid-column-names";
-
+import { Injectable } from '@angular/core';
+import { QuantityNames } from './quantity-names';
 
 @Injectable({ providedIn: 'root' })
 export class QuantitiesAnnotationTypeMapping {
-    countTypeQuantities = [ColumnNames.count, ColumnNames.holeCount];
+  countTypeQuantities = [QuantityNames.count, QuantityNames.holeCount];
 
-    lengthTypeQuantities = [ColumnNames.width,
-    ColumnNames.height,
-    ColumnNames.length,
-    ColumnNames.verticalMullions,
-    ColumnNames.horizontalMullions
-    ];
+  lengthTypeQuantities = [
+    QuantityNames.width,
+    QuantityNames.height,
+    QuantityNames.length,
+    QuantityNames.verticalMullions,
+    QuantityNames.horizontalMullions,
+  ];
 
-    areaTypeQuantities = [ColumnNames.perimeter,
-    ColumnNames.elementSurfaceArea,
-    ColumnNames.netVolume,
-    ColumnNames.grossVolume,
-    ColumnNames.bottomSurfaceArea,
-    ColumnNames.edgePerimeter,
-    ColumnNames.edgeSurfaceArea,
-    ColumnNames.endsSurfaceArea,
-    ColumnNames.floorSurfaceArea,
-    ColumnNames.holePerimeter,
-    ColumnNames.holeSurfaceArea,
-    ColumnNames.netBottomSurfaceArea,
-    ColumnNames.netOppositeReferenceSideSurfaceArea,
-    ColumnNames.netReferenceSideSurfaceArea,
-    ColumnNames.netTopSurfaceArea,
-    ColumnNames.oppositeReferenceSideOpeningSurfaceArea,
-    ColumnNames.oppositeReferenceSideSurfaceArea,
-    ColumnNames.referenceSideOpeningSurfaceArea,
-    ColumnNames.referenceSideSurfaceArea,
-    ColumnNames.sideSurfaceArea,
-    ColumnNames.surfaceArea,
-    ColumnNames.topSurfaceArea,
-    ColumnNames.treadSurfaceArea,
-    ColumnNames.verticalSurfaceArea
-    ];
+  areaTypeQuantities = [
+    QuantityNames.elementSurfaceArea,
+    QuantityNames.bottomSurfaceArea,
+    QuantityNames.edgeSurfaceArea,
+    QuantityNames.endsSurfaceArea,
+    QuantityNames.floorSurfaceArea,
+    QuantityNames.holeSurfaceArea,
+    QuantityNames.netBottomSurfaceArea,
+    QuantityNames.netOppositeReferenceSideSurfaceArea,
+    QuantityNames.netReferenceSideSurfaceArea,
+    QuantityNames.netTopSurfaceArea,
+    QuantityNames.oppositeReferenceSideOpeningSurfaceArea,
+    QuantityNames.oppositeReferenceSideSurfaceArea,
+    QuantityNames.referenceSideOpeningSurfaceArea,
+    QuantityNames.referenceSideSurfaceArea,
+    QuantityNames.sideSurfaceArea,
+    QuantityNames.surfaceArea,
+    QuantityNames.topSurfaceArea,
+    QuantityNames.treadSurfaceArea,
+    QuantityNames.verticalSurfaceArea,
+  ];
 
+  perimeterTypesQuantities = [
+    QuantityNames.perimeter,
+    QuantityNames.edgePerimeter,
+    QuantityNames.holePerimeter
+  ]
 }

@@ -1,6 +1,6 @@
 <!-- Using a custom input allows us to apply any theming and configuration per our requirements -->
 <div [ngClass]="{'inline' : props.inline}" class="number-box-container">
-  <dx-number-box #inputField id="id" class="number-input" mepClearButton [readOnly]="props.isReadOnly" [min]="props.min"
+  <dx-number-box #inputField [id]="props.id" class="number-input" mepClearButton [readOnly]="props.isReadOnly" [min]="props.min"
     [max]="props.max" [height]="props.height" [width]="props.width" [format]="numberFormat"
     [alwaysShowClearButton]="props.alwaysShowClearButton" [formControl]="formControl" [formlyAttributes]="field"
     (onInput)="onInput($event)" (onValueChanged)="props.change($event, key)" (onFocusIn)="props.focus(inputField, key)"
