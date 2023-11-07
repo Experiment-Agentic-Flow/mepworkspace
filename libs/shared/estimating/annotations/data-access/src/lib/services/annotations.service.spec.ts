@@ -79,6 +79,50 @@ describe('AnnotationsService', () => {
       const req = httpTestingController.expectOne(uri + '/annotations/drawing/null');
       expect(req.request.method).toEqual('GET');
     });
+
+    it('should return consistent drawing id for annotations even if the response has different drawing ids', (done) => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      config.annotationsURI = 'http://annotations.service/annotationservice';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      subject.loadAnnotationsForDrawing('drawingId1').subscribe((groups) => {
+        expect(groups[0].annotations[0].drawingId).toEqual('drawingId1');
+        expect(groups[0].annotations[1].drawingId).toEqual('drawingId1');
+        expect(groups[1].annotations[0].drawingId).toEqual('drawingId1');
+        done();
+      });
+      const testRequest = httpTestingController.expectOne(`${config.annotationsURI}/annotations/drawing/drawingId1`);
+      testRequest.flush([
+        {
+          id: 'groupId1',
+          drawingId: 'drawingId1',
+          annotations: [
+            {
+              id: 'annotationId1',
+              drawingId: 'drawingId2',
+            },
+            {
+              id: 'annotationId2',
+              drawingId: 'drawingId1',
+            },
+          ],
+        },
+        {
+          id: 'groupId2',
+          drawingId: 'drawingId1',
+          annotations: [
+            {
+              id: 'annotationId3',
+              drawingId: 'drawingId2',
+            },
+          ],
+        },
+      ]);
+
+      expect(testRequest.request.method).toEqual('GET');
+    });
   });
 
   describe('deleteAnnotationGroupByEstimateLineItemId', () => {
