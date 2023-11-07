@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, Output  } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 @Component({
   selector: 'sysque-import-schedule',
   templateUrl: './import-schedule.component.html',
@@ -25,12 +26,12 @@ export class ImportScheduleComponent {
   alertHeight = 338;
   nonAlertHeight = 282;
 
-  constructor(private cd: ChangeDetectorRef) { }
+  constructor(private cd: ChangeDetectorRef, private messageHandler: DotNetRequestMessageService) { }
 
-  onFileSelected(event: any) {
+  onBrowseClick() {
+    const fileName = this.messageHandler.sendRequest('OnBrowseClick');
+    const fileExtension = fileName.split('.').pop();
     const allowedExtensions = ['.xls', '.xlsx'];
-    const file = event.value[0];
-    const fileExtension = file.name.split('.').pop();
 
     if (!allowedExtensions.includes(`.${fileExtension}`)) {
       // Clear the selected file name
@@ -40,7 +41,7 @@ export class ImportScheduleComponent {
       // Show a toast notification with an error message
       this.showAlert('<b>Alert</b>&nbsp Please select a valid Excel file', AlertType.Warning);
     } else {
-      this.selectedFileName = file.name;
+      this.selectedFileName = fileName;
       this.validateImportButton();
       this.hideAlert();
     }
@@ -62,6 +63,7 @@ export class ImportScheduleComponent {
   }
 
   showAlert(message: string, alertType: string) {
+    this.messageHandler.sendRequest('ChangeHeight', [this.alertHeight + 32]);
     this.height = this.alertHeight;
     this.warningMessage = message;
     this.alertType = alertType;
@@ -69,6 +71,7 @@ export class ImportScheduleComponent {
   }
 
   hideAlert() {
+    this.messageHandler.sendRequest('ChangeHeight', [this.nonAlertHeight + 32]);
     this.warningMessage = '';
     this.height = this.nonAlertHeight;
     this.cd.detectChanges();
@@ -80,6 +83,14 @@ export class ImportScheduleComponent {
   }
 
   importSchedule(){
-    console.log('importSchedule');
+    console.log("Before request");    
+    const response = this.messageHandler.sendRequest('OnImportClick', [this.scheduleName]);
+    console.log(response);
+    console.log("After request");
+    if (response.result === null) {
+      console.log('ImportSchedule has failed');      
+    } else {
+      console.log('ImportSchedule worked');
+    }
   }
 }
