@@ -424,16 +424,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           .asObservable()
           .pipe(
             map((rows) =>
-            {
-              var lengthCondition = rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length;
-              return this.translocoService.translate(
-                lengthCondition > 0
-                  ? (lengthCondition <= GENERAL_CONSTANTS.LIMIT_ITEMS)
-                  ? `${this.bomGridTranslationKey}.pricing.getPrice` : `${this.bomGridTranslationKey}.pricing.limitItems`
-                  : rows.every((item) => !this.isEmpty(item.componentId))
-                  ? `${this.bomGridTranslationKey}.pricing.selectToGetPrice` : `${this.bomGridTranslationKey}.operationNotAllowed`
-              )
-            }
+              this.translocoService.translate( this.getToolTipMessageGetPriceButton(rows) )
             )
           ),
         disableItem$: this.selectedRows$
@@ -885,6 +876,30 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         });
       }
     }
+  }
+
+  private getToolTipMessageGetPriceButton(rows:any[]){
+    var lengthCondition = rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length
+    let translationKey = "";
+    switch (true) {
+      case lengthCondition > 0 && lengthCondition <= GENERAL_CONSTANTS.LIMIT_ITEMS:
+        translationKey = `${this.bomGridTranslationKey}.pricing.getPrice`;
+        break;
+
+      case lengthCondition > 0:
+        translationKey = `${this.bomGridTranslationKey}.pricing.limitItems`;
+        break;
+
+      case rows.every((item) => !this.isEmpty(item.componentId)):
+        translationKey = `${this.bomGridTranslationKey}.pricing.selectToGetPrice`;
+        break;
+
+      default:
+        translationKey = `${this.bomGridTranslationKey}.operationNotAllowed`;
+        break;
+    }
+
+    return translationKey;
   }
 
   private isEmpty(value: string) {
