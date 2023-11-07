@@ -5,14 +5,14 @@ import { map, switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable()
-export class FavoritesContentListItemResolver implements ContentListItemResolver {
+export class FavoritesListItemResolver implements ContentListItemResolver {
   scope = 'Favorites';
-
+  
   constructor(private stateService: StateService) {
   }
 
   resolveItem(itemProvider: string, itemId: string): Observable<ResolvedListItem> {
-    return this.stateService.contentProviders$.pipe(
+    return this.stateService.componentProviders$.pipe(
       map((providers) => providers.find((p) => p.providerKey === itemProvider)),
       switchMap((provider) => {
         if (!provider) {
@@ -22,11 +22,19 @@ export class FavoritesContentListItemResolver implements ContentListItemResolver
         }
         return provider.getContentDetails(itemId).pipe(
           map((item) => {
+            if(!item) return null;
+            
+            const { catalogNumber, size, itemType, manufacturerName } = item.itemProps || {};
             return {
               description: item.itemDescription,
-              sourceIdentifier: item.itemId,
-              source: itemProvider,
-              itemProps: item.itemProps,
+              identifier: item.itemId,
+              source: provider.providerKey,
+              itemProps: {
+                catalogNumber,
+                size,
+                itemType,
+                manufacturerName,
+              },
             } as ResolvedListItem;
           })
         );

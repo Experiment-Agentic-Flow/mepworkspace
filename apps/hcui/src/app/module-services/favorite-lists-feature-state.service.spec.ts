@@ -16,7 +16,7 @@ import {
   ItemLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 
-fdescribe('FavoriteListsFeatureStateService', () => {
+describe('FavoriteListsFeatureStateService', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
 
   beforeEach(() => {

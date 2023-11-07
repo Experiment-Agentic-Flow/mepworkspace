@@ -397,7 +397,7 @@ describe('ContentListManagementEffects', () => {
       );
     });
 
-    it('should dispatch a failure action when the item was NOT resolved succesfully', () => {
+    it('should dispatch a failure action when an error occured while resolving the item', () => {
       const SCOPE_KEY = 'A';
       const resolverA = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
       spyOn(resolverA, 'resolveItem').and.callFake(() => throwError('error resolving'));
@@ -418,6 +418,32 @@ describe('ContentListManagementEffects', () => {
       // Assert
       expect(subject.resolveListItem$).toBeObservable(
         hot('-(a|)', {
+          a: contentListManagementActions.itemResolveFailure(),
+        })
+      );
+    });
+
+    it('should dispatch a failure action when no item was resolved', () => {
+      const SCOPE_KEY = 'A';
+      const resolverA = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
+      spyOn(resolverA, 'resolveItem').and.callFake(() => of(null));
+      TestBed.overrideProvider(CONTENT_LIST_ITEM_RESOLVER, { useFactory: () => [resolverA] });
+
+      const scopeService = TestBed.inject(ScopeService);
+      spyOnProperty(scopeService, 'scope').and.returnValue(SCOPE_KEY);
+      const subject = TestBed.inject(ContentListManagementEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: contentListManagementActions.itemSelectedToAdd({
+          itemProvider: 'provider',
+          itemId: 'item-id',
+        }),
+      });
+
+      // Assert
+      expect(subject.resolveListItem$).toBeObservable(
+        hot('-a', {
           a: contentListManagementActions.itemResolveFailure(),
         })
       );
@@ -448,7 +474,8 @@ describe('ContentListManagementEffects', () => {
       const resolvedItem: ResolvedListItem = {
         description: 'description',
         source: 'source',
-        sourceIdentifier: 'identifier',
+        sourceName: 'source-name',
+        identifier: 'identifier',
         itemProps: { propA: 'prop-a' },
       };
       const addedItem: ContentListItem = {

@@ -132,9 +132,10 @@ describe('ContentListManagementService', () => {
 
       const resolvedItem = {
         description: 'item-description',
-        source: 'item-source',
-        sourceIdentifier: 'item-id',
+        identifier: 'item-id',
         itemProps: { prop: 'item-prop' },
+        source: 'source',
+        sourceName: 'source-name',
       };
 
       subject.addItemToList(listId, { ...resolvedItem }).subscribe((response) => emits.push(response));

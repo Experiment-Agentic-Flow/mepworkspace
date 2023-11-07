@@ -22,7 +22,7 @@ import {
 export class FavoriteListsFeatureStateService extends StateService {
   applicationSettings$: Observable<ApplicationSettings>;
   hvacFeatureEnabled$: Observable<boolean>;
-  contentProviders$: Observable<ContentProvider[]>;
+  componentProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private applicationSettingsFacade: ApplicationSettingsFacade,
@@ -37,7 +37,7 @@ export class FavoriteListsFeatureStateService extends StateService {
   ) {
     super();
 
-    this.contentProviders$ = of([
+    this.componentProviders$ = of([
       this.discoveryNAElectricalProvider,
       this.discoveryNAMechanicalProvider,
       this.dicoveryUKElectricalProvider,

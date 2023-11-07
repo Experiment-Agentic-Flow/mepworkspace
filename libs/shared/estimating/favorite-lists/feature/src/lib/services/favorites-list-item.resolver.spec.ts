@@ -1,0 +1,141 @@
+import { TestBed } from '@angular/core/testing';
+import { FavoritesListItemResolver } from './favorites-list-item.resolver';
+import { MockService } from 'ng-mocks';
+import { StateService } from '../application-services/state.service';
+import { of } from 'rxjs';
+import * as cloneDeep from 'lodash/cloneDeep';
+
+describe('FavoritesListItemResolver', () => {
+  beforeEach(() => {
+    const stateService = MockService(StateService);
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        FavoritesListItemResolver,
+        {
+          provide: StateService,
+          useFactory: () => stateService,
+        },
+      ],
+    });
+  });
+
+  it('should be created', () => {
+    const subject: FavoritesListItemResolver = TestBed.inject(FavoritesListItemResolver);
+    expect(subject).toBeTruthy();
+  });
+
+  it('should have a feature scope defined', () => {
+    const subject: FavoritesListItemResolver = TestBed.inject(FavoritesListItemResolver);
+    expect(subject.scope).toEqual('Favorites');
+  });
+
+  describe('resolveItem', () => {
+    it('should throw an error when the specified provider was not found', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.componentProviders$ = of([]);
+      const subject = TestBed.inject(FavoritesListItemResolver);
+
+      // Act
+      let error;
+      subject.resolveItem('provider', 'item-id').subscribe(
+        () => {},
+        (err) => (error = err)
+      );
+
+      // Assert
+      expect(error).toBeDefined();
+    });
+
+    it('should call the provider with the specified item Id', () => {
+      const stateService = TestBed.inject(StateService);
+      const provider = { providerKey: 'provider', getContentDetails: () => {} } as any;
+      spyOn(provider, 'getContentDetails').and.returnValue(of({}));
+      stateService.componentProviders$ = of([provider]);
+      const subject = TestBed.inject(FavoritesListItemResolver);
+
+      // Act
+      subject.resolveItem('provider', 'item-id').subscribe();
+
+      // Assert
+      expect(provider.getContentDetails).toHaveBeenCalledWith('item-id');
+    });
+
+    it('should return a mapped list item with props', () => {
+      const stateService = TestBed.inject(StateService);
+      const provider = { providerKey: 'provider', getContentDetails: () => {} } as any;
+      const item = {
+        itemDescription: 'description',
+        itemId: 'item-id',
+        itemProps: {
+          catalogNumber: 'catalog-no',
+          size: 'size',
+          itemType: 'item-type',
+          manufacturerName: 'manufacturer',
+        },
+      };
+      spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
+      stateService.componentProviders$ = of([provider]);
+      const subject = TestBed.inject(FavoritesListItemResolver);
+
+      // Act
+      let result;
+      subject.resolveItem('provider', 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
+
+      // Assert
+      expect(result).toEqual({
+        description: item.itemDescription,
+        itemProps: item.itemProps,
+        source: provider.providerKey,
+        identifier: item.itemId,
+      });
+    });
+
+    it('should return the a mapped list item when no props exist', () => {
+      const stateService = TestBed.inject(StateService);
+      const provider = { providerKey: 'provider', getContentDetails: () => {} } as any;
+      const item = {
+        itemDescription: 'description',
+        itemId: 'item-id',
+        itemProps: undefined
+      };
+      spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
+      stateService.componentProviders$ = of([provider]);
+      const subject = TestBed.inject(FavoritesListItemResolver);
+
+      // Act
+      let result;
+      subject.resolveItem('provider', 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
+
+      // Assert
+      expect(result).toEqual({
+        description: item.itemDescription,
+        itemProps: {
+          catalogNumber: undefined,
+          size: undefined,
+          itemType: undefined,
+          manufacturerName: undefined,
+        },
+        source: provider.providerKey,
+        sourceName: provider.providerName,
+        identifier: item.itemId,
+      });
+    });
+
+    it('should return a null when no item was found', () => {
+      const stateService = TestBed.inject(StateService);
+      const provider = { providerKey: 'provider', getContentDetails: () => of(null) } as any;
+      
+      stateService.componentProviders$ = of([provider]);
+      const subject = TestBed.inject(FavoritesListItemResolver);
+
+      // Act
+      let result;
+      subject.resolveItem('provider', 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
+
+      // Assert
+      expect(result).toEqual(null);
+    });
+  });
+});

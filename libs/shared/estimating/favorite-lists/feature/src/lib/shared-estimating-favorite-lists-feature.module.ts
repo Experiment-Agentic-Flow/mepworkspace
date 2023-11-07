@@ -4,7 +4,7 @@ import { FavoriteListsContainerComponent } from './containers/favorite-lists-con
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
-import { FavoritesContentListItemResolver } from './services/content-list-item.resolver';
+import { FavoritesListItemResolver } from './services/favorites-list-item.resolver';
 
 @NgModule({
   imports: [CommonModule, SharedEstimatingUserInterfaceIndustryToolbarModule, SharedContentListManagementFeatureModule],
@@ -13,7 +13,7 @@ import { FavoritesContentListItemResolver } from './services/content-list-item.r
   providers: [
     {
       provide: CONTENT_LIST_ITEM_RESOLVER,
-      useClass: FavoritesContentListItemResolver,
+      useClass: FavoritesListItemResolver,
       multi: true,
     },
   ],
