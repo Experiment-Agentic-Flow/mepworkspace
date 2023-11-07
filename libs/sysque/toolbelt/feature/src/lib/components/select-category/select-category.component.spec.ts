@@ -63,4 +63,10 @@ describe('SelectSystemComponent', () => {
     expect(spy).toHaveBeenCalledWith('test');
   });
 
+  it('should unsubscribe from isManageMode$ when component is destroyed', () => {
+    const spy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
+    component.ngOnDestroy();
+    expect(spy).toHaveBeenCalled();
+  });
+
 });
