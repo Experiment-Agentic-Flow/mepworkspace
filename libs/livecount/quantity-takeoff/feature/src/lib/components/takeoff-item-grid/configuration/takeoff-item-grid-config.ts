@@ -9,7 +9,7 @@ import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-defi
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { map, take } from 'rxjs/operators';
-import { ColumnNames } from '../../../assets/default-data/grid-column-names';
+import { QuantityNames } from '../../../assets/default-data/quantity-names';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -41,7 +41,7 @@ export class TakeoffItemGridConfig {
   }
 
   private getGridColumns() {
-    const allColumns = Object.values(ColumnNames);
+    const allColumns = Object.values(QuantityNames);
     let columnDefinitionsForAllColumns: MEPColumnOptions[] = allColumns.map((column) => {
       return this.getDefaultColumnDefinitionsForColumn(column);
     });

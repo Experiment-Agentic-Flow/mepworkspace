@@ -1,4 +1,4 @@
-export enum ColumnNames {
+export enum QuantityNames {
     count = 'count',
     length = 'length',
     width = 'width',
