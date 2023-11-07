@@ -41,7 +41,7 @@ export const showAddFittingResultPanelAction = createAction(
 
 export const sendPopupRoutingAction = createAction(
   ToolbeltActionsNames.sendPopupRoutingAction(),
-  props<{ route: string }>()
+  props<{ route: string, width: number, height: number }>()
 );
 
 export const sendPopupRoutingActionSuccess = createAction(

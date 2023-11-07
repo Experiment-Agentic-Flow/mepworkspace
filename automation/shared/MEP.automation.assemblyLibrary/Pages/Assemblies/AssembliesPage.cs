@@ -1,10 +1,8 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
 
-namespace ctui_e2e.Pages.Assemblies
+namespace MEP.automation.assemblyLibrary.Pages.Assemblies
 {
   public class AssembliesPage : BasePageModel
   {

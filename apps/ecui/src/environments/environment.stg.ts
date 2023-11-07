@@ -94,7 +94,7 @@ export const environment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off,
+    useLicenseV4: LicenseV4Using.Always,
   },
 };
 

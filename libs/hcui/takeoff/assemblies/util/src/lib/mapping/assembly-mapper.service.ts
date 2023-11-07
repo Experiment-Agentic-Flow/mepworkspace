@@ -117,13 +117,12 @@ export class AssemblyMapperService {
   }
   
   private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem, assemblyCount: number, assemblyLength: number): AssemblyItem {
-
     return {
       assemblyItemId: item.id ?? Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
       frequency: item.assemblyItemFrequency, //howOften
-      frequencyManuallyChanged: false, //???
+      frequencyManuallyChanged: false, 
       itemDescription: item.itemDescription,
       itemId: item.itemId,
       itemType: item.itemType,
