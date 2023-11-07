@@ -671,5 +671,29 @@
 	  "Labor": "6.000",
 	  "PriceUnit": "100",
     "LaborUnit": "100"
-   }
+   },
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "AssemblyNameHCUI",
+    "Manufacturer": "",
+    "Source": "Assembly Library",
+    "Count": "2.00",
+    "Labor": "0.100",
+    "MeasureType": "Count Based",
+    "NetPrice": "1.10",
+    "Origin": "Manual",
+    "Price": "1.10",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.200",
+    "TotalPrice": "2.21",
+    "Size": "",
+    "WorkBreakdown": "",
+    "Quantity": "2"
+  }
 ]
+

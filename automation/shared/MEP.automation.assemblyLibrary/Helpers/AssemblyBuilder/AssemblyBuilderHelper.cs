@@ -1,10 +1,10 @@
-using ctui_e2e.Pages.AssemblyBuilder;
-using ctui_e2e.TestData.AssembliesData;
+using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
+using MEP.automation.assemblyLibrary.TestData.AssembliesData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 
-namespace ctui_e2e.Helpers.AssemblyBuilder
+namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
 {
   public class AssemblyBuilderHelper : BasePageModel
   {

@@ -18,7 +18,6 @@ import { take, takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 import { BomLineResponse, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { StateService } from '../../application-services/state.service';
@@ -35,8 +34,8 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() defaultConfiguration = true;
-  @Output() bomDblClick = new EventEmitter<BomModel>();
   @Input() isMyBomsPage: boolean = false;
+  tableBuffering: boolean;
   gridOptions: MEPGridOptions;
   public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
@@ -119,6 +118,10 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
       this.isLoading = false;
     });
+
+    if (this.router.url.includes('projects')) {
+      this.tableBuffering = true;
+    }
   }
 
   setupGridOptions(): void {
@@ -131,7 +134,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.noDataText = `${this.translocoService.translate(`${this.bomListGridTranslationKey}.noData`)}`;
     this.gridOptions.pager.visible = this.defaultConfiguration;
 
-    this.gridOptions.onRowDblClick = (e) => this.onBomRowDblClick(e);
   }
 
   setupDatasource(): void {
@@ -298,9 +300,5 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.dialog.closeAll()
     this.unsubscribe$.next();
-  }
-
-  onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
-    this.bomDblClick.emit(e.data);
   }
 }
