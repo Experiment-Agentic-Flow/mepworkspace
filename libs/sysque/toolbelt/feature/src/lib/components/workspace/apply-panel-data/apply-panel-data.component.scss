@@ -1,12 +1,11 @@
-@import "libs/sysque/shared/ui/src/lib/styles/radio-button.scss";
-@import "libs/sysque/shared/ui/src/lib/styles/checkbox.scss";
+@import "../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss";
 
 .title {
     align-self: stretch;
     position: relative;
     font-size: 20px;
     line-height: 28px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     color: rgba(0, 0, 0, 0.9);
 }
 
@@ -14,7 +13,7 @@
     padding: 0px;
     overflow: hidden !important;
     height: 100%;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .checkbox-icon {
@@ -28,7 +27,7 @@
     height: 12px;
     width: 100%;
     font-size: 12px;
-    font-family: "Segoe Fluent Icons", system-ui, sans-serif;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 12px;
     word-wrap: break-word
@@ -48,7 +47,7 @@
     text-align: left;
     font-size: 14px;
     color: rgba(0, 0, 0, 0.9);
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .content-inner {
@@ -79,7 +78,7 @@
     position: relative;
     font-size: 14px;
     line-height: 20px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     color: rgba(0, 0, 0, 0.9);
     text-align: left;
 }
@@ -122,7 +121,6 @@
 }
 
 .text-wrapper2 {
-    display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
@@ -132,7 +130,7 @@
 .text {
     position: relative;
     line-height: 20px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .minwidth {
@@ -155,7 +153,7 @@
     text-align: center;
     font-size: 14px;
     color: #fff;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 
     background: rgba(243, 243, 243, 0.5);
 }
@@ -168,12 +166,12 @@
     text-align: center;
     color: white;
     font-size: 14px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     width: 120px;
     height: 32px;
-    margin-bottom: 15px;
+  
 }
 
 .btnbutton-button {

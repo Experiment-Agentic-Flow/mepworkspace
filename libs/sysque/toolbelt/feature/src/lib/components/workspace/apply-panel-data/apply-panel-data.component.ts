@@ -45,8 +45,9 @@ export class ApplyPanelDataComponent implements OnInit {
 
   onProjectValueChanged(event) {
     this.project = event.value;
+    this.isSuccess = false;
     this.panel = '';
-    this.height = 500;
+    this.height = 445;
     this.getPanelData();
   }
 
@@ -66,6 +67,7 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   saveData() {
-    this.height = 550;
+    this.isSuccess = true;
+    this.height = 490;
   }
 }
