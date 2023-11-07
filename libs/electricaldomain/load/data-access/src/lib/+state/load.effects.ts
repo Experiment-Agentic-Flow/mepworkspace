@@ -1,15 +1,14 @@
 import { Injectable, inject } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import { of } from 'rxjs';
 import * as LoadActions from './load.actions';
-import * as LoadFeature from './load.reducer';
 
+import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { LoadService } from '../services/load.services';
-import { LoadEntity } from './load.models';
-import { ApplyResponse, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
 import { LoadFacade } from './load.facade';
+import { LoadEntity } from './load.models';
 
 @Injectable()
 export class LoadEffects {
@@ -39,20 +38,53 @@ export class LoadEffects {
       ))
   );
 
-  updateLoad$ = createEffect(() =>
+  getLoadOptionsWithCurrentState$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadActions.updateLoad),
-      switchMap((action) => {
-        return this.loadService$.updateLoad(action.projectId, action.loadId, action.viewLoad).pipe(
-          map(
-            (response: ApplyResponse) => LoadActions.updateLoadSuccess({ applyResponse: response })
-          ),
-          catchError((error) => {
-            console.log(error);
-            return of(LoadActions.updateLoadFailure({ error }));
-          })
-        );
-      })
+      ofType(LoadActions.updateLoadOptions),
+      switchMap(
+        action => {
+          return this.loadService$.getLoadOptionsWithCurrentState(action.projectId, action.loadId, action.load).pipe(
+            map(
+              (response: LoadEntity) => LoadActions.updateLoadOptionsSuccess({ load: response })
+            ),
+            catchError((error) => of(LoadActions.updateLoadOptionsFailure({ error }))
+            )
+          )
+        }
+      )
+    )
+  );
+
+  applyLoadChanges$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.applyLoadChanges),
+      switchMap(
+        action => {
+          return this.loadService$.applyLoadChanges(action.projectId, action.loadId, action.load).pipe(
+            map(
+              (response: ApplyResponse) => LoadActions.applyLoadChangesSuccess({ applyResponse: response })
+            ),
+            catchError((error) => {
+              console.log(error);
+
+              return of(LoadActions.applyLoadChangesFailure({ error }));
+            }
+            )
+          )
+        }
+      )
+    )
+  );
+
+  callLoadActionsUpdateLoadOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.setLoadType),
+      withLatestFrom(this.loadFacade$.fetchedProjectId$),
+      withLatestFrom(this.loadFacade$.fetchedLoadId$),
+      withLatestFrom(this.loadFacade$.fetchedLoad$),
+      switchMap(
+        ([[[action, projectId], loadId], load]) => [LoadActions.updateLoadOptions({ projectId: projectId!, loadId: loadId!, load: load! })]
+      )
     )
   );
 }
