@@ -619,7 +619,6 @@
     "TotalPrice": "0.00",
     "WorkBreakdown": ""
   },
-<<<<<<< Updated upstream
   // NA Mechanical Count based trade service item - MCAA Labor
   {
     "SearchString": "BFV P_2855E",
@@ -698,18 +697,6 @@
     "Size": "",
     "WorkBreakdown": "",
     "Quantity": "2"
-=======
-  // NA Electrical trade service drilldown search
-  {
-    "CatalogNumber": "TP709",
-    "Size": "No Size",
-    "ItemDescription": "Add-A-Depth Ring for Switch Box",
-    "MeasureType": "Count Based",
-    "Price": "998.09",
-    "Labor": "6.000",
-    "PriceUnit": "100",
-    "LaborUnit": "100"
->>>>>>> Stashed changes
   }
 ]
 
