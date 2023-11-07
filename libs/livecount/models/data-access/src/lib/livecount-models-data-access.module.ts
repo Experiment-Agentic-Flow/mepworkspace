@@ -7,12 +7,13 @@ import { ModelsEffects } from './+state/models.effects';
 import { Models3DConfig } from './config/models.config';
 
 @NgModule({
-  imports: [CommonModule,
-  StoreModule.forFeature(MODELS_FEATURE_KEY, modelsReducer,{initialState:modelsInitialState}),
-  EffectsModule.forFeature([ModelsEffects])
+  imports: [
+    CommonModule,
+    StoreModule.forFeature(MODELS_FEATURE_KEY, modelsReducer, { initialState: modelsInitialState }),
+    EffectsModule.forFeature([ModelsEffects]),
   ],
 })
-export class LivecountModelsDataAccessModule {  
+export class LivecountModelsDataAccessModule {
   static forRoot(config: Models3DConfig): ModuleWithProviders<LivecountModelsDataAccessModule> {
     return {
       ngModule: LivecountModelsDataAccessModule,

@@ -41,11 +41,20 @@ export const showAddFittingResultPanelAction = createAction(
 
 export const sendPopupRoutingAction = createAction(
   ToolbeltActionsNames.sendPopupRoutingAction(),
-  props<{ route: string }>()
+  props<{ route: string, width: number, height: number }>()
 );
 
 export const sendPopupRoutingActionSuccess = createAction(
   ToolbeltActionsNames.sendPopupRoutingActionSuccess(),
+  props<{ response: string }>()
+);
+
+export const sendClosePopupAction = createAction(
+  ToolbeltActionsNames.sendClosePopupAction()
+);
+
+export const sendClosePopupActionSuccess = createAction(
+  ToolbeltActionsNames.sendClosePopupActionSuccess(),
   props<{ response: string }>()
 );
 

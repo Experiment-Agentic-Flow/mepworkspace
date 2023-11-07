@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,28 +9,30 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
+    #region // By Locators
+
     private By _bySnackbar = By.Id("snackbar");
-    private By _bySnackbarUndo = By.Id("snackbar-btn-txt");
     private By _bySnackbarText = By.Id("snackbar-text");
+    private By _bySnackbarUndo = By.Id("snackbar-btn-txt");
+    #endregion // By Locators
 
-    private IWebElement _snackbar => WebDriver.FindElement(_bySnackbar);
-    private IWebElement _snackbarText => WebDriver.FindElement(_bySnackbarText);
-    private IWebElement _snackbarUndo => WebDriver.FindElement(_bySnackbarUndo);
-
-    public void WaitForSnackbarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySnackbar);
-
-    public void WaitForSnackbarToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySnackbar);
-
-    public string GetSnackbarText()
-    {
-      WaitForSnackbarToBeVisible();
-      return ActionsHelper.ReturnText(_snackbarText, _bySnackbarText);
-    }
+    #region // Methods
 
     public void ClickSnackbarUndo()
     {
       WaitForSnackbarToBeVisible();
       ActionsHelper.Click(_bySnackbarUndo);
     }
+
+    public string GetSnackbarText()
+    {
+      WaitForSnackbarToBeVisible();
+      return ActionsHelper.ReturnText(_bySnackbarText);
+    }
+
+    public void WaitForSnackbarToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySnackbar);
+
+    public void WaitForSnackbarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySnackbar);
+    #endregion // Methods
   }
 }

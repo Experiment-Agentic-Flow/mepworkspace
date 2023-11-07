@@ -62,9 +62,6 @@ describe('EstimateTakeoffStateService', () => {
       get featureTopazDiscoveryUK$() {
         return of(false);
       },
-      get featureDeleteTakeoffSaga$() {
-        return EMPTY;
-      },
     };
     const estimatesFacadeStub = <any>{
       get selectedEstimateRegion$() {

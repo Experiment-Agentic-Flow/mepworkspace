@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,14 +9,18 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
+    #region // By Locators
+
     private By _byFormulaComboInputs = By.CssSelector("input[id*=':formulaIdInput']");
 
-    // IReadOnlyCollection<IWebElement> elements
+    #endregion // By Locators
 
-    private IReadOnlyCollection<IWebElement> _formulaComboInputs => WebDriver.FindElements(_byFormulaComboInputs);
+    #region // Methods
 
-    public void ClickFormulaComboInput(int index) => ActionsHelper.ClickByIndex(_formulaComboInputs, index);
+    public void ClickFormulaComboInput(int index) => ActionsHelper.Click(_byFormulaComboInputs, index);
 
-    public string GetFormulaByIndex(int index) => ActionsHelper.ReturnText(_formulaComboInputs.ElementAt(0), _byFormulaComboInputs);
+    public string GetFormulaByIndex(int index) => ActionsHelper.ReturnText(_byFormulaComboInputs, index);
+
+    #endregion // Methods
   }
 }

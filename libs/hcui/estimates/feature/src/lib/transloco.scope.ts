@@ -1,4 +1,8 @@
-import { scopeLoader } from '@hcworkspace/shared/legacy/util';
+import { translocoScopeFactoryProvider } from '@hcworkspace/shared/utilities/transloco';
+import { sharedEstimatesFeatureScopeName } from '@hcworkspace/shared/estimating/estimates/feature';
 
 export const featureTranslationImporter = (lang, root) => import(`./assets/${root}/${lang}.json`);
-export const featureScopeLoader = scopeLoader(featureTranslationImporter);
+export const featureScopeFactory = translocoScopeFactoryProvider(
+  sharedEstimatesFeatureScopeName,
+  featureTranslationImporter
+);

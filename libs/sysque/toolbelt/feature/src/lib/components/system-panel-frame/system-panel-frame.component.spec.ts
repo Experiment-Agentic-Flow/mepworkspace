@@ -1,39 +1,30 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
-import { SysQueSharedUiModule } from '../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
-import { PanelSystemComponent } from '../system-options/panel-system/panel-system.component';
-import { CableTraySystemComponent } from '../system-options/cable-tray-system/cable-tray-system.component';
-import { CategoryScopeComponent } from '../category-scope/category-scope.component';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
-import { SelectSystemComponent } from '../select-system/select-system.component';
-import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
-import { Store } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
-  let store: Store;
+  let store: MockStore;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        SystemPanelFrameComponent,
-        PanelSystemComponent,
-        CableTraySystemComponent,
-        CategoryScopeComponent,
-        SelectSystemComponent,
-        RootPathSelectorComponent
-       ],
-      imports: [SysQueSharedUiModule,],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [provideMockStore({})],
+      imports: [RouterTestingModule],
+      declarations: [ SystemPanelFrameComponent ],
+      providers: [
+        provideMockStore()
+      ]
+    })
+    .compileComponents();
+  });
 
-
-    }).compileComponents();
-
+  beforeEach(() => {
     fixture = TestBed.createComponent(SystemPanelFrameComponent);
     component = fixture.componentInstance;
-    component.checkBoxConfigs = [];
+    store = TestBed.inject(MockStore);
     fixture.detectChanges();
   });
 
@@ -41,8 +32,36 @@ describe('SystemPanelFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should change the value of isPanelSystem ', () => {
-    component.onValueChanged(null);
-    expect(component.isPanelSystem).toBeFalsy();
+  it('should toggle isPanelSystem and showAddFittingBtn on onValueChanged', () => {
+    component.isPanelSystem = true;
+    component.showAddFittingBtn = false;
+    component.onValueChanged({ value: 'test' });
+    expect(component.isPanelSystem).toBe(false);
+    expect(component.showAddFittingBtn).toBe(true);
+    expect(component.system).toBe('test');
+  });
+
+  it('should dispatch create system action when Create System is selected', () => {
+    let width;
+    let height;
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    component.handleContextMenuItem('Create System');
+    expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, width: width, height: height }));
+  });
+
+  it('should dispatch rename system action when Rename System is selected', () => {
+    let width;
+    let height;
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    component.handleContextMenuItem('Rename System');
+    expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, width: width, height: height }));
+  });
+
+  it('should dispatch remove system action when Remove System is selected', () => {
+    let width;
+    let height;
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    component.handleContextMenuItem('Remove System');
+    expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, width: width, height: height }));
   });
 });

@@ -95,6 +95,10 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.loadOrderSummaries({ pageNumber, pageSize }));
   }
 
+  refreshOrderSummaries() {
+    this.store.dispatch(OrdersActions.refreshOrderSummaries());
+  }
+
   loadOrderSummariesByProjectId(projectId = '', pageNumber = 1, pageSize = 100) {
     this.store.dispatch(OrdersActions.loadOrderSummariesByProjectId({ projectId, pageNumber, pageSize }));
   }
