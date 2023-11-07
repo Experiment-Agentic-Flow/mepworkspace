@@ -25,3 +25,7 @@ export class CreateBomConstants {
         {displayName: 'Excel Model Template', applicationName: 'ExcelModelTemplate', source: JobContentsSource.ModelItem },
     ];
 }
+
+export const GENERAL_CONSTANTS = {
+    LIMIT_ITEMS : 100,
+}

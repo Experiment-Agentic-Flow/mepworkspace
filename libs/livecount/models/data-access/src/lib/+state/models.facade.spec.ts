@@ -56,6 +56,32 @@ describe('ModelsFacade', () => {
     });
   });
 
+  describe('model3DTakeoffItemsAdded$', () => {
+    it('should fetch the model3DTakeoffItemsAdded from state', () => {
+      const expectedModelstatus = true;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DTakeoffItemsAdded, expectedModelstatus);
+      const subject = TestBed.inject(ModelsFacade);
+      let actualModelstatus;
+      subject.model3DTakeoffItemsAdded$.subscribe((status) => (actualModelstatus = status));
+
+      expect(actualModelstatus).toEqual(expectedModelstatus);
+    });
+  });
+
+  describe('model3DTakeoffItemsAdding$', () => {
+    it('should fetch the model3DTakeoffItemsAdding from state', () => {
+      const expectedModelstatus = true;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DTakeoffItemsAdding, expectedModelstatus);
+      const subject = TestBed.inject(ModelsFacade);
+      let actualModelstatus;
+      subject.model3DTakeoffItemsAdding$.subscribe((status) => (actualModelstatus = status));
+
+      expect(actualModelstatus).toEqual(expectedModelstatus);
+    });
+  });
+
   describe('loadModels', () => {
     it('should dispatch a loadModels action', () => {
       const storeMock = TestBed.inject(MockStore);

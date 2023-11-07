@@ -1,4 +1,5 @@
-<div class="category-container">
+<div [ngClass]="{'category-container': true,
+                  'category-container-manage-mode': manageMode ? true : false}">
     <div *ngIf="!addFittingMode" class="category-opt" >
         <dx-select-box
         width="185px"
@@ -13,9 +14,11 @@
         </div>
       </dx-select-box>
     </div>
-    <div class="category-img-container">
+    <div [ngClass]="{'category-img-container':true,
+  'category-img-container-manage-mode' : manageMode ? true : false}">
 
-        <div class="mds-btn-img"  
+        <div [ngClass]="{'mds-btn-img': true,
+        'mds-btn-img-manage-mode': manageMode ? true : false}"
             *ngFor="let item of items">
             <modus-button button-style="borderless" >
                 <img src="assets/img/{{item}}"  class="img-borderless" alt="logo" />
