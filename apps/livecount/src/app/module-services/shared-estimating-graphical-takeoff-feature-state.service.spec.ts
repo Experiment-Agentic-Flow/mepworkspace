@@ -165,18 +165,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(drawingsFacade.selectNextSelectedDrawing).toHaveBeenCalled();
   });
 
-  it('should call loadAllScales on the drawingsFacade', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade);
-    drawingFacadeStub.loadAllScales = () => {};
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    service.loadAllScales();
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade);
     drawingFacadeStub.selectDrawing = () => {};
@@ -705,18 +693,5 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
-  });
-
-  describe('isPrimaryDrawingWindowDetachable$', () => {
-    it(`should provide false for isPrimaryDrawingWindowDetachable$`, () => {
-      const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-      licenseFacadeStub.featurePrimaryDrawingWindow$ = of(true);
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      let result: boolean;
-      service.isPrimaryDrawingWindowDetachable$.subscribe((res) => (result = res));
-
-      expect(result).toBeFalsy();
-    });
   });
 });

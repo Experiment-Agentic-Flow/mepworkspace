@@ -94,7 +94,9 @@
     "deleteEstimateError": "Failed to delete estimate",
     "save": "Save",
     "create": "Create",
-    "duplicateSuccess": "Estimate successfully duplicated"
+    "duplicateSuccess": "Estimate successfully duplicated",
+    "doNotCopy":"– Do not copy from Estimate –",
+    "createFromEstimate":"Create From Estimate"
   },
   "status": {
     "draft": "Draft",

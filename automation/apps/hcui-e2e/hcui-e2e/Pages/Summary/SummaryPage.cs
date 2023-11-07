@@ -21,7 +21,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byDiscountMuliplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byFooterData = By.CssSelector("[class='dx-datagrid-summary-item dx-datagrid-text-content overall-total']");
     private By _byGenericInputGridCell = By.CssSelector("[class='dx-texteditor-input']");
-    private By _byGroupItemSelector = By.CssSelector("div[aria-label='Items'] div:nth-child(1) div:nth-child(1)");
+    private By _byGroupItemSelector = By.CssSelector(".dx-item-content.dx-list-item-content");
     private By _byGroupItemSelectorDropdown = By.CssSelector(".dx-dropdowneditor-icon");
     private By _byIconTrash = By.Id("iconTrash");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
@@ -34,6 +34,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byMissingPriceButton = By.Id("missingPriceViewBtn");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
+    private By _byWBSGroupHeader = By.CssSelector("#summaryGrid #summaryWbsGrouping");
     private By _byNotificationIcon = By.Id("summary-notifications-toolbar-item");
     private By _byPriceQuantity = By.CssSelector("[data-test-field='priceQuantity']");
     private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
@@ -143,7 +144,14 @@ namespace hcui_e2e.Pages.Summary
       return text;
     }
 
+    public string ReturnTextForWBSFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byWBSGroupHeader, index: i);
+      return text;
+    }
+
     public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
+    public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
 
     public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
 
