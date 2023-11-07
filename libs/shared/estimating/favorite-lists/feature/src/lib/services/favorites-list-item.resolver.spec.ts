@@ -88,7 +88,7 @@ describe('FavoritesListItemResolver', () => {
         description: item.itemDescription,
         itemProps: item.itemProps,
         source: provider.providerKey,
-        identifier: item.itemId,
+        sourceIdentifier: item.itemId,
       });
     });
 
@@ -119,7 +119,7 @@ describe('FavoritesListItemResolver', () => {
         },
         source: provider.providerKey,
         sourceName: provider.providerName,
-        identifier: item.itemId,
+        sourceIdentifier: item.itemId,
       });
     });
 
