@@ -33,6 +33,8 @@ export class ElectricalToolbeltComponent {
   }
     
   showSysquePopup(event: any) {
+    console.log(event);
+    
     this.itemName = event.itemData.itemName;
     this.store.dispatch(sendPopupRoutingAction({ route: event.itemData.itemName }));
   }
