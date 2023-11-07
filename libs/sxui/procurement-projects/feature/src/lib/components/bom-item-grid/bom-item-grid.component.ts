@@ -32,6 +32,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { CreateOrderLineViewModel, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
+import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -423,13 +424,16 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           .asObservable()
           .pipe(
             map((rows) =>
-              this.translocoService.translate(
-                rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length > 0
-                  ? `${this.bomGridTranslationKey}.pricing.getPrice`
+            {
+              var lengthCondition = rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length;
+              return this.translocoService.translate(
+                lengthCondition > 0
+                  ? (lengthCondition <= GENERAL_CONSTANTS.LIMIT_ITEMS)
+                  ? `${this.bomGridTranslationKey}.pricing.getPrice` : `${this.bomGridTranslationKey}.pricing.limitItems`
                   : rows.every((item) => !this.isEmpty(item.componentId))
-                  ? `${this.bomGridTranslationKey}.pricing.selectToGetPrice`
-                  : `${this.bomGridTranslationKey}.operationNotAllowed`
+                  ? `${this.bomGridTranslationKey}.pricing.selectToGetPrice` : `${this.bomGridTranslationKey}.operationNotAllowed`
               )
+            }
             )
           ),
         disableItem$: this.selectedRows$
@@ -437,7 +441,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           .pipe(
             map(
               (rows) =>
-                !(rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length > 0)
+              {
+                var lengthCondition = rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length;
+                return !(lengthCondition > 0 && lengthCondition <= GENERAL_CONSTANTS.LIMIT_ITEMS)
+              }
             )
           ),
       },
