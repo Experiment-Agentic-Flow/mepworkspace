@@ -20,22 +20,31 @@ namespace analyticsPortal_e2e.Pages
     private By _byProfileModalTopHeader = By.Id("profileModal");
     private By _byProfileModalTitle = By.CssSelector("#profileTitle > span");   
     private By _byChooseCompanyName = By.CssSelector("#chooseCompanyModal div:nth-child(1) > div");
+    private By _byChooseCompanyReportType = By.Id("reportTypeModal");
+    private By _byChooseCompanyReportTypeOption = By.CssSelector("#reportTypeModal option");
+    private By _byChooseCompanyReportTypeOption1 = By.CssSelector("#reportTypeModal > option:nth-child(1)");
+    private By _byChooseCompanyReportTypeOption2 = By.CssSelector("#reportTypeModal option:nth-child(2)");
+    private By _byChooseCompanyReportTypeOption3 = By.CssSelector("#reportTypeModal > option:nth-child(3)");
     private By _byChooseCompanyCancelButton = By.Id("chooseCompanyCancel");
     private By _byChooseCompanySaveButton = By.Id("chooseCompanySaveButton");
     private By _byMyProfileFirstLastName = By.CssSelector("app-profile h4");
     private By _byMyProfileEmailAddress = By.Id("profileEmail");  
     private By _byMyProfileRole = By.Id("profileRole");
     private By _byMyProfileCompanyName = By.Id("profileCompanyName");
-    private By _byChooseCustomerButton = By.Id("chooseCustomerButton");
+    private By _byChooseCustomerButton = By.Id("chooseCustomerButton");     // button on the MyProfile modal
     private By _byMyProfileCancelButton = By.Id("profileCloseButton"); 
     private By _byMyProfileSaveButton = By.Id("profileSaveButton");
     private By _byMyProfileJobTitle = By.Id("jobTitleModal");
     private By _byMyProfilePhoneNumber = By.Id("phoneNumberModal");
     private By _byMyProfileSpinner = By.CssSelector("div.spinner > div.spinner-border");
     private By _byMyProfileInternalCompany = By.Id("clearButton");
-    private By _byAffiliateElement = By.Id("childCustomerId");                              // Choose Company modal > affiliate dropdown;
+    private By _byAffiliateElement = By.Id("childCustomerId");                              // non-Internal users: Choose Company modal > affiliate dropdown;
     private By _byAffiliateElementFirstEntry = By.CssSelector("#childCustomerId > option:nth-child(1)");
     private By _byAffiliateElementSecondEntry = By.CssSelector("#childCustomerId > option:nth-child(2)");
+    private By _byChooseCompanyInternalCompanyField = By.CssSelector("#placeholder");
+    private By _byChooseCustomerInternalCompanyElement = By.Id("parentCustomerModal");
+    private By _byChooseCustomerInternal2ndSpinner = By.CssSelector("#childCustomerId + div > div.spinner-border > span");
+    private By _byChooseCustomerMfgCompanyDropdown4 = By.CssSelector("div > typeahead-container button:nth-child(4)");
 
     #endregion By Locators
 
@@ -47,6 +56,15 @@ namespace analyticsPortal_e2e.Pages
     public string GetChooseCompanyAffiliate() => ActionsHelper.ReturnText(_byAffiliateElement);
     public void ClickChooseCompanySaveButton() => ActionsHelper.Click(_byChooseCompanySaveButton);
     public void ClickChooseCompanyCancel() => ActionsHelper.Click(_byChooseCompanyCancelButton);
+    public string GetChooseCompanyReportType() => ActionsHelper.ReturnText(_byChooseCompanyReportType);
+    public void ClickChooseCompanyReportType() => ActionsHelper.Click(_byChooseCompanyReportType);
+    public void ClickbyIndexChooseCompanyReportType(int index) => ActionsHelper.Click(_byChooseCompanyReportTypeOption, index);
+    public void SelectInternalReportType() => ActionsHelper.Click(_byChooseCompanyReportTypeOption1);
+    public void SelectManufacturerReportType() => ActionsHelper.Click(_byChooseCompanyReportTypeOption2);
+    public void SelectContractorReportType() => ActionsHelper.Click(_byChooseCompanyReportTypeOption3);
+    public string GetTextChooseCompanyParent() => ActionsHelper.ReturnAttributeValue(_byChooseCustomerInternalCompanyElement, "value");
+    public void ClickChooseCompanyInternalCompanyField() => ActionsHelper.DoubleClick(_byChooseCustomerInternalCompanyElement);
+    public void CompanyDropdownSelectCompanyNo4() => ActionsHelper.Click(_byChooseCustomerMfgCompanyDropdown4);
     public void ClickMyProfileCancelButton() => ActionsHelper.Click(_byMyProfileCancelButton);
     public void ClickMyProfileSaveButton() => ActionsHelper.Click(_byMyProfileSaveButton);
     public string GetMyProfileUserName() => ActionsHelper.ReturnText(_byMyProfileFirstLastName);
@@ -55,17 +73,16 @@ namespace analyticsPortal_e2e.Pages
     public string GetMyProfileCompanyName() => ActionsHelper.ReturnText(_byMyProfileCompanyName);
     public string GetMyProfileJobTitle() => ActionsHelper.ReturnText(_byMyProfileJobTitle);
     public string GetMyProfilePhoneNumber() => ActionsHelper.ReturnText(_byMyProfilePhoneNumber);
-    public void ClickAffiliateElement() => ActionsHelper.Click(_byAffiliateElement);                        // Choose Company modal > affiliate dropdown
+    public void ClickAffiliateElement() => ActionsHelper.Click(_byAffiliateElement);                  // non-Internal users: Choose Company modal > affiliate dropdown
     public void SelectFirstAffiliateElement() => ActionsHelper.Click(_byAffiliateElementFirstEntry);
     public void SelectSecondAffiliateElement() => ActionsHelper.Click(_byAffiliateElementSecondEntry);
-    public void WaitAffiliateElementIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byAffiliateElement);
-    public void WaitAffiliateElementIsVisible2()
+    public void WaitAffiliateElementIsVisible()
     {
       _waitHelper.WaitUntilElementIsVisible(_byAffiliateElement);
       _waitHelper.PowerNap("medium");
     }
+    public void WaitChooseCompany2ndSpinnerInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byChooseCustomerInternal2ndSpinner);
 
     #endregion
-
   }
 }

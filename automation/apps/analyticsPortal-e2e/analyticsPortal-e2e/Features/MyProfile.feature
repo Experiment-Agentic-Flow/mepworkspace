@@ -14,6 +14,8 @@ Scenario: Display Choose Customer information for each User role
 	 | UserRole           | 
 	 | Manufacturer       |
    | ManufacturerBasic  |
+   | InternalUser       |
+
 
 
 @MyProfile
@@ -26,6 +28,7 @@ Scenario: Display MyProfile information for each User role
 	 | UserRole           | 
 	 | Manufacturer       |
    | ManufacturerBasic  |
+   | InternalUser       |
 
 
 @MyProfile
@@ -33,7 +36,7 @@ Scenario: Open Choose Customer and switch to affiliate customer
  Given the user '<UserRole>' has logged in
  When User visits Reports page and opens the Choose Customer modal
  And User selects an Affiliate company
- Then Reports page displays reports for the selected company
+ Then Reports page displays reports for the affiliate company
 
      Examples:
 	 | UserRole           |
@@ -46,7 +49,7 @@ Scenario: Open My Profile and switch to affiliate customer
  Given the user '<UserRole>' has logged in
  When User visits Reports page and opens the My Profile modal
  And User clicks Choose Customer button and selects an Affiliate company
- Then Reports page displays reports for the selected company
+ Then Reports page displays reports for the affiliate company
 
      Examples:
 	 | UserRole           |
@@ -84,20 +87,7 @@ Scenario: Open My Profile and switch to affiliate customer
 
 @Ignore
 @MyProfile
- Scenario: Display MyProfile - Choose A Company tab for Internal User
-  Given the user '<UserRole>' has logged in
-  When User opens the MyProfile modal
-  And User clicks Choose Customer button
-  Then Default report settings are displayed on Choose A Company tab
-
-    Examples:
-	 | UserRole      |
-	 | InternalUser  |
-
-
-@Ignore
-@MyProfile
- Scenario: Edit MyProfile - Choose A Company > Select Contractor report
+ Scenario: Edit MyProfile - Choose A Company > Select a Contractor company
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Contractor report type
@@ -109,14 +99,12 @@ Scenario: Open My Profile and switch to affiliate customer
  	 | InternalUser     |
 
 
-@Ignore
 @MyProfile
- Scenario: Edit MyProfile - Choose A Company > Select Manufacturer report
+ Scenario: Switch Companies for Internal user - Select a Manufacturer company
   Given the user '<UserRole>' has logged in
-  When User opens the MyProfile modal
-  And User clicks Choose Customer button and selects Manufacturer report type
-  And User selects a Manufacturer company and Affiliate
-  Then Report settings are updated on Choose a Company tab
+  When User visits Reports page and opens the Choose Customer modal
+  And User changes Report Type and selects Manufacturer Company, Affiliate
+  Then Reports page displays reports for the selected company
 
     Examples:
 	 | UserRole        | 
@@ -125,12 +113,13 @@ Scenario: Open My Profile and switch to affiliate customer
 
 @Ignore
 @MyProfile
- Scenario: Edit MyProfile - Choose A Company > Select Internal report
+ Scenario: Switch Companies for Internal user - Select a Contractor then back to Internal
   Given the user '<UserRole>' has logged in
-  When User opens the MyProfile modal
-  And User clicks Choose Customer button and selects Contractor report type
-  And User changes Report Type from Contractor to Internal
-  Then Report settings are updated on Choose a Company tab
+  When User visits Reports page and opens the Choose Customer modal
+  #And User clicks Choose Customer button and selects Contractor report type
+  #And User changes Report Type from Contractor to Internal
+  And User changes Report Type and selects Contractor Company, Affiliate
+  Then Reports page displays reports for the selected company
 
     Examples:
 	 | UserRole        |
@@ -139,7 +128,7 @@ Scenario: Open My Profile and switch to affiliate customer
 
 @Ignore
 @MyProfile
- Scenario: Edit MyProfile - Choose A Company > Select Manufacturer report by text entry
+ Scenario: Switch Companies for Internal user - Select Manufacturer company by text entry
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Manufacturer report type
