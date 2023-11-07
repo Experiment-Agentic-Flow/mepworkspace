@@ -23,6 +23,13 @@ export class AssemblyTakeoffService {
     );
   }
 
+  editAssembly(assembly: EstimateLineItem) {
+    return this.httpClient.post<EstimateLineItem>(
+      `${this.assemblyTakeoffConfig.estimateLineItemURI}/assemblylineitem/replace`,
+      assembly
+    );
+  }
+
   calculateLengthCountAssemblyPriceLabor(
     assemblyLength: number,
     assemblyCount: number,

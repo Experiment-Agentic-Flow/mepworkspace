@@ -15,6 +15,9 @@ import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions'
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import { AssemblyTakeoffAction } from '../..';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -23,7 +26,9 @@ export class AssemblyTakeoffEffects {
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private assemblyMapperService: AssemblyMapperService,
-    private store: Store
+    private store: Store,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
   ) {}
 
   takeoffLoading$ = createEffect(() =>
@@ -139,7 +144,7 @@ export class AssemblyTakeoffEffects {
 
   editLineItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyAction.takeoffSaveChanges),
+      ofType(AssemblyAction.takeoffEdited),
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
       map(([_, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
@@ -158,6 +163,31 @@ export class AssemblyTakeoffEffects {
         
         return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
       })
+    )
+  );
+
+  editAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.editAssembly),
+      concatMap((action) =>
+        this.assemblyTakeoffService.editAssembly(action.assembly).pipe(
+          map((assembly) => {
+            const itemDescription = assembly.itemDescription;
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', { itemDescription })
+            );
+            return EstimateTakeoffActions.editAssemblySuccess({ assembly });
+          }),
+          catchError((err) => {
+            if (err.status === 409) {
+              return of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
+            } else {
+              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
+              return of(EstimateTakeoffActions.estimateTakeoffError());
+            }
+          })
+        )
+      )
     )
   );
 
