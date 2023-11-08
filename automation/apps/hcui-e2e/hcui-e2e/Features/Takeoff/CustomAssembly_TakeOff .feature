@@ -1,4 +1,4 @@
-Feature: CustomAssembly_TakeOff 
+Feature: CustomAssembly Takeoff 
 
 Scenario: Estimator Creates a Custom Assembly by adding a Custom Count Based Item into it
 	Given the estimator for <regionIndustry> has logged in
