@@ -176,7 +176,6 @@ describe('LuckinsContentProvider', () => {
         measureType: ItemMeasureType.Length,
         laborQuantity: 100,
         priceQuantity: 100,
-        priceLaborUnitMeasure: 'M',
         size: 'size',
         unitPrice: 200,
       });
@@ -222,7 +221,6 @@ describe('LuckinsContentProvider', () => {
         measureType: ItemMeasureType.Length,
         priceQuantity: 1,
         laborQuantity: 1,
-        priceLaborUnitMeasure: 'M',
         size: 'size',
         unitPrice: 0,
       });
