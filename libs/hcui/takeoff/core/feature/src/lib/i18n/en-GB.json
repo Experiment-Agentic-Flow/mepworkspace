@@ -21,7 +21,8 @@
     "countPlaceholder": "Enter Count",
     "lengthPlaceholder": "Enter Length",
     "countRequired": "Quantity is required",
-    "lengthRequired": "Quantity is required"
+    "lengthRequired": "Quantity is required",
+    "theseValuesAreLinked": "These values are linked to an annotation and can only be edited on the drawing"
   },
   "takeoffPricing": {
     "price": "Price",

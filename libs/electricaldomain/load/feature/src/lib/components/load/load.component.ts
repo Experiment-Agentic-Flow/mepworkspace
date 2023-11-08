@@ -1,13 +1,13 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
-import { MatListModule } from '@angular/material/list';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { MatToolbarModule } from '@angular/material/toolbar';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
-import { LoadEntity, LoadFacade, ViewLoad, getLoadOptions, updateLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { MatListModule } from '@angular/material/list';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { LoadEntity, LoadFacade, ViewLoad, applyLoadChanges, getLoadOptions } from '@hcworkspace/electricaldomain/load/data-access';
 import { Store } from '@ngrx/store';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { Observable, of } from 'rxjs';
 
 defineCustomElements();
@@ -20,7 +20,6 @@ defineCustomElements();
   styleUrls: ['./load.component.scss'],
   providers: [{ provide: LoadFacade }]
 })
-
 
 export class LoadComponent implements OnInit {
   public loadId: string;
@@ -37,7 +36,6 @@ export class LoadComponent implements OnInit {
     this.loadEntity = {} as LoadEntity;
   }
 
-
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
       this.isLoaded$ = this.loadFacade.isLoaded$;
@@ -47,6 +45,7 @@ export class LoadComponent implements OnInit {
       this.initializeLoad(this.projectId, this.loadId);
     });
   }
+
   initializeLoad(prjId: string, ldId: string): void {
     this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
     this.loadFacade.fetchedLoad$.pipe().subscribe((load => {
@@ -55,13 +54,10 @@ export class LoadComponent implements OnInit {
         this.load = load;
       }
     }));
-
   }
 
   saveLoad(projectId: string, loadId: string, load: ViewLoad): void {
-    this.store.dispatch(updateLoad({ projectId: projectId, loadId: loadId, viewLoad: load }));
+    this.store.dispatch(applyLoadChanges({ projectId: projectId, loadId: loadId, load: load }));
     console.log(load);
   }
 }
-
-
