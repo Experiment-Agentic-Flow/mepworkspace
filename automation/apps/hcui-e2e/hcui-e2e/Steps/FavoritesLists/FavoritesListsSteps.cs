@@ -133,7 +133,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
     }
 
-    [When(@"the estimator adds the item to the favourites list from a count based item")]
+    [When(@"the estimator adds the item to the favourites list from an item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromACountBasedItem()
     {
       EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[2];
