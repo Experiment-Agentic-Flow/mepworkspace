@@ -8,14 +8,14 @@
 }
 
 .custom-input-theme {
-  font-size: 12px !important;
-  color: #464b52 !important;
+  font-size: 12px;
+  color: #464b52;
   border: 1px solid #e0e1e9 !important;
 
   &::placeholder {
-    font-size: 12px !important;
-    color: #b7b9c3 !important;
+    font-size: 12px;
+    color: #b7b9c3;
   }
 
-  border-bottom: 1px solid #6a6e79 !important;
+  border-bottom: 1px solid #6a6e79 !important; //required to overwrite default styling
 }
