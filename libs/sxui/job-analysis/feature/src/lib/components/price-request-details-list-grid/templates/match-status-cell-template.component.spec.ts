@@ -1,32 +1,20 @@
-import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { MatchStatus } from '@hcworkspace/sxui/job-analysis/model';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MatchStatusCellTemplateComponent } from './match-status-cell-template.component';
+import { Directive, Input } from '@angular/core';
 
 describe('MatchStatusCellTemplateComponent', () => {
   let component: MatchStatusCellTemplateComponent;
   let fixture: ComponentFixture<MatchStatusCellTemplateComponent>;
-
   @Directive({
     selector: '[dxTemplate]',
   })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
-  const translocoLocaleServiceStub = <any>{
-    localizeNumber() {},
-  };
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [MatchStatusCellTemplateComponent, DxTemplateStubDirective],
-        providers: [
-          {
-            provide: TranslocoLocaleService,
-            useFactory: () => translocoLocaleServiceStub,
-          },
-        ],
       }).compileComponents();
       fixture = TestBed.createComponent(MatchStatusCellTemplateComponent);
       component = fixture.componentInstance;
@@ -34,51 +22,22 @@ describe('MatchStatusCellTemplateComponent', () => {
     })
   );
 
-  describe('getTranslation', () => {
-    const cases = [
-      {
-        status: MatchStatus.MainPrice,
-        expectedTranslationKey: 'MainPrice',
-      },
-      {
-        status: MatchStatus.NoDistPrice,
-        expectedTranslationKey: 'NoDistPrice',
-      },
-      {
-        status: MatchStatus.AltOnlyPrice,
-        expectedTranslationKey: 'AltOnlyPrice',
-      },
-      {
-        status: MatchStatus.NoMatch,
-        expectedTranslationKey: 'NoMatch',
-      },
-    ];
-
-    cases.forEach((testData) => {
-      it(`should display the correct translation key for status ${testData.status}`, () => {
-        const result = component.getTranslation(testData.status);
-
-        expect(result).toEqual(testData.expectedTranslationKey);
-      });
-    });
-  });
-
   describe('getBackgroundColor', () => {
     const cases = [
       {
-        status: MatchStatus.MainPrice,
+        status: "Main Price",
         expectedBackgroundColor: '#006638',
       },
       {
-        status: MatchStatus.AltOnlyPrice,
+        status: "Alt Only Price",
         expectedBackgroundColor: '#FBAD26',
       },
       {
-        status: MatchStatus.NoDistPrice,
+        status: "No Dist Price",
         expectedBackgroundColor: '#DA212C',
       },
       {
-        status: MatchStatus.NoMatch,
+        status: "No Match",
         expectedBackgroundColor: '#DA212C',
       },
     ];
@@ -95,19 +54,19 @@ describe('MatchStatusCellTemplateComponent', () => {
   describe('getTextColor', () => {
     const cases = [
       {
-        status: MatchStatus.MainPrice,
+        status: "Main Price",
         expectedColor: '#FFFFFF',
       },
       {
-        status: MatchStatus.AltOnlyPrice,
+        status: "Alt Only Price",
         expectedColor: '#252A2E',
       },
       {
-        status: MatchStatus.NoDistPrice,
+        status: "No Dist Price",
         expectedColor: '#FFFFFF',
       },
       {
-        status: MatchStatus.NoMatch,
+        status: "No Match",
         expectedColor: '#FFFFFF',
       },
     ];

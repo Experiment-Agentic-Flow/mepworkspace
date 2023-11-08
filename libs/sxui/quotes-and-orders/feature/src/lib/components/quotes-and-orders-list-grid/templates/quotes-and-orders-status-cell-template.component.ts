@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { QuotesAndOrdersStatus } from '@hcworkspace/sxui/quotes-and-orders/model';
 
 enum TextColor {
   Approved = "#FFFFFF",
@@ -23,16 +22,13 @@ enum BackgroundColor {
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <div class="cell-container" *ngIf="cell.data.status">
-      <mep-chip
+      <mep-chip class="cell-container" *ngIf="cell.data.status"
         id="quotesAndOrdersStatus"
-        *transloco="let t; read: 'quotesAndOrders.quotesAndOrdersListGrid.quotesAndOrdersStatus'"
-        text="{{ t(getTranslation(cell.data.status)) }}"
+        text="{{ cell.data.status }}"
         [color]="getTextColor(cell.data.status)"
         [backgroundColor]="getBackgroundColor(cell.data.status)"
         [showClearButton]="false"
       ></mep-chip>
-    </div>
     </div>
   `,
   styles: [
@@ -44,27 +40,6 @@ enum BackgroundColor {
   ],
 })
 export class QuotesAndOrdersStatusCellTemplateComponent {
-  constructor() {}
-  getStatusColorClass(value: string) {
-    return 'quotes-orders-' + value.replace(/\s/g, '').toLocaleLowerCase();
-  }
-
-  public getTranslation = (cellValue: string) => {
-    switch(cellValue.toLocaleLowerCase()) {
-      case QuotesAndOrdersStatus.Approved.toLocaleLowerCase():
-        return 'approved';
-
-      case QuotesAndOrdersStatus.Canceled.toLocaleLowerCase():
-        return 'canceled';
-      
-      case QuotesAndOrdersStatus.Declined.toLocaleLowerCase():
-        return 'declined';
-
-      case QuotesAndOrdersStatus.Pending.toLocaleLowerCase():
-        return 'pending';
-    };
-  };
-
   public getTextColor = (cellValue: string) => {
     return this.getEnumValue(TextColor, cellValue);
     
