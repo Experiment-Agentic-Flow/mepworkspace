@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { MatchStatus } from '@hcworkspace/sxui/job-analysis/model';
 
 enum TextColor {
   MainPrice = "#FFFFFF",
@@ -23,35 +22,18 @@ enum BackgroundColor {
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <div *ngIf="cell.data.matchStatus">
-      <mep-chip *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid.matchStatuses'"
+      <mep-chip
+        *ngIf="cell.data.matchStatus"
         id="matchStatus"
-        text="{{ t(getTranslation(cell.data.matchStatus)) }}"
+        text="{{ cell.data.matchStatus }}"
         [color]="getTextColor(cell.data.matchStatus)"
         [backgroundColor]="getBackgroundColor(cell.data.matchStatus)"
         [showClearButton]="false"
       ></mep-chip>
     </div>
-    </div>
   `,
 })
-export class MatchStatusCellTemplateComponent {
-  public getTranslation = (cellValue: string) => {
-    switch(cellValue.toLocaleLowerCase()) {
-      case MatchStatus.MainPrice.toLocaleLowerCase():
-        return 'MainPrice';
-
-      case MatchStatus.NoMatch.toLocaleLowerCase():
-        return 'NoMatch';
-
-      case MatchStatus.AltOnlyPrice.toLocaleLowerCase():
-        return 'AltOnlyPrice';
-
-      case MatchStatus.NoDistPrice.toLocaleLowerCase():
-        return 'NoDistPrice';
-    };
-  };
-
+export class MatchStatusCellTemplateComponent {  
   public getTextColor = (cellValue: string) => {
     return this.getEnumValue(TextColor, cellValue);
   };

@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { PriceFileStatus } from '@hcworkspace/sxui/price-file-processing/model';
 
 enum TextColor {
   Completed = "#FFFFFF",
@@ -21,15 +20,13 @@ enum BackgroundColor {
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <div class="cell-container" *ngIf="cell.data.status">
-      <mep-chip *transloco="let t; read: 'priceFileProcessing.priceFileProcessingListGrid.priceFileStatus'"
+      <mep-chip class="cell-container" *ngIf="cell.data.status"
         id="priceFileProcessingStatus"
-        text="{{ t(getTranslation(cell.data.status)) }}"
+        text="{{ cell.data.status }}"
         [color]="getTextColor(cell.data.status, cell.data.processedPercentage)"
         [backgroundColor]="getBackgroundColor(cell.data.status, cell.data.processedPercentage)"
         [showClearButton]="false"
       ></mep-chip>
-    </div>
     </div>
   `,
   styles: [
@@ -41,16 +38,6 @@ enum BackgroundColor {
   ],
 })
 export class PriceFileProcessingStatusCellTemplateComponent {
-  public getTranslation = (cellValue: string) => {
-    switch(cellValue.toLocaleLowerCase()) {
-      case PriceFileStatus.Failed.toLocaleLowerCase():
-        return 'failed';
-
-      case PriceFileStatus.Completed.toLocaleLowerCase():
-        return 'completed';
-    };
-  };
-
   public getTextColor = (cellValue: string, processedPercentage: number) => {
     return (processedPercentage > 0 && processedPercentage < 100) ? 
     this.getEnumValue(TextColor, cellValue + "Warning") :
