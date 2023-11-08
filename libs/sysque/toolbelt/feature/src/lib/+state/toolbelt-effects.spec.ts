@@ -13,7 +13,6 @@ import { BackendService } from '../../../../utils/src/lib/backend.service';
 import { initialState } from './tool-belt.reducer';
 import { InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, getCategoryListAction, getCategoryListActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
-import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;

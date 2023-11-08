@@ -1,7 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Store } from '@ngrx/store';
-import { selectCategories } from '../../+state/tool-belt.selector';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 @Component({

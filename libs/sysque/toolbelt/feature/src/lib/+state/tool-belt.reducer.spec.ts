@@ -12,10 +12,8 @@ import {
   setAddFittingModeAction,
   setManageModeAction,
   showAddFittingResultPanelAction,
-  getCategoryListAction,
   getCategoryListActionSuccess,
 } from './toolbelt.actions';
-import { SystemDef } from '../../../../data-access/src/lib/domain/system-def';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
