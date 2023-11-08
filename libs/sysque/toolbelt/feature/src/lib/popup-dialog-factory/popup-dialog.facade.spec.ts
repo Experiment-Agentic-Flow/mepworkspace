@@ -26,6 +26,66 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
+  it('should create an instance of CreateSystemDialog', () => {
+    const dialogName = GlobalConstants.CREATE_SYSTEM_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of RenameSystemDialog', () => {
+    const dialogName = GlobalConstants.RENAME_SYSTEM_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of RemoveSystemDialog', () => {
+    const dialogName = GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of ConfigurationLocationDialog', () => {
+    const dialogName = GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+  
+  it('should create an instance of ApplyConduitIdDialog', () => {
+    const dialogName = GlobalConstants.APPLY_CONDUIT_ID_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of ApplyEquipmentIdDialog', () => {
+    const dialogName = GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of PanelDataDialog', () => {
+    const dialogName = GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of PlaceCouplingDialog', () => {
+    const dialogName = GlobalConstants.PLACE_COUPLING_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of ConvertSystemDialog', () => {
+    const dialogName = GlobalConstants.CONVERT_SYSTEM_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of AddFittingsDialog', () => {
+    const dialogName = GlobalConstants.ADD_FITTING_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
   it('should return null for an unknown dialog name', () => {
     const dialogName = 'Unknown Dialog Name';
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);

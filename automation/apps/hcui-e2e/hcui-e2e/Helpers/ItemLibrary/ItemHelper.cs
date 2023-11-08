@@ -10,13 +10,11 @@ namespace hcui_e2e.Helpers.ItemLibrary
   public class ItemHelper
   {
     private ItemsPage _itemsPage;
-
     private Spinners _spinner;
-
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
 
-    public ItemHelper(ItemsPage itemsPage, Spinners spinners, WaitHelper waitHelper, WBSHelper wbsHelper)
+    public ItemHelper(ItemsPage itemsPage, Spinners spinners, WBSHelper wbsHelper, WaitHelper waitHelper)
     {
       _itemsPage = itemsPage;
       _spinner = spinners;
@@ -64,7 +62,8 @@ namespace hcui_e2e.Helpers.ItemLibrary
           _itemsPage.EnterDataInLengthTextbox(quantity);
           break;
       }
-      if (item.WorkBreakdown != "") {
+      if (item.WorkBreakdown != "")
+      {
         _wbsHelper.SetWBSTag(item.WorkBreakdown);
       }
     }
@@ -72,7 +71,8 @@ namespace hcui_e2e.Helpers.ItemLibrary
     private void CommonStepsToCreateItemList(EstimateLineItemData item, bool quantityIs = false)
     {
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _itemsPage.ClickCreateItemButton();
       _itemsPage.EnterItemDescription(item.ItemDescription);
       _itemsPage.EnterCatalogueNumber(item.CatalogNumber);
@@ -80,7 +80,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemsPage.EnterLabor(item.Labor);
       _itemsPage.EnterPriceUnit(item.PriceUnit);
       _itemsPage.EnterLaborUnit(item.LaborUnit);
-      if(item.SizeOne!="")
+      if (item.SizeOne != "")
       {
         _itemsPage.EnterSizeOne(item.SizeOne);
       }

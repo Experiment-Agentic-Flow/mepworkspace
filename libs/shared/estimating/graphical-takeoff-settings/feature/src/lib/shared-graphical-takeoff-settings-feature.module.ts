@@ -33,7 +33,7 @@ import { PolarSettingsComponent } from './components/polar-settings/polar-settin
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 export const graphicalTakeoffSettingsRoute: Route[] = [
   {
@@ -85,10 +85,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

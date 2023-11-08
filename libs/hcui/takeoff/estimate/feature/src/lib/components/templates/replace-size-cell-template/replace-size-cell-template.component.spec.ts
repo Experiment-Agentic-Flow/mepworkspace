@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ReplaceSizeCellTemplateComponent } from './replace-size-cell-template.component';
@@ -35,7 +35,10 @@ describe('ReplaceSizeCellTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule, NgSelectModule, FormsModule],
       declarations: [ReplaceSizeCellTemplateComponent, WrapperComponent],
-      providers: [{ provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }],
+      providers: [
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
   });
 

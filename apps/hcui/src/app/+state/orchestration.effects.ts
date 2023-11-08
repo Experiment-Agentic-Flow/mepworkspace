@@ -52,7 +52,8 @@ export class OrchestrationEffects {
     private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
-  navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
+  navigateFromEstimateSelectedToDrawings$ = createEffect(
+    () =>
       this.actions$.pipe(
         ofType(EstimateActions.selectEstimate),
         tap(() => {
@@ -87,10 +88,7 @@ export class OrchestrationEffects {
   apiError$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(
-          CloseoutActionTypes.ApiErrorCloseout,
-          EstimateActions.apiErrorEstimates,
-        ),
+        ofType(CloseoutActionTypes.ApiErrorCloseout, EstimateActions.apiErrorEstimates),
         withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
         filter(([action, authed]) => authed === true),
         tap(([errorString, auth]: [any, boolean]) => {
@@ -258,9 +256,13 @@ export class OrchestrationEffects {
       withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
       filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
       map(([action, pendingEstimate, pendingEstimateMode]) => {
-        pendingEstimate.projectId = action.payload.id;
+        pendingEstimate = { ...pendingEstimate, projectId: action.payload.id };
 
-        return EstimateActions.editEstimate({ estimate: pendingEstimate });
+        return EstimateActions.editEstimate({
+          estimate: pendingEstimate,
+          // this is needed to ensure that the UI list of estimates is updated when an estimate is moved to a different project
+          removeFromActiveEstimates: true,
+        });
       })
     )
   );

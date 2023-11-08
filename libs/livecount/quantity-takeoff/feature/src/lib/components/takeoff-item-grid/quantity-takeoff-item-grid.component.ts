@@ -64,7 +64,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isGroupingApplied = false;
   show3DViewer = false;
   hasAnnotation: boolean;
-  views: View[] = [];
   selectedView: View;
   defaultView: View = {
     id: Guid.create().toString(),
@@ -214,14 +213,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
-    this.stateService.views$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((views) => views.length > 0)
-      )
-      .subscribe((views) => {
-        this.views = views;
-      });
 
     this.stateService.selectedView$
       .pipe(
@@ -439,27 +430,17 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   };
 
-  onViewSelectionChange(event: View) {
-    this.stateService.setSelectedView(event);
-    this.quantityTakeoffManagerFacade.setGridEdited(false);
-  }
-
   private getUniqueItemTypes(gridItems: any[]) {
     let uniqueItemTypes = [];
     if (gridItems) {
       if (this.isGroupingApplied) {
         //get ItemType based on the Key and filter for desired ItemType and map ID value
         let itemTypes = [...new Set(gridItems.map((row) => this.itemTypes[row.key]))];
-        itemTypes = itemTypes?.filter(
-          (itemType) =>
-            itemType?.name === QuantityTakeoffItemType.pipeFitting || itemType?.name === QuantityTakeoffItemType.window
-        );
+        itemTypes = itemTypes?.filter((itemType) => itemType?.name === QuantityTakeoffItemType.window);
         uniqueItemTypes = itemTypes?.map((itemType) => itemType.id);
       } else {
         gridItems = gridItems?.filter(
-          (row) =>
-            QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.pipeFitting ||
-            QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
+          (row) => QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
         );
         uniqueItemTypes = [...new Set(gridItems?.map((row) => row.itemType))];
       }

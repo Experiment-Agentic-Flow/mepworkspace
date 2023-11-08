@@ -82,4 +82,32 @@ describe('ContentListTreeFacade', () => {
       })
     );
   });
+
+  it('listDeleted should dispatch listDeleted action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ContentListTreeFacade);
+    const listId = '1';
+
+    subject.listDeleted(listId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListManagementActions.listDeleted({ listId: listId }));
+  });
+
+  it('listMoved should dispatch listMoved action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ContentListTreeFacade);
+    const sourceListId = '1';
+    const destinationListId = '2';
+
+    subject.listMoved(sourceListId, destinationListId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ContentListManagementActions.listMoved({
+        sourceListId: sourceListId,
+        destinationListId: destinationListId,
+      })
+    );
+  });
 });

@@ -40,7 +40,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
   selectedProject$: Observable<ProjectResponse>;
-  featureDevBreadcrumbs$: Observable<boolean>;
+  userId$: Observable<string>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -69,9 +69,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
-    this.featureDevBreadcrumbs$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environment.features.showBreadcrumbs)
-    );
 
     this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.licenseFacade.featureProFixedWBS$]).pipe(
       takeWhile(() => this.alive),
@@ -85,6 +82,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
         return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
       })
     );
+    this.userId$ = mepAuthenticateFacade.userId$;
   }
 
   setProjectId(projectId: string) {

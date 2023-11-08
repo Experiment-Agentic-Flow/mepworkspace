@@ -1,39 +1,46 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
 import {
   Catalog,
   ContentItem,
   ContentProvider,
   DiscriminatorIndustry,
-  ItemMeasureType,
+  ItemMeasureType
 } from '@hcworkspace/data-models/estimate-models';
-import { filter, map, take } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   ItemLibrarySearchAdapter,
   ItemLibrarySearchService,
 } from '@hcworkspace/hcui/content-provider/item-library/data-access';
-import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
-import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable, combineLatest } from 'rxjs';
+import { filter, map, take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { featureScopeName } from '../../transloco.scope';
+import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 
-@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
+@Injectable({ providedIn: 'root' })
 export class ItemLibraryContentProvider implements ContentProvider {
   providerKey = Catalog.ItemLibrary;
+  providerName;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     searchAdapter: ItemLibrarySearchAdapter,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private itemLibrarySearchService: ItemLibrarySearchService
+    private itemLibrarySearchService: ItemLibrarySearchService,
+    private componentPropertyMapper: ComponentPropertyMapper
   ) {
     const translationsLoaded$ = this.translocoService.events$.pipe(
-      filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+      filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName),
       take(1)
     );
+
+    translationsLoaded$.subscribe(() => {
+      this.providerName = this.translocoService.translate(`${featureScopeName}.itemLibrary.providerName`)
+    });
+    
 
     combineLatest([
       this.stateService.featureFlagData$,
@@ -41,7 +48,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
       translationsLoaded$,
     ]).subscribe(([featureFlags, selectedEstimate, _]) => {
       this.contentSearchConfig = {
-        providerName: this.translocoService.translate(`${scopeName}.itemLibrary.providerName`),
+        providerName: this.translocoService.translate(`${featureScopeName}.itemLibrary.providerName`),
         providerKey: this.providerKey,
         searchAdapter: searchAdapter,
         components: {
@@ -61,16 +68,15 @@ export class ItemLibraryContentProvider implements ContentProvider {
     });
   }
 
-  getContentDetails(itemId: string) {
+  getContentDetails(itemId: string) : Observable<ContentItem> {
     return this.itemLibrarySearchService.getItemDetails(itemId).pipe(
       map((itemLibraryItem) => {
-        const item: ContentItem = {
+        const item = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.sizeString,
           measureType: itemLibraryItem.quantityIs?.toString() === '0' ? ItemMeasureType.Count : ItemMeasureType.Length,
           priceQuantity: itemLibraryItem.priceQuantity || 1,
           laborQuantity: itemLibraryItem.laborQuantity || 1,
-          priceLaborUnitMeasure: '',
           itemId: itemLibraryItem.id,
           manufacturerName: itemLibraryItem.manufacturer,
           catalogNumber: itemLibraryItem.catalogNumber,
@@ -79,6 +85,8 @@ export class ItemLibraryContentProvider implements ContentProvider {
           itemType: itemLibraryItem.itemType,
           materialName: itemLibraryItem.material,
           catalog: Catalog.ItemLibrary,
+
+          itemProps: this.componentPropertyMapper.mapLibraryItemToComponent(itemLibraryItem) || {}
         };
         return item;
       })
@@ -89,50 +97,50 @@ export class ItemLibraryContentProvider implements ContentProvider {
     const allColumns = [
       createColumnOptions({
         dataField: 'catalogNumber',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.catalogNumber`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.catalogNumber`),
       }),
       createColumnOptions({
         dataField: 'description',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemDescription`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.itemDescription`),
       }),
       createColumnOptions({
         dataField: 'sizeString',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.size`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.size`),
       }),
       createColumnOptions({
         dataField: 'material',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.material`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.material`),
         allowHeaderFiltering: true,
       }),
       createColumnOptions({
         dataField: 'itemType',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemType`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.itemType`),
         allowHeaderFiltering: true,
       }),
       createColumnOptions({
         dataField: 'manufacturer',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.manufacturer`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.manufacturer`),
         allowHeaderFiltering: true,
       }),
       createColumnOptions({
         dataField: 'price',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.price`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.price`),
         cellTemplate: 'precisionTwoCell',
         alignment: 'right',
       }),
       createColumnOptions({
         dataField: 'labor',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.labor`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.labor`),
         alignment: 'right',
         cellTemplate: 'precisionThreeCell',
       }),
       createColumnOptions({
         dataField: 'priceQuantity',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.priceUnit`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.priceUnit`),
       }),
       createColumnOptions({
         dataField: 'laborQuantity',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.laborUnit`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.laborUnit`),
       }),
     ];
 

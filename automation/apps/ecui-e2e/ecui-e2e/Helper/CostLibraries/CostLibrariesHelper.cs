@@ -1,7 +1,9 @@
 using ecui_e2e.Helper.Common;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,8 +22,9 @@ namespace ecui_e2e.Helper.CostLibraries
     private SnackbarPage _snackbarPage;
     private MemoImageTab _memoImageTab;
     private RandomGeneratorHelper _randomGeneratorHelper;
+    private WebDriverManager _webDriverManager;
 
-    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage, CostLibrariesPage costLibrariesPage, ItemsPage itemsPage, ActionsHelper actionsHelper, SnackbarPage snackbarPage, MemoImageTab memoImageTab, RandomGeneratorHelper randomGeneratorHelper)
+    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage, CostLibrariesPage costLibrariesPage, ItemsPage itemsPage, ActionsHelper actionsHelper, SnackbarPage snackbarPage, MemoImageTab memoImageTab, RandomGeneratorHelper randomGeneratorHelper, WebDriverManager webDriverManager)
     {
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
       _spinnerContainerPage = spinnerContainerPage;
@@ -31,6 +34,7 @@ namespace ecui_e2e.Helper.CostLibraries
       _snackbarPage = snackbarPage;
       _memoImageTab = memoImageTab;
       _randomGeneratorHelper = randomGeneratorHelper;
+      _webDriverManager = webDriverManager;
     }
 
     public void ClickCreateButtonInTheCLCreationWizard()
@@ -72,7 +76,7 @@ namespace ecui_e2e.Helper.CostLibraries
     {
       _itemsPage.ClickAddButton();
       _itemsPage.EnterItemCodeForUndefinedRow(itemCode);
-      _actionsHelper.HitTabKey();
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
       _snackbarPage.WaitForSnackbarToBeVisible();
       _snackbarPage.WaitForSnackbarToBeInvisible();
     }

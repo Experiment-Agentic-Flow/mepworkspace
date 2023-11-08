@@ -22,9 +22,6 @@ import { featureScopeName } from '../../transloco.scope';
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
 
-  readonly addFromFileTabId = 'addFromFileId';
-  activeTabId = this.addFromFileTabId;
-  readonly uploadTabId = 'uploadModelId';
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
@@ -32,14 +29,6 @@ export class AddModelsComponent {
   selectedEstimateName: string;
   selectedProjectId: string;
   selectedCustomerId: string;
-  isDropZoneActive = false;
-  uploadInProgress = false;
-  uploadMoreEnabled = false;
-  filesToUpload: {
-    name: string;
-    uploadInProgress: boolean;
-    uploadSuccessIcon: boolean;
-  }[] = [];
   rootFolderId: string;
   fileName: string;
 
@@ -78,7 +67,7 @@ export class AddModelsComponent {
     private readonly stateService: StateService,
     private readonly modelsFacade: ModelsFacade,
     private readonly modelsService: ModelsService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newModelList.modelName`);
 
@@ -104,30 +93,7 @@ export class AddModelsComponent {
   }
 
   cancelAddModelsModal() {
-    this.activeTabId = this.addFromFileTabId;
     this.close.emit();
-  }
-
-  onTabChange(event) {
-    this.activeTabId = event.detail;
-  }
-
-  onDropZoneEnter(e) {
-    if (e.dropZoneElement.id === 'dropzone-external') {
-      this.isDropZoneActive = true;
-    }
-  }
-
-  onDropZoneLeave(e) {
-    if (e.dropZoneElement.id === 'dropzone-external') {
-      this.isDropZoneActive = false;
-    }
-  }
-
-  addMoreModels() {
-    this.uploadInProgress = false;
-    this.uploadMoreEnabled = false;
-    this.filesToUpload = [];
   }
 
   addModels() {
@@ -162,7 +128,7 @@ export class AddModelsComponent {
                   const model: Model3D = {
                     id: Guid.create().toString(),
                     connectFileId: file.connectFileId,
-                    name: file.fileName.split('.')[0],
+                    name: file.fileName,
                     thumbnailPath: base64data,
                     status: '0',
                     createdDate: new Date().toUTCString(),

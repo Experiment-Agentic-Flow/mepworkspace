@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -63,7 +64,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   ActiveCanvasService,
@@ -200,26 +201,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         },
       ] as Drawing[]),
-      allScales$: of([
-        {
-          id: 'scale1',
-          name: "1' = 10 feet",
-          screenLength: 1.0,
-          screenUoM: {
-            id: '5786b056abcf3357ba547080',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false,
-          },
-          drawingLength: 10.0,
-          drawingUoM: {
-            id: '57868145abcf3357ba547073',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false,
-          },
-        },
-      ]),
       allLayers$: of([]),
       selectedDrawing$: new BehaviorSubject<Drawing>({
         id: 'mockDrawingId1',
@@ -246,7 +227,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         pngPath: 'mock-png-path',
       } as Drawing) as Observable<Drawing>,
       selectDrawing(drawingId: string) {},
-      loadAllScales() {},
       canDeleteLinkedAnnotations() {},
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing') as any,
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
@@ -336,7 +316,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade.selectedCircleAnnotations$ = of([]);
     annotationsFacade.selectedAnnotationsAdderElevation$ = EMPTY;
     annotationsFacade.annotationGroups$ = of([]);
-    annotationsFacade.takeoffActive$ = EMPTY;
     annotationsFacade.currentAnnotation$ = EMPTY;
     annotationsFacade.activeCanvasCommand$ = EMPTY;
     annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
@@ -426,7 +405,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
       ],
-      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
+      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule, RouterTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -1674,31 +1653,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
       expect(component.currentScale).toEqual({ id: 'test-scale-1' });
     });
-
-    it('isMetric is true if the scales$ unit of measure is metric', () => {
-      stateService.allScales$ = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
-
-      createComponent().ngOnInit();
-
-      expect(component.isMetric).toBeTruthy();
-    });
-
-    it('isMetric is false if the scales$ unit of measure is not metric', () => {
-      stateService.allScales$ = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
-
-      createComponent().ngOnInit();
-
-      expect(component.isMetric).toBeFalsy();
-    });
-
-    it('isMetric is false if the scales$ does not have a 0th element', () => {
-      spyOnAllFunctions(console);
-      stateService.allScales$ = of([]);
-
-      createComponent().ngOnInit();
-
-      expect(component.isMetric).toBeFalsy();
-    });
   });
 
   describe('setCanRotate', () => {
@@ -1706,115 +1660,49 @@ describe('MainGraphicalTakeoffComponent', () => {
       {
         hasVisibleAnnotations: false,
         annotationFiltersInUse: false,
-        isActiveTakeoff: false,
         activeDrawingMatrix: null,
         expectedResult: true,
       },
       {
         hasVisibleAnnotations: true,
         annotationFiltersInUse: false,
-        isActiveTakeoff: false,
         activeDrawingMatrix: null,
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: true,
         annotationFiltersInUse: true,
-        isActiveTakeoff: false,
-        activeDrawingMatrix: null,
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: true,
-        annotationFiltersInUse: true,
-        isActiveTakeoff: true,
         activeDrawingMatrix: null,
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: true,
         annotationFiltersInUse: false,
-        isActiveTakeoff: false,
         activeDrawingMatrix: {},
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: true,
         annotationFiltersInUse: true,
-        isActiveTakeoff: false,
         activeDrawingMatrix: {},
         expectedResult: false,
       },
-      {
-        hasVisibleAnnotations: true,
-        annotationFiltersInUse: false,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: true,
-        annotationFiltersInUse: true,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-
       {
         hasVisibleAnnotations: false,
         annotationFiltersInUse: true,
-        isActiveTakeoff: false,
         activeDrawingMatrix: null,
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: false,
         annotationFiltersInUse: true,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: null,
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: false,
-        annotationFiltersInUse: true,
-        isActiveTakeoff: false,
-        activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: false,
-        annotationFiltersInUse: true,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-
-      {
-        hasVisibleAnnotations: false,
-        annotationFiltersInUse: false,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: null,
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: false,
-        annotationFiltersInUse: false,
-        isActiveTakeoff: true,
         activeDrawingMatrix: {},
         expectedResult: false,
       },
       {
         hasVisibleAnnotations: false,
         annotationFiltersInUse: false,
-        isActiveTakeoff: false,
         activeDrawingMatrix: {},
-        expectedResult: false,
-      },
-      {
-        hasVisibleAnnotations: true,
-        annotationFiltersInUse: false,
-        isActiveTakeoff: true,
-        activeDrawingMatrix: null,
         expectedResult: false,
       },
     ].forEach((testCase) => {
@@ -1822,13 +1710,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         testCase.hasVisibleAnnotations
       }
           and annotationFiltersInUse is ${testCase.annotationFiltersInUse}
-          and isActiveTakeoff is ${testCase.isActiveTakeoff}
           and the active Drawing ${testCase.activeDrawingMatrix ? 'has ' : 'does not have'} a transform matrix`, () => {
         createComponent();
         component.canRotate = !testCase.expectedResult;
         spyOnProperty(component, 'hasVisibleAnnotations', 'get').and.returnValue(testCase.hasVisibleAnnotations);
         component.annotationFiltersInUse = testCase.annotationFiltersInUse;
-        component.isActiveTakeoff = testCase.isActiveTakeoff;
         component.activeDrawing = <any>{ transformMatrix: testCase.activeDrawingMatrix };
 
         component.setCanRotate();
@@ -1838,34 +1724,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.canRotate).toBe(testCase.expectedResult);
       });
     });
-  });
-
-  describe('isActiveTakeoff$', () => {
-    it('should set isActiveTakeoff to true if takeoffActive$ emits true and call setCanRotate', fakeAsync(() => {
-      annotationsFacade.takeoffActive$ = of(true);
-
-      createComponent();
-      component.isActiveTakeoff = false;
-      const setCanRotateSpy = spyOn(component, 'setCanRotate');
-
-      fixture.detectChanges();
-      flush();
-
-      expect(component.isActiveTakeoff).toBe(true);
-      expect(setCanRotateSpy).toHaveBeenCalled();
-    }));
-
-    it('should set isActiveTakeoff to false if takeoffActive$ emits false', fakeAsync(() => {
-      annotationsFacade.takeoffActive$ = of(false);
-
-      createComponent();
-      component.isActiveTakeoff = true;
-
-      fixture.detectChanges();
-      flush();
-
-      expect(component.isActiveTakeoff).toBe(false);
-    }));
   });
 
   describe('isScaleSet', () => {
@@ -2161,6 +2019,35 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(autoRenameFacade.autoRenameCancelled).toHaveBeenCalled();
       });
 
+      describe('manualRenameCurrentDrawing Command', () => {
+        beforeEach(fakeAsync(() => {
+          const renameCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.manualRenameCurrentDrawing,
+          };
+          component.renameDrawingComponent = {
+            selectInputText: () => {},
+          } as RenameDrawingComponent;
+          spyOn(component.renameDrawingComponent, 'selectInputText');
+
+          (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+          component.onToolSelected(renameCanvasCommand);
+          tick(550);
+        }));
+
+        it(`should call toggleRenameCurrentDrawingWindow`, () => {
+          expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(true);
+        });
+
+        it(`should show manual rename drawing popup`, () => {
+          expect(component.showManualRenameDrawing).toBeTruthy();
+        });
+
+        it(`should select drawing name input text`, () => {
+          expect(component.renameDrawingComponent.selectInputText).toHaveBeenCalled();
+        });
+      });
+
       describe('downloadActiveDrawing', () => {
         it('should export the active drawing with filtered annotations if annotations are NOT hidden', () => {
           const canvasCommand = <CanvasCommand>{
@@ -2270,6 +2157,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         const estimate: Estimate = <any>{
           id: 'id',
           name: 'estimateName',
+          measurementSystem: MeasurementSystem.MetricScale
         };
 
         stateService.selectedEstimate$ = of(estimate);
@@ -2277,6 +2165,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.ngOnInit();
         fixture.detectChanges();
         expect(component.selectedEstimateName).toEqual('estimateName');
+        expect(component.knownLength.uom.isMetric).toEqual(true);
       });
 
       describe('toggleAddersAndElevations command', () => {
@@ -2370,7 +2259,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('cancelSplit', () => {
-      it('should call cancelSplit operation when you choose a differerent annotation tool', () => {
+      it('should call cancelSplit operation when you choose a different annotation tool', () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'test-command-id',
           commandArgs: {},
@@ -2387,7 +2276,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('cancelMerge', () => {
-      it('should call cancelMerge operation when you choose a differerent annotation tool', () => {
+      it('should call cancelMerge operation when you choose a different annotation tool', () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'test-command-id',
           commandArgs: {},
@@ -2847,63 +2736,36 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('getCurrentRunCallBack', () => {
-      it('should update the count and call updateCurrentAnnotationGroup with all raw shape data but remove any properties that are undefined', () => {
+      it('should update the current annotation group', () => {
+        stateService.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+        stateService.selectedEstimateId$ = of('test-estimate-id');
+        estimatesFacade.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
         createComponent();
-        component.selectedItemId = '123456';
+        component.selectedItemId = 'test-takeoff-id';
 
-        const dummyRawShapes: Annotation[] = [
-          <Annotation>{ id: '123', type: 'circle' },
-          <Annotation>{ id: '456', type: 'circle' },
-        ];
-        const partialGroup = {
-          annotations: [...dummyRawShapes],
-          customDescription: undefined,
-          description: undefined,
-          detailScaleMultiplier: undefined,
-          multiPageId: null,
-          subJobId: undefined,
-          totalIsoLength: 0,
-          workspaceId: undefined,
-        };
+        const annotations = [
+          { id: '123', type: 'circle' },
+          { id: '456', type: 'circle' },
+        ] as Annotation[];
+        const annotationGroup = {
+          id: 'test-group-id',
+          annotations: [...annotations],
+        } as AnnotationGroup;
 
-        (annotationSerializer.groupObjects as jasmine.Spy).and.returnValue(partialGroup);
+        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
 
-        const dummyEvent = {
+        component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-          data: { currentRun: [...dummyRawShapes] },
-        } as CanvasCallback;
+          data: { currentRun: [...annotations] },
+        } as CanvasCallback);
 
-        component.activeCommand = <CanvasCommand>{
-          commandArgs: {},
-        };
-
-        component.onNotifyUser(dummyEvent);
-        fixture.detectChanges();
-
-        expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(<any>dummyRawShapes, '123456');
-        expect(annotationsFacade.updateCurrentAnnotationGroup).toHaveBeenCalledWith({
-          annotations: dummyRawShapes,
-          multiPageId: null,
-          totalIsoLength: 0,
-        });
-      });
-
-      it('should NOT update the count or call updateCurrentAnnotationGroup when the activeCommand is null', () => {
-        const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
-
-        const dummyEvent = {
-          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-          data: { currentRun: [...dummyRawShapes] },
-        } as CanvasCallback;
-
-        createComponent();
-        component.activeCommand = null;
-        fixture.detectChanges();
-        component.onNotifyUser(dummyEvent);
-        fixture.detectChanges();
-
-        expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-        expect(annotationsFacade.updateCurrentAnnotationGroup).not.toHaveBeenCalled();
+        expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
+          annotations as any,
+          'test-drawing-id',
+          'test-estimate-id',
+          'test-sub-job-id'
+        );
+        expect(annotationsFacade.setCurrentAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
       });
     });
 
@@ -3738,34 +3600,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('knownLength', () => {
-    it('if scales are available, uom should follow first scale', () => {
-      stateService.allScales$ = of([
-        {
-          drawingUoM: { isMetric: true, abbreviation: 'm', name: 'Test Metric UoM', id: 'test-metric-uom' },
-        } as Scale,
-      ]);
-
-      createComponent();
-
-      expect(component.knownLength.uom).toEqual({
-        isMetric: true,
-        abbreviation: 'm',
-        name: 'Test Metric UoM',
-        id: 'test-metric-uom',
-      });
-    });
-
-    it('if scales are not available, uom should use default value', () => {
-      spyOnAllFunctions(console);
-      stateService.allScales$ = of([]);
-
-      createComponent();
-
-      expect(component.knownLength.uom).toEqual(defaultKnownLength.uom);
-    });
-  });
-
   describe('load job styles in ngOnInit', () => {
     it('should load job styles when they are not loaded', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
@@ -4234,7 +4068,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         scaleId: null,
       };
       spyOn(stateService, 'selectDrawing');
-      spyOn(stateService, 'loadAllScales');
 
       createComponent();
       spyOn(component.mainToolbar, 'openScaleSelector');
@@ -4243,7 +4076,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       flush();
 
       expect(stateService.selectDrawing).toHaveBeenCalled();
-      expect(stateService.loadAllScales).toHaveBeenCalled();
     }));
 
     it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
@@ -4659,9 +4491,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         groupCount: <any>{ countedLength: 12, countedCount: 0 },
         data: { objects: mockObject, options: { runEnded: false, isNew: false } },
       };
-      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+      (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue({
         annotations: [],
-      });
+      } as AnnotationGroup);
 
       createComponent();
       const toggleQuantityPopupSpy = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
@@ -4714,9 +4546,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         groupCount: <any>{ countedLength: 12, countedCount: 0 },
         data: { objects: mockObject, options: { runEnded: false, isNew: false } },
       };
-      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+      (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue({
         annotations: [],
-      });
+      } as AnnotationGroup);
       createComponent();
       component.quantityEventData = fakeEvent.data;
       component.isIsoQuantityHandled = true;
@@ -5662,6 +5494,15 @@ describe('MainGraphicalTakeoffComponent', () => {
           .injector.get(RenameDrawingComponent);
         expect(manualDrawingRename).not.toBeNull();
       });
+    });
+  });
+
+  describe('mep-split-primary-drawing router-outlet', () => {
+    it('should have router-outlet with name=mep-split-primary-drawing', () => {
+      createComponent();
+
+      const compiled = fixture.nativeElement;
+      expect(compiled.querySelector('router-outlet[name="mep-split-primary-drawing"]')).toBeTruthy();
     });
   });
 });

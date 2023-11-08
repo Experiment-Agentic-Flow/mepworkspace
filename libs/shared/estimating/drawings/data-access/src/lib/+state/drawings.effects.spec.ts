@@ -23,7 +23,6 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
-import { ScalesService } from '../services/scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {
@@ -40,7 +39,6 @@ import {
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
   DrawingCreated,
-  DrawingScalesLoadError,
   DrawingsLoaded,
   DrawingsLoadError,
   EditDrawingName,
@@ -65,7 +63,6 @@ import {
   GetDrawingsWithAnnotationsError,
   GetDrawingsWithAnnotationsSuccess,
   LoadDrawings,
-  LoadDrawingScales,
   LowPriorityRefreshDrawings,
   NextDrawing,
   NextDrawingSuccess,
@@ -136,11 +133,6 @@ describe('DrawingsEffects', () => {
       drawingOverlays$: of([]),
     });
 
-    const scalesServiceStub = <any>{
-      getScalesForTenant() {},
-      saveScale() {},
-    };
-
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isNoDrawingRequired$ = of(true);
@@ -195,7 +187,6 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
         { provide: TrimbleNotificationsService, useFactory: () => trimbleNotificationsService },
@@ -968,163 +959,6 @@ describe('DrawingsEffects', () => {
       );
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('loadScales$', () => {
-    it('should call load metric drawing scales when the selected estimate is set to use metric measurements', () => {
-      const store = TestBed.inject(MockStore);
-
-      const initialState = {
-        estimates: {
-          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'Metric' }],
-          selectedId: 'estimate-id',
-        },
-        drawings: {
-          selectedId: 'drawing-id',
-        },
-      };
-
-      store.setState(initialState);
-
-      const scalesService: ScalesService = TestBed.inject(ScalesService);
-      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([]));
-      actions$ = of(new LoadDrawingScales());
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.loadDrawingScales$.subscribe(
-        () => {},
-        () => {}
-      );
-      getTestScheduler().flush();
-
-      expect(scalesService.getScalesForTenant).toHaveBeenCalledWith(true, 'drawing-id');
-    });
-
-    it('should call load imperial drawing scales when the selected estimate is set to use imperial measurements', () => {
-      const store = TestBed.inject(MockStore);
-
-      const initialState = {
-        estimates: {
-          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'US' }],
-          selectedId: 'estimate-id',
-        },
-        drawings: {
-          selectedId: 'drawing-id',
-        },
-      };
-
-      store.setState(initialState);
-
-      const scalesService: ScalesService = TestBed.inject(ScalesService);
-      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([]));
-      actions$ = of(new LoadDrawingScales());
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.loadDrawingScales$.subscribe(
-        () => {},
-        () => {}
-      );
-      getTestScheduler().flush();
-
-      expect(scalesService.getScalesForTenant).toHaveBeenCalledWith(false, 'drawing-id');
-    });
-
-    it('should add the iso scale into scales list if selectedEstimate.measurementSystem = UsScale', (done) => {
-      const store = TestBed.inject(MockStore);
-
-      const initialState = {
-        estimates: {
-          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'US' }],
-          selectedId: 'estimate-id',
-        },
-        drawings: {
-          selectedId: 'drawing-id',
-        },
-      };
-
-      store.setState(initialState);
-
-      const scalesList = [{ id: 'scaleId' }];
-
-      const scalesService: ScalesService = TestBed.inject(ScalesService);
-      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([...scalesList]));
-      actions$ = of(new LoadDrawingScales());
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.loadDrawingScales$.subscribe(
-        (data: any) => {
-          expect(data.payload.length).toEqual(2);
-          expect(data.payload[0]).toEqual(scalesList[0]);
-          expect(data.payload[1]).toEqual(spyResult.IsometricScaleService.getIsoScale);
-
-          expect(isometricScaleServiceStub.getIsoScale).toHaveBeenCalled();
-          expect(isometricScaleServiceStub.getIsoMetricScale).not.toHaveBeenCalled();
-
-          done();
-        },
-        () => {}
-      );
-    });
-
-    it('should add the isoMetric scale into scales list if selectedEstimate.measurementSystem = Metric', (done) => {
-      const store = TestBed.inject(MockStore);
-
-      const initialState = {
-        estimates: {
-          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'Metric' }],
-          selectedId: 'estimate-id',
-        },
-        drawings: {
-          selectedId: 'drawing-id',
-        },
-      };
-
-      store.setState(initialState);
-
-      const scalesList = [{ id: 'scaleId' }];
-
-      const scalesService: ScalesService = TestBed.inject(ScalesService);
-      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([...scalesList]));
-      actions$ = of(new LoadDrawingScales());
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.loadDrawingScales$.subscribe(
-        (data: any) => {
-          expect(data.payload.length).toEqual(2);
-          expect(data.payload[0]).toEqual(scalesList[0]);
-          expect(data.payload[1]).toEqual(spyResult.IsometricScaleService.getIsoMetricScale);
-
-          expect(isometricScaleServiceStub.getIsoScale).not.toHaveBeenCalled();
-          expect(isometricScaleServiceStub.getIsoMetricScale).toHaveBeenCalled();
-
-          done();
-        },
-        () => {}
-      );
-    });
-
-    it('should handle errors by returning a DrawingScalesLoadError action and notify the user', () => {
-      const store = TestBed.inject(MockStore);
-
-      const initialState = {
-        estimates: {
-          estimateList: [<any>{ id: 'id112', status: 'Pending', measurementSystem: 'US' }],
-          selectedId: 'id112',
-        },
-
-        drawings: [{ selectedId: '123' }],
-      };
-
-      store.setState(initialState);
-
-      const scalesService: ScalesService = TestBed.inject(ScalesService);
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      scalesService.getScalesForTenant = () => throwError('error loading drawing scales');
-      actions$ = hot('a', { a: new LoadDrawingScales() });
-      expect(subject.loadDrawingScales$).toBeObservable(
-        hot('a', { a: new DrawingScalesLoadError('error loading drawing scales') })
-      );
     });
   });
 

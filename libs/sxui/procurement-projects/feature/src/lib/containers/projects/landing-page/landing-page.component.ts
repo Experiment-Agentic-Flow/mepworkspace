@@ -1,15 +1,15 @@
 import { Component, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { AddressResponse, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
-  CardModel,
   ProcurementProject,
   ProcurementProjectResponse,
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
-import { filter, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { Observable, Subject, of } from 'rxjs';
+import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
+import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 @Component({
   selector: 'mep-landing-page',
@@ -21,72 +21,40 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  bomsCardModel: CardModel;
-  quotesAndOrdersCardModel: CardModel;
   projectDetails: ProcurementProject;
   isManageProjectPopUpVisible: boolean;
   addressResponse = new AddressResponse();
+  orderSummaries$: Observable<OrderSummaryResponse[]> = of([]);
 
   constructor(
     private projectsFacade: SxuiProjectsFacade,
-    private bomService: BomService,
-    private transloco: TranslocoService,
-    private stateService: StateService
+    private stateService: StateService,
+    private bomsService: BomsService
   ) {}
 
   ngOnInit() {
-    this.bomsCardModel = {
-      id: 'bomCard',
-      titleId: 'bomCardTitle',
-      title: 'procurementProjects.boms',
-      imageId: 'bomCardImage',
-      image: 'bom',
-      totalId: 'bomTotal',
-      totalsText: '',
-    };
-    this.quotesAndOrdersCardModel = {
-      id: 'quotesAndOrdersCard',
-      titleId: 'orderCardTitle',
-      title: 'procurementProjects.quotesAndOrders',
-      imageId: 'orderCardImage',
-      image: 'orders',
-      totalId: 'orderTotal',
-      totalsText: '',
-    };
     this.projectsFacade.selectedProject$
       .pipe(
         filter((selectedProject) => !!selectedProject),
-        tap((selectedProject) => {
-          this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
-        }),
-        switchMap((selectedProject: ProjectResponse) => {
-          return this.bomService.getBomsCount(selectedProject.id);
-        }),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((count) => {
-        this.bomsCardModel.totalsText =
-          count === 1
-            ? `${count} ${this.transloco.translate('procurementProjects.bom')}`
-            : `${count} ${this.transloco.translate('procurementProjects.boms')}`;
+      .subscribe((selectedProject) => {
+        this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
       });
 
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-        this.stateService.loadOrderSummariesByProjectId(selectedProject.id);
+        this.bomsService.loadAllBoms(selectedProject.id, 1, 25);
+        this.stateService.loadOrderSummariesByProjectId(selectedProject.id, 1, 25);
+
+        this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+          if(result) {
+            this.orderSummaries$ = of(result.items);
+          }
+        });
       });
 
       this.stateService.address$.pipe(filter((address) => !!address), takeUntil(this.unsubscribe$)).subscribe((addressResponse) => {
         this.addressResponse = addressResponse;
-      });
-
-      this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
-        if(orderSummaries?.totalItems === undefined){
-          this.quotesAndOrdersCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.quotesAndOrders')}`
-        } else {
-          this.quotesAndOrdersCardModel.totalsText = orderSummaries?.totalItems === 1
-          ? `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.quoteAndOrder')}`
-          : `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.quotesAndOrders')}`;
-        }
       });
   }
 
@@ -97,7 +65,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       description: currentProjectDetails.description,
       startDate: currentProjectDetails.startDate,
       endDate: currentProjectDetails.endDate,
-      licenseId: currentProjectDetails.license.id,
+      licenseId: currentProjectDetails.license?.id,
       completionDate: currentProjectDetails.endDate,
       createdOn: currentProjectDetails.createdOn,
       createdBy: `${currentProjectDetails.createdBy?.firstName} ${currentProjectDetails.createdBy?.lastName}`,

@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.SystemLevelTables
 {
@@ -14,21 +9,39 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
     }
 
+    #region // By Locators
+
     private By _byExpandCollapseIcon = By.Id("grid-icon-button");
+    private By _byWbsRows = By.CssSelector("div[class*='system-table-row']");
+    private By _byWorkBreakdownStructuresOption = By.Id("bsdropdown-noroute-item-Work Breakdown Structures (WBS)");
+    private By _byNewTablebutton => By.Id("system-new-tableButton");
 
-    // IWebElement elements
-    private IWebElement _newTablebutton => WebDriver.FindElement(By.Id("system-new-tableButton"));
-    private IWebElement _workBreakdownStructuresOption => WebDriver.FindElement(By.Id("bsdropdown-noroute-item-Work Breakdown Structures (WBS)"));
+    #endregion // By Locators
 
-    // IReadOnlyCollection<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> _expandCollapseIcon => WebDriver.FindElements(By.Id("grid-icon-button"));
-    private IReadOnlyCollection<IWebElement> _wbsRows => WebDriver.FindElements(By.CssSelector("div[class*='system-table-row']"));
+    #region // Methods
 
-    // Methods
+    public void ClickNewTableButton() => ActionsHelper.Click(_byNewTablebutton);
 
-    public void ClickNewTableButton() => ActionsHelper.Click(_newTablebutton);
+    public void ClickWBSRecordByIndex(int index)
+    {
+      ActionsHelper.Click(_byWbsRows, index);
+    }
 
-    public void ClickWorkBreakDownStructuresOption() => ActionsHelper.Click(_workBreakdownStructuresOption);
+    public void ClickWorkBreakDownStructuresOption() => ActionsHelper.Click(_byWorkBreakdownStructuresOption);
+
+    public void ExpandWBSMenu()
+    {
+      string result = ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byExpandCollapseIcon, "class").First();
+      if (result == "ticons ticons-chevron_right")
+      {
+        ActionsHelper.Click(_byExpandCollapseIcon, 1);
+      }
+    }
+
+    public int GetCountOfSystemWBSes()
+    {
+      return ActionsHelper.ReturnCount(_byWbsRows);
+    }
 
     public void GoToWBSCreationWizardFromLibrariesPage()
     {
@@ -36,23 +49,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
       ClickWorkBreakDownStructuresOption();
     }
 
-    public void ExpandWBSMenu()
-    {
-      string result = ActionsHelper.ReturnAttributeValue(_expandCollapseIcon.ElementAt(1), _byExpandCollapseIcon, "class");
-      if (result == "ticons ticons-chevron_right")
-      {
-        ActionsHelper.ClickByIndex(_expandCollapseIcon, 1);
-      }
-    }
-
-    public int GetCountOfSystemWBSes()
-    {
-      return _wbsRows.Count;
-    }
-
-    public void ClickWBSRecordByIndex(int index)
-    {
-      ActionsHelper.ClickByIndex(_wbsRows, index);
-    }
+    #endregion // Methods
   }
 }

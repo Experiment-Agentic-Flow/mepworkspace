@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { take } from 'rxjs/operators';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
 describe('AddItemToBomDialogComponent', () => {
   let component: AddItemToBomPopupComponent;
@@ -45,13 +46,16 @@ describe('AddItemToBomDialogComponent', () => {
     selectProject: (projectId) => {
       return of(projectId);
     },
-    loadBoms: (projectId) => {
-      return of(projectId);
-    },
     bomSelected: (bom: BomModel) => {
       return of(bom);
-    },
+    }
   };
+
+  const bomsServiceStub = {
+    loadAllBoms: (projectId, pageNumber = 1, pageSize = 100) => {
+      return of(projectId, pageNumber, pageSize);
+    }
+  }
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -61,6 +65,7 @@ describe('AddItemToBomDialogComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
+        { provide: BomsService, useFactory: () => bomsServiceStub },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });
@@ -85,6 +90,8 @@ describe('AddItemToBomDialogComponent', () => {
   it('should update showSpinner to false and bomDisplayList after subscribing to boms$', (done) => {
     spyOn(component.boms$, 'subscribe').and.callThrough();
     component.boms$ = facadeStub.boms$;
+
+    component.ngOnInit();
 
     component.boms$.subscribe(() => {
       expect(component.showSpinner).toBe(false);
@@ -170,11 +177,11 @@ describe('AddItemToBomDialogComponent', () => {
   });
 
   describe('getBomsByProjectId', () => {
-    it('should call selectProject and loadBoms, set showSpinner state', () => {
+    it('should call selectProject and loadAllBoms, set showSpinner state', () => {
       component.projectList = [mockProject];
 
       const selectProjectSpy = spyOn(facadeStub, 'selectProject');
-      const loadBomsSpy = spyOn(facadeStub, 'loadBoms');
+      const loadAllBomsSpy = spyOn(bomsServiceStub, 'loadAllBoms');
 
       component.assignToProjectControl.setValue(mockProject.name);
 
@@ -182,7 +189,7 @@ describe('AddItemToBomDialogComponent', () => {
 
       expect(component.showSpinner).toBeTruthy();
       expect(selectProjectSpy).toHaveBeenCalled();
-      expect(loadBomsSpy).toHaveBeenCalledWith(component.assignedProjectId);
+      expect(loadAllBomsSpy).toHaveBeenCalledWith(component.assignedProjectId);
     });
   });
 

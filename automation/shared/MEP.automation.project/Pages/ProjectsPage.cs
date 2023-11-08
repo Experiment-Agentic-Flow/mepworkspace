@@ -15,13 +15,14 @@ namespace MEP.automation.project.Pages
     private By _byAccountId = By.Id("accountProjectId");
     private By _byAddress1 = By.Id("projectAddress1");
     private By _byAddress2 = By.Id("projectAddress2");
-    private By _byCancelButton = By.Id("btnCancelProject");
+    private By _byButtonCancel = By.Id("btnCancelProject");
+    private By _byButtonCreate = By.Id("btnCreateProject");
+    private By _byButtonCreateProject = By.Id("createButton");
+    private By _byButtonSave = By.Id("btnCreateProject");
     private By _byCity = By.Id("projectCity");
     private By _byCountry = By.CssSelector(".country-item");
     private By _byCountryDropDownArrow = By.Id("dropDownProjectCountry");
     private By _byCountryEntry = By.Id("inputProjectCountry");
-    private By _byCreateButton = By.Id("btnCreateProject");
-    private By _byCreateProjectButton = By.Id("createButton");
     private By _byDataTestFieldName = By.CssSelector("div[data-test-field=name]");
     private By _byDeleteIcon = By.Id("deleteButton");
     private By _byDescription = By.Id("projectDescription");
@@ -44,12 +45,11 @@ namespace MEP.automation.project.Pages
     private By _byPagePopUpTitle = By.CssSelector(".dx-popup-title");
     private By _byPostalCode = By.Id("projectPostalCode");
     private By _byProjectAddressTab = By.Id("mat-tab-label-0-1");
-    private By _byProjectAddressTabForEdit = By.Id("mat-tab-label-2-1");
+    private By _byProjectAddressTabForEdit = By.Id("mat-tab-label-1-1");
     private By _byProjectManager = By.Id("projectManager");
     private By _byProjectName = By.CssSelector("[data-test-field='name']");
     private By _byProjectOwnershipHeader = By.CssSelector("[data-test-header='projectOwnership']");
     private By _byProjectsLink = By.Id("menuProjects");
-    private By _bySaveButton = By.Id("btnCreateProject");
     private By _bySelectProjectButton = By.Id("selectToolbarButton");
     private By _byStartDateClear = By.CssSelector("#startDate .dx-icon.dx-icon-clear");
     private By _byStartDateHeader = By.CssSelector("[data-test-header='startDate']");
@@ -62,13 +62,13 @@ namespace MEP.automation.project.Pages
 
     #region methods
 
-    public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(_byCreateProjectButton);
+    public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(_byButtonCreateProject);
 
-    public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
+    public void ClickCancelButton() => ActionsHelper.Click(_byButtonCancel);
 
-    public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
+    public void ClickCreateButton() => ActionsHelper.Click(_byButtonCreate);
 
-    public void ClickCreateProjectButton() => ActionsHelper.Click(_byCreateProjectButton);
+    public void ClickCreateProjectButton() => ActionsHelper.Click(_byButtonCreateProject);
 
     public void ClickDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);
 
@@ -88,9 +88,7 @@ namespace MEP.automation.project.Pages
 
     public void ClickProjectsLink() => ActionsHelper.Click(_byProjectsLink);
 
-    public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
-
-    public void DoubleClickFirstProject() => ActionsHelper.DoubleClick(_byProjectName, index: 0);
+    public void ClickSaveButton() => ActionsHelper.Click(_byButtonSave);
 
     public void DoubleClickOnProjectName(string projectName) => ActionsHelper.DoubleClick(By.CssSelector("div[title='" + projectName + "']"));
 
@@ -201,7 +199,7 @@ namespace MEP.automation.project.Pages
     // todo - fix this or remove
     public void IsProjectsPageVisible()
     {
-      WaitHelper.WaitUntilElementExists(_byCreateProjectButton);
+      WaitHelper.WaitUntilElementExists(_byButtonCreateProject);
       WaitHelper.WaitUntilUrlContains("projects");
     }
 
@@ -259,9 +257,9 @@ namespace MEP.automation.project.Pages
 
     public string ReturnStateProvince(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byStateProvinceEntry, attributeValue);
 
-    public void WaitUntilCancelButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelButton);
+    public void WaitUntilCancelButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonCancel);
 
-    public void WaitUntilCreateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateProjectButton);
+    public void WaitUntilCreateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonCreateProject);
 
     public void WaitUntilCreateProjectPopUpIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byPagePopUp);
 
@@ -275,13 +273,13 @@ namespace MEP.automation.project.Pages
 
     public void WaitUntilNameExists() => WaitHelper.WaitUntilElementExists(_byName);
 
-    public void WaitUntilPopUpCreateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateButton);
+    public void WaitUntilPopUpCreateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonCreate);
 
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPagePopUpTitle);
 
     public void WaitUntilProjectNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byProjectName);
 
-    public void WaitUntilSaveButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_bySaveButton);
+    public void WaitUntilSaveButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonSave);
 
     public void WaitUntilTextToBePresentInElementValue(string projectName) => WaitHelper.WaitUntilTextToBePresentInElementValue(_byName, projectName);
 

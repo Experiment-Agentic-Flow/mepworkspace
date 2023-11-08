@@ -2,15 +2,25 @@
   "contentListsTree": {
     "noData": "Pas de données",
     "toolbar": {
-      "addListTooltip": "Ajouter une liste"
+      "addListTooltip": "Ajouter une liste",
+      "deleteListTooltip": "Supprimer la liste",
+      "deleteListTooltipDisabled": "Sélectionnez une liste à supprimer"
     },
-    "listCreatedSuccess": "La nouvelle liste a été créée avec succès"
+    "deleteListDialogTitle": "Supprimer la liste?",
+    "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
+    "listCreatedSuccess": "La nouvelle liste a été créée avec succès",
+    "listDeletedSuccess": "La liste a été supprimée avec succès",
+    "listDeletedFailure": "Échec de la suppression de la liste",
+    "listMovedSuccess": "La liste a bien été déplacée",
+    "listMovedFailure": "La liste n'a pas été déplacée",
+    "listMovedDuplicateNameFailure": "La liste n'a pas été déplacée. Deux listes de niveau supérieur ou listes enfants sous le même parent ne sont pas autorisées à porter le même nom."
   },
   "contentListsGrid": {
     "noItems": "Le dossier sélectionné ne contient aucun élément",
     "noItemsDescription": "Sélectionnez un autre dossier pour voir vos éléments",
     "selectContentList": "Sélectionner un dossier",
-    "selectContentListDescription": "Sélectionnez un dossier sur la gauche pour voir vos éléments"
+    "selectContentListDescription": "Sélectionnez un dossier sur la gauche pour voir vos éléments",
+    "addItem": "Ajouter un item"
   },
   "contentListManagement": {
     "createNewList": "Créer une nouvelle liste",
@@ -22,5 +32,13 @@
     "createButton": "Créer",
     "noValueValidationMessage": "Le nom de la liste est obligatoire",
     "duplicateValueValidationMessage": "Un nom de liste unique est requis"
+  },
+  "contentListItemManagement": {
+    "addItemsToList": "Ajouter des éléments à la liste",
+    "library": "Bibliothèque"
+  },
+  "addListItem": {
+    "addItemSuccess": "Ajouté avec succès à la liste",
+    "addItemFailure": "Échec de l'ajout d'un élément à la liste"
   }
 }

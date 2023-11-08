@@ -13,11 +13,17 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DxPopupComponent } from 'devextreme-angular';
 import { AddModelsComponent } from '../add-models/add-models.component';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Subject } from 'rxjs';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
   let fixture: ComponentFixture<ModelGridComponent>;
   let modelsFacade: ModelsFacade;
+  let mepDialogService: MepDialogService;
+  let toastService: MepToastService;
+
   const router: Router = <any>{
     navigate() {},
   };
@@ -53,6 +59,9 @@ describe('ModelGridComponent', () => {
   });
 
   beforeEach(async () => {
+    toastService = MockService(MepToastService);
+    spyOnAllFunctions(toastService);
+
     modelsFacade = MockService(ModelsFacade, {
       models$: of([
         {
@@ -70,8 +79,13 @@ describe('ModelGridComponent', () => {
       modelsLoaded$: of(true),
       modelsLoadError$: of(false),
       selectedConnectFileId$: of(''),
-      updateModel() {},
+      model3DTakeoffItemsAdded$: of(true),
+      model3DTakeoffItemsAdding$: of(true),
     });
+    spyOnAllFunctions(modelsFacade);
+
+    mepDialogService = MockService(MepDialogService);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [
@@ -84,6 +98,8 @@ describe('ModelGridComponent', () => {
         { provide: ModelsFacade, useFactory: () => modelsFacade },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
+        { provide: MepDialogService, useValue: mepDialogService },
+        { provide: MepToastService, useValue: toastService },
       ],
     }).compileComponents();
 
@@ -105,7 +121,7 @@ describe('ModelGridComponent', () => {
           visible: true,
         }),
         stateStoring: jasmine.objectContaining({
-          type: 'localStorage',
+          type: 'custom',
           enabled: true,
         }),
         scrolling: jasmine.objectContaining({
@@ -137,6 +153,20 @@ describe('ModelGridComponent', () => {
       mepGrid.gridOptions.selection.selectionValueChanged({ value: false });
       expect(component.onHeaderCheckboxSelectionValueChanged).toHaveBeenCalledWith({ value: false });
     });
+
+    it('gridOptions.selection.menuItemClick() method should call its handler', () => {
+      createComponent();
+      spyOn(component, 'onMenuItemClick');
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+
+      const mockEventData = <any>{ itemData: { menuType: 'All' } };
+      mepGrid.gridOptions.selection.menuItemClick(mockEventData);
+      expect(component.onMenuItemClick).toHaveBeenCalledWith(mockEventData);
+    });
+
     it('gridOptions.onSelectionChanged() method should call its handler', () => {
       createComponent();
       spyOn(component, 'onRowSelectionChanged');
@@ -149,6 +179,7 @@ describe('ModelGridComponent', () => {
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
     });
+
     it('gridOptions.onCellClick() method should call its handler', () => {
       createComponent();
       spyOn(component, 'onCellClick');
@@ -200,9 +231,12 @@ describe('ModelGridComponent', () => {
     it('should check the header checkbox if all rows are selected', () => {
       createComponent();
       const mockEvent = { selectedRowKeys: ['1'], component: { totalCount: () => 1 }, selectedRowsData: [] };
+
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
+
       expect(component.selectAll).toBe(true);
+      component.disableDeleteModelsButton$.subscribe((disabled) => expect(disabled).toBe(false));
     });
 
     it('should uncheck the header checkbox if all rows are unselected', () => {
@@ -211,15 +245,20 @@ describe('ModelGridComponent', () => {
 
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
+
       expect(component.selectAll).toBe(false);
+      component.disableDeleteModelsButton$.subscribe((disabled) => expect(disabled).toBe(true));
     });
 
     it('should set the header checkbox in a mixed mode if some rows are selected', () => {
       createComponent();
       const mockEvent = { selectedRowKeys: [1, 2], component: { totalCount: () => 5 }, selectedRowsData: [] };
+
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
+
       expect(component.selectAll).toBe(undefined);
+      component.disableDeleteModelsButton$.subscribe((disabled) => expect(disabled).toBe(false));
     });
   });
 
@@ -229,8 +268,6 @@ describe('ModelGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
-
-      const facadeSpy = spyOn(modelsFacade, 'updateModel');
 
       let model: Model3D = {
         id: '1',
@@ -257,7 +294,7 @@ describe('ModelGridComponent', () => {
         projectId: '1',
         connectFileId: 'connectFileId',
       };
-      expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
+      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
     });
 
     it('should update status on editing', () => {
@@ -265,8 +302,6 @@ describe('ModelGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
-
-      const facadeSpy = spyOn(modelsFacade, 'updateModel');
 
       let model: Model3D = {
         id: '1',
@@ -293,7 +328,7 @@ describe('ModelGridComponent', () => {
         projectId: '1',
         connectFileId: 'connectFileId',
       };
-      expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
+      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
     });
   });
 
@@ -328,20 +363,6 @@ describe('ModelGridComponent', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should get the upload button element', fakeAsync(() => {
-      const btn = document.createElement('button');
-      btn.id = 'new-model-list-upload-button';
-      document.body.appendChild(btn);
-
-      createComponent();
-      expect(component.uploadButtonElement).not.toBeDefined();
-
-      tick();
-      expect(component.uploadButtonElement).toBe(btn);
-    }));
-  });
-
   it('should trigger the Add Models modal when click button', () => {
     createComponent();
 
@@ -350,5 +371,132 @@ describe('ModelGridComponent', () => {
     addModelsButton.itemClicked(undefined);
 
     expect(component.isAddModelsModalVisible).toEqual(true);
+  });
+
+  describe('Delete button', () => {
+    it('should disable the button when no models are selected', () => {
+      createComponent();
+
+      const deletebutton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
+
+      let expected: boolean;
+      deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.disableDeleteModelsButton$.next(true);
+
+      expect(expected).toEqual(true);
+    });
+
+    it('should enable the button when models are selected', () => {
+      createComponent();
+
+      const deletebutton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
+
+      let expected: boolean;
+      deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.disableDeleteModelsButton$.next(true);
+
+      expect(expected).toEqual(true);
+    });
+  });
+
+  describe('onMenuItemClick', () => {
+    it("menu type 'all' should call grid's selectAll method", () => {
+      createComponent();
+
+      const mockEventData = <any>{ itemData: { menuType: 'all' } };
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          selectAll: jasmine.createSpy('selectAll'),
+        },
+      };
+      component.onMenuItemClick(mockEventData);
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
+    });
+
+    it('should not perform selectAll when mep grid is undefined', () => {
+      createComponent();
+
+      const mockEventData = <any>{ itemData: { menuType: 'all' } };
+      component.mepGrid = undefined;
+
+      component.onMenuItemClick(mockEventData);
+      fixture.detectChanges();
+
+      expect(component.selectAll).toBeFalsy();
+    });
+
+    it('should not perform selectAll when mep grid dxGrid is undefined', () => {
+      createComponent();
+
+      const mockEventData = <any>{ itemData: { menuType: 'all' } };
+      component.mepGrid.dxGrid = undefined;
+
+      component.onMenuItemClick(mockEventData);
+      fixture.detectChanges();
+
+      expect(component.selectAll).toBeFalsy();
+    });
+  });
+
+  it('should call deleteModels() by confirmation dialog on the delete model button click', () => {
+    const models: Model3D[] = [
+      {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'model.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
+      },
+    ];
+
+    spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+    createComponent();
+
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        deselectAll: jasmine.createSpy('deselectAll'),
+        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(models),
+      },
+    };
+
+    const deleteModelsButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
+    deleteModelsButton.itemClicked(undefined);
+
+    expect(mepDialogService.deleteConfirmation).toHaveBeenCalled();
+    expect(modelsFacade.deleteModel).toHaveBeenCalledWith(models[0]);
+  });
+
+  it('should show success toast when 3D takeoff is completed', () => {
+    const mockModel3DTakeoffItemsAdded = true;
+    modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
+    createComponent();
+    expect(toastService.success).toHaveBeenCalledWith('en.modelsFeature.newModelList.addModelTakeoffItemsCompleted');
+  });
+
+  it('should show error toast when 3D takeoff fails', () => {
+    const mockModel3DTakeoffItemsAdded = false;
+    modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
+    createComponent();
+    expect(toastService.error).toHaveBeenCalledWith('en.modelsFeature.newModelList.addModelTakeoffItemsFailed');
+  });
+
+  it('should show spinner when 3D takeoff is in progress', () => {
+    const mockModel3DTakeoffItemsAdding = true;
+    modelsFacade.model3DTakeoffItemsAdding$ = of(mockModel3DTakeoffItemsAdding);
+    createComponent();
+    component.isSpinnerVisible$.subscribe((visible) => expect(visible).toBeTruthy());
+  });
+
+  it('should stop spinner when 3D takeoff completed', () => {
+    const mockModel3DTakeoffItemsAdding = false;
+    modelsFacade.model3DTakeoffItemsAdding$ = of(mockModel3DTakeoffItemsAdding);
+    createComponent();
+    component.isSpinnerVisible$.subscribe((visible) => expect(visible).toBeFalsy());
   });
 });

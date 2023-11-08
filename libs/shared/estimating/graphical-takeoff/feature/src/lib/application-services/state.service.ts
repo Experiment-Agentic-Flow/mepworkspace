@@ -18,7 +18,6 @@ export abstract class StateService {
   abstract activeStyleId$: Observable<string>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract allLayers$: Observable<LayerNode[]>;
-  abstract allScales$: Observable<Scale[]>;
   abstract autoRenameDrawingEnabled$: Observable<boolean>;
   abstract canBranchLengthTakeoff$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
@@ -55,7 +54,6 @@ export abstract class StateService {
   abstract deleteDrawingOverlay(drawingOverlayId: string);
   abstract getDrawingOverlays(estimateId: string);
   abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
-  abstract loadAllScales();
   abstract replaceDrawingOverlay(overlay: DrawingOverlay);
   abstract updateDrawingOverlay(overlay: DrawingOverlay);
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);

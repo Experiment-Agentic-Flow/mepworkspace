@@ -14,6 +14,11 @@ export const getIsTakeoffMeasureReadOnly = createSelector(
 );
 
 export const getTakeoffMeasureDetails = createSelector(getTakeoffMeasureState, (state: TakeoffMeasureState) => {
-  const { isTakeoffMeasureReadOnly: isTakeoffMeasureTypeReadOnly, ...measureDetail } = state;
+  const { isTakeoffMeasureReadOnly: isTakeoffMeasureReadOnly, ...measureDetail } = state;
   return measureDetail as TakeoffMeasure;
 });
+
+export const getIsInEditMode = createSelector(
+  getTakeoffMeasureState,
+  (state: TakeoffMeasureState) => state.isInEditMode
+);

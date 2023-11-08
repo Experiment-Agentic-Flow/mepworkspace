@@ -13,7 +13,9 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -31,6 +33,12 @@ describe('TakeoffOrchestratorEffects', () => {
       },
     });
 
+    const automaticFittingsFacadeStub = MockService(AutomaticFittingsFacade, {
+      clearSolutionsFromState() {}
+    });
+
+    const configStub = {};
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -41,6 +49,8 @@ describe('TakeoffOrchestratorEffects', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
+        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub }
       ],
     });
   });
@@ -111,11 +121,13 @@ describe('TakeoffOrchestratorEffects', () => {
         const toastService: ToastService = TestBed.inject(ToastService);
         toastService.success = jasmine.createSpy('success');
 
+        const fittingSolution = { id: '2', annotationId: '112', isAutomaticFitting: true } as EstimateLineItem;
+
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
+
         const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
-          estimateLineItems: [
-            mainLineItem,
-            { id: '2', annotationId: '112', isAutomaticFitting: true } as EstimateLineItem,
-          ],
+          estimateLineItems: [mainLineItem, fittingSolution],
           annotationGroup: { id: '3' } as AnnotationGroup,
         };
 
@@ -157,6 +169,8 @@ describe('TakeoffOrchestratorEffects', () => {
         expect(toastService.success).toHaveBeenCalledWith(
           'en.estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
         );
+
+        expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -481,8 +495,14 @@ describe('TakeoffOrchestratorEffects', () => {
 
   it('should return takeoffOrchestratorDisconnected on SIGNALR_DISCONNECTED', () => {
     actions$ = hot('a|', {
-      a: signalrDisconnected,
+      a: signalrDisconnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service' }),
     });
+
+    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
+    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
+      hubName:'TakeoffHub',
+      url: 'http://takeoffOrchestrator.service'
+    }
 
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 

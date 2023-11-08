@@ -1,6 +1,6 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import cloneDeep from 'lodash/cloneDeep';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
@@ -10,8 +10,9 @@ export interface ContentListManagementState {
   selectedList: ContentList;
   listsLoaded?: boolean;
   categories: string[];
-  items: ListItem[];
+  items: ContentListItem[];
   itemsLoaded?: boolean;
+  isSpinnerVisible: boolean;
 }
 
 export interface ContentListManagementPartialState {
@@ -25,6 +26,7 @@ export const initialState: ContentListManagementState = {
   categories: [],
   items: [],
   itemsLoaded: false,
+  isSpinnerVisible: false,
 };
 
 const contentListManagementReducer = createReducer(
@@ -62,6 +64,31 @@ const contentListManagementReducer = createReducer(
       lists: updatedLists,
     };
   }),
+  on(ContentListManagementActions.listDeletedSuccess, (state) => ({
+    ...state,
+    selectedList: undefined,
+  })),
+  on(ContentListManagementActions.listMoved, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(ContentListManagementActions.listMovedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listMovedDuplicateNameFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listsReloadedSuccess, (state, action) => ({
+    ...state,
+    lists: action.loadedLists,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listsReloadedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(ContentListManagementActions.itemsLoadedSuccess, (state, action) => ({
     ...state,
     items: action.loadedItems,

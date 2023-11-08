@@ -19,6 +19,11 @@ export enum ModelsActionTypes {
   updateModelError = '[Models] Update Model Error',
   selectedModel = '[Models] Selected Model',
   clearSelectedModel = '[Models] Clear Selected Model',
+  deleteModel = '[Models] Delete Model',
+  deleteModelSuccess = '[Models] Delete Model Success',
+  deleteModelError = '[Models] Delete Model Error',
+  add3DModelTakeoffItemsSuccess = '[Models] Add 3D Model Takeoff Items Success',
+  add3DModelTakeoffItemsError = '[Models] Add 3D Model Takeoff Items Error',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ psetParams: PsetParams }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
@@ -43,3 +48,14 @@ export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSucc
 export const updateModelError = createAction(ModelsActionTypes.updateModelError, props<{ error: any }>());
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
 export const clearSelectedModel = createAction(ModelsActionTypes.clearSelectedModel);
+export const deleteModel = createAction(ModelsActionTypes.deleteModel, props<{ model: Model3D }>());
+export const deleteModelSuccess = createAction(ModelsActionTypes.deleteModelSuccess, props<{ modelId: string }>());
+export const deleteModelError = createAction(ModelsActionTypes.deleteModelError, props<{ error: any }>());
+export const add3DModelTakeoffItemsSuccess = createAction(
+  ModelsActionTypes.add3DModelTakeoffItemsSuccess,
+  props<{ isSuccess: boolean }>()
+);
+export const add3DModelTakeoffItemsError = createAction(
+  ModelsActionTypes.add3DModelTakeoffItemsError,
+  props<{ error: any }>()
+);

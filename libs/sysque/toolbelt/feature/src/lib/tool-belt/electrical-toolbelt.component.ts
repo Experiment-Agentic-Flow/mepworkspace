@@ -2,9 +2,9 @@ import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
-import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { ShiftAction } from '../models/shift-action';
-import { ShowSysquePopupAction } from '../+state/toolbelt.actions';
+import { sendPopupRoutingAction } from '../+state/toolbelt.actions';
+import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 
 @Component({
@@ -19,30 +19,25 @@ export class ElectricalToolbeltComponent {
   shiftAction: ShiftAction;
   infoDialogVisible = false;
   itemName: string;
-  constructor(private store: Store) { }
+  constructor(public store: Store) { }
 
   emitRotationValue(value: number, direction: RotationDirection): void {
-    //todo
     this.rotationValue = value;
     this.rotationDirection = direction;
     console.log(`Rotation value: ${value} --- Rotation direction: ${direction}`);
   }
 
   emitShiftValue(shiftAction: ShiftAction) {
-    //todo
     this.shiftAction = shiftAction;
     console.log(`Shift value: ${JSON.stringify(shiftAction)} `);
   }
-
+    
   showSysquePopup(event: any) {
+    console.log(event);
+    
     this.itemName = event.itemData.itemName;
-    console.log(this.itemName);
     let sysquePopupConfig = new SysquePopupConfig();
-
-    let dialog = createDialog(sysquePopupConfig, this.itemName);
-    if (dialog === null) {
-      return;
-    }
-    this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+    let dialog = createDialog(sysquePopupConfig, event.itemData.itemName);
+    this.store.dispatch(sendPopupRoutingAction({ route: event.itemData.itemName, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
   }
 }

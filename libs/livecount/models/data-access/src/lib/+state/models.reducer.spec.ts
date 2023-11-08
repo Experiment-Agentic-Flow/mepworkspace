@@ -4,7 +4,7 @@ import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
 describe('Models Reducer', () => {
   let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
-  const models = <any>[ { id: '123', name: 'model', estimateId: 'estimateId' } ]
+  const models = <any>[{ id: '123', name: 'model', estimateId: 'estimateId' }];
 
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
@@ -93,11 +93,40 @@ describe('Models Reducer', () => {
 
     it('should set modelsList', () => {
       const state = { modelsList: [] };
-      const model = <any>[ { id: '123', name: 'model' } ]
+      const model = <any>[{ id: '123', name: 'model' }];
       const action = ModelsActions.addModelSuccess({ model });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsList.length).toBe(1);
+    });
+
+    it('should remove deleted model from modelsList', () => {
+      const state = { modelsList: models };
+      const action = ModelsActions.deleteModelSuccess({ modelId: models[0].id });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsList.length).toBe(0);
+    });
+    it('should set model3DTakeoffItemsAdded as true', () => {
+      const state = { model3DTakeoffItemsAdded: false, model3DTakeoffItemsAdding: true };
+      const action = ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.model3DTakeoffItemsAdded).toBe(true);
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
+    });
+    it('should set model3DTakeoffItemsAdded as false', () => {
+      const state = { model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
+      const action = ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: false });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.model3DTakeoffItemsAdded).toBe(false);
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
+    });
+    it('should set model3DTakeoffItemsAdding as false on takeoffItem add error', () => {
+      const state = { model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
+      const action = ModelsActions.add3DModelTakeoffItemsError({ error: 'error' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.model3DTakeoffItemsAdded).toBe(false);
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
     });
   });
 });

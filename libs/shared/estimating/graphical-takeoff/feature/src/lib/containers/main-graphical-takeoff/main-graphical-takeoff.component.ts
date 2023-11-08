@@ -30,11 +30,7 @@ import {
   UngroupedAnnotation,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationSerializer,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import {
   AutoCountSearchPopupComponent,
@@ -48,12 +44,12 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   ActiveCanvasService,
   CanvasManager,
@@ -86,6 +82,7 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -101,6 +98,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
+  @ViewChild(RenameDrawingComponent) renameDrawingComponent: RenameDrawingComponent;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
   @ContentChild('actionBarTemplate') public actionBarTemplate: TemplateRef<any>;
@@ -115,7 +113,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
   drawingChanged = false;
-  isActiveTakeoff: boolean;
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
@@ -227,8 +224,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() isCanvasToolbarDisabled: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
+  @Input() disableGraphicalTakeoff = false;
 
-  activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
   public takeoffIdsToDelete: string[] = [];
@@ -306,6 +303,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
     this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
+  }
+
+  private getUnitOfMeasureForKnownLength(isMetric: boolean): UnitOfMeasure {
+    if (isMetric)
+      return {
+        id: '5786afa0abcf3357ba547074',
+        name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.meters'),
+        abbreviation: 'm',
+        isMetric: true,
+      };
+
+    return {
+      id: '57868145abcf3357ba547073',
+      name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.feet'),  
+      abbreviation: 'ft',
+      isMetric: false
+    };
   }
 
   private handleAddersAndElevations() {
@@ -403,18 +417,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.streamActiveCanvasCommand();
     this.streamActiveScale();
 
-    this.stateService.allScales$.pipe(take(1)).subscribe((data) => {
-      if (!data[0] || !data[0].drawingUoM) {
-        console.error('Failed to determine known length uom.');
-        return;
-      }
-      this.isMetric = data[0].drawingUoM.isMetric;
-      this.knownLength = {
-        ...this.knownLength,
-        uom: data[0].drawingUoM,
-      };
-    });
-
     this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
       this.layers = layers;
       this.annotationFiltersService.updateAnnotationFilterCategories(
@@ -478,13 +480,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
-
-    this.annotationsFacade.takeoffActive$?.pipe(takeUntil(this.unsubscribe)).subscribe((isActive) => {
-      setTimeout(() => {
-        this.isActiveTakeoff = isActive;
-        this.setCanRotate();
-      });
-    });
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
@@ -656,6 +651,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
+      this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
+      this.knownLength = {
+        ...this.knownLength,
+        uom: this.getUnitOfMeasureForKnownLength(this.isMetric)
+      };
     });
 
     combineLatest([this.stateService.selectedEstimate$, this.stylesFacade.jobStyles$])
@@ -775,7 +775,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
 
-    this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
     this.isIsometric = !!selectedDrawing?.scaleId && selectedDrawing.scale?.scaleType === ScaleType.NoScale;
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
@@ -789,7 +788,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
-  //Required on the template by the canvas toolbar.
   get isNoDrawing() {
     return !this.activeDrawing?.isDigitalDrawing;
   }
@@ -811,7 +809,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return this.isRenameDrawingActive && (this.showManualRenameDrawing || !this.isAutoRenameDrawingEnabled);
   }
 
-  //canvas toolbar code
   processCommand(command: CanvasCommand) {
     if (!command) {
       return;
@@ -846,6 +843,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.manualRenameCurrentDrawing) {
+      this.isRenameDrawingActive = !command.state;
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(true);
+      this.showManualRenameDrawing = true;
+
+      /* Keyboard shortcut not selecting input test as selecting manual rename from menu by clicking rename icon.
+         This is the workaround to select input text box. */
+      setTimeout(() => {
+        this.renameDrawingComponent.selectInputText();
+      }, 550);
+      return;
+    }
+
     if (command.command === COMMAND.downloadActiveDrawing) {
       this.downloadActiveDrawing();
       return;
@@ -863,7 +873,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.cancelSplit();
     }
 
-    if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView) {
+    if (command.tool?.name === AnnotationGroupType.linkedView) {
       this.linkedViewService.resetTemporaryLinkedViews();
     }
 
@@ -1154,19 +1164,26 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
         this.canvasCallback.emit(event);
+        this.annotationsFacade.resetCurrentAnnotationGroup();
         break;
-      case CANVAS_CALLBACK_NAME.getCurrentRunCallBack:
-        if (this.activeCommand) {
-          this.activeRun = event.data.currentRun;
-          const partialGroup = this.annotationSerializer.groupObjects(this.activeRun, this.selectedItemId);
-          //Dispatch an action to update the current 'Annotation' object
-          //Remove undefined properties
-          Object.keys(partialGroup).forEach((key) => (partialGroup[key] === undefined ? delete partialGroup[key] : {}));
-          this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
+      }
+      case CANVAS_CALLBACK_NAME.getCurrentRunCallBack: {
+        if (!event.data.currentRun?.length) {
+          // current run is empty when undoing last point, but not yet cancelling the run
+          this.annotationsFacade.resetCurrentAnnotationGroup();
+        } else {
+          const currentAnnotationGroup = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+            event.data.currentRun,
+            this.activeDrawing.id,
+            this.selectedEstimateId,
+            this.selectedSubJob?.id
+          );
+          this.annotationsFacade.setCurrentAnnotationGroup(currentAnnotationGroup);
         }
         break;
+      }
       case CANVAS_CALLBACK_NAME.objectsSelectedCallBack:
         let groupId = '';
         if (event.data?.targetObject?.groupId) {
@@ -1372,9 +1389,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
 
-    const partialGroup = this.annotationSerializer.groupObjects(this.quantityEventData.objects, this.selectedItemId);
-    partialGroup.totalIsoLength = quantity;
-    this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
+    const group = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+      this.quantityEventData.objects,
+      this.activeDrawing.id,
+      this.selectedEstimateId,
+      this.selectedSubJob?.id
+    );
+    group.totalIsoLength = quantity;
+    this.annotationsFacade.setCurrentAnnotationGroup(group);
     setTimeout(() => {
       // Delay to allow to update current annotation group.
       this.canvasCallbackHandler.saveAnnotationObjects(
@@ -1646,11 +1668,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   setCanRotate() {
-    this.canRotate =
-      !this.hasVisibleAnnotations &&
-      !this.annotationFiltersInUse &&
-      !this.isActiveTakeoff &&
-      !this.activeDrawing.transformMatrix;
+    this.canRotate = !this.hasVisibleAnnotations && !this.annotationFiltersInUse && !this.activeDrawing.transformMatrix;
   }
 
   //called when the dx-popup is shown
@@ -1837,7 +1855,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (event.display) {
       this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
-        if (event.object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
+        if (event.object.groupType === AnnotationGroupType.linkedView) {
           if (!event.object.linkedView?.linkedViewPartnerDrawingId) {
             return;
           }

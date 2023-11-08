@@ -32,7 +32,7 @@ describe('CoreTakeoffReducer', () => {
     populatedState.measure = {
       measureType: ItemMeasureType.Count,
       count: 10,
-      isTakeoffMeasureTypeReadOnly: false,
+      isTakeoffMeasureReadOnly: false,
       length: null,
     };
     populatedState.pricing = { price: 1, priceQuantity: 100, priceTotal: 100 };

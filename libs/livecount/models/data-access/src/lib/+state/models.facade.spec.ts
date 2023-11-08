@@ -56,6 +56,32 @@ describe('ModelsFacade', () => {
     });
   });
 
+  describe('model3DTakeoffItemsAdded$', () => {
+    it('should fetch the model3DTakeoffItemsAdded from state', () => {
+      const expectedModelstatus = true;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DTakeoffItemsAdded, expectedModelstatus);
+      const subject = TestBed.inject(ModelsFacade);
+      let actualModelstatus;
+      subject.model3DTakeoffItemsAdded$.subscribe((status) => (actualModelstatus = status));
+
+      expect(actualModelstatus).toEqual(expectedModelstatus);
+    });
+  });
+
+  describe('model3DTakeoffItemsAdding$', () => {
+    it('should fetch the model3DTakeoffItemsAdding from state', () => {
+      const expectedModelstatus = true;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DTakeoffItemsAdding, expectedModelstatus);
+      const subject = TestBed.inject(ModelsFacade);
+      let actualModelstatus;
+      subject.model3DTakeoffItemsAdding$.subscribe((status) => (actualModelstatus = status));
+
+      expect(actualModelstatus).toEqual(expectedModelstatus);
+    });
+  });
+
   describe('loadModels', () => {
     it('should dispatch a loadModels action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -142,6 +168,28 @@ describe('ModelsFacade', () => {
       subject.clearSelectedModel();
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(ModelsAction.clearSelectedModel());
+    });
+  });
+
+  describe('deleteModel', () => {
+    it('should dispatch a deleteModel action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      let model: Model3D = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+        connectFileId: '1',
+      };
+      subject.deleteModel(model);
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.deleteModel({ model }));
     });
   });
 });

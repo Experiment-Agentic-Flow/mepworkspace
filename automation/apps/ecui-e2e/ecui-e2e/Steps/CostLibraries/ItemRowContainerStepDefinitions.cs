@@ -94,13 +94,13 @@ namespace ecui_e2e.Steps.CostLibraries
     [When(@"the admin hits the tab key")]
     public void WhenTheAdminHitsTheTabKey()
     {
-      _actionsHelper.HitTabKey();
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
 
     [Then(@"""([^""]*)"" notification should appear on the snackbar")]
     public void ThenNotificationShouldAppearOnTheSnackbar(string notification)
     {
-      if(_scenarioContext.ScenarioInfo.Title == "Delete a cost library item")
+      if (_scenarioContext.ScenarioInfo.Title == "Delete a cost library item")
       {
         string modifiedNotification = notification.Insert(5, $"\"{_item.Code}\" ");
         Assert.Equal(modifiedNotification, _snackbarPage.GetSnackbarText());

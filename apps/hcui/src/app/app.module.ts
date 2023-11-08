@@ -86,6 +86,10 @@ import {
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import {
+  HcuiSplitPrimaryDrawingFeatureModule,
+  PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
+} from '@hcworkspace/hcui/split-primary-drawing/feature';
+import {
   HcuiSummaryDataAccessModule,
   StateService as SummaryStateServiceInterface,
 } from '@hcworkspace/hcui/summary/data-access';
@@ -131,7 +135,10 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
-import { ContractorIntegrationConfig, SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
+import {
+  ContractorIntegrationConfig,
+  SharedContentDistributorManagementDataAccessModule,
+} from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   StateService as DistributorManagementFeatureStateServiceInterface,
   SharedContentDistributorManagementFeatureModule,
@@ -268,9 +275,10 @@ import { closeoutConfig } from './module-configs/closeout.config';
 import { contactsConfig } from './module-configs/contacts.config';
 import { contentDataConfig } from './module-configs/content-data.config';
 import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
+import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
+import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
-import { contractorIntegrationConfig }  from './module-configs/contractor-integration.config';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
@@ -330,6 +338,7 @@ import { FavoriteListsFeatureStateService } from './module-services/favorite-lis
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na-state.service';
 import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
+import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
 import { HvacTakeoffStateService } from './module-services/hvac-takeoff-state.service';
 import { ItemManagerDataAccessStateService } from './module-services/item-manager-data-access-state.service';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
@@ -458,6 +467,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     {
       provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
+    },
+    {
+      provide: HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
+      useExisting: HcuiSplitPrimaryDrawingFeatureStateService,
     },
     {
       provide: SharedAutocountFeatureStateServiceInterface,
@@ -623,7 +636,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
-    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig, contractorIntegrationConfig),
+    SharedContentDistributorManagementDataAccessModule.forRoot(
+      distributorManagementConfig,
+      contractorIntegrationConfig
+    ),
     SharedLegacyUiModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
@@ -657,6 +673,8 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig),
+    HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
+    HcuiSplitPrimaryDrawingFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

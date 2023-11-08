@@ -6,7 +6,11 @@ import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
-import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-model-grid',
@@ -18,39 +22,53 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   gridOptions: MEPGridOptions;
   selectAll = false;
-  models:  Model3D[];
-  private readonly uploadButtonId = 'new-model-list-upload-button';
+  models: Model3D[];
   private readonly addModelsButtonId = 'add-models-button';
-  uploadButtonElement: HTMLElement;
+  private readonly deleteModelsButtonId = 'delete-models-button';
   isAddModelsModalVisible = false;
-  
+  disableDeleteModelsButton$ = new BehaviorSubject(true);
+  private unsubscribe$ = new Subject();
+  isSpinnerVisible$: Observable<boolean> = of(false);
   constructor(
     private newModelListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
     private modelsFacade: ModelsFacade,
-    private router: Router
+    private router: Router,
+    private dialogService: MepDialogService,
+    private toastService: MepToastService
   ) {
     this.configureGridOptions();
   }
 
   ngOnInit(): void {
+    this.isSpinnerVisible$ = this.modelsFacade.model3DTakeoffItemsAdding$;
     this.modelsFacade.models$.subscribe((models) => {
       this.models = models.map((model) => {
         model = { ...model };
         return model;
       });
-      this.gridOptions.dataSource  = this.models;
+      this.gridOptions.dataSource = this.models;
     });
+    this.modelsFacade.model3DTakeoffItemsAdded$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((model3DTakeoffItemsAdded) => model3DTakeoffItemsAdded !== undefined)
+      )
+      .subscribe((model3DTakeoffItemsAdded) => {
+        model3DTakeoffItemsAdded
+          ? this.toastService.success(
+              this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsCompleted`)
+            )
+          : this.toastService.error(
+              this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsFailed`)
+            );
+      });
   }
 
-  ngAfterViewInit(): void {
-    // we can only reference the upload button after mep-grid has registered
-    // its toolbar buttons in the AfterViewInit hook (see HON-22687)
-    setTimeout(() => {
-      this.uploadButtonElement = document.getElementById(this.uploadButtonId);
-    });
+  ngAfterViewInit(): void {}
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
-
   private configureGridOptions() {
     this.gridOptions = this.newModelListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
@@ -63,27 +81,40 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
-    this.gridOptions.stateStoring.type = 'localStorage';
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: '',//to add the respective img
+      imageSrc: '', //to add the respective img
       title: this.translocoService.translate(`${featureScopeName}.noModelList.title`),
       message: this.translocoService.translate(`${featureScopeName}.noModelList.message`),
       showOnlyOnInitialLoad: false,
     };
+    this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
+    this.gridOptions.selection.contextMenuItems = [
+      {
+        text: this.translocoService.translate(`${featureScopeName}.newModelList.selectContextMenu.all`),
+        menuType: 'all',
+      },
+    ];
+    this.gridOptions.selection.menuItemClick = (e) => this.onMenuItemClick(e);
+    this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
 
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultDeleteToolbarItem,
+        id: this.deleteModelsButtonId,
+        disableItem$: this.disableDeleteModelsButton$,
+        tooltipText: this.translocoService.translate(`${featureScopeName}.newModelList.delete`),
+        itemClicked: (_) => this.deleteModels(),
+      },
+      {
         ...defaultCreateToolbarItem,
         id: this.addModelsButtonId,
         text: this.translocoService.translate(`${featureScopeName}.newModelList.addModels`),
         itemClicked: () => this.toggleAddModelModal(),
-      },  
+      },
     ];
 
-    this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
-    this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
   }
@@ -97,8 +128,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     let updatedModel = event.oldData;
     if (updatePropertyName === 'name') {
       updatedModel.name = event.newData[updatePropertyName];
-    }
-    else if(updatePropertyName === 'status'){
+    } else if (updatePropertyName === 'status') {
       updatedModel.status = event.newData[updatePropertyName];
     }
     this.modelsFacade.updateModel(updatedModel);
@@ -114,8 +144,9 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
       grid.deselectAll();
     }
   }
+
   //Emits when a checkbox on a row is checked/unchecked
-  onRowSelectionChanged({ selectedRowKeys, component, selectedRowsData }: any) {
+  onRowSelectionChanged({ selectedRowKeys, component }: any) {
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
     } else if (selectedRowKeys.length === 0) {
@@ -123,6 +154,9 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
     }
+
+    this.disableDeleteModelsButton$.next(this.selectAll === false);
+
     // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
       ...this.gridOptions,
@@ -132,11 +166,44 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
       },
     };
   }
+
+  //Emits when a context menu item next to the header checkbox is selected
+  onMenuItemClick({ itemData: { menuType } }: any): void {
+    if (this.mepGrid === undefined || this.mepGrid.dxGrid === undefined) {
+      return;
+    }
+
+    const grid = this.mepGrid.dxGrid.instance;
+    switch (menuType) {
+      case 'all': {
+        this.selectAll = true;
+        grid.selectAll();
+        break;
+      }
+    }
+    //Doing this just to kick off the change detection.
+    this.gridOptions = { ...this.gridOptions, selection: { ...this.gridOptions.selection, selectAll: this.selectAll } };
+  }
+
   onCellClick(e: any) {
     if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
       const model: Model3D = e.data;
       this.modelsFacade.selectedModel(model.connectFileId);
       this.router.navigate(['/quantity-takeoff/' + model.connectFileId]);
     }
+  }
+
+  deleteModels() {
+    const selectedModels = this.mepGrid.dxGrid?.instance?.getSelectedRowsData() as Model3D[];
+    const deleteDialog = this.dialogService.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        selectedModels.forEach((selectedModel) => {
+          this.modelsFacade.deleteModel(selectedModel);
+        });
+        this.mepGrid.dxGrid?.instance?.deselectAll();
+      }
+    });
   }
 }

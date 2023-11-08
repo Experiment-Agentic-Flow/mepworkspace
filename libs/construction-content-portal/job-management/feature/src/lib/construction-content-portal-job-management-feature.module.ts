@@ -23,7 +23,7 @@ import {
   DxDropDownButtonModule,
   DxRadioGroupModule
 } from 'devextreme-angular';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 import { JobManagementSummaryGridComponent } from './components/job-management-summary-grid/job-management-summary-grid.component';
 import { JobImportComponent } from './components/job-import/job-import.component';
@@ -174,7 +174,7 @@ export const jobManagementFeatureRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

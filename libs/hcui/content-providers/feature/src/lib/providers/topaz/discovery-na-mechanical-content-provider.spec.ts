@@ -12,6 +12,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryNAMechanicalContentProvider } from './discovery-na-mechanical-content-provider';
+import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 
 describe('Discovery NA Mechanical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
@@ -70,6 +71,9 @@ describe('Discovery NA Mechanical Content Provider', () => {
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
         (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
+
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
@@ -105,9 +109,9 @@ describe('Discovery NA Mechanical Content Provider', () => {
           measureType: measureType.measureTypeEnum,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnitMeasure: '',
           size: 'size-1',
           unitPrice: 1000,
+          itemProps: { componentProp: 'value' }
         });
       });
     });

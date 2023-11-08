@@ -176,38 +176,6 @@ describe('ItemManagerComponent', () => {
     });
   });
 
-  describe('isItemListActive', () => {
-    it('should set mep-toolbar items using active component toolbarItems', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
-      component.isItemListActive = true;
-
-      fixture.detectChanges();
-
-      const toolbarMock = fixture.debugElement
-        .query(By.directive(MepToolBarComponentMock))
-        .injector.get(MepToolBarComponentMock);
-      expect(toolbarMock.toolbarItems).toEqual([{ id: '123456' }]);
-    });
-  });
-
-  describe('isFavoritesActive', () => {
-    it('should set mep-toolbar items using active component toolbarItems', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
-      component.isFavoritesActive = true;
-
-      fixture.detectChanges();
-
-      const toolbarMock = fixture.debugElement
-        .query(By.directive(MepToolBarComponentMock))
-        .injector.get(MepToolBarComponentMock);
-      expect(toolbarMock.toolbarItems).toEqual([{ id: '123456' }]);
-    });
-  });
-
   describe('Add New Button', () => {
     it('should be hidden when the active area is Item Lists', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
@@ -244,25 +212,6 @@ describe('ItemManagerComponent', () => {
 
       const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
       expect(addNewDropDown).toBeNull();
-    });
-
-    it('should call addItem on the active component when clicked and the active area is Favorite Lists', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{
-        clearSelectedItem() {},
-        addItem: jasmine.createSpy('addItem'),
-        toolbarItems: [{ id: '123456' }],
-      };
-      component.isFavoritesActive = true;
-
-      fixture.detectChanges();
-
-      const actionToolBar = fixture.debugElement.query(By.css('#actionToolBar'));
-      actionToolBar.triggerEventHandler('actionItemClicked', 'create');
-      expect(component.activeComponent.addItem).toHaveBeenCalled();
     });
 
     it('should call addItem on the active component with the list option "folder"', fakeAsync(() => {
@@ -437,48 +386,5 @@ describe('ItemManagerComponent', () => {
       expect(itemManagerFacadeStub.setSelectedItem).not.toHaveBeenCalled();
       expect(component.activeComponent.clearSelectedItem).not.toHaveBeenCalled();
     }));
-  });
-
-  describe('onActionItemClicked()', () => {
-    it('should call addNewClicked() if action is create', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const addSpy = spyOn(component, 'addNewClicked');
-
-      component.onActionItemClicked('create');
-
-      expect(addSpy).toHaveBeenCalled();
-    });
-
-    it('should call editButtonClick() if action is edit', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const editSpy = spyOn(component, 'editButtonClick');
-
-      component.onActionItemClicked('edit');
-
-      expect(editSpy).toHaveBeenCalled();
-    });
-
-    it('should call deleteButtonClick() if action is delete', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const deleteSpy = spyOn(component, 'deleteButtonClick');
-
-      component.onActionItemClicked('delete');
-
-      expect(deleteSpy).toHaveBeenCalled();
-    });
-
-    it('should call importFiles in the active component  if action is importList', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{ importFiles() {} };
-      const importSpy = spyOn(component.activeComponent, 'importFiles');
-
-      component.onActionItemClicked('importList');
-
-      expect(importSpy).toHaveBeenCalled();
-    });
   });
 });
