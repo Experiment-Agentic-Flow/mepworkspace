@@ -62,4 +62,14 @@ describe('models selectors', () => {
     const results = ModelsQuery.getSelectedConnectFileId(storeState);
     expect(results).toBe('connectFileId');
   });
+  it('getModel3DTakeoffItemsAdded() should return the model3DTakeoffItemsAdded', () => {
+    modelsState.model3DTakeoffItemsAdded = true;
+    const results = ModelsQuery.getModel3DTakeoffItemsAdded(storeState);
+    expect(results).toBe(true);
+  });
+  it('getModel3DTakeoffItemsAdding() should return the model3DTakeoffItemsAdding', () => {
+    modelsState.model3DTakeoffItemsAdding = true;
+    const results = ModelsQuery.getModel3DTakeoffItemsAdding(storeState);
+    expect(results).toBe(true);
+  });
 });

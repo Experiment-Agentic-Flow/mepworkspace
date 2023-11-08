@@ -33,23 +33,14 @@ export class DrawingTabComponent {
   drawingFilesAndFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
   currentFilteredDrawingsWithScale$ = combineLatest([
     this.drawingsFacade.currentDrawings$,
-    this.drawingsFacade.allScales$,
     this.drawingsFacade.drawingsListFilterText$,
   ]).pipe(
-    map(([currentDrawings, oldScales, drawingsListFilterText]) => {
-      const currentDrawingsWithScales = currentDrawings.map((drawing) => {
-        if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
-          const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
-          return { ...drawing, scale: oldScale };
-        }
-        return drawing;
-      });
-
+    map(([currentDrawings, drawingsListFilterText]) => {
       if (!drawingsListFilterText) {
-        return currentDrawingsWithScales;
+        return currentDrawings;
       }
 
-      return currentDrawingsWithScales.filter((drawing) =>
+      return currentDrawings.filter((drawing) =>
         drawing.name.toLowerCase().includes(drawingsListFilterText.toLowerCase())
       );
     })

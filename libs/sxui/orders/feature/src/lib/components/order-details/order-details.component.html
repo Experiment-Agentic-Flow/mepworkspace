@@ -2,7 +2,6 @@
   <mat-tab-group mat-align-tabs="left" [(selectedIndex)]="selectedTab">
     <mat-tab>
       <ng-template mat-tab-label>
-        <mat-icon class="tab-icon" svgIcon="order-details"></mat-icon>
         {{ isQuote ? t('quoteDetailsTab') : t('orderDetailsTab') }}
       </ng-template>
       <div class="order-details margin-top-10">
@@ -245,7 +244,6 @@
 
     <mat-tab>
       <ng-template mat-tab-label>
-        <mat-icon class="tab-icon" svgIcon="delivery-details"></mat-icon>
         {{t('deliveryDetailsTab')}}
       </ng-template>
 
@@ -276,7 +274,7 @@
                   applyValueMode="useButtons"
                   cancelButtonText="{{ t('cancel') }}"
                   [showClearButton]="true"
-                  class="height"
+                  class="height custom-border-theme"
                 >
                 </dx-date-box>
 
@@ -305,7 +303,9 @@
                   id="deliveryMethod"
                   [inputAttr]="{id: 'inputDeliveryMethod'}"
                   name="deliveryMethod"
-                  [dataSource] = "deliveryMethods">
+                  [dataSource] = "deliveryMethods"
+                  placeholder="{{ t('deliveryPlaceholder') }}"
+                  class="custom-border-theme">
 
                   <div *dxTemplate="let data of 'item'">
                     <div class="delivery-method-item" [attr.data-test-assign-delivery-select-item]="data">{{data}}</div>

@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
-import { layersFeatureScopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-create-edit-layer-template',
@@ -93,7 +93,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     const industries = Object.keys(IndustryType).map((key) => {
       return {
         key: key,
-        value: this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.${key.toLowerCase()}`),
+        value: this.transloco.translate(`${featureScopeName}.layerTemplates.${key.toLowerCase()}`),
       };
     });
 
@@ -162,7 +162,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         const createLayer: LayerNodeToCreate = {
           nodeName:
             layer.layerName ||
-            `${this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.layer`)} ${index + 1}`,
+            `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
         return createLayer;
@@ -181,7 +181,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         const changedLayer: LayerNodeChange = {
           nodeName:
             layer.layerName ||
-            `${this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.layer`)} ${index + 1}`,
+            `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
 

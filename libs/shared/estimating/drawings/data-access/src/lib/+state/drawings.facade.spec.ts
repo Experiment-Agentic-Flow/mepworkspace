@@ -29,7 +29,6 @@ import {
   GetDrawingOverlays,
   GetDrawingsWithAnnotations,
   LoadDrawings,
-  LoadDrawingScales,
   NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
@@ -44,10 +43,8 @@ import {
   SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
-  SelectDrawingScale,
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
-  SetCalibratedDrawingScale,
   SetCurrentDrawingsSelection,
   SetDrawingsListFilterText,
   SortDrawings,
@@ -155,36 +152,6 @@ describe('DrawingsFacade', () => {
       const emits = [];
       subject.allDrawings$.subscribe((drawings) => emits.push(drawings));
       expect(emits[0]).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
-    });
-  });
-
-  describe('allScales$', () => {
-    it('should provide all scales for the estimate', () => {
-      const calculatedScale = {
-        identifier: {},
-        screenLength: 0,
-        drawingLength: 0,
-        screenUoM: { id: '', name: '', abbreviation: '', isMetric: true },
-        drawingUoM: { id: '', name: '', abbreviation: '', isMetric: true },
-        name: '',
-        id: '',
-        drawingId: 'drawing-id',
-        order: 0,
-        scaleType: 1,
-      };
-      const scalelist: Scale[] = new Array<Scale>();
-
-      scalelist.push(calculatedScale);
-
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
-      store.overrideSelector(drawingsQuery.getLoadedScales, scalelist);
-      store.overrideSelector(drawingsQuery.getSelectedId, 'drawing-id');
-
-      const subject = TestBed.inject(DrawingsFacade);
-      const emits = [];
-      subject.allScales$.subscribe((scales) => emits.push(scales));
-      expect(emits[0]).toEqual(<Scale[]>scalelist);
     });
   });
 
@@ -466,18 +433,6 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('loadAllScales', () => {
-    it('should dispatch a LoadDrawingScales action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.loadAllScales();
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawingScales());
-    });
-  });
-
   describe('selectDrawing', () => {
     it('should dispatch a SelectDrawing action', () => {
       const mockStore = TestBed.inject(Store);
@@ -556,18 +511,6 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('selectDrawingScale', () => {
-    it('should dispatch a SelectDrawingScale action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.selectDrawingScale('scale-id');
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawingScale('scale-id'));
-    });
-  });
-
   describe('swapDrawings', () => {
     it('should dispatch a swapDrawings action', () => {
       const mockStore = TestBed.inject(Store);
@@ -579,18 +522,6 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         new SwapDrawings('orig_1234', 'rev_5647', 'orig_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
       );
-    });
-  });
-
-  describe('setCalibratedDrawingScale', () => {
-    it('should dispatch a SetCalibratedDrawingScale action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.setCalibratedDrawingScale(<Scale>{ id: 'scale-id' });
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCalibratedDrawingScale(<Scale>{ id: 'scale-id' }));
     });
   });
 

@@ -94,7 +94,9 @@
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",
     "save": "Enregistrer",
     "create": "Créer",
-    "duplicateSuccess": "Offre dupliquée avec succès"
+    "duplicateSuccess": "Offre dupliquée avec succès",
+    "doNotCopy":"– Ne copiez pas l'offre –",
+    "createFromEstimate":"Copie d'une offre"
   },
   "status": {
     "draft": "En traitement",

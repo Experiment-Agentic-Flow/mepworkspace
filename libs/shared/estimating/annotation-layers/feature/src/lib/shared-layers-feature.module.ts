@@ -21,7 +21,7 @@ import { LayerSelectorComponent } from './components/layer-selector/layer-select
 import { LayerTemplatesComponent } from './components/layer-templates/layer-templates.component';
 import { ManageAnnotationLayerComponent } from './components/manage-annotation-layer/manage-annotation-layer.component';
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
-import { layersFeatureScopeName, overrideTranslations, scopeLoader } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -61,16 +61,9 @@ import { layersFeatureScopeName, overrideTranslations, scopeLoader } from './tra
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: layersFeatureScopeName,
-        loader: scopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
 })
-export class SharedLayersFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedLayersFeatureModule {}

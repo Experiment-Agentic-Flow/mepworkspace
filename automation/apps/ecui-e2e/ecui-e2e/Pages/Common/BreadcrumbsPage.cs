@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,12 +9,17 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
-    private By _byBreadcrumbCLName = By.Id("bcrumb1");
-    private By _byBreadcrumb0 = By.Id("bcrumb0");
+    #region // By Locators
 
-    private IWebElement _breadcrumbCLName => WebDriver.FindElement(_byBreadcrumbCLName);
-    private IWebElement _breadcrumb0 => WebDriver.FindElement(_byBreadcrumb0);
-    public string GetTextFrom1stBreadcrumb() => ActionsHelper.ReturnText(_breadcrumbCLName, _byBreadcrumbCLName);
-    public void ClickBreadcrumbAt0thPosition() => _breadcrumb0.Click();
+    private By _byBreadcrumb0 = By.Id("bcrumb0");
+    private By _byBreadcrumbCLName = By.Id("bcrumb1");
+    #endregion // By Locators
+
+    #region // Methods
+
+    public void ClickBreadcrumbAt0thPosition() => ActionsHelper.Click(_byBreadcrumb0);
+
+    public string GetTextFrom1stBreadcrumb() => ActionsHelper.ReturnText(_byBreadcrumbCLName);
+    #endregion // Methods
   }
 }

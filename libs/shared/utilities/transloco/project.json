@@ -1,0 +1,30 @@
+{
+  "name": "shared-utilities-transloco",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/utilities/transloco/src",
+  "prefix": "hcworkspace",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/utilities/transloco/**/*.ts", "libs/shared/utilities/transloco/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/utilities/transloco/src/test.ts",
+        "tsConfig": "libs/shared/utilities/transloco/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/utilities/transloco/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-transloco"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}
