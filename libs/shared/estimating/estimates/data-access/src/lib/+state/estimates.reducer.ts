@@ -167,7 +167,11 @@ const estimatesReducer = createReducer(
     };
 
     const estimateList = [...state.estimateList];
-    estimateList[targetEstimateIndex] = updatedEstimate;
+    if (action.removeFromActiveEstimates) {
+      estimateList.splice(targetEstimateIndex, 1);
+    } else {
+      estimateList[targetEstimateIndex] = updatedEstimate;
+    }
 
     const pendingUpdate = state.pendingUpdate?.estimateId === action.estimate.id ? null : state.pendingUpdate;
 
