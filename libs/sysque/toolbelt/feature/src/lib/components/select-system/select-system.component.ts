@@ -25,7 +25,6 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.systemInfo$ = this.store.select(selectSystemInfo);   
     this.isManageMode$ = this.store.select(selectManageMode);
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "490px" : "323px";
