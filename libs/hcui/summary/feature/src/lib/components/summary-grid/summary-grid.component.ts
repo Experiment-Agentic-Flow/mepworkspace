@@ -703,6 +703,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       budget: item.priceTotal,
       identifier: item.itemId,
       source: undefined,
+      componentInstanceIds: [...item.id],
     };
     switch (item.catalog) {
       case Catalog.Custom:
@@ -711,6 +712,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         break;
       case Catalog.BuildingData:
         pricingItem.source = IdentifierSource.BUILDINGDATA;
+        break;
+      case Catalog.UpcCode:
+        pricingItem.source = IdentifierSource.UPCCODE;
         break;
       default:
         pricingItem.source = IdentifierSource.TOPAZID;

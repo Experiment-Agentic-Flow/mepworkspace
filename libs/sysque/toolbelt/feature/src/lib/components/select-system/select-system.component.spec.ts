@@ -49,12 +49,14 @@ describe('SelectSystemComponent', () => {
   });
 
   it('should set default values for component properties', () => {
+    jest.spyOn(store, 'select').mockReturnValue(of(false));
+    component.ngOnInit();
     expect(component.disabled).toBe(false);
     expect(component.key).toBe('name');
     expect(component.showClearButton).toBe(true);
     expect(component.placeholder).toBe('System');
-    expect(component.width).toBe('350px');
-    expect(component.height).toBe('32px');
+    expect(component.width).toBe('323px');
+    expect(component.height).toBe('30px');
     expect(component.className).toBe('select-system-box');
   });
   
@@ -62,6 +64,12 @@ describe('SelectSystemComponent', () => {
     const spy = jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged('test');
     expect(spy).toHaveBeenCalledWith('test');
+  });
+
+  it('should unsubscribe from isManageMode$ when component is destroyed', () => {
+    const spy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
+    component.ngOnDestroy();
+    expect(spy).toHaveBeenCalled();
   });
 
 });

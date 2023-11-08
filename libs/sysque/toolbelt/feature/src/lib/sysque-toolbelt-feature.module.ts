@@ -44,6 +44,11 @@ import { FittingTreeViewComponent } from './components/add-fitting-tab/fitting-t
 import { AddFittingBtnComponent } from './components/add-fitting-btn/add-fitting-btn.component';
 import { PopupRoutingComponent } from './popup-routing/popup-routing.component';
 import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.component';
+import { AddFittingPopupComponent } from './components/add-fitting-popup/add-fitting-popup.component';
+import { ManageBtnComponent } from './components/manage-btn/manage-btn.component';
+import { SelectCategoryComponent } from './components/select-category/select-category.component';
+import { ContextMenuComponent } from './components/context-menu/context-menu.component';
+import { NoAccessComponent } from './components/no-access/no-access.component';
 
 
 @NgModule({
@@ -92,7 +97,12 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
     FittingTreeViewComponent,
     AddFittingBtnComponent,
     PopupRoutingComponent,
-    ApplyIdComponent
+    ApplyIdComponent,
+    AddFittingPopupComponent,
+    ManageBtnComponent,
+    SelectCategoryComponent,
+    ContextMenuComponent,
+    NoAccessComponent,
   ],
   exports: [
     ShiftSegmentComponent,
@@ -116,7 +126,11 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
     FittingTreeViewComponent,
     AddFittingBtnComponent,
     PopupRoutingComponent,
-    ApplyIdComponent
+    ApplyIdComponent,
+    AddFittingPopupComponent,
+    ManageBtnComponent,
+    SelectCategoryComponent,
+    NoAccessComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

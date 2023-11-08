@@ -86,6 +86,10 @@ import {
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import {
+  HcuiSplitPrimaryDrawingFeatureModule,
+  PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
+} from '@hcworkspace/hcui/split-primary-drawing/feature';
+import {
   HcuiSummaryDataAccessModule,
   StateService as SummaryStateServiceInterface,
 } from '@hcworkspace/hcui/summary/data-access';
@@ -272,6 +276,7 @@ import { contactsConfig } from './module-configs/contacts.config';
 import { contentDataConfig } from './module-configs/content-data.config';
 import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
+import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
@@ -333,6 +338,7 @@ import { FavoriteListsFeatureStateService } from './module-services/favorite-lis
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na-state.service';
 import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
+import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
 import { HvacTakeoffStateService } from './module-services/hvac-takeoff-state.service';
 import { ItemManagerDataAccessStateService } from './module-services/item-manager-data-access-state.service';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
@@ -376,7 +382,6 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
-import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -462,6 +467,10 @@ import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator
     {
       provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
+    },
+    {
+      provide: HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
+      useExisting: HcuiSplitPrimaryDrawingFeatureStateService,
     },
     {
       provide: SharedAutocountFeatureStateServiceInterface,
@@ -664,7 +673,8 @@ import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig),
-    HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig)
+    HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
+    HcuiSplitPrimaryDrawingFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

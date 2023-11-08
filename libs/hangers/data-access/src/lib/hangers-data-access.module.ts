@@ -14,7 +14,6 @@ import { DistributionComponent } from './components/distribution/distribution.co
 import { SelectionComponent } from './components/selection/selection.component';
 import { OptionsComponent } from './components/options/options.component';
 import { HangersShellComponent } from './components/hangers-shell/hangers-shell.component';
-import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
 import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 import { DistributionServiceClientModule } from './distribution-service-client.module';
 import { HangerURLProvider } from './services/hangers-url-provider';
@@ -31,7 +30,6 @@ import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
   imports: [
     CommonModule,
     HttpClientModule,
-    TeklamepSharedButtonModule,
     EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects, HangersApplyModelEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
     DistributionServiceClientModule.forRoot(HangerURLProvider),

@@ -90,12 +90,6 @@ describe('SharedAnnotationStateService', () => {
     expect(service.selectDrawing('1')).toBeUndefined();
   });
 
-  it('loadAllScales should do nothing', () => {
-    const service = TestBed.inject(SharedAnnotationStateService);
-
-    expect(service.loadAllScales()).toBeUndefined();
-  });
-
   it('saveCalibratedDrawingScale should do nothing', () => {
     const service = TestBed.inject(SharedAnnotationStateService);
 
