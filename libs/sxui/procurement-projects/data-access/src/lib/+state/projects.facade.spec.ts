@@ -596,7 +596,7 @@ describe('ProjectsFacade', () => {
   });
 
   describe('isLoadBomsFailure$', () => {
-    it('should capture add new bom lines failure action', () => {
+    it('should capture add load boms failure action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
       subject.isLoadBomsFailure$.subscribe((failure) => emits.push(failure));
