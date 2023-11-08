@@ -1,57 +1,104 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { PriceFileStatus } from '@hcworkspace/sxui/price-file-processing/model';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { PriceFileProcessingStatusCellTemplateComponent } from './price-file-processing-status-cell-template.component';
-import { Directive, Input } from '@angular/core';
 
 describe('PriceFileProcessingStatusCellTemplateComponent', () => {
   let component: PriceFileProcessingStatusCellTemplateComponent;
   let fixture: ComponentFixture<PriceFileProcessingStatusCellTemplateComponent>;
-  const columnMockData = [
-    {
-      value: 'Failed',
-      percentage: 0,
-      expectedClass: 'price-file-processing-failed',
-    },
-    {
-      value: 'Completed',
-      percentage: 50,
-      expectedClass: 'price-file-processing-warning',
-    },
-    {
-      value: 'Completed',
-      percentage: 100,
-      expectedClass: 'price-file-processing-completed',
-    }
-  ];
 
-  @Directive({
-    selector: '[dxTemplate]',
-  })
-  class DxTemplateStubDirective {
-    @Input() dxTemplateOf: any;
-  }
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() {},
+  };
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [PriceFileProcessingStatusCellTemplateComponent],
+        providers: [
+          {
+            provide: TranslocoLocaleService,
+            useFactory: () => translocoLocaleServiceStub,
+          },
+        ],
+      }).compileComponents();
+      fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
+      component = fixture.componentInstance;
+    })
+  );
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [PriceFileProcessingStatusCellTemplateComponent, DxTemplateStubDirective],
-    }).compileComponents();
+  describe('getTranslation', () => {
+    const cases = [
+      {
+        status: PriceFileStatus.Completed,
+        expectedTranslationKey: 'completed',
+      },
+      {
+        status: PriceFileStatus.Failed,
+        expectedTranslationKey: 'failed',
+      },
+    ];
 
-    fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    cases.forEach((testData) => {
+      it(`should display the correct translation key for status ${testData.status}`, () => {
+        const result = component.getTranslation(testData.status);
+
+        expect(result).toEqual(testData.expectedTranslationKey);
+      });
+    });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('getBackgroundColor', () => {
+    const cases = [
+      {
+        status: PriceFileStatus.Completed,
+        expectedBackgroundColor: '#006638',
+        processedPercentage: 100
+      },
+      {
+        status: PriceFileStatus.Failed,
+        expectedBackgroundColor: '#DA212C',
+        processedPercentage: 0
+      },
+      {
+        status: PriceFileStatus.Completed,
+        expectedBackgroundColor: '#FBAD26',
+        processedPercentage: 99
+      },
+    ];
+
+    cases.forEach((testData) => {
+      it(`should display the correct background color for status ${testData.status}`, () => {
+        const result = component.getBackgroundColor(testData.status, testData.processedPercentage);
+
+        expect(result).toEqual(testData.expectedBackgroundColor);
+      });
+    });
   });
 
-  describe('getStatusColorClass', () => {
-    columnMockData.forEach((testData) => {
-      it(`should get the class for value : ${testData.value}`, () => {
-        const fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'getStatusColorClass').and.callThrough();
-        const result = component.getStatusColorClass(testData.value, testData.percentage);
-        expect(result).toEqual(testData.expectedClass);
+  describe('getTextColor', () => {
+    const cases = [
+      {
+        status: PriceFileStatus.Completed,
+        expectedColor: '#FFFFFF',
+        processedPercentage: 100
+      },
+      {
+        status: PriceFileStatus.Failed,
+        expectedColor: '#FFFFFF',
+        processedPercentage: 0
+      },
+      {
+        status: PriceFileStatus.Completed,
+        expectedColor: '#252A2E',
+        processedPercentage: 99
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should display the correct color for status ${testData.status}`, () => {
+        const result = component.getTextColor(testData.status, testData.processedPercentage);
+
+        expect(result).toEqual(testData.expectedColor);
       });
     });
   });

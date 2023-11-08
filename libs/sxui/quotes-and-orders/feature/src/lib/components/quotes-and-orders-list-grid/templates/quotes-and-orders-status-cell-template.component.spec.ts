@@ -1,59 +1,114 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { QuotesAndOrdersStatus } from '@hcworkspace/sxui/quotes-and-orders/model';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { QuotesAndOrdersStatusCellTemplateComponent } from './quotes-and-orders-status-cell-template.component';
-import { Directive, Input } from '@angular/core';
 
 describe('QuotesAndOrdersStatusCellTemplateComponent', () => {
   let component: QuotesAndOrdersStatusCellTemplateComponent;
   let fixture: ComponentFixture<QuotesAndOrdersStatusCellTemplateComponent>;
 
-  @Directive({
-    selector: '[dxTemplate]',
-  })
-  class DxTemplateStubDirective {
-    @Input() dxTemplateOf: any;
-  }
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() {},
+  };
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [QuotesAndOrdersStatusCellTemplateComponent],
+        providers: [
+          {
+            provide: TranslocoLocaleService,
+            useFactory: () => translocoLocaleServiceStub,
+          },
+        ],
+      }).compileComponents();
+      fixture = TestBed.createComponent(QuotesAndOrdersStatusCellTemplateComponent);
+      component = fixture.componentInstance;
+    })
+  );
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [QuotesAndOrdersStatusCellTemplateComponent, DxTemplateStubDirective],
-    }).compileComponents();
+  describe('getTranslation', () => {
+    const cases = [
+      {
+        status: QuotesAndOrdersStatus.Approved,
+        expectedTranslationKey: 'approved',
+      },
+      {
+        status: QuotesAndOrdersStatus.Canceled,
+        expectedTranslationKey: 'canceled',
+      },
+      {
+        status: QuotesAndOrdersStatus.Declined,
+        expectedTranslationKey: 'declined',
+      },
+      {
+        status: QuotesAndOrdersStatus.Pending,
+        expectedTranslationKey: 'pending',
+      },
+    ];
 
-    fixture = TestBed.createComponent(QuotesAndOrdersStatusCellTemplateComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    cases.forEach((testData) => {
+      it(`should display the correct translation key for status ${testData.status}`, () => {
+        const result = component.getTranslation(testData.status);
+
+        expect(result).toEqual(testData.expectedTranslationKey);
+      });
+    });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('getBackgroundColor', () => {
+    const cases = [
+      {
+        status: QuotesAndOrdersStatus.Approved,
+        expectedBackgroundColor: '#006638',
+      },
+      {
+        status: QuotesAndOrdersStatus.Canceled,
+        expectedBackgroundColor: '#DA212C',
+      },
+      {
+        status: QuotesAndOrdersStatus.Declined,
+        expectedBackgroundColor: '#DA212C',
+      },
+      {
+        status: QuotesAndOrdersStatus.Pending,
+        expectedBackgroundColor: '#0063A3',
+      },
+    ];
+
+    cases.forEach((testData) => {
+      it(`should display the correct background color for status ${testData.status}`, () => {
+        const result = component.getBackgroundColor(testData.status);
+
+        expect(result).toEqual(testData.expectedBackgroundColor);
+      });
+    });
   });
 
-  const columnMockData = [
-    {
-      value: 'Approved',
-      expectedClass: 'quotes-orders-approved',
-    },
-    {
-      value: 'Pending',
-      expectedClass: 'quotes-orders-pending',
-    },
-    {
-      value: 'Canceled',
-      expectedClass: 'quotes-orders-canceled',
-    },
-    {
-      value: 'Declined',
-      expectedClass: 'quotes-orders-declined',
-    }
-  ];
+  describe('getTextColor', () => {
+    const cases = [
+      {
+        status: QuotesAndOrdersStatus.Approved,
+        expectedColor: '#FFFFFF',
+      },
+      {
+        status: QuotesAndOrdersStatus.Canceled,
+        expectedColor: '#FFFFFF',
+      },
+      {
+        status: QuotesAndOrdersStatus.Declined,
+        expectedColor: '#FFFFFF',
+      },
+      {
+        status: QuotesAndOrdersStatus.Pending,
+        expectedColor: '#FFFFFF',
+      },
+    ];
 
-  describe('getStatusColorClass', () => {
-    columnMockData.forEach((testData) => {
-      it(`should get the class for value : ${testData.value}`, () => {
-        const fixture = TestBed.createComponent(QuotesAndOrdersStatusCellTemplateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'getStatusColorClass').and.callThrough();
-        const result = component.getStatusColorClass(testData.value);
-        expect(result).toEqual(testData.expectedClass);
+    cases.forEach((testData) => {
+      it(`should display the correct color for status ${testData.status}`, () => {
+        const result = component.getTextColor(testData.status);
+
+        expect(result).toEqual(testData.expectedColor);
       });
     });
   });
