@@ -1,5 +1,5 @@
-<form autocomplete="off" [formGroup]="measureForm">
-  <div class="measure-form-container" *transloco="let t; read: 'coreTakeoffFeature.takeoffMeasure'">
+<form autocomplete="off" [formGroup]="measureForm" *transloco="let t; read: 'coreTakeoffFeature.takeoffMeasure'">
+  <div class="measure-form-container">
     <div class="measure-type-div" *ngIf="isMeasureTypeVisible">
       <label class="theme-input-label">{{ t('itemIs') }}</label>
       <ng-select
@@ -36,6 +36,8 @@
           #lengthInput
           id="lengthInput"
           class="length-input"
+          [class.disabledInput]="measureIsNotEditable$ | async"
+          [disabled]="measureIsNotEditable$ | async"
           [placeholder]="measureForm.controls.length.disabled ? '' : t('lengthPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onLengthCleared()"
@@ -66,6 +68,8 @@
           #countInput
           id="countInput"
           class="count-input"
+          [class.disabledInput]="measureIsNotEditable$ | async"
+          [disabled]="measureIsNotEditable$ | async"
           [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onCountCleared()"
@@ -82,4 +86,5 @@
       </div>
     </div>
   </div>
+  <label *ngIf="measureIsNotEditable$ | async" class="theme-input-label">{{ t('theseValuesAreLinked') }}</label>
 </form>
