@@ -10,5 +10,6 @@ export class DxDxoRowDraggingTestDoubleComponent {
   @Input() showDragIcons;
   @Input() onDragChange;
   @Input() onDragEnd;
+  @Input() onAdd;
   @Input() onReorder;
 }

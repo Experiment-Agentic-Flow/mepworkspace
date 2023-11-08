@@ -344,7 +344,7 @@ describe('ContentListTreeComponent', () => {
         toIndex: 1,
       };
 
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
@@ -377,7 +377,7 @@ describe('ContentListTreeComponent', () => {
         toIndex: 0,
       };
 
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
@@ -410,7 +410,7 @@ describe('ContentListTreeComponent', () => {
         toIndex: 0,
       };
 
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', null);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
@@ -442,7 +442,7 @@ describe('ContentListTreeComponent', () => {
         toIndex: 3,
       };
 
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', null);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
@@ -475,7 +475,7 @@ describe('ContentListTreeComponent', () => {
         toIndex: 2,
       };
 
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', null);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
@@ -508,7 +508,7 @@ describe('ContentListTreeComponent', () => {
         toIndex: 1,
       };
 
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('root2', 'root');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
@@ -540,7 +540,7 @@ describe('ContentListTreeComponent', () => {
         toIndex: 2,
       };
 
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', 'root1');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
@@ -792,7 +792,7 @@ describe('ContentListTreeComponent', () => {
       });
 
       initComponent();
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(toastService.success).toHaveBeenCalledWith('success');
       expect(component.expandedRowKeys).toEqual([]);
@@ -811,7 +811,7 @@ describe('ContentListTreeComponent', () => {
       });
 
       initComponent();
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(toastService.error).toHaveBeenCalledWith('error');
       expect(component.expandedRowKeys).toEqual([]);
@@ -830,7 +830,7 @@ describe('ContentListTreeComponent', () => {
       });
 
       initComponent();
-      component.onDragEnd(eventObject);
+      component.onAdd(eventObject);
 
       expect(toastService.error).toHaveBeenCalledWith('error');
       expect(component.expandedRowKeys).toEqual([]);
