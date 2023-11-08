@@ -35,7 +35,6 @@ export const environment: IEnvironment = {
   measurementReportURI: 'https://euservices.trimbleplatform.com/measurementreports',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
-  drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.co.uk/notifications',
     notificationsHubName: 'NotificationHub',
@@ -65,7 +64,7 @@ export const environment: IEnvironment = {
     subJobs: true,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
     organizeDrawings: false,
     isProjectAddressVisible: false
   },

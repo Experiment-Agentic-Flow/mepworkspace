@@ -16,7 +16,7 @@ import {
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -32,7 +32,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allDrawings$ = this.drawingsFacade.allDrawings$;
   currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
-  allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = this.licenseFacade.featureDevAutoRenameDrawing$;
   canBranchLengthTakeoff$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -106,7 +105,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   getDrawingOverlays = (estimateId: string) => {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   };
-  loadAllScales = () => this.drawingsFacade.loadAllScales();
   replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);

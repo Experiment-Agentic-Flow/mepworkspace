@@ -18,6 +18,7 @@
       [isNewEstimate]="isNewEstimate"
       [projectId]="projectId"
       [isProjectSelectionEnabled]="!isNewEstimate"
+      [isCopyFromEstimateEnabled]="isNewEstimate"
     ></mep-manage-estimate>
 
     <ng-template #displayMessage *ngIf="noValidGuidForQueryParamId">
@@ -37,6 +38,7 @@
     <mep-duplicate-estimate
       (close)="onClosePopup()"
       [isPopUpVisible]="isDuplicateEstimatePopUpVisible"
+      [estimateId]="this.estimateViewModel?.id"
     ></mep-duplicate-estimate>
   </div>
 </ng-container>

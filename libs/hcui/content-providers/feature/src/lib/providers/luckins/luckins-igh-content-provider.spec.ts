@@ -3,7 +3,7 @@ import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/
 import { LuckinsIghSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { LuckinsIghContentProvider } from './luckins-igh-content-provider';
 
 describe('LuckinsIghContentProvider', () => {
@@ -11,7 +11,7 @@ describe('LuckinsIghContentProvider', () => {
     const luckinsSearchService = {};
     const mockLuckinsIghSearchAdapter = {};
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
       translate(item) {
         return item;
       },
@@ -159,7 +159,6 @@ describe('LuckinsIghContentProvider', () => {
             measureType: ItemMeasureType.Length,
             priceQuantity: 100,
             laborQuantity: 100,
-            priceLaborUnitMeasure: 'M',
             size: 'size',
             unitPrice: 200,
           });
@@ -203,7 +202,6 @@ describe('LuckinsIghContentProvider', () => {
             measureType: ItemMeasureType.Count,
             priceQuantity: 1,
             laborQuantity: 1,
-            priceLaborUnitMeasure: 'M1',
             size: 'size',
             unitPrice: 0,
           });

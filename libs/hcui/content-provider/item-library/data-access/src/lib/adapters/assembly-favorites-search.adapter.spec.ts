@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AssemblyFavoritesSearchAdaper } from './assembly-favorites-search.adapter';
+import { AssemblyFavoritesSearchAdapter } from './assembly-favorites-search.adapter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockService } from 'ng-mocks';
 import { FavoritesSearchService } from '../services/favorites-search.service';
@@ -7,37 +7,46 @@ import { MyContentDataAccessConfig } from '../config/my-content-access.config';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
-describe('AssemblyFavoritesSearchAdaper', () => {
-  const config: MyContentDataAccessConfig = {
-    itemLibraryURI: 'http://Test-Favorites',
-    itemManagerFolderURI: 'http://Test-Favorites/folders',
-    favoriteURI: 'http://Test-Favorite',
-  };
-  const favoritesSearchServiceStub = MockService(FavoritesSearchService, {
-    loadFavoriteItems() {
-      return EMPTY;
-    },
-  });
+describe('AssemblyFavoritesSearchAdapter', () => {
+  beforeEach(async () => {
+    const config: MyContentDataAccessConfig = {
+      itemLibraryURI: 'http://Test-Favorites',
+      itemManagerFolderURI: 'http://Test-Favorites/folders',
+      favoriteURI: 'http://Test-Favorite',
+    };
+    const favoritesSearchServiceStub = MockService(FavoritesSearchService, {
+      loadFavoriteItems() {
+        return EMPTY;
+      },
+    });
+    const stateServiceStub = <any>{
+      selectedEstimate$: of(),
+    };
+    const contentListManagementServiceStub = <ContentListManagementService>{
+      loadLists([]) {},
+    };
+    const licenseFacade = <LicenseFacade>{
+      featureDevFavouritesNewUX$: of(false),
+    };
 
-  const stateServiceStub = <any>{
-    selectedEstimate$: of(),
-  };
-
-  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        AssemblyFavoritesSearchAdaper,
+        AssemblyFavoritesSearchAdapter,
         { provide: MyContentDataAccessConfig, useFactory: () => config },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: FavoritesSearchService, useFactory: () => favoritesSearchServiceStub },
+        { provide: ContentListManagementService, useFactory: () => contentListManagementServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(AssemblyFavoritesSearchAdaper);
+    const subject = TestBed.inject(AssemblyFavoritesSearchAdapter);
     expect(subject).toBeDefined();
   });
 
@@ -51,7 +60,7 @@ describe('AssemblyFavoritesSearchAdaper', () => {
           { id: '2', source: Catalog.Assemblies },
         ])
       );
-    const subject = TestBed.inject(AssemblyFavoritesSearchAdaper);
+    const subject = TestBed.inject(AssemblyFavoritesSearchAdapter);
 
     const emits = [];
     subject.runSearchQuery(<any>{ filters: [{ filterKey: 'filter-key-1' }] }).subscribe((result) => emits.push(result));
@@ -70,7 +79,7 @@ describe('AssemblyFavoritesSearchAdaper', () => {
           { id: '2', source: Catalog.AssemblyLibrary },
         ])
       );
-    const subject = TestBed.inject(AssemblyFavoritesSearchAdaper);
+    const subject = TestBed.inject(AssemblyFavoritesSearchAdapter);
 
     const emits = [];
     subject.runSearchQuery(<any>{ filters: [{ filterKey: 'filter-key-1' }] }).subscribe((result) => emits.push(result));

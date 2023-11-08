@@ -1,0 +1,148 @@
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { AddListItemComponent } from './add-list-item.component';
+import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+
+describe('AddListItemComponent', () => {
+  let component: AddListItemComponent;
+  let fixture: ComponentFixture<AddListItemComponent>;
+
+  beforeEach(waitForAsync(() => {
+    const addListItemFacade = MockService(AddListItemFacade, { addItemSuccess$: EMPTY, addItemFailure$: EMPTY });
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [AddListItemComponent],
+      providers: [
+        AddListItemFacade,
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
+      ],
+    }).compileComponents();
+
+    TestBed.overrideProvider(AddListItemFacade, { useFactory: () => addListItemFacade });
+  }));
+
+  function setupFixture() {
+    fixture = TestBed.createComponent(AddListItemComponent);
+    component = fixture.componentInstance;
+    component.options = { searchConfigs: [] };
+    return fixture;
+  }
+
+  it('should create', () => {
+    setupFixture().detectChanges();
+    expect(component).toBeTruthy();
+  });
+
+  describe('onSliderPanelClose', () => {
+    it('should emit isOpen as false', () => {
+      setupFixture().detectChanges();
+      spyOn(component.isOpenChange, 'emit');
+      // Act
+      component.onSliderPanelClose();
+
+      // Assert
+      expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
+    });
+
+    it('should set isOpen to false', () => {
+      setupFixture().detectChanges();
+      component.isOpen = true;
+      // Act
+      component.onSliderPanelClose();
+
+      // Assert
+      expect(component.isOpen).toBeFalsy();
+    });
+  });
+
+  describe('clickOnOutsideOfSliderPanel', () => {
+    it('should set isOpen to false when the current target is equal to the target', () => {
+      setupFixture().detectChanges();
+      component.isOpen = true;
+      // Act
+      component.onClickOutsideOfSliderPanel(new MouseEvent('click'));
+
+      // Assert
+      expect(component.isOpen).toBeFalsy();
+    });
+    it('should emit isOpen as false when the current target is equal to the target', () => {
+      setupFixture();
+      spyOn(component.isOpenChange, 'emit');
+      // Act
+      component.onClickOutsideOfSliderPanel(new MouseEvent('click'));
+
+      // Assert
+      expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
+    });
+
+    it('should NOT emit isOpen as false when the current target is not equal to the target', () => {
+      setupFixture();
+      spyOn(component.isOpenChange, 'emit');
+      // Act
+      const args = { currentTarget: 1, target: 2 } as any;
+      component.onClickOutsideOfSliderPanel(args);
+
+      // Assert
+      expect(component.isOpenChange.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should call the facade with the item that was selected to be added to the list', () => {
+    const addItemFacade = TestBed.inject(AddListItemFacade);
+    spyOn(addItemFacade, 'itemSelectedToAdd');
+
+    const itemAddedSubject = new Subject();
+    setupFixture().detectChanges();
+    const searchOptions = { api: { events: { searchItemsAdded$: itemAddedSubject.asObservable() } } } as any;
+    component.onContentSearchReady(searchOptions);
+
+    // Act
+    itemAddedSubject.next({ providerKey: 'provider', data: [{ id: 'item-id' }] });
+
+    // Assert
+    expect(addItemFacade.itemSelectedToAdd).toHaveBeenCalledWith('provider', 'item-id');
+  });
+
+  describe('Status Toasts', () => {
+    it('should show a success message when the item was added succesfully', () => {
+      const itemAddedSuccessSubject = new Subject<void>();
+
+      const addItemFacade = TestBed.inject(AddListItemFacade);
+      addItemFacade.addItemSuccess$ = itemAddedSuccessSubject.asObservable();
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+      setupFixture().detectChanges();
+
+      // Act
+      itemAddedSuccessSubject.next();
+
+      // Assert
+      expect(toastService.success).toHaveBeenCalledWith('en.listManagement.addListItem.addItemSuccess');
+    });
+
+    it('should show an error message when the item failed to be added', () => {
+      const itemAddedFailedSubject = new Subject<void>();
+
+      const addItemFacade = TestBed.inject(AddListItemFacade);
+      addItemFacade.addItemFailure$ = itemAddedFailedSubject.asObservable();
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      setupFixture().detectChanges();
+
+      // Act
+      itemAddedFailedSubject.next();
+
+      // Assert
+      expect(toastService.error).toHaveBeenCalledWith('en.listManagement.addListItem.addItemFailure');
+    });
+  });
+});

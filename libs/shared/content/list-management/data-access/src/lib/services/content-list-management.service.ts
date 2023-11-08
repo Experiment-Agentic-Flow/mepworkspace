@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementConfig } from '../config/content-list-management.config';
 
 @Injectable()
@@ -31,6 +31,13 @@ export class ContentListManagementService {
     return this.httpClient.post<ContentList>(`${this.listManagementConfig.listManagementURI}/contentlist`, body);
   }
 
+  addItemToList(listId: string, item: ResolvedListItem): Observable<ContentListItem> {
+    const body = {
+      ...item
+    };
+    return this.httpClient.post<ContentListItem>(`${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}/items`, body);
+  }
+
   loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
     const queryParams = new URLSearchParams();
     categories.forEach((category) => queryParams.append('categories', category));
@@ -43,7 +50,22 @@ export class ContentListManagementService {
     );
   }
 
-  loadItems(contentListId: string): Observable<ListItem[]> {
-    return of([] as ListItem[]);
+  deleteList(listId: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`);
+  }
+
+  moveList(listId: string, newParentId: string): Observable<boolean> {
+    const body = [
+      { op: 'replace', path: '/parentId', value: newParentId },
+    ]
+
+    return this.httpClient.patch<boolean>(
+      `${this.listManagementConfig.listManagementURI}/contentlist/${listId}`,
+      body
+    );
+  }
+
+  loadItems(contentListId: string): Observable<ContentListItem[]> {
+    return of([] as ContentListItem[]);
   }
 }

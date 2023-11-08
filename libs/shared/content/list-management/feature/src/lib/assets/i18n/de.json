@@ -2,15 +2,25 @@
   "contentListsTree": {
     "noData": "Keine Daten",
     "toolbar": {
-      "addListTooltip": "Add a list"
+      "addListTooltip": "Add a list",
+      "deleteListTooltip": "Delete List",
+      "deleteListTooltipDisabled": "Select a list to be deleted"
     },
-    "listCreatedSuccess": "New list was successfully created"
+    "deleteListDialogTitle": "Delete List?",
+    "deleteListDialogDescription": "This will permanently delete this list and any child lists.",
+    "listCreatedSuccess": "New list was successfully created",
+    "listDeletedSuccess": "The list was successfully deleted",
+    "listDeletedFailure": "Failed to delete the list",
+    "listMovedSuccess": "List was successfully moved",
+    "listMovedFailure": "Failed to move the list",
+    "listMovedDuplicateNameFailure": "List was not moved. Two top level lists or child lists under the same parent are not allowed to have the same name."
   },
   "contentListsGrid": {
     "noItems": "Selected Folder has no items",
     "noItemsDescription": "Select another folder to see your items",
     "selectContentList": "Select a Folder",
-    "selectContentListDescription": "Select a folder on the left to see your items"
+    "selectContentListDescription": "Select a folder on the left to see your items",
+    "addItem": "[Add Item]"
   },
   "contentListManagement": {
     "createNewList": "Create New list",
@@ -22,5 +32,13 @@
     "createButton": "Create",
     "noValueValidationMessage": "List name is required",
     "duplicateValueValidationMessage": "Unique list name is required"
+  },
+  "contentListItemManagement": {
+    "addItemsToList": "[Add Items to List]",
+    "library": "Bibliothek"
+  },
+  "addListItem": {
+    "addItemSuccess": "Successfully added to list",
+    "addItemFailure": "Failed to add item to list"
   }
 }

@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,34 +9,31 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
-    // IReadOnlyCollection<IWebElement> elements
+    #region // By Locators
 
-    private IReadOnlyCollection<IWebElement> _wbsHierarchyLabels => WebDriver.FindElements(By.ClassName("hierarchy-name"));
+    private By _byWBSEmptyState = By.CssSelector("div[id*='-nowbstypes']");
+    private By _byWBSTabHeader = By.CssSelector("div[id*='-tab2'][class*='tab-header']");
 
-    // IWebElement elements
+    #endregion // By Locators
 
-    private IWebElement _wbsTabHeader => WebDriver.FindElement(By.CssSelector("div[id*='-tab2'][class*='tab-header']"));
-    private IWebElement _wbsEmptyState => WebDriver.FindElement(By.CssSelector("div[id*='-nowbstypes']"));
+    #region // Methods
 
-    // Methods
-
-    public void ClickWBSTabHeader() => ActionsHelper.Click(_wbsTabHeader);
-
-    public bool IsWBSHierarchyAdded() => _wbsEmptyState.Displayed;
+    public void ClickWBSTabHeader() => ActionsHelper.Click(_byWBSTabHeader);
 
     public void ClickWBSTypeDropdown(string wbsHierarchyName, int wbsTypeDropDownIndex)
     {
       var byWBSTypeDropDowns = By.XPath(String.Format("//div[contains(@id,'hierwbsType')]//child::div[@class='hierarchy-name'][contains(text(),'{0}')]//ancestor::div[contains(@id,'hierwbsType')]//child::input[@class='wbs-cell']", wbsHierarchyName));
-      WaitHelper.WaitUntilElementIsVisible(byWBSTypeDropDowns); 
-      var wbsTypeDropDowns = WebDriver.FindElements(byWBSTypeDropDowns);
-      ActionsHelper.Click(wbsTypeDropDowns.ElementAt(wbsTypeDropDownIndex));
+      ActionsHelper.Click(byWBSTypeDropDowns, wbsTypeDropDownIndex);
     }
 
     public List<string> GetSelectedWBSHierarchy(string wbsHierarchyName)
     {
       var byWBSTypeDropDowns = By.XPath(String.Format("//div[contains(@id,'hierwbsType')]//child::div[@class='hierarchy-name'][contains(text(),'{0}')]//ancestor::div[contains(@id,'hierwbsType')]//child::input[@class='wbs-cell']", wbsHierarchyName));
-      var wbsTypeDropDowns = WebDriver.FindElements(byWBSTypeDropDowns);
-      return ActionsHelper.ReturnAttributeValues(wbsTypeDropDowns, byWBSTypeDropDowns, "title");
+      return ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(byWBSTypeDropDowns, "title");
     }
+
+    public bool IsWBSHierarchyAdded() => ActionsHelper.IsElementDisplayed(_byWBSEmptyState);
+
+    #endregion // Methods
   }
 }

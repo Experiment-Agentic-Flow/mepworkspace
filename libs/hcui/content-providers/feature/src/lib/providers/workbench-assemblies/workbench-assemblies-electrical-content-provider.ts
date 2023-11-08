@@ -5,7 +5,6 @@ import cloneDeep from 'lodash/cloneDeep';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
   AssemblyType,
-  Catalog,
   ContentItem,
   ContentProvider,
   ItemMeasureType,
@@ -36,14 +35,10 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
     private toastService: MepToastService
   ) {
     this.searchConfigFactory
-      .getSearchConfig(WorkbenchAssembliesProvider.Electrical, this.getCategorySearchEnabled())
+      .getSearchConfig(WorkbenchAssembliesProvider.Electrical)
       .subscribe((config) => {
         this.contentSearchConfig = config;
       });
-  }
-
-  getCategorySearchEnabled() {
-    return false;
   }
 
   getContentDetails(assemblyId: string) {
@@ -69,7 +64,6 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
           measureType: undefined,
           priceQuantity: 0,
           laborQuantity: 0,
-          priceLaborUnitMeasure: '',
           size: undefined,
           unitPrice: undefined,
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
@@ -130,7 +124,6 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
           measureType: this.setMeasureType(component),
           priceQuantity: component.pricing?.uomQuantity,
           laborQuantity: component.labor?.uomQuantity,
-          priceLaborUnitMeasure: '',
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
@@ -169,20 +162,5 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
   private setMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
-  }
-}
-
-@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
-export class WorkbenchAssembliesElectricalContentProviderWithCategorySearch extends WorkbenchAssembliesElectricalContentProvider {
-  constructor(
-    searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
-    assemblyLibrarySearchService: AssemblyLibrarySearchService,
-    translocoService: TranslocoService,
-    toastService: MepToastService
-  ) {
-    super(searchConfigFactory, assemblyLibrarySearchService, translocoService, toastService);
-  }
-  getCategorySearchEnabled() {
-    return true;
   }
 }

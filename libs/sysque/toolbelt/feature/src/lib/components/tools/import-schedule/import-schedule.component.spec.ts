@@ -4,6 +4,7 @@ import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { DxFileUploaderModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
@@ -51,7 +52,7 @@ describe('ImportScheduleComponent', () => {
   });
 
   it('should show the alert message when showAlert is called', () => {
-    component.showAlert();
+    component.showAlert('Alert Please select a valid Excel file', AlertType.Warning);
     expect(component.warningMessage).toBe('Alert Please select a valid Excel file');
     expect(component.height).toBe(component.alertHeight);
   });
@@ -68,16 +69,17 @@ describe('ImportScheduleComponent', () => {
     expect(consoleSpy).toHaveBeenCalledWith('importSchedule');
   });
 
-  // it('should call the importSchedule method when the import button is clicked', () => {
-  //   const importButton = fixture.debugElement.nativeElement.querySelector('#import-button');
-  //   importButton.nativeElement.disabled = false;
-  //   const importScheduleSpy = jest.spyOn(component, 'importSchedule');
-  //   if (importButton) {
-  //     importButton.click();
-  //     expect(importScheduleSpy).toHaveBeenCalled();
-  //   } else {
-  //     throw new Error('Import button not found');
-  //   }
-  // });
+  it('should emit the close event and set the visible property to false', () => {
+    jest.spyOn(component.close, 'emit');
+    component.visible = true;
+    component.closeWindow();
+    expect(component.visible).toBe(false);
+    expect(component.close.emit).toHaveBeenCalled();
+  });
 
+  it('should call the validateImportButton method', () => {
+    jest.spyOn(component, 'validateImportButton');
+    component.onUserInputChanged();
+    expect(component.validateImportButton).toHaveBeenCalled();
+  });
 });

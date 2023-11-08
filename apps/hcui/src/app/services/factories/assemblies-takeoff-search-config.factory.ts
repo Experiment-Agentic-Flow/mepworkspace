@@ -33,29 +33,23 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
   getSearchConfigs() {
     this.assembliesContentSearchProvidersConfigs$ = combineLatest([
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
-      this.licenseFacade.featureCraftTableAssembly$,
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.featureDevWorkbenchDrilldowns$,
       this.licenseFacade.featureDevUkAssemblies$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       switchMap(
         ([
           customerRegion,
-          isCraftTableAssembliesEnabled,
           isRootFoldersLoaded,
           selectedEstimate,
-          isWorkbenchDrilldownEnabled,
           isUkAssembliesEnabled,
         ]) => {
           return forkJoin(
             this.getAssembliesContentSearchProviderConfigs(
               customerRegion,
-              isCraftTableAssembliesEnabled,
               isRootFoldersLoaded,
               selectedEstimate.industry,
-              isWorkbenchDrilldownEnabled,
               isUkAssembliesEnabled
             )
           );
@@ -67,10 +61,8 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
 
   private getAssembliesContentSearchProviderConfigs(
     customerRegion: string,
-    isCraftTableAssembliesEnabled: boolean,
     isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
-    isWorkbenchDrilldownEnabled: boolean,
     isUkAssembliesEnabled: boolean
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
@@ -94,8 +86,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
             .getSearchConfig(TopazAssembliesProvider.MechanicalUK)
             .pipe(map((config) => config))
         );
-      }
-      else if(estimateIndustry === DiscriminatorIndustry.Electrical) {
+      } else if (estimateIndustry === DiscriminatorIndustry.Electrical) {
         contentSearchProviderConfigs.push(
           this.topazAssembliesSearchConfigFactory
             .getSearchConfig(TopazAssembliesProvider.ElectricalUK)
@@ -105,7 +96,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     }
 
     if (
-      isCraftTableAssembliesEnabled &&
       isRootFoldersLoaded &&
       this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
         estimateIndustry,
@@ -113,17 +103,11 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     ) {
       if (estimateIndustry === DiscriminatorIndustry.Electrical) {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(
-            WorkbenchAssembliesProvider.Electrical,
-            isWorkbenchDrilldownEnabled
-          )
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical)
         );
       } else {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(
-            WorkbenchAssembliesProvider.Mechanical,
-            isWorkbenchDrilldownEnabled
-          )
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Mechanical)
         );
       }
     }

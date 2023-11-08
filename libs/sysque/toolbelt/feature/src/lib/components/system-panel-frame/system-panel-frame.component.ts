@@ -1,0 +1,84 @@
+import { Component, Input } from '@angular/core';
+import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
+import { ContextMenuComponent } from '../context-menu/context-menu.component';
+import { SelectSystemComponent } from '../select-system/select-system.component';
+import { sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { ToolBeltState } from '../../+state/tool-belt.reducer';
+import { Store } from '@ngrx/store';
+import { GlobalConstants } from '../../constants/global-constants';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+
+@Component({
+  selector: 'hcworkspace-system-panel-frame',
+  templateUrl: './system-panel-frame.component.html',
+  styleUrls: ['./system-panel-frame.component.scss'],
+})
+export class SystemPanelFrameComponent {
+  isPanelSystem = true;
+  tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
+  showAddFittingBtn = false;
+  @Input() addFittingMode: boolean ;
+  @Input() manageMode: boolean;
+  @Input() showRootPath: boolean;
+  
+  //as sample data
+  checkBoxConfigs: CheckBoxConfig[] = [
+    CheckBoxConfig.create('11', true),
+    CheckBoxConfig.create('22', false),
+    CheckBoxConfig.create('12', false),
+    CheckBoxConfig.create('12', false),
+    CheckBoxConfig.create('1', false),
+    CheckBoxConfig.create('12', false),
+    CheckBoxConfig.create('11', true),
+    CheckBoxConfig.create('12', false),
+    CheckBoxConfig.create('10', true),
+    CheckBoxConfig.create('7', true),
+    CheckBoxConfig.create('1', false),
+    CheckBoxConfig.create('12', false),
+    CheckBoxConfig.create('11', true),
+    CheckBoxConfig.create('12', false),
+    CheckBoxConfig.create('10', true),
+    CheckBoxConfig.create('7', true),
+    CheckBoxConfig.create('12', false),
+    CheckBoxConfig.create('10', true),
+    CheckBoxConfig.create('7', true),
+    CheckBoxConfig.create('1', false),
+    CheckBoxConfig.create('12', false),
+    CheckBoxConfig.create('11', true),
+    CheckBoxConfig.create('12', false),
+    CheckBoxConfig.create('10', true),
+    CheckBoxConfig.create('7', true),
+  ];
+
+  system: string = '';
+
+  constructor(private store: Store<ToolBeltState>) {}
+
+  onValueChanged(e: any) {
+    this.isPanelSystem = !this.isPanelSystem;
+    this.showAddFittingBtn = true;
+    this.system = e.value;
+  }
+
+  handleContextMenuItem(item: string) {
+    let sysquePopupConfig = new SysquePopupConfig();
+    let dialog = createDialog(sysquePopupConfig, item);
+    switch (item) {
+      case 'Create System':
+        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+        break;
+
+      case 'Rename System':
+        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+        break;
+
+      case 'Remove System':
+        this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+        break;
+
+      default:
+        break;
+    }
+  }
+}

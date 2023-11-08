@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content/unified-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
@@ -25,7 +25,7 @@ export class DiscoveryHvacRectangularProvider implements ContentProvider {
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
-    const scope = this.translocoScopes.find((scope) => scope.scope === scopeName);
+    const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
     const translationKeys = ['providerName', 'rectangular', 'description'];
     combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
       .pipe(
@@ -69,7 +69,6 @@ export class DiscoveryHvacRectangularProvider implements ContentProvider {
           itemType: discoveryItem.itemType,
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
-          priceLaborUnitMeasure: '',
           catalog: Catalog.Topaz,
         };
         return item;

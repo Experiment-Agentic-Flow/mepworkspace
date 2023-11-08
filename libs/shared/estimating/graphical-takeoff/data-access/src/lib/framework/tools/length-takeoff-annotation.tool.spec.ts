@@ -513,34 +513,34 @@ describe('LengthTakeoffAnnotationTool', () => {
       [
         {
           uncounted: true,
-          disconected: true,
+          disconnected: true,
           expectedCountedCircle: false,
           expectedCountedLine: false,
         },
         {
           uncounted: true,
-          disconected: false,
+          disconnected: false,
           expectedCountedCircle: false,
           expectedCountedLine: true,
         },
         {
           uncounted: false,
-          disconected: true,
+          disconnected: true,
           expectedCountedCircle: true,
           expectedCountedLine: false,
         },
         {
           uncounted: false,
-          disconected: false,
+          disconnected: false,
           expectedCountedCircle: true,
           expectedCountedLine: true,
         },
       ].forEach((testCase) => {
         it(`should build ${testCase.expectedCountedCircle ? 'counted' : 'uncounted'} circle and ${
           testCase.expectedCountedLine ? 'counted' : 'uncounted'
-        } line on uncounted = ${testCase.uncounted} and disconnected = ${testCase.disconected}`, () => {
+        } line on uncounted = ${testCase.uncounted} and disconnected = ${testCase.disconnected}`, () => {
           spyResults.UncountUtils.isUncountActive = testCase.uncounted;
-          spyResults.DisconnectUtils.isDisconnectActive = testCase.disconected;
+          spyResults.DisconnectUtils.isDisconnectActive = testCase.disconnected;
 
           tool.onMouseUp({ e: event });
 
@@ -710,6 +710,20 @@ describe('LengthTakeoffAnnotationTool', () => {
 
           expect(addedCircle.pointText).toBeFalsy();
 
+          expect(Decoration.drawText).not.toHaveBeenCalled();
+          expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+        });
+
+        it('should NOT add point text if the circle is uncounted', () => {
+          ActiveTool.properties.pointText = 'something';
+          ActiveTool.tool.isAddition = false;
+
+          spyResults.UncountUtils.isUncountActive = true;
+          tool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+
+          const addedCircle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+
+          expect(addedCircle.pointText).toBeFalsy();
           expect(Decoration.drawText).not.toHaveBeenCalled();
           expect(addedCircle.showDecorations).not.toHaveBeenCalled();
         });
@@ -916,7 +930,8 @@ describe('LengthTakeoffAnnotationTool', () => {
         });
       });
     });
-    it('should do nothing and when  panMode is active', () => {
+
+    it('should do nothing and when panMode is active', () => {
       event = new MouseEvent('test', { button: 2 });
       ActiveMode.mode.name = MODES.pan;
       tool.onMouseUp({ e: event });
@@ -1136,6 +1151,8 @@ describe('LengthTakeoffAnnotationTool', () => {
           opacity: 0.7,
           ordinal: 3,
           pointText: 'lastCircle.pointText',
+          pointTextBackground: 'lastCircle.pointTextBackground',
+          pointTextColor: 'lastCircle.pointTextColor',
           radius: 11,
           styleId: 'last.styleId',
           symbolPointId: 'lastCircle.symbolPointId',
@@ -1744,6 +1761,8 @@ describe('LengthTakeoffAnnotationTool', () => {
         opacity: 0.6,
         ordinal: 3,
         pointText: 'lastCircle.pointText',
+        pointTextBackground: 'lastCircle.pointTextBackground',
+        pointTextColor: 'lastCircle.pointTextColor',
         radius: 7,
         styleId: 'last.styleId',
         symbolPointId: 'lastCircle.symbolPointId',

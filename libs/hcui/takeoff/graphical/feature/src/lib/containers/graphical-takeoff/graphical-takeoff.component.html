@@ -2,12 +2,25 @@
 <!-- This is partly because of the way the stories were written, and also to make initial implementation easier -->
 <!-- In the future we may want to setup a separate route /compare-drawings and use state to pass values back and forth -->
 
-<div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="large" mepSpinnerPosition="centre"
-  [ngClass]="{'hasBreadcrumbs' : featureDevBreadcrumbs}">
+<div
+  id="graphicalTakeoffContainer"
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+  class="hasBreadcrumbs"
+>
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
-      <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
+      <as-split-area
+        id="takeoffCanvasSplitArea"
+        *ngIf="isCanvasVisible"
+        [size]="canvasSplitSize"
+        [maxSize]="defaultCanvasSplit"
+        style="overflow: hidden"
+        [order]="1"
+      >
         <mep-main-graphical-takeoff
+          [class.disabled]="disableGraphicalTakeoff"
           [selectedItemId]="estimateLineItemId"
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
@@ -20,7 +33,7 @@
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
-          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"
+          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"      
         >
         </mep-main-graphical-takeoff>
         <mep-snackbar
@@ -36,13 +49,14 @@
         [size]="bottomPanelSplitSize"
         [minSize]="defaultBottomPanelSplit"
         [maxSize]="defaultCanvasSplit"
+        [order]="2"
       >
         <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
           <div id="takeoff-toolbar" *transloco="let t; read: 'graphicalTakeoffFeature'">
             <mep-takeoff-toolbar
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-              [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async) || (isBottomPanelOpen$ | async)"
+              [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
               [(activeToolbarItem)]="activeToolbarItem"
               [showNextButton]="false"
               [nextButtonText]="t('nextSummary')"
@@ -54,12 +68,13 @@
               (hvacTakeoffClicked)="onTakeoffToolbarHvacTakeoff()"
               (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
-            ></mep-takeoff-toolbar>
+              [allowCombinePrimaryDrawing]="!isCanvasVisible"
+            >
+            </mep-takeoff-toolbar>
           </div>
           <div class="bottom-panel-container">
             <mep-takeoff-bottom-panel
               [activePanel]="activeBottomPanel"
-              [annotationGroupId]="annotationGroupId"
               [isPanelOpen]="isBottomPanelOpen"
               [isQuantityReadOnly]="isQuantityReadOnly"
               (close)="closeBottomPanel()"

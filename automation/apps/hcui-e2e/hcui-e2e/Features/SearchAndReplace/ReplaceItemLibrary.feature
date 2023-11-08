@@ -119,7 +119,7 @@ Examples:
 Scenario: Replace Length based Item Library item with Count based Item Library item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a length based item and count based item
-  When the estimator take off a length based item without drawing
+  When the estimator take off an item without drawing
   And the estimator choose to replace the Item Library item with count based Item Library item
   Then the length based Item Library item should replace with the count based Item Library item in the Audit Trail
  
@@ -130,7 +130,7 @@ Examples:
 Scenario: Replace Length based Item Library item with Length based Item Library item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates multiple length based items
-  When the estimator take off a length based item without drawing
+  When the estimator take off an item without drawing
   And the estimator choose to replace the Item Library item with length based Item Library item
   Then the length based Item Library item should replace with the length based Item Library item in the Audit Trail
  

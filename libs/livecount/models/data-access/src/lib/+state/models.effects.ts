@@ -49,7 +49,7 @@ export class ModelsEffects {
       })
     )
   );
-  
+
   createLibrarySuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.createLibrarySuccess),
@@ -117,5 +117,37 @@ export class ModelsEffects {
     )
   );
 
+  deleteModel$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteModel),
+      concatMap((_action) => {
+        return this.modelsService.deleteModel(_action.model).pipe(
+          map((psetResponse) => {
+            let model = psetResponse['props'] as Model3D;
+            return ModelsActions.deleteModelSuccess({ modelId: model.id });
+          }),
+          catchError((error) => {
+            return of(ModelsActions.deleteModelError(error));
+          })
+        );
+      })
+    )
+  );
+
+  add3DModelTakeoffItems = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.addModelSuccess),
+      concatMap((_action) => {
+        return this.modelsService.add3DModelTakeoffItems(_action.model).pipe(
+          map((isSuccess) => {
+            return ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess });
+          }),
+          catchError((error) => {
+            return of(ModelsActions.add3DModelTakeoffItemsError(error));
+          })
+        );
+      })
+    )
+  );
   constructor(private actions$: Actions, private modelsService: ModelsService) {}
 }

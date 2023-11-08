@@ -13,11 +13,6 @@ export const getQuantityTakeoffItemDetails = createSelector(getQuantityTakeoffIt
     return itemDetail as QuantityTakeoffItemDetails;
 });
 
-export const getIsItemDescriptionUniqueError = createSelector(
-  getQuantityTakeoffItemDetialsState,
-  (state: QuantityTakeoffItemDetailsState) => state.isItemDescriptionUniqueError
-);
-
 export const getItemDescription = createSelector(
   getQuantityTakeoffItemDetialsState,
   (state: QuantityTakeoffItemDetailsState) => state.itemDescription

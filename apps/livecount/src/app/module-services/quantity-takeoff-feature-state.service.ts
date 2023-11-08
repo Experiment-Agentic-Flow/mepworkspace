@@ -15,12 +15,13 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
+  currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   selectedEstimateId$: Observable<string> = this.estimatesFacade.selectedEstimateId$;
   activeDrawingId$: Observable<string> = this.drawingsFacade.selectedId$;
   userId$: Observable<string>;
   isAnnotationGroupDeleted$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupDeleted$;
   isAnnotationGroupDeletionFailed$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupError$;
+  annotationsSaved$ = this.annotationsFacade.annotationsSaved$;
 
   viewSettingsGroupKey: string;
   views$: Observable<View[]> = this.mepGridViewsFacade.views$;
@@ -29,8 +30,6 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   isGridViewUpdated$: Observable<boolean> = this.mepGridViewsFacade.isGridViewUpdated$;
   isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
 
-  createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
   showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);

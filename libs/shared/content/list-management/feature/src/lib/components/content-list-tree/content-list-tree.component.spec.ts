@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
 import { EMPTY, Subject, of } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -12,11 +12,15 @@ import { featureScopeName } from '../../transloco.scope';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { By } from '@angular/platform-browser';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
   let fixture: ComponentFixture<ContentListTreeComponent>;
   let contentListTreeFacade: ContentListTreeFacade;
+  let mepDialogService: MepDialogService;
 
   beforeEach(waitForAsync(() => {
     contentListTreeFacade = MockService(ContentListTreeFacade);
@@ -24,11 +28,25 @@ describe('ContentListTreeComponent', () => {
     contentListTreeFacade.categories$ = new Subject<string[]>();
     contentListTreeFacade.lists$ = new Subject<ContentList[]>();
     contentListTreeFacade.selectedList$ = new Subject<ContentList>();
+    contentListTreeFacade.isSpinnerVisible$ = new Subject<boolean>();
     contentListTreeFacade.listAddedSuccess$ = EMPTY;
+    contentListTreeFacade.listDeletedSuccess$ = EMPTY;
+    contentListTreeFacade.listDeletedFailure$ = EMPTY;
+    contentListTreeFacade.listMovedSuccess$ = EMPTY;
+    contentListTreeFacade.listMovedFailure$ = EMPTY;
+    contentListTreeFacade.listMovedDuplicateNameFailure$ = EMPTY;
+
+    mepDialogService = MockService(MepDialogService, {
+      customDialog: () => ({ afterClosed$: EMPTY }),
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [ContentListTreeComponent, MockComponent(ManageContentListComponent)],
+      declarations: [
+        ContentListTreeComponent,
+        MockComponent(ManageContentListComponent),
+        MockDirective(SpinnerDirective),
+      ],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
@@ -42,18 +60,24 @@ describe('ContentListTreeComponent', () => {
           provide: MepToastService,
           useValue: MockService(MepToastService),
         },
+        {
+          provide: MepDialogService,
+          useValue: mepDialogService,
+        },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).overrideComponent(ContentListTreeComponent, {
-      set: {
-        providers: [
-          {
-            provide: ContentListTreeFacade,
-            useFactory: () => contentListTreeFacade,
-          },
-        ],
-      },
-    }).compileComponents();
+    })
+      .overrideComponent(ContentListTreeComponent, {
+        set: {
+          providers: [
+            {
+              provide: ContentListTreeFacade,
+              useFactory: () => contentListTreeFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   }));
 
   function initComponent() {
@@ -111,8 +135,14 @@ describe('ContentListTreeComponent', () => {
       it('should set toolbarItems', () => {
         initComponent();
 
-        expect(component.toolbarItems.length).toBe(1);
+        expect(component.toolbarItems.length).toBe(2);
         expect(component.toolbarItems[0]).toEqual(
+          jasmine.objectContaining({
+            template: 'deleteAction',
+            location: 'after',
+          })
+        );
+        expect(component.toolbarItems[1]).toEqual(
           jasmine.objectContaining({
             template: 'addAction',
             location: 'after',
@@ -131,9 +161,59 @@ describe('ContentListTreeComponent', () => {
       it('should set isManageListPopUpVisible to true when create item clicked', () => {
         initComponent();
 
-        component.toolbarItems[0].itemClicked();
+        component.toolbarItems[1].itemClicked();
 
         expect(component.isManageListPopUpVisible).toBeTruthy();
+      });
+
+      it('should call translate for disabled delete tooltip text when no list is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of(null);
+        initComponent();
+
+        component.toolbarItems[0].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(
+          `${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`
+        );
+      });
+
+      it('should call translate for enabled delete tooltip text when a list is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+        initComponent();
+
+        component.toolbarItems[0].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltip`);
+      });
+
+      it('should be disabled the delete button when no list is selected', () => {
+        contentListTreeFacade.selectedList$ = of(null);
+        initComponent();
+
+        let result: boolean;
+        component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeTruthy();
+      });
+
+      it('should be enabled the delete button when a list is selected', () => {
+        contentListTreeFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+        initComponent();
+
+        let result: boolean;
+        component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeFalsy();
       });
     });
   });
@@ -159,6 +239,18 @@ describe('ContentListTreeComponent', () => {
     });
   });
 
+  describe('spinner', () => {
+    [true, false].forEach((testData) => {
+      it(`should ${testData ? 'show' : 'not show'} the spinner when isSpinnerVisible is ${testData}`, () => {
+        contentListTreeFacade.isSpinnerVisible$ = of(testData);
+        initComponent();
+
+        const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+        expect(spinner.mepSpinner).toEqual(testData);
+      });
+    });
+  });
+
   describe('onSelectionChanged', () => {
     [
       {
@@ -173,7 +265,7 @@ describe('ContentListTreeComponent', () => {
       },
       {
         selectedList: { id: '1234' },
-        newList: [{ description: 'test 1' } as ContentList, { description: 'Folder 2' } as ContentList],
+        newList: [{ description: 'test 1' } as ContentList, { description: 'list 2' } as ContentList],
         shouldBeCalledTimes: 0,
       },
     ].forEach((testData) => {
@@ -222,6 +314,236 @@ describe('ContentListTreeComponent', () => {
       component.onRowExpanded({ key: expectedList.id });
 
       expect(contentListTreeFacade.listsLoaded).toHaveBeenCalledWith(component.categories, expectedList.id);
+    });
+  });
+
+  describe('onDragEnd', () => {
+    it('should not allow to drag a list into itself', () => {
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root' } };
+        },
+      };
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 1,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+    });
+
+    it('should not allow to drag a list into its current parent list', () => {
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root' } };
+        },
+      };
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 0,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+    });
+
+    it('should allow to drag a list on top of all lists in the tree, to index 0', () => {
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root' } };
+        },
+      };
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const eventObject = {
+        dropInsideItem: false,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 0,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', null);
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should allow to drag a list to the bottom line, move it on root level', () => {
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root' } };
+        },
+      };
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const eventObject = {
+        dropInsideItem: false,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 3,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', null);
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should allow to drag a list in between 2 lists, move it on root level', () => {
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null } },
+            { data: { id: 'root2', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root' } };
+        },
+      };
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const eventObject = {
+        dropInsideItem: false,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 2,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', null);
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should allow to drag a list in between 2 sub lists, move it into the parent of the sub lists', () => {
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'child2', parentId: 'root' } },
+            { data: { id: 'root2', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'root2', parentId: null } };
+        },
+      };
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const eventObject = {
+        dropInsideItem: false,
+        cancel: false,
+        itemData: {
+          id: 'root2',
+          parentId: null,
+        } as ContentList,
+        component: componentStub,
+        toIndex: 1,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('root2', 'root');
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should allow to drag a list into another list', () => {
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root' } };
+        },
+      };
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 2,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', 'root1');
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -316,6 +638,202 @@ describe('ContentListTreeComponent', () => {
 
       expect(result).toBeTruthy();
       expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('deleteList', () => {
+    it('should correctly configure the delete dialog', () => {
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(mepDialogService.customDialog).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          title: `en.${featureScopeName}.contentListsTree.deleteListDialogTitle`,
+          message: `en.${featureScopeName}.contentListsTree.deleteListDialogDescription`,
+        } as MEPDialogOptions)
+      );
+    });
+
+    it('should open delete dialog', () => {
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+      const confirmationDialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+        afterClosed$: of(false),
+      });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(confirmationDialogSpy).toHaveBeenCalled();
+    });
+
+    it('should call contentListTreeFacade deleteList if confirmation is true', () => {
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(contentListTreeFacade.listDeleted).toHaveBeenCalledWith('1234');
+    });
+
+    it('should show success toast when a list has been deleted with success and reset the expanded node keys', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.listDeletedSuccess$ = of({} as any);
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listDeletedSuccess`) {
+          return 'success';
+        }
+
+        return '' as any;
+      });
+
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(toastService.success).toHaveBeenCalledWith('success');
+      expect(component.expandedRowKeys).toEqual([]);
+    });
+
+    it('should show error toast when a list has not been deleted', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.listDeletedFailure$ = of({} as any);
+      contentListTreeFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listDeletedFailure`) {
+          return 'error';
+        }
+
+        return '' as any;
+      });
+
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      initComponent();
+
+      component.toolbarItems[0].itemClicked();
+
+      expect(toastService.error).toHaveBeenCalledWith('error');
+    });
+  });
+
+  describe('moveList', () => {
+    let contentListTreeFacade: ContentListTreeFacade;
+    let toastService: MepToastService;
+    let translocoService: TranslocoService;
+
+    const componentStub = {
+      getVisibleRows() {
+        return [
+          { data: { id: 'root', parentId: null } },
+          { data: { id: 'child1', parentId: 'root' } },
+          { data: { id: 'root1', parentId: null } },
+        ];
+      },
+      getNodeByKey() {
+        return { data: { id: 'child1', parentId: 'root' } };
+      },
+    };
+
+    const eventObject = {
+      dropInsideItem: true,
+      cancel: false,
+      itemData: {
+        id: 'child1',
+        parentId: 'root',
+      } as ContentList,
+      component: componentStub,
+      toIndex: 2,
+    };
+
+    beforeEach(() => {
+      contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      toastService = TestBed.inject(MepToastService);
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('should show success toast when a list has been moved with success and reset the expanded node keys', () => {
+      contentListTreeFacade.listMovedSuccess$ = of({} as any);
+
+      spyOn(toastService, 'success');
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listMovedSuccess`) {
+          return 'success';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+      component.onAdd(eventObject);
+
+      expect(toastService.success).toHaveBeenCalledWith('success');
+      expect(component.expandedRowKeys).toEqual([]);
+    });
+
+    it('should show error toast when a list has not been moved', () => {
+      contentListTreeFacade.listMovedFailure$ = of({} as any);
+
+      spyOn(toastService, 'error');
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listMovedFailure`) {
+          return 'error';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+      component.onAdd(eventObject);
+
+      expect(toastService.error).toHaveBeenCalledWith('error');
+      expect(component.expandedRowKeys).toEqual([]);
+    });
+
+    it('should show error toast when a list has not been moved because of duplicate name', () => {
+      contentListTreeFacade.listMovedDuplicateNameFailure$ = of({} as any);
+
+      spyOn(toastService, 'error');
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listMovedDuplicateNameFailure`) {
+          return 'error';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+      component.onAdd(eventObject);
+
+      expect(toastService.error).toHaveBeenCalledWith('error');
+      expect(component.expandedRowKeys).toEqual([]);
     });
   });
 });

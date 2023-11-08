@@ -1,18 +1,13 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.Header;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -21,6 +16,40 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.MultiPage
   [Binding]
   internal class MultiPageUnlinkedLengthFeatureSteps
   {
+    #region Data
+
+    private static List<AnnotationProperties> annotationProperties = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"));
+    private AnnotationProperties annotationPropertiesImperial = annotationProperties[2];
+    private AnnotationProperties annotationPropertiesMetric = annotationProperties[3];
+
+    private static List<Imperial> imperialValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Imperial.json"));
+    private Imperial imperialCommonTestValues = imperialValues[0];
+    private Imperial imperialDefaultLayerStyle = imperialValues[1];
+    private Imperial imperialCustomLayerStyle = imperialValues[2];
+
+    private static List<Metric> metricValues = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Imperial.json"));
+    private Metric metricCommonTestValues = metricValues[0];
+    private Metric metricDefaultLayerStyle = metricValues[1];
+    private Metric metricCustomLayerStyle = metricValues[2];
+
+    private static List<Imperial> imperialLinkedLengthMultiPage = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedLength/MultiPage/Imperial.json"));
+    private Imperial imperialLinkedMultiPage = imperialLinkedLengthMultiPage[0];
+
+    private static List<Metric> metricLinkedLengthMultiPage = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/UnlinkedLength/MultiPage/Metric.json"));
+    private Metric metricLinkedMultiPage = metricLinkedLengthMultiPage[0];
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+
+    #endregion Data
+
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
@@ -31,29 +60,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.MultiPage
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
 
-    //Annotation Properties Data - Imperial
-    private AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
+    #endregion Private Variables
 
-    //Annotation Properties Data - Metric
-    private AnnotationProperties annotationPropertiesMetric = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[3];
-
-    private Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Imperial.json"))[0];
-    private Imperial imperialCustomLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Imperial.json"))[2];
-    private Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Imperial.json"))[1];
-    private Imperial imperialLinkedMultiPage = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedLength/MultiPage/Imperial.json"))[0];
-    private Metric metricCommonTestValues = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Metric.json"))[0];
-    private Metric metricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Metric.json"))[2];
-    private Metric metricDefaultLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Metric.json"))[1];
-    private Metric metricLinkedMultiPage = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/UnlinkedLength/MultiPage/Metric.json"))[0];
-    private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-    private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    private CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
-
-    //Coordinate Data
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-
+    #region Constructor
     public MultiPageUnlinkedLengthFeatureSteps
       (
         CanvasAnnotationHelper canvasAnnotationHelper,
@@ -77,6 +86,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.MultiPage
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator validates the unlinked multi page length created on Drawing 1 via Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheUnlinkedMultiPageLengthCreatedOnDrawing1ViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
@@ -243,13 +254,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.MultiPage
         xy150CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord
       };
+
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _waitHelper.PowerNap("medium");
-      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoordsDrawing1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsDrawing2);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
@@ -269,11 +281,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.MultiPage
       };
 
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoordsDrawing1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsDrawing2);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }

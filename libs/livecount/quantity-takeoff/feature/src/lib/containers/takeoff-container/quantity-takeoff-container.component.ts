@@ -3,16 +3,18 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, skipWhile, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
-import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Guid } from 'guid-typescript';
-import { QuantityTakeoffItemQuantities } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -34,8 +36,8 @@ export class TakeoffContainerComponent implements OnInit {
   unsubscribe$ = new Subject();
   selectedEstimateId = null;
   selectedDrawingId = null;
-  activeQuantity: { name: string; annotationType: string };
-  activeQuantityTakeoffId: string;
+  activeQuantity: { name: string; annotationType: QuantityAnnotationType };
+  private activeQuantityTakeoffId: string;
   isAnnotationTypeChanged: boolean;
   estimateLineItemId = null;
   activeQuantityChanged = false;
@@ -44,11 +46,13 @@ export class TakeoffContainerComponent implements OnInit {
   selectedTakeoffId$: BehaviorSubject<string> = new BehaviorSubject(undefined);
 
   constructor(
+    private canvasManager: CanvasManager,
     private localStorageService: LocalStorageService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
-    private stateService: StateService
-  ) { }
+    private stateService: StateService,
+    private toolsProvider: ToolsProvider
+  ) {}
 
   ngOnInit(): void {
     this.getLatestSplitSize();
@@ -65,6 +69,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.onTakeoffStarted();
     this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
+    this.resetOnQuantityCleared();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
   }
@@ -78,7 +83,7 @@ export class TakeoffContainerComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((quantityTakeoff) => {
         this.isNewTakeoffInProgress = true;
-        this.stateService.resetCurrentTakeoff();
+        this.canvasManager.cancelRun(true);
         this.estimateLineItemId = quantityTakeoff.id;
       });
   }
@@ -91,32 +96,29 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([activeQuantity, takeoff]) => {
-        this.stateService.resetCurrentTakeoff();
-
         this.activeQuantityChanged = true;
         this.activeQuantity = activeQuantity;
         this.activeQuantityTakeoffId = Guid.create().toString();
-
-        setTimeout(() => {
-          this.createAnnotationGroup(this.activeQuantityTakeoffId, takeoff.itemDescription);
-        });
+        
+        this.setTakeoffTool(takeoff.itemDescription);
       });
   }
 
   private resetOnTakeoffFinished() {
     this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.quantitiesResolvedWithAnnotation) {
-        this.deleteCancelledTakeoffItemAnnotations();
+        // Reload annotations for drawing to remove the unsaved annotations
+        this.stateService.loadAnnotationsForDrawing(this.selectedDrawingId);
       }
       this.isNewTakeoffInProgress = false;
-      this.stateService.resetCurrentTakeoff();
+      this.canvasManager.cancelRun(true);
       this.estimateLineItemId = undefined;
       this.quantitiesResolvedWithAnnotation = false;
     });
 
     this.quantityTakeoffFacade.quantityTakeoffCommitted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isNewTakeoffInProgress = false;
-      this.stateService.resetCurrentTakeoff();
+      this.canvasManager.cancelRun(true);
       this.quantitiesResolvedWithAnnotation = false;
     });
 
@@ -127,72 +129,79 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
-  private deleteCancelledTakeoffItemAnnotations() {
-    this.quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$
-      .pipe(take(1))
-      .subscribe((takeoffQuantities) => {
-        const quantitiesWithAnnotation =
-          Object.values(takeoffQuantities).filter(
-            (value) =>
-              value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-          );
-          if(quantitiesWithAnnotation){
-            const quantityTakeoffId = quantitiesWithAnnotation.map(quantity => quantity.quantityTakeoffId);
-            this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
-          }
-      });
-
+  private resetOnQuantityCleared(){
+    this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
+    .pipe(
+      filter((quantity) => !!quantity),
+      withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe(([quantity, takeoff]) => {
+      if(this.activeQuantity.name === quantity.quantityName){
+        this.activeQuantityTakeoffId = Guid.create().toString();
+        this.setTakeoffTool(takeoff.itemDescription);
+      }
+    });
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotation$
+    this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        distinctUntilChanged((prev, curr) => prev?.id === curr?.id),
-        switchMap(() => {
-          return this.stateService.currentAnnotationQuantities$.pipe(
-            skipWhile((quantity: any) => !quantity || quantity.countedCount === 0) // start processing only once a count exists
-          );
-        }),
+        filter((qty) => Boolean(qty?.countedCount && this.activeQuantity)),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((quantity: { countedCount }) => {
+      .subscribe((qty) => {
         if (this.activeQuantity.name === ColumnNames.count) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffCount({ quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedCount });
+          this.quantityTakeoffFacade.updateQuantityTakeoffCount({
+            quantityTakeoffId: this.activeQuantityTakeoffId,
+            value: qty.countedCount,
+          });
         }
       });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
-    this.stateService.currentAnnotation$
+    this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        distinctUntilChanged((prev, curr) => prev?.id === curr?.id),
-        switchMap(() => {
-          return this.stateService.currentAnnotationQuantities$.pipe(
-            skipWhile((quantity: any) => !quantity || quantity.countedLength === 0) // start processing only once a length exists
-          );
-        }),
+        filter((qty) => Boolean(qty?.countedLength && this.activeQuantity)),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((quantity: { countedLength }) => {
+      .subscribe((qty) => {
         if (this.activeQuantity.name === ColumnNames.width) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffWidth({ quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedLength });
+          this.quantityTakeoffFacade.updateQuantityTakeoffWidth({
+            quantityTakeoffId: this.activeQuantityTakeoffId,
+            value: qty.countedLength,
+          });
         } else if (this.activeQuantity.name === ColumnNames.height) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffHeight({ quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedLength });
+          this.quantityTakeoffFacade.updateQuantityTakeoffHeight({
+            quantityTakeoffId: this.activeQuantityTakeoffId,
+            value: qty.countedLength,
+          });
         }
       });
   }
 
-  private createAnnotationGroup(takeoffItemId: string, description: string) {
+  private setTakeoffTool(itemDescription: string) {
     this.activeQuantityChanged = false;
 
-    this.stateService.createAnnotationGroup({
-      drawingId: this.selectedDrawingId,
-      estimateId: this.selectedEstimateId,
-      estimateLineItemId: this.estimateLineItemId,
-      measureType: this.activeQuantity.annotationType,
-      takeoffItemId,
-      description,
-    });
+    const takeoffTool = this.getTakeoffToolFromQuantityAnnotationType(this.activeQuantity.annotationType);
+    takeoffTool.tool.itemDescription = itemDescription;
+
+    this.canvasManager.setTakeoffTool(takeoffTool, this.activeQuantityTakeoffId);
+  }
+
+  private getTakeoffToolFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
+    switch (annotationType) {
+      case 'count': {
+        return this.toolsProvider.manualCountTakeoffAnnotation;
+      }
+      case 'length': {
+        return this.toolsProvider.lengthTakeoffAnnotation;
+      }
+      case 'area': {
+        return this.toolsProvider.areaTakeoffAnnotation;
+      }
+    }
   }
 
   onDragEnd(e: { sizes: number[] }) {
@@ -201,67 +210,57 @@ export class TakeoffContainerComponent implements OnInit {
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
-      case CANVAS_CALLBACK_NAME.endRunCallBack:
+      case CANVAS_CALLBACK_NAME.endRunCallBack: {
         // Update area annotation quantity takeoff state
         this.updateTakeoffWithAreaAnnotation(e.data);
 
-        // Save annotation group
-        this.saveAnnotationGroup(e.data);
+        // Save committed annotation group to state
+        this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(e.data);
 
         this.quantitiesResolvedWithAnnotation = true;
         this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
         break;
-
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
+      }
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
         // Checking for if the user has:
         // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
         // B. pressed the cancel shortcut key during an active run
         // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
-        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;
-        const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
-        const inCompletedAnnotation =
-          (e.data.isExternal === null || runCancelledWithContextMenuUndoCancel) && !!e.data.groupId;
+        const runCancelledFromCanvas =
+          e.data.isExternal === false || (e.data.isExternal === undefined && !!e.data.groupId);
+        const runResetFromQuantityTakeoff = e.data.isExternal === true && !!e.data.groupId;
 
-        if (inCompletedAnnotation) {
+        if (runResetFromQuantityTakeoff) {
           this.quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId(e.data.groupId);
         }
 
-        if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
+        if (runCancelledFromCanvas) {
           if (this.isNewTakeoffInProgress && !this.activeQuantityChanged) {
             this.quantityTakeoffFacade.cancelQuantityTakeoff();
           }
         }
         this.activeQuantityChanged = false;
         break;
+      }
     }
   }
 
   updateTakeoffWithAreaAnnotation(annotationGroup: LegacyAnnotationGroup) {
     if (this.activeQuantity.annotationType === 'area') {
       if (this.activeQuantity.name === ColumnNames.perimeter) {
-        this.quantityTakeoffItemQuantitiesFacade.perimeterUpdated({
+        this.quantityTakeoffFacade.updateQuantityTakeoffPerimeter({
           quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].length,
           annotationId: annotationGroup.id,
         });
       } else if (this.activeQuantity.name === ColumnNames.elementSurfaceArea) {
-        this.quantityTakeoffItemQuantitiesFacade.elementSurfaceAreaUpdated({
+        this.quantityTakeoffFacade.updateQuantityTakeoffElementSurfaceArea({
           quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].area,
           annotationId: annotationGroup.id,
         });
       }
     }
-  }
-
-  private saveAnnotationGroup(group: LegacyAnnotationGroup) {
-    let annotationGroup = group;
-    annotationGroup.estimateLineItemId = this.activeQuantityTakeoffId;
-    annotationGroup.annotations.forEach((annotation) => {
-      annotation.takeoffId = this.activeQuantityTakeoffId;
-    });
-
-    this.stateService.saveAnnotationGroups([{ annotationGroup, crudOperation: CrudOperation.save, actionType: null }]);
   }
 
   private getLatestSplitSize() {

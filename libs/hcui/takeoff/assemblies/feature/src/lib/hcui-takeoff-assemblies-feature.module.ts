@@ -9,7 +9,7 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { AssemblyTakeoffDetailComponent } from './components/assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffSearchComponent } from './container/assembly-takeoff-search/assembly-takeoff-search.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { AssemblyItemsGridComponent } from './components/assembly-items-grid/assembly-items-grid.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -19,6 +19,7 @@ import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/c
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { AssemblyItemSearchComponent } from './components/assembly-item-search/assembly-item-search.component';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { EditAssemblyPanelComponent } from './components/edit-assembly-panel/edit-assembly-panel.component';
 
 export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
@@ -54,17 +55,15 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     AssemblyTakeoffDetailComponent,
     AssemblyItemsGridComponent,
     AssemblyItemSearchComponent,
+    EditAssemblyPanelComponent,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
-  exports: [AssemblyTakeoffSearchComponent, AssemblyTakeoffDetailComponent, AssemblyTakeoffPanelComponent],
+  exports: [AssemblyTakeoffSearchComponent, AssemblyTakeoffDetailComponent, AssemblyTakeoffPanelComponent, EditAssemblyPanelComponent],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}

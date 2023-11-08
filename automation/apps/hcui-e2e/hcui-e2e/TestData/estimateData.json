@@ -1,22 +1,29 @@
 [
   //Create a new estimate
   {
-    "BidDateTime": "",
-    "Status": "Draft",
+    "EstimateName": "Estimate Name",
+    "EstimateId": "Estimate ID",
     "LaborUnits": "Trimble Labor",
     "MeasurementUnits": "Imperial (feet, inches)",
-    "EstimateId": "",
-    "EstimateName": "",
-    "RegionIndustry": ""
+    "Status": "Draft",
+    "BidDateTime": ""
   },
   // Edit an estimate
   {
-    "BidDateTime": "",
-    "Status": "Won",
+    "EstimateName": "Estimate Name Edit",
+    "EstimateId": "Estimate ID",
     "LaborUnits": "Trimble Labor",
     "MeasurementUnits": "Metric (centimeters, meters)",
-    "EstimateId": "",
-    "EstimateName": "",
-    "RegionIndustry": ""
+    "Status": "Won",
+    "BidDateTime": ""
+  },
+  //Create a new Mechanical - MCAA estimate
+  {
+    "EstimateName": "MCAA Estimate",
+    "EstimateId": "Estimate ID",
+    "LaborUnits": "MCAA Labor",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "BidDateTime": ""
   }
 ]

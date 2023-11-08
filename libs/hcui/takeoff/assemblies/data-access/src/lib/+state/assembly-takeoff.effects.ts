@@ -7,13 +7,14 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
+import { AssemblyTakeoffAction } from '../..';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -77,6 +78,9 @@ export class AssemblyTakeoffEffects {
       ofType(AssemblyAction.assemblyLoaded),
       map((action) =>
         CoreTakeoffAction.detailsLoaded({
+          count: action.assembly.count,
+          length: action.assembly.length,
+          isLinked: !!action.assembly.annotationGroupId,
           details: {
             catalog: action.assembly.catalog,
             description: action.assembly.description,
@@ -85,6 +89,30 @@ export class AssemblyTakeoffEffects {
           },
         })
       )
+    )
+  );
+
+  loadAssemblyForEdit$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
+      concatMap((action) =>
+        this.assemblyTakeoffService.getAssemblyContents(action.assembly.estimateId, action.assembly.id).pipe(
+          map((content) => {
+            const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly(action.assembly, content);
+            return AssemblyAction.assemblyLoaded({ assembly: assembly });
+          }),
+          catchError((error) => {
+            return of(CoreTakeoffAction.contentLoadingFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  assemblyLoadingForEdit$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
+      map((action) => CoreTakeoffAction.contentLoadingForEdit())
     )
   );
 
@@ -107,6 +135,22 @@ export class AssemblyTakeoffEffects {
         
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
+    )
+  );
+
+  pricingAndLabourDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
+      map((action) =>
+        CoreTakeoffAction.priceAndLaborCalculated({           
+          price: action.assembly.unitPrice,           
+          priceQuantity: action.assembly.priceQuantity,           
+          priceTotal: action.assembly.priceTotal,           
+          labor: action.assembly.labor,           
+          laborQuantity: action.assembly.laborQuantity,           
+          laborTotal: action.assembly.laborTotal
+        })
+      )
     )
   );
 

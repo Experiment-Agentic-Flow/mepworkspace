@@ -13,9 +13,8 @@ export class SysQuePopupComponent {
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
   @Output() onHiding = new EventEmitter<void>();
-
+  showCloseButton=false;
   constructor() {
     this.applicationTitle = '';
     this.componentTitle = '';
@@ -23,7 +22,7 @@ export class SysQuePopupComponent {
     this.height = 500;
     this.dragEnabled = true;
     this.hideOnOutsideClick = false;
-    this.showCloseButton = true;
+    this.showCloseButton = false;
     this.visible = false;
   }
 }

@@ -78,7 +78,7 @@ describe('OrdersEffects', () => {
       lastModifiedDate: new Date(),
       totalCost: 1,
       totalQuantity: 1,
-      status: OrderStatusEnum.Draft
+      status: { value: OrderStatusEnum.Draft }
     } as OrderSummaryResponse;
 
     mockOrderSummary2 = {
@@ -93,7 +93,7 @@ describe('OrdersEffects', () => {
       lastModifiedDate: new Date(),
       totalCost: 2,
       totalQuantity: 2,
-      status: OrderStatusEnum.Draft
+      status: { value: OrderStatusEnum.Draft }
     } as OrderSummaryResponse;
 
     mockOrderSummaries = {
@@ -328,7 +328,15 @@ describe('OrdersEffects', () => {
 
     it('should return an action when sync order got failure', () => {
       const syncOrderService = TestBed.inject(SyncOrderService);
-      spyOn(syncOrderService, 'syncOrder').and.returnValue(throwError('error'));
+      const error = {
+        error: {
+          errors: {
+            'error': ["Sync order failed because 'Identifier' is incorrect"]
+          }
+        }
+      } as any;
+
+      spyOn(syncOrderService, 'syncOrder').and.returnValue(throwError(error));
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = new BehaviorSubject(mocksSessionToken).asObservable();
       const effects = TestBed.inject(OrdersEffects);
@@ -342,7 +350,7 @@ describe('OrdersEffects', () => {
         })
       );
 
-      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure());
+      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure({ reason: "Sync order failed because 'Catalog Number' is incorrect" }));
     });
   });
 
