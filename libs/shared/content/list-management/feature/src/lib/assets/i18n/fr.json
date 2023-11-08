@@ -33,5 +33,9 @@
   "contentListItemManagement": {
     "addItemsToList": "Ajouter des éléments à la liste",
     "library": "Bibliothèque"
+  },
+  "addListItem": {
+    "addItemSuccess": "Ajouté avec succès à la liste",
+    "addItemFailure": "Échec de l'ajout d'un élément à la liste"
   }
 }
