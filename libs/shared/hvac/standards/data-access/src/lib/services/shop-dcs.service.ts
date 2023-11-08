@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { map, mergeMap, catchError } from 'rxjs/operators';
+import { Guid } from 'guid-typescript';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
@@ -362,17 +363,25 @@ export class ShopDcsService {
     return this.httpClient.post<CreateDimensionResponse>(this.config.shopDcsURI + this.dimensionsControllerName, request).pipe(map(response => response.dimensionId));
   }
 
-  importShopStandards(shopStandardsRequest: CreateStandardRequest[]): Observable<string[]> {
-    let postProjectsRequests: Observable<string>[] = [];
+  importShopStandards(shopStandardsRequest: CreateStandardRequest[]): Observable<ProjectStandardResponse[]> {
+    let postProjectsRequests: Observable<ProjectStandardResponse>[] = [];
     shopStandardsRequest.forEach(shopStandardRequest => {
-      postProjectsRequests.push(this.postProjectStandard(shopStandardRequest));
+      postProjectsRequests.push(this.postProjectStandard(shopStandardRequest).pipe(map((projectStandardId) => {
+        if (projectStandardId) {
+          return {
+            id: projectStandardId,
+            name: shopStandardRequest.name,
+          }
+        }
+      }),
+        catchError(_ => {
+          return of(null);
+        })
+      ));
     });
 
     if (postProjectsRequests && postProjectsRequests.length > 0) {
-      return forkJoin([...postProjectsRequests].map(obs => obs.pipe(catchError(_ => {
-        return of(null);
-      })
-      )));
+      return forkJoin([...postProjectsRequests]);
     }
     return of([]);
   }
