@@ -216,6 +216,11 @@ export const importShopStandards = createAction(
   props<{ shopId: string, projectId: string, shopStandardsToImport: CreateStandardRequest[] }>()
 );
 
+export const importShopStandardsSuccess = createAction(
+  '[HvacStandards] Import Shop Standards Success',
+  props<{ standards: UiStandard[] }>()
+);
+
 export const importShopStandardsFailure = createAction(
   '[HvacStandards] Import Shop Standards  Failure'
 );
