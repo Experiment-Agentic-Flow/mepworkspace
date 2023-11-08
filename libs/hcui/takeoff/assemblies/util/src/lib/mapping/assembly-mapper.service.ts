@@ -111,6 +111,7 @@ export class AssemblyMapperService {
       measureType: item.measureType,
       length: item.assemblyLength,
       count: item.assemblyCount,
+      annotationGroupId: item.annotationGroupId,
     } as Assembly;
   }
   
