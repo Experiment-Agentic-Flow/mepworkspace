@@ -223,6 +223,7 @@ describe('AssemblyMapperService', () => {
       measureType: assembly.measureType,
       length: assembly.assemblyLength,
       count: assembly.assemblyCount,
+      annotationGroupId: undefined,
       items: [
         {
           estimateLineItemId: assembly.id,
