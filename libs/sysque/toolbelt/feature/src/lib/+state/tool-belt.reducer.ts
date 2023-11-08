@@ -5,6 +5,7 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
   setAddFittingModeAction,
+  setManageModeAction,
   showAddFittingResultPanelAction} from './toolbelt.actions';
 import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
 import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
@@ -18,6 +19,7 @@ export interface ToolBeltState {
   hangerSpecifications: HangerSpecification[];
   sysquePopupConfig?: SysquePopupConfig;
   addFittingMode: boolean;
+  manageMode: boolean;
   showAddFittingResultPanel:boolean;
 }
 
@@ -27,6 +29,7 @@ export const initialState: ToolBeltState = {
   hangerSpecifications: [],
   sysquePopupConfig: undefined, 
   addFittingMode: false,
+  manageMode: false,
   showAddFittingResultPanel:false
 };
 
@@ -57,6 +60,11 @@ export const toolbeltReducer = createReducer(
   on(setAddFittingModeAction, (state, action) => ({
     ...state,
     addFittingMode: action.mode,
+  })),
+
+  on(setManageModeAction, (state, action) => ({
+    ...state,
+    manageMode: action.mode,
   })),
 
   on(showAddFittingResultPanelAction, (state, action) => ({

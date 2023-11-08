@@ -1,6 +1,6 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import cloneDeep from 'lodash/cloneDeep';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
@@ -10,7 +10,7 @@ export interface ContentListManagementState {
   selectedList: ContentList;
   listsLoaded?: boolean;
   categories: string[];
-  items: ListItem[];
+  items: ContentListItem[];
   itemsLoaded?: boolean;
 }
 

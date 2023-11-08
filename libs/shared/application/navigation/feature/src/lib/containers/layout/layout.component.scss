@@ -3,13 +3,13 @@
 
 #centralContainer {
   max-height: calc(100% - 56px);
-  .sidebar-collapsed{
+  .sidebar-collapsed {
     flex: 1 1 56px;
     box-sizing: border-box;
     max-width: 56px;
     min-width: 56px;
   }
-  .sidebar-expanded{
+  .sidebar-expanded {
     flex: 1 1 229px;
     box-sizing: border-box;
     max-width: 229px;
@@ -89,6 +89,10 @@
   .sidebar-collapsed ::ng-deep .menu-active .menu-icon-children {
     padding-left: 16px;
   }
+
+  .sidebar-collapsed ::ng-deep .menu-bottom .menu-children.menu-children-expanded {
+    top: 90%;
+  }
 }
 
 #mainContent {
@@ -100,6 +104,6 @@
   height: 36px;
 }
 
-.fx-flex-56{
+.fx-flex-56 {
   @include fx-flex(56px);
 }

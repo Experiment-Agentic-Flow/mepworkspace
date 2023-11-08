@@ -1,8 +1,8 @@
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
-import { createReducer, on, Action } from '@ngrx/store';
+import { EntityAdapter, createEntityAdapter } from '@ngrx/entity';
+import { Action, createReducer, on } from '@ngrx/store';
+import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as LoadActions from './load.actions';
 import { LoadEntity } from './load.models';
-import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const LOAD_FEATURE_KEY = 'load';
 
@@ -39,14 +39,34 @@ const reducer = createReducer(
   })),
   on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(LoadActions.updateLoad, (state) => ({ ...state, loaded: false, error: null })),
-  on(LoadActions.updateLoadSuccess, (state, { applyResponse }) => ({
+  on(LoadActions.updateLoadOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.updateLoadOptionsSuccess, (state, { load }) => ({
+    ...state,
+    loaded: true,
+    loadEntity: load,
+  })),
+  on(LoadActions.updateLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.applyLoadChanges, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.applyLoadChangesSuccess, (state, { applyResponse }) => ({
     ...state,
     loaded: true,
     applySuccess: applyResponse.success,
     applyErrors: applyResponse.errors
   })),
-  on(LoadActions.updateLoadFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
+  on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
+
+  on(LoadActions.setLoadType, (state, { loadType }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, loadType: loadType
+      }
+    }
+  })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

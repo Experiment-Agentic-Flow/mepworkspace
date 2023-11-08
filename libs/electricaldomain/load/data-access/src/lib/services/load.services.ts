@@ -24,21 +24,15 @@ export class LoadService {
 
     getLoadOptionsWithCurrentState(projectId: string, loadId: string, currentState: ViewLoad): Observable<LoadEntity> {
         console.log('%cGetLoadOptionsWithCurrentState URL:', 'background: black; color: Orange');
-        var url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${id}`;
+        var url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}`;
         console.log(url);
         return this.httpClient.post<LoadEntity>(url, currentState);
     }
 
     applyLoadChanges(projectId: string, loadId: string, proposedState: ViewLoad): Observable<ApplyResponse> {
         console.log('%cApplyLoadChanges URL:', 'background: black; color: Orange');
-        var url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/apply/${projectId}/${id}`;
+        var url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/apply/${projectId}/${loadId}`;
         console.log(url);
         return this.httpClient.post<ApplyResponse>(url, proposedState);
-    }
-
-    updateLoad(projectId: string, loadId: string, proposedState: ViewLoad): Observable<ApplyResponse> {
-        console.log('%cUpdateLoad URL:', 'background: black; color: Orange');
-        console.log(`${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/apply/${projectId}/${loadId}`);
-        return this.httpClient.post<ApplyResponse>(`${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/apply/${projectId}/${loadId}`, proposedState);
     }
 }
