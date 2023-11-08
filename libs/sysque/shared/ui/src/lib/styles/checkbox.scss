@@ -1,9 +1,8 @@
-
 @import './font.scss';
 @import './colors.scss';
 @import './style-variables.scss';
 
-.sysque-checkbox-container{
+.sysque-checkbox-container {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
@@ -11,25 +10,21 @@
   padding: 0px 8px 8px 4px;
   gap: 12px;
 
-.sysque-checkbox-input {
-  input[type='checkbox'] {
-    vertical-align: middle;
-    position: relative;
-    accent-color: $col_sysque_blue_mid;
-    width: 20px;
-    height: 20px;
-    bottom: 2px;
+  .sysque-checkbox-input {
+    input[type='checkbox'] {
+      vertical-align: middle;
+      position: relative;
+      accent-color: $col_sysque_blue_mid;
+      width: 20px;
+      height: 20px;
+      bottom: 2px;
+    }
+
+    .sysque-checkbox-label {
+      margin: 0 0 0 8px;
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+      color: $col_sysque_gray;
+    }
   }
-
-  .sysque-checkbox-label {
-    margin: 0 0 0 8px;
-    font-size: $font-size-14;
-    font-weight: $font-weight-regular;
-    color: $col_sysque_gray;
-  }
-
 }
-
-}
-
-
