@@ -16,7 +16,7 @@ export class RemoveSystemDialog implements PopupDialog {
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
         sysquePopupConfig.width = 493;
-        sysquePopupConfig.height = 267;
+        sysquePopupConfig.height = 237;
         sysquePopupConfig.componentTitle = "Remove System";
         sysquePopupConfig.hideOnOutsideClick = true;
         sysquePopupConfig.showCloseButton = false;
