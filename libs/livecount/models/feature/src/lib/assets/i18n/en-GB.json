@@ -23,7 +23,9 @@
     "delete": "Delete",
     "selectContextMenu": {
       "all": "All"
-    }
+    },
+    "addModelTakeoffItemsCompleted":"3D Takeoff completed",
+    "addModelTakeoffItemsFailed":"3D Takeoff failed"
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

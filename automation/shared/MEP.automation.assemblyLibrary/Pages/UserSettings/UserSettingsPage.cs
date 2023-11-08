@@ -1,0 +1,25 @@
+using MEP.automation.core;
+using OpenQA.Selenium;
+
+namespace MEP.automation.assemblyLibrary.Pages.UserSettings
+{
+  public class UserSettingsPage : BasePageModel
+  {
+    private IWebElement userSettings => WebDriver.FindElement(By.Id("userSettings"));
+    private IWebElement signOutButton => WebDriver.FindElement(By.Id("signOut"));
+    private IWebElement signOutPromptSignoutButton => WebDriver.FindElements(By.CssSelector(".dx-button-content")).Last();
+    private IWebElement signOutPromptCancelButton => WebDriver.FindElement(By.CssSelector("[aria-label=\"Cancel\"]"));
+
+    public UserSettingsPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    {
+    }
+
+    public void ClickUserSettings() => ActionsHelper.Click(userSettings);
+
+    public void ClickSignOutButton() => ActionsHelper.Click(signOutButton);
+
+    public void ClickConfirmSignOutButton() => ActionsHelper.Click(signOutPromptSignoutButton);
+
+    public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton);
+  }
+}

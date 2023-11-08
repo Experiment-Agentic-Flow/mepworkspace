@@ -97,6 +97,7 @@ libs/hcui/shared/ui/src/lib/components/takeoff-add-custom-item/	    @@Quantum
 libs/hcui/shared/ui/src/lib/components/takeoff-add-item/	        @@Beethoven
 libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/    @@Quantum
 libs/hcui/shared/ui/src/lib/components/price-and-labor/	            @@Beethoven
+libs/hcui/split-primary-drawing                                     @@Beethoven
 libs/hcui/summary/	                                                @@Willow
 libs/hcui/takeoff/	                                                @@EstimationGroup
 libs/hcui/takeoff/orchestrator                                      @@Quantum

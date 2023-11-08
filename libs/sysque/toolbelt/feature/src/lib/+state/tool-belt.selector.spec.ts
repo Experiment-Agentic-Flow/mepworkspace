@@ -3,8 +3,10 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as toolbeltReducer from './tool-belt.reducer';
 import {
   selectCategories,
+  selectAddFittingMode,
   selectElectricalToolBeltState,
   selectHangerSpecifications,
+  selectManageMode,
   selectShowAddFittingResultPanel,
   selectSysquePopup,
   selectSystemInfo,
@@ -27,6 +29,8 @@ describe('toolbelt Selectors', () => {
             systemInfo: [],
             hangerSpecifications: [],
             sysquePopup: undefined,
+            addFittingMode: false,
+            manageMode: false,
             showAddFittingResultPanel: false,
           },
         }),
@@ -66,6 +70,17 @@ describe('toolbelt Selectors', () => {
     const result = selectShowAddFittingResultPanel.projector(state);
     expect(result).toEqual(false);
   });
+
+  it('should select the addFittingMode state', () => {
+    const result = selectAddFittingMode.projector(state);
+    expect(result).toEqual(false);
+  });
+
+  it('should select the manageMode state', () => {
+    const result = selectManageMode.projector(state);
+    expect(result).toEqual(false);
+  });
+  
 
   it('should select the categories', () => {
     const result = selectCategories.projector(state);
