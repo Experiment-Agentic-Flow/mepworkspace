@@ -57,8 +57,8 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.quantityResolved({ quantityName }));
   }
 
-  updateTakeoffQuantitiesInfo(quantityName: string, quantity: QuantityValue){
-    this.store.dispatch(QuantityTakeoffAction.updateTakeoffQuantitiesInfo({ quantityName, quantity }));
+  updateTakeoffQuantity(quantityName: string, quantity: QuantityValue){
+    this.store.dispatch(QuantityTakeoffAction.updateTakeoffQuantity({ quantityName, quantity }));
   }
 
 }
