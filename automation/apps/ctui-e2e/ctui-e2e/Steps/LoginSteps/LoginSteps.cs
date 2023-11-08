@@ -1,5 +1,5 @@
-using ctui_e2e.Helpers.Assemblies;
-using ctui_e2e.Pages.UserSettings;
+using MEP.automation.assemblyLibrary.Helpers.Assemblies;
+using MEP.automation.assemblyLibrary.Pages.UserSettings;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
@@ -7,6 +7,7 @@ using TechTalk.SpecFlow;
 using Xunit;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 1)]
+
 namespace ctui_e2e.Steps.LoginSteps
 {
   [Binding]
@@ -16,7 +17,7 @@ namespace ctui_e2e.Steps.LoginSteps
     private UserSettingsPage _userSettingsPage;
     private AssembliesHelper _assembliesHelper;
 
-    public LoginSteps(WebDriverManager webDriverManager,UserSettingsPage userSettingsPage, AssembliesHelper assembliesHelper)
+    public LoginSteps(WebDriverManager webDriverManager, UserSettingsPage userSettingsPage, AssembliesHelper assembliesHelper)
     {
       _webDriverManager = webDriverManager;
       _userSettingsPage = userSettingsPage;

@@ -11,7 +11,6 @@ import {
   DeleteDrawingOverlaySuccess,
   DeleteDrawingSuccess,
   DeleteDrawingsSuccess,
-  DrawingScalesLoaded,
   DrawingsLoaded,
   EditDrawingName,
   EditDrawingNameError,
@@ -45,10 +44,8 @@ import {
   SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
-  SelectDrawingScale,
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
-  SetCalibratedDrawingScale,
   SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
@@ -56,7 +53,6 @@ import {
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
-  UnitsOfMeasurementLoaded,
   UpdateDrawingOverlaySuccess,
   UploadDrawing,
   UploadDrawingSuccess,
@@ -792,33 +788,6 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('DrawingScalesLoaded - should replace the scales and update scales loaded', () => {
-      const scales = <Scale[]>[{ id: 'abc' }, { id: 'def' }];
-      const action = new DrawingScalesLoaded(scales);
-      const result: DrawingsState = drawingsReducer(initialState, action);
-
-      expect(result.scales.length).toBe(2);
-      expect(result.scalesLoaded).toBe(true);
-    });
-
-    it('SelectDrawingScale - should set the selected drawing scale ID', () => {
-      const expected = 'def';
-      const state = { selectedDrawingScaleId: 'abc' };
-      const action = new SelectDrawingScale(expected);
-      const result: DrawingsState = drawingsReducer(<any>state, action);
-
-      expect(result.selectedDrawingScaleId).toEqual(expected);
-    });
-
-    it('SetCalibratedDrawingScale - should set the calibrated scale', () => {
-      const expected = 'def';
-      const state = { calibratedDrawingScale: { id: 'abc' } };
-      const action = new SetCalibratedDrawingScale(<Scale>{ id: expected });
-      const result: DrawingsState = drawingsReducer(<any>state, action);
-
-      expect(result.calibratedDrawingScale.id).toEqual(expected);
-    });
-
     it('CalibratedScaleSaved - should add the scale to the list of scales', () => {
       const expected1 = 'ghi';
       const expected2 = 'def';
@@ -857,15 +826,6 @@ describe('Drawings Reducer', () => {
       expect(result.drawingsList[0]).not.toBe(drawingsList[0]);
       expect(result.drawingsList[1]).toBe(drawingsList[1]);
       expect(result.drawingsList[2]).toBe(drawingsList[2]);
-    });
-
-    it('UnitsOfMeasurementLoaded - should set the UOMS and update scales loaded', () => {
-      const uoms: any = [{ id: 'abc' }, { id: 'abc' }];
-      const action = new UnitsOfMeasurementLoaded(uoms);
-      const result: DrawingsState = drawingsReducer(initialState, action);
-
-      expect(result.uoms.length).toBe(2);
-      expect(result.scalesLoaded).toBe(true);
     });
 
     it('SelectDrawingIds - should set the selectedDrawingIds', () => {

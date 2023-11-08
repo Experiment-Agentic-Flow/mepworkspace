@@ -1,7 +1,7 @@
-using ctui_e2e.Helpers.Assemblies;
-using ctui_e2e.Helpers.AssemblyBuilder;
-using ctui_e2e.Pages.Assemblies;
-using ctui_e2e.Pages.AssemblyBuilder;
+using MEP.automation.assemblyLibrary.Helpers.Assemblies;
+using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
+using MEP.automation.assemblyLibrary.Pages.Assemblies;
+using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;

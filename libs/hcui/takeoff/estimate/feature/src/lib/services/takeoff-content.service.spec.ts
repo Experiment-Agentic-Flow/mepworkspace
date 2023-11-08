@@ -184,7 +184,6 @@ describe('TakeoffContentService', () => {
           measureType: ItemMeasureType.Count,
           priceQuantity: 100,
           laborQuantity: 10,
-          priceLaborUnitMeasure: 'item-price-labor-unit-measure',
           quantity: 1,
           size: 'item-size',
           sizes: [],

@@ -12,6 +12,8 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 export class CategoryScopeComponent {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
+  @Input() manageMode: boolean;
+  categoryList: string[] = [];
   items: string[] = ["ItemImage.png", "ItemImage.png", "ItemImage.png",
   "ItemImage.png", "ItemImage.png", "ItemImage.png",
   "ItemImage.png", "ItemImage.png", "ItemImage.png",

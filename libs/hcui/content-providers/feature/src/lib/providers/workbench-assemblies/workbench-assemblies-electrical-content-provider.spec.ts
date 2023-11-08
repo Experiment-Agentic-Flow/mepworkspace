@@ -361,7 +361,6 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
             itemDescription: 'component-name',
             measureType: ItemMeasureType.Count,
             materialName: 'component-material',
-            priceLaborUnitMeasure: '',
             quantity: 12,
           }),
         ])
@@ -414,7 +413,6 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
             itemDescription: 'component-name',
             measureType: ItemMeasureType.Count,
             materialName: 'component-material',
-            priceLaborUnitMeasure: '',
             quantity: 12,
             unitPrice: 0,
             laborHours: 0,
