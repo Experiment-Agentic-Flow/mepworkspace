@@ -148,6 +148,14 @@
       font-family: $sans-serif !important;
     }
   }
+
+  .colored-chip {
+    border-radius: 2px;
+  }
+
+  .chip-text {
+    font-weight: 700;
+  }
 }
 ::ng-deep .dx-header-filter-menu {
   .dx-overlay-content {

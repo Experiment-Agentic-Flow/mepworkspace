@@ -14,6 +14,12 @@
         "altOnly": "Alt Only",
         "noPrice": "No Price",
         "noMatch": "No Match",
+        "matchStatuses": {
+            "MainPrice": "Main Price",
+            "NoMatch": "No Match",
+            "AltOnlyPrice": "Alt Only Price",
+            "NoDistPrice": "No Dist Price"
+        },
         "alt": "Alt",
         "noData": "No data",
         "jobs": "Jobs",

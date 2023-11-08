@@ -33,6 +33,11 @@
     "uploadfile": "Upload file",
     "forCompanyBranch": "for company branch",
     "andMultiplePriceColumns": "and multiple price columns",
-    "selectFile": "Select File"
+    "selectFile": "Select File",
+    "priceFileStatus" : {
+      "failed": "Failed",
+      "completed": "Completed"
+    },
+    "noData": "No Data"
   }
 }

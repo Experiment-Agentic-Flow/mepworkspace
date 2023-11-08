@@ -66,6 +66,12 @@
         "confirmAllPricesPopupMessage":"Are you sure you want to confirm all prices?",
         "yesConfirm": "Yes, Confirm",
         "cancel": "Cancel",
-        "noData":"No data"
+        "noData":"No data",
+        "quotesAndOrdersStatus": {
+          "approved": "Approved",
+          "canceled": "Canceled",
+          "declined": "Declined",
+          "pending": "Pending"
+        }
     }
 }

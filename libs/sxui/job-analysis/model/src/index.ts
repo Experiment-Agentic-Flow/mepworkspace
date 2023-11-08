@@ -6,3 +6,4 @@ export * from './lib/models/alt-item.model';
 export * from './lib/models/export-item.model';
 export * from './lib/models/import-cross-reference-popup';
 export * from './lib/models/product-classification.enum';
+export * from './lib/models/match-status.enum';
