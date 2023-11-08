@@ -1,6 +1,6 @@
-using ctui_e2e.Helpers;
-using ctui_e2e.Helpers.Assemblies;
-using ctui_e2e.TestData.AssembliesData;
+using MEP.automation.assemblyLibrary.Helpers;
+using MEP.automation.assemblyLibrary.Helpers.Assemblies;
+using MEP.automation.assemblyLibrary.TestData.AssembliesData;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 

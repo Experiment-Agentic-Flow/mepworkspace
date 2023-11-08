@@ -16,7 +16,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
 import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'mep-csui-projects',

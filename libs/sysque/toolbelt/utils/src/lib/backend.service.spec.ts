@@ -5,7 +5,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 describe('BackendService', () => {
   let service: BackendService;
-  let dotNetRequestMessageService : DotNetRequestMessageService;
+  let dotNetRequestMessageService: DotNetRequestMessageService;
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -15,22 +15,25 @@ describe('BackendService', () => {
     dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
   });
 
-
-
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
   it('should send dialog/apply-equipment-details as routing', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.sendPopupRouting('Apply Equipment Details');
+    service.sendPopupRouting('Apply Equipment Details', 10, 10);
     expect(service.popupRoutingValue).toEqual('dialog/create-system-dialog');
-    expect(spy).toHaveBeenCalledWith('OnToolBeltItemClick', ['dialog/create-system-dialog']);
-  })
-    it('should not set the popupRoutingValue', () => {
-        service.sendPopupRouting('unknown-Key');
-        expect(service.popupRoutingValue).toEqual('');
-   
-  })
+    expect(spy).toHaveBeenCalledWith('OnToolBeltItemClick', ['dialog/create-system-dialog', 10, 10]);
+  });
 
-})
+  it('should not set the popupRoutingValue', () => {
+    service.sendPopupRouting('unknown-Key', 10, 10);
+    expect(service.popupRoutingValue).toEqual('');
+  });
+
+  it('should send close popup notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.sendClosePopupAction();
+    expect(spy).toHaveBeenCalledWith('OnClosePopupAction');
+  });
+});
