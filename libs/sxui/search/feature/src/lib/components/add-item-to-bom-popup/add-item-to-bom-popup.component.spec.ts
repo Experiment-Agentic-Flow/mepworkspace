@@ -56,11 +56,11 @@ describe('AddItemToBomDialogComponent', () => {
     },
 
     get isAddNewBomLinesFailure$() {
-      return of('error');
+      return of(false);
     },
 
     get isLoadBomsFailure$() {
-      return of('error');
+      return of(false);
     },
 
     selectProject: (projectId) => {
@@ -121,26 +121,14 @@ describe('AddItemToBomDialogComponent', () => {
       });
     });
 
-    it('should update showSpinner to false after subscribing to isAddNewBomLinesFailure$', (done) => {
-      spyOn(facadeStub.isAddNewBomLinesFailure$, 'subscribe');
+    it('should update showSpinner to false after subscribing when there is at least one error in isLoadBomsFailure$ or isAddNewBomLinesFailure$', () => {
+      spyOnProperty(facadeStub,  'isAddNewBomLinesFailure$').and.returnValue(of(false));
+      spyOnProperty(facadeStub,  'isLoadBomsFailure$').and.returnValue(of(true));
+      component.assignToProjectControl?.setValue('Project 2');
+      component.ngOnInit()
+      fixture.detectChanges()
 
-      component.ngOnInit();
-
-      facadeStub.isAddNewBomLinesFailure$.subscribe(() => {
-        expect(component.showSpinner).toBe(false);
-        done();
-      });
-    });
-
-    it('should update showSpinner to false after subscribing to isLoadBomsFailure$', (done) => {
-      spyOn(facadeStub.isLoadBomsFailure$, 'subscribe');
-
-      component.ngOnInit();
-
-      facadeStub.isLoadBomsFailure$.subscribe(() => {
-        expect(component.showSpinner).toBe(false);
-        done();
-      });
+      expect(component.showSpinner).toBe(false)
     });
   });
 
