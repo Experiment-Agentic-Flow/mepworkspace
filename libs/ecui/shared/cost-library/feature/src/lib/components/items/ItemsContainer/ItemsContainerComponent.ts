@@ -125,9 +125,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   itemsLoaded = false;
   imageLoaded: boolean;
   isLoading = true;
-  columnHeadersLogic: SortingColumnHeadersLogic<ItemRow>;
+  public columnHeadersLogic: SortingColumnHeadersLogic<ItemRow>;
   public menuItems: DropdownItem[] = [];
-  
+  public costTypeIconUtil: CostTypeIconUtils;
+
   // Remember clone item to show snackbar after clicking Duplicate menu
   public cloneItem: CLItem;
 
@@ -173,7 +174,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
     this.keyQuantityTypes = this.library.keyQuantityTypes ?? [];        
-
+    this.costTypeIconUtil = new CostTypeIconUtils(this.library.systemCostTypes);
     this.buildItemRows(this.library.items);
     this.padContentWrapper();
     // Fix MEPTW-2472
@@ -381,7 +382,15 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     itemRow.costTypesText = costTypesTexts.join(",");
     }
 
-  return itemRow.costTypesText;
+    return itemRow.costTypesText;
+  }
+
+  public costTypesIcons (itemRow: ItemRow): string[] {
+    if (itemRow.costTypesIcons == undefined) {
+      itemRow.costTypesIcons = this.costTypeIconUtil.iconsFromCostItemsByCode(itemRow.item.costItemsByCode);
+    }
+
+    return itemRow.costTypesIcons;
   }
 
   private onItemRowDeleted(itemRow: ItemRow) {
@@ -568,9 +577,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   public onItemFieldChanged(change: { itemRow: ItemRow; item: Item | CostItem | GrandCostItem; trackableChangeUpdate: TrackableChangeUpdate }) {
     if (change.trackableChangeUpdate && change.trackableChangeUpdate.toValues && change.trackableChangeUpdate.toValues['id']) {
-      if (change.itemRow)
+      if (change.itemRow) {
         change.itemRow.costTypesText = undefined;
-      
+        change.itemRow.costTypesIcons = undefined;
+      }
+
       if (!this.cloneItem) {
         this.showSnackbar(
           this.translation.translate('itemsContainer.snackbar.itemAdded'),
@@ -845,6 +856,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.viewPort.scrollToIndex(index, "smooth");
   }
 
+
+
   setLoaderValue(value: { showLoader: boolean; isImageUploaded: boolean }) {
     this.itemsLoaded = value.showLoader;
     if (value.isImageUploaded) {
@@ -855,5 +868,56 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         undefined
       );
     }
+  }
+}
+
+// this class helps build arrays of costtype icons (icon name strings, actually) in
+// a way helpful for displaying as "column array" images, so you will get something like
+// ["user", "", "", "", ""] or 
+// ["", "equipment_cost", "", "", ""] or 
+// ["", "", "material_cost", "", ""] or 
+// ["user", "", "material_cost", "", ""]
+// where each cost category has a fixed slot
+export class CostTypeIconUtils {
+  public iconIndexesByCostTypeCode: { [costTypeCode: string]: number } = {};
+  public iconsInOrder: string[] = [];
+
+  public costTypeCodes: string[] = [];
+
+  constructor(costTypes: CostType[]) {
+    costTypes?.forEach((ct) => {
+      let index = this.iconsInOrder.indexOf(ct.iconName);
+      if (index < 0) {
+        index = this.iconsInOrder.length;
+        this.iconsInOrder.push(ct.iconName);
+      }
+      this.iconIndexesByCostTypeCode[ct.code] = index;
+    });
+  }
+
+  iconsFromCostItemsByCode(costItemsByCode: { [costTypeCode: string]: any }): string[] {
+    let iconsInOrder: string[] = [];
+    this.iconsInOrder.forEach(icon => iconsInOrder.push(""));
+
+    Object.keys(costItemsByCode).forEach(key => {
+      let index = this.iconIndexesByCostTypeCode[key];
+      if (index >= 0)
+        iconsInOrder[index] = this.iconsInOrder[index];
+    });
+
+    return iconsInOrder;
+  }
+
+  iconsFromCostItems(costItems: CostItem[]): string[] {
+    let iconsInOrder: string[] = [];
+    this.iconsInOrder.forEach(icon => iconsInOrder.push(""));
+
+    costItems.forEach(costItem => {
+      let index = this.iconIndexesByCostTypeCode[costItem.costType.code];
+      if (index >= 0)
+        iconsInOrder[index] = this.iconsInOrder[index];
+    });
+
+    return iconsInOrder;
   }
 }
