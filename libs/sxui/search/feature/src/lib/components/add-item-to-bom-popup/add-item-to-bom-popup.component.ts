@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
@@ -34,7 +34,6 @@ export class AddItemToBomPopupComponent implements OnDestroy {
     private formBuilder: FormBuilder,
     private projectFacade: SxuiProjectsFacade,
     private bomService: BomsService) {
-    this.boms$ = this.projectFacade.boms$.pipe(map(response => response?.items));
   }
 
   get submitDisabled() {
@@ -61,9 +60,19 @@ export class AddItemToBomPopupComponent implements OnDestroy {
       this.projectDisplayList = projects.map((x: ProjectResponse) => x.name);
     });
 
-    this.boms$.pipe().subscribe((boms: BomModel[]) => {
+    this.projectFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      if (response && response.pageNumber === response.totalPages) {
+        this.bomDisplayList = response?.items;
+        this.showSpinner = false;
+      }
+    });
+
+    this.projectFacade.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
-      this.bomDisplayList = boms;
+    });
+
+    this.projectFacade.isLoadBomsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
     });
   }
 
