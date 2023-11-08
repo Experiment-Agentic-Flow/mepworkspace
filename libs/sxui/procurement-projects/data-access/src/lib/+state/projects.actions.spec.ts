@@ -13,15 +13,15 @@ describe('Projects Actions', () => {
   });
 
   it('should return loadBoms action', () => {
-    expect(fromProjects.loadBoms('projectId').type).toBe('[Procurement Projects] Load Boms');
+    expect(fromProjects.loadBoms.type).toBe('[Procurement Projects] Load Boms');
   });
 
   it('should return loadBomsSuccess action', () => {
-    expect(fromProjects.loadBomsSuccess({ boms: [] }).type).toBe('[Procurement Projects] Load Boms Success');
+    expect(fromProjects.loadBomsSuccess.type).toBe('[Procurement Projects] Load Boms Success');
   });
 
   it('should return loadBomsFailure action', () => {
-    expect(fromProjects.loadBomsFailure({ errorMessage: 'failure' }).type).toBe(
+    expect(fromProjects.loadBomsFailure.type).toBe(
       '[Procurement Projects] Load Boms Failure'
     );
   });
@@ -143,5 +143,25 @@ describe('Projects Actions', () => {
 
   it('should return addNewBomSuccess action', () => {
     expect(fromProjects.addNewBomSuccess.type).toBe('[Procurement Projects] Add New Bom Success');
+  });
+
+  it('should return selectedBomLines action', () => {
+    expect(fromProjects.selectedBomLines.type).toBe('[Procurement Projects] Get Selected Bom Lines');
+  });
+
+  it('should return deleteBom action', () => {
+    expect(fromProjects.deleteBom.type).toBe('[Procurement Projects] Delete Bom');
+  });
+
+  it('should return deleteBomSuccess action', () => {
+    expect(fromProjects.deleteBomSuccess.type).toBe('[Procurement Projects] Delete Bom Success');
+  });
+
+  it('should return deleteBomFailure action', () => {
+    expect(fromProjects.deleteBomFailure.type).toBe('[Procurement Projects] Delete Bom Failure');
+  });
+
+  it('should return refreshBoms action', () => {
+    expect(fromProjects.refreshBoms.type).toBe('[Procurement Projects] Refresh Boms');
   });
 });

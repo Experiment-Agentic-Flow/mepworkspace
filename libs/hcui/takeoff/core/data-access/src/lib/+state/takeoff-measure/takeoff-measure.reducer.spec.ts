@@ -29,7 +29,7 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.count).toBeNull();
     });
 
-    it('should reset the isTakeoffMeasureTypeReadOnly flag', () => {
+    it('should reset the isTakeoffMeasureReadOnly flag', () => {
       state.isTakeoffMeasureReadOnly = true;
       const result = takeoffMeasureReducer(state, TakeoffMeasureAction.countCleared());
 
@@ -45,7 +45,7 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.count).toBe(200);
     });
 
-    it('should clear the isTakeoffMeasureTypeReadOnly flag when the the the overall takeoff quantity becomes 0', () => {
+    it('should clear the isTakeoffMeasureReadOnly flag when the the the overall takeoff quantity becomes 0', () => {
       state.length = 0;
       state.count = 100;
       state.isTakeoffMeasureReadOnly = true;
@@ -58,7 +58,7 @@ describe('TakeoffMeasureReducer', () => {
       { count: 0, length: 1 },
       { count: 1, length: 0 },
     ].forEach((testCase) => {
-      it('should NOT clear the isTakeoffMeasureTypeReadOnly flag while the overall takeoff quantity is > 0', () => {
+      it('should NOT clear the isTakeoffMeasureReadOnly flag while the overall takeoff quantity is > 0', () => {
         state.length = testCase.length;
         state.isTakeoffMeasureReadOnly = true;
         const result = takeoffMeasureReducer(
@@ -79,7 +79,7 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.length).toBeNull();
     });
 
-    it('should reset the isTakeoffMeasureTypeReadOnly flag', () => {
+    it('should reset the isTakeoffMeasureReadOnly flag', () => {
       state.isTakeoffMeasureReadOnly = true;
       const result = takeoffMeasureReducer(state, TakeoffMeasureAction.lengthCleared());
 
@@ -95,7 +95,7 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.length).toBe(200);
     });
 
-    it('should clear the isTakeoffMeasureTypeReadOnly flag when the the the overall takeoff quantity becomes 0', () => {
+    it('should clear the isTakeoffMeasureReadOnly flag when the the the overall takeoff quantity becomes 0', () => {
       state.count = 0;
       state.length = 100;
       state.isTakeoffMeasureReadOnly = true;
@@ -108,7 +108,7 @@ describe('TakeoffMeasureReducer', () => {
       { count: 0, length: 1 },
       { count: 1, length: 0 },
     ].forEach((testCase) => {
-      it('should NOT clear the isTakeoffMeasureTypeReadOnly flag while the overall takeoff quantity is > 0', () => {
+      it('should NOT clear the isTakeoffMeasureReadOnly flag while the overall takeoff quantity is > 0', () => {
         state.count = testCase.count;
         state.isTakeoffMeasureReadOnly = true;
         const result = takeoffMeasureReducer(
@@ -170,13 +170,39 @@ describe('TakeoffMeasureReducer', () => {
     });
   });
 
+  describe('takeoffContentLoadingForEdit', () => {
+    it('should set edit mode', () => {
+      const result = takeoffMeasureReducer(
+        state,
+        CoreTakeoffAction.contentLoadingForEdit()
+      );
+
+      let expectedResult = { ...initialMeasureState, isInEditMode: true };
+
+      expect(result).toEqual(jasmine.objectContaining(expectedResult));
+    });
+  });
+
   describe('takeoffDetailsLoaded', () => {
-    it('should update the measure type', () => {
+    it('should update the measure type without length and count', () => {
       const result = takeoffMeasureReducer(
         state,
         CoreTakeoffAction.detailsLoaded({ details: { measureType: ItemMeasureType.Length } } as any)
       );
 
+      expect(result.length).toBeFalsy();
+      expect(result.count).toBeFalsy();
+      expect(result.measureType).toEqual(ItemMeasureType.Length);
+    });
+
+    it('should update the measure type with length and count', () => {
+      const result = takeoffMeasureReducer(
+        state,
+        CoreTakeoffAction.detailsLoaded({ length: 20, count: 5, details: { measureType: ItemMeasureType.Length } } as any)
+      );
+
+      expect(result.length).toBe(20);
+      expect(result.count).toBe(5);
       expect(result.measureType).toEqual(ItemMeasureType.Length);
     });
   });

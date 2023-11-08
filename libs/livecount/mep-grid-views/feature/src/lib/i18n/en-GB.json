@@ -26,5 +26,11 @@
     "alertMessage": "Are you sure you wish to delete '{{viewName}}' view? This cannot be undone.",
     "cancel": "Cancel",
     "viewDeleted": "Your view '{{viewName}}' has been deleted."
+  }, 
+  "viewSelector": {
+    "label": "Views",
+    "edited": "Edited",
+    "systemViews": "System Views",
+    "myViews": "My Views"
   }
 }

@@ -1,7 +1,7 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Material, ReplaceMaterialRequest } from '@hcworkspace/shared/hvac/standards/model';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   createToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -10,15 +10,44 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, Observable, BehaviorSubject } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent } from 'devextreme-angular';
-import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
+import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
+import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
+import { MepTreeComponent, SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
+import cloneDeep from 'lodash/cloneDeep';
+import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component';
+import { DxTemplateModule } from 'devextreme-angular/core';
+import { MaterialDetailsComponent } from '../material-details/material-details.component';
+import { NgIf, AsyncPipe } from '@angular/common';
+import { AngularSplitModule } from 'angular-split';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-hvac-materials',
   templateUrl: './materials.component.html',
   styleUrls: ['./materials.component.scss'],
+  standalone: true,
+  imports: [
+    TranslocoModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    AngularSplitModule,
+    SharedUserInterfaceMepTreeModule,
+    NgIf,
+    MaterialDetailsComponent,
+    DxPopupModule,
+    DxTemplateModule,
+    ManageDialogComponent,
+    AsyncPipe,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
@@ -34,11 +63,15 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
   breadcrumbs: Breadcrumb[] = [];
+  translationScope: ProviderScope;
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
-    private readonly translocoService: TranslocoService
-  ) { }
+    private readonly translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
+  ) { 
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
+  }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedMaterial(undefined);
@@ -49,7 +82,8 @@ export class MaterialsComponent implements OnInit, OnDestroy {
 
     this.hvacStandardsFacade.materials$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedMaterialId$))
-      .subscribe(([materials, selectedMaterialId]) => {
+      .subscribe(([stateMaterials, selectedMaterialId]) => {
+        let materials = cloneDeep(stateMaterials);
         if (materials) {
           this.materialsDataSource = materials.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId && this.selectedMaterialItem) {
@@ -62,8 +96,11 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.setupBreadcrumbs();
-    this.setToolbarItems();
+    this.translocoService.selectTranslate('hvacStandards.navigation.landing', {}, this.translationScope).pipe(take(1))
+      .subscribe((payload) => {
+        this.setupBreadcrumbs();
+        this.setToolbarItems();
+      });
   }
 
   setupBreadcrumbs() {
@@ -150,7 +187,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   editMaterial(materialName: string): void {
-    const materialReplaceRequest : ReplaceMaterialRequest = { name: materialName };
+    const materialReplaceRequest: ReplaceMaterialRequest = { name: materialName };
     this.hvacStandardsFacade.editMaterial(this.selectedMaterialItem.id, materialReplaceRequest);
   }
 

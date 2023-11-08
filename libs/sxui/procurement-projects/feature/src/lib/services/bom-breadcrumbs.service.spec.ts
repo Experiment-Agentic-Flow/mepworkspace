@@ -68,6 +68,37 @@ describe('BomBreadcrumbsService', () => {
     });
   });
 
+  describe('myBomsBreadCrumbs$', () => {
+    let emits: any[];
+
+    beforeEach(() => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject').and.callFake((key) => {
+        if (key === 'procurementProjects.myBoms') {
+          return 'My Boms';
+        }
+
+        return '' as any;
+      });
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      projectsFacade.bom$ = new BehaviorSubject({
+        id: 'bom-id-1',
+        name: 'bom-name-1',
+      } as BomModel).asObservable();
+
+      const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
+      bomBreadcrumbsService.myBomsBreadCrumbs$.subscribe((breadcrumbs) => (emits = breadcrumbs));
+    });
+
+    it('should include myBoms link in the breadcrumb', () => {
+      expect(emits[0]).toEqual({ id: 'myBoms', name: 'My Boms', path: '/myboms' });
+    });
+
+    it('should include bom name link in the breadcrumb', () => {
+      expect(emits[1]).toEqual({ id: 'bomName', name: 'bom-name-1' });
+    });
+  });
+
   describe('myQuotesAndOrdersBreadCrumbs$', () => {
     let emits;
     beforeEach(() => {
@@ -105,7 +136,7 @@ describe('BomBreadcrumbsService', () => {
       spyOn(translocoService, 'translateObject').and.callFake((key) => {
         if (key === 'procurementProjects.projects') {
           return 'Projects';
-        } else if (key === 'procurementProjects.orders') {
+        } else if (key === 'procurementProjects.quotesAndOrders') {
           return 'Orders';
         }
 

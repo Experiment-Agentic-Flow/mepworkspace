@@ -3,13 +3,22 @@
     <as-split-area [size]="25" [minSize]="25">
       <as-split direction="vertical">
         <as-split-area>
-          <mep-content-list-tree class="content-list-tree" [categories]="categories"></mep-content-list-tree>
+          <mep-content-list-tree class="content-list-tree" [categories]="options.categories"></mep-content-list-tree>
         </as-split-area>
       </as-split>
     </as-split-area>
 
     <as-split-area [size]="75" [minSize]="25">
-      <mep-content-list-grid class="content-list-grid"></mep-content-list-grid>
+      <mep-content-list-grid
+        (addItemClicked)="onAddListItemClicked()"
+        id="contentListGrid"
+        class="content-list-grid"
+      ></mep-content-list-grid>
     </as-split-area>
   </as-split>
 </div>
+<mep-add-list-item
+  [(isOpen)]="isAddListItemOpened"
+  [options]="options.addListItemOptions"
+  (isClosed)="onCloseAddListItem()"
+></mep-add-list-item>

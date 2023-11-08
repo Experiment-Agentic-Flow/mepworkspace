@@ -59,6 +59,19 @@ describe('ImageService', () => {
       expect(result.src).toBe('test-url');
       expect(result.crossOrigin).toBe('anonymous');
     });
+
+    it('should reject with error when image failed to load', (done) => {
+      const img = {} as HTMLImageElement;
+      spyOn(window, 'Image').and.callFake(function () {
+        return img;
+      });
+
+      imageService.loadImage('invalid-url').catch((error) => {
+        expect(error).toEqual('💣');
+        done();
+      });
+      img.onerror('💣');
+    });
   });
 
   describe('getCroppedImageDataURLs()', () => {

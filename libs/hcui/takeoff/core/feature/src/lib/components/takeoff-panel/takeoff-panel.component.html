@@ -45,7 +45,7 @@
         [disabled]="(isAnyFormControlInvalid$ | async)"
         form="takeoffPanelForm"
       >
-        {{ t('commit') }}
+      {{ inEditMode ? t('saveChanges') : t('commit')}}
       </button>
     </ng-template>
   </mep-slider-panel>

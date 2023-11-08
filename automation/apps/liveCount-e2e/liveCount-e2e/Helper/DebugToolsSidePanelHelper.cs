@@ -10,16 +10,16 @@ namespace liveCount_e2e.Helper
 {
   public class DebugToolsSidePanelHelper
   {
+    public string takeoffId = "LCC " + id;
+    private static Guid id = Guid.NewGuid();
     private ActionsHelper _actionsHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private DebugToolsSidePanelPage _debugToolsSidePanelPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-
-    static Guid id = Guid.NewGuid();
-    public string takeoffId = "LCC " + id;
 
     public DebugToolsSidePanelHelper(WebDriverManager webDriverManager)
     {
@@ -29,18 +29,16 @@ namespace liveCount_e2e.Helper
       _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(webDriverManager);
       _debugToolsSidePanelPage = new DebugToolsSidePanelPage(webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(webDriverManager);
+      _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
     }
 
-    public void LaunchDebugToolsAndSetDrawMode(string takeoffMode)
+    public void DrawBasicDisconnectedLinkedAnnotation(string takeoffMode, int[] xyCoords1, int[] xyCoords2)
     {
-      _debugToolsSidePanelPage.ClickDebugToolsButton();
-      _debugToolsSidePanelPage.ClearTakeoffIdField();
-      _debugToolsSidePanelPage.SendKeysTakeoffIdField(takeoffId);
-      _debugToolsSidePanelPage.ClickTakeoffModeDropdown();
-      _debugToolsSidePanelPage.ClickSpecificRecordTakeoffModeCombobox(takeoffMode);
-      _debugToolsSidePanelPage.ClickAddTakeoffButton();
-      _debugToolsSidePanelPage.ClickDebugToolsButton();
+      LaunchDebugToolsAndSetDrawMode(takeoffMode);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      _canvasKeyboardShortcutsHelper.DisconnectedDefaultKeyboardShortcut();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
     }
 
     public void DrawBasicLinkedAnnotation(string takeoffMode, int[] xyCoords)
@@ -59,23 +57,29 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
+
     public void DrawLinked3SegmentLengthWithVerticalShortCutKey(string verticalLengthValue, int[] xyCoords, int[] xyCoords1)
     {
       LaunchDebugToolsAndSetDrawMode("Length");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("medium");
       _canvasKeyboardShortcutsHelper.ToggleVerticalTakeoffShortcut();
+      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
 
-    public void DrawBasicDisconnectedLinkedAnnotation(string takeoffMode, int[] xyCoords1, int[] xyCoords2)
+    public void LaunchDebugToolsAndSetDrawMode(string takeoffMode)
     {
-      LaunchDebugToolsAndSetDrawMode(takeoffMode);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
-      _actionsHelper.PressDisconnectedShortcutKey();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _debugToolsSidePanelPage.ClickDebugToolsButton();
+      _debugToolsSidePanelPage.ClearTakeoffIdField();
+      _debugToolsSidePanelPage.SendKeysTakeoffIdField(takeoffId);
+      _debugToolsSidePanelPage.ClickTakeoffModeDropdown();
+      _debugToolsSidePanelPage.ClickSpecificRecordTakeoffModeCombobox(takeoffMode);
+      _debugToolsSidePanelPage.ClickAddTakeoffButton();
+      _debugToolsSidePanelPage.ClickDebugToolsButton();
     }
 
     public void LinkAnnotationToEstimating(string takeoffMode, int[] xyCoords)

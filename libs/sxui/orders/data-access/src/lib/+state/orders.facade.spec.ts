@@ -310,11 +310,12 @@ describe('OrdersFacade', () => {
     it('should capture sync order failure action', () => {
       const subject = TestBed.inject(OrdersFacade);
       const emits = [];
+      const reason = 'Sync order failed';
       subject.isSyncOrderFailure$.subscribe((failure) => emits.push(failure));
 
-      actions$.next(OrdersActions.syncOrderFailure());
+      actions$.next(OrdersActions.syncOrderFailure({ reason: reason }));
 
-      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure());
+      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure({ reason: reason }));
     });
   });
 
@@ -513,6 +514,18 @@ describe('OrdersFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         OrdersActions.loadOrderSummaries({ pageNumber: 1, pageSize: 100 })
       );
+    });
+  });
+
+  describe('refreshOrderSummaries', () => {
+    it('should dispatch an action to refresh order summaries from state', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.refreshOrderSummaries();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.refreshOrderSummaries());
     });
   });
 

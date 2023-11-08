@@ -31,7 +31,7 @@ export const environment: IEnvironment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
@@ -59,6 +59,10 @@ export const environment: IEnvironment = {
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
   contentPricingSignalrURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://euservices.trimbleplatform.com/copyjoborchestrators',
+  copyJobSagaHubConfig: {
+    hubName: 'DuplicateHub',
+    url: 'https://euservices.trimbleplatform.com/copyjoborchestrators/duplicatehub'
+  },
   distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
@@ -71,7 +75,6 @@ export const environment: IEnvironment = {
   drawingConvertServerlessURI: '', // no prod-eu url yet
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
-  drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
   estimateDataURIV2: 'https://euservices.trimbleplatform.com/estimatedata/v2/estimate',

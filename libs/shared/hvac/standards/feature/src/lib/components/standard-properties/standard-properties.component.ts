@@ -3,11 +3,42 @@ import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { UiStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
+import { GeneralPropertiesComponent } from './general-properties/general-properties.component';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxTemplateModule } from 'devextreme-angular/core';
+import { DxiItemModule } from 'devextreme-angular/ui/nested';
+import { DxToolbarModule } from 'devextreme-angular';
+import { AngularSplitModule } from 'angular-split';
+import { NgIf, NgClass, AsyncPipe } from '@angular/common';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
-  selector: 'hvac-standards-standard-properties',
-  templateUrl: './standard-properties.component.html',
-  styleUrls: ['./standard-properties.component.scss'],
+    selector: 'hvac-standards-standard-properties',
+    templateUrl: './standard-properties.component.html',
+    styleUrls: ['./standard-properties.component.scss'],
+    standalone: true,
+    imports: [
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        NgIf,
+        AngularSplitModule,
+        DxToolbarModule,
+        DxiItemModule,
+        DxTemplateModule,
+        AngularSvgIconModule,
+        GeneralPropertiesComponent,
+        NgClass,
+        AsyncPipe,
+    ],
+    providers: [
+      {
+        provide: TRANSLOCO_SCOPE,
+        useFactory: featureScopeFactory,
+        multi: true,
+      }
+    ]
 })
 export class StandardPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();

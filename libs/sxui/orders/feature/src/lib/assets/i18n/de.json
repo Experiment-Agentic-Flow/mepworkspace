@@ -14,6 +14,7 @@
   "deliveryDetails": "Lieferdetails",
   "deliveryMethod": "Delivery Method",
   "delivery": "Delivery",
+  "deliveryPlaceholder": "Select delivery method",
   "pickup": "Pickup",
   "requiredDate": "Erforderlich-bis-Datum",
   "datePlaceholder": "TT.MM.JJJJ",
@@ -101,7 +102,7 @@
     "submitted": "Abschicken",
     "ordered": "Bestellt",
     "declined": "Abgelehnt",
-    "changesPending": "Anstehende Änderungen",
+    "review": "Rezension",
     "unknown": "Unbekannt",
     "resubmitted": "Erneut vorgelegt"
   },
@@ -167,7 +168,7 @@
     },
     "requiredWarning": "Required to sync to ERP",
     "syncCompleted": "Sync to ERP Completed",
-    "syncFailed": "Purchase Order {{orderNumber}} sync failed",
+    "syncFailed": "Purchase Order {{orderNumber}} sync failed because {{reason}}",
     "erpSyncedCompleted": "ERP Sync Completed",
     "erpSyncedFailed": "ERP Sync Failed",
     "erpSyncedSubmitted": "ERP Sync Submitted",
@@ -194,7 +195,7 @@
     "continue": "Proceed"
   },
   "orderListGrid": {
-    "po#": "Quote/Order #",
+    "id": "ID",
     "type": "Type",
     "supplier": "Lieferant",
     "projectName": "Name des Projekts",
@@ -206,7 +207,9 @@
     "status": "Status",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd.MM.yyyy",
-    "noData": "Keine Daten"
+    "noData": "Keine Daten",
+    "title": "Quotes & Orders",
+    "showAll": "Show all"
   },
   "projects": "Projekte",
   "orders": "Bestellungen",
@@ -232,9 +235,9 @@
   "vendorCode": "Vendor Code",
   "erpJobCode": "ERP Job Code",
   "sameAddress": "Same address as billing",
-  "orderDetailsTab": "Order Details",
+  "orderDetailsTab": "ORDER DETAILS",
   "quoteDetailsTab": "Quote Details",
-  "deliveryDetailsTab": "Delivery Details",
+  "deliveryDetailsTab": "DELIVERY DETAILS",
   "convertToOrder": {
     "buttonLabel": "Convert Quote to Order",
     "noResolutionTooltip": "All changes must be resolved to convert to order",
@@ -247,5 +250,15 @@
     "message": "Items with a resolution of declined will be removed from the order"
   },
   "convertToOrderSuccess": "The quote {{number}} was successfully converted to order",
-  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order"
+  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order",
+  "comparisonItem": {
+    "title": "Item Comparison",
+    "itemOrigin": "Origin",
+    "catalogNumber": "Catalog Number",
+    "description": "Description",
+    "manufacturer": "Manufacturer",
+    "size": "Size",
+    "original": "Original",
+    "alternate": "Alternate"
+  }
 }

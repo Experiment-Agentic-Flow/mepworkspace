@@ -3,10 +3,12 @@
 :host ::ng-deep #sxuiSearchContainer {
   background: white;
   padding-right: 16px;
+
   #add-search-item {
-    color: $col_trimble_brand_neutral_gray;
-    background: $col_neutral_gray_1;
+    @extend .theme-button-secondary;
   }
+
+
   #header-container {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;

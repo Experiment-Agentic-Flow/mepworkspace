@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -18,6 +16,8 @@ import {
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
@@ -160,18 +160,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     subject.selectNextSelectedDrawing();
 
     expect(drawingsFacade.selectNextSelectedDrawing).toHaveBeenCalled();
-  });
-
-  it('should call loadAllScales on the drawingsFacade', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade);
-    drawingFacadeStub.loadAllScales = () => {};
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    service.loadAllScales();
-
-    expect(facadeSpy).toHaveBeenCalled();
   });
 
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {

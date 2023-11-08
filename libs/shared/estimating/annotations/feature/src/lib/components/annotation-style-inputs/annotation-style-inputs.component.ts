@@ -7,6 +7,8 @@ import {
   AnnotationPropertiesToUpdate,
   AnnotationType,
   CircleStyle,
+  DEFAULT_POINT_TEXT_BACKGROUND,
+  DEFAULT_POINT_TEXT_COLOR,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationsConstants,
@@ -101,6 +103,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   allPointStyles: { label: string; pointStyle: string; symbolPointId: string }[] = [];
   selectedPointStyle: { label: string; pointStyle: string; symbolPointId: string } = null;
+
+  defaultPointTextColor = DEFAULT_POINT_TEXT_COLOR;
+  defaultPointTextBackground = DEFAULT_POINT_TEXT_BACKGROUND;
 
   selectedAnnotations$ = combineLatest([
     this.annotationsFacade.selectedAnnotationGroup$,

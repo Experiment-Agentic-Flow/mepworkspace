@@ -55,9 +55,6 @@ describe('Orchestration effects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
-      get featureDeleteTakeoffSaga$() {
-        return EMPTY;
-      },
     };
 
     const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -210,7 +207,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
         hot('a', {
-          a: EstimateActions.editEstimate({ estimate: <any>{ projectId: 'test' } }),
+          a: EstimateActions.editEstimate({ estimate: <any>{ projectId: 'test' }, removeFromActiveEstimates: true }),
         })
       );
     });

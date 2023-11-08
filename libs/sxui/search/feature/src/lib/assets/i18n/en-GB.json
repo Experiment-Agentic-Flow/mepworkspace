@@ -1,6 +1,10 @@
 {
   "search": {
-    "addButton": "Add"
+    "addButton": "Add items(s)",
+    "addBomLineFailed": "Adding BOM Items Failed",
+    "addBomLineSuccess": "Successfully added item(s) to the BOM",
+    "addTooltipDisabledText": "Select item(s) to add to BOM",
+    "addTooltipEnabledText": "Add item(s) to BOM"
   },
   "resultFilters": {
     "componentName": "Size",
@@ -17,7 +21,7 @@
   },
   "addItemsToBom": {
     "addItemsToBom": "Add Items to BOM",
-    "addNewBomTitle": "Add New Bom",
+    "addNewBomTitle": "Add New BOM",
     "addNewBomLabel":"BOM Name",
     "bomDescriptionLabel": "Description",
     "descriptionPlaceholder": "Please add a description",

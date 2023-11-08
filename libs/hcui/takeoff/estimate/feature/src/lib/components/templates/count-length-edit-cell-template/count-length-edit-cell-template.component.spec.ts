@@ -1,8 +1,8 @@
-import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core';
+import { Component, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxDataGridModule, DxNumberBoxComponent } from 'devextreme-angular';
+import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 import { MockComponent } from 'ng-mocks';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -31,12 +31,6 @@ class TranslocoDecimalStub implements PipeTransform {
 @Component({ selector: 'svg-icon', template: '' })
 class SvgIconComponentStub {}
 
-@Directive({
-  selector: '[ngbTooltip]',
-})
-class MockNgbTooltip {
-  @Input() ngbTooltip;
-}
 
 describe('CountLengthEditCellTemplateComponent', () => {
   let component: WrapperComponent;
@@ -44,14 +38,13 @@ describe('CountLengthEditCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule],
+      imports: [TranslocoTestingModule, DxDataGridModule, DxTooltipModule],
       declarations: [
         CountLengthEditCellTemplateComponent,
         DxTemplateTestDoubleDirective,
         WrapperComponent,
         TranslocoDecimalStub,
         SvgIconComponentStub,
-        MockNgbTooltip,
         MockComponent(DxNumberBoxComponent),
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
@@ -92,8 +85,80 @@ describe('CountLengthEditCellTemplateComponent', () => {
 
     const annotationIcon = fixture.debugElement.nativeElement.querySelector('#annotationIcon') as HTMLDivElement;
 
-    expect(annotationIcon.attributes.getNamedItem('tooltipclass').value).toContain('count-length-floating-tooltip');
     expect(annotationIcon).toBeDefined();
+  }));
+
+  it('should display tooltip on the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
+    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+      lengthAndCountCellLookupData: () => cellLookupData,
+    };
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'length',
+        name: 'length',
+        cellTemplate: 'countLengthEditCellTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const annotationIconTooltip = fixture.debugElement.nativeElement.querySelector('#annotationIconTooltip') as HTMLElement;
+
+    expect(annotationIconTooltip).not.toBeNull();
+  }));
+
+  it('should not display the annotation icon when showAnnotationIcon is false', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
+    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+      lengthAndCountCellLookupData: () => cellLookupData,
+    };
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count',
+        name: 'count',
+        cellTemplate: 'countLengthEditCellTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const annotationIcon = fixture.debugElement.nativeElement.querySelector('#annotationIcon') as HTMLDivElement;
+
+    expect(annotationIcon).toBeNull();
+  }));
+
+  it('should not display tooltip when showAnnotationIcon is false', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
+    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+      lengthAndCountCellLookupData: () => cellLookupData,
+    };
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'length',
+        name: 'length',
+        cellTemplate: 'countLengthEditCellTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const annotationIconTooltip = fixture.debugElement.nativeElement.querySelector('#annotationIconTooltip') as HTMLElement;
+
+    expect(annotationIconTooltip).toBeNull();
   }));
 
   it('should set read-only-cell ngClass when isReadOnly is true', fakeAsync(() => {

@@ -47,7 +47,7 @@ describe('TakeoffItemGridComponent', () => {
     selectedRowItem$: of({
       id: '1',
       itemDescription: 'item',
-      itemType: QuantityTakeoffItemType.manual,
+      itemType: QuantityTakeoffItemType.other,
       estimateId: '1',
     }),
     isTakeoffManagerLoaded$: EMPTY,
@@ -80,13 +80,11 @@ describe('TakeoffItemGridComponent', () => {
     isAnnotationGroupDeleted$: EMPTY,
     isAnnotationGroupDeletionFailed$: EMPTY,
     isApplicationSettingsGroupExists$: EMPTY,
-    views$: EMPTY,
     selectedView$: EMPTY,
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
 
     deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
-    setSelectedView(view: View) {},
     getAllMepGridViews: () => {},
     saveMepGridView: () => {},
     updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
@@ -129,7 +127,7 @@ describe('TakeoffItemGridComponent', () => {
     const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     const getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration');
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.manual);
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
@@ -331,7 +329,7 @@ describe('TakeoffItemGridComponent', () => {
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
       let spy = spyOn(facade, 'rowSelected');
-      let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual, estimateId: '1' };
+      let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, estimateId: '1' };
       component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
@@ -457,7 +455,7 @@ describe('TakeoffItemGridComponent', () => {
     ];
 
     component.itemTypes = [
-      { id: 'manual', name: 'manual' },
+      { id: 'other', name: 'Other' },
       { id: 'window', name: 'Window' },
     ];
 
@@ -526,7 +524,6 @@ describe('TakeoffItemGridComponent', () => {
     createComponent();
     fixture.detectChanges();
     component.selectedView = { id: 'default', name: 'Default' };
-    component.views = [{ id: 'default', name: 'Default' }];
 
     let setUpColumnsByRowsItemTypeSpy = spyOn(component, 'setUpColumnsByRowsItemType');
     component.ngOnInit();
@@ -799,16 +796,6 @@ describe('TakeoffItemGridComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should return list of views from state service', () => {
-    createComponent();
-    const gridViews = [{ id: 'view-id', name: 'view-name', gridConfig: { columns: [] } }];
-    stateService.views$ = of(gridViews);
-
-    component.ngOnInit();
-
-    expect(component.views).toEqual([gridViews[0]]);
-  });
-
   it('should assign selected view from state service and set current grid state', () => {
     createComponent();
     const groupInfo = ['itemType'];
@@ -868,21 +855,6 @@ describe('TakeoffItemGridComponent', () => {
       data: { count: { annotationId: '1234', quantityTakeoffId: '1' } },
     } as any);
     expect(emitterSpy).toHaveBeenCalledWith('1');
-  });
-
-  it('On View Selection Change', () => {
-    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
-    const stateService: StateService = TestBed.inject(StateService);
-    const setSelectedViewSpy = spyOn(stateService, 'setSelectedView');
-
-    createComponent();
-
-    let view = { id: 'default', name: 'Default' } as View;
-    component.onViewSelectionChange(view);
-
-    expect(setSelectedViewSpy).toHaveBeenCalledWith(view);
-    expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
 
   it('should get Application Settings Group if exists', () => {

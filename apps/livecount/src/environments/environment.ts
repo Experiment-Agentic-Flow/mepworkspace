@@ -83,7 +83,6 @@ export const environment: IEnvironment = {
   get profilesURI() {
     return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles'
   },
-  drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
@@ -121,7 +120,7 @@ export const environment: IEnvironment = {
     subJobs: true,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
     organizeDrawings: false,
     isProjectAddressVisible: false
   },

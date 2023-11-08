@@ -6,6 +6,7 @@
     "takeoffItem": "Ajouter un article",
     "cancel": "Annuler",
     "commit": "Valider",
+    "saveChanges": "Sauvegarder les modifications",
     "sizeRequired": "Veuillez entrer une dimension"
   },
   "takeoffPricingAndLabor": {
@@ -20,7 +21,8 @@
     "countPlaceholder": "Entrer un nombre",
     "lengthPlaceholder": "Entrer une longueur",
     "countRequired": "La quantité est requise",
-    "lengthRequired": "La quantité est requise"
+    "lengthRequired": "La quantité est requise",
+    "theseValuesAreLinked": "Ces valeurs sont liées à une annotation et ne peuvent être modifiées que sur le dessin"
   },
   "takeoffPricing": {
     "price": "Prix",

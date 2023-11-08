@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Guid } from "guid-typescript";
 
 @Injectable({
   providedIn: 'root',
@@ -9,6 +10,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 export class AssemblyMapperService {
   mapContentItemToAssembly = (assemblyContent: ContentItem) => {
     const assembly: Assembly = {
+      id: undefined, //doesn't have an id yet until it is taken off
       assemblyType: assemblyContent.assemblyType,
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
@@ -22,6 +24,8 @@ export class AssemblyMapperService {
 
   mapContentItemToAssemblyItem = (assemblyItemContent: ContentItem) => {
     const item: AssemblyItem = {
+      estimateLineItemId: '',
+      assemblyItemId: Guid.create().toString(),
       catalog: assemblyItemContent.catalog,
       catalogNumber: assemblyItemContent.catalogNumber,
       frequency: assemblyItemContent.assemblyItemFrequency,
@@ -44,7 +48,13 @@ export class AssemblyMapperService {
   };
 
   mapLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>) => {
+    // when choosing a custom item from the custom item tab, you get an array of ids for the possibly multiple
+    // custom items that get grouped in that view.  So if we get an array, take the first element as the id
+    let estimateLineItemId = Array.isArray(lineItem.id) ? lineItem.id[0] : lineItem.id;
+
     const assemblyItem: AssemblyItem = {
+      estimateLineItemId: estimateLineItemId,
+      assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
       frequency: 0,
       itemDescription: lineItem.itemDescription,
@@ -67,6 +77,7 @@ export class AssemblyMapperService {
 
   mapAssemblyItemToLineItem = (assemblyItem: AssemblyItem) => {
     const lineItem: Partial<EstimateLineItem> = {
+      id: assemblyItem.estimateLineItemId,
       assemblyItemFrequency: assemblyItem.frequency,
       assemblyItemQuantity: assemblyItem.quantity,
       catalog: assemblyItem.catalog as Catalog,
@@ -85,6 +96,56 @@ export class AssemblyMapperService {
       unitPrice: assemblyItem.unitPrice,
     };
 
-    return lineItem
+    return lineItem;
   };
+
+
+  mapEstimateLineItemToAssembly(item: EstimateLineItem, content: EstimateLineItem[]): Assembly {
+    return {
+      id: item.id,
+      assemblyType: item.assemblyType,
+      catalog: item.catalog,
+      description: item.itemDescription,
+      itemId: item.itemId,
+      items: this.mapEstimateLineItemsToAssemblyContentItems(content, item.assemblyCount, item.assemblyLength),
+      measureType: item.measureType,
+      length: item.assemblyLength,
+      count: item.assemblyCount,
+      annotationGroupId: item.annotationGroupId,
+    } as Assembly;
+  }
+  
+  private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem, assemblyCount: number, assemblyLength: number): AssemblyItem {
+    return {
+      estimateLineItemId: item.id,
+      assemblyItemId: Guid.create().toString(),
+      catalog: item.catalog,
+      catalogNumber: item.catalogNumber,
+      frequency: item.assemblyItemFrequency,
+      frequencyManuallyChanged: false, //???
+      itemDescription: item.itemDescription,
+      itemId: item.itemId,
+      itemType: item.itemType,
+      laborHours: item.laborTotal,
+      laborQuantity: item.laborQuantity,
+      manufacturer: item.manufacturer,
+      material: item.material,
+      measureType: item.measureType,
+      priceQuantity: item.priceQuantity,
+      quantity: item.assemblyItemQuantity,
+      quantityManuallyChanged: false, //???
+      size: item.sizeString,
+      totalQuantity: item.quantity,
+      unitPrice: item.unitPrice,
+    } as AssemblyItem;
+  }
+
+  private mapEstimateLineItemsToAssemblyContentItems(content: EstimateLineItem[], assemblyCount: number, assemblyLength: number): AssemblyItem[] {
+    const assemblyItems: AssemblyItem[] = content.map((item) => {
+      return this.mapEstimateLineItemToAssemblyItem(item, assemblyCount, assemblyLength);
+    });
+  
+    return assemblyItems;
+  }
+
 }

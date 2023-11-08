@@ -10,8 +10,9 @@ import { TopazComponentProvider, TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspa
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
+import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 
 describe('Discovery NA Electrical Content Provider', () => {
   beforeEach(() => {
@@ -31,7 +32,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
-            scope: scopeName,
+            scope: featureScopeName,
           },
           multi: true,
         },
@@ -56,7 +57,7 @@ describe('Discovery NA Electrical Content Provider', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig').withArgs(TopazComponentProvider.ElectricalNA).and.returnValue(of(expectedConfig));
-    
+
     const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
@@ -68,6 +69,9 @@ describe('Discovery NA Electrical Content Provider', () => {
       { measureType: 'Length', measureTypeEnum: ItemMeasureType.Length },
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
+        
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
@@ -103,9 +107,9 @@ describe('Discovery NA Electrical Content Provider', () => {
           measureType: measureType.measureTypeEnum,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnitMeasure: '',
           size: 'size-1',
           unitPrice: 1000,
+          itemProps: { componentProp: 'value' }
         });
       });
     });

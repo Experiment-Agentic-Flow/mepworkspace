@@ -93,7 +93,10 @@
     "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
     "deleteEstimateError": "Offerte konnte nicht gelöscht werden",
     "save": "Speichern",
-    "create": "Erstellen"
+    "create": "Erstellen",
+    "duplicateSuccess": "Estimate successfully duplicated",
+    "doNotCopy":"– Do not copy from Estimate –",
+    "createFromEstimate":"Create From Estimate"
   },
   "status": {
     "draft": "In Bearbeitung",

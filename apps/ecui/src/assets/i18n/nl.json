@@ -579,6 +579,7 @@
       "unitTypeMisMatchErrorMessage": "nl - The Cost Library Item \"{{CLItemDesc}}\" has a takeoff unit of \"{{CLItemUnit}}\" but the formula unit is \"{{newUnit}}\". You should update your formula to calculate a \"{{CLItemUnit}}\" value or a value with the same Unit Type as \"{{CLItemUnit}}\".",
       "generalTab": "nl - General",
       "formulaTab": "nl - Formula",
+      "formulaTestTab": "nl - Test Calculation",
       "dimensional": "nl - Dimensional",
       "emptyCard": {
         "noWbs1": "nl - No WBS Assigned",
@@ -1001,6 +1002,7 @@
 
   "estimates": {
     "estimate": {
+      "newItemDefaultDescription": "nl - (New Item)",
       "addItemsFromCostLibraryButton": "nl - Add Items from Cost Library",
       "addItemsFromCostLibraryTooltip": "nl - Add Items or Assemblies from Cost Library to Estimate",        
       "manageTotalsPage": {

@@ -23,6 +23,7 @@ import { CustomerRole } from '../models/customer-role';
 import { CustomerService } from '../services/customer.service';
 import { StateService } from '../services/state.service';
 import { ToastService } from '../services/toast.service';
+import { CustomerFeatureType } from '../models/customer-feature-type';
 
 @Component({
   selector: 'app-home-component',
@@ -46,7 +47,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
     this.showDefaultHome = this.customerRole !== CustomerRole.manufacturer;
-    this.showManufacturerHome = this.customerRole === CustomerRole.manufacturer;
+    this.showManufacturerHome = (this.customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() !== CustomerFeatureType.advertisement);
     //reload after claims set if needed
     this.subscriptions.push(this.stateService.settingClaims.subscribe(
       s => {

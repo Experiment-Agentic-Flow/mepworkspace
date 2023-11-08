@@ -8,15 +8,18 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngn
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemLibraryContentProvider } from './item-library-content-provider';
-import { scopeName } from '../../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
+import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
+import { MockService } from 'ng-mocks';
 
 describe('Item Library Provider Config', () => {
   beforeEach(() => {
+    const componentMapper = MockService(ComponentPropertyMapper);
     const itemLibrarySearchAdapterStub = {};
     const itemLibrarySearchServiceStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
       translate(item) {
         return item;
       },
@@ -40,6 +43,7 @@ describe('Item Library Provider Config', () => {
         { provide: ItemLibrarySearchAdapter, useFactory: () => itemLibrarySearchAdapterStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub },
+        { provide: ComponentPropertyMapper, useFactory: () => componentMapper }
       ],
     });
   });
@@ -136,6 +140,9 @@ describe('Item Library Provider Config', () => {
 
     describe('Content Details', () => {
       it('should return the correctly mapped content item', () => {
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapLibraryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
+        
         const searchService = TestBed.inject(ItemLibrarySearchService);
 
         searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
@@ -173,9 +180,9 @@ describe('Item Library Provider Config', () => {
           measureType: ItemMeasureType.Count,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnitMeasure: '',
           size: 'size',
           unitPrice: 50,
+          itemProps: { componentProp: 'value' }
         });
       });
 
@@ -215,9 +222,9 @@ describe('Item Library Provider Config', () => {
           measureType: ItemMeasureType.Count,
           priceQuantity: 1,
           laborQuantity: 1,
-          priceLaborUnitMeasure: '',
           size: 'size',
           unitPrice: 0,
+          itemProps: {}
         });
       });
     });

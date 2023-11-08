@@ -243,6 +243,7 @@ describe('CanvasCallbackHandler', () => {
           options: { runEnded: false, isNew: true },
         });
         expect(spySaveAnnotationObjects).not.toHaveBeenCalled();
+        expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
       });
 
       [
@@ -286,6 +287,7 @@ describe('CanvasCallbackHandler', () => {
             'testId',
             viewport
           );
+          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
         });
       });
     });
@@ -300,7 +302,7 @@ describe('CanvasCallbackHandler', () => {
         });
       });
 
-      it(`should call deleteLinkedViewAnnotations on the facade passing in an array containing the groups to delete when actionType is linkedViewDelete `, () => {
+      it(`should delete linked view annotations when actionType is linkedViewDelete `, () => {
         const fakeEvent = {
           action: 'saveGroups',
           data: {
@@ -320,7 +322,7 @@ describe('CanvasCallbackHandler', () => {
         ] as AnnotationGroupSaveObject[]);
       });
 
-      it(`should emit CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an
+      it(`should call the saveAnnotationGroupsCallBack with a new unlinked annotation group and an
           updated linked annotation group when splitting linked annotations`, () => {
         const mockObject = { groupType: 'pointGroup', groupId: 'a1', id: 'test1' } as Annotation;
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1', takeoffId: '12346' }];
@@ -402,6 +404,7 @@ describe('CanvasCallbackHandler', () => {
 
         expect(saveAnnotationGroupsCallBack).toHaveBeenCalledWith([saveObject1, saveObject2]);
         expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
+        expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
       });
 
       it('should append takeoffIds to actual takeoff filters', () => {
@@ -493,6 +496,7 @@ describe('CanvasCallbackHandler', () => {
               actionType: testCase.action,
             },
           ] as AnnotationGroupSaveObject[]);
+          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
         });
       });
 
@@ -598,6 +602,7 @@ describe('CanvasCallbackHandler', () => {
             saveObject1,
             saveObject2,
           ] as AnnotationGroupSaveObject[]);
+          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
         });
       });
 

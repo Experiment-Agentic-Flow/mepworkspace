@@ -197,10 +197,9 @@ export class LoginOrchestrationEffects {
         ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
         ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
       ),
-      withLatestFrom(this.licenseFacade.featureFlagData$, this.licenseFacade.license$),
-      mergeMap(([action, featureFlagData, license]) => {
+      withLatestFrom(this.licenseFacade.license$),
+      mergeMap(([action, license]) => {
         if (
-          featureFlagData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
           this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
@@ -390,8 +389,8 @@ export class LoginOrchestrationEffects {
 
           userFields.id = sessionToken.uuid;
           userFields.email = sessionToken.email;
-          userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
-          userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
+          userFields.lastName = userDetails.family_name;
+          userFields.firstName = userDetails.given_name;
           // don't have sign up date
           // userFields.plan = license.productSku;
           userFields.subscriptionId = license.productSku;
