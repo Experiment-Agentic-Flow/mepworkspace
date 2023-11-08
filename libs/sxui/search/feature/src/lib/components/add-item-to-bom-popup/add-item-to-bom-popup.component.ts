@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -67,13 +67,11 @@ export class AddItemToBomPopupComponent implements OnDestroy {
       }
     });
 
-    this.projectFacade.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showSpinner = false;
-    });
-
-    this.projectFacade.isLoadBomsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showSpinner = false;
-    });
+    combineLatest([this.projectFacade.isAddNewBomLinesFailure$, this.projectFacade.isLoadBomsFailure$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.showSpinner = false;
+      });
   }
 
   ngOnDestroy(): void {
