@@ -43,34 +43,4 @@ describe('QuotesAndOrdersStatusCellTemplateComponent', () => {
       });
     });
   });
-
-  describe('getTextColor', () => {
-    const cases = [
-      {
-        status: "Approved",
-        expectedColor: '#FFFFFF',
-      },
-      {
-        status: "Canceled",
-        expectedColor: '#FFFFFF',
-      },
-      {
-        status: "Declined",
-        expectedColor: '#FFFFFF',
-      },
-      {
-        status: "Pending",
-        expectedColor: '#FFFFFF',
-      },
-    ];
-
-    cases.forEach((testData) => {
-      it(`should display the correct color for status ${testData.status}`, () => {
-        const result = component.getTextColor(testData.status);
-
-        expect(result).toEqual(testData.expectedColor);
-      });
-    });
-  });
-
 });

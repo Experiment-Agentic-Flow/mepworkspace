@@ -1,12 +1,5 @@
 import { Component } from '@angular/core';
 
-enum TextColor {
-  Approved = "#FFFFFF",
-  Canceled = "#FFFFFF",
-  Declined = "#FFFFFF",
-  Pending = "#FFFFFF"
-}
-
 enum BackgroundColor {
   Approved = "#006638",
   Canceled = "#DA212C",
@@ -25,7 +18,7 @@ enum BackgroundColor {
       <mep-chip class="cell-container" *ngIf="cell.data.status"
         id="quotesAndOrdersStatus"
         text="{{ cell.data.status }}"
-        [color]="getTextColor(cell.data.status)"
+        color="#FFFFFF"
         [backgroundColor]="getBackgroundColor(cell.data.status)"
         [showClearButton]="false"
       ></mep-chip>
@@ -40,11 +33,6 @@ enum BackgroundColor {
   ],
 })
 export class QuotesAndOrdersStatusCellTemplateComponent {
-  public getTextColor = (cellValue: string) => {
-    return this.getEnumValue(TextColor, cellValue);
-    
-  };
-
   public getBackgroundColor = (cellValue: string) => {
     return this.getEnumValue(BackgroundColor, cellValue);
   };
