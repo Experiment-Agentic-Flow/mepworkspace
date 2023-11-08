@@ -127,8 +127,17 @@
                                 <div id="item-row-takeoff-unit" class="col-1 item-row-cell useEllipses" [title]="itemRow.takeoffUnit" (click)="itemRowClicked(itemRow)">
                                     {{ itemRow.takeoffUnit}}
                                 </div>
+<!-- 
                                 <div id="item-row-cost-types" class="col-2 item-row-cell useEllipses" [title]="costTypesText(itemRow)" (click)="itemRowClicked(itemRow)">
                                     {{costTypesText(itemRow)}}
+                                </div>
+ -->
+                                <div id="item-row-cost-types" style="text-align: center; font-size: 20px;" class="col-auto centerVertical " [title]="costTypesText(itemRow)" (click)="itemRowClicked(itemRow)">
+                                        <ng-container *ngFor="let icon of costTypesIcons(itemRow)">
+                                            <i *ngIf="icon !== ''" class="ticons ticons-{{ icon }}" style="width: 20px; font-size: 20px; color:#363545;"></i>
+                                            <i *ngIf="icon === ''" class="ticons ticons-image" style="width: 20px; font-size: 20px; color:#363545; opacity: 0"></i>
+                                            <!-- <span *ngIf="icon === ''" style="width: 20px;">&nbsp;</span> -->
+                                        </ng-container>            
                                 </div>
                             </div>
                         </div>

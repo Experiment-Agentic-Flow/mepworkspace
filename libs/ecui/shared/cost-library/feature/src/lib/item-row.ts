@@ -82,10 +82,12 @@ export class RecalcedChanges {
 }
 
 export class ItemRow {
-  get description() { return this.item.description}
-  get code() { return this.item.code; }
-  get takeoffUnit() { return this.item.takeoffUnit; }
-  costTypesText: string;
+
+  public get description() { return this.item.description}
+  public get code() { return this.item.code; }
+  public get takeoffUnit() { return this.item.takeoffUnit; }
+  public costTypesText: string; // this is a cached copy of the cost types text that has been calculated from the cost data
+  public costTypesIcons: string[]; // this is a cached copy of the cost types icons that has been calculated from the cost data
   
   focused = false;
   public item: Item;
