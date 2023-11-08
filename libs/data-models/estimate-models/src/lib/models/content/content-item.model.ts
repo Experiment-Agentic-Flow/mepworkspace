@@ -3,14 +3,11 @@ import { AssemblyType } from './assembly-type.enum';
 import { ContentItemSize } from './content-item-size.model';
 import { ItemMeasureType } from './item-measure-type.enum';
 
-export interface ContentItem {
+export interface ContentItem<T = any> {
   assemblyType?: AssemblyType;
-  catalog: string;
   catalogNumber: string;
   children?: ContentItem[];
   assemblyItemFrequency?: number;
-  itemDescription: string;
-  itemId: string;
   itemType?: string;
   laborHours: number;
   manufacturerName: string;
@@ -18,10 +15,15 @@ export interface ContentItem {
   measureType: ItemMeasureType;
   priceQuantity: number;
   laborQuantity: number;
-  priceLaborUnitMeasure: string;
   size: string;
   availableSizes?: ContentItemSize[];
   unitPrice: number;
   quantity?: number;
   totalQuantity?: number;
+
+  // Added nested properties with the aim to deprecate the flat structure above
+  itemId: string;
+  catalog: string;
+  itemDescription: string;
+  itemProps?: T;
 }

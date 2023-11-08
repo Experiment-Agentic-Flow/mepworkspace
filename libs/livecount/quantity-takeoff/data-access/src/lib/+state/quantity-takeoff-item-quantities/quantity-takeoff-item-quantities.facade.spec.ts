@@ -6,6 +6,7 @@ import { ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import { QuantityTakeoffItemQuantitiesFacade } from './quantity-takeoff-item-quantities.facade';
 import * as QuantityTakeoffItemQuantitiesSelector from './quantity-takeoff-item-quantities.selectors';
+import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('QuantityTakeoffItemQuantitiesFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -93,6 +94,52 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
         QuantityTakeoffItemQuantitiesAction.quantityValueCleared({
           quantityName : "count"
         })
+      );
+    });
+  });
+
+  describe('annotationGroups$', () => {
+    it('should get annotation groups', () => {
+      const expectedAnnotationGroups = <any>[{ id: '1', name: 'test', annotations: [] }];
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getAnnotationGroups, expectedAnnotationGroups);
+
+      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+      let actualAnnotationGroups: LegacyAnnotationGroup[];
+      subject.annotationGroups$.subscribe((annotationGroups) => (actualAnnotationGroups = annotationGroups));
+
+      expect(actualAnnotationGroups).toEqual(expectedAnnotationGroups);
+    });
+  });
+
+  describe('commitAnnotationGroup', () => {
+    it('should commit annotation group', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+      const annotationGroup = <any>{ id: '1', name: 'test', annotations: [] };
+
+      subject.commitAnnotationGroup(annotationGroup);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffItemQuantitiesAction.commitAnnotationGroup({
+          annotationGroup,
+        })
+      );
+    });
+  });
+
+  describe('clearCommittedAnnotationGroup', () => {
+    it('should clear committed annotation group', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+      subject.clearCommittedAnnotationGroup('1');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffItemQuantitiesAction.clearCommittedAnnotationGroup({ annotationGroupId: '1' })
       );
     });
   });

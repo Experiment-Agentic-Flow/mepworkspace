@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
 
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -45,6 +45,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
   readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
 
   isMeasureReadOnly$: Observable<boolean>;
+  measureIsNotEditable$: Observable<boolean>;  
 
   constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
@@ -81,6 +82,11 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
       distinctUntilChanged(),
       takeUntil(this.unsubscribe$)
     );
+
+    this.measureIsNotEditable$ = 
+    combineLatest([this.takeoffMeasureFacade.isInEditMode$, this.takeoffMeasureFacade.isTakeoffMeasureReadOnly$]).pipe(      
+      takeUntil(this.unsubscribe$),
+      map(([isInEditMode, isTakeoffMeasureReadOnly]) => isInEditMode === true && isTakeoffMeasureReadOnly === true));
   }
 
   ngOnChanges(changes: SimpleChanges) {

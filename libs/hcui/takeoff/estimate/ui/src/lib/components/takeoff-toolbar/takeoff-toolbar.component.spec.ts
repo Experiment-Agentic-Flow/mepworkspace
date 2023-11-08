@@ -1,12 +1,12 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
-import { DxToolbarModule } from 'devextreme-angular';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AngularSvgIconModule } from 'angular-svg-icon';
-import { RouterTestingModule } from '@angular/router/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxToolbarModule } from 'devextreme-angular';
 import { ToolbarOptions } from '../models/toolbar-options';
+import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
 
 describe('TakeoffToolbarComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -111,6 +111,26 @@ describe('TakeoffToolbarComponent', () => {
         const nextButton = fixture.debugElement.query(By.css('#nextButton')).nativeElement;
 
         expect(nextButton).toBeDefined();
+      });
+
+      it('should not show detach primary drawing button if allowCombinePrimaryDrawing is false', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.allowCombinePrimaryDrawing = false;
+        fixture.detectChanges();
+
+        const detachPrimaryDrawingButton = fixture.debugElement.query(By.css('#detachPrimaryDrawingButton'));
+
+        expect(detachPrimaryDrawingButton).toBeNull();
+      });
+
+      it('should show detach primary drawing button if allowCombinePrimaryDrawing is true', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.allowCombinePrimaryDrawing = true;
+        fixture.detectChanges();
+
+        const detachPrimaryDrawingButton = fixture.debugElement.query(By.css('#detachPrimaryDrawingButton'));
+
+        expect(detachPrimaryDrawingButton).toBeDefined();
       });
     });
   });
@@ -317,6 +337,29 @@ describe('TakeoffToolbarComponent', () => {
 
       expect(fixture.componentInstance.hvacTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.HVAC);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.HVAC);
+    });
+  });
+
+  describe('mep-split-primary-drawing router-outlet', () => {
+    [
+      { allowCombinePrimaryDrawing: false, routerExpected: null },
+      { allowCombinePrimaryDrawing: true, routerExpected: true },
+    ].forEach((testData) => {
+      it(`should ${
+        testData.routerExpected === null ? 'not ' : ''
+      }have a router-outlet with name mep-split-primary-drawing when allowCombinePrimaryDrawing=${
+        testData.allowCombinePrimaryDrawing
+      }`, () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        const component = fixture.componentInstance;
+        component.allowCombinePrimaryDrawing = testData.allowCombinePrimaryDrawing;
+        fixture.detectChanges();
+
+        const compiled = fixture.nativeElement;
+        expect(compiled.querySelector('router-outlet[name="mep-split-primary-drawing"]')).toEqual(
+          testData.routerExpected ? jasmine.anything() : null
+        );
+      });
     });
   });
 });

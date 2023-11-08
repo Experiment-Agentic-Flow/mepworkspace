@@ -31,19 +31,21 @@ describe('GeneralPropertiesComponent', () => {
       hvacFacade.standards$ = new Observable<UiStandard[]>();
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, GeneralPropertiesComponent, MepSpinnerDirectiveStub],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
         ],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, GeneralPropertiesComponent, MepSpinnerDirectiveStub],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       }).compileComponents();
-
-      fixture = TestBed.createComponent(GeneralPropertiesComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
     })
   );
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(GeneralPropertiesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

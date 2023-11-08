@@ -11,6 +11,12 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract isAnnotationGroupDeletionFailed$: Observable<boolean>;
+  abstract annotationsSaved$: Observable<{
+    annotationGroupIds: string[];
+    drawingId: string;
+    replacedAnnotationGroups: AnnotationGroup[];
+    correlationId: string;
+  }>;
 
   abstract views$: Observable<View[]>;
   abstract selectedView$: Observable<View>;

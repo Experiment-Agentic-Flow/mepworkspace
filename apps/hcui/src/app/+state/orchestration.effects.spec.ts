@@ -55,9 +55,6 @@ describe('Orchestration effects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
-      get featureDeleteTakeoffSaga$() {
-        return EMPTY;
-      },
     };
 
     const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{

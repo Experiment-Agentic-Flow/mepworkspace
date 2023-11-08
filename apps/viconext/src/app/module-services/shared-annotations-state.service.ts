@@ -23,7 +23,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
-  allScales$: Observable<Scale[]>;
   allLayers$: Observable<LayerNode[]>;
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
@@ -47,9 +46,6 @@ export class SharedAnnotationStateService extends StateService {
   drawingsListFilterText$: Observable<string>;
 
   selectDrawing(drawingId: any) {
-    return;
-  }
-  loadAllScales() {
     return;
   }
   saveCalibratedDrawingScale(calibratedScale: Scale) {
@@ -80,7 +76,6 @@ export class SharedAnnotationStateService extends StateService {
     super();
     this.featureFlagData$ = of(<FeatureToggleData>{});
     this.allDrawings$ = of(this.mockService.loadDrawings());
-    this.allScales$ = of(this.mockService.loadScales());
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$]).pipe(
