@@ -7,6 +7,7 @@ import { Component, Input } from '@angular/core';
 })
 export class CategoryScopeComponent {
   @Input() addFittingMode: boolean;
+  @Input() manageMode: boolean;
   categoryList: string[] = [];
   items: string[] = ["ItemImage.png", "ItemImage.png", "ItemImage.png",
   "ItemImage.png", "ItemImage.png", "ItemImage.png",

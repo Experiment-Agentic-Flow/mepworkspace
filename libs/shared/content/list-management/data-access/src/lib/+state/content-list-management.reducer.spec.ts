@@ -1,7 +1,7 @@
 import * as ContentListManagementActions from './content-list-management.actions';
 import { ContentListManagementState, clearFeatureState, reducer } from './content-list-management.reducer';
 import cloneDeep from 'lodash/cloneDeep';
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListManagement Reducer', () => {
   let initialState: ContentListManagementState;
@@ -208,7 +208,7 @@ describe('ContentListManagement Reducer', () => {
         {
           id: '1234',
         },
-      ] as ListItem[];
+      ] as ContentListItem[];
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(
