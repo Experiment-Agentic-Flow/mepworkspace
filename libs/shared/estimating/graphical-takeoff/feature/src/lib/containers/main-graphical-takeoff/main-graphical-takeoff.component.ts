@@ -271,6 +271,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   };
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
+  component: { objects: any; options: { runEnded: boolean; isNew: boolean } };
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -1347,7 +1348,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     saveNewIsometricCallback: (data) => {
       this.quantityEventData = data;
       if (this.quantityEventData.options.isNew) {
-        this.previousAnnotationQuantity = 0;        
+        this.previousAnnotationQuantity = 0;
       } else {
         this.previousAnnotationQuantity = data.objects[1].totalIsoLength;
       }
@@ -1397,7 +1398,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.selectedEstimateId,
       this.selectedSubJob?.id
     );
-    group.totalIsoLength = quantity;
+    this.quantityEventData.groupCount.countedLength = quantity;
     this.annotationsFacade.setCurrentAnnotationGroup(group);
     setTimeout(() => {
       // Delay to allow to update current annotation group.

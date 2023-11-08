@@ -17,7 +17,7 @@ export class QuantityPopupComponent implements OnChanges {
   submitted = false;
   quantityForm: FormGroup;
   annotationLengthUom$ = this.stateService.selectedDrawing$.pipe(
-    map((activeDrawing) => activeDrawing?.scale?.drawingUoM?.abbreviation)
+    map((selectedDrawing) => selectedDrawing?.scale?.drawingUoM?.abbreviation)
   );
 
   constructor(private formBuilder: FormBuilder, private stateService: StateService) {}

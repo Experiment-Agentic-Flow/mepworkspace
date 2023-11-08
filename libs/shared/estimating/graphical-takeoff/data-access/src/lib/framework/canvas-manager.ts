@@ -896,14 +896,6 @@ export class CanvasManager {
     return true;
   }
 
-  removeAnnotationGroupById(groupId: string) {
-    const group = Selector.getObjectGroup(groupId);
-    group.forEach((obj) => {
-      ObjectUtils.destroy(obj);
-    });
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   /**
    * Converts json annotation objects into fabric objects
    */

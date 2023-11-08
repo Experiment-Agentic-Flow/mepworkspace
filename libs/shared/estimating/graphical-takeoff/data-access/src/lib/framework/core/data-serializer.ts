@@ -269,6 +269,7 @@ export default class DataSerializer {
 
 export interface CanvasDataSaveOptions {
   isNew?: boolean;
+  isAddition?: boolean;
   unCount?: boolean;
   notify?: boolean;
   context?: any;
