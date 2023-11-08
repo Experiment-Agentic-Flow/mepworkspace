@@ -16,7 +16,7 @@ import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotation
 export class QuantityTakeoffItemQuantitiesFacade {
   takeoffItemQuantitiesDetails$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getQuantityTakeoffItemQuantities);
 
-  updateTakeoffQuantitiesInfo$: Observable<{ quantityName: string, quantity: QuantityValue }>;
+  updateTakeoffQuantity$: Observable<{ quantityName: string, quantity: QuantityValue }>;
 
   activeQuantityChanged$ = this.store.select(
     quantityTakeoffItemQuantitiesQuery.getActiveQuantity
@@ -30,7 +30,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
   constructor(private store: Store<any>, actions$: Actions) {
     this.quantitiesResolved$ = actions$.pipe(ofType(QuantityTakeoffAction.quantityResolved));
     this.quantityValueCleared$ = actions$.pipe(ofType(quantityTakeoffItemQuantitiesAction.quantityValueCleared))
-    this.updateTakeoffQuantitiesInfo$ = actions$.pipe(ofType(QuantityTakeoffAction.updateTakeoffQuantitiesInfo));
+    this.updateTakeoffQuantity$ = actions$.pipe(ofType(QuantityTakeoffAction.updateTakeoffQuantity));
    }
 
   quantityValueUpdated(quantity: string, value: QuantityValue){

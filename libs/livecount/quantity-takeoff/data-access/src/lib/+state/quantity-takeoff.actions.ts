@@ -19,8 +19,8 @@ export const quantityTakeoffCommitFailure = createAction('[Quantity Takeoff] Com
 
 export const activateQuantityTakeoffPanel = createAction('[Quantity Takeoff] Activate Quantity Takeoff Panel');
 
-export const updateTakeoffQuantitiesInfo = createAction(
-  '[Quantity Takeoff] Update Quantity Takeoff Height',
+export const updateTakeoffQuantity = createAction(
+  '[Quantity Takeoff] Update Takeoff Quantity Details',
   props<{ quantityName: string, quantity: QuantityValue }>()
 );
 

@@ -137,17 +137,17 @@ describe('QuantityTakeoffFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       let subject = TestBed.inject(QuantityTakeoffFacade);
-      subject.updateTakeoffQuantitiesInfo("count", quantity);
+      subject.updateTakeoffQuantity("count", quantity);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateTakeoffQuantitiesInfo({quantityName: "count", quantity }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateTakeoffQuantity({quantityName: "count", quantity }));
 
       quantity = { quantityTakeoffId: '1', value: 2, annotationId: '2' };
       storeMock = TestBed.inject(MockStore);
 
       subject = TestBed.inject(QuantityTakeoffFacade);
-      subject.updateTakeoffQuantitiesInfo("length", quantity);
+      subject.updateTakeoffQuantity("length", quantity);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateTakeoffQuantitiesInfo({quantityName: "length", quantity }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateTakeoffQuantity({quantityName: "length", quantity }));
     });
   });
 });

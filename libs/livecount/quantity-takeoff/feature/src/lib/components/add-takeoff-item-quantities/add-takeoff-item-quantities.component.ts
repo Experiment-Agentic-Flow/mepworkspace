@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import {
   QuantityTakeoffItemDetailsFacade,
@@ -6,7 +6,6 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { DxNumberBoxComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -54,7 +53,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.takeoffItemForm.addControl(this.formControlName, this.takeoffQuantitiesForm, this.withoutEmit);
 
-    this.itemQuantitiesFacade.updateTakeoffQuantitiesInfo$
+    this.itemQuantitiesFacade.updateTakeoffQuantity$
       .pipe(
         map((quantityInfo) => (quantityInfo.quantity.value >= this.minCountValue ? quantityInfo : undefined)),
         takeUntil(this.unsubscribe$)
@@ -203,23 +202,32 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
       if (subGroup && subGroup.length == 2) {
         formGroup.push({
           fieldGroupClassName: 'field-group',
-          fieldGroup: [...subGroup]
+          fieldGroup: [...subGroup],
         });
         subGroup = [];
       }
-      if (((applicableQuantities.includes(QuantityNames.width) && applicableQuantities.includes(QuantityNames.height)) && 
-            (quantity === QuantityNames.width || quantity === QuantityNames.height)) ||
-        (applicableQuantities.includes(QuantityNames.netVolume) && applicableQuantities.includes(QuantityNames.grossVolume)) && 
-            (quantity === QuantityNames.netVolume || quantity === QuantityNames.grossVolume) ||
-        (applicableQuantities.includes(QuantityNames.perimeter) && applicableQuantities.includes(QuantityNames.edgePerimeter)) && 
-            (quantity === QuantityNames.perimeter || quantity === QuantityNames.edgePerimeter) ||
-        (applicableQuantities.includes(QuantityNames.netBottomSurfaceArea) && applicableQuantities.includes(QuantityNames.netTopSurfaceArea)) && 
-            (quantity === QuantityNames.netBottomSurfaceArea || quantity === QuantityNames.netTopSurfaceArea) ||
-        (applicableQuantities.includes(QuantityNames.holeCount) && applicableQuantities.includes(QuantityNames.holePerimeter)) && 
-            (quantity === QuantityNames.holeCount || quantity === QuantityNames.holePerimeter)) {
+      if (
+        (applicableQuantities.includes(QuantityNames.width) &&
+          applicableQuantities.includes(QuantityNames.height) &&
+          (quantity === QuantityNames.width || quantity === QuantityNames.height)) ||
+        (applicableQuantities.includes(QuantityNames.netVolume) &&
+          applicableQuantities.includes(QuantityNames.grossVolume) &&
+          (quantity === QuantityNames.netVolume || quantity === QuantityNames.grossVolume)) ||
+        (applicableQuantities.includes(QuantityNames.bottomSurfaceArea) &&
+          applicableQuantities.includes(QuantityNames.topSurfaceArea) &&
+          (quantity === QuantityNames.bottomSurfaceArea || quantity === QuantityNames.topSurfaceArea)) ||
+        (applicableQuantities.includes(QuantityNames.perimeter) &&
+          applicableQuantities.includes(QuantityNames.edgePerimeter) &&
+          (quantity === QuantityNames.perimeter || quantity === QuantityNames.edgePerimeter)) ||
+        (applicableQuantities.includes(QuantityNames.netBottomSurfaceArea) &&
+          applicableQuantities.includes(QuantityNames.netTopSurfaceArea) &&
+          (quantity === QuantityNames.netBottomSurfaceArea || quantity === QuantityNames.netTopSurfaceArea)) ||
+        (applicableQuantities.includes(QuantityNames.holePerimeter) &&
+          applicableQuantities.includes(QuantityNames.holeSurfaceArea) &&
+          (quantity === QuantityNames.holePerimeter || quantity === QuantityNames.holeSurfaceArea))
+      ) {
         subGroup.push(this.generateFormConfig(quantity));
-      }
-      else {
+      } else {
         formGroup.push(this.generateFormConfig(quantity));
       }
     });

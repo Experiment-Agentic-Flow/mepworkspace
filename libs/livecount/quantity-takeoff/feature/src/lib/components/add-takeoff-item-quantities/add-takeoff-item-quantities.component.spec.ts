@@ -32,7 +32,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
       takeoffItemQuantitiesDetails$: of(undefined),
-      updateTakeoffQuantitiesInfo$: of(undefined),
+      updateTakeoffQuantity$: of(undefined),
       quantitiesResolved$: EMPTY,
       getInActiveQuantityName$: EMPTY,
       activeQuantityChanged$: of(undefined)
@@ -165,7 +165,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
   it('should set updated value to the quantities control', () => {
     const quantity: QuantityValue = { quantityTakeoffId: '1', value: 1, annotationId: '1' };
     const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.updateTakeoffQuantitiesInfo$ = of({ quantityName: 'count', quantity });
+    quantityTakeoffItemQuantitiesFacade.updateTakeoffQuantity$ = of({ quantityName: 'count', quantity });
 
     const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
     quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of('other');
@@ -177,7 +177,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.takeoffQuantitiesForm.addControl("width", new FormControl<number>(null));
     component.takeoffQuantitiesForm.controls["width"].enable();
 
-    quantityTakeoffItemQuantitiesFacade.updateTakeoffQuantitiesInfo$ = of({ quantityName: "width", quantity });
+    quantityTakeoffItemQuantitiesFacade.updateTakeoffQuantity$ = of({ quantityName: "width", quantity });
     component.currentAnnotationId = '1';
     component.ngOnInit();
 

@@ -282,7 +282,7 @@ describe('TakeoffContainerComponent', () => {
     const toolsProvider = TestBed.inject(ToolsProvider);
     const expectedTakeoffTool = {
       ...toolsProvider.manualCountTakeoffAnnotation,
-      tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'QTI Description' },
+      tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
     };
     expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'new-guid-1');
   }));
@@ -340,7 +340,7 @@ describe('TakeoffContainerComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    expect(quantityTakeoffFacade.updateTakeoffQuantitiesInfo).toHaveBeenCalled();
+    expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalled();
   });
 
   it('should update takeoff width value with current annotation quantities length', () => {
@@ -356,7 +356,7 @@ describe('TakeoffContainerComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    expect(quantityTakeoffFacade.updateTakeoffQuantitiesInfo).toHaveBeenCalledWith("width", {
+    expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith("width", {
       quantityTakeoffId: 'new-guid-1',
       value: 1,
     });
