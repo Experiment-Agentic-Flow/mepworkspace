@@ -14,7 +14,7 @@ import { Store } from '@ngrx/store';
     MatSelectModule,
   ],
   templateUrl: './load-type.component.html',
-  styleUrls: ['./load-type.component.scss'],
+  styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class LoadTypeComponent implements OnInit {
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
