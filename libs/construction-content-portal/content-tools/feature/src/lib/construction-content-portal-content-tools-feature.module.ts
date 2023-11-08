@@ -6,7 +6,7 @@ import { ContentLifecycleToolGridComponent } from './components/content-lifecycl
 import { ManufacturerEditingToolComponent } from './components/manufacturer-editing-tool/manufacturer-editing-tool.component';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { featureScopeName, featureScopeLoader } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import {
@@ -142,7 +142,7 @@ export const contentToolsFeatureRoutes: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

@@ -287,3 +287,8 @@ div{
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+::ng-deep .dx-overlay-wrapper {
+  //override zIndex styles after opening custom modal, because of .ngneat-dialog-backdrop zIndex property which is 15000
+  z-index: 15001 !important;
+}

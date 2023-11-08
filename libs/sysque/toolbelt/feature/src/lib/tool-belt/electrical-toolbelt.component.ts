@@ -2,9 +2,9 @@ import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
-import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { ShiftAction } from '../models/shift-action';
 import { sendPopupRoutingAction } from '../+state/toolbelt.actions';
+import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 
 @Component({
@@ -33,7 +33,11 @@ export class ElectricalToolbeltComponent {
   }
     
   showSysquePopup(event: any) {
+    console.log(event);
+    
     this.itemName = event.itemData.itemName;
-    this.store.dispatch(sendPopupRoutingAction({ route: event.itemData.itemName }));
+    let sysquePopupConfig = new SysquePopupConfig();
+    let dialog = createDialog(sysquePopupConfig, event.itemData.itemName);
+    this.store.dispatch(sendPopupRoutingAction({ route: event.itemData.itemName, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
   }
 }

@@ -1,4 +1,5 @@
-<div class="container-fluid h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid.bomName'"
+<div class="h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid.bomName'"
+  [ngClass]="{ 'container-fluid': tableBuffering }"
   [mepSpinner]="isLoading"
 	mepSpinnerPosition="centre"
   mepSpinnerSize="large">

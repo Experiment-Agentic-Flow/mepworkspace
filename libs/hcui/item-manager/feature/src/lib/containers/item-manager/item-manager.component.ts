@@ -65,6 +65,18 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  editButtonClick() {
+    this.activeComponent.editItem();
+  }
+
+  addNewClicked(addOption?: string) {
+    this.activeComponent.addItem(addOption);
+  }
+    
+  deleteButtonClick() {
+    this.activeComponent.deleteItem();
+  }
+
   @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])
   mousedown(event) {
     if (this.activeComponent.activeArea.type === AreaType.ItemLibrary) {

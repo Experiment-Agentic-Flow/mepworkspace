@@ -4,7 +4,7 @@ import { SettingsComponent } from './components/settings/settings.component';
 import { Route, RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 import { NotificationSettingsComponent } from './components/notification-settings/notification-settings.component';
 import { IntegrationSettingsComponent } from './components/integration-settings/integration-settings.component';
 import {
@@ -79,7 +79,7 @@ export const settingsFeatureRoute: Route[] = [
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

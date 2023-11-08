@@ -44,12 +44,12 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   ActiveCanvasService,
   CanvasManager,
@@ -82,6 +82,7 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -97,6 +98,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
+  @ViewChild(RenameDrawingComponent) renameDrawingComponent: RenameDrawingComponent;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
   @ContentChild('actionBarTemplate') public actionBarTemplate: TemplateRef<any>;
@@ -303,6 +305,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
   }
 
+  private getUnitOfMeasureForKnownLength(isMetric: boolean): UnitOfMeasure {
+    if (isMetric)
+      return {
+        id: '5786afa0abcf3357ba547074',
+        name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.meters'),
+        abbreviation: 'm',
+        isMetric: true,
+      };
+
+    return {
+      id: '57868145abcf3357ba547073',
+      name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.feet'),  
+      abbreviation: 'ft',
+      isMetric: false
+    };
+  }
+
   private handleAddersAndElevations() {
     this.toggleAdderElevationPane(!this.showAdderElevationPane);
     if (this.adderElevationMode === 'Adder') {
@@ -397,18 +416,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   startSubscriptions() {
     this.streamActiveCanvasCommand();
     this.streamActiveScale();
-
-    this.stateService.allScales$.pipe(take(1)).subscribe((data) => {
-      if (!data[0] || !data[0].drawingUoM) {
-        console.error('Failed to determine known length uom.');
-        return;
-      }
-      this.isMetric = data[0].drawingUoM.isMetric;
-      this.knownLength = {
-        ...this.knownLength,
-        uom: data[0].drawingUoM,
-      };
-    });
 
     this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
       this.layers = layers;
@@ -644,6 +651,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
+      this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
+      this.knownLength = {
+        ...this.knownLength,
+        uom: this.getUnitOfMeasureForKnownLength(this.isMetric)
+      };
     });
 
     combineLatest([this.stateService.selectedEstimate$, this.stylesFacade.jobStyles$])
@@ -763,7 +775,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
 
-    this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
     this.isIsometric = !!selectedDrawing?.scaleId && selectedDrawing.scale?.scaleType === ScaleType.NoScale;
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
@@ -829,6 +840,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.showAutoRenameDrawingPanel = false;
       this.cancelAutoRename();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      return;
+    }
+
+    if (command.command === COMMAND.manualRenameCurrentDrawing) {
+      this.isRenameDrawingActive = !command.state;
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(true);
+      this.showManualRenameDrawing = true;
+
+      /* Keyboard shortcut not selecting input test as selecting manual rename from menu by clicking rename icon.
+         This is the workaround to select input text box. */
+      setTimeout(() => {
+        this.renameDrawingComponent.selectInputText();
+      }, 550);
       return;
     }
 

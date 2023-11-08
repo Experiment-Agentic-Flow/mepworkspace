@@ -24,7 +24,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 
 describe('BomListGridComponent', () => {
@@ -123,7 +122,8 @@ describe('BomListGridComponent', () => {
       isDeleteBomFailure$: of(),
       isDeleteBomLinesSuccess$: EMPTY,
       boms$: EMPTY,
-      loadBoms: EMPTY,
+      bomsAll$: EMPTY,
+      loadBoms: () => {},
       deleteBom: () => {},
       loadBomLines: () => {}
     };
@@ -205,6 +205,39 @@ describe('BomListGridComponent', () => {
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
+    });
+
+    it('should set the grid dataSource on My Boms Page', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const mockBom = {
+        id: '1',
+        name: 'test BOM',
+        description: 'Description of the test BOM',
+        applicationName: 'MEP',
+        createDate: new Date(),
+        createdBy: 'John',
+        lastUpdatedDate: new Date(),
+        projectId: 'id',
+        projectName: 'test project'
+      };
+
+      const mockBoms = {
+        itemCount: 1,
+        items: [
+          mockBom
+        ],
+        pageNumber: 1,
+        pageSize: 1,
+        totalItems: 1,
+        totalPages: 1
+      };
+
+      sxuiProjectsFacade.boms$ = of(mockBoms);
+      (component as any).isMyBomsPage = true;
+      (component as any).setupDatasource();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      fixture.detectChanges();
       expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
     });
 
@@ -601,13 +634,14 @@ describe('BomListGridComponent', () => {
     }));
   });
 
-  describe('onBomRowDblClick', () => {
-    it('should emit onBomRowDblClick output emitter ', () => {
-      const spy = spyOn(component.bomDblClick, 'emit');
+  describe('tableBuffering', () => {
+    it('should add buffering around table / grid',()=>{
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/id');
 
-      component.onBomRowDblClick({data: mockedBom} as RowDblClickEvent<BomModel>);
+      component.ngOnInit();
 
-      expect(spy).toHaveBeenCalled();
+      expect(component.tableBuffering).toBe(true);
     });
   });
 });

@@ -4,7 +4,7 @@ import { DialogCloseDirective } from '@ngneat/dialog';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
 import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [CommonModule, DialogCloseDirective, TranslocoModule, DxTooltipModule],
@@ -13,10 +13,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],
