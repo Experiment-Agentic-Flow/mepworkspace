@@ -1,53 +1,53 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ContentListGridFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { ContentListGridConfig } from './configuration/content-list-grid.config';
 import { ContentListGridComponent } from './content-list-grid.component';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { ContentListGridFacade } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentListGridConfig } from '../configuration/content-list-grid.config';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ContentListGridComponent', () => {
-  let contentListGridFacade: ContentListGridFacade;
   let fixture: ComponentFixture<ContentListGridComponent>;
   let component: ContentListGridComponent;
 
-  const contentListGridConfigStub = {
-    getGridOptions() {
-      return {
-        editing: {
-          mode: '',
-          refreshMode: '',
-        },
-        scrolling: {
-          showScrollbar: '',
-          rowRenderingMode: '',
-          mode: '',
-        },
-        paging: {
-          pageSize: 0,
-        },
-        toolbarOptions: {
-          visible: false,
-          items: [],
-        },
-        remoteOperations: false,
-        wordWrapEnabled: false,
-        hoverStateEnabled: false,
-      };
-    },
-  };
-
   beforeEach(async () => {
-    contentListGridFacade = MockService(ContentListGridFacade);
+    const contentListGridConfigStub = {
+      getGridOptions() {
+        return {
+          editing: {
+            mode: '',
+            refreshMode: '',
+          },
+          scrolling: {
+            showScrollbar: '',
+            rowRenderingMode: '',
+            mode: '',
+          },
+          paging: {
+            pageSize: 0,
+          },
+          toolbarOptions: {
+            visible: false,
+            items: [],
+          },
+          remoteOperations: false,
+          wordWrapEnabled: false,
+          hoverStateEnabled: false,
+        };
+      },
+    };
+
+    const contentListGridFacade = MockService(ContentListGridFacade);
     contentListGridFacade.selectedList$ = new Subject<ContentList>();
     contentListGridFacade.items$ = EMPTY;
     contentListGridFacade.itemsLoaded$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ContentListGridComponent, MockComponent(MEPGridComponent)],
+      declarations: [ContentListGridComponent, MockComponent(MEPGridComponent), MockComponent(MepToolbarComponent)],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
@@ -114,6 +114,7 @@ describe('ContentListGridComponent', () => {
         description: 'test1',
       } as ContentList;
 
+      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
       contentListGridFacade.selectedList$ = of(expectedContentList);
 
       initializeComponent();
@@ -130,7 +131,13 @@ describe('ContentListGridComponent', () => {
       [],
     ].forEach((testCase) => {
       it('should set hasItems', () => {
-        contentListGridFacade.items$ = of(testCase);
+        const items = [
+          {
+            id: '1234',
+          },
+        ];
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.items$ = of(testCase as any);
 
         initializeComponent();
 
@@ -139,6 +146,7 @@ describe('ContentListGridComponent', () => {
     });
 
     it('should set listsLoaded', () => {
+      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
       contentListGridFacade.listsLoaded$ = of(true);
 
       initializeComponent();
@@ -148,12 +156,12 @@ describe('ContentListGridComponent', () => {
   });
 
   describe('Toolbar Item', () => {
-  it('addContentListitem should emit openAddListItem event', () => {
+    it('addContentListitem should emit openAddListItem event', () => {
       initializeComponent();
-      spyOn(component.openAddListItem, 'emit');
+      spyOn(component.addItemClicked, 'emit');
       component.gridOptions.toolbarOptions.items[0].itemClicked('test');
 
-      expect(component.openAddListItem.emit).toHaveBeenCalledWith(true);
+      expect(component.addItemClicked.emit).toHaveBeenCalledWith(true);
     });
   });
 });
