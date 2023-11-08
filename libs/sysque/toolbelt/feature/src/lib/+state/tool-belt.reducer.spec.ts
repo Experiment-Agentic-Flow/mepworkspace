@@ -4,10 +4,12 @@
 
 import { MockStore } from '@ngrx/store/testing';
 import { ToolBeltState, toolbeltReducer, initialState  } from './tool-belt.reducer';
-import { InitializeHangerSpecificationsSuccess, InitializeSystemDefSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction, showAddFittingResultPanelAction } from './toolbelt.actions';
+import { InitializeHangerSpecificationsSuccess, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction, getCategoryListAction, getCategoryListActionSuccess, showAddFittingResultPanelAction } from './toolbelt.actions';
 import { SystemDef } from '../../../../data-access/src/lib/domain/system-def';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 
 describe('ToolBelt Reducer', () => {
@@ -27,23 +29,17 @@ describe('ToolBelt Reducer', () => {
     expect(result).toBe(state);
   });
 
-
-  
   it('should handle InitializeSystemDefSuccess', () => {
-    const systemDef: SystemDef[] = [{
+    const systemInfo: SystemInfo[] = [{
       name: '',
-      unit: '',
       id: '',
-      systemShape: '',
-      systemUniqueId: '',
-      hangerDisabledFor: '',
-      isClearence: '',
-      fittings: []
+      type: '',
+      inVisibility: ''
     }];
-    const action = InitializeSystemDefSuccess(
-        {systemDef:  systemDef });
+    const action = InitializeSystemInfoSuccess(
+        {systemInfo:  systemInfo });
     const result = toolbeltReducer(state, action);
-    expect(result.systemDef).toEqual(systemDef);
+    expect(result.systemInfo).toEqual(systemInfo);
   });
 
   it('should handle InitializeHangerSpecificationsSuccess', () => {
@@ -101,6 +97,18 @@ describe('ToolBelt Reducer', () => {
     const action = showAddFittingResultPanelAction({ mode:true });
     const result = toolbeltReducer(state, action);
     expect(result.showAddFittingResultPanel).toEqual(true);
+  });
+
+  it('should show category combo box', () => {
+    const categoryList: TabDescription[] = [{
+      tabName: '',
+      tabType: '',
+      isCustomContent: ''
+    }];
+    const action = getCategoryListActionSuccess({ categoryList: categoryList });
+    const result = toolbeltReducer(state, action);
+
+    expect(result.categoryList).toEqual(categoryList);
   });
 
 });

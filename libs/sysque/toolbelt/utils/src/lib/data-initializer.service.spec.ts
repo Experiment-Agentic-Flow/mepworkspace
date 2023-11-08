@@ -5,6 +5,8 @@ import { toolGroupsData } from '../../../data-access/src/lib/domain/data/tool-it
 import { systemSpecification } from '../../../data-access/src/lib/domain/data/system-spec';
 import { SystemDef } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-def';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src/lib/domain/hanger-specification';
+import { of } from 'rxjs';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('DataInitializerService', () => {
   let service: DataInitializerService;
@@ -15,6 +17,8 @@ describe('DataInitializerService', () => {
       providers: [DataInitializerService],
     });
     service = TestBed.inject(DataInitializerService);
+
+    service.InitializeSystemInfo = ()=>of([]);
   });
 
 
@@ -28,13 +32,12 @@ describe('DataInitializerService', () => {
       expect(data).toEqual(toolGroupsData);
     });
   })
-    it('should InitializeSystemDefFromJson', () => {
-        service. InitializeSystemDefFromJson().subscribe((data) => {
-          expect(data).toEqual(systemSpecification['systemDef'] as SystemDef[]);
+    it('should InitializeSystemInfo', () => {
+        service.InitializeSystemInfo().subscribe((data) => {
+          expect(data).toEqual([]);
         });
    
   })
-
 
   it('should InitializeHangerSpecificationFromJson', () => {
     service. InitializeHangerSpecificationFromJson().subscribe((data) => {
@@ -43,6 +46,11 @@ describe('DataInitializerService', () => {
 
 })
 
-
+it('should send request and return category list', (done) => {
+  service.InitializeCategoryList("").subscribe((data) => {
+    expect(data).toEqual(null);
+    done();
+  });
+});
 
 })

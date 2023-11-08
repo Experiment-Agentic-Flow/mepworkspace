@@ -1,7 +1,7 @@
 import { Component,  EventEmitter,  OnInit, Output} from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { selectSystemDef } from '../../+state/tool-belt.selector';
+import { selectSystemInfo } from '../../+state/tool-belt.selector';
 
 @Component({
   selector: 'hcworkspace-select-system',
@@ -9,7 +9,7 @@ import { selectSystemDef } from '../../+state/tool-belt.selector';
 })
 export class SelectSystemComponent implements OnInit {
 
-  systemDef$: Observable<any[]>;
+  systemInfo$: Observable<any[]>;
   disabled= false;
   key= "name";
   showClearButton= false;
@@ -23,7 +23,7 @@ export class SelectSystemComponent implements OnInit {
   constructor(private store: Store) {}
 
   ngOnInit(): void {
-    this.systemDef$ = this.store.select(selectSystemDef);    
+    this.systemInfo$ = this.store.select(selectSystemInfo);    
   };
   
   onValueChanged(e:any){
