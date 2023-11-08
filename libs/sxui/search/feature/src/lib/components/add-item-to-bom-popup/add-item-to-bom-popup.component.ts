@@ -69,8 +69,10 @@ export class AddItemToBomPopupComponent implements OnDestroy {
 
     combineLatest([this.projectFacade.isAddNewBomLinesFailure$, this.projectFacade.isLoadBomsFailure$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(() => {
-        this.showSpinner = false;
+      .subscribe(([isAddNewBomLinesFailure, isLoadBomsFailure, , ]) => {
+        if(isAddNewBomLinesFailure || isLoadBomsFailure) {
+          this.showSpinner = false;
+        }
       });
   }
 
