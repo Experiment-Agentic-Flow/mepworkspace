@@ -4,10 +4,12 @@ import { concatMap, map } from 'rxjs/operators';
 import {
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
-  InitializeSystemDef,
-  InitializeSystemDefSuccess,
+  InitializeSystemInfo,
+  InitializeSystemInfoSuccess,
   InitializeToolbeltAccordionGroups,
   InitializeToolbeltAccordionGroupsSuccess,
+  getCategoryListAction,
+  getCategoryListActionSuccess,
   sendClosePopupAction,
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
@@ -18,7 +20,11 @@ import { BackendService, DataInitializerService } from '../../../../utils/src';
 
 @Injectable()
 export class ToolbeltEffects {
-  constructor(private readonly actions$: Actions, private dataInitializerService: DataInitializerService, private backendService: BackendService) {}
+  constructor(
+    private readonly actions$: Actions,
+    private dataInitializerService: DataInitializerService,
+    private backendService: BackendService
+  ) {}
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -31,13 +37,13 @@ export class ToolbeltEffects {
     );
   });
 
-  InitializeSystemDefFromJson$ = createEffect(() => {
+  InitializeSystemInfo$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(InitializeSystemDef),
+      ofType(InitializeSystemInfo),
       concatMap((action) =>
         this.dataInitializerService
-          .InitializeSystemDefFromJson()
-          .pipe(map((data) => InitializeSystemDefSuccess({ systemDef: data })))
+          .InitializeSystemInfo()
+          .pipe(map((data) => InitializeSystemInfoSuccess({ systemInfo: data })))
       )
     );
   });
@@ -59,20 +65,30 @@ export class ToolbeltEffects {
       concatMap((action) =>
         this.backendService
           .sendPopupRouting(action.route)
-          .pipe(map((data) => data && sendPopupRoutingActionSuccess({response: data})))
-          )
-        );
-      });
+          .pipe(map((data) => data && sendPopupRoutingActionSuccess({ response: data })))
+      )
+    );
+  });
 
+  CategoryListAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(getCategoryListAction),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeCategoryList(action.systemName)
+          .pipe(map((data) => data && getCategoryListActionSuccess({ categoryList: data })))
+      )
+    );
+  });
 
-      SendClosePopupAction$ = createEffect(() => {
-        return this.actions$.pipe(
-          ofType(sendClosePopupAction),
-          concatMap((action) =>
-            this.backendService
-              .sendClosePopupAction()
-              .pipe(map((data) => data && sendClosePopupActionSuccess({response: data})))
-              )
-            );
-          });
+  SendClosePopupAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(sendClosePopupAction),
+      concatMap((action) =>
+        this.backendService
+          .sendClosePopupAction()
+          .pipe(map((data) => data && sendClosePopupActionSuccess({ response: data })))
+      )
+    );
+  });
 }

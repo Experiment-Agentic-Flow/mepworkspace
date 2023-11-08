@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
 import {
-  InitializeSystemDef,
+  InitializeSystemInfo,
   sendClosePopupAction,
   setAddFittingModeAction,
   showAddFittingResultPanelAction,
@@ -34,7 +34,7 @@ export class AddFittingPopupComponent implements OnInit {
 
   constructor(private store: Store) {}
   ngOnInit(): void {
-    this.store.dispatch(InitializeSystemDef());
+    this.store.dispatch(InitializeSystemInfo());
   }
 
   onDoneClick() {

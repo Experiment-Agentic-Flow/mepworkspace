@@ -49,7 +49,6 @@ import { ManageBtnComponent } from './components/manage-btn/manage-btn.component
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 
-
 @NgModule({
   imports: [
     CommonModule,
@@ -69,8 +68,8 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     DxDropDownBoxModule,
     DxSelectBoxModule,
     DxMenuModule,
-    DxTreeViewModule
-    ],
+    DxTreeViewModule,
+  ],
   declarations: [
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,

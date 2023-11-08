@@ -10,7 +10,7 @@ import { ToolBeltState, initialState } from '../../+state/tool-belt.reducer';
 import { Store } from '@ngrx/store';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
-import { InitializeSystemDef, sendClosePopupAction } from '../../+state/toolbelt.actions';
+import { InitializeSystemInfo, sendClosePopupAction } from '../../+state/toolbelt.actions';
 
 describe('ApplyIdComponent', () => {
   let component: AddFittingPopupComponent;
@@ -43,7 +43,7 @@ describe('ApplyIdComponent', () => {
   it('should dispatch InitializeSystemDefon init', () => {
     jest.spyOn(store, 'dispatch');
     component.ngOnInit();
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemDef());
+    expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemInfo());
   });
 
   it('should dispatch sendClosePopupAction', () => {
