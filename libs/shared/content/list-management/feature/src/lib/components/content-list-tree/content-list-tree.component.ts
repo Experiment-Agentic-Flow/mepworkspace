@@ -41,7 +41,7 @@ export class ContentListTreeComponent implements OnChanges {
     private translocoService: TranslocoService,
     private contentListTreeFacade: ContentListTreeFacade
   ) {
-    this.onDragEnd = this.onDragEnd.bind(this);
+    this.onAdd = this.onAdd.bind(this);
 
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
 
@@ -101,7 +101,7 @@ export class ContentListTreeComponent implements OnChanges {
     });
   }
 
-  onDragEnd(e) {
+  onAdd(e) {
     const visibleRows = e.component.getVisibleRows();
     const sourceList = e.component.getNodeByKey(e.itemData.id).data as ContentList;
     const destinationList = visibleRows[e.toIndex]?.data as ContentList;
