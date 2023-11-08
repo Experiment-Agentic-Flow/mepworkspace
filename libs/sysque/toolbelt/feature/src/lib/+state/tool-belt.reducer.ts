@@ -8,7 +8,7 @@ import {
   setAddFittingModeAction,
   setManageModeAction,
   showAddFittingResultPanelAction} from './toolbelt.actions';
-import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
+import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
 import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';

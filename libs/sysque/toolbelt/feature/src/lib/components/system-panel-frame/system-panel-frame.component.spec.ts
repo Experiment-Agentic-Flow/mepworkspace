@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { getCategoryListAction, getCategoryListActionSuccess, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { getCategoryListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { GlobalConstants } from '../../constants/global-constants';
 import { selectCategories } from '../../+state/tool-belt.selector';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';

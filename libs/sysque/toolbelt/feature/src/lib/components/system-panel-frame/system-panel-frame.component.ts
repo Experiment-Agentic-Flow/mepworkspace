@@ -1,14 +1,11 @@
 import { Component, Input } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
-import { ContextMenuComponent } from '../context-menu/context-menu.component';
-import { SelectSystemComponent } from '../select-system/select-system.component';
 import { getCategoryListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { Store } from '@ngrx/store';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable } from 'rxjs';
 import { selectCategories } from '../../+state/tool-belt.selector';
-import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 

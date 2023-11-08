@@ -7,7 +7,6 @@ import { toolGroupsData } from '../../../data-access/src/lib/domain/data/tool-it
 import { Observable, of } from 'rxjs';
 import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { dialogMap } from '../../../feature/src/lib/constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
