@@ -2,8 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as toolbeltReducer from './tool-belt.reducer';
 import {
+  selectAddFittingMode,
   selectElectricalToolBeltState,
   selectHangerSpecifications,
+  selectManageMode,
   selectShowAddFittingResultPanel,
   selectSysquePopup,
   selectSystemDef,
@@ -25,6 +27,8 @@ describe('toolbelt Selectors', () => {
             systemDef: [],
             hangerSpecifications: [],
             sysquePopup: undefined,
+            addFittingMode: false,
+            manageMode: false,
             showAddFittingResultPanel: false,
           },
         }),
@@ -64,4 +68,15 @@ describe('toolbelt Selectors', () => {
     const result = selectShowAddFittingResultPanel.projector(state);
     expect(result).toEqual(false);
   });
+
+  it('should select the addFittingMode state', () => {
+    const result = selectAddFittingMode.projector(state);
+    expect(result).toEqual(false);
+  });
+
+  it('should select the manageMode state', () => {
+    const result = selectManageMode.projector(state);
+    expect(result).toEqual(false);
+  });
+  
 });

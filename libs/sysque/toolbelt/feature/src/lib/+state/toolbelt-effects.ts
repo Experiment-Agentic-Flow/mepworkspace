@@ -23,7 +23,7 @@ export class ToolbeltEffects {
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializeToolbeltAccordionGroups),
-      concatMap((action) =>
+      concatMap(() =>
         this.dataInitializerService
           .InitializeToolbeltAccordionGroupsFromJson()
           .pipe(map((data) => InitializeToolbeltAccordionGroupsSuccess({ accordionGroups: data })))
@@ -34,7 +34,7 @@ export class ToolbeltEffects {
   InitializeSystemDefFromJson$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializeSystemDef),
-      concatMap((action) =>
+      concatMap(() =>
         this.dataInitializerService
           .InitializeSystemDefFromJson()
           .pipe(map((data) => InitializeSystemDefSuccess({ systemDef: data })))
@@ -45,7 +45,7 @@ export class ToolbeltEffects {
   InitializeHangerSpecifications$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializeHangerSpecifications),
-      concatMap((action) =>
+      concatMap(() =>
         this.dataInitializerService
           .InitializeHangerSpecificationFromJson()
           .pipe(map((data) => InitializeHangerSpecificationsSuccess({ hangerSpecifications: data })))
@@ -58,7 +58,7 @@ export class ToolbeltEffects {
       ofType(sendPopupRoutingAction),
       concatMap((action) =>
         this.backendService
-          .sendPopupRouting(action.route)
+          .sendPopupRouting(action.route, action.width, action.height)
           .pipe(map((data) => data && sendPopupRoutingActionSuccess({response: data})))
           )
         );
