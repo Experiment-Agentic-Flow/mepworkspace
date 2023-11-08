@@ -11,8 +11,6 @@ import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contact
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
-import { MatIconRegistry } from '@angular/material/icon';
-import { DomSanitizer } from '@angular/platform-browser';
 import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
@@ -106,21 +104,9 @@ export class OrderDetailsComponent implements OnInit {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private orderStatusService: OrderStatusService,
     private stateService: StateService,
-    private matIconRegistry: MatIconRegistry,
-    private domSanitzer: DomSanitizer,
     private cdref: ChangeDetectorRef
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
-
-    this.matIconRegistry.addSvgIcon(
-      'delivery-details',
-      this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/delivery-details.svg')
-    );
-
-    this.matIconRegistry.addSvgIcon(
-      'order-details',
-      this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/order-details.svg')
-    );
   }
 
   submit() {

@@ -170,6 +170,19 @@ describe('TakeoffMeasureReducer', () => {
     });
   });
 
+  describe('takeoffContentLoadingForEdit', () => {
+    it('should set edit mode', () => {
+      const result = takeoffMeasureReducer(
+        state,
+        CoreTakeoffAction.contentLoadingForEdit()
+      );
+
+      let expectedResult = { ...initialMeasureState, isInEditMode: true };
+
+      expect(result).toEqual(jasmine.objectContaining(expectedResult));
+    });
+  });
+
   describe('takeoffDetailsLoaded', () => {
     it('should update the measure type without length and count', () => {
       const result = takeoffMeasureReducer(

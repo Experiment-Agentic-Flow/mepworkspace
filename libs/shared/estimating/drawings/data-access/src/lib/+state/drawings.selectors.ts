@@ -15,7 +15,6 @@ const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_K
 const getUnsyncedDrawingsState = createFeatureSelector<UnSyncedDrawingsState>(UNSYNCED_DRAWINGS_FEATURE_KEY);
 
 const getDrawingsLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.loaded);
-const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) => state.uomsLoaded);
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 const getActiveSort = createSelector(getDrawingsState, (state) => state.activeSort);
@@ -76,13 +75,8 @@ const getSelectedDrawings = createSelector(getAllDrawings, getSelectedId, (drawi
 const getIsDigitalDrawing = createSelector(getSelectedDrawings, (selectedDrawing: Drawing) => {
   return selectedDrawing ? selectedDrawing.isDigitalDrawing : false;
 });
-const getScalesLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.scalesLoaded);
 
 const getScales = createSelector(getDrawingsState, (state: DrawingsState) => state.scales);
-
-const getLoadedScales = createSelector(getScales, getScalesLoaded, (scales: Scale[], isLoaded) => {
-  return isLoaded ? scales : [];
-});
 
 const getSelectedScaleId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingScaleId);
 
@@ -91,7 +85,7 @@ const getCalibratedDrawingScale = createSelector(
   (state: DrawingsState) => state.calibratedDrawingScale
 );
 
-const getActiveDrawingScale = createSelector(getSelectedDrawings, getLoadedScales, (drawing, scales) => {
+const getActiveDrawingScale = createSelector(getSelectedDrawings, getScales, (drawing, scales) => {
   let result: Scale = null;
   if (drawing && drawing.scale) {
     // If drawing has as scale, it is a "new" scale and we can use it straight from the drawing
@@ -117,12 +111,12 @@ const getAllCalibratedDrawingScales = createSelector(getDrawingsState, (state: D
   return [...calibratedScales, ...state.scales.filter((x) => x.drawingId != null && x.scaleType === 0)];
 });
 
-const getSelectedDrawingScale = createSelector(getLoadedScales, getSelectedScaleId, (scales, id) => {
+const getSelectedDrawingScale = createSelector(getScales, getSelectedScaleId, (scales, id) => {
   const result = scales.find((it) => it['id'] === id);
   return result ? Object.assign({}, result) : undefined;
 });
 
-const getSuggestedScale = createSelector(getLoadedScales, getCalibratedDrawingScale, (scales, calibratedScale) => {
+const getSuggestedScale = createSelector(getScales, getCalibratedDrawingScale, (scales, calibratedScale) => {
   let closest = null;
   if (calibratedScale) {
     closest = scales.reduce(function (prev, curr) {
@@ -134,10 +128,6 @@ const getSuggestedScale = createSelector(getLoadedScales, getCalibratedDrawingSc
     });
   }
   return closest;
-});
-
-const getAllUoMs = createSelector(getDrawingsState, getLoadedUoMs, (state: DrawingsState, isLoaded) => {
-  return isLoaded ? state.uoms : [];
 });
 
 const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
@@ -225,22 +215,18 @@ const getCurrentDrawings = createSelector(
 
 export const drawingsQuery = {
   getDrawingsLoaded,
-  getScalesLoaded,
   getError,
   getAllDrawings,
   getConvertingDrawings,
   getSelectedId,
   getSelectedDrawings,
-  getLoadedScales,
   getAllDrawingScales,
   getActiveDrawingScale,
   getSelectedScaleId,
   getSelectedDrawingScale,
   getCalibratedDrawingScale,
   getSuggestedScale,
-  getAllUoMs,
   getIsDigitalDrawing,
-  getLoadedUoMs,
   getIsDrawingSwapComplete,
   getIsDrawingSwapError,
   getLoadDrawingsWithAnnotationsSuccess,

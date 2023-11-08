@@ -31,7 +31,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allDrawings$ = of(this.mockService.loadDrawings());
   currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
-  allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = of(true);
   canBranchLengthTakeoff$ = of(false);
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -63,6 +62,12 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   isCountedUpdated$ = of(false);
   isDrawingsLoaded$ = of(true);
   isDownloadDrawingOverlayInProgress$ = of(false);
+  replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
+  updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
+  saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
+  saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
+    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
+  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(this.mockService.loadDrawings()[0].id);
   selectedDrawing$ = of(this.mockService.loadDrawings()[0]);
   selectedEstimateId$ = of(this.mockService.loadEstimate().id);
   selectedEstimate$ = of(this.mockService.loadEstimate());
@@ -73,23 +78,22 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
-  selectedOrDefaultStyle$ = of({
-    ...this.canvasStyleMapper.mapToCanvasProperties(this.mockService.loadStyle()),
-    layerId: 'default',
-  });
-  isPrimaryDrawingWindowDetachable$ = of(false);
+  selectedOrDefaultStyle$ = combineLatest([of(<Style>{}), of()]).pipe(
+    map(([style, layerId]) => {
+      layerId = 'default';
+      style = this.mockService.loadStyle();
+      const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
+      return {
+        ...canvasStyle,
+        layerId,
+      };
+    })
+  );
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = () => {};
   downloadDrawingOverlay = (overlay: DrawingOverlay) => {};
   downloadMultipleDrawingOverlays = (overlays: DrawingOverlay[]) => {};
   getDrawingOverlays = (estimateId: string) => {};
-  loadAllScales = () => this.mockService.loadScales();
-  replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
-  updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
-  saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
-  saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
-    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
-  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(this.mockService.loadDrawings()[0].id);
   setSelectedSearchId = (searchId: string) => {};
   swapDrawings = () => {};
   updateCounts = () => {};

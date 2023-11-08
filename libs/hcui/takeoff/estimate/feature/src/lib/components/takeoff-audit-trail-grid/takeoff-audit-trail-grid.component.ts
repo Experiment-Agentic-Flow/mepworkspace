@@ -350,13 +350,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.isEditAssemblyAfterTOEnabled = enabled;
     });
 
-    this.stateService.userId$
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
       .pipe(
-        take(1),
-        map((userId) => `${this.gridStoreKey}-user-state-${userId}`)
+        takeUntil(this.unsubscribe$),
+        filter(([selectedEstimateId, userId]) => selectedEstimateId != null && userId != null)
       )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
-
+      .subscribe(([selectedEstimateId, userId]) => {
+        const gridStorageKey = `${this.gridStoreKey}-user-state-${userId}-estimateId-${selectedEstimateId}`;
+        this.gridOptions.stateStoring.storageKey = gridStorageKey;
+      });
     this.prepareGridToolBar();
 
     combineLatest([

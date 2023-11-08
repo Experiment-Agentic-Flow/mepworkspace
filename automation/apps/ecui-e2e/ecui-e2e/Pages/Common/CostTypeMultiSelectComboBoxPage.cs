@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.Common
 {
@@ -14,10 +9,16 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
-    // IReadOnlyCollection<IWebElement> elements
+    #region // By Locators
 
-    private IReadOnlyCollection<IWebElement> _costTypeCombobox => WebDriver.FindElements(By.CssSelector("button[id*='CostTypes' i]"));
+    private By _byCostTypeCombobox = By.CssSelector("button[id*='CostTypes' i]");
 
-    public void ClickCostTypeCombobox(int index) => ActionsHelper.ClickByIndex(_costTypeCombobox, index);
+    #endregion // By Locators
+
+    #region // Methods
+
+    public void ClickCostTypeCombobox(int index) => ActionsHelper.Click(_byCostTypeCombobox, index);
+
+    #endregion // Methods
   }
 }

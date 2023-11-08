@@ -146,10 +146,6 @@ export const environment: IEnvironment = {
     // return 'http://localhost:57009/signalr';
     return 'https://dev-services.trimbleplatform.ninja/signalr';
   },
-  get drawingScalesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/canvasutilities';
-    //return "http://localhost:49795/canvasutilities";
-  },
   get drawingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/drawings';
     //return "http://localhost:29791/drawings";
@@ -226,7 +222,7 @@ export const environment: IEnvironment = {
   },
   get listManagementURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentlistmanager';
-    // return "https://localhost:57296/contentlistmanager";
+    //return "https://localhost:57296/contentlistmanager";
   },
   get luckinsURI() {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice';

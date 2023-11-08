@@ -4,8 +4,9 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { skip, takeUntil } from 'rxjs/operators';
 import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { AsyncPipe } from '@angular/common';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({
     selector: 'hvac-standards-general-properties',
@@ -17,6 +18,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
         SharedUserInterfaceMepSpinnerModule,
         AsyncPipe,
     ],
+    providers: [
+      {
+        provide: TRANSLOCO_SCOPE,
+        useFactory: featureScopeFactory,
+        multi: true,
+      }
+    ]
 })
 export class GeneralPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

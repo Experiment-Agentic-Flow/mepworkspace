@@ -1,0 +1,36 @@
+{
+  "name": "hcui-split-primary-drawing-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/split-primary-drawing/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/split-primary-drawing/feature/src/test.ts",
+        "tsConfig": "libs/hcui/split-primary-drawing/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/split-primary-drawing/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-split-primary-drawing-feature"]
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/split-primary-drawing/feature/**/*.ts",
+          "libs/hcui/split-primary-drawing/feature/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    },
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}

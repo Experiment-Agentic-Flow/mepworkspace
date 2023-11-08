@@ -1,4 +1,15 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import {
@@ -27,20 +38,24 @@ import { CivicAddress } from '@hcworkspace/sxui/orders/model';
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
 })
-export class ManageProjectComponent implements OnInit, OnDestroy {
+export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(EmailInputComponent) emailInput: EmailInputComponent;
   @ViewChild('projectName') projectNameInput: ElementRef;
   @ViewChild('projectAddress') civicAddressComponent: CivicAddressComponent;
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
+  /**
+   * Optionally defines the project name to be filled for a new project.
+   */
+  @Input() newProjectName: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @Output() open: EventEmitter<boolean> = new EventEmitter();
 
   loadAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
 
   unsubscribe = new Subject<void>();
-  projectForm: FormGroup;
+  readonly projectForm = this.manageProjectService.createProjectForm();
   isFormSubmitted = false;
   showSpinner = false;
   selectedProjectUsers: UserDetailsResponse[] = [];
@@ -63,9 +78,13 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnInit() {
-    this.projectForm = this.manageProjectService.createProjectForm();
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.isPopUpVisible?.currentValue) {
+      this.resetProjectForm();
+    }
+  }
 
+  ngOnInit() {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
       this.selectedProject = <any>project;
       this.addressUuid = project.address?.text;
@@ -93,38 +112,44 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
     if (this.isProjectAddressVisible) {
       //the below code from this if block is used on the Supplier Exchange project to create address/project
-      let civicAddressForm = this.civicAddressComponent.civicAddressForm;
-
-      if (civicAddressForm.valid && this.projectForm.valid) {
-        const newAddress = this.getAddressFromForm(civicAddressForm);
-
-        this.projectsFacade.createAddress(newAddress);
-
-        this.projectsFacade.isCreatedAddressSuccess$
-          .pipe(take(1), takeUntil(this.unsubscribe))
-          .subscribe((response) => {
-            this.addressUuid = response.uuid;
-            this.createProject(this.addressUuid);
-          });
-
-        this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
-          this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
-          this.closePopUp();
-          this.showSpinner = false;
-        });
-      } else {
-        this.showSpinner = false;
-        this.changeTab(this.projectForm.valid, civicAddressForm.valid);
-      }
+      this.onCreateWithAddress();
     } else {
       //the below code from this if block is used on the MEPEstimation project to create only project
-      if (this.projectForm.invalid) {
-        this.showSpinner = false;
-        return;
-      }
-
-      this.createProject();
+      this.onCreateWithoutAddress();
     }
+  }
+
+  private onCreateWithAddress() {
+    let civicAddressForm = this.civicAddressComponent.civicAddressForm;
+
+    if (civicAddressForm.valid && this.projectForm.valid) {
+      const newAddress = this.getAddressFromForm(civicAddressForm);
+
+      this.projectsFacade.createAddress(newAddress);
+
+      this.projectsFacade.isCreatedAddressSuccess$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((response) => {
+        this.addressUuid = response.uuid;
+        this.createProject(this.addressUuid);
+      });
+
+      this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
+        this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
+        this.closePopUp();
+        this.showSpinner = false;
+      });
+    } else {
+      this.showSpinner = false;
+      this.changeTab(this.projectForm.valid, civicAddressForm.valid);
+    }
+  }
+
+  private onCreateWithoutAddress() {
+    if (this.projectForm.invalid) {
+      this.showSpinner = false;
+      return;
+    }
+
+    this.createProject();
   }
 
   onUpdateEvent() {
@@ -133,43 +158,51 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
     if (this.isProjectAddressVisible) {
       //the below code from this if block is used on the Supplier Exchange project to update address/project
-      let civicAddressForm = this.civicAddressComponent.civicAddressForm;
-
-      if (civicAddressForm.valid && this.projectForm.valid) {
-        const addressRequest = this.getAddressFromForm(civicAddressForm);
-
-        if (this.addressUuid) {
-          this.projectsFacade.updateAddress(this.addressUuid, addressRequest);
-          this.updatePorject(this.addressUuid);
-        } else {
-          this.projectsFacade.createAddress(addressRequest);
-
-          this.projectsFacade.isCreatedAddressSuccess$
-            .pipe(take(1), takeUntil(this.unsubscribe))
-            .subscribe((response) => {
-              this.addressUuid = response.uuid;
-              this.updatePorject(this.addressUuid);
-            });
-
-          this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
-            this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
-            this.closePopUp();
-            this.showSpinner = false;
-          });
-        }
-      } else {
-        this.showSpinner = false;
-        this.changeTab(this.projectForm.valid, civicAddressForm.valid);
-      }
+      this.onUpdateWithAddress();
     } else {
       //the below code from this if block is used on the MEPEstimation project to update only project
-      if (this.projectForm.invalid) {
-        this.showSpinner = false;
-        return;
-      }
-
-      this.updatePorject();
+      this.onUpdateWithoutAddress();
     }
+  }
+
+  private onUpdateWithAddress() {
+    let civicAddressForm = this.civicAddressComponent.civicAddressForm;
+
+    if (civicAddressForm.valid && this.projectForm.valid) {
+      const addressRequest = this.getAddressFromForm(civicAddressForm);
+
+      if (this.addressUuid) {
+        this.projectsFacade.updateAddress(this.addressUuid, addressRequest);
+        this.updateProject(this.addressUuid);
+      } else {
+        this.projectsFacade.createAddress(addressRequest);
+
+        this.projectsFacade.isCreatedAddressSuccess$
+          .pipe(take(1), takeUntil(this.unsubscribe))
+          .subscribe((response) => {
+            this.addressUuid = response.uuid;
+            this.updateProject(this.addressUuid);
+          });
+
+        this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
+          this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
+          this.closePopUp();
+          this.showSpinner = false;
+        });
+      }
+    } else {
+      this.showSpinner = false;
+      this.changeTab(this.projectForm.valid, civicAddressForm.valid);
+    }
+  }
+
+  private onUpdateWithoutAddress() {
+    if (this.projectForm.invalid) {
+      this.showSpinner = false;
+      return;
+    }
+
+    this.updateProject();
   }
 
   closePopUp() {
@@ -184,7 +217,9 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   onShowing() {
     this.open.emit();
+  }
 
+  private resetProjectForm() {
     if (!this.isNewProject) {
       this.projectsFacade.loadUsersForProject(this.selectedProject.id);
       this.setEditValues();
@@ -194,11 +229,15 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       }
     } else {
       this.clearForm();
+
+      if (this.newProjectName) {
+        this.projectForm.patchValue({ projectName: this.newProjectName });
+      }
     }
   }
 
   clearForm() {
-    this.projectForm?.reset();
+    this.projectForm.reset();
     this.emailInput?.reset();
     this.selectedProjectUsers = [];
 
@@ -272,7 +311,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     this.handleProjectStatusChange();
   }
 
-  private updatePorject(addressUuid: string = null) {
+  private updateProject(addressUuid: string = null) {
     const config: SaveProjectConfig = {
       project: this.manageProjectService.getProjectFromForm(null, this.projectForm, addressUuid),
       usersToAdd: this.getUsersToAdd(false),
