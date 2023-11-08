@@ -4,7 +4,8 @@ import { DimensionsComponent } from '../dimensions/dimensions.component';
 import { NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-hvac-standards-pressure-classes',
@@ -19,6 +20,13 @@ import { TranslocoModule } from '@ngneat/transloco';
     NgIf,
     DimensionsComponent,
   ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class PressureClassesComponent {
   shapes = [

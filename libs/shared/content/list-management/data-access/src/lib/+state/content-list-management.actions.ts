@@ -1,5 +1,28 @@
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { createAction, props } from '@ngrx/store';
+
+export const itemSelectedToAdd = createAction(
+  '[Content List Management] Item Selected To Add',
+  props<{ itemProvider: string, itemId: string }>()
+);
+
+export const itemAddedToListSuccess = createAction(
+  '[Content List Management] Add List Item Success',
+  props<{ item: ContentListItem }>()
+);
+
+export const itemAddedToListFailure = createAction(
+  '[Content List Management] Add List Item Failure'
+);
+
+export const itemResolveSuccess = createAction(
+  '[Content List Management] Item Resolve Success',
+  props<{ item: ResolvedListItem }>()
+);
+
+export const itemResolveFailure = createAction(
+  '[Content List Management] Item Resolve Failure'
+);
 
 export const categoriesUpdated = createAction(
   '[Content List Management] Categories Updated',
@@ -37,7 +60,7 @@ export const listAddedFailure = createAction('[Content List Management] List Add
 
 export const itemsLoadedSuccess = createAction(
   '[Content List Management] Items Loaded Success',
-  props<{ loadedItems: ListItem[] }>()
+  props<{ loadedItems: ContentListItem[] }>()
 );
 
 export const listDeleted = createAction('[Content List Management] List Deleted', props<{ listId: string }>());

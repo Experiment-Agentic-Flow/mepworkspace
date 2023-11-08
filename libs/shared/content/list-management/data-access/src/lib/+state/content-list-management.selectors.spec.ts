@@ -1,4 +1,4 @@
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementPartialState, initialState } from './content-list-management.reducer';
 import { contentListManagementQuery } from './content-list-management.selectors';
 
@@ -63,7 +63,7 @@ describe('ContentListManagement Selectors', () => {
       {
         id: '1',
       },
-    ] as ListItem[];
+    ] as ContentListItem[];
     storeState.contentListManagement.items = expectedItems;
 
     const result = contentListManagementQuery.getItems(storeState);
