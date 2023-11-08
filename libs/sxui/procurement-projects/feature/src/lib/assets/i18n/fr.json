@@ -169,6 +169,7 @@
     "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
+  "myBoms": "My BOMs",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
