@@ -41,7 +41,8 @@ describe('Takeoff Measure Selectors', () => {
         count: 1,
         length: 0,
         measureType: ItemMeasureType.Count,
-      });
+        isInEditMode: false
+      } as TakeoffMeasureState);
     });
   });
 
@@ -50,6 +51,16 @@ describe('Takeoff Measure Selectors', () => {
       measureState.isTakeoffMeasureReadOnly = true;
 
       const result = TakeoffMeasureQuery.getIsTakeoffMeasureReadOnly(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('getIsInEditMode', () => {
+    it('should return the takeoff measure edit mode flag', () => {
+      measureState.isInEditMode = true;
+
+      const result = TakeoffMeasureQuery.getIsInEditMode(storeState);
 
       expect(result).toEqual(true);
     });

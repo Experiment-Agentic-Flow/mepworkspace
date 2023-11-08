@@ -6,9 +6,10 @@ import { take } from 'rxjs/operators';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { AsyncPipe } from '@angular/common';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-hvac-standards-shell',
@@ -21,6 +22,13 @@ import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-inter
     SharedUserInterfaceMepCardModule,
     AsyncPipe,
   ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();

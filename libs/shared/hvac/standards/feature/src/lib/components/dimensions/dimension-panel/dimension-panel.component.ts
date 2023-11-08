@@ -4,8 +4,8 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { CreateDimensionRequest, Shape, Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
-import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
-import { featureScopeName } from '../../../transloco.scope';
+import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { featureScopeFactory, featureScopeName } from '../../../transloco.scope';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgClass, NgIf } from '@angular/common';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -24,6 +24,13 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     NgIf,
     NgSelectModule,
   ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class DimensionPanelComponent implements OnInit {
   @Input({ required: true }) shape: string;

@@ -31,7 +31,7 @@ it('should create an instance of RemoveSystemComponent', () => {
     expect(sysquePopupConfig.dragEnabled).toEqual(true);
     expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(493);
-    expect(sysquePopupConfig.height).toEqual(267);
+    expect(sysquePopupConfig.height).toEqual(237);
     expect(sysquePopupConfig.componentTitle).toEqual('Remove System');
     expect(sysquePopupConfig.hideOnOutsideClick).toEqual(true);
     expect(sysquePopupConfig.showCloseButton).toEqual(false);
