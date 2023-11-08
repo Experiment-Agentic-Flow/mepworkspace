@@ -13,31 +13,6 @@ export const getQuantityTakeoffItemQuantities = createSelector(getQuantityTakeof
     return itemQuantities as QuantityTakeoffItemQuantities;
 });
 
-export const getItemQuantitiesCount = createSelector(
-  getQuantityTakeoffItemQuantitiesState,
-  (state: QuantityTakeoffItemQuantitiesState) => state.count
-);
-
-export const getItemQuantitiesWidth = createSelector(
-  getQuantityTakeoffItemQuantitiesState,
-  (state: QuantityTakeoffItemQuantitiesState) => state.width
-);
-
-export const getItemQuantitiesHeight = createSelector(
-  getQuantityTakeoffItemQuantitiesState,
-  (state: QuantityTakeoffItemQuantitiesState) => state.height
-);
-
-export const getItemQuantitiesPerimeter = createSelector(
-  getQuantityTakeoffItemQuantitiesState,
-  (state: QuantityTakeoffItemQuantitiesState) => state.perimeter
-);
-
-export const getItemQuantitiesElementSurfaceArea = createSelector(
-  getQuantityTakeoffItemQuantitiesState,
-  (state: QuantityTakeoffItemQuantitiesState) => state.elementSurfaceArea
-);
-
 export const getActiveQuantity = createSelector(
   getQuantityTakeoffItemQuantitiesState,
   (state: QuantityTakeoffItemQuantitiesState) => state.activeQuantity
@@ -47,3 +22,8 @@ export const getInActiveQuantityName = createSelector(
   getQuantityTakeoffItemQuantitiesState,
   (state: QuantityTakeoffItemQuantitiesState) => state.inActiveQuantityName
 )
+
+export const getAnnotationGroups = createSelector(
+  getQuantityTakeoffItemQuantitiesState,
+  (state: QuantityTakeoffItemQuantitiesState) => state.annotationGroups
+);

@@ -68,10 +68,11 @@ describe('Core Takeoff Selectors', () => {
         length: 0,
         measureType: ItemMeasureType.Count,
         isTakeoffMeasureReadOnly: true,
+        isInEditMode: false,
       };
       featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1 };
       featureState.pricing = { price: 100, priceQuantity: 1, priceTotal: 100 };
-      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false };
+      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false, isTakeoffPanelOpenForEdit: false };
 
       const expectedTakeoff: ActiveTakeoff = {
         id: featureState.id.value,
@@ -86,7 +87,8 @@ describe('Core Takeoff Selectors', () => {
         manufacturer: featureState.detail.manufacturer,
         measureType: featureState.measure.measureType,
         pricing: featureState.pricing,
-      };
+        isInEditMode: featureState.measure.isInEditMode,
+      } as any;
 
       const result = getTakeoff(storeState);
 

@@ -62,7 +62,6 @@ Scenario: Set Scale on Drawings Page
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws one segment unlinked length annotation on default layer with default style 
-  And the estimator expands the canvas left hand panel drawing list
   Then the estimator validates the drawing has annotation icon is present
 
       Examples: 

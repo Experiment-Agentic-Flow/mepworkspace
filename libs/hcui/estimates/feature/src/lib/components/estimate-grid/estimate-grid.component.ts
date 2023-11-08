@@ -109,12 +109,8 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
 
         if (loaded) {
           if (this.projectId === NO_PROJECT) {
-            allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
-
             this.hideCreateEstimateButton = true;
           } else {
-            allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
-
             this.hideCreateEstimateButton = false;
           }
           allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != null && e.version != 1);

@@ -1,7 +1,6 @@
 export * from './lib/sxui-procurement-projects-model.module';
 export * from './lib/models/bom-model';
 export * from './lib/models/bom-line-response-model';
-export * from './lib/models/card-model';
 export * from './lib/models/procurement-project';
 export * from './lib/models/procurement-project-response';
 export * from './lib/models/bom-request-options';
@@ -20,3 +19,5 @@ export * from './lib/models/source-enum';
 export * from './lib/models/job-contents-source';
 export * from './lib/models/bom-item-delete-modal-enum';
 export * from './lib/models/new-bom-model';
+export * from './lib/models/update-bom-line-request';
+export * from './lib/models/original-item-model';

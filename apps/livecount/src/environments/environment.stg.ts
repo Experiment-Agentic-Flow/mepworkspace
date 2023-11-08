@@ -35,7 +35,6 @@ export const environment: IEnvironment = {
   measurementReportURI: 'https://stg-services.trimbleplatform.ninja/measurementreports',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
-  drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
@@ -66,7 +65,7 @@ export const environment: IEnvironment = {
     subJobs: true,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.On,
+    useLicenseV4: LicenseV4Using.Always,
     organizeDrawings: false,
     isProjectAddressVisible: false
   },

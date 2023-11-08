@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -30,6 +30,10 @@ export class BomComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.setupBreadCrumbs();
     this.selectedBom$ = this.projectsFacade.bom$;
+
+    this.selectedBom$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedBom) => {
+      this.projectsFacade.bomSelected(selectedBom);
+    });
   }
 
   onCreateOrdersSuccess(orderIds: string[]) {
@@ -66,6 +70,10 @@ export class BomComponent implements OnInit, OnDestroy {
 
       case '/orders/quoteandorderlist':
         this.breadCrumbs$ = this.bomBreadcrumbsService.orderListBreadCrumbs$;
+        break;
+
+      case '/myboms':
+        this.breadCrumbs$ = this.bomBreadcrumbsService.myBomsBreadCrumbs$;
         break;
 
       default:

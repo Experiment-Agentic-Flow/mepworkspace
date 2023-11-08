@@ -10,20 +10,19 @@ describe('CreatePopoverMenuComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       imports: [
-        TranslocoTestingModule, TranslocoLocaleModule,
+          TranslocoTestingModule, TranslocoLocaleModule,
+          CreatePopoverMenuComponent,
       ],
-      declarations: [
-        CreatePopoverMenuComponent
-      ],
-    })
-    .compileComponents();
- 
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
     fixture = TestBed.createComponent(CreatePopoverMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

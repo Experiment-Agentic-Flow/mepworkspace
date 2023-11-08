@@ -28,10 +28,6 @@ textarea {
   resize: none;
 }
 
-#projectDescription {
-  height: 80px;
-}
-
 ::ng-deep .manage-project-dialog {
   & .dx-overlay-content {
     padding: 0;
@@ -46,6 +42,9 @@ textarea {
   & .dx-popup-bottom.dx-toolbar {
     padding: 16px;
   }
+  & .dx-item-content {
+    font-size: 16px;
+  }
 }
 
 #projectPopupContent {
@@ -54,7 +53,7 @@ textarea {
   }
   .col {
     width: 365px;
-    padding: 1px 5px 7px 0px;
+    padding: 2px 5px 7px 0px;
   }
 }
 
@@ -94,7 +93,7 @@ textarea {
 .civic-address-container {
   width: 365px;
   height: 415px;
-  padding: 16px 5px 7px 0px;
+  padding: 12px 5px 7px 0px;
 }
 
 .project-team-container {
@@ -102,9 +101,59 @@ textarea {
   padding: 1px 8px 7px 0px;
 }
 
+.projectTeam {
+  padding-bottom: 5px;
+}
+
+.title {
+  padding-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: "Open Sans";
+  color: #0063a3;
+}
+
+#projectDescription {
+  height: 80px;
+}
+
+.custom-theme {
+  font-size: 12px !important;
+  border: 1px solid #e0e1e9 !important;
+  color: #464b52 !important;
+
+  &::placeholder {
+    font-size: 12px !important;
+    color: #b7b9c3 !important;
+  }
+
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+.custom-date-theme{
+  &::placeholder {
+    color: #b7b9c3 !important;
+  }
+  
+  border: 1px solid #e0e1e9 !important;
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+:host ::ng-deep mep-email-input {
+  .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+    font-size: 12px !important;
+    color: #b7b9c3 !important;
+  }
+
+  .ng-select .ng-select-container {
+    border: 1px solid #e0e1e9 !important;
+    border-bottom: 1px solid #6a6e79 !important;
+  }
+}
+
 ::ng-deep {
   .dx-editor-outlined {
-    border-radius: 2px !important;
+    border-radius: 0px !important;
   }
 
   .mat-ink-bar {
@@ -128,6 +177,14 @@ textarea {
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     font-family: 'Open Sans';
+  }
+
+  .dx-placeholder {
+    color: #b7b9c3 !important;
+  }
+
+  .dx-texteditor-input{
+    color: #464b52 !important;
   }
 }
 

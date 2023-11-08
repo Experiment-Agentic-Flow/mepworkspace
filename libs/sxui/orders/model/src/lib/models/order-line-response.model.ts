@@ -1,3 +1,4 @@
+import { OriginalItem } from "@hcworkspace/sxui/procurement-projects/model";
 import { Pricing } from "./common/pricing.model";
 import { ResolutionEnum } from "./enum/resolution-enum";
 
@@ -17,4 +18,6 @@ export class OrderLineResponse {
   isDeleted = false;
   requestPricing: Pricing;
   responsePricing: Pricing;
+  isAlternate: boolean;
+  originalItem: OriginalItem;
 }

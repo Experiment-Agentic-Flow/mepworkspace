@@ -17,6 +17,7 @@ namespace liveCount_e2e.Pages.LeftHandNavigationPanel
     private By _drawingsLink = By.Id("menuDrawings");
     private By _takeoffLink = By.Id("menuGraphicalTakeoff");
     private By _settingsLink = By.Id("menuSettings");
+    private By _quantityTakeoffLink = By.Id("menuQuantityTakeoff");
 
     #endregion
 
@@ -25,6 +26,7 @@ namespace liveCount_e2e.Pages.LeftHandNavigationPanel
     public void ClickDrawingsLink() => ActionsHelper.Click(_drawingsLink);
     public void ClickTakeoffLink() => ActionsHelper.Click(_takeoffLink);
     public void ClickSettingsLink() => ActionsHelper.Click(_settingsLink);
+    public void ClickQuantityTakeoffLink() => ActionsHelper.Click(_quantityTakeoffLink);
 
     #endregion
   }

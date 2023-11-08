@@ -1,0 +1,32 @@
+<div [ngClass]="{'category-container': true,
+                  'category-container-manage-mode': manageMode ? true : false}">
+    <div *ngIf="!addFittingMode" class="category-opt" >
+        <dx-select-box
+        width="185px"
+        [items]="categoryList"
+        [readOnly]="false"
+        [disabled]="false"
+        placeholder="category"
+      >
+        <div *dxTemplate="let data of 'dropDownButton'" >
+          <img alt="Custom icon" src="assets/img/chevron-down-med.svg" 
+          class="custom-select-system-icon" />
+        </div>
+      </dx-select-box>
+    </div>
+    <div [ngClass]="{'category-img-container':true,
+  'category-img-container-manage-mode' : manageMode ? true : false}">
+
+        <div [ngClass]="{'mds-btn-img': true,
+        'mds-btn-img-manage-mode': manageMode ? true : false}"
+            *ngFor="let item of items">
+            <modus-button button-style="borderless" >
+                <img src="assets/img/{{item}}"  class="img-borderless" alt="logo" />
+              </modus-button>
+            <div class="image-label">
+                Text
+            </div>
+            </div>
+        
+    </div>
+</div>

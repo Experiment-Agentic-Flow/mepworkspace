@@ -17,7 +17,6 @@ export class SharedContentPricingStateService extends StateService {
   pricingRoute = '/summary/pricing';
   priceResultsRoute = '/summary/pricing/pricing-results';
   menuType = 'Estimates';
-  featureDevBreadcrumbs$: Observable<boolean>;
   isDistributorStockVisible$: Observable<boolean>;
   isCurrencySymbolVisible$: Observable<boolean>;
   isAlternatesVisible$: Observable<boolean>;
@@ -46,9 +45,6 @@ export class SharedContentPricingStateService extends StateService {
       ])
     );
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
     this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
 

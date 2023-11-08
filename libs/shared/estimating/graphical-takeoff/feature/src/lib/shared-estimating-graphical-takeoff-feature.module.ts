@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
@@ -26,7 +27,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { DxContextMenuModule, DxListModule, DxPopupModule } from 'devextreme-angular';
+import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
@@ -51,11 +52,12 @@ import { CompareDrawingsComponent } from './containers/compare-drawings/compare-
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
     CommonModule,
+    RouterModule,
     ScrollingModule,
     ColorPickerModule,
     FormsModule,
@@ -63,6 +65,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DxPopupModule,
     DxListModule,
     DxContextMenuModule,
+    DxTooltipModule,
     NgSelectModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
@@ -121,10 +124,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DetachedGraphicalTakeoffStore,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader,
-      },
+      useFactory: featureScopeFactory,
       multi: true,
     },
   ],

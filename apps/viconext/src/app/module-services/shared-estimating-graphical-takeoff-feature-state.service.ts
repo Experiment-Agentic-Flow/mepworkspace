@@ -24,15 +24,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
-  linkAnnotationGroup(groupId: string, takeoffId: string): void {
-    throw new Error('Method not implemented.');
-  }
-  setActiveLayer(layerId: string): void {
-    throw new Error('Method not implemented.');
-  }
-  setActiveStyle(styleId: string): void {
-    throw new Error('Method not implemented.');
-  }
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   activeDrawingSearches$ = of(<SearchResult[]>[]);
   activeLayerId$ = of('');
@@ -40,18 +31,13 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allDrawings$ = of(this.mockService.loadDrawings());
   currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
-  allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = of(true);
   canBranchLengthTakeoff$ = of(false);
-  canDeleteLinkedAnnotations = () => false;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
   currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
   currentDrawingScale$ = of(<any>{});
-  deleteDrawingOverlay = () => {};
-  downloadDrawingOverlay = (overlay: DrawingOverlay) => {};
-  downloadMultipleDrawingOverlays = (overlays: DrawingOverlay[]) => {};
   drawingOverlays$ = of(<DrawingOverlay[]>[]);
   drawingsListFilterText$ = of('');
   enableAddersElevation$ = of(true);
@@ -73,13 +59,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
   featureSaveOverlays$ = of(true);
   featureOverlaySettings$ = of(true);
-  getDrawingOverlays = (estimateId: string) => {
-    //this.drawingsFacade.getDrawingOverlays('676f2833-434f-49f4-81d9-3537c34a69e5');
-  };
   isCountedUpdated$ = of(false);
   isDrawingsLoaded$ = of(true);
   isDownloadDrawingOverlayInProgress$ = of(false);
-  loadAllScales = () => this.loadAllScales();
   replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
   updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
@@ -91,14 +73,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedEstimate$ = of(this.mockService.loadEstimate());
   selectedSearchId$ = of(<string>{});
   selectedSubJob$ = of(<SubJob>{});
-  setSelectedSearchId = (searchId: string) => {};
-  swapDrawings = () => {};
-  updateCounts = () => {};
-  updateCurrentAdderOrElevationValue = () => {};
-  updateSelectedMatches = () => {};
-  setDrawingsListFilterText = (filteredText: string) => {
-    this.drawingsFacade.setDrawingsListFilterText(filteredText);
-  };
   polarSettings$ = of(this.polarSettings());
   showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -115,6 +89,19 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       };
     })
   );
+  canDeleteLinkedAnnotations = () => false;
+  deleteDrawingOverlay = () => {};
+  downloadDrawingOverlay = (overlay: DrawingOverlay) => {};
+  downloadMultipleDrawingOverlays = (overlays: DrawingOverlay[]) => {};
+  getDrawingOverlays = (estimateId: string) => {};
+  setSelectedSearchId = (searchId: string) => {};
+  swapDrawings = () => {};
+  updateCounts = () => {};
+  updateCurrentAdderOrElevationValue = () => {};
+  updateSelectedMatches = () => {};
+  setDrawingsListFilterText = (filteredText: string) => {
+    this.drawingsFacade.setDrawingsListFilterText(filteredText);
+  };
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -127,6 +114,19 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   ) {
     super();
   }
+
+  linkAnnotationGroup(groupId: string, takeoffId: string): void {
+    return;
+  }
+
+  setActiveLayer(layerId: string): void {
+    return;
+  }
+
+  setActiveStyle(styleId: string): void {
+    return;
+  }
+
   selectNextDrawing() {
     this.drawingsFacade.nextDrawing();
   }
@@ -142,11 +142,13 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectNextSelectedDrawing(): void {
     this.drawingsFacade.selectNextSelectedDrawing();
   }
+
   public setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
   }
+
   polarSettings(): PolarSettings {
     let polarSettings: PolarSettings = {
       polarCountEnabled: true,

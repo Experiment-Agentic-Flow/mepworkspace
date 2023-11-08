@@ -3,12 +3,17 @@ import { By } from '@angular/platform-browser';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemListGridComponent } from './item-list-grid.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomItemFormModel, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { 
+  MEPToolbarItem, 
+  defaultCreateToolbarItem, 
+  defaultDeleteToolbarItem, 
+  defaultEditToolbarItem 
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemListGridComponent', () => {
   let fixture;
@@ -46,6 +51,10 @@ describe('ItemListGridComponent', () => {
           },
         ],
         stateStoring: { storageKey: '' },
+        toolbarOptions: {
+          visible: false,
+          elementAttr: {},
+        },
       },
     };
 
@@ -125,6 +134,33 @@ describe('ItemListGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
       expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
       expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
+      expect(mepGrid.gridOptions.toolbarOptions).toEqual(
+        jasmine.objectContaining({
+          visible: true,
+          elementAttr: { id: 'itemListGridToolbar' },
+          items: [
+            {
+              ...defaultDeleteToolbarItem,
+              id: 'deleteItemList',
+              disableItem$: component.menuItemDisabled$,
+              itemClicked: jasmine.any(Function)
+            },
+            {
+              ...defaultEditToolbarItem,
+              id: 'editItemList',
+              disableItem$: component.menuItemDisabled$,
+              itemClicked: jasmine.any(Function)
+            },
+            {
+              ...defaultCreateToolbarItem,
+              id: 'createItemList',
+              disableItem$: jasmine.any(Observable),
+              text: component.translocoService.translate('itemManagerFeature.itemManager.createItem'),
+              itemClicked: jasmine.any(Function)
+            },
+          ],
+        })
+      );
     });
 
     it('should provide a storage key for saving grid state that is unique to the user and item list grid', () => {
@@ -198,5 +234,41 @@ describe('ItemListGridComponent', () => {
     component.gridOptions.onSelectionChanged(testObj);
 
     expect(emitSpy).toHaveBeenCalled();
+  });
+
+  describe('toolbarOptions', () => {
+    it('should call deleteItem when delete item is clicked', () => {
+      const emitSpy = spyOn(component.selectedItems, 'emit');
+      const testObj = { selectedRowsData: [{}] };
+
+      fixture.detectChanges();
+
+      component.gridOptions.onSelectionChanged(testObj);
+      component.gridOptions.toolbarOptions.items[0].itemClicked(component.deleteItem.emit());
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+    it('should call editItem when edit item is clicked', () => {
+      const emitSpy = spyOn(component.selectedItems, 'emit');
+      const testObj = { selectedRowsData: [{}] };
+
+      fixture.detectChanges();
+
+      component.gridOptions.onSelectionChanged(testObj);
+      component.gridOptions.toolbarOptions.items[1].itemClicked(component.editItem.emit());
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+    it('should call addItem when add item is clicked', () => {
+      const emitSpy = spyOn(component.selectedItems, 'emit');
+      const testObj = { selectedRowsData: [{}] };
+
+      fixture.detectChanges();
+
+      component.gridOptions.onSelectionChanged(testObj);
+      component.gridOptions.toolbarOptions.items[2].itemClicked(component.addItem.emit());
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
   });
 });

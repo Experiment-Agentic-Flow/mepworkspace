@@ -275,4 +275,57 @@ describe(ModelsEffects.name, () => {
     });
   });
 
+  describe('deleteModel$', () => {
+    it('should dispatch deleteModelSuccess', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceResponse: TC.ServiceResponse<TC.PSetResponse> = <any>{
+        props: model,
+      };
+      const serviceSpy = spyOn(serviceStub, 'deleteModel').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', { a: ModelsActions.deleteModel({ model }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.deleteModelSuccess({ modelId: model.id }),
+      });
+
+      expect(effects.deleteModel$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit an error action when there has been error deleting model', () => {
+      actions = hot('a', { a: ModelsActions.deleteModel({ model }) });
+
+      const serviceStub = TestBed.inject(ModelsService);
+      spyOn(serviceStub, 'deleteModel').and.returnValue(throwError('test-error'));
+
+      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
+
+      subject.deleteModel$.subscribe((result) => expect(result.type).toEqual(ModelsActions.deleteModelError.type));
+    });
+  });
+
+  describe('add3DModelTakeoffItems$', () => {
+    it('should dispatch add3DModelTakeoffItemsSuccess', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = spyOn(serviceStub, 'add3DModelTakeoffItems').and.returnValue(of(true));
+      actions = hot('-a-|', { a: ModelsActions.addModelSuccess({ model }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true }),
+      });
+      expect(effects.add3DModelTakeoffItems).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+    it('should emit an error action when there has been error adding 3DModelTakeoffItems', () => {
+      actions = hot('a', { a: ModelsActions.addModelSuccess({ model }) });
+
+      const serviceStub = TestBed.inject(ModelsService);
+      spyOn(serviceStub, 'add3DModelTakeoffItems').and.returnValue(throwError('test-error'));
+
+      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
+
+      subject.add3DModelTakeoffItems.subscribe((result) =>
+        expect(result.type).toEqual(ModelsActions.add3DModelTakeoffItemsError.type)
+      );
+    });
+  });
 });

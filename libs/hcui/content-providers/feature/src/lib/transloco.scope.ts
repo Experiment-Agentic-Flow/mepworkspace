@@ -1,21 +1,5 @@
-import { inlineTranslocoLoader, overrideJSON } from '@hcworkspace/shared/legacy/util';
+import { translocoScopeFactoryProvider } from '@hcworkspace/shared/utilities/transloco';
 
-export const scopeName = 'contentProviders';
-
-let _overrideTranslations = {};
-
-export const scopeLoader = inlineTranslocoLoader((lang, root) =>
-  import(`./${root}/${lang}.json`).then((data) => {
-    const cloneData = JSON.parse(JSON.stringify(data));
-
-    if (_overrideTranslations && _overrideTranslations[lang]) {
-      overrideJSON(cloneData, _overrideTranslations[lang]);
-      overrideJSON(cloneData.default, _overrideTranslations[lang]);
-    }
-    return cloneData;
-  })
-);
-
-export const overrideTranslations = (data: any) => {
-  _overrideTranslations = data;
-};
+export const featureScopeName = 'contentProviders';
+export const featureTranslationImporter = (lang, root) => import(`./${root}/${lang}.json`);
+export const featureScopeFactory = translocoScopeFactoryProvider(featureScopeName, featureTranslationImporter);

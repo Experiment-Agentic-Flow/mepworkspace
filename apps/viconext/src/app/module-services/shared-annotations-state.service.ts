@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-// import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -24,7 +23,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
-  allScales$: Observable<Scale[]>;
   allLayers$: Observable<LayerNode[]>;
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
@@ -46,23 +44,21 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$: Observable<boolean>;
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$: Observable<string>;
+
   selectDrawing(drawingId: any) {
-    throw new Error('Method not implemented.');
-  }
-  loadAllScales() {
-    throw new Error('Method not implemented.');
+    return;
   }
   saveCalibratedDrawingScale(calibratedScale: Scale) {
-    throw new Error('Method not implemented.');
+    return;
   }
   setSelectedSearchId(searchId: string) {
-    throw new Error('Method not implemented.');
+    return;
   }
   updateSelectedMatches(matchSelections: MatchSelection[]) {
-    throw new Error('Method not implemented.');
+    return;
   }
   updateCounts(drawingUrl: string, counts: Count[]) {
-    throw new Error('Method not implemented.');
+    return;
   }
 
   constructor(
@@ -80,7 +76,6 @@ export class SharedAnnotationStateService extends StateService {
     super();
     this.featureFlagData$ = of();
     this.allDrawings$ = of(this.mockService.loadDrawings());
-    this.allScales$ = of(this.mockService.loadScales());
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$]).pipe(
@@ -97,19 +92,9 @@ export class SharedAnnotationStateService extends StateService {
 
     this.enableAddersElevation$ = of(false);
     this.featureSaveOverlays$ = of(false);
-    // this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
-    //   map(([layer, styleId]) => {
-    //     if (layer?.metadata?.styleReferenceId) {
-    //       styleId = layer.metadata.styleReferenceId;
-    //       return styleId;
-    //     }
-    //     return styleId;
-    //   })
-    // );
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
-    // this.activeLayerId$ = this.layersFacade.activeLayerId$;
     this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;

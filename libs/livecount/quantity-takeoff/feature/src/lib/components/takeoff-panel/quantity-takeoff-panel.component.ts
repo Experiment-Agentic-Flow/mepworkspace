@@ -1,17 +1,15 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnDestroy,
-  OnInit,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
-import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffItemDetailsFacade,
+  QuantityTakeoffItemQuantitiesFacade,
+  QuantityTakeoffPanelFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, takeUntil, withLatestFrom, filter } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-quantity-takeoff-panel',
@@ -29,13 +27,22 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   isOpen: boolean;
 
-  isPanelBusy$: Observable<boolean>
+  isPanelBusy$: Observable<boolean>;
   takeoffPanelForm: FormGroup;
   description: string;
   isFormSubmitted = false;
   showTakeoffQuantitiesSection = false;
 
-  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade, private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade) {
+  saveAnnotationGroups$ = new Subject();
+  addTakeoffInProgress: boolean;
+
+  constructor(
+    formBuilder: FormBuilder,
+    private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade,
+    private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
+    private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
+    private stateService: StateService,
+  ) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 
@@ -49,15 +56,47 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       this.handlePanelCancelled();
     });
 
-    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
-      this.onItemTypeChange(itemType);
-    });
+    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((itemType) => {
+        this.onItemTypeChange(itemType);
+      });
+
+    this.saveAnnotationGroups$
+      .pipe(withLatestFrom(this.quantityTakeoffItemQuantitiesFacade.annotationGroups$), takeUntil(this.unsubscribe$))
+      .subscribe(([x, annotationGroups]) => {
+        if (annotationGroups.length > 0) {
+          const saveObjects: AnnotationGroupSaveObject[] = annotationGroups.map((group) => ({
+            annotationGroup: { ...group, user: undefined },
+            crudOperation: CrudOperation.save,
+            actionType: null,
+          }));
+
+          this.addTakeoffInProgress = true;
+          this.stateService.saveAnnotationGroups(saveObjects);
+        } else {
+          this.quantityTakeoffPanelFacade.quantityTakeoffPanelCommitted();
+          this.takeoffCommitted.emit();
+        }
+      });
+
+    this.stateService.annotationsSaved$
+      .pipe(
+        filter((savedAnnotationGroups) => savedAnnotationGroups.annotationGroupIds.length > 0),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((savedAnnotationGroups) => {
+        if (this.addTakeoffInProgress) {
+          this.quantityTakeoffPanelFacade.quantityTakeoffPanelCommitted();
+          this.takeoffCommitted.emit();
+        }
+      });
   }
 
-  onItemTypeChange(itemType: string){
-      if(QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window || QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.pipeFitting){
-        this.showTakeoffQuantitiesSection = true;
-        return;
+  onItemTypeChange(itemType: string) {
+    if (QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window) {
+      this.showTakeoffQuantitiesSection = true;
+      return;
     }
     this.showTakeoffQuantitiesSection = false;
   }
@@ -91,8 +130,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   onFormSubmit() {
     this.isFormSubmitted = true;
     if (this.takeoffPanelForm.valid) {
-      this.quantityTakeoffPanelFacade.quantityTakeoffPanelCommitted();
-      this.takeoffCommitted.emit();
+      this.saveAnnotationGroups$.next();
       this.isFormSubmitted = false;
     }
   }

@@ -14,6 +14,7 @@
   "deliveryDetails": "Delivery Details",
   "deliveryMethod": "Delivery Method",
   "delivery": "Delivery",
+  "deliveryPlaceholder": "Select delivery method",
   "pickup": "Pickup",
   "requiredDate": "Required By Date",
   "datePlaceholder": "mm/dd/yyyy",
@@ -101,7 +102,7 @@
     "submitted": "Submitted",
     "ordered": "Ordered",
     "declined": "Declined",
-    "changesPending": "Changes Pending",
+    "review": "Review",
     "unknown": "Unknown",
     "resubmitted": "Resubmitted"
   },
@@ -112,7 +113,7 @@
     "quoteSubtitle": "The supplier has changes to your requested quote.",
     "sendToERP": "Sync to ERP",
     "acceptAllChanges": "Accept All Changes",
-    "itemDescription": "Item Description",
+    "itemDescription": "Description",
     "size": "Size",
     "price": "Price ($)",
     "costCode": "Cost Code",
@@ -167,7 +168,7 @@
     },
     "requiredWarning": "Required to sync to ERP",
     "syncCompleted": "Sync to ERP Completed",
-    "syncFailed": "Purchase Order {{orderNumber}} sync failed",
+    "syncFailed": "Purchase Order {{orderNumber}} sync failed because {{reason}}",
     "erpSyncedCompleted": "ERP Sync Completed",
     "erpSyncedFailed": "ERP Sync Failed",
     "erpSyncedSubmitted": "ERP Sync Submitted",
@@ -194,7 +195,7 @@
     "continue": "Proceed"
   },
   "orderListGrid": {
-    "po#": "Quote/Order #",
+    "id": "ID",
     "type": "Type",
     "supplier": "Supplier",
     "projectName": "Project Name",
@@ -206,7 +207,9 @@
     "status": "Status",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "MM/dd/yyyy",
-    "noData": "No data"
+    "noData": "No data",
+    "title": "Quotes & Orders",
+    "showAll": "Show all"
   },
   "projects": "Projects",
   "orders": "Orders",
@@ -232,9 +235,9 @@
   "vendorCode": "Vendor Code",
   "erpJobCode": "ERP Job Code",
   "sameAddress": "Same address as billing",
-  "orderDetailsTab": "Order Details",
+  "orderDetailsTab": "ORDER DETAILS",
   "quoteDetailsTab": "Quote Details",
-  "deliveryDetailsTab": "Delivery Details",
+  "deliveryDetailsTab": "DELIVERY DETAILS",
   "convertToOrder": {
     "buttonLabel": "Convert Quote to Order",
     "noResolutionTooltip": "All changes must be resolved to convert to order",
@@ -247,5 +250,15 @@
     "message": "Items with a resolution of declined will be removed from the order"
   },
   "convertToOrderSuccess": "The quote {{number}} was successfully converted to order",
-  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order"
+  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order",
+  "comparisonItem": {
+    "title": "Item Comparison",
+    "itemOrigin": "Origin",
+    "catalogNumber": "Catalog Number",
+    "description": "Description",
+    "manufacturer": "Manufacturer",
+    "size": "Size",
+    "original": "Original",
+    "alternate": "Alternate"
+  }
 }

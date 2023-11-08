@@ -290,14 +290,9 @@ describe('LoginOrchestrationEffects', () => {
             LoadFeatureFlagsByGroup,
             UpdateCompanySettingsLoading and
             createFolderStructure when have
-              TruEst_AccessCraftTable feature flag,
               FEA-MEP-CRAFTTABLE feature and have
               correct region and industries`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
-
-        const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
-        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
-
         const trimbleLicense = {
           features: ['FEA-MEP-CRAFTTABLE'],
         } as TrimbleLicense;
@@ -326,24 +321,16 @@ describe('LoginOrchestrationEffects', () => {
       });
 
       [
-        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: true },
-        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
-        { featureFlag: true, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
-        { featureFlag: true, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
-        { featureFlag: false, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
-        { featureFlag: false, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
+        { feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
+        { feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
       ].forEach((testCase) => {
         it(`should dispatch
           SendGainsightInfo,
           LoadFeatureFlagsByGroup,
           UpdateCompanySettingsLoading when
-          TruEst_AccessCraftTable is on ${testCase.featureFlag},
           feature is ${testCase.feature} and
           checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
-
-          const featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
-          spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
 
           const trimbleLicense = {
             features: [testCase.feature],
@@ -382,13 +369,10 @@ describe('LoginOrchestrationEffects', () => {
             LoadFeatureFlagsByGroup,
             UpdateCompanySettingsLoading and
             createFolderStructure when
-              TruEst_AccessCraftTable is on true,
               feature is FEA-MEP-CRAFTTABLE and
               have correct region and industries `, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
 
-        const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
-        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
         const trimbleLicense = {
           features: ['FEA-MEP-CRAFTTABLE'],
         } as TrimbleLicense;
@@ -415,24 +399,17 @@ describe('LoginOrchestrationEffects', () => {
       });
 
       [
-        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: true },
-        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
-        { featureFlag: true, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
-        { featureFlag: true, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
-        { featureFlag: false, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
-        { featureFlag: false, feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
+        { feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
+        { feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
+        { feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
       ].forEach((testCase) => {
         it(`should dispatch
           SendGainsightInfo,
           LoadFeatureFlagsByGroup,
           UpdateCompanySettingsLoading when
-            TruEst_AccessCraftTable is on ${testCase.featureFlag},
             feature is ${testCase.feature} and
             checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
-
-          const featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
-          spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
 
           const trimbleLicense = {
             features: [testCase.feature],
@@ -665,8 +642,9 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token claims
-      and set isElectricalUser to true and isMechanicalUser to false if selectedIndustries is Electrical`, () => {
+    it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims 
+      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to false 
+      if selectedIndustries is Electrical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -685,8 +663,6 @@ describe('LoginOrchestrationEffects', () => {
       const tokenValue = {
         family_name: null,
         given_name: null,
-        'http://wso2.org/claims/firstname': 'test',
-        'http://wso2.org/claims/lastname': 'test2',
       };
       const tokenParserService = TestBed.inject(TokenParserService);
       spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
@@ -696,8 +672,8 @@ describe('LoginOrchestrationEffects', () => {
       subject.sendGainSightInfo$.subscribe(() => {
         expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
           jasmine.objectContaining({
-            firstName: 'test',
-            lastName: 'test2',
+            firstName: null,
+            lastName: null,
             id: 'uuid',
             email: 'email',
             subscriptionId: 'productSku',

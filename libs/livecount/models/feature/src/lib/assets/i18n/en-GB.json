@@ -14,20 +14,18 @@
       "complete": "Complete"
     },
     "addModels": "Add Models",
-    "addFromFile": "Document Manager",
-    "upload": "Upload",
     "addModelsTo": "Add models from the Document Manager to",
     "canSelectMoreFiles": ". You can select more than one file at a time.",
     "modelName": "Model Name",
     "modelsSelected": "models selected",
     "cancel": "Cancel",
-    "uploadModelsTo": "Upload models to",
-    "uploadMore": "Upload More",
-    "uploadAreaMessageTop": "Drag files here",
-    "uploadAreaMessageSplit": "...or ",
-    "uploadAreaMessageBrowse": "browse",
-    "uploadAreaMessageBottom": " to upload.",
-    "close": "Close"
+    "close": "Close",
+    "delete": "Delete",
+    "selectContextMenu": {
+      "all": "All"
+    },
+    "addModelTakeoffItemsCompleted":"3D Takeoff completed",
+    "addModelTakeoffItemsFailed":"3D Takeoff failed"
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

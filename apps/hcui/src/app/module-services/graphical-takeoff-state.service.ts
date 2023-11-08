@@ -25,9 +25,8 @@ export class GraphicalTakeoffStateService extends StateService {
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
-  currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
-  currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
+  currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
@@ -39,10 +38,7 @@ export class GraphicalTakeoffStateService extends StateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
-  featureDevBreadcrumbs$: Observable<boolean>;
-  featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
-  isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
@@ -50,10 +46,7 @@ export class GraphicalTakeoffStateService extends StateService {
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   featureDevAutomaticFittingsPreview$: Observable<boolean>;
 
-  cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
-  createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -86,7 +79,7 @@ export class GraphicalTakeoffStateService extends StateService {
     ]).pipe(
       takeWhile(() => this.alive),
       map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
-        if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
+        if (isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
             applicationSettings.region,
@@ -105,12 +98,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
-    );
 
-    this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
-    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;

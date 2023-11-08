@@ -1,8 +1,11 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ContentListGridFacade } from '@hcworkspace/shared/content/list-management/data-access';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { MEPToolbarItem, defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ContentListGridConfig } from './configuration/content-list-grid.config';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-content-list-grid',
@@ -20,11 +23,20 @@ export class ContentListGridComponent implements OnDestroy, OnInit {
   itemsLoaded$: Observable<boolean>;
 
   gridOptions: MEPGridOptions;
+  toolbarItems: MEPToolbarItem[];
+
+  @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  constructor(private contentListGridFacade: ContentListGridFacade) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private contentLisGridConfig: ContentListGridConfig,
+    private contentListGridFacade: ContentListGridFacade
+  ) {}
 
   ngOnInit(): void {
+    this.configureGridOptions();
+
     this.contentListGridFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
       this.selectedListId = list?.id;
     });
@@ -36,6 +48,22 @@ export class ContentListGridComponent implements OnDestroy, OnInit {
     });
 
     this.itemsLoaded$ = this.contentListGridFacade.itemsLoaded$;
+  }
+
+  private configureGridOptions() {
+    this.gridOptions = this.contentLisGridConfig.getGridOptions();
+    this.toolbarItems = [
+      {
+        ...defaultCreateToolbarItem,
+        text: this.translocoService.translate('listManagement.contentListsGrid.addItem'),
+        id: 'addContentListitem',
+        itemClicked: (e) => {
+          this.addItemClicked.emit(true);
+        },
+      },
+    ];
+
+    this.gridOptions.toolbarOptions.items = this.toolbarItems;
   }
 
   ngOnDestroy(): void {
