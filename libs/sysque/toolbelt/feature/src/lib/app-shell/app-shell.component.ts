@@ -6,7 +6,7 @@ import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import {
   InitializeHangerSpecifications,
-  InitializeSystemDef,
+  InitializeSystemInfo,
   InitializeToolbeltAccordionGroups,
   ShowSysquePopupAction,
   setAddFittingModeAction,
@@ -16,11 +16,12 @@ import {
   selectAddFittingMode,
   selectShowAddFittingResultPanel,
   selectSysquePopup,
-  selectSystemDef,
+  selectSystemInfo,
   selectToolBeltItems,
 } from '../+state/tool-belt.selector';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/system-def';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 @Component({
   selector: 'hcworkspace-app-shell',
@@ -30,8 +31,10 @@ import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/sy
 export class AppShellComponent implements OnInit {
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
   toolBeltItems$: Observable<ToolGroup[]>;
-  addFittingMode$: Observable<boolean>;
-  showAddFittingResultPanel$: Observable<boolean>;
+  addFittingMode$:Observable<boolean>;
+  showAddFittingResultPanel$:Observable<boolean>;
+  systemInfo$: Observable<SystemInfo[]>;
+  systemInfo: SystemInfo[] = [];
   sysDef$: Observable<SystemDef[]>;
   sysDef: SystemDef[] = [];
   sysDefSub: Subscription = new Subscription();
@@ -45,11 +48,11 @@ export class AppShellComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.dispatch(InitializeToolbeltAccordionGroups());
-    this.store.dispatch(InitializeSystemDef());
+    this.store.dispatch(InitializeSystemInfo());
     this.store.dispatch(InitializeHangerSpecifications());
 
     this.toolBeltItems$ = this.store.select(selectToolBeltItems);
-    this.sysDef$ = this.store.select(selectSystemDef);
+    this.systemInfo$ = this.store.select(selectSystemInfo);
     this.addFittingMode$ = this.store.select(selectAddFittingMode);
     this.showAddFittingResultPanel$ = this.store.select(selectShowAddFittingResultPanel);
     this.store.select(selectSysquePopup).subscribe((comp) => this.resolvePopupVisibility(comp));

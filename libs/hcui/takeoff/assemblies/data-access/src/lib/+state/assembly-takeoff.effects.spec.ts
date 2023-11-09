@@ -486,6 +486,33 @@ describe('AssemblyTakeoffEffects', () => {
     }));
   });
 
+  describe('pricingAndLabourDetails$', () => {
+    it('should dispatch pricingAndLabourDetails', fakeAsync(() => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      const assembly =  { estimateId: "abc", id: "123", 
+        unitPrice: 123, priceQuantity: 234, priceTotal: 345, 
+        labor: 123, laborQuantity: 234, laborTotal: 345, 
+      };
+      effect.pricingAndLabourDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: assembly as any }));
+      tick(100);
+      const result = { 
+        price: assembly.unitPrice,           
+        priceQuantity: assembly.priceQuantity,           
+        priceTotal: assembly.priceTotal,           
+        labor: assembly.labor,           
+        laborQuantity: assembly.laborQuantity,           
+        laborTotal: assembly.laborTotal
+      };
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(result));
+    }));
+  });
+
   describe('calculateAssemblyPriceLabor$', () => {
     const testCases = [
       { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 5 }) },

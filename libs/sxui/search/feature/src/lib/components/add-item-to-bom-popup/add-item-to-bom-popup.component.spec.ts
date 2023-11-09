@@ -10,6 +10,7 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { take } from 'rxjs/operators';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('AddItemToBomDialogComponent', () => {
   let component: AddItemToBomPopupComponent;
@@ -26,6 +27,17 @@ describe('AddItemToBomDialogComponent', () => {
     lastUpdatedDate: new Date(),
   };
 
+  const mockBoms = {
+    itemCount: 1,
+    items: [
+      mockedBom
+    ] as BomModel[],
+    pageNumber: 1,
+    pageSize: 1,
+    totalItems: 1,
+    totalPages: 1
+  } as Paginated<BomModel>;
+
   const mockProject = { id: 1, name: 'test' };
 
   const facadeStub = {
@@ -36,11 +48,19 @@ describe('AddItemToBomDialogComponent', () => {
     },
 
     get boms$() {
-      return of([mockedBom]);
+      return of(mockBoms);
     },
 
     get allUserProjects$() {
       return of([mockProject]);
+    },
+
+    get isAddNewBomLinesFailure$() {
+      return of(false);
+    },
+
+    get isLoadBomsFailure$() {
+      return of(false);
     },
 
     selectProject: (projectId) => {
@@ -87,16 +107,28 @@ describe('AddItemToBomDialogComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should update showSpinner to false and bomDisplayList after subscribing to boms$', (done) => {
-    spyOn(component.boms$, 'subscribe').and.callThrough();
-    component.boms$ = facadeStub.boms$;
+  describe('spinner visibility stuff', () => {
+    it('should update showSpinner to false and bomDisplayList after subscribing to boms$', (done) => {
+      spyOn(facadeStub.boms$, 'subscribe');
 
-    component.ngOnInit();
+      component.assignToProjectControl?.setValue('Project 2');
+      component.ngOnInit();
 
-    component.boms$.subscribe(() => {
-      expect(component.showSpinner).toBe(false);
-      expect(component.bomDisplayList).toEqual([mockedBom]);
-      done();
+      facadeStub.boms$.subscribe(() => {
+        expect(component.bomDisplayList).toEqual([mockedBom]);
+        expect(component.showSpinner).toBe(false);
+        done();
+      });
+    });
+
+    it('should update showSpinner to false after subscribing when there is at least one error in isLoadBomsFailure$ or isAddNewBomLinesFailure$', () => {
+      spyOnProperty(facadeStub,  'isAddNewBomLinesFailure$').and.returnValue(of(false));
+      spyOnProperty(facadeStub,  'isLoadBomsFailure$').and.returnValue(of(true));
+      component.assignToProjectControl?.setValue('Project 2');
+      component.ngOnInit()
+      fixture.detectChanges()
+
+      expect(component.showSpinner).toBe(false)
     });
   });
 
