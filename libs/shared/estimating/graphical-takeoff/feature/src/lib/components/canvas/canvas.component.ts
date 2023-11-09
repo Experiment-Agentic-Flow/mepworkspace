@@ -83,7 +83,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   crosshairTop = '0px';
   isCrosshairEnabled = false;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   private canvasMaxZoomLevel: number;
 
   constructor(

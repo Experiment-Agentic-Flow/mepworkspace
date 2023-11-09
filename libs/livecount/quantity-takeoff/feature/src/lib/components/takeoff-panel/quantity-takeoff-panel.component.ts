@@ -33,7 +33,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   isFormSubmitted = false;
   showTakeoffQuantitiesSection = false;
 
-  saveAnnotationGroups$ = new Subject();
+  saveAnnotationGroups$ = new Subject<void>();
   addTakeoffInProgress: boolean;
 
   constructor(
