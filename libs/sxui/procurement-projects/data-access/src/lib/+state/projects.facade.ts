@@ -40,6 +40,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isDeleteBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomFailure));
   isDeleteBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
   isDeleteBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
+  isLoadBomsFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomsFailure))
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
