@@ -1,11 +1,11 @@
 import { Component, Input } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
-import { ContextMenuComponent } from '../context-menu/context-menu.component';
-import { SelectSystemComponent } from '../select-system/select-system.component';
-import { sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { getCategoryListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { Store } from '@ngrx/store';
 import { GlobalConstants } from '../../constants/global-constants';
+import { Observable } from 'rxjs';
+import { selectCategories } from '../../+state/tool-belt.selector';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 
@@ -19,6 +19,7 @@ export class SystemPanelFrameComponent {
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
   showAddFittingBtn = false;
   @Input() addFittingMode: boolean ;
+  @Input() categoryList$: Observable<any[]>;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
   
@@ -59,6 +60,8 @@ export class SystemPanelFrameComponent {
     this.isPanelSystem = !this.isPanelSystem;
     this.showAddFittingBtn = true;
     this.system = e.value;
+    this.store.dispatch(getCategoryListAction({ systemName: e.value }));
+    this.categoryList$ = this.store.select(selectCategories);
   }
 
   handleContextMenuItem(item: string) {
