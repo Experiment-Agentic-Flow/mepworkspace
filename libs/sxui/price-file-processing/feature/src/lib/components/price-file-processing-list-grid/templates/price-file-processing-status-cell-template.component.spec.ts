@@ -32,6 +32,11 @@ describe('PriceFileProcessingStatusCellTemplateComponent', () => {
         expectedBackgroundColor: '#FBAD26',
         processedPercentage: 99
       },
+      {
+        status: "statusTest",
+        expectedBackgroundColor: '',
+        processedPercentage: 0
+      }
     ];
 
     cases.forEach((testData) => {

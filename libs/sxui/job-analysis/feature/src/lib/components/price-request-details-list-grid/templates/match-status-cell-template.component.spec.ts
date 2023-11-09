@@ -40,6 +40,10 @@ describe('MatchStatusCellTemplateComponent', () => {
         status: "No Match",
         expectedBackgroundColor: '#DA212C',
       },
+      {
+        status: "statusTest",
+        expectedBackgroundColor: ''
+      }
     ];
 
     cases.forEach((testData) => {

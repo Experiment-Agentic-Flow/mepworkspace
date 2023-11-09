@@ -33,6 +33,10 @@ describe('QuotesAndOrdersStatusCellTemplateComponent', () => {
         status: "Pending",
         expectedBackgroundColor: '#0063A3',
       },
+      {
+        status: "statusTest",
+        expectedBackgroundColor: ''
+      }
     ];
 
     cases.forEach((testData) => {
