@@ -45,6 +45,14 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[24].TotalLaborInFooter, summaryDataList[24].TotalPriceInFooter, false);
     }
 
+    [Then(@"the summary grid grouping is displayed with Supplier")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithSupplier()
+    {
+      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[36], summaryDataList[37], summaryDataList[38] };
+       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(_supplierBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[36].TotalLaborInFooter, summaryDataList[36].TotalPriceInFooter, false);
+    }
+
     [Then(@"the summary grid grouping is displayed with WBS")]
     public void ThenTheSummaryGridGroupingIsDisplayedWithWBS()
     {
@@ -93,22 +101,14 @@ namespace hcui_e2e.Steps.SummarySteps
     [When(@"the estimator group by Supplier")]
     public void WhenTheEstimatorGroupBySupplier()
     {
-     // _summaryHelper.groupItemsBy("Supplier");
-    }
-
-    [Then(@"the summary grid grouping is displayed with Supplier")]
-    public void ThenTheSummaryGridGroupingIsDisplayedWithSupplier()
-    {
-      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[36], summaryDataList[37], summaryDataList[38] };
-     // _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithWBSGrouping(_supplierBasedGroupedItems);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[36].TotalLaborInFooter, summaryDataList[37].TotalPriceInFooter, false);
+      _summaryHelper.groupItemsBy("Supplier");
     }
 
     [When(@"the estimator clear the applied group by Supplier")]
     public void WhenTheEstimatorClearTheAppliedGroupBySupplier()
     {
       WhenTheEstimatorGroupBySupplier();
-     // _summaryHelper.clearAppliedGroup();
+      _summaryHelper.clearAppliedGroup();
     }
   }
 }
