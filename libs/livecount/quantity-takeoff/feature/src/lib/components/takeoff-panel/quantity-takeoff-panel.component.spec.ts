@@ -175,7 +175,7 @@ describe('TakeoffPanelComponent', () => {
       const component = fixture.componentInstance;
       spyOn(component.takeoffCommitted, 'emit');
 
-      const saveAnnotationGroupsSubject = new Subject();
+      const saveAnnotationGroupsSubject = new Subject<void>();
       component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
 
       saveAnnotationGroupsSubject.next();
@@ -195,7 +195,7 @@ describe('TakeoffPanelComponent', () => {
       const component = fixture.componentInstance;
       spyOn(component.takeoffCommitted, 'emit');
 
-      const saveAnnotationGroupsSubject = new Subject();
+      const saveAnnotationGroupsSubject = new Subject<void>();
       component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
 
       saveAnnotationGroupsSubject.next();
