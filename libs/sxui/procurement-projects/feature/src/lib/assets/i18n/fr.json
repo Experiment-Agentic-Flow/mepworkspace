@@ -20,8 +20,8 @@
       "deleteYesButton": "Oui, supprimer"
     },
     "bomListGrid": {
-      "name": "Nom de la liste BOM",
-      "description": "Description de la liste BOM",
+      "name": "Name",
+      "description": "Description",
       "sourceType": "Type source",
       "createDate": "Créé le",
       "dateCreated": "Date Created",
