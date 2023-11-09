@@ -355,7 +355,7 @@ describe('AssemblyTakeoffEffects', () => {
           assemblyCount: 15,
           assemblyLength: 25,
           assemblyType: AssemblyType.LengthAndCount,
-          catalog: Catalog.EstimateAssembly,
+          catalog: Catalog.Custom,
           children: [
             jasmine.objectContaining({itemId: '1234'})
           ],
@@ -395,7 +395,7 @@ describe('AssemblyTakeoffEffects', () => {
           assemblyCount: undefined,
           assemblyLength: undefined,
           assemblyType: AssemblyType.LengthAndCount,
-          catalog: Catalog.EstimateAssembly,
+          catalog: Catalog.Custom,
           children: [
             jasmine.objectContaining({itemId: '1234'})
           ],
