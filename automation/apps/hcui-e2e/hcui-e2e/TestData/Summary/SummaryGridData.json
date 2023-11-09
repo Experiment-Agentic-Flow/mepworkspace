@@ -614,5 +614,29 @@
     "TotalLabor": "59.980",
     "TotalPriceInFooter": "$647.80",
     "TotalLaborInFooter": "1,133.980"
+  },
+  // Summary Group by Supplier - No Supplier
+  {
+    "Supplier": "",
+    "TotalPrice": "133.80",
+    "TotalLabor": "74.100",
+    "TotalPriceInFooter": "$647.80",
+    "TotalLaborInFooter": "1,133.980"
+  },
+  // Summary Group by Supplier - Value as Supplier
+  {
+    "Supplier": "",
+    "TotalPrice": "444.00",
+    "TotalLabor": "999.900",
+    "TotalPriceInFooter": "$647.80",
+    "TotalLaborInFooter": "1,133.980"
+  },
+  // Summary Group by Supplier - Value as Supplier
+  {
+    "Supplier": "",
+    "TotalPrice": "70.00",
+    "TotalLabor": "59.980",
+    "TotalPriceInFooter": "$647.80",
+    "TotalLaborInFooter": "1,133.980"
   }
 ]

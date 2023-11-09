@@ -194,6 +194,20 @@ namespace hcui_e2e.Helpers.Summary
         Assert.Equal(summaryGridDataList[index].TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
       }
     }
+    public void VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        Assert.Equal(summaryGridDataList[index].Supplier, _summaryPage.ReturnTextForWBSFilter(index));
+        int totalPriceIndex = index + index;
+        int laborIndex = totalPriceIndex + 1;
+        Assert.Equal(summaryGridDataList[index].TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+        Assert.Equal(summaryGridDataList[index].TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+      }
+    }
     public void groupItemsBy(string groupBy)
     {
       _summaryPage.ClickColumnGrouping();

@@ -34,6 +34,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byMissingPriceButton = By.Id("missingPriceViewBtn");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
+    private By _bySupplierGroupHeader= By.CssSelector("[data-test-group-header='supplier']");
     private By _byWBSGroupHeader = By.CssSelector("#summaryGrid #summaryWbsGrouping");
     private By _byNotificationIcon = By.Id("summary-notifications-toolbar-item");
     private By _byPriceQuantity = By.CssSelector("[data-test-field='priceQuantity']");
@@ -52,6 +53,7 @@ namespace hcui_e2e.Pages.Summary
     private By _bySendQuoteName = By.Id("send-quote-title-edit");
     private By _byContact = By.CssSelector("[data-test-field='inputContactEmail']");
     private By _byConfirmSendQuoteButton = By.Id("confirm-send-quote-button");
+
 
     #endregion By locators
 
@@ -153,6 +155,7 @@ namespace hcui_e2e.Pages.Summary
     public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
     public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
 
+    public bool IsSupplierFilterInvisible() => ActionsHelper.IsElementInvisible(_bySupplierGroupHeader);
     public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
 
     public string ReturnTextForItemType(int index) => ActionsHelper.ReturnText(_byItemType, index: index);

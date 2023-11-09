@@ -1,5 +1,6 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
@@ -7,6 +8,7 @@ using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
+using MEP.automation.quantityTakeoff.Configs;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -25,6 +27,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private CommonHelper _commonHelper;
+    private ContentSearchHelper _contentSearchHelper;
 
     private WaitHelper _waitHelper;
 
@@ -35,8 +38,11 @@ namespace hcui_e2e.Steps.SummarySteps
     private EstimateLineItemData EditLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[23];
     private ToastMessage greenToastMessage_quoteRequestSent = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[2];
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
+    private List<EstimateLineItemData> tradeserviceItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
+    private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private string quantity = "  10  ";
 
-    public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper,
+    public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper,CommonHelper commonHelper,
       NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryHelper summaryHelper,
       SummaryPage summaryPage, WaitHelper waitHelper)
     {
@@ -49,6 +55,7 @@ namespace hcui_e2e.Steps.SummarySteps
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
       _waitHelper = waitHelper;
+      _contentSearchHelper = contentSearchHelper;
     }
 
     [Given(@"the estimator apply the notification of empty labor item")]
@@ -121,15 +128,6 @@ namespace hcui_e2e.Steps.SummarySteps
       Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
       var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
-    }
-
-    [Then(@"the summary grid is displayed with no Supplier grouping header")]
-    public void ThenTheSummaryGridIsDisplayedWithNoSupplierGroupingHeader()
-    {
-     // Assert.True(_summaryPage.IsWBSFilterInvisible());
-      Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
-     // var _customItemsInSummaryGrid = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
-     // _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Custom Item", _customItemsInSummaryGrid);
     }
 
     [Then(@"the length and count Assembly item is displayed in Summary grid")]
@@ -226,6 +224,14 @@ namespace hcui_e2e.Steps.SummarySteps
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
       _navigationMenuPage.ClickSummaryLink();
     }
+    [Given(@"the estimator navigate to summary page after takeoff multiple Trade Service item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffAMultipleTradeServiceItemInFullscreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
+      _contentSearchHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      _contentSearchHelper.TakeoffContent(_lengthBasedTradeService, quantity, true);
+      _navigationMenuPage.ClickSummaryLink();
+    }
 
     [Given(@"the estimator navigate to summary page after takeoff a count based Trade Service item in Graphical Takeoff")]
     public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffACountBasedTradeServiceItemInGraphicalTakeoff()
@@ -234,6 +240,13 @@ namespace hcui_e2e.Steps.SummarySteps
       _navigationMenuPage.ClickSummaryLink();
     }
 
+    [Given(@"the estimator navigate to summary page after takeoff multiple Trade Service item in Graphical Takeoff")]
+    public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffMultipleTradeServiceItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical();
+      _navigationMenuPage.ClickSummaryLink();
+    }
     [Given(@"the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff")]
     public void GivenTheEstimatorNavigateToSummaryPageAfterTakeoffACountBasedAssemblyItemInFullscreenTakeoff()
     {
@@ -316,5 +329,24 @@ namespace hcui_e2e.Steps.SummarySteps
       var _customItemsInSummaryGrid = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Custom Item", _customItemsInSummaryGrid);
     }
+
+    [Then(@"the summary grid is displayed with no Supplier grouping header")]
+    public void ThenTheSummaryGridIsDisplayedWithNoSupplierGroupingHeader()
+    {
+      Assert.True(_summaryPage.IsSupplierFilterInvisible());
+      Assert.Equal(2, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+       var _tradeserviceItemsInSummaryGrid = new List<EstimateLineItemData>() { tradeserviceItemDataList[1], tradeserviceItemDataList[9]};
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("Trade service items", _tradeserviceItemsInSummaryGrid);
+    }
+
+    [Then(@"the summary grid is displayed with no grouping header for Assembly")]
+    public void ThenTheSummaryGridIsDisplayedWithNoGroupingHeaderForAssembly()
+    {
+      Assert.True(_summaryPage.IsSupplierFilterInvisible());
+      Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+      var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
+    }
+
   }
 }
