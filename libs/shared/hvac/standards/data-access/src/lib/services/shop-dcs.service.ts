@@ -11,7 +11,6 @@ import {
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { map, mergeMap, catchError } from 'rxjs/operators';
-import { Guid } from 'guid-typescript';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
@@ -374,9 +373,7 @@ export class ShopDcsService {
           }
         }
       }),
-        catchError(_ => {
-          return of(null);
-        })
+        catchError(_ => of(null))
       ));
     });
 
