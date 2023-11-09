@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { MEPGridComponent, MEPGridOptions, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
@@ -18,6 +18,10 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
   templateUrl: './assembly-details-grid.component.html',
   styleUrls: ['./assembly-details-grid.component.scss'],
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
+  standalone: true,
+  imports: [
+    SharedUserInterfaceMepGridModule,
+  ]
 })
 export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();

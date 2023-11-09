@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createScrollOptions, MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
@@ -9,17 +9,28 @@ import {
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
+  SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'mep-assemblies-grid',
   templateUrl: './assemblies-grid.component.html',
   styleUrls: ['./assemblies-grid.component.scss'],
+  standalone: true,
+  imports:[
+    CommonModule,
+    TranslocoModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepGridModule
+  ]
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();

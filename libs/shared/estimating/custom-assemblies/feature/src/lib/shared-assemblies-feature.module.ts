@@ -25,33 +25,15 @@ import { AssemblyDetailsComponent } from './components/assembly-details/assembly
 import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { FolderTreeComponent } from './components/folder-tree/folder-tree.component';
-import { ManageFolderComponent } from './components/manage-folder/manage-folder.component';
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { AssembliesGuard } from './services/assemblies.guard';
 import { AssemblyItemsUpdateMonitor } from './services/assembly-items-update-monitor';
 import { featureScopeFactory } from './transloco.scope';
-import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 
 @NgModule({
   imports: [
-    CommonModule,
-    DxTreeListModule,
-    DxPopupModule,
-    FormsModule,
-    DxFormModule,
-    ReactiveFormsModule,
-    AngularSplitModule,
-    TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
-    SharedUserInterfaceMepGridModule,
-    SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedLegacyUiCommonModule,
-    SharedLegacyUiModule,
-    SharedAssembliesModelModule,
-    SharedContentUnifiedSearchFeatureModule,
-    DxToolbarModule,
+    AssembliesComponent,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,
@@ -59,23 +41,6 @@ import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace
          deps: [HttpClient],
       },
     }),
-    DxTooltipModule,
-    SharedUserInterfaceMepDialogModule,
-    SharedUserInterfaceMepSpinnerModule,
-    SharedEstimatingUserInterfaceIndustryToolbarModule,
-  ],
-  declarations: [
-    FolderTreeComponent,
-    AssembliesComponent,
-    AssembliesGridComponent,
-    AssemblyBuilderComponent,
-    AssemblyDetailsComponent,
-    AssemblyContentSearchComponent,
-    AssemblyDetailsGridComponent,
-    AssemblyPriceLaborComponent,
-    AssemblyPriceLaborGridComponent,
-    ManageFolderComponent,
-    QuantityCellTemplateComponent,
   ],
   providers: [
     {

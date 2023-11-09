@@ -7,11 +7,22 @@ import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Subject } from 'rxjs';
+import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
+import { FolderTreeComponent } from '../../components/folder-tree/folder-tree.component';
+import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
+import { AngularSplitModule } from 'angular-split';
 
 @Component({
   selector: 'mep-assemblies',
   templateUrl: './assemblies.component.html',
   styleUrls: ['./assemblies.component.scss'],
+  standalone: true,
+  imports: [
+    FolderTreeComponent,
+    AssembliesGridComponent,
+    SharedEstimatingUserInterfaceIndustryToolbarModule,
+    AngularSplitModule,
+  ]
 })
 export class AssembliesComponent implements OnInit, OnDestroy, AfterViewChecked {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
