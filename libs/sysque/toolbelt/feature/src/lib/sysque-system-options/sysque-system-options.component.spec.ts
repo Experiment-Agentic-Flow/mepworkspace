@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { SysqueSystemOptionsComponent } from './sysque-system-options.component';
+import { SysqueSystemOptionsComponent, SystemOptionsReturnCodes } from './sysque-system-options.component';
 import { SystemOptions } from '../models/system-options';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
@@ -146,7 +146,7 @@ describe('SysqueSystemOptionsComponent', () => {
     // Arrange
     component.selectedCategory = 'Test Category';
     jest.spyOn(component, 'showAlertOnSystemExists');
-    jest.spyOn(component, 'requestSystemOptions').mockReturnValue({ item1: 'systemExists' });
+    jest.spyOn(component, 'requestSystemOptions').mockReturnValue(SystemOptionsReturnCodes.SystemExists);
   
     // Act
     component.createSystem();
@@ -155,11 +155,11 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component.showAlertOnSystemExists).toHaveBeenCalled();
   });
   
-  it('should call closeWindow when response is not null and item1 is not systemExists', () => {
+  it('should call closeWindow when response is not null and not systemExists', () => {
     // Arrange
     component.selectedCategory = 'Test Category';
     jest.spyOn(component, 'closeWindow');
-    jest.spyOn(component, 'requestSystemOptions').mockReturnValue({ item1: 'notSystemExists' });
+    jest.spyOn(component, 'requestSystemOptions').mockReturnValue(SystemOptionsReturnCodes.Success);
   
     // Act
     component.createSystem();

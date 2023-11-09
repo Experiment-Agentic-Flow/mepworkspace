@@ -1,3 +1,6 @@
+<div class="content-list-tree-spinner">
+  <div class="h-100" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre"></div>
+</div>
 <mep-toolbar id="contentListTreeActionToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
 <div class="separator"></div>
 <mep-manage-content-list
@@ -22,6 +25,13 @@
   (onSelectionChanged)="onSelectionChanged($event)"
   (onRowExpanded)="onRowExpanded($event)"
 >
+  <dxo-row-dragging
+    [allowDropInsideItem]="true"
+    [allowReordering]="false"
+    [showDragIcons]="false"
+    [onAdd]="onAdd"
+    [group]="'none'"
+  ></dxo-row-dragging>
   <dxo-selection mode="single"></dxo-selection>
   <dxi-column dataField="id" [visible]="false"></dxi-column>
   <dxi-column dataField="parentId" [visible]="false"></dxi-column>
