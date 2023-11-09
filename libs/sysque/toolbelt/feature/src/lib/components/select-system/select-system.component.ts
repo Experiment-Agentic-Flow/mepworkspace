@@ -1,14 +1,15 @@
 import { Component,  EventEmitter,  Input,  OnDestroy,  OnInit, Output} from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
-import { selectManageMode, selectSystemDef } from '../../+state/tool-belt.selector';
+import { selectManageMode, selectSystemInfo } from '../../+state/tool-belt.selector';
 
 @Component({
   selector: 'hcworkspace-select-system',
   templateUrl: './select-system.component.html'
 })
 export class SelectSystemComponent implements OnInit, OnDestroy {
-  systemDef$: Observable<any[]>;
+  
+  systemInfo$: Observable<any[]>;
   disabled= false;
   key= "name";
   showClearButton= false;
@@ -24,11 +25,11 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.systemDef$ = this.store.select(selectSystemDef);   
     this.isManageMode$ = this.store.select(selectManageMode);
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "490px" : "323px";
     });
+    this.systemInfo$ = this.store.select(selectSystemInfo);    
   };
   
   onValueChanged(e:any){

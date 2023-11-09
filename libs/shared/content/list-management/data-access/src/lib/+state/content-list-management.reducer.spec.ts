@@ -14,6 +14,7 @@ describe('ContentListManagement Reducer', () => {
       categories: [],
       items: [],
       itemsLoaded: false,
+      isSpinnerVisible: false,
     };
   });
 
@@ -122,6 +123,45 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
+  describe('listMoved', () => {
+    it('should set isSpinnerVisible to true', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.listMoved({ sourceListId: '1234', destinationListId: '2345' })
+      );
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
+  describe('listMovedFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listMovedFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('listMovedDuplicateNameFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listMovedDuplicateNameFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
   describe('listsReloadedSuccess', () => {
     it('should set lists with received value from action', () => {
       const listsResponse = [
@@ -145,6 +185,19 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         lists: listsResponse,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('listsReloadedFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listsReloadedFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
       });
     });
   });
