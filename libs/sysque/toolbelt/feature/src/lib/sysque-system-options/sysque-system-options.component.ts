@@ -101,7 +101,7 @@ export class SysqueSystemOptionsComponent {
       console.log(this.systemName, this.selectedCategory);
       const response = this.requestSystemOptions();
       if (response != null) {
-        if (response.item1 == SystemOptionsReturnCodes.SystemExists) {
+        if (response == SystemOptionsReturnCodes.SystemExists) {
           this.showAlertOnSystemExists()
         }
         else {
