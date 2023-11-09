@@ -1,7 +1,13 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TranslocoModule } from '@ngneat/transloco';
+import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { Observable, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
@@ -9,6 +15,16 @@ import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
   selector: 'mep-manage-folder',
   templateUrl: './manage-folder.component.html',
   styleUrls: ['./manage-folder.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    DxPopupModule,
+    TranslocoModule,
+    DxTooltipModule,
+    SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedEstimatingUserInterfaceIndustryToolbarModule,
+  ]
 })
 export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   private readonly unsubscribe$ = new Subject<void>();

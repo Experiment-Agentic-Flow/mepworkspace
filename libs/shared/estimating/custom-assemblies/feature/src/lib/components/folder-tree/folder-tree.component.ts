@@ -8,20 +8,32 @@ import {
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
+  SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
+import { DxPopupComponent, DxTreeListComponent, DxTreeListModule } from 'devextreme-angular';
 import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
+import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { CommonModule } from '@angular/common';
 
 export const ROOT_FOLDER = 'root';
 @Component({
   selector: 'mep-folder-tree',
   templateUrl: './folder-tree.component.html',
   styleUrls: ['./folder-tree.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    DxTreeListModule,
+    ManageFolderComponent,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepSpinnerModule
+  ],
 })
 export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('treeList', { static: false }) treeList: DxTreeListComponent;

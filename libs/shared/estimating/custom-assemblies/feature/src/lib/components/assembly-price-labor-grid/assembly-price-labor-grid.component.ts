@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { createScrollOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createScrollOptions, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -15,6 +15,10 @@ import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-lab
   templateUrl: './assembly-price-labor-grid.component.html',
   styleUrls: ['./assembly-price-labor-grid.component.scss'],
   providers: [AssemblyPriceLaborGridConfig, AssemblyPriceLaborGridColumnDefinition],
+  standalone: true,
+  imports: [
+    SharedUserInterfaceMepGridModule
+  ]
 })
 export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;

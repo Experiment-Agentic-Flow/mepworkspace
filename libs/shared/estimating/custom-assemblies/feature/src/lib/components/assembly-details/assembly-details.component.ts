@@ -1,10 +1,21 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
+import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-price-labor.component';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-assembly-details',
   templateUrl: './assembly-details.component.html',
   styleUrls: ['./assembly-details.component.scss'],
+  standalone: true,
+  imports: [
+    TranslocoModule,
+    FormsModule,
+    ReactiveFormsModule,
+    AssemblyDetailsGridComponent,
+    AssemblyPriceLaborComponent
+  ]
 })
 export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();

@@ -9,20 +9,33 @@ import {
 import { AssemblyItem, BaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
+import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
+import { AngularSplitModule } from 'angular-split';
+import { CommonModule } from '@angular/common';
+import { DxTemplateModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-assembly-builder',
   templateUrl: './assembly-builder.component.html',
   styleUrls: ['./assembly-builder.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    AssemblyDetailsComponent,
+    AngularSplitModule,
+    DxTemplateModule
+  ]
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
