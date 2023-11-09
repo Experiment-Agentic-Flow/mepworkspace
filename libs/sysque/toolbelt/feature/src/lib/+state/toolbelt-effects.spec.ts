@@ -11,7 +11,7 @@ import { ToolbeltEffects } from './toolbelt-effects';
 import { DataInitializerService } from '../../../../utils/src/lib/data-initializer.service';
 import { BackendService } from '../../../../utils/src/lib/backend.service';
 import { initialState } from './tool-belt.reducer';
-import { InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeSystemDef, InitializeSystemDefSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess } from './toolbelt.actions';
+import { InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, getCategoryListAction, getCategoryListActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 
 describe('ToolbeltEffects', () => {
@@ -26,17 +26,11 @@ describe('ToolbeltEffects', () => {
     items: []
 } ] as ToolGroup[]));
 
-dataInitializerService.InitializeSystemDefFromJson = jest.fn(() => of([{
+dataInitializerService.InitializeSystemInfo = jest.fn(() => of([{
     name: "test",
-    unit: "test",
+    type: "test",
     id: "test",
-    systemShape: "test",
-    systemUniqueId: "test",
-    hangerDisabledFor: "test",
-    isClearence: "test",
-    fittings: [],
-    InVisibility: "test",
-    IsHangerNeeded: "test",
+    inVisibility: "test",
 } ] ));
 
 dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() => of([{
@@ -58,6 +52,12 @@ dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() => of(
     errHangColor:     "test",
     rodDia:           "test",
     noOverride:       "test",
+}]));
+
+dataInitializerService.InitializeCategoryList = jest.fn(() => of([{
+    tabName: "test",
+    tabType: "test",
+    isCustomContent: "test"
 }]));
 
 backendService.sendPopupRouting = jest.fn(() => of("ok") );
@@ -98,14 +98,13 @@ backendService.sendClosePopupAction = jest.fn(() => of("ok") );
   });
 
   it('should populate systemdef', () => {
-    actions$ = of(InitializeSystemDef);
-    const spy = jest.spyOn(dataInitializerService, 'InitializeSystemDefFromJson');
-    effects.InitializeSystemDefFromJson$.subscribe((res) => {
-      expect(res).toEqual(InitializeSystemDefSuccess({ systemDef: res.systemDef }));
+    actions$ = of(InitializeSystemInfo);
+    const spy = jest.spyOn(dataInitializerService, 'InitializeSystemInfo');
+    effects.InitializeSystemInfo$.subscribe((res) => {
+      expect(res).toEqual(InitializeSystemInfoSuccess({ systemInfo: res.systemInfo }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
-
 
 
   it('should populate Hanger Specifications', () => {
@@ -117,8 +116,6 @@ backendService.sendClosePopupAction = jest.fn(() => of("ok") );
     });
   });
 
-
-
   it('should send routing', () => {
     actions$ = of(sendPopupRoutingAction);
     const spy = jest.spyOn(backendService, 'sendPopupRouting');
@@ -128,12 +125,20 @@ backendService.sendClosePopupAction = jest.fn(() => of("ok") );
     });
   });
 
-
   it('should send close popup', () => {
     actions$ = of(sendClosePopupAction);
     const spy = jest.spyOn(backendService, 'sendClosePopupAction');
     effects.SendClosePopupAction$.subscribe((res) => {
       expect(res).toEqual(sendClosePopupActionSuccess({ response: res.response }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should populate categories', () => {
+    actions$ = of(getCategoryListAction);
+    const spy = jest.spyOn(dataInitializerService, 'InitializeCategoryList');
+    effects.CategoryListAction$.subscribe((res) => {
+      expect(res).toEqual(getCategoryListActionSuccess({ categoryList: res.categoryList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

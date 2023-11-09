@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
 import {
-  InitializeSystemDef,
+  InitializeSystemInfo,
   sendClosePopupAction,
   setAddFittingModeAction,
   setManageModeAction,
@@ -41,7 +41,7 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
   constructor(private store: Store) {}
 
   ngOnInit(): void {
-    this.store.dispatch(InitializeSystemDef());
+    this.store.dispatch(InitializeSystemInfo());
     this.isManageMode$ = this.store.select(selectManageMode);
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.isManageMode = data;
