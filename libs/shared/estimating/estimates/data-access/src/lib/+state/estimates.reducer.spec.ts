@@ -338,32 +338,7 @@ describe('Estimates Reducer', () => {
   });
 
   describe('on editEstimateSuccess', () => {
-    it('should update estimate and set isSpinnerVisible to false and isActionResultSuccessfull to true when updated estimate is not moved into another project', () => {
-      const state = {
-        estimateList: [
-          { id: 'id1', name: 'estimate1' },
-          { id: 'id2', name: 'estimate2' },
-        ],
-      };
-
-      const updatedEstimate = createEstimates(
-        'id1',
-        'newEstimate',
-        false,
-        MeasurementSystem.UsScale,
-        'estimateid',
-        'estimatorname',
-        new Date()
-      );
-
-      const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
-
-      expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
-      expect(result.isSpinnerVisible).toBeFalsy();
-      expect(result.isActionResultSuccessfull).toBeTruthy();
-    });
-
-    it('should remove estimate from the list and set isSpinnerVisible to false and isActionResultSuccessfull to true when updated estimate is moved into another project', () => {
+    it('should remove estimate from the list if removeFromActiveEstimates is set to true and set isSpinnerVisible to false and isActionResultSuccessful to true', () => {
       const state = {
         estimateList: [
           { id: 'id1', name: 'estimate1', projectId: 'project-id' },
@@ -382,12 +357,43 @@ describe('Estimates Reducer', () => {
       );
       updatedEstimate.projectId = 'new-project-id';
 
-      const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
+      const result = reducer(
+        <any>state,
+        EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, removeFromActiveEstimates: true })
+      );
 
       expect(result.estimateList).not.toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
       expect(result.estimateList.length).toEqual(1);
       expect(result.isSpinnerVisible).toBeFalsy();
       expect(result.isActionResultSuccessfull).toBeTruthy();
+    });
+
+    it('should not remove the estimate from the active estimates list if removeFromActiveEstimates is false', () => {
+      const state = {
+        estimateList: [
+          { id: 'id1', name: 'estimate1', projectId: 'project-id' },
+          { id: 'id2', name: 'estimate2', projectId: 'project-id' },
+        ],
+      };
+
+      const updatedEstimate = createEstimates(
+        'id1',
+        'newEstimate',
+        false,
+        MeasurementSystem.UsScale,
+        'estimateid',
+        'estimatorname',
+        new Date()
+      );
+      updatedEstimate.projectId = 'new-project-id';
+
+      const result = reducer(
+        <any>state,
+        EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, removeFromActiveEstimates: false })
+      );
+
+      expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
+      expect(result.estimateList.length).toEqual(2);
     });
 
     it('should reset pending update for edited estimate', () => {

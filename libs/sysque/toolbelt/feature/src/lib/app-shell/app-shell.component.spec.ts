@@ -10,7 +10,7 @@ import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component'
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { toolGroupsData } from '../../../../../toolbelt/data-access/src/lib/domain/data/tool-items.data';
-import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ShowSysquePopupAction, setAddFittingModeAction, showAddFittingResultPanelAction } from '../+state/toolbelt.actions';
+import { InitializeHangerSpecifications, InitializeSystemInfo, InitializeToolbeltAccordionGroups, ShowSysquePopupAction, setAddFittingModeAction, showAddFittingResultPanelAction } from '../+state/toolbelt.actions';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
@@ -66,7 +66,7 @@ describe('AppShellComponent', () => {
     jest.spyOn(store, 'dispatch');
     component.ngOnInit();
     expect(store.dispatch).toHaveBeenCalledWith(InitializeToolbeltAccordionGroups());
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemDef());
+    expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemInfo());
     expect(store.dispatch).toHaveBeenCalledWith(InitializeHangerSpecifications());
   });
 

@@ -149,7 +149,7 @@ export class AssemblyTakeoffEffects {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
-          catalog: Catalog.EstimateAssembly,
+          catalog: Catalog.CustomAssembly,
           // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
           isAssembly: true,
@@ -159,6 +159,22 @@ export class AssemblyTakeoffEffects {
         
         return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
       })
+    )
+  );
+
+  pricingAndLabourDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
+      map((action) =>
+        CoreTakeoffAction.priceAndLaborCalculated({           
+          price: action.assembly.unitPrice,           
+          priceQuantity: action.assembly.priceQuantity,           
+          priceTotal: action.assembly.priceTotal,           
+          labor: action.assembly.labor,           
+          laborQuantity: action.assembly.laborQuantity,           
+          laborTotal: action.assembly.laborTotal
+        })
+      )
     )
   );
 

@@ -292,6 +292,23 @@ describe('HvacStandards Reducer', () => {
     });
   });
 
+  describe('importShopStandardsSuccess', () => {
+    it('should set standards and set isSpinnerVisible to false', () => {
+      const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true, standards: defaultStandards };
+
+      const newStandards: UiStandard[] = [
+        { id: 'standardId3', name: 'Standard 3', pressureClasses: [{ name: 'pressureClass 3', id: 'pressureClassId3' }] },
+        { id: 'standardId4', name: 'Standard 4', pressureClasses: [{ name: 'pressureClass 4', id: 'pressureClassId4' }] },
+      ];
+      const action = hvacStandardsActions.importShopStandardsSuccess({ standards: newStandards });
+      const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+      expect(result.standards[0].name).toEqual('Standard 1');
+      expect(result.standards).toEqual([...defaultStandards, ...newStandards]);
+      expect(result.isSpinnerVisible).toEqual(false);
+    });
+  });
+
   describe('loadStandard', () => {
     it('should set isSpinnerVisible to true', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
@@ -841,7 +858,7 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedProject', () => {
       const previousState: HvacStandardsState = <any>{
         selectedProject: null,
-        isSpinnerVisible:false
+        isSpinnerVisible: false
       };
 
       const projectId = 'projectId';
