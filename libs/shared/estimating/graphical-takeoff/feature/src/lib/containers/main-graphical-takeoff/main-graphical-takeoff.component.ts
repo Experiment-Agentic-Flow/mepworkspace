@@ -116,6 +116,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
+  userName = null;
   activeAnnotations: { objects: UngroupedAnnotation[] } = null;
   filteredAnnotationGroups: AnnotationGroup[];
   tabs = [
@@ -316,7 +317,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     return {
       id: '57868145abcf3357ba547073',
-      name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.feet'),  
+      name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.feet'),
       abbreviation: 'ft',
       isMetric: false
     };
@@ -480,6 +481,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+
+      this.stateService.userName$
+      ?.pipe(takeUntil(this.unsubscribe))
+      .subscribe((userName) => (this.userName = userName));
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
@@ -1437,6 +1443,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       adderValue: 10,
       showOnDrawing: true,
       subJobId: this.selectedSubJob?.id,
+      userName: this.userName
     };
   }
 

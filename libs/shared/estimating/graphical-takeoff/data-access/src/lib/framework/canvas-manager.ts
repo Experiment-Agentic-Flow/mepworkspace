@@ -375,6 +375,7 @@ export class CanvasManager {
     areaText: string;
     stickyNoteText: string;
     maxZoomLevel?: number;
+    activeUserName: string;
   }) {
     for (var i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
 
@@ -408,6 +409,7 @@ export class CanvasManager {
     ActiveCanvas.drawingName = '';
     ActiveCanvas.subJobId = options.subJobId;
     ActiveUser.user.id = options.activeUserId;
+    ActiveUser.user.name = options.activeUserName;
     ActiveCanvas.activeLayer = '';
     ActiveCanvas.activeIndustry = '';
     Config.snapAngles = options.snapAngles;
