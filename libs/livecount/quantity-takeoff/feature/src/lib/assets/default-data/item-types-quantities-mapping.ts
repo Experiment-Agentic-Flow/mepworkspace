@@ -128,8 +128,8 @@ export class ItemTypesQuantitiesMapping {
         QuantityNames.netVolume,
         QuantityNames.bottomSurfaceArea,
         QuantityNames.topSurfaceArea,
-        QuantityNames.endsSurfaceArea,
         QuantityNames.perimeter,
+        QuantityNames.holeCount,
         QuantityNames.holeSurfaceArea,
     ];
     wall = [
