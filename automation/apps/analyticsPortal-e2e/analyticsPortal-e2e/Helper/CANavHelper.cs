@@ -6,7 +6,6 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using System.Collections;
 using System.Linq;
-using System.Security.Policy;
 using System.Text.RegularExpressions;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;

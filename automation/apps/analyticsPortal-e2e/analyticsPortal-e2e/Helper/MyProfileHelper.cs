@@ -103,7 +103,6 @@ namespace analyticsPortal_e2e.Helper
         _output.WriteLine(" ~~~ Choose Customer VALIDATION: {0}", profileData.companyName);
         Assert.True(profileData.modalTitle == "My Profile > business Choose a Company");
         validationDict.Add("Affiliate[0]: " + profileAffiliates[0], profileAffiliates[0] == jsonData[1]);
-        //validationDict.Add("Affiliate[1]: " + profileAffiliates[1], profileAffiliates[1] == jsonData[2]);
       }
       else if (modalName == "Choose Customer" && testRole == "InternalUser")       // validation from Choose Company modal for InternalUser
       {
@@ -111,7 +110,6 @@ namespace analyticsPortal_e2e.Helper
         Regex regx = new Regex(@"\r\n");
         string[] profileAffiliates = regx.Split(profileData.affiliates);
         string[] reportTypes = regx.Split(profileData.reportType);
-        _output.WriteLine(" ~~~ Choose Customer VALIDATION: companyName= {0}, reportType= {1}", profileData.companyName, reportTypes[1]);
         Assert.True(profileData.modalTitle == "My Profile > business Choose a Company");
         validationDict.Add("Affiliate[0]: " + profileAffiliates[0], profileAffiliates[0] == jsonData[1]);
         validationDict.Add("ReportType[1]: ", reportTypes[1] == "Internal");
@@ -162,27 +160,30 @@ namespace analyticsPortal_e2e.Helper
       return affiliateNameFromModal;
     }
 
-    public string SelectUserRoleAffiliateCompany(string affiliateName, string targetUserrole)    // for MFG users switching Affiliates in Choose Customer modal
+    public string SelectUserRoleAffiliateCompany(string targetUserrole, string affiliateName)    //  INTERNAL users switching Affiliates in Choose Customer 
     {
       _myProfilePage.ClickChooseCompanyReportType();
       if (targetUserrole == "InternalUser")
       {
-        _myProfilePage.SelectInternalReportType();
-        _output.WriteLine("^^^^^^^ targetUserrole= InternalUser");
+        _myProfilePage.ClickbyIndexChooseCompanyReportType(0);
         _myProfilePage.ClickChooseCompanySaveButton();
+        _output.WriteLine("~~~ targetUserrole= InternalUser");
       }
       else if (targetUserrole == "Manufacturer")
       {
         _myProfilePage.ClickbyIndexChooseCompanyReportType(1);
-        _output.WriteLine("^^^^^^^ targetUserrole= Manufacturer");
-        _myProfilePage.ClickChooseCompanyInternalCompanyField();
-        _myProfilePage.CompanyDropdownSelectCompanyNo4();
+        _output.WriteLine("~~~ targetUserrole= Manufacturer");
+        _myProfilePage.ClickChooseCompanyParentCompanyField();
+        _myProfilePage.ParentCompanyDropdownSelectNo4();
         _myProfilePage.ClickChooseCompanySaveButton();
       }
       else
-      {
-        _output.WriteLine("^^^^^^^ targetUserrole= Contractor");
-        _myProfilePage.SelectContractorReportType();
+      {        
+        _myProfilePage.ClickbyIndexChooseCompanyReportType(2);
+        _myProfilePage.ClickChooseCompanyParentCompanyField();
+        _myProfilePage.ParentCompanyDropdownSelectNo4();
+        _myProfilePage.ClickChooseCompanySaveButton();
+        _output.WriteLine("~~~ targetUserrole= Contractor");
       }
       _reportsPage.WaitForLoadingDataModalToBeVisible();
       _reportsPage.WaitForLoadingDataModalToClose();
@@ -190,7 +191,22 @@ namespace analyticsPortal_e2e.Helper
       return GetCustomerNameTopHeader();
     }
 
-    public string GetCustomerNameTopHeader()
+    public string SelectUserRoleAffiliateByTextEntry(string affiliateName)    // INTERNAL users switching Affiliates in Choose Customer 
+    {
+      _myProfilePage.ClickChooseCompanyReportType();
+      _myProfilePage.ClickbyIndexChooseCompanyReportType(1);
+      _output.WriteLine("~~~ targetUserrole= Manufacturer");
+      _myProfilePage.ParentCompanyDropdownSendText("NIBCO");
+       _myProfilePage.ClickChooseCompanySaveButton();
+      _reportsPage.WaitForLoadingDataModalToBeVisible();
+      _reportsPage.WaitForLoadingDataModalToClose();
+      _reportsPage.WaitForReportsPageTitleToDisplay();
+
+      return GetCustomerNameTopHeader();
+
+    }
+
+      public string GetCustomerNameTopHeader()
     {
       string newCustomerName = _uiCommon.GetAllTextTopHeader();
       return (newCustomerName.Substring(6, (newCustomerName.Length) - 27)).Replace("\r\n", " ");
@@ -203,6 +219,5 @@ namespace analyticsPortal_e2e.Helper
       string[] profileAffiliates = regx.Split(affiliates);
       return profileAffiliates[affiliateIndex];
     }
-   
   }
 }

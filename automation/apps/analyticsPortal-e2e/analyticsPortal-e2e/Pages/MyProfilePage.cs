@@ -60,11 +60,15 @@ namespace analyticsPortal_e2e.Pages
     public void ClickChooseCompanyReportType() => ActionsHelper.Click(_byChooseCompanyReportType);
     public void ClickbyIndexChooseCompanyReportType(int index) => ActionsHelper.Click(_byChooseCompanyReportTypeOption, index);
     public void SelectInternalReportType() => ActionsHelper.Click(_byChooseCompanyReportTypeOption1);
-    public void SelectManufacturerReportType() => ActionsHelper.Click(_byChooseCompanyReportTypeOption2);
-    public void SelectContractorReportType() => ActionsHelper.Click(_byChooseCompanyReportTypeOption3);
     public string GetTextChooseCompanyParent() => ActionsHelper.ReturnAttributeValue(_byChooseCustomerInternalCompanyElement, "value");
-    public void ClickChooseCompanyInternalCompanyField() => ActionsHelper.DoubleClick(_byChooseCustomerInternalCompanyElement);
-    public void CompanyDropdownSelectCompanyNo4() => ActionsHelper.Click(_byChooseCustomerMfgCompanyDropdown4);
+    public void ClickChooseCompanyParentCompanyField() => ActionsHelper.DoubleClick(_byChooseCustomerInternalCompanyElement);
+    public void ParentCompanyDropdownSelectNo4() => ActionsHelper.Click(_byChooseCustomerMfgCompanyDropdown4);
+    public void ParentCompanyDropdownSendText(string parentName)
+    {
+      ActionsHelper.Click(_byChooseCustomerInternalCompanyElement);
+      ActionsHelper.SendKeys(_byChooseCustomerInternalCompanyElement, parentName);
+      ActionsHelper.SendKeys(_byChooseCustomerInternalCompanyElement, Keys.Enter);
+    }
     public void ClickMyProfileCancelButton() => ActionsHelper.Click(_byMyProfileCancelButton);
     public void ClickMyProfileSaveButton() => ActionsHelper.Click(_byMyProfileSaveButton);
     public string GetMyProfileUserName() => ActionsHelper.ReturnText(_byMyProfileFirstLastName);
