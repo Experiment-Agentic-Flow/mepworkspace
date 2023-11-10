@@ -50,6 +50,15 @@
     flex: 1 0 0;
 }
 
+.common-item-content-area {
+    display: flex;
+    padding: 16px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 40px;
+    align-self: stretch;
+}
+
 .common-side-nav {
     display: flex;
     width: 207px;
