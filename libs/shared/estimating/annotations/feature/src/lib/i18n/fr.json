@@ -197,6 +197,7 @@
     "quantity": "Quantité",
     "enterQuantity": "Saisir la quantité",
     "quantityRequired": "La quantité est requise",
+    "previousValue": "Valeur précédente:",
     "save": "Enregistrer",
     "cancel": "Annuler"
   },
