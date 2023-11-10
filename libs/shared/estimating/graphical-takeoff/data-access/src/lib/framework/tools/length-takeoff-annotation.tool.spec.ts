@@ -967,6 +967,18 @@ describe('LengthTakeoffAnnotationTool', () => {
       expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
 
+    it('should skip the text decorator if in iso mode', () => {
+      ActiveCanvas.isIsoMode = true;
+      ActiveTool.tool.isAddition = true;
+
+      tool.onMouseMove(event);
+
+      expect(decoration.drawLengthText).not.toHaveBeenCalled();
+      expect(decoration.attach).not.toHaveBeenCalled();
+
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
     it('should build line as uncounted when DisconnectUtils.isDisconnectActive = true', () => {
       tool.onMouseUp({ e: event });
 
@@ -1055,7 +1067,8 @@ describe('LengthTakeoffAnnotationTool', () => {
       expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
 
-    it('should save a valid run', () => {
+    it('should save a valid new run', () => {
+      ActiveTool.tool.isAddition = false;
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.onMouseMove({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
@@ -1066,6 +1079,27 @@ describe('LengthTakeoffAnnotationTool', () => {
 
       expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
         isNew: true,
+        isAddition: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        runEnded: true,
+      });
+    });
+
+    it('should save an addition to a run', () => {
+      ActiveTool.tool.isAddition = true;
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+      tool.onMouseMove({ e: new MouseEvent('upTest') });
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+
+      const addedObjects = [...ActiveRun.run];
+
+      tool.endRun({});
+
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
+        isNew: false,
+        isAddition: true,
         unCount: false,
         notify: true,
         context: null,
@@ -1262,6 +1296,7 @@ describe('LengthTakeoffAnnotationTool', () => {
         const options = saveObjectsArgs[1];
         expect(options).toEqual({
           isNew: true,
+          isAddition: false,
           unCount: false,
           notify: false,
           context: null,

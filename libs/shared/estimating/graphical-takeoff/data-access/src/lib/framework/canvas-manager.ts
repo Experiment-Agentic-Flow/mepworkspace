@@ -297,7 +297,7 @@ export class CanvasManager {
         const pointText = Decoration.drawText(object.pointText, {
           position: (object.adder && object.adder > 0) || object.elevation ? 'bottom-right' : 'top-right',
           backgroundColor: object.pointTextBackground || DEFAULT_POINT_TEXT_BACKGROUND,
-          fill: object.pointTextColor || DEFAULT_POINT_TEXT_COLOR
+          fill: object.pointTextColor || DEFAULT_POINT_TEXT_COLOR,
         });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
@@ -894,14 +894,6 @@ export class CanvasManager {
     const activeSelection = new fabric.ActiveSelection(objsToSelect, { canvas: ActiveCanvas.canvas });
     ActiveCanvas.canvas.setActiveObject(activeSelection);
     return true;
-  }
-
-  private removeAnnotationGroupById(groupId: string) {
-    const group = Selector.getObjectGroup(groupId);
-    group.forEach((obj, i) => {
-      ObjectUtils.destroy(group[i]);
-    });
-    ActiveCanvas.canvas.requestRenderAll();
   }
 
   /**
@@ -1866,11 +1858,6 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
-  cancelGroup(groupId: string, isExternal: boolean) {
-    this.removeAnnotationGroupById(groupId);
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelRunCallBack, { isExternal, groupId });
-  }
-
   calibrateScaleMode(knownLength?: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.calibratingScale = true;
@@ -2327,5 +2314,23 @@ export class CanvasManager {
     }
 
     ActiveCanvas.requestRenderAll();
+  }
+
+  deleteObjectsFromCanvas(annotationsToDeleteFromCanvas: any) {
+
+    this.forEachCanvas((canvas) => {
+      ActiveCanvas.canvas.remove(annotationsToDeleteFromCanvas);
+    });
+    // ActiveCanvas.canvas.requestRenderAll();
+    // annotationsToDeleteFromCanvas.forEach(element => {
+    //   this.annotationDeleteProcessor.deleteObject(element, true);
+    // });
+    //this.annotationDeleteProcessor.deleteObjects(annotationsToDeleteFromCanvas, true);
+    // annotationsToDeleteFromCanvas.forEach((obj) => {
+    //   ObjectUtils.destroy(obj);
+    // });
+    // ActiveCanvas.canvas.remove(...annotationsToDeleteFromCanvas);
+    this.annotationDeleteProcessor.deleteObjects(annotationsToDeleteFromCanvas, false);
+    ActiveCanvas.canvas.requestRenderAll();
   }
 }
