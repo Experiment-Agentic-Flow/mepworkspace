@@ -1,10 +1,11 @@
-import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
-  CanvasCallback,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
+  CanvasCallback,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CancelRunCallBackData, DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback.data';
 
 export default class CallbackInvoker {
   static invoke = function (args: CanvasCallback) {
@@ -44,7 +45,7 @@ export default class CallbackInvoker {
     });
   }
 
-  static invokeLegend(name: CANVAS_CALLBACK_NAME,  data = {}) {
+  static invokeLegend(name: CANVAS_CALLBACK_NAME, data = {}) {
     CallbackInvoker.invoke({
       type: CANVAS_CALLBACK_TYPE.legend,
       name,
@@ -101,24 +102,4 @@ export default class CallbackInvoker {
   static invokePatternSearchArea(data: PatternSearchArea) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.patternSearchAreaCallBack, data);
   }
-}
-
-export interface CancelRunCallBackData {
-  isExternal?: boolean;
-  groupId?: string;
-}
-
-export interface DeletePreventedCallbackData {
-  object: any;
-  reason:
-    | 'cannotDeleteLine'
-    | 'cannotDeleteMultiDrawingLink'
-    | 'cannotDeleteLastLinkedPoint'
-    | 'cannotDeleteAnyMoreIndividualPoints';
-}
-
-export interface SaveWorkspaceCallbackData {
-  workspace: any;
-  saveCallback: () => void;
-  cancelCallback: () => void;
 }
