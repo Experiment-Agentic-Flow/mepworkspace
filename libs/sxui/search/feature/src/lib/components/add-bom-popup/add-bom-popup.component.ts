@@ -53,6 +53,23 @@ export class AddBomPopupComponent implements OnInit {
 
   ngOnInit(): void {
     this.setAddBomItemsForm();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  submitForm(): void {
+    this.showSpinner = true;
+
+    const bomData: AddNewBomModel = {
+      name: this.bomNameControl?.value,
+      description: this.bomDescriptionControl.value,
+      applicationName: this.applicationName,
+      projectId: this.projectId,
+    };
+
+    this.projectFacade.addNewBom(bomData);
 
     this.projectFacade.isAddNewBomSuccess$.subscribe(({ bomId }) => {
       this.bomId = bomId;
@@ -71,23 +88,6 @@ export class AddBomPopupComponent implements OnInit {
         this.addNewBomWithItems.emit(bom.id);
       }
     });
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
-
-  submitForm(): void {
-    this.showSpinner = true;
-
-    const bomData: AddNewBomModel = {
-      name: this.bomNameControl?.value,
-      description: this.bomDescriptionControl.value,
-      applicationName: this.applicationName,
-      projectId: this.projectId,
-    };
-
-    this.projectFacade.addNewBom(bomData);
   }
 
   closePopup(): void {
