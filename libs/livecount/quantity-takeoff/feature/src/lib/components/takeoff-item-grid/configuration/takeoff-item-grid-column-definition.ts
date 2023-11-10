@@ -50,6 +50,16 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
+  origin = createColumnOptions({
+    dataField: 'origin',
+    name: 'origin',
+    dataType: 'string',
+    caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.origin'),
+    allowEditing: false,
+    allowFiltering: true,
+    allowSearch: true,
+  });
+
   itemTypeDisplayValue(data) {
     return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${data.value}`);
   }

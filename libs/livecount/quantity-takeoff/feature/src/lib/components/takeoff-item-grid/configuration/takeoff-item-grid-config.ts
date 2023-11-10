@@ -190,7 +190,7 @@ export class TakeoffItemGridConfig {
     let columnDefinitionsForAllColumns: MEPColumnOptions[] = allColumns.map((column) => {
       return this.getDefaultColumnDefinitionsForColumn(column);
     });
-    return [this.columnDefinitions.itemDescription, this.columnDefinitions.itemType, ...columnDefinitionsForAllColumns];
+    return [this.columnDefinitions.itemDescription, this.columnDefinitions.itemType, this.columnDefinitions.origin, ...columnDefinitionsForAllColumns];
   }
 
   getDefaultColumnDefinitionsForColumn(column: string) {
