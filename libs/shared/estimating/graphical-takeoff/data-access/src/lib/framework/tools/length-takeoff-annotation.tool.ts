@@ -416,6 +416,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
 
       this.dataSerializer.saveObjects([...this.objectsToSave], {
         isNew: !ActiveTool.tool.isAddition,
+        isAddition: ActiveTool.tool.isAddition,
         unCount: false,
         notify: args.notify,
         context: null,
