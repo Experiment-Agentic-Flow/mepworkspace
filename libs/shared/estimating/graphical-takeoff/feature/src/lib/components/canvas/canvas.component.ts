@@ -80,6 +80,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() userSettings: {
     userId: string;
     subJobId: string;
+    userName :string;
   };
   @Input() activeAnnotations: { objects?: UngroupedAnnotation[] };
   @Input() activeDrawing: Drawing;
@@ -140,6 +141,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
         subJobId: this.userSettings ? this.userSettings.subJobId : '',
         maxZoomLevel: this.canvasMaxZoomLevel,
+        activeUserName:  this.userSettings ? this.userSettings.userName : '',
       });
 
       this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -221,7 +223,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.captureCanvasElements();
     }, 1000);
   }
-  
+
   private stopCanvasCapture() {
     if (this.captureInterval != null) {
       clearInterval(this.captureInterval);

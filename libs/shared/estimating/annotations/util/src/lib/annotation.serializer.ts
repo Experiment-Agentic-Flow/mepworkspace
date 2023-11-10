@@ -129,6 +129,9 @@ export class AnnotationSerializer {
         delete annotation[key];
       });
 
+      if (!group.user) {
+        group.user = { name: annotation.userName, id: '' };
+      }
       // trim falsy
       Object.keys(annotation).forEach((key) => {
         if (!annotation[key] && annotation[key] !== 0) {

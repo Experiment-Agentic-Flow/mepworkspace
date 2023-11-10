@@ -126,6 +126,7 @@ describe('CanvasComponent', () => {
     component.userSettings = {
       userId: 'test-user-id',
       subJobId: 'test-sub-job-id',
+      userName:'test-user-name'
     };
     component.detachedMode = false;
     component.activeAnnotations = {};
@@ -348,6 +349,7 @@ describe('CanvasComponent', () => {
       expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
       expect(options.subJobId).toBe('test-sub-job-id');
       expect(options.maxZoomLevel).toBe(5);
+      expect(options.activeUserName).toBe('test-user-name');
     }));
 
     it('should initialize canvas manager with defaults if inputs are not set', fakeAsync(() => {
@@ -375,6 +377,7 @@ describe('CanvasComponent', () => {
       expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
       expect(options.subJobId).toBe('');
       expect(options.maxZoomLevel).toBe(5);
+      expect(options.activeUserName).toBe('');
     }));
 
     it('should clear selection and bind objects when annotations are reverted', fakeAsync(() => {
