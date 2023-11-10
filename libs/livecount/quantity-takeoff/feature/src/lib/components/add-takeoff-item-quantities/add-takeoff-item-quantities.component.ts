@@ -199,13 +199,6 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
     let formGroup = [];
     let subGroup = [];
     applicableQuantities.forEach(quantity => {
-      if (subGroup && subGroup.length == 2) {
-        formGroup.push({
-          fieldGroupClassName: 'field-group',
-          fieldGroup: [...subGroup],
-        });
-        subGroup = [];
-      }
       if (
         (applicableQuantities.includes(QuantityNames.width) &&
           applicableQuantities.includes(QuantityNames.height) &&
@@ -229,6 +222,13 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
         subGroup.push(this.generateFormConfig(quantity));
       } else {
         formGroup.push(this.generateFormConfig(quantity));
+      }
+      if (subGroup && subGroup.length == 2) {
+        formGroup.push({
+          fieldGroupClassName: 'field-group',
+          fieldGroup: [...subGroup],
+        });
+        subGroup = [];
       }
     });
     this.fields.push({
