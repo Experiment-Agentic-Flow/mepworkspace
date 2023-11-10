@@ -595,6 +595,18 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('isLoadBomsFailure$', () => {
+    it('should capture add load boms failure action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isLoadBomsFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(SxuiProjectsActions.loadBomsFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.loadBomsFailure({ errorMessage: 'error' }));
+    });
+  });
+
   describe('searchOpenedFromBomPage$', () => {
     it('should capture a state when search was opened from BOM page action', () => {
       spyOn(store, 'select').and.callFake((selector) => {

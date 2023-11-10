@@ -31,6 +31,7 @@ import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboa
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasComponent } from './canvas.component';
+import { IntervalUtils } from './interval-utils';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -43,7 +44,6 @@ describe('CanvasComponent', () => {
 
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
-  let logrocketCanvasCaptureSpy: any;
   let toolsService: ToolsService;
   const polarSettings: PolarSettings = {
     angleInterval: 45,
@@ -53,6 +53,8 @@ describe('CanvasComponent', () => {
   let annotationReverter: AnnotationReverter;
 
   let activeCanvasService: ActiveCanvasService;
+
+  let intervalUtils: IntervalUtils;
 
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
   class ContextMenuComponentStubComponent {
@@ -96,6 +98,9 @@ describe('CanvasComponent', () => {
     });
     spyOnAllFunctions(stateService);
 
+    intervalUtils = MockService(IntervalUtils);
+    spyOnAllFunctions(intervalUtils);
+
     TestBed.configureTestingModule({
       declarations: [CanvasComponent, ContextMenuComponentStubComponent],
       imports: [TranslocoTestingModule],
@@ -108,6 +113,7 @@ describe('CanvasComponent', () => {
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolsService, useValue: toolsService },
+        { provide: IntervalUtils, useValue: intervalUtils },
       ],
     }).compileComponents();
   });
@@ -133,7 +139,6 @@ describe('CanvasComponent', () => {
 
     setCanvasViewPortSpy = spyOn(component, 'setCanvasViewPort');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
-    logrocketCanvasCaptureSpy = spyOn(component, 'logrocketCanvasCapture').and.callThrough();
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
@@ -544,7 +549,6 @@ describe('CanvasComponent', () => {
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
-    expect(logrocketCanvasCaptureSpy).toHaveBeenCalled();
   });
 
   it('should save legend position on drawingLoadedCallback', () => {
@@ -1119,36 +1123,32 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
   });
 
-  describe('logrocketCanvasCapture', () => {
-    it('should call logrocketCanvasCapture every second', fakeAsync(() => {
-      const spy = spyOn<any>(component, 'captureCanvasElements').and.callThrough();
+  describe('captureLogRocketCanvas', () => {
+    function getIntervalUntilDestroyedCallback(): () => void {
+      const intervalUntilDestroyedSpy = intervalUtils.intervalUntilDestroyed as jasmine.Spy;
+      const callbackArg = intervalUntilDestroyedSpy.calls.mostRecent().args[0];
+      return callbackArg;
+    }
 
-      component.logrocketCanvasCapture();
-      expect(spy).toHaveBeenCalledTimes(1); // It should be called once immediately
-
-      tick(1000);
-      expect(spy).toHaveBeenCalledTimes(2); // It should be called again after 1 second
-
-      tick(1000);
-      expect(spy).toHaveBeenCalledTimes(3); // It should be called again after another second
-
-      discardPeriodicTasks(); // Clear the interval after the test
-    }));
+    it('should call capture canvas for LogRocket every second', () => {
+      expect(intervalUtils.intervalUntilDestroyed).toHaveBeenCalledWith(jasmine.anything(), 1000);
+    });
 
     it('should create and draw on combined canvas and set imageToCapture src ', () => {
       // Mock the canvas elements and their nativeElement properties
-      component.backgroundCanvasElement = { nativeElement: document.createElement('canvas') };
-      component.annotationCanvasElement = { nativeElement: document.createElement('canvas') };
-      component.foregroundCanvasElement = { nativeElement: document.createElement('canvas') };
+      component.backgroundCanvasElementRef = { nativeElement: document.createElement('canvas') };
+      component.annotationCanvasElementRef = { nativeElement: document.createElement('canvas') };
+      component.foregroundCanvasElementRef = { nativeElement: document.createElement('canvas') };
 
       const canvasSpy = spyOn(document, 'createElement').and.callThrough();
       const drawImageSpy = spyOn<any>(CanvasRenderingContext2D.prototype, 'drawImage').and.callThrough();
 
       // Mock the image element and its nativeElement property
       const imageToCapture = new Image();
-      component.logRocketImageElement = { nativeElement: imageToCapture };
+      component.logRocketImageElementRef = { nativeElement: imageToCapture };
 
-      component.logrocketCanvasCapture();
+      const captureLogRocketCanvas = getIntervalUntilDestroyedCallback();
+      captureLogRocketCanvas();
 
       expect(canvasSpy).toHaveBeenCalledWith('canvas');
       expect(drawImageSpy).toHaveBeenCalledTimes(3);
@@ -1160,12 +1160,13 @@ describe('CanvasComponent', () => {
 
     it("should not create and draw on combined canvas or set imageToCapture src if there's no background image available", () => {
       // Mock the canvas elements and their nativeElement properties
-      component.backgroundCanvasElement = undefined;
+      component.backgroundCanvasElementRef = undefined;
 
       const canvasSpy = spyOn(document, 'createElement').and.callThrough();
       const drawImageSpy = spyOn<any>(CanvasRenderingContext2D.prototype, 'drawImage').and.callThrough();
 
-      component.logrocketCanvasCapture();
+      const captureLogRocketCanvas = getIntervalUntilDestroyedCallback();
+      captureLogRocketCanvas();
 
       expect(canvasSpy).not.toHaveBeenCalled();
       expect(drawImageSpy).not.toHaveBeenCalled();

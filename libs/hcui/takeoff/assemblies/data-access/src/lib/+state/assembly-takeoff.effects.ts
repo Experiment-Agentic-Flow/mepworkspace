@@ -138,6 +138,22 @@ export class AssemblyTakeoffEffects {
     )
   );
 
+  pricingAndLabourDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
+      map((action) =>
+        CoreTakeoffAction.priceAndLaborCalculated({           
+          price: action.assembly.unitPrice,           
+          priceQuantity: action.assembly.priceQuantity,           
+          priceTotal: action.assembly.priceTotal,           
+          labor: action.assembly.labor,           
+          laborQuantity: action.assembly.laborQuantity,           
+          laborTotal: action.assembly.laborTotal
+        })
+      )
+    )
+  );
+
   calculateAssemblyPriceLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(

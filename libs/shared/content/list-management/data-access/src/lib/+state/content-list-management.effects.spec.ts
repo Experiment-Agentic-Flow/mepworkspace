@@ -13,8 +13,8 @@ import {
   CONTENT_LIST_ITEM_RESOLVER,
   ContentList,
   ContentListItem,
-  ContentListItemResolver,
   ResolvedListItem,
+  MoveListResponse
 } from '@hcworkspace/shared/content/list-management/model';
 import { ScopeService } from '../services/scope.service';
 
@@ -298,6 +298,75 @@ describe('ContentListManagementEffects', () => {
     });
   });
 
+  describe('listMoved$', () => {
+    it('should dispatch an action to listMovedSuccess after success moving content list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+
+      const contentListManagementServiceResponse = cold('a', { a: true });
+      const serviceSpy = spyOn(serviceStub, 'moveList').and.returnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listMoved({
+          sourceListId: '1234',
+          destinationListId: '2345',
+        }),
+      });
+
+      expect(subject.listMoved$).toBeObservable(
+        hot('-a', {
+          a: contentListManagementActions.listMovedSuccess(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to listMovedFailure when there has been error moving content list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listResponse = cold('#', {}, errorResponse);
+      spyOn(serviceStub, 'moveList').and.returnValue(listResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listMoved({
+          sourceListId: '1234',
+          destinationListId: '2345',
+        }),
+      });
+
+      expect(subject.listMoved$).toBeObservable(hot('-a', { a: contentListManagementActions.listMovedFailure() }));
+    });
+
+    it('should dispatch an action to listMovedDuplicateNameFailure when there has been error moving content list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: {
+          error: 'ListWithSameDescriptionAlreadyExists',
+        } as MoveListResponse,
+        status: 400,
+        statusText: 'Bad Request',
+      });
+
+      const listResponse = cold('#', {}, errorResponse);
+      spyOn(serviceStub, 'moveList').and.returnValue(listResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listMoved({
+          sourceListId: '1234',
+          destinationListId: '2345',
+        }),
+      });
+
+      expect(subject.listMoved$).toBeObservable(
+        hot('-a', { a: contentListManagementActions.listMovedDuplicateNameFailure() })
+      );
+    });
+  });
+
   describe('listsReloaded$', () => {
     it('should dispatch an action to listsReloadedSuccess after successfully deleting a list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
@@ -324,6 +393,43 @@ describe('ContentListManagementEffects', () => {
         .and.returnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
         a: contentListManagementActions.listDeletedSuccess(),
+      });
+
+      expect(subject.listsReloaded$).toBeObservable(
+        hot('-a', {
+          a: contentListManagementActions.listsReloadedSuccess({
+            loadedLists: listsResponse,
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to listsReloadedSuccess after successfully moving a list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+        'Favorites',
+        'Electrical',
+      ]);
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
+
+      const contentListManagementServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = spyOn(serviceStub, 'loadLists')
+        .withArgs(['Favorites', 'Electrical'])
+        .and.returnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listMovedSuccess(),
       });
 
       expect(subject.listsReloaded$).toBeObservable(
