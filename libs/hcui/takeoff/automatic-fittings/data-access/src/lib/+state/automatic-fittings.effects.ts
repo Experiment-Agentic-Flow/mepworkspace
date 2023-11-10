@@ -239,15 +239,13 @@ export class AutomaticFittingsEffects {
           action.lineSegments.secondLine
         );
 
-        let partialLineItemFittingSolution: Partial<EstimateLineItem>;
-
         if (bendAngle === 0) {
           return AutomaticFittingsActions.generateNoSolution({
             message: null
           });
         }
 
-        partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(
+        const partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(
             bendAngle,
             action.groupInformation.id,
             action.connectorId

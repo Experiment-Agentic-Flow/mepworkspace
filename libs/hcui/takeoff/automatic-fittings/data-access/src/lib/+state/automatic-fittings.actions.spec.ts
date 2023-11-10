@@ -131,7 +131,7 @@ describe('AutomaticFittings Actions', () => {
       AutomaticFittingsActions.generateNoSolution({
         message: null,
       }).type
-    ).toBe('[Automatic Fittings] Generate With No Solution');
+    ).toBe('[Automatic Fittings] Generate No Solution');
   });
 
   it('should return noSolutionForUncountedElements action', () => {
