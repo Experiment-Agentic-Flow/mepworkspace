@@ -67,6 +67,29 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.setLoading, (state, { loading }) => ({
+    ...state,
+    LoadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, loadingSettings: loading
+      }
+    }
+  })),
+  on(LoadActions.setLoadName, (state, { loadName }) =>
+  ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        name: loadName,
+      }
+    }
+  })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {
