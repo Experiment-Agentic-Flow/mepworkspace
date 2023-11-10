@@ -50,6 +50,16 @@
     flex: 1 0 0;
 }
 
+.common-contentarea1 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px 20px 0px 20px;
+    border-radius: 8px;
+    border: 1px dashed var(--neutral-gray-0, #E0E1E9);
+}
+
+
 .common-side-nav {
     display: flex;
     width: 207px;
@@ -79,6 +89,13 @@
     --mdc-list-list-item-letter-spacing: 0.15px !important;
 }
 
+.common-nav-list-item1 {
+    display: flex;
+    flex-direction :row;
+    align-items: flex-start;
+    border-radius: 4px;
+}
+
 .is-active {
     --mdc-list-list-item-label-text-color: #0063A3 !important;
     --mdc-list-list-item-hover-label-text-color: #0063A3 !important;
@@ -91,6 +108,14 @@
     align-items: center;
     gap: 16px;
     flex: 1 0 0;
+}
+
+.common-nav-list-item-header1 {
+    display: flex;
+    padding: 16px;
+    align-items: center;
+    gap: 16px;
+    align-self: stretch;
 }
 
 .common-nav-list-item-text {
@@ -124,7 +149,8 @@
     background-color: #FFF;
 }
 
-.common-content-area-section { //replace .frequency-section and phase-section
+.common-content-area-section {
+    //replace .frequency-section and phase-section
     display: flex;
     flex-direction: column;
     align-items: flex-start;

@@ -267,3 +267,8 @@
     cursor: default;
     opacity: 0.3;
   }
+
+  div.validationError {
+    color: red;
+    font-weight: bold;
+}
