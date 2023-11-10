@@ -5,7 +5,7 @@
     "Format": "Accubid Classic",
     "CostCode": "Sort Code 3",
     "Description": "This is a test BOM",
-    "Folder": "TestData/BOM Import Files",
+    "Folder": "TestData/BOMImportFiles",
     "FileName": "Accubid_Classic_Nine_Items.csv"
   },
   {
@@ -14,7 +14,7 @@
     "Format": "Autobid",
     "CostCode": "none",
     "Description": "This is a test BOM",
-    "Folder": "TestData/BOM Import Files",
+    "Folder": "TestData/BOMImportFiles",
     "FileName": "Autobid_Nine_Items.csv"
   }
 ]
