@@ -1,16 +1,24 @@
 import { Component, OnInit } from '@angular/core';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
-
 import { StateService } from '../../application-services/state.service';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxToolbarModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-assembly-content-search',
   templateUrl: './assembly-content-search.component.html',
   styleUrls: ['./assembly-content-search.component.scss'],
+  standalone: true,
+  imports: [
+    TranslocoModule,
+    AngularSvgIconModule,
+    DxToolbarModule,
+    SharedContentUnifiedSearchFeatureModule
+  ],
 })
 export class AssemblyContentSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
@@ -49,13 +57,13 @@ export class AssemblyContentSearchComponent implements OnInit {
         priceUnit: item.data[0].priceQuantity
           ? item.data[0].priceQuantity
           : item.data[0].laborQuantity
-          ? item.data[0].laborQuantity
-          : 1,
+            ? item.data[0].laborQuantity
+            : 1,
         laborUnit: item.data[0].laborQuantity
           ? item.data[0].laborQuantity
           : item.data[0].priceQuantity
-          ? item.data[0].priceQuantity
-          : 1,
+            ? item.data[0].priceQuantity
+            : 1,
         measureType: item.data[0].measureType,
         hasMateria3DImage: item.data[0].modelSources?.find((cont) => cont === 'materia') !== undefined,
       };

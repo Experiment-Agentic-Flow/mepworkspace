@@ -21,7 +21,9 @@ import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assemb
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AngularSplitModule } from 'angular-split';
 import { CommonModule } from '@angular/common';
-import { DxTemplateModule } from 'devextreme-angular';
+import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -32,9 +34,13 @@ import { DxTemplateModule } from 'devextreme-angular';
     CommonModule,
     TranslocoModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SharedUserInterfaceMepSpinnerModule,
     AssemblyDetailsComponent,
+    AssemblyContentSearchComponent,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     AngularSplitModule,
-    DxTemplateModule
+    DxTemplateModule,
+    DxTooltipModule
   ]
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit, CanComponentDeactivate {
@@ -158,7 +164,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       //temporary fix - the viewer needs to be appended before the grid can be fit to the view
       setTimeout(() => {
         this.assetManager.fitGridToView();
-      }, 1);
+      }, 100);
     }
   }
 
