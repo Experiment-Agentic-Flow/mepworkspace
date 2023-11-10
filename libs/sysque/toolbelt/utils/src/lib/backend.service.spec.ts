@@ -21,12 +21,13 @@ describe('BackendService', () => {
 
   it('should send dialog/apply-equipment-details as routing', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.sendPopupRouting('Apply Equipment Details');
+    service.sendPopupRouting('Apply Equipment Details', 10, 10);
     expect(service.popupRoutingValue).toEqual('dialog/create-system-dialog');
-    expect(spy).toHaveBeenCalledWith('OnToolBeltItemClick', ['dialog/create-system-dialog']);
+    expect(spy).toHaveBeenCalledWith('OnToolBeltItemClick', ['dialog/create-system-dialog', 10, 10]);
   });
+
   it('should not set the popupRoutingValue', () => {
-    service.sendPopupRouting('unknown-Key');
+    service.sendPopupRouting('unknown-Key', 10, 10);
     expect(service.popupRoutingValue).toEqual('');
   });
 

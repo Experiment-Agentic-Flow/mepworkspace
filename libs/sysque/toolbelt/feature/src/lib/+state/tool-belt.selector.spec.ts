@@ -2,14 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as toolbeltReducer from './tool-belt.reducer';
 import {
+  selectCategories,
+  selectAddFittingMode,
   selectElectricalToolBeltState,
   selectHangerSpecifications,
+  selectManageMode,
   selectShowAddFittingResultPanel,
   selectSysquePopup,
-  selectSystemDef,
+  selectSystemInfo,
   selectToolBeltItems,
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('toolbelt Selectors', () => {
   let store: MockStore<toolbeltReducer.ToolBeltState>;
@@ -22,9 +26,11 @@ describe('toolbelt Selectors', () => {
         provideMockStore({
           initialState: {
             accordionGroups: toolGroupsData,
-            systemDef: [],
+            systemInfo: [],
             hangerSpecifications: [],
             sysquePopup: undefined,
+            addFittingMode: false,
+            manageMode: false,
             showAddFittingResultPanel: false,
           },
         }),
@@ -46,7 +52,7 @@ describe('toolbelt Selectors', () => {
   });
 
   it('should select the system definition', () => {
-    const result = selectSystemDef.projector(state);
+    const result = selectSystemInfo.projector(state);
     expect(result).toEqual([]);
   });
 
@@ -63,5 +69,21 @@ describe('toolbelt Selectors', () => {
   it('should select the state of showFittingResultPanel', () => {
     const result = selectShowAddFittingResultPanel.projector(state);
     expect(result).toEqual(false);
+  });
+
+  it('should select the addFittingMode state', () => {
+    const result = selectAddFittingMode.projector(state);
+    expect(result).toEqual(false);
+  });
+
+  it('should select the manageMode state', () => {
+    const result = selectManageMode.projector(state);
+    expect(result).toEqual(false);
+  });
+  
+
+  it('should select the categories', () => {
+    const result = selectCategories.projector(state);
+    expect(result).toEqual(undefined);
   });
 });

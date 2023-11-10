@@ -272,6 +272,7 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
           length: undefined,
           count: undefined,
+          isLinked: false,
       })
       );
     });
@@ -280,6 +281,7 @@ describe('AssemblyTakeoffEffects', () => {
       const assembly = {...mockAssembly()};
       assembly.length = 5;
       assembly.count = 2;
+      assembly.annotationGroupId = "fake_id";
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const emits = [];
@@ -299,6 +301,7 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
           length: 5,
           count: 2,
+          isLinked: true,
       })
       );
     });
@@ -338,6 +341,7 @@ describe('AssemblyTakeoffEffects', () => {
         catalog: undefined,
         description: undefined,
         itemId: undefined,
+        annotationGroupId: undefined,
         items: [{
           estimateLineItemId: undefined,
           assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
@@ -357,7 +361,7 @@ describe('AssemblyTakeoffEffects', () => {
           quantity: undefined, 
           quantityManuallyChanged: false, 
           size: undefined, 
-          totalQuantity: 0, 
+          totalQuantity: undefined, 
           unitPrice: undefined 
         }],
         measureType: undefined,
@@ -396,6 +400,33 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForEdit());
+    }));
+  });
+
+  describe('pricingAndLabourDetails$', () => {
+    it('should dispatch pricingAndLabourDetails', fakeAsync(() => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      const assembly =  { estimateId: "abc", id: "123", 
+        unitPrice: 123, priceQuantity: 234, priceTotal: 345, 
+        labor: 123, laborQuantity: 234, laborTotal: 345, 
+      };
+      effect.pricingAndLabourDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: assembly as any }));
+      tick(100);
+      const result = { 
+        price: assembly.unitPrice,           
+        priceQuantity: assembly.priceQuantity,           
+        priceTotal: assembly.priceTotal,           
+        labor: assembly.labor,           
+        laborQuantity: assembly.laborQuantity,           
+        laborTotal: assembly.laborTotal
+      };
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(result));
     }));
   });
 

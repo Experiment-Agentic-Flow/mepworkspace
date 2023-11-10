@@ -204,7 +204,7 @@ describe('AssemblyMapperService', () => {
     const subject = TestBed.inject(AssemblyMapperService);
     
     let assembly = {...mockEstimateLineItem(), assemblyItemFrequency: undefined, assemblyCount: 10, assemblyLength: 100};
-    let content = [{...mockEstimateLineItem()}, {...mockEstimateLineItem()}];
+    let content = [{...mockEstimateLineItem(), assemblyItemFrequency: 1, assemblyItemQuantity: 0.1, quantity: 1 }, {...mockEstimateLineItem(), assemblyItemFrequency: 1, assemblyItemQuantity: 1, quantity: 10 }];
 
     //"old" assemblies don't have an assemblyItemFrequency property
     assembly.assemblyItemFrequency = undefined;
@@ -223,6 +223,7 @@ describe('AssemblyMapperService', () => {
       measureType: assembly.measureType,
       length: assembly.assemblyLength,
       count: assembly.assemblyCount,
+      annotationGroupId: undefined,
       items: [
         {
           estimateLineItemId: assembly.id,
@@ -243,7 +244,7 @@ describe('AssemblyMapperService', () => {
           quantity: 0.1,
           quantityManuallyChanged: false,
           size: assembly.sizeString,
-          totalQuantity: 10,
+          totalQuantity: 1,
           unitPrice: assembly.unitPrice
         } as AssemblyItem,
         {

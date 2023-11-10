@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { sendPopupRoutingAction, setAddFittingModeAction } from '../../+state/toolbelt.actions';
+import { setManageModeAction } from '../../+state/toolbelt.actions';
 import { Store } from '@ngrx/store';
 import { GlobalConstants } from '../../constants/global-constants';
 
@@ -13,6 +13,7 @@ export class ManageBtnComponent {
   constructor(private store:Store) {}
   
   setManageMode(){
+    this.store.dispatch(setManageModeAction({mode: true}))
     console.log("toDo manage mode");
     
   }

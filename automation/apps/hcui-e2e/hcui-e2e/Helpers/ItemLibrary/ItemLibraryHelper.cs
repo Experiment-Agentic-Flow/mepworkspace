@@ -9,9 +9,9 @@ namespace hcui_e2e.Helpers.ItemLibrary
 {
   public class ItemLibraryHelper
   {
+    private FavoritesListsPage _favoritesListsPage;
     private ItemHelper _itemHelper;
     private ItemLibraryPage _itemLibraryPage;
-    private FavoritesListsPage _favoritesListsPage;
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
@@ -33,7 +33,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddNewFolder();
       _itemLibraryPage.EnterFolderName(folderName);
       _itemLibraryPage.ClickCancelButton();
-      WaitForAllThreeSpinnersToBeInvisible();
     }
 
     public void CancelAddNewItemList(string itemListName)
@@ -43,12 +42,26 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddNewItemList();
       _itemLibraryPage.EnterItemListName(itemListName);
       _itemLibraryPage.ClickCancelButton();
-      WaitForAllThreeSpinnersToBeInvisible();
+    }
+
+    public void CommonStepsForMyContentSetUp()
+    {
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
+      _itemLibraryPage.ClickMenuProjects();
+      _waitHelper.WaitUntilUrlContains("projects");
+      _projectsPage.WaitUntilCreateButtonVisible();
+      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
+      {
+        _favoritesListsPage.ClickMenuMyContent();
+      }
+      _itemLibraryPage.ClickItemLibrary();
+      _waitHelper.WaitUntilUrlContains("mycontent");
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
     }
 
     public void CreateFolder(string folderName)
     {
-      FirstCommonStepsBeforeAddEditDeleteMyContent();
+      CommonStepsForMyContentSetUp();
       _itemLibraryPage.ClickAddNewButton();
       _itemLibraryPage.ClickAddNewFolder();
       _itemLibraryPage.EnterFolderName(folderName);
@@ -58,7 +71,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void CreateItemList(string itemListName)
     {
-      FirstCommonStepsBeforeAddEditDeleteMyContent();
+      CommonStepsForMyContentSetUp();
       CommonStepsToCreateFirstItemList(itemListName);
     }
 
@@ -80,13 +93,12 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void CreateSecondItemList(string itemListName)
     {
-      FirstCommonStepsBeforeAddEditDeleteMyContent();
+      CommonStepsForMyContentSetUp();
       CommonStepsToCreateSecondItemList(itemListName);
     }
 
     public void CreateSubfolder(string subfolderName)
     {
-      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.WaitForBreadcrumbToBeVisible();
       _itemLibraryPage.ClickAddNewButton();
       _itemLibraryPage.ClickAddNewFolder();
@@ -97,7 +109,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void DeleteAllFolders()
     {
-      FirstCommonStepsBeforeAddEditDeleteMyContent();
+      CommonStepsForMyContentSetUp();
       var count = _itemLibraryPage.CountOfAllFoldersDisplayed();
 
       for (int i = 0; i < count; i++)
@@ -112,7 +124,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void DeleteAllItemLists()
     {
-      FirstCommonStepsBeforeAddEditDeleteMyContent();
+      CommonStepsForMyContentSetUp();
       var count = _itemLibraryPage.CountOfAllItemListsDisplayed();
 
       for (int i = 0; i < count; i++)
@@ -127,7 +139,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void EditFolder(string folderName)
     {
-      FirstCommonStepsBeforeAddEditDeleteMyContent();
+      CommonStepsForMyContentSetUp();
       _itemLibraryPage.ClickFolderDisplayed();
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedFolderName(folderName);
@@ -137,39 +149,29 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void EditItemList(string itemListName)
     {
-      FirstCommonStepsBeforeAddEditDeleteMyContent();
+      CommonStepsForMyContentSetUp();
       _itemLibraryPage.ClickItemListDisplayed();
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
     }
 
-    public void FirstCommonStepsBeforeAddEditDeleteMyContent()
+    #region Private Methods
+
+    private void CommonStepsToCreateFirstItemList(string itemListName)
     {
-      _spinner.WaitForBackgroundSpinnerToBeInvisible();
-      _itemLibraryPage.ClickMenuProjects();
-      _waitHelper.WaitUntilUrlContains("projects");
-      _projectsPage.WaitUntilCreateButtonVisible();
-      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _favoritesListsPage.WaitForMyContentToBeVisible();
-        WaitForAllThreeSpinnersToBeInvisible();
-        _favoritesListsPage.ClickMenuMyContent();
-        WaitForAllThreeSpinnersToBeInvisible();
-      }
-      _itemLibraryPage.ClickItemLibrary();
-      _waitHelper.WaitUntilUrlContains("mycontent");
-      _spinner.WaitForBackgroundSpinnerToBeInvisible();
+      CommonStepsToSetupBeforeAddingItems(itemListName);
+      _waitHelper.PowerNap("large");
+      _itemLibraryPage.WaitForItemListToBeVisible();
     }
 
-    public void WaitForAllThreeSpinnersToBeInvisible()
+    private void CommonStepsToCreateSecondItemList(string itemListName)
     {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      CommonStepsToSetupBeforeAddingItems(itemListName);
+      _itemLibraryPage.WaitForSecondItemListToBeVisible();
     }
 
-    private void CommonStepsBeforeAddingAnItemList(string itemListName)
+    private void CommonStepsToSetupBeforeAddingItems(string itemListName)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _itemLibraryPage.WaitForAddNewButtonToBeVisible();
@@ -180,17 +182,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddItemListButton();
     }
 
-    private void CommonStepsToCreateFirstItemList(string itemListName)
-    {
-      CommonStepsBeforeAddingAnItemList(itemListName);
-      _waitHelper.PowerNap("large");
-      _itemLibraryPage.WaitForItemListToBeVisible();
-    }
-
-    private void CommonStepsToCreateSecondItemList(string itemListName)
-    {
-      CommonStepsBeforeAddingAnItemList(itemListName);
-      _itemLibraryPage.WaitForSecondItemListToBeVisible();
-    }
+    #endregion Private Methods
   }
 }

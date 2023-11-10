@@ -16,7 +16,7 @@ export class RenameSystemDialog implements PopupDialog {
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
         sysquePopupConfig.width = 493;
-        sysquePopupConfig.height = 331;
+        sysquePopupConfig.height = 301;
         sysquePopupConfig.componentTitle = "Rename System";
         sysquePopupConfig.hideOnOutsideClick = false;
         sysquePopupConfig.showCloseButton = true;

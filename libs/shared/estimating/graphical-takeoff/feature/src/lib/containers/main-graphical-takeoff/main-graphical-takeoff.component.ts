@@ -52,6 +52,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   ActiveCanvasService,
+  CanvasDataSaveOptions,
   CanvasManager,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
@@ -162,8 +163,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   isIsoQuantityHandled = true;
+  previousAnnotationQuantity = 0;
   isIsometric = false;
-  quantityEventData;
+  quantityEventData: {
+    options: CanvasDataSaveOptions;
+    objects: (UngroupedAnnotation & { rawShape: string })[];
+    groupCount: { countedLength: number; countedCount: number };
+  };
   canRotate = true;
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
@@ -266,6 +272,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   };
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
+  component: { objects: any; options: { runEnded: boolean; isNew: boolean } };
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -1355,6 +1362,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private dataHandlerOptions: DataHandlerOptions = {
     saveNewIsometricCallback: (data) => {
       this.quantityEventData = data;
+      if (this.quantityEventData.options.isNew) {
+        this.previousAnnotationQuantity = 0;
+      } else {
+        this.previousAnnotationQuantity = data.objects[1].totalIsoLength;
+      }
       this.toggleQuantityPopup(true);
     },
     saveAnnotationGroupsCallBack: (data) => {
@@ -1382,7 +1394,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onQuantityCanceled() {
     if (!this.isIsoQuantityHandled) {
-      this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
+      this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
       this.toggleQuantityPopup(false);
     }
   }
@@ -1401,7 +1413,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.selectedEstimateId,
       this.selectedSubJob?.id
     );
-    group.totalIsoLength = quantity;
+    this.quantityEventData.groupCount.countedLength = quantity;
     this.annotationsFacade.setCurrentAnnotationGroup(group);
     setTimeout(() => {
       // Delay to allow to update current annotation group.

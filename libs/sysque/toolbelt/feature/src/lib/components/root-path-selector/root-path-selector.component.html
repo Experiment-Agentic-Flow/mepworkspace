@@ -6,8 +6,10 @@
     </div>
   </div>
 
-  <div class="rp-txt-1">
-    <div class="rp-txt-2">
+  <div [ngClass]="{'rp-txt-1': true,
+                   'rp-txt-1-manage-mode': manageMode ? true : false }">
+    <div [ngClass]="{'rp-txt-2': true,
+                     'rp-txt-2-manage-mode': manageMode ? true : false}">
       <modus-text-input label=""  value="{{rootPathValue}}" placeholder="C:\ProgramData\Building Data\Support"> </modus-text-input>
     </div>
     <div class="group-btn-container">

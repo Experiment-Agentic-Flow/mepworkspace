@@ -3,13 +3,17 @@ import { CommonModule } from '@angular/common';
 import { LoadFacade, LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
+import { LoadTypeComponent } from "../load-type/load-type.component";
 
 @Component({
   selector: 'mep-load-details',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './load-details.component.html',
-  styleUrls: ['./load-details.component.scss']
+  styleUrls: ['./load-details.component.scss', '../../../../../../common/styles/common.styles.scss'],
+  imports: [
+    CommonModule,
+    LoadTypeComponent,
+  ]
 })
 export class LoadDetailsComponent implements OnInit {
   load$: Observable<ViewLoad | undefined | null>;

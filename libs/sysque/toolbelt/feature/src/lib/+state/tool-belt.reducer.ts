@@ -1,32 +1,39 @@
 import { createReducer, on } from '@ngrx/store';
 import { 
   InitializeHangerSpecificationsSuccess, 
-  InitializeSystemDefSuccess, 
+  InitializeSystemInfoSuccess, 
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
+  getCategoryListActionSuccess,
   setAddFittingModeAction,
+  setManageModeAction,
   showAddFittingResultPanelAction} from './toolbelt.actions';
-import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
+import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
 import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
-;
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 export const toolBeltFeatureKey = 'ToolBelt';
 
 export interface ToolBeltState {
   accordionGroups: ToolGroup[];
-  systemDef: SystemDef[];
+  systemInfo: SystemInfo[];
+  categoryList: TabDescription[];
   hangerSpecifications: HangerSpecification[];
   sysquePopupConfig?: SysquePopupConfig;
   addFittingMode: boolean;
+  manageMode: boolean;
   showAddFittingResultPanel:boolean;
 }
 
 export const initialState: ToolBeltState = {
   accordionGroups: [],
-  systemDef: [],
+  systemInfo: [],
+  categoryList: [],
   hangerSpecifications: [],
   sysquePopupConfig: undefined, 
   addFittingMode: false,
+  manageMode: false,
   showAddFittingResultPanel:false
 };
 
@@ -38,16 +45,15 @@ export const toolbeltReducer = createReducer(
     accordionGroups: action.accordionGroups,
   })),
 
-  on(InitializeSystemDefSuccess, (state, action) => ({
+  on(InitializeSystemInfoSuccess, (state, action) => ({
     ...state,
-    systemDef: action.systemDef,
+    systemInfo: action.systemInfo,
   })),
 
   on(InitializeHangerSpecificationsSuccess, (state, action) => ({
     ...state,
     hangerSpecifications: action.hangerSpecifications,
   })),
-
 
   on(ShowSysquePopupAction, (state, action) => ({
     ...state,
@@ -59,12 +65,19 @@ export const toolbeltReducer = createReducer(
     addFittingMode: action.mode,
   })),
 
+  on(setManageModeAction, (state, action) => ({
+    ...state,
+    manageMode: action.mode,
+  })),
+
   on(showAddFittingResultPanelAction, (state, action) => ({
     ...state,
     showAddFittingResultPanel: action.mode,
+  })),
+  
+  on(getCategoryListActionSuccess, (state, action) => ({
+    ...state,
+    categoryList: action.categoryList,
   }))
-  
-
-  
   
 );
