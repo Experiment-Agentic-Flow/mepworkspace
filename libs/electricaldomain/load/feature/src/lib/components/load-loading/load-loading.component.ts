@@ -95,14 +95,14 @@ export class LoadLoadingComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadFacade.fetchedLoad$.pipe().subscribe(ld => {
-      console.log('%cIn fetchedLoad$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
+      //console.log('%cIn fetchedLoad$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
       if (ld !== null && ld !== undefined) {
         this.loading = ld.loading;
       }
     });
 
     this.loadFacade.fetchedLoadingOptions$.pipe().subscribe(loadSettingOption => {
-      console.log('%cIn fetchedLoadingOptions$.pipe()', 'background: black; color: LightGreen');
+      //console.log('%cIn fetchedLoadingOptions$.pipe()', 'background: black; color: LightGreen');
       if (loadSettingOption !== null && loadSettingOption !== undefined) {
         this.loadingOptions = loadSettingOption;
         this.isValidDesignCurrent = isNumberValid(this.designCurrent, this.loadingOptions!.current);
@@ -123,7 +123,7 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   onUpdateDesignCurrent() {
-    console.log("Entered the \"onUpdateDesignCurrent\" function");
+    //console.log("Entered the \"onUpdateDesignCurrent\" function");
     this.isValidDesignCurrent = isNumberValid(this.designCurrent, this.loadingOptions!.current);
 
     if (this.isValidDesignCurrent) {
@@ -132,7 +132,7 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   onUpdatePowerFactor() {
-    console.log("Entered the \"onUpdatePowerFactor\" function");
+    //console.log("Entered the \"onUpdatePowerFactor\" function");
     this.isValidPowerFactor = isNumberValid(this.powerFactor, this.loadingOptions!.powerFactor);
 
     if (this.isValidPowerFactor) {
@@ -141,7 +141,7 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   onUpdateThirdHarmonic() {
-    console.log("Entered the \"onUpdateThirdHarmonic\" function");
+    //console.log("Entered the \"onUpdateThirdHarmonic\" function");
     this.isValidThirdHarmonic = isNumberValid(this.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
 
     if (this.isValidThirdHarmonic) {
@@ -150,7 +150,7 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   UpdateLoading() {
-    console.log("Called the \"updateLoading\" action");
+    //console.log("Called the \"updateLoading\" action");
     this.store.dispatch(setLoading({ loading: this.loading! }));
   }
 }
