@@ -76,7 +76,7 @@ export const generateCustomSolutionSuccess = createAction(
 );
 
 export const generateNoSolution = createAction(
-  '[Automatic Fittings] Generate With No Solution',
+  '[Automatic Fittings] Generate No Solution',
   props<{ message: any }>()
 );
 export const generateNodeSolverSolution = createAction('[Automatic Fittings] Generate Node Solver Solution');
