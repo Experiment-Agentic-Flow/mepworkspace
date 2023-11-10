@@ -160,9 +160,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   add3dViewer() {
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
       this.viewerParent.nativeElement.appendChild(this.viewer);
+      console.log('Add 3d viewer');
 
       //temporary fix - the viewer needs to be appended before the grid can be fit to the view
       setTimeout(() => {
+        console.log('Fit To grid');
         this.assetManager.fitGridToView();
       }, 1);
     }
