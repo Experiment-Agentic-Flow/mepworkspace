@@ -131,8 +131,6 @@ describe('SearchComponent', () => {
       id: '123',
     };
 
-    fixture.componentInstance.bomId = '123';
-
     expect(fixture.componentInstance.mapModel(item)).toEqual({
       Description: item.itemDescription,
       Catalog: item.catalogNumber,
@@ -202,8 +200,6 @@ describe('SearchComponent', () => {
       const fixture = TestBed.createComponent(SearchComponent);
       const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
 
-      fixture.componentInstance.bomId = '123';
-
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
       options.api = <any>{
@@ -224,8 +220,6 @@ describe('SearchComponent', () => {
       const fixture = TestBed.createComponent(SearchComponent);
       const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
       const openDialogSpy = spyOn(fixture.componentInstance, 'openAddItemsPopup');
-
-      fixture.componentInstance.bomId = '123';
 
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
@@ -248,7 +242,7 @@ describe('SearchComponent', () => {
     const fixture = TestBed.createComponent(SearchComponent);
     const facadeService: SxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
     const addNewBomLines = spyOn(facadeService, 'addNewBomLines');
-    fixture.componentInstance.bomId = '123';
+
     const mapped = {
       Description: 'itemDescription',
       Catalog: 'Catalog',
@@ -324,6 +318,8 @@ describe('SearchComponent', () => {
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
       component.ngOnInit();
+
+      component.addNewBomLines('1', []);
       isAddNewBomLinesSuccess$.next()
       tick()
       expect(toastServiceStub.success).toHaveBeenCalledWith(`en.${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
