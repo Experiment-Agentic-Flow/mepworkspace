@@ -10,7 +10,7 @@ import { LoadLoadingComponent } from '../load-loading/load-loading.component';
   selector: 'mep-load-details',
   standalone: true,
   templateUrl: './load-details.component.html',
-  styleUrls: ['./load-details.component.scss'],
+  styleUrls: ['./load-details.component.scss', '../../../../../../common/styles/common.styles.scss'],
   imports: [
     CommonModule,
     LoadTypeComponent,

@@ -59,7 +59,11 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void ClickAddNewCustomItemButton() => ActionsHelper.Click(_byCreateNewCustomItembutton);
 
-    public void ClickCreateItemButton() => ActionsHelper.Click(_byCreateItemButton);
+    public void ClickCreateItemButton()
+    {
+      ActionsHelper.MoveToElement(_byCreateItemButton);
+      ActionsHelper.Click(_byCreateItemButton);
+    }
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
 

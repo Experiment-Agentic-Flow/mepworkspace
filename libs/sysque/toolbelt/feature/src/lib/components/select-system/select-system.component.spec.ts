@@ -41,7 +41,7 @@ describe('SelectSystemComponent', () => {
   it('should set systemDef$ observable on init', () => {
     jest.spyOn(store, 'select').mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
     component.ngOnInit();
-    component.systemDef$.subscribe((systems) => {
+    component.systemInfo$.subscribe((systems) => {
       expect(systems.length).toBe(2);
       expect(systems[0].name).toBe('System 1');
       expect(systems[1].name).toBe('System 2');

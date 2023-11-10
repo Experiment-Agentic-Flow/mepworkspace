@@ -2,8 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { getCategoryListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { GlobalConstants } from '../../constants/global-constants';
+import { selectCategories } from '../../+state/tool-belt.selector';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -26,6 +28,8 @@ describe('SystemPanelFrameComponent', () => {
     component = fixture.componentInstance;
     store = TestBed.inject(MockStore);
     fixture.detectChanges();
+    jest.spyOn(store, 'dispatch');
+    jest.spyOn(store, 'select');
   });
 
   it('should create', () => {
@@ -33,12 +37,19 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should toggle isPanelSystem and showAddFittingBtn on onValueChanged', () => {
+    const categoryList: TabDescription[] = [{
+      tabName: '',
+      tabType: '',
+      isCustomContent: ''
+    }];
     component.isPanelSystem = true;
     component.showAddFittingBtn = false;
     component.onValueChanged({ value: 'test' });
     expect(component.isPanelSystem).toBe(false);
     expect(component.showAddFittingBtn).toBe(true);
     expect(component.system).toBe('test');
+    expect(store.dispatch).toHaveBeenCalledWith(getCategoryListAction({ systemName: "test" }));
+    expect(store.select).toHaveBeenCalledWith(selectCategories);
   });
 
   it('should dispatch create system action when Create System is selected', () => {

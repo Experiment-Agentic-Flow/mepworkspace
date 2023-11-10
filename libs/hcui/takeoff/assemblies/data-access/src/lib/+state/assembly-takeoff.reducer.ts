@@ -37,6 +37,8 @@ export const assemblyTakeoffReducer = createReducer(
   })),
   on(AssemblyAction.assemblyLoaded, (state, action) => ({
     ...state,
+    assemblyCount: action.assembly.count,
+    assemblyLength: action.assembly.length,
     assemblyType: action.assembly.assemblyType,
     assemblyItems: action.assembly.items.map((item) => {
       return {
