@@ -164,7 +164,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       //temporary fix - the viewer needs to be appended before the grid can be fit to the view
       setTimeout(() => {
         this.assetManager.fitGridToView();
-      }, 100);
+      }, 1);
     }
   }
 
