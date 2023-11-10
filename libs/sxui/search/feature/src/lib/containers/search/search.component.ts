@@ -79,7 +79,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.selectedBomLines = selected.data.map(this.mapModel);
 
       if (this.searchOpenedFromBomPage) {
-        this.projectFacade.selectedBom$.subscribe((bom) => {
+        this.projectFacade.selectedBom$.pipe(take(1)).subscribe((bom) => {
           this.addNewBomLines(bom.id, this.selectedBomLines);
         });
       } else {
