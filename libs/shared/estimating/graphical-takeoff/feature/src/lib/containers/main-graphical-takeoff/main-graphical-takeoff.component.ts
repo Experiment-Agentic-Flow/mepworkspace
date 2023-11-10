@@ -24,6 +24,7 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
+  DescriptionByTakeoffIds,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
@@ -227,12 +228,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
+  @Input() resetAnnotationDescriptionSubject: Subject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() isCanvasToolbarDisabled: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
   @Input() disableGraphicalTakeoff = false;
 
   public isDeleteTakeoffDialogVisible = false;
+  public selectedTakeoffId: string;
   public takeoffIdToDelete: string = null;
   public takeoffIdsToDelete: string[] = [];
   public annotationGroupIdToDelete: string = null;
@@ -369,8 +372,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((takeoffId) => takeoffId != null)
       )
       .subscribe((takeoffId) => {
+        this.selectedTakeoffId = takeoffId;
         this.selectAnnotationsByTakeoffId(takeoffId);
       });
+
+    this.resetAnnotationDescriptionSubject?.pipe(
+      takeUntil(this.unsubscribe),
+      filter((description) => !!description)
+    )
+    .subscribe((description) => {
+      const payload: DescriptionByTakeoffIds = {
+        takeoffIds: [this.selectedTakeoffId],
+        description,
+      };
+      this.annotationsFacade.updateDescriptionsByTakeoffIds([payload]);
+    });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
     this.prepareAutoRenameCancelled();
