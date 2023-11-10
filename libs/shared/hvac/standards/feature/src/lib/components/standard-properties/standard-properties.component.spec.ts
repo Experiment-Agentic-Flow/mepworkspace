@@ -39,16 +39,18 @@ describe('StandardPropertiesComponent', () => {
         ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       }).compileComponents();
-
-      fixture = TestBed.createComponent(StandardPropertiesComponent);
-      component = fixture.componentInstance;
-      component.standard = {
-        id: 'standardId',
-        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
-      } as UiStandard;
-      fixture.detectChanges();
     })
   );
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(StandardPropertiesComponent);
+    component = fixture.componentInstance;
+    component.standard = {
+      id: 'standardId',
+      pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
+    } as UiStandard;
+    fixture.detectChanges();
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

@@ -1,5 +1,17 @@
 import { Component } from '@angular/core';
 
+enum TextColor {
+  Completed = "#FFFFFF",
+  Failed = "#FFFFFF",
+  CompletedWarning = "#252A2E"
+}
+
+enum BackgroundColor {
+  Completed = "#006638",
+  Failed = "#DA212C",
+  CompletedWarning = "#FBAD26"
+}
+
 @Component({
   selector: 'mep-price-file-processing-status-cell-template',
   template: `
@@ -8,22 +20,41 @@ import { Component } from '@angular/core';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <mep-chip
-        *ngIf="cell.data.status"
-        [text]="cell.data.status"
-        [ngClass]="getStatusColorClass(cell.data.status, cell.data.processedPercentage)"
+      <mep-chip class="cell-container" *ngIf="cell.data.status"
+        id="priceFileProcessingStatus"
+        text="{{ cell.data.status }}"
+        [color]="getTextColor(cell.data.status, cell.data.processedPercentage)"
+        [backgroundColor]="getBackgroundColor(cell.data.status, cell.data.processedPercentage)"
         [showClearButton]="false"
       ></mep-chip>
     </div>
   `,
+  styles: [
+    `
+      .cell-container {
+        padding: 12px 0px
+      }
+    `,
+  ],
 })
 export class PriceFileProcessingStatusCellTemplateComponent {
-  constructor() { }
-  getStatusColorClass(value: string, processedPercentage: number) {
-    if (processedPercentage > 0 && processedPercentage < 100) {
-      return 'price-file-processing-warning';
-    } else {
-      return 'price-file-processing-' + value.replace(/\s/g, '').toLocaleLowerCase();
-    }
-  }
+  public getTextColor = (cellValue: string, processedPercentage: number) => {
+    return (processedPercentage > 0 && processedPercentage < 100) ? 
+    this.getEnumValue(TextColor, cellValue + "Warning") :
+    this.getEnumValue(TextColor, cellValue)
+    
+  };
+
+  public getBackgroundColor = (cellValue: string, processedPercentage: number) => {
+    return (processedPercentage > 0 && processedPercentage < 100) ?
+    this.getEnumValue(BackgroundColor, cellValue + "Warning") :
+    this.getEnumValue(BackgroundColor, cellValue)
+  };
+
+  private getEnumValue<T>(enumObject: T, cellValue: string) {
+    const keys = Object.keys(enumObject);
+    const key = keys.find((key: string) => key.toLowerCase() === cellValue.replace(/\s/g, '').toLowerCase());
+
+    return key ? enumObject[key] : '';
+  };
 }

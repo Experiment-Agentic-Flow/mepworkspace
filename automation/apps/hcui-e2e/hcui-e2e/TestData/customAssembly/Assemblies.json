@@ -2,7 +2,7 @@
   //Count Assembly
   {
     "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
-    "MeasureType": "",
+    "MeasureType": "Count Based",
     "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
     "Source": "Trimble Assemblies",
     "WorkBreakdown": "WBS",
@@ -37,6 +37,15 @@
     "AssemblyDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
     "MeasureType": "",
     "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "Source": "Trimble Assemblies",
+    "WorkBreakdown": "WBS"
+  },
+
+  //LnC Assembly
+  {
+    "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "MeasureType": "",
+    "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
     "Source": "Trimble Assemblies",
     "WorkBreakdown": "WBS"
   }

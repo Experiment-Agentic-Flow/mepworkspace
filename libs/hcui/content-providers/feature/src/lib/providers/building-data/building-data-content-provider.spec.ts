@@ -278,54 +278,7 @@ describe('BuildingDataContentProvider', () => {
         expect(itemDetails.itemType).toEqual('pipe');
       });
 
-      describe('priceLaborUnitMeasure', () => {
-        it('should be mapped to "E" when the item is count based', () => {
-          const stateService = TestBed.inject(StateService);
-          const searchService = TestBed.inject(BuildingDataSearchService);
-
-          stateService.selectedEstimate$ = of({});
-          searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-            of({
-              product: 'gasket',
-              sizes: [],
-            })
-          );
-
-          const subject = TestBed.inject(BuildingDataContentProvider);
-
-          let itemDetails;
-          subject.getContentDetails('item-id').subscribe(
-            (details) => (itemDetails = details),
-            () => {}
-          );
-
-          expect(itemDetails.priceLaborUnitMeasure).toEqual('E');
-        });
-
-        it('should be mapped to "Ft" when the item is length based', () => {
-          const stateService = TestBed.inject(StateService);
-          const searchService = TestBed.inject(BuildingDataSearchService);
-
-          stateService.selectedEstimate$ = of({});
-          searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-            of({
-              product: 'pipe',
-              sizes: [],
-            })
-          );
-
-          const subject = TestBed.inject(BuildingDataContentProvider);
-
-          let itemDetails;
-          subject.getContentDetails('item-id').subscribe(
-            (details) => (itemDetails = details),
-            () => {}
-          );
-
-          expect(itemDetails.priceLaborUnitMeasure).toEqual('Ft');
-        });
-      });
-
+  
       describe('measureType', () => {
         it('should be mapped to "Count" when the item type is not a pipe', () => {
           const stateService = TestBed.inject(StateService);

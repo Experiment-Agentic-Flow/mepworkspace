@@ -41,7 +41,7 @@ describe('SelectSystemComponent', () => {
   it('should set systemDef$ observable on init', () => {
     jest.spyOn(store, 'select').mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
     component.ngOnInit();
-    component.systemDef$.subscribe((systems) => {
+    component.systemInfo$.subscribe((systems) => {
       expect(systems.length).toBe(2);
       expect(systems[0].name).toBe('System 1');
       expect(systems[1].name).toBe('System 2');
@@ -49,6 +49,8 @@ describe('SelectSystemComponent', () => {
   });
 
   it('should set default values for component properties', () => {
+    jest.spyOn(store, 'select').mockReturnValue(of(false));
+    component.ngOnInit();
     expect(component.disabled).toBe(false);
     expect(component.key).toBe('name');
     expect(component.showClearButton).toBe(true);
@@ -62,6 +64,12 @@ describe('SelectSystemComponent', () => {
     const spy = jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged('test');
     expect(spy).toHaveBeenCalledWith('test');
+  });
+
+  it('should unsubscribe from isManageMode$ when component is destroyed', () => {
+    const spy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
+    component.ngOnDestroy();
+    expect(spy).toHaveBeenCalled();
   });
 
 });

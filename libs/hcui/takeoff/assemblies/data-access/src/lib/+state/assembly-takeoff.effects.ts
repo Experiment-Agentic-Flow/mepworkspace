@@ -80,6 +80,7 @@ export class AssemblyTakeoffEffects {
         CoreTakeoffAction.detailsLoaded({
           count: action.assembly.count,
           length: action.assembly.length,
+          isLinked: !!action.assembly.annotationGroupId,
           details: {
             catalog: action.assembly.catalog,
             description: action.assembly.description,
@@ -134,6 +135,22 @@ export class AssemblyTakeoffEffects {
         
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
+    )
+  );
+
+  pricingAndLabourDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
+      map((action) =>
+        CoreTakeoffAction.priceAndLaborCalculated({           
+          price: action.assembly.unitPrice,           
+          priceQuantity: action.assembly.priceQuantity,           
+          priceTotal: action.assembly.priceTotal,           
+          labor: action.assembly.labor,           
+          laborQuantity: action.assembly.laborQuantity,           
+          laborTotal: action.assembly.laborTotal
+        })
+      )
     )
   );
 
