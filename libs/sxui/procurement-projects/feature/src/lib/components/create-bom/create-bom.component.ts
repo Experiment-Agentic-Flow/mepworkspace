@@ -1,11 +1,11 @@
 import { DialogRef } from '@ngneat/dialog';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { take, takeUntil } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomConstants } from '../../assets/constants/create-bom-constants';
-import { Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -73,7 +73,8 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     private dialogRef: DialogRef,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private router: Router
+    private router: Router,
+    private signalRService: CreateBomSignalRReceiverService
     ) {
    }
 
@@ -105,6 +106,8 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     this.projectsFacade.selectedProject$.subscribe((project) =>
       this.assignToProjectControl.setValue(project.name)
     );
+
+    this.handleCreateBomSignalREvents();
   }
 
   setupBomForm(){
@@ -153,6 +156,42 @@ export class CreateBomComponent implements OnInit, OnDestroy {
 
   onCancelClick(): void {
     this.dialogRef.close();
+  }
+
+  private handleCreateBomSignalREvents(): void {
+    combineLatest([this.signalRService.createBomSuccess$, this.signalRService.bomResultReceived$])
+     .pipe(takeUntil(this.unsubscribe$)).subscribe(([bomId, bomResultReceived]) => {
+      if (bomId && bomResultReceived === true) {
+        this.signalRService.createBomRequest.next(undefined);
+        this.showSpinner = false;
+
+        this.closeDialog();
+        this.toastService.success(
+          `${this.translocoService.translate('procurementProjects.createBomDialog.uploadComplete')}`
+        );
+        this.navigateToBOM(bomId);
+      }
+    });
+
+    combineLatest([this.signalRService.createBomFailed$, this.signalRService.bomResultReceived$])
+      .pipe(takeUntil(this.unsubscribe$)).subscribe(([reason, bomResultReceived]) => {
+       if (reason && bomResultReceived === true) {
+        this.signalRService.createBomRequest.next(undefined);
+        this.showSpinner = false;
+
+          this.toastService.error(
+            `${this.translocoService.translate('procurementProjects.createBomDialog.processError')}`
+          );
+        }
+    });
+  }
+
+  private closeDialog() {
+    this.dialogRef?.close();
+  }
+
+  private navigateToBOM(id: string) {
+    this.router.navigate([`/bom/${id}`]);
   }
 
   ngOnDestroy(): void {

@@ -8,15 +8,16 @@ import { filter } from 'rxjs/operators';
 export class CreateBomSignalRReceiverService {
   private hubConnection: HubConnection;
   private subscriptionId: string;
+
   public createBomSuccessSubject = new BehaviorSubject<string>(undefined);
   public createBomFailedSubject = new BehaviorSubject<string>(undefined);
   public createBomRequest = new BehaviorSubject<string>(undefined);
-  public bomResultReceivingSubject = new BehaviorSubject<boolean>(false);
+  public bomResultReceivedSubject = new BehaviorSubject<boolean>(false);
 
   public createBomSuccess$ = this.createBomSuccessSubject.asObservable();
   public createBomFailed$ = this.createBomFailedSubject.asObservable();
   public createBomRequest$ = this.createBomRequest.asObservable();
-  public bomResultReceiving$ = this.bomResultReceivingSubject.asObservable();
+  public bomResultReceived$ = this.bomResultReceivedSubject.asObservable();
 
   constructor(
     private createBomSignalRService: CreateBomSignalrBuilderService
@@ -36,25 +37,25 @@ export class CreateBomSignalRReceiverService {
 
   private createHubConnection(mySubscriptionId: string) {
     this.subscriptionId = mySubscriptionId;
-    this.bomResultReceivingSubject.next(true);
+
     this.hubConnection = this.createBomSignalRService.createHubConnection(mySubscriptionId);
     this.hubConnection
       .start()
       .then(() => {
         this.hubConnection.on('BomDefinitionCompleted', bomId => {
           this.createBomSuccessSubject.next(bomId);
-          this.bomResultReceivingSubject.next(false);
+          this.bomResultReceivedSubject.next(true);
         });
         this.hubConnection.on('BomDefinitionFailed', reason => {
           this.createBomFailedSubject.next(reason);
-          this.bomResultReceivingSubject.next(false);
+          this.bomResultReceivedSubject.next(true);
         });
       })
       .catch((e) => {
         console.log(e)
         this.createBomSuccessSubject.next(undefined);
         this.createBomFailedSubject.next(undefined);
-        this.bomResultReceivingSubject.next(false);
+        this.bomResultReceivedSubject.next(true);
     });
   }
 
@@ -64,7 +65,7 @@ export class CreateBomSignalRReceiverService {
       this.hubConnection.stop();
       this.createBomSuccessSubject.next(undefined);
       this.createBomFailedSubject.next(undefined);
-      this.bomResultReceivingSubject.next(undefined);
+      this.bomResultReceivedSubject.next(undefined);
     }
   }
 }
