@@ -238,11 +238,20 @@ export class AutomaticFittingsEffects {
           action.lineSegments.firstLine,
           action.lineSegments.secondLine
         );
-        const partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(
-          bendAngle,
-          action.groupInformation.id,
-          action.connectorId
-        );
+
+        let partialLineItemFittingSolution: Partial<EstimateLineItem>;
+
+        if (bendAngle === 0) {
+          return AutomaticFittingsActions.generateNoSolutionSuccess({
+            message: null
+          });
+        }
+
+        partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(
+            bendAngle,
+            action.groupInformation.id,
+            action.connectorId
+          );
 
         return AutomaticFittingsActions.generateCustomSolutionSuccess({
           partialLineItemFittingSolution: partialLineItemFittingSolution,
