@@ -99,6 +99,37 @@ describe('BomBreadcrumbsService', () => {
     });
   });
 
+  describe('searchBreadCrumbs$', () => {
+    let emits: any[];
+
+    beforeEach(() => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject').and.callFake((key) => {
+        if (key === 'procurementProjects.search') {
+          return 'Search';
+        }
+
+        return '' as any;
+      });
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      projectsFacade.bom$ = new BehaviorSubject({
+        id: 'bom-id-1',
+        name: 'bom-name-1',
+      } as BomModel).asObservable();
+
+      const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
+      bomBreadcrumbsService.searchBreadCrumbs$.subscribe((breadcrumbs) => (emits = breadcrumbs));
+    });
+
+    it('should include search link in the breadcrumb', () => {
+      expect(emits[0]).toEqual({ id: 'search', name: 'Search', path: '/search' });
+    });
+
+    it('should include bom name link in the breadcrumb', () => {
+      expect(emits[1]).toEqual({ id: 'bomName', name: 'bom-name-1' });
+    });
+  });
+
   describe('myQuotesAndOrdersBreadCrumbs$', () => {
     let emits;
     beforeEach(() => {
