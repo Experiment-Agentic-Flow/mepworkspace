@@ -467,6 +467,7 @@ namespace hcui_e2e.Helpers.Content
         _wbsHelper.SetWBSTag(content.WorkBreakdown);
       }
     }
+
     public void DrilldownForTradeService()
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
@@ -485,6 +486,5 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
-
   }
 }

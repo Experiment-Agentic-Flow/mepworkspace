@@ -2,21 +2,27 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { QuantityPopupComponent } from './quantity-popup.component';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 
 describe('QuantityPopupComponent', () => {
   let component: QuantityPopupComponent;
   let fixture: ComponentFixture<QuantityPopupComponent>;
+  let stateService: StateService;
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(async () => {
+    stateService = MockService(StateService);
+    stateService.selectedDrawing$ = of(<any>{ scale: { drawingUoM: { abbreviation: 'mm' } } });
     await TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule, TranslocoTestingModule, MockModule(DxPopupModule)],
       declarations: [QuantityPopupComponent],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: StateService, useValue: stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -33,6 +39,13 @@ describe('QuantityPopupComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('annotationLengthUom$ should emit abbreviation from selectedDrawingScale ', (done) => {
+    component.annotationLengthUom$.subscribe((abbreviation) => {
+      expect(abbreviation).toBe('mm');
+      done();
+    });
   });
 
   describe('ngOnChanges()', () => {

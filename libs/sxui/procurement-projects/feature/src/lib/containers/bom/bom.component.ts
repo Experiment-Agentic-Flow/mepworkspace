@@ -8,6 +8,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { BomBreadcrumbsService } from '../../services/bom-breadcrumbs.service';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { Url } from '../../assets/constants/create-bom-constants';
 
 @Component({
   templateUrl: './bom.component.html',
@@ -63,13 +64,21 @@ export class BomComponent implements OnInit, OnDestroy {
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
     switch(previousRoute.route) {
-      case '/orders/myquotesandorders':
+      case Url.myQuotesAndOrders:
         this.projectsFacade.selectedBom$ = this.projectsFacade.bom$;
         this.breadCrumbs$ = this.bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$;
         break;
 
-      case '/orders/quoteandorderlist':
+      case Url.orderList:
         this.breadCrumbs$ = this.bomBreadcrumbsService.orderListBreadCrumbs$;
+        break;
+
+      case Url.myBoms:
+        this.breadCrumbs$ = this.bomBreadcrumbsService.myBomsBreadCrumbs$;
+        break;
+
+      case Url.search:
+        this.breadCrumbs$ = this.bomBreadcrumbsService.searchBreadCrumbs$;
         break;
 
       default:

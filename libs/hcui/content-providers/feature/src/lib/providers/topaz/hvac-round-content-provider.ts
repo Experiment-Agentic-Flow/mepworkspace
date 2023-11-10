@@ -69,7 +69,6 @@ export class DiscoveryHvacRoundProvider implements ContentProvider {
           itemType: discoveryItem.itemType,
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
-          priceLaborUnitMeasure: '',
           catalog: Catalog.Topaz,
         };
         return item;
