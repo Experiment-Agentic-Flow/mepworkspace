@@ -302,7 +302,7 @@ describe('ShopDcsService', () => {
 
       ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'POST');
 
-      expect(emissions[0]).toEqual([mockedResult.projectStandardId]);
+      expect(emissions[0]).toEqual([{ id: mockedResult.projectStandardId, name: "Dummy standard" }]);
     }))
 
     it('should create a new project standard and one failed', fakeAsync(() => {
@@ -322,7 +322,7 @@ describe('ShopDcsService', () => {
       const error = new ProgressEvent('ERROR');
       request[1].error(error, { status: 404, statusText: 'Not found' });
 
-      expect(emissions[0]).toEqual([mockedResult.projectStandardId, null]);
+      expect(emissions[0]).toEqual([{ id: mockedResult.projectStandardId, name: "Dummy standard" }, null]);
     }))
 
     it('should create a new project standard - empty shopStandards', fakeAsync(() => {
@@ -386,7 +386,7 @@ describe('ShopDcsService', () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const requestRoute = `/dimensions/${dimensionId}`;
-      const mockedResult : Dimension = { id: dimensionId, longSideDimension: 1, gaugeLabel: 1, shape: Shape.Rectangular };
+      const mockedResult: Dimension = { id: dimensionId, longSideDimension: 1, gaugeLabel: 1, shape: Shape.Rectangular };
 
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
 

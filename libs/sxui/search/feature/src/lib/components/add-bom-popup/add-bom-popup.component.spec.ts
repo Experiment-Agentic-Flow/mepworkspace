@@ -161,6 +161,7 @@ describe('AddBomPopupComponent', () => {
       component.bomId = mockedBom.id;
       component.ngOnInit();
 
+      component.submitForm();
       tick();
 
       expect(bomSelectedSpy).toHaveBeenCalled();

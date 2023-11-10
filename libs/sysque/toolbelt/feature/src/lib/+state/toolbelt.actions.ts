@@ -1,7 +1,9 @@
 import { createAction, props } from '@ngrx/store';
 import { ToolbeltActionsNames } from './toolbelt-actions-names';
-import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
+import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
+import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info' //'../../../data-access/src/lib/domain/system-info';
 import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -10,14 +12,14 @@ export const InitializeToolbeltAccordionGroupsSuccess = createAction(
   props<{ accordionGroups: ToolGroup[] }>()
 );
 
-export const InitializeSystemDef = createAction(ToolbeltActionsNames.InitializeSystemDef());
+export const InitializeSystemInfo = createAction(ToolbeltActionsNames.InitializeSystemInfo());
 
-export const InitializeSystemDefSuccess = createAction(
-  ToolbeltActionsNames.InitializeSystemDefSuccess(),
-  props<{ systemDef: SystemDef[] }>()
+export const InitializeSystemInfoSuccess = createAction(
+  ToolbeltActionsNames.InitializeSystemInfoSuccess(),
+  props<{ systemInfo: SystemInfo[] }>()
 );
 
-export const InitializeHangerSpecifications = createAction(ToolbeltActionsNames.InitializeSystemDef());
+export const InitializeHangerSpecifications = createAction(ToolbeltActionsNames.InitializeSystemInfo());
 
 export const InitializeHangerSpecificationsSuccess = createAction(
   ToolbeltActionsNames.InitializeHangerSpecificationsSuccess(),
@@ -63,3 +65,12 @@ export const sendClosePopupActionSuccess = createAction(
   props<{ response: string }>()
 );
 
+export const getCategoryListAction = createAction(
+  ToolbeltActionsNames.getCategoryListAction(),
+  props<{ systemName: string }>()
+);
+
+export const getCategoryListActionSuccess = createAction(
+  ToolbeltActionsNames.getCategoryListActionSuccess(),
+  props<{ categoryList: TabDescription[] }>()
+);

@@ -194,7 +194,8 @@ export class AnnotationSerializer {
       const groupClone = cloneDeep(existingGroup);
       annotationGroup = {
         ...groupClone,
-        ...partialGroup,};
+        ...partialGroup,
+      };
     } else {
       annotationGroup = {
         ...partialGroup,
