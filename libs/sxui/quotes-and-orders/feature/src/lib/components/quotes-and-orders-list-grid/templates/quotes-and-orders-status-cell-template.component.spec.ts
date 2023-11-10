@@ -1,61 +1,50 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { QuotesAndOrdersStatusCellTemplateComponent } from './quotes-and-orders-status-cell-template.component';
-import { Directive, Input } from '@angular/core';
 
 describe('QuotesAndOrdersStatusCellTemplateComponent', () => {
   let component: QuotesAndOrdersStatusCellTemplateComponent;
   let fixture: ComponentFixture<QuotesAndOrdersStatusCellTemplateComponent>;
 
-  @Directive({
-    selector: '[dxTemplate]',
-  })
-  class DxTemplateStubDirective {
-    @Input() dxTemplateOf: any;
-  }
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [QuotesAndOrdersStatusCellTemplateComponent],
+      }).compileComponents();
+      fixture = TestBed.createComponent(QuotesAndOrdersStatusCellTemplateComponent);
+      component = fixture.componentInstance;
+    })
+  );
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [QuotesAndOrdersStatusCellTemplateComponent, DxTemplateStubDirective],
-    }).compileComponents();
+  describe('getBackgroundColor', () => {
+    const cases = [
+      {
+        status: "Approved",
+        expectedBackgroundColor: '#006638',
+      },
+      {
+        status: "Canceled",
+        expectedBackgroundColor: '#DA212C',
+      },
+      {
+        status: "Declined",
+        expectedBackgroundColor: '#DA212C',
+      },
+      {
+        status: "Pending",
+        expectedBackgroundColor: '#0063A3',
+      },
+      {
+        status: "statusTest",
+        expectedBackgroundColor: ''
+      }
+    ];
 
-    fixture = TestBed.createComponent(QuotesAndOrdersStatusCellTemplateComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    cases.forEach((testData) => {
+      it(`should display the correct background color for status ${testData.status}`, () => {
+        const result = component.getBackgroundColor(testData.status);
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  const columnMockData = [
-    {
-      value: 'Approved',
-      expectedClass: 'quotes-orders-approved',
-    },
-    {
-      value: 'Pending',
-      expectedClass: 'quotes-orders-pending',
-    },
-    {
-      value: 'Canceled',
-      expectedClass: 'quotes-orders-canceled',
-    },
-    {
-      value: 'Declined',
-      expectedClass: 'quotes-orders-declined',
-    }
-  ];
-
-  describe('getStatusColorClass', () => {
-    columnMockData.forEach((testData) => {
-      it(`should get the class for value : ${testData.value}`, () => {
-        const fixture = TestBed.createComponent(QuotesAndOrdersStatusCellTemplateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'getStatusColorClass').and.callThrough();
-        const result = component.getStatusColorClass(testData.value);
-        expect(result).toEqual(testData.expectedClass);
+        expect(result).toEqual(testData.expectedBackgroundColor);
       });
     });
   });
-
 });
