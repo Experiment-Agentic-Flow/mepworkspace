@@ -126,6 +126,14 @@ describe('AutomaticFittings Actions', () => {
     ).toBe('[Automatic Fittings] Generate Custom Solution Success');
   });
 
+  it('should return generateNoSolution action', () => {
+    expect(
+      AutomaticFittingsActions.generateNoSolution({
+        message: null,
+      }).type
+    ).toBe('[Automatic Fittings] Generate With No Solution');
+  });
+
   it('should return noSolutionForUncountedElements action', () => {
     expect(AutomaticFittingsActions.noSolutionForUncountedElements().type).toBe(
       '[Automatic Fittings] No Solution For Uncounted Elements'

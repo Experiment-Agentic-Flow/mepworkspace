@@ -242,7 +242,7 @@ export class AutomaticFittingsEffects {
         let partialLineItemFittingSolution: Partial<EstimateLineItem>;
 
         if (bendAngle === 0) {
-          return AutomaticFittingsActions.generateNoSolutionSuccess({
+          return AutomaticFittingsActions.generateNoSolution({
             message: null
           });
         }
