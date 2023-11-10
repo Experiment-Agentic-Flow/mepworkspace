@@ -54,6 +54,17 @@ export class ContentListManagementService {
     return this.httpClient.delete<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`);
   }
 
+  moveList(listId: string, newParentId: string): Observable<boolean> {
+    const body = [
+      { op: 'replace', path: '/parentId', value: newParentId },
+    ]
+
+    return this.httpClient.patch<boolean>(
+      `${this.listManagementConfig.listManagementURI}/contentlist/${listId}`,
+      body
+    );
+  }
+
   loadItems(contentListId: string): Observable<ContentListItem[]> {
     return of([] as ContentListItem[]);
   }

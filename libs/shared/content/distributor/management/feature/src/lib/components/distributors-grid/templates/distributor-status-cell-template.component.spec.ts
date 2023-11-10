@@ -61,23 +61,23 @@ describe('DistributorStatusCellTemplateComponent', () => {
     const cases = [
       {
         status: DistributorStatus.Approved,
-        expectedBackgroundColor: '#76A030',
+        expectedBackgroundColor: '#1e8a44',
       },
       {
         status: DistributorStatus.Rejected,
-        expectedBackgroundColor: '#C81922',
+        expectedBackgroundColor: '#da212c',
       },
       {
         status: DistributorStatus.Submitted,
-        expectedBackgroundColor: '#FFBE00',
+        expectedBackgroundColor: '#fbad26',
       },
       {
         status: DistributorStatus.Available,
-        expectedBackgroundColor: '#E2E2E7',
+        expectedBackgroundColor: '#cbcdd6',
       },
       {
         status: DistributorStatus.Failed,
-        expectedBackgroundColor: '#C81922',
+        expectedBackgroundColor: '#da212c',
       },
     ];
 
@@ -97,23 +97,23 @@ describe('DistributorStatusCellTemplateComponent', () => {
     const cases = [
       {
         status: DistributorStatus.Approved,
-        expectedColor: 'white',
+        expectedColor: '#ffffff',
       },
       {
         status: DistributorStatus.Rejected,
-        expectedColor: 'white',
+        expectedColor: '#ffffff',
       },
       {
         status: DistributorStatus.Submitted,
-        expectedColor: 'black',
+        expectedColor: '#252a2e',
       },
       {
         status: DistributorStatus.Available,
-        expectedColor: 'black',
+        expectedColor: '#252a2e',
       },
       {
         status: DistributorStatus.Failed,
-        expectedColor: 'white',
+        expectedColor: '#ffffff',
       }
     ];
 

@@ -5,5 +5,15 @@
   "prefix": "hcworkspace",
   "tags": ["scope:electricaldomain", "type:model"],
   "projectType": "library",
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/load/model/src/test.ts",
+        "tsConfig": "libs/electricaldomain/load/model/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/load/model/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-load-model"]
+    }
+  }
 }
