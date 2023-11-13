@@ -3,7 +3,7 @@ import { AddBomPopupComponent } from './add-bom-popup.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder } from '@angular/forms';
 import { of } from 'rxjs';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel } from '@hcworkspace/sxui/search/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
