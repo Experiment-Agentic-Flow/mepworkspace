@@ -66,7 +66,7 @@ export class OrchestrationEffects {
   navigateToDrawings$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateActions.createEstimateSuccess),
+        ofType(EstimateActions.createEstimateSuccess, HcuiEstimateActions.duplicateEstimateSuccess),
         tap(() => {
           this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         })
@@ -175,7 +175,7 @@ export class OrchestrationEffects {
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
+      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess, HcuiEstimateActions.duplicateEstimateSuccess),
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
