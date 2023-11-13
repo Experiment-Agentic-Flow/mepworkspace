@@ -240,9 +240,7 @@ export class AutomaticFittingsEffects {
         );
 
         if (bendAngle === 0) {
-          return AutomaticFittingsActions.generateNoSolution({
-            message: null
-          });
+          return AutomaticFittingsActions.skipZeroDegreesBendSolution();
         }
 
         const partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(

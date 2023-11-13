@@ -721,7 +721,7 @@ describe('AutomaticFittingsEffects', () => {
       expect(getLineItemPartialSolutionSpy).toHaveBeenCalledOnceWith(45, groupInformation.id, connectorId);
     });
 
-    it('should dispatch generateNoSolution when the line item bend with 0 degree was generated', () => {
+    it('should dispatch skipZeroDegreesBendSolution when the line item bend with 0 degree was generated', () => {
       const connectorId = '112';
       const groupInformation = { id: '33', description: 'desc_test' };
 
@@ -744,9 +744,7 @@ describe('AutomaticFittingsEffects', () => {
       const effects = TestBed.inject(AutomaticFittingsEffects);
       expect(effects.generateCustomSolution$).toBeObservable(
         hot('(a)', {
-          a: AutomaticFittingsActions.generateNoSolution({
-            message: null,
-          }),
+          a: AutomaticFittingsActions.skipZeroDegreesBendSolution(),
         })
       );
       expect(getBendAngleSpy).toHaveBeenCalledOnceWith(lineSegments.firstLine, lineSegments.secondLine);
