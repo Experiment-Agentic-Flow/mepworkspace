@@ -24,14 +24,14 @@ import {
   CreateShopResponse,
   ProjectStandardResponse,
   UpdateGaugeRequest,
-} from '@hcworkspace/shared/hvac/standards/model';
+} from './../../../../model/src/index';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MepToastService } from './../../../../../../user-interface/mep-toast/src/index'
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Guid } from 'guid-typescript';
@@ -40,7 +40,7 @@ import { HvacStandardsFacade } from './hvac-standards.facade';
 @Component({ template: '' })
 class FakeComponent { }
 
-describe('HvacStandardsEffects', () => {
+fdescribe('HvacStandardsEffects', () => {
   let actions$;
 
   beforeEach(() => {
@@ -131,7 +131,7 @@ describe('HvacStandardsEffects', () => {
         actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: testCase.request }) });
 
         const shopDcsService = TestBed.inject(ShopDcsService);
-        const serviceSpy = spyOn(shopDcsService, 'createStandard').and.returnValue(of(standardId));
+        const serviceSpy = jest.spyOn(shopDcsService, 'createStandard').mockReturnValue(of(standardId));
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -145,12 +145,12 @@ describe('HvacStandardsEffects', () => {
 
     it('should return createStandardFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: createStandardRequest }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createStandard').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'createStandard').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.standards.createStandardError', error: 'error!' };
 
@@ -174,7 +174,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editMaterial({ payload: { materialId, request } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editMaterial').and.returnValue(of(material));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editMaterial').mockReturnValue(of(material));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -188,12 +188,12 @@ describe('HvacStandardsEffects', () => {
 
     it('should return editMaterialFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.editMaterial({ payload: { materialId, request } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editMaterial').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editMaterial').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.materials.editMaterialError', error: 'error!' };
 
@@ -222,7 +222,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editDimension({ payload: { dimensionId, request } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editDimension').and.returnValue(of(dimension));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editDimension').mockReturnValue(of(dimension));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -236,12 +236,12 @@ describe('HvacStandardsEffects', () => {
 
     it('should return editDimensionFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.editDimension({ payload: { dimensionId, request } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editDimension').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editDimension').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.dimensions.editDimensionError', error: 'error!' };
 
@@ -270,7 +270,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editGauge({ payload: { gaugeId, request } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editGauge').and.returnValue(of(gauge));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editGauge').mockReturnValue(of(gauge));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -284,12 +284,12 @@ describe('HvacStandardsEffects', () => {
 
     it('should return editGaugeFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.editGauge({ payload: { gaugeId, request } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editGauge').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editGauge').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.materials.editGaugeError', error: 'error!' };
 
@@ -312,7 +312,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createPressureClass({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createPressureClass').and.returnValue(of(pressureClass.id));
+      const serviceSpy = jest.spyOn(shopDcsService, 'createPressureClass').mockReturnValue(of(pressureClass.id));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -326,12 +326,12 @@ describe('HvacStandardsEffects', () => {
 
     it('should return createPressureClassFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.createPressureClass({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createPressureClass').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'createPressureClass').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = {
         message: 'en.en.hvacStandards.standards.pressureClass.createPressureClassError',
@@ -367,7 +367,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, updateStandardModel } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editStandard').and.returnValue(of(standard));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editStandard').mockReturnValue(of(standard));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -381,12 +381,12 @@ describe('HvacStandardsEffects', () => {
 
     it('should return editStandardFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, updateStandardModel } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editStandard').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editStandard').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.standards.editStandardError', error: 'error!' };
 
@@ -413,7 +413,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopRequest }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllShops').and.returnValue(of(shops));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllShops').mockReturnValue(of(shops));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -431,7 +431,7 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
 
-      const serviceSpy = spyOn(shopDcsService, 'getAllShops').and.returnValue(of(shops));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllShops').mockReturnValue(of(shops));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -445,15 +445,15 @@ describe('HvacStandardsEffects', () => {
 
     it('should redirect to /apiError when an error occurs on getShops', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
       const shopRequest: CreateShopRequest = { name: 'DummyShopName', currency: "DummyCurrency" };
 
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopRequest }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllShops').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllShops').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.shops.getShopsError', error: 'error!' };
 
@@ -476,7 +476,7 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       let createShopResponse: CreateShopResponse = { shopId: 'dummyShopId' }
-      const serviceSpy = spyOn(shopDcsService, 'createShop').and.returnValue(of(createShopResponse));
+      const serviceSpy = jest.spyOn(shopDcsService, 'createShop').mockReturnValue(of(createShopResponse));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -490,14 +490,14 @@ describe('HvacStandardsEffects', () => {
 
     it('should redirect to /apiError when an error occurs on createShop', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "DummyCurrency" } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createShop').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'createShop').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.shops.createShopError', error: 'error!' };
 
@@ -524,7 +524,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadMaterials({ shopId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllMaterials').and.returnValue(of(materials));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllMaterials').mockReturnValue(of(materials));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -536,14 +536,14 @@ describe('HvacStandardsEffects', () => {
 
     it('should redirect to /apiError when an error occurs on getAllMaterials', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadMaterials({ shopId: 'shopId' }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllMaterials').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllMaterials').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.materials.loadMaterialsError', error: 'error!' };
 
@@ -571,7 +571,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadDimensions({ pressureClassId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllDimensions').and.returnValue(of(dimensions));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllDimensions').mockReturnValue(of(dimensions));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -583,14 +583,14 @@ describe('HvacStandardsEffects', () => {
 
     it('should redirect to /apiError when an error occurs on getAllDimensions', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadDimensions({ pressureClassId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllDimensions').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllDimensions').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.dimensions.loadDimensionsError', error: 'error!' };
 
@@ -636,8 +636,8 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId, projectId: projectId } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
-      const guidSpy = spyOn(Guid, 'create').and.returnValue(Guid.createEmpty());
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllShopStandards').mockReturnValue(of(shopStandards));
+      const guidSpy = jest.spyOn(Guid, 'create').mockReturnValue(Guid.createEmpty());
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -650,14 +650,14 @@ describe('HvacStandardsEffects', () => {
 
     it('should redirect to /apiError when an error occurs on getAllShopStandards', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy =jest. spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId: 'shopId', projectId: null } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllShopStandards').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
 
@@ -703,8 +703,8 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId, projectId: projectId } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllProjectStandards').and.returnValue(of(projectStandards));
-      const guidSpy = spyOn(Guid, 'create').and.returnValue(Guid.createEmpty());
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllProjectStandards').mockReturnValue(of(projectStandards));
+      const guidSpy = jest.spyOn(Guid, 'create').mockReturnValue(Guid.createEmpty());
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -717,14 +717,14 @@ describe('HvacStandardsEffects', () => {
 
     it('should redirect to /apiError when an error occurs on getAllProjectStandards', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId: 'shopId', projectId: 'projectId' } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllProjectStandards').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllProjectStandards').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
 
@@ -815,11 +815,11 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSuccessSpy = spyOn(toastServiceStub, 'success');
-      const toastErrorSpy = spyOn(toastServiceStub, 'error');
-      const toastWarningSpy = spyOn(toastServiceStub, 'warning');
-      const guidSpy = spyOn(Guid, 'create').and.returnValue(Guid.createEmpty());
-      const serviceSpyImportStandards = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of(testCase.shopStandardsImported));
+      const toastSuccessSpy = jest.spyOn(toastServiceStub, 'success');
+      const toastErrorSpy = jest.spyOn(toastServiceStub, 'error');
+      const toastWarningSpy = jest.spyOn(toastServiceStub, 'warning');
+      const guidSpy = jest.spyOn(Guid, 'create').mockReturnValue(Guid.createEmpty());
+      const serviceSpyImportStandards = jest.spyOn(shopDcsService, 'importShopStandards').mockReturnValue(of(testCase.shopStandardsImported));
       const facade = TestBed.inject(HvacStandardsFacade);
       facade.standards$ = of(testCase.projectStandards);
 
@@ -843,8 +843,8 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastErrorSpy = spyOn(toastServiceStub, 'error');
-      const serviceSpyImportStandards = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of([null, null]));
+      const toastErrorSpy = jest.spyOn(toastServiceStub, 'error');
+      const serviceSpyImportStandards = jest.spyOn(shopDcsService, 'importShopStandards').mockReturnValue(of([null, null]));
       const facade = TestBed.inject(HvacStandardsFacade);
       facade.standards$ = of(projectStandards);
 
@@ -861,10 +861,10 @@ describe('HvacStandardsEffects', () => {
 
     it('should return importStandardsFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
       actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandardsRequests }) });
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'importShopStandards').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'importShopStandards').mockReturnValue(cold('#', {}, 'error!'));
       const expectedError = { message: 'en.en.hvacStandards.standards.importStandardsError', error: 'error!' };
       const facade = TestBed.inject(HvacStandardsFacade);
       facade.standards$ = of([]);
@@ -891,7 +891,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadPressureClasses({ standardId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllPressureClasses').and.returnValue(of(pressureClasses));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllPressureClasses').mockReturnValue(of(pressureClasses));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -903,14 +903,14 @@ describe('HvacStandardsEffects', () => {
 
     it('should redirect to /apiError when an error occurs on getAllPressureClasses', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadPressureClasses({ standardId: 'standardId' }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllPressureClasses').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllPressureClasses').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardError', error: 'error!' };
 
@@ -934,7 +934,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standard }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'deleteStandard').and.returnValue(of(standardId));
+      const serviceSpy = jest.spyOn(shopDcsService, 'deleteStandard').mockReturnValue(of(standardId));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -946,14 +946,14 @@ describe('HvacStandardsEffects', () => {
 
     it('should return deleteStandardFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
       const standardId = 'standardId';
       const standard = { id: standardId } as UiStandard;
 
       actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standard }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'deleteStandard').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'deleteStandard').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.standards.deleteStandardError', error: 'error!' };
 
@@ -975,7 +975,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.deletePressureClass({ pressureClassId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'deletePressureClass').and.returnValue(of(pressureClassId));
+      const serviceSpy = jest.spyOn(shopDcsService, 'deletePressureClass').mockReturnValue(of(pressureClassId));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -987,13 +987,13 @@ describe('HvacStandardsEffects', () => {
 
     it('should return deletePressureClassFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
       const pressureClassId = 'pressureClassId';
 
       actions$ = hot('a', { a: hvacStandardsActions.deletePressureClass({ pressureClassId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'deletePressureClass').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'deletePressureClass').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = {
         message: 'en.en.hvacStandards.standards.pressureClass.deletePressureClassError',
@@ -1020,7 +1020,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editPressureClass').and.returnValue(of(pressureClass));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editPressureClass').mockReturnValue(of(pressureClass));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -1034,12 +1034,12 @@ describe('HvacStandardsEffects', () => {
 
     it('should return editPressureClassFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'editPressureClass').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'editPressureClass').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = {
         message: 'en.en.hvacStandards.standards.pressureClass.editPressureClassError',
@@ -1064,7 +1064,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.deleteDimension({ dimensionId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'deleteDimension').and.returnValue(of(dimensionId));
+      const serviceSpy = jest.spyOn(shopDcsService, 'deleteDimension').mockReturnValue(of(dimensionId));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -1074,13 +1074,13 @@ describe('HvacStandardsEffects', () => {
 
     it('should return deleteDimensionFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
       const dimensionId = 'dimensionId';
 
       actions$ = hot('a', { a: hvacStandardsActions.deleteDimension({ dimensionId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'deleteDimension').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'deleteDimension').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.dimensions.deleteDimensionError', error: 'error!' };
 
@@ -1113,7 +1113,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createDimension({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createDimension').and.returnValue(of('dimensionId1'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'createDimension').mockReturnValue(of('dimensionId1'));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -1127,12 +1127,12 @@ describe('HvacStandardsEffects', () => {
 
     it('should return createDimensionFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.createDimension({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createDimension').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'createDimension').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = {
         message: 'en.en.hvacStandards.dimensions.createDimensionError',
@@ -1161,7 +1161,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(of(gauges));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllGauges').mockReturnValue(of(gauges));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -1177,19 +1177,19 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: undefined }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(of(gauges));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllGauges').mockReturnValue(of(gauges));
 
       expect(serviceSpy).not.toHaveBeenCalled();
     });
 
     it('should return loadGaugesFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = jest.spyOn(shopDcsService, 'getAllGauges').mockReturnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.materials.loadGaugesError', error: 'error!' };
 

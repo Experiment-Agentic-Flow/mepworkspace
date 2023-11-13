@@ -1,13 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { ConnectLicense, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { ConnectLicense, ProjectResponse } from './../../../../../../platform/projects/model/src/index';
+import { ProjectsConfig } from './../../../../../../platform/projects/data-access/src/index';
 
 @Injectable({
   providedIn: 'root',
 })
 export class HvacProjectsService {
-  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) { }
 
   getAllProjects() {
     return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`);

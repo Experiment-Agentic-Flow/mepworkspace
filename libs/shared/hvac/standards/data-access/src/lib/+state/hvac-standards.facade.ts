@@ -8,7 +8,7 @@ import {
   CreateStandardRequest, Gauge, UiStandard, UpdateDimensionRequest,
   ReplaceMaterialRequest, ReplacePressureClassRequest, UpdateStandard, UpdateGaugeRequest
 }
-  from '@hcworkspace/shared/hvac/standards/model';
+  from './../../../../model/src/index';
 
 @Injectable({ providedIn: 'root' })
 export class HvacStandardsFacade {
