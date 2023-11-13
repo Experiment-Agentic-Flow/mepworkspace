@@ -1,8 +1,7 @@
 import { Observable } from 'rxjs';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AddNewBomModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { AddNewBomModel, BomLineInterface, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomLineInterface } from '../..';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export abstract class StateService {

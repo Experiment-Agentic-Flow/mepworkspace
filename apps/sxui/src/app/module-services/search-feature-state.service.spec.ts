@@ -11,10 +11,9 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import {CompanySettings} from "@hcworkspace/data-models/estimate-models";
 import {provideMockStore} from "@ngrx/store/testing";
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineInterface, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
-import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 import { MockService } from 'ng-mocks';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 

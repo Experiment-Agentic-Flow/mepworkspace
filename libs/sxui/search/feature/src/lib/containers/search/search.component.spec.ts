@@ -5,13 +5,13 @@ import { StateService } from '../../application-services/state.service';
 import { of, Subject } from 'rxjs';
 import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { featureScopeFactory }from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import { BomLineInterface } from './bom-line.interface';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { featureScopeFactory } from '../../transloco.scope';
+import { BomLineInterface } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;

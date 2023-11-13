@@ -6,8 +6,8 @@ import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { Router } from '@angular/router';
-import { BomLineInterface } from './bom-line.interface';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BomLineInterface } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-search',
