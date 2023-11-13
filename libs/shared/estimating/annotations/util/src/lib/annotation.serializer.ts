@@ -130,7 +130,7 @@ export class AnnotationSerializer {
       });
 
       if (!group.user) {
-        group.user = { name: annotation.userName, id: '' };
+        group.user = { name: annotation.userName, id: annotation.userId };
       }
       // trim falsy
       Object.keys(annotation).forEach((key) => {
