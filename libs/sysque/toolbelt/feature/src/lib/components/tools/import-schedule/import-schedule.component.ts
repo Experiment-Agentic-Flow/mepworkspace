@@ -2,6 +2,8 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, Output  } from '@ang
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
+
 @Component({
   selector: 'sysque-import-schedule',
   templateUrl: './import-schedule.component.html',
@@ -63,7 +65,7 @@ export class ImportScheduleComponent {
   }
 
   showAlert(message: string, alertType: string) {
-    this.messageHandler.sendRequest('ChangeHeight', [this.alertHeight + 32]);
+    this.messageHandler.sendRequest('ChangeHeight', [this.alertHeight]);
     this.height = this.alertHeight;
     this.warningMessage = message;
     this.alertType = alertType;
@@ -71,7 +73,7 @@ export class ImportScheduleComponent {
   }
 
   hideAlert() {
-    this.messageHandler.sendRequest('ChangeHeight', [this.nonAlertHeight + 32]);
+    this.messageHandler.sendRequest('ChangeHeight', [this.nonAlertHeight]);
     this.warningMessage = '';
     this.height = this.nonAlertHeight;
     this.cd.detectChanges();
@@ -85,12 +87,18 @@ export class ImportScheduleComponent {
   importSchedule(){
     console.log("Before request");    
     const response = this.messageHandler.sendRequest('OnImportClick', [this.scheduleName]);
-    console.log(response);
     console.log("After request");
-    if (response.result === null) {
-      console.log('ImportSchedule has failed');      
-    } else {
-      console.log('ImportSchedule worked');
+    console.log(response);
+    if(response == ImportScheduleReturnCodes.Success){
+      this.showAlert('<b>Success</b>&nbsp <b>"' + this.scheduleName + '"</b> was imported successfully', AlertType.Success);
+    } else if(response == ImportScheduleReturnCodes.ExcelNotFound){
+      this.showAlert('<b>Failure</b>&nbsp Microsoft Excel application not found', AlertType.Error);
+    } else if(response == ImportScheduleReturnCodes.DataNotFound){
+      this.showAlert('<b>Alert</b>&nbsp File does not contain importable data', AlertType.Warning);
+    } else if(response == ImportScheduleReturnCodes.DuplicateName){
+      this.showAlert('<b>Alert</b>&nbsp <b>"' + this.scheduleName + '"</b> is already in use, please input a unique unused name', AlertType.Warning);
+    } else if(response == ImportScheduleReturnCodes.GeneralError){
+      this.showAlert('<b>Alert</b>&nbsp TODO Something went wrong, please try again', AlertType.Warning);
     }
   }
 }
