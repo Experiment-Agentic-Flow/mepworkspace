@@ -1,3 +1,3 @@
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel } from "./bom-model";
 
 export interface AddNewBomModel extends Pick<BomModel, 'projectId' | 'name' | 'applicationName' | 'description'> {}
