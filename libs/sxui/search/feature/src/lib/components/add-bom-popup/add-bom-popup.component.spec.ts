@@ -3,11 +3,10 @@ import { AddBomPopupComponent } from './add-bom-popup.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder } from '@angular/forms';
 import { of } from 'rxjs';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { StateService } from '../../application-services/state.service';
 
 describe('AddBomPopupComponent', () => {
   let component: AddBomPopupComponent;
@@ -35,36 +34,29 @@ describe('AddBomPopupComponent', () => {
     lastUpdatedDate: new Date(),
   };
 
-  const facadeStub = {
+  const stateServiceStub = {
     get isAddNewBomSuccess$() {
       return of({ bomId: mockedBom.id });
     },
     get isAddNewBomFailure$() {
       return of({ errorMessage: 'error' });
     },
-
     get boms$() {
       return of([mockedBom]);
     },
-
     loadBoms() {
       return of([mockedBom]);
     },
-
     addNewBom() {
       return of({ ...mockedAddNewBom });
     },
-
     bomSelected(bom: BomModel) {
       return of(bom);
     },
-  };
-
-  const bomsServiceStub = {
     loadAllBoms: (projectId, pageNumber = 1, pageSize = 100) => {
       return of(projectId, pageNumber, pageSize);
     }
-  }
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -73,8 +65,7 @@ describe('AddBomPopupComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
-        { provide: BomsService, useFactory: () => bomsServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub }
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -133,7 +124,7 @@ describe('AddBomPopupComponent', () => {
 
   describe('submitForm', () => {
     it('should addNewBom action with newBom obj', () => {
-      const addNewBomSpy = spyOn(facadeStub, 'addNewBom');
+      const addNewBomSpy = spyOn(stateServiceStub, 'addNewBom');
       expect(component.showSpinner).toBeFalsy();
 
       component.submitForm();
@@ -155,7 +146,7 @@ describe('AddBomPopupComponent', () => {
 
   describe('boms$ subscrilption', () => {
     it('should call bomSelected and emit addNewBomWithItems when a matching bom is found', fakeAsync(() => {
-      const bomSelectedSpy = spyOn(facadeStub, 'bomSelected');
+      const bomSelectedSpy = spyOn(stateServiceStub, 'bomSelected');
       const addNewBomWithItemsSpy = spyOn(component.addNewBomWithItems, 'emit');
       component.boms$ = of([mockedBom]);
       component.bomId = mockedBom.id;
