@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, waitForAsync } from '@angular/core/testing';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -12,10 +12,15 @@ import { BehaviorSubject, of } from 'rxjs';
 import { skip } from 'rxjs/operators';
 import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
   let fixture: ComponentFixture<AssemblyItemsGridComponent>;
+
+  const assemblyTypeSubject = new BehaviorSubject<AssemblyType>(
+    AssemblyType.LengthAndCount
+    );
 
   const assemblyItemsSubject = new BehaviorSubject<AssemblyItem[]>([
     {
@@ -43,9 +48,18 @@ describe('AssemblyItemsGridComponent', () => {
     assemblyItems$: assemblyItemsSubject.asObservable(),
   });
 
+  const assemblyFacadeStub = MockService(AssemblyFacade, {
+    assemblyType$: assemblyTypeSubject.asObservable(),
+  });
+
   const coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
     measureReadOnly$: of(false),
+    isInEditMode$: of(false),
   });
+  
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of({ TruEst_DEV_EditAssemblyAfterTO: false })
+  };
 
   const assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
@@ -61,6 +75,7 @@ describe('AssemblyItemsGridComponent', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [AssemblyItemsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
+        { provide: AssemblyFacade, useFactory: () => assemblyFacadeStub },
         { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacadeStub },
         {
@@ -69,6 +84,7 @@ describe('AssemblyItemsGridComponent', () => {
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => MockService(MepDialogService) },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     })
     .overrideComponent(AssemblyItemsGridComponent, {
@@ -427,10 +443,19 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should disable editing for `base` column when annotation has been started', async () => {
-    const measureTypeSubject = new BehaviorSubject(undefined);
+    const measureEditModeSubject = new BehaviorSubject(undefined);
+    const measureReadOnlySubject = new BehaviorSubject(undefined);
     const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+    coreTakeoffFacade.measureReadOnly$ = measureReadOnlySubject.asObservable();
+    coreTakeoffFacade.isInEditMode$ = measureEditModeSubject.asObservable();
+
     TestBed.inject(AssemblyItemsFacade);
+    TestBed.inject(AssemblyFacade);
+    TestBed.inject(LicenseFacade);
+    
+    assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);    
+    assemblyTypeSubject.next(AssemblyType.Count);
+
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
 
@@ -448,7 +473,9 @@ describe('AssemblyItemsGridComponent', () => {
 
     component.mepGrid.dxGrid = dxGridMock as any;
 
-    measureTypeSubject.next(true);
+    component.isTakeoffMeasureReadOnly = false;
+    measureReadOnlySubject.next(true);
+    measureEditModeSubject.next(true);
 
     expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
       'measureType',
@@ -464,10 +491,18 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should not disable editing for `base` column without an annotation', async () => {
-    const measureTypeSubject = new BehaviorSubject(undefined);
+    const measureEditModeSubject = new BehaviorSubject(undefined);
+    const measureReadOnlySubject = new BehaviorSubject(undefined);
     const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+    coreTakeoffFacade.measureReadOnly$ = measureReadOnlySubject.asObservable();
+    coreTakeoffFacade.isInEditMode$ = measureEditModeSubject.asObservable();
+
     TestBed.inject(AssemblyItemsFacade);
+    TestBed.inject(AssemblyFacade);
+    TestBed.inject(LicenseFacade);
+    
+    assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);    
+    assemblyTypeSubject.next(AssemblyType.Count);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
 
@@ -485,7 +520,9 @@ describe('AssemblyItemsGridComponent', () => {
 
     component.mepGrid.dxGrid = dxGridMock as any;
 
-    measureTypeSubject.next(false);
+    component.isTakeoffMeasureReadOnly = true;
+    measureReadOnlySubject.next(false);
+    measureEditModeSubject.next(false);
 
     expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
       'measureType',
@@ -495,10 +532,18 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should not disable editing for `base` column when column does not exist', async () => {
-    const measureTypeSubject = new BehaviorSubject(false);
+    const measureEditModeSubject = new BehaviorSubject(undefined);
+    const measureReadOnlySubject = new BehaviorSubject(undefined);
     const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+    coreTakeoffFacade.measureReadOnly$ = measureReadOnlySubject.asObservable();
+    coreTakeoffFacade.isInEditMode$ = measureEditModeSubject.asObservable();
+
     TestBed.inject(AssemblyItemsFacade);
+    TestBed.inject(AssemblyFacade);
+    TestBed.inject(LicenseFacade);
+    
+    assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);    
+    assemblyTypeSubject.next(AssemblyType.Count);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
 
@@ -514,7 +559,9 @@ describe('AssemblyItemsGridComponent', () => {
 
     component.mepGrid.dxGrid = dxGridMock as any;
 
-    measureTypeSubject.next(true);
+    component.isTakeoffMeasureReadOnly = false;
+    measureReadOnlySubject.next(true);
+    measureEditModeSubject.next(true);
 
     expect(component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).not.toHaveBeenCalled();
   });
@@ -625,4 +672,272 @@ describe('AssemblyItemsGridComponent', () => {
       expect(assemblyItemsFacade.itemMeasureTypeChanged).toHaveBeenCalledWith('id1', ItemMeasureType.Count);
     });
   });
+
+  describe('Disable editor on certain cells', () => {
+    it('should call itemsCountChanged if an items quantity is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemCountChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { quantity: 5 }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemCountChanged).toHaveBeenCalledWith('id1', 5);
+    });
+
+    it('should call itemsCountChanged if an items quantity is changed to zero', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemCountChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { quantity: 0 }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemCountChanged).toHaveBeenCalledWith('id1', 0);
+    });
+
+    it('should call itemsFrequencyChange if an items frequency is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemFrequencyChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { frequency: 10 }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemFrequencyChanged).toHaveBeenCalledWith('id1', 10);
+    });
+
+    it('should call itemsFrequencyChange if an items frequency is changed to Zero', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemFrequencyChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { frequency: 0 }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemFrequencyChanged).toHaveBeenCalledWith('id1', 0);
+    });
+
+    it('should call measureTypeChanged if an items measureType is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemMeasureTypeChanged');
+
+      TestBed.inject(AssemblyItemsFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { cancel: false, changes: [{ data: { measureType: ItemMeasureType.Count }, key: { assemblyItemId: 'id1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemMeasureTypeChanged).toHaveBeenCalledWith('id1', ItemMeasureType.Count);
+    });
+  });
+
+  describe('initFromAssemblyItems', () => {
+    it('should initFromAssemblyItems with feature off', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component, 'hasSingleMeasureTypeItem');
+
+      component.featureDisableEditorOnCertainCells = false;
+      component.initFromAssemblyItems([]);
+
+      expect(component.hasSingleMeasureTypeItem).not.toHaveBeenCalled();
+    });
+
+    it('should initFromAssemblyItems with feature off and undefined items', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component, 'hasSingleMeasureTypeItem');
+
+      component.featureDisableEditorOnCertainCells = false;
+      component.initFromAssemblyItems(undefined);
+
+      expect(component.hasSingleMeasureTypeItem).not.toHaveBeenCalled();
+    });
+
+    it('should initFromAssemblyItems with feature on', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      spyOn(component, 'hasSingleMeasureTypeItem');
+
+      const dxGridMock = {
+        instance: {
+          refresh: () => {},
+        },
+      };
+
+      component.mepGrid.dxGrid = dxGridMock as any;
+      component.items = [];
+
+      component.featureDisableEditorOnCertainCells = true;
+      component.initFromAssemblyItems([{ itemId: "123", measureType: ItemMeasureType.Count} as AssemblyItem]);
+
+      expect(component.hasSingleMeasureTypeItem).toHaveBeenCalled();
+    });    
+  });
+
+  describe('hasSingleMeasureTypeItem and hasAllMeasureTypeItems and gridNeedsRefresh', () => {
+    it('should test hasSingleMeasureTypeItem', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const itemSingleCount: AssemblyItem[] = [
+        { itemId: "123", measureType: ItemMeasureType.Length} as AssemblyItem,
+        { itemId: "234", measureType: ItemMeasureType.Count} as AssemblyItem,
+        { itemId: "456", measureType: ItemMeasureType.Length} as AssemblyItem,
+      ];
+
+      const itemMultipleCount: AssemblyItem[] = [
+        { itemId: "123", measureType: ItemMeasureType.Length} as AssemblyItem,
+        { itemId: "234", measureType: ItemMeasureType.Count} as AssemblyItem,
+        { itemId: "456", measureType: ItemMeasureType.Count} as AssemblyItem,
+      ];   
+           
+      expect(component.hasSingleMeasureTypeItem(itemSingleCount, ItemMeasureType.Count)).toBe(true);
+      expect(component.hasSingleMeasureTypeItem(itemSingleCount, ItemMeasureType.Length)).toBe(false);
+      expect(component.hasSingleMeasureTypeItem(itemMultipleCount, ItemMeasureType.Count)).toBe(false);
+      expect(component.hasSingleMeasureTypeItem(itemMultipleCount, ItemMeasureType.Length)).toBe(true);
+    });
+
+    it('should test hasAllMeasureTypeItems', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const itemSingleCount: AssemblyItem[] = [
+        { itemId: "123", measureType: ItemMeasureType.Length} as AssemblyItem,
+        { itemId: "234", measureType: ItemMeasureType.Count} as AssemblyItem,
+        { itemId: "456", measureType: ItemMeasureType.Length} as AssemblyItem,
+      ];
+
+      const itemAllCount: AssemblyItem[] = [
+        { itemId: "123", measureType: ItemMeasureType.Count} as AssemblyItem,
+        { itemId: "234", measureType: ItemMeasureType.Count} as AssemblyItem,
+        { itemId: "456", measureType: ItemMeasureType.Count} as AssemblyItem,
+      ]; 
+      expect(component.hasAllMeasureTypeItems(itemSingleCount, ItemMeasureType.Count)).toBe(false);
+      expect(component.hasAllMeasureTypeItems(itemAllCount, ItemMeasureType.Count)).toBe(true);
+    });    
+
+    it('should test gridNeedsRefresh', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.items = [];
+      component.hasSingleCountItem  = false;
+      component.hasSingleLengthItem   = false;
+      component.hasAllCountItems   = false;
+      component.hasAllLengthItems   = false;
+
+      expect(component.gridNeedsRefresh([], true, false, false, false)).toBe(true);
+      expect(component.gridNeedsRefresh([], false, true, false, false)).toBe(true);
+      expect(component.gridNeedsRefresh([], false, false, true, false)).toBe(true);
+      expect(component.gridNeedsRefresh([], false, false, false, true)).toBe(true);
+      expect(component.gridNeedsRefresh([], false, false, false, false)).toBe(false);
+    });     
+  });
+
+  describe('disableCellEditor', () => {
+    it('should test disableCellEditor on hasAllCountItems', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+           
+      // should return true when feature on and editing non-editable
+      component.takeoffHasCountMeasureType =  true;
+      component.takeoffHasLengthMeasureType = false;
+      component.hasAllCountItems = true;
+
+      component.featureDisableEditorOnCertainCells = false;
+      expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
+
+      component.featureDisableEditorOnCertainCells = true;
+      component.isInEditMode = true;
+      component.isTakeoffMeasureReadOnly = false;
+      expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
+
+      component.featureDisableEditorOnCertainCells = true;
+      component.isInEditMode = false;
+      component.isTakeoffMeasureReadOnly = true;
+      expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
+
+      component.featureDisableEditorOnCertainCells = true;
+      component.isInEditMode = true;
+      component.isTakeoffMeasureReadOnly = true;
+      expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(true);
+    });
+ 
+    it('should test disableCellEditor on hasAllLengthItems', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+           
+      component.featureDisableEditorOnCertainCells = true;
+      component.isInEditMode = true;
+      component.isTakeoffMeasureReadOnly = true;
+
+      component.takeoffHasCountMeasureType =  false;
+      component.takeoffHasLengthMeasureType = true;
+      component.hasAllLengthItems = true;
+
+      expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(true);
+    });    
+  });
+
+  it('should test disableCellEditor on hasSingleCountItem', () => {
+    const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+         
+    component.featureDisableEditorOnCertainCells = true;
+    component.isInEditMode = true;
+    component.isTakeoffMeasureReadOnly = true;
+
+    component.takeoffHasCountMeasureType =  true;
+    component.hasSingleCountItem = true;
+
+    expect(component.gridOptions.disableCellEditor('measureType', 0, { measureType:ItemMeasureType.Count })).toBe(true);
+  });    
+
+  it('should test disableCellEditor on hasSingleLengthItem', () => {
+    const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+         
+    component.featureDisableEditorOnCertainCells = true;
+    component.isInEditMode = true;
+    component.isTakeoffMeasureReadOnly = true;
+
+    component.takeoffHasLengthMeasureType =  true;
+    component.hasSingleLengthItem = true;
+
+    expect(component.gridOptions.disableCellEditor('measureType', 0, {measureType:ItemMeasureType.Length})).toBe(true);
+  });   
+
 });

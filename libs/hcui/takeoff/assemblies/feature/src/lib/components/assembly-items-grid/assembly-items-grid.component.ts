@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -13,15 +13,17 @@ import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/sh
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Component({
   selector: 'mep-assembly-items',
   templateUrl: './assembly-items-grid.component.html',
   styleUrls: ['./assembly-items-grid.component.scss'],
-  providers: [AssemblyItemsFacade]
+  providers: [LicenseFacade, AssemblyItemsFacade, AssemblyFacade]
 })
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -36,13 +38,27 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   private selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
   selectedRow$ = this.selectedRow.asObservable();
 
+  items: AssemblyItem[] = [];
+  takeoffHasCountMeasureType = false;
+  takeoffHasLengthMeasureType = false;
+  hasSingleCountItem = false;
+  hasSingleLengthItem = false;
+  hasAllCountItems = false;
+  hasAllLengthItems = false;
+  isInEditMode = false;
+  isTakeoffMeasureReadOnly = false;
+
+  featureDisableEditorOnCertainCells = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
+
   constructor(
+    private licenseFacade: LicenseFacade, // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
     private assemblyItemsFacade: AssemblyItemsFacade,
+    private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
-    private dialogService: MepDialogService
-  ) {}
+    private dialogService: MepDialogService) {
+  }
 
   ngOnInit() {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
@@ -57,20 +73,109 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.columnDefinitions.totalQuantity,
       ],
       showColumnHeaderTooltips: true,
+      disableCellEditor: (dataField, rowIndex, data) => this.disableCellEditor(dataField, rowIndex, data),
       dataSource: new DataSource({ store: this.itemArrayStore, reshapeOnPush: true }),
     });
 
     this.configureDeleteTooltipText();
     this.setupGridOptions();
 
-    this.assemblyItemsFacade.assemblyItems$.pipe(
-      takeUntil(this.unsubscribe$)).subscribe((items) => {
-        this.gridOptions.dataSource = items;
-    });
+    combineLatest([
+      this.licenseFacade.featureFlagData$,
+      this.assemblyItemsFacade.assemblyItems$, 
+      this.assemblyFacade.assemblyType$, 
+      this.coreTakeoffFacade.isInEditMode$, 
+      this.coreTakeoffFacade.measureReadOnly$
+    ]).pipe(      
+      takeUntil(this.unsubscribe$))
+      .subscribe(([
+        featureFlagData,
+        items, 
+        assemblyType, 
+        isInEditMode, 
+        isTakeoffMeasureReadOnly
+      ]) => {
+        this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
 
-    this.coreTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      this.handleIsMeasureReadonlyChanged(result);
-    });
+        this.isInEditMode = isInEditMode === true;
+
+        this.initReadOnly(isTakeoffMeasureReadOnly === true);
+
+        this.initFromAssemblyType(assemblyType);
+        this.initFromAssemblyItems(items);
+      });
+  }
+
+  initReadOnly(isTakeoffMeasureReadOnly: boolean) {
+    if (isTakeoffMeasureReadOnly != this.isTakeoffMeasureReadOnly)
+      this.handleIsMeasureReadonlyChanged(isTakeoffMeasureReadOnly);
+
+    this.isTakeoffMeasureReadOnly = isTakeoffMeasureReadOnly;
+  }  
+
+  initFromAssemblyType(assemblyType: AssemblyType) {
+    this.takeoffHasCountMeasureType = assemblyType === AssemblyType.Count || assemblyType === AssemblyType.LengthAndCount;
+    this.takeoffHasLengthMeasureType = assemblyType === AssemblyType.Length || assemblyType === AssemblyType.LengthAndCount;
+  }
+
+  initFromAssemblyItems(items: AssemblyItem[]) {
+    this.gridOptions.dataSource = items;
+
+    if (this.featureDisableEditorOnCertainCells) {
+      const hasSingleCountItem = this.hasSingleMeasureTypeItem(items, ItemMeasureType.Count);
+      const hasSingleLengthItem = this.hasSingleMeasureTypeItem(items, ItemMeasureType.Length);
+      const hasAllCountItems = this.hasAllMeasureTypeItems(items, ItemMeasureType.Count);
+      const hasAllLengthItems = this.hasAllMeasureTypeItems(items, ItemMeasureType.Length);
+
+      // It is tricky to get the MEP grid to refresh lines that have not changed, which 
+      // is needed here.  So we determinine these cases ourselves and manually refesh.
+      const needRefresh = this.gridNeedsRefresh(items, hasSingleCountItem, hasSingleLengthItem, hasAllCountItems, hasAllLengthItems);
+
+      this.hasSingleCountItem = hasSingleCountItem;
+      this.hasSingleLengthItem = hasSingleLengthItem;
+      this.hasAllCountItems = hasAllCountItems;
+      this.hasAllLengthItems = hasAllLengthItems;
+
+      if (needRefresh && this.mepGrid)
+        this.mepGrid.dxGrid.instance.refresh();
+    }
+
+    this.items = items;
+  }
+
+  gridNeedsRefresh(items: AssemblyItem[], hasSingleCountItem: boolean, hasSingleLengthItem: boolean, hasAllCountItems: boolean, hasAllLengthItems: boolean) {
+    return this.items.length != items?.length ||
+      hasSingleCountItem != this.hasSingleCountItem || 
+      hasSingleLengthItem != this.hasSingleLengthItem ||
+      hasAllCountItems != this.hasAllCountItems ||
+      hasAllLengthItems != this.hasAllLengthItems;    
+  }
+
+  hasSingleMeasureTypeItem(items: AssemblyItem[], measureType: ItemMeasureType) {
+    return items != undefined && items.filter(item => item.measureType === measureType).length === 1;
+  }
+
+  hasAllMeasureTypeItems(items: AssemblyItem[], measureType: ItemMeasureType) {
+    return items != undefined && items.filter(item => item.measureType === measureType).length === items.length;
+  }
+  
+  disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
+    const measureIsNotEditable = (this.isInEditMode && this.isTakeoffMeasureReadOnly);
+    let disabled = false;
+
+    if (this.featureDisableEditorOnCertainCells && measureIsNotEditable && dataField === "measureType") {
+      const item: AssemblyItem = rowData;
+      if (this.takeoffHasCountMeasureType && ! this.takeoffHasLengthMeasureType && this.hasAllCountItems)
+        disabled = true;
+      else if (this.takeoffHasLengthMeasureType && ! this.takeoffHasCountMeasureType && this.hasAllLengthItems)
+        disabled = true;
+      else if (item.measureType === ItemMeasureType.Count && this.takeoffHasCountMeasureType && this.hasSingleCountItem)
+        disabled = true;
+      else if (item.measureType === ItemMeasureType.Length && this.takeoffHasLengthMeasureType && this.hasSingleLengthItem)
+        disabled = true;
+    }
+
+    return disabled;
   }
 
   private setupGridOptions() {
@@ -131,12 +236,13 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     const change = e.changes[0];
 
     if (change) {
+      const changeKeys = Object.keys(change.data);
       e.cancel = true;
-      if (Object.keys(change.data).includes(this.columnDefinitions.howOften.dataField)) {
+      if (changeKeys.includes(this.columnDefinitions.howOften.dataField)) {
         this.assemblyItemsFacade.itemFrequencyChanged(change.key.assemblyItemId, change.data.frequency);
-      } else if (Object.keys(change.data).includes(this.columnDefinitions.howMany.dataField)) {
+      } else if (changeKeys.includes(this.columnDefinitions.howMany.dataField)) {
         this.assemblyItemsFacade.itemCountChanged(change.key.assemblyItemId, change.data.quantity);
-      } else if (change.data.measureType) {
+      } else if (changeKeys.includes(this.columnDefinitions.base.dataField)) {
         this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType);
       }
     }
@@ -153,24 +259,31 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   private handleIsMeasureReadonlyChanged(readonly: boolean) {
-    if (!this.mepGrid || !this.mepGrid.dxGrid) {
-      return;
+    
+    if ( ! this.featureDisableEditorOnCertainCells) {
+
+      // This code disables measureType editing on a whole column, but 
+      // we do disabling of measureType on a per-cell basis now 
+
+      if (!this.mepGrid || !this.mepGrid.dxGrid) {
+        return;
+      }
+
+      const measureTypeColumn = this.mepGrid.dxGrid.instance
+        .getVisibleColumns()
+        .find((column) => column.name === 'measureType');
+
+      if (!measureTypeColumn) {
+        return;
+      }
+
+      this.mepGrid.dxGrid.instance.columnOption('measureType', 'allowEditing', !readonly);
+      this.mepGrid.dxGrid.instance.columnOption(
+        'measureType',
+        'cssClass',
+        addOrRemoveReadOnlyCSS(!readonly, measureTypeColumn.cssClass)
+      );
     }
-
-    const measureTypeColumn = this.mepGrid.dxGrid.instance
-      .getVisibleColumns()
-      .find((column) => column.name === 'measureType');
-
-    if (!measureTypeColumn) {
-      return;
-    }
-
-    this.mepGrid.dxGrid.instance.columnOption('measureType', 'allowEditing', !readonly);
-    this.mepGrid.dxGrid.instance.columnOption(
-      'measureType',
-      'cssClass',
-      addOrRemoveReadOnlyCSS(!readonly, measureTypeColumn.cssClass)
-    );
 
     if (this.gridOptions?.toolbarOptions?.items) {
       this.gridOptions.toolbarOptions.items.forEach((toolbarItem) => {

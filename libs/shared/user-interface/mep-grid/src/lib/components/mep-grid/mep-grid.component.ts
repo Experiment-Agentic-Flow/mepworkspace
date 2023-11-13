@@ -21,7 +21,7 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
-import dxDataGrid, { CellPreparedEvent, Column } from 'devextreme/ui/data_grid';
+import dxDataGrid, { CellPreparedEvent, Column, EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
@@ -64,6 +64,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
+  private readonly disabledColor = '#F1F1F6';
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
 
@@ -107,6 +108,25 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
         event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) => this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex]));
       }
+    } else if (event.rowType == 'data') {
+      if (this.gridOptions.disableCellEditor) {
+        const disabled = this.gridOptions.disableCellEditor(event.column.dataField, event.row.rowIndex, event.row.data);
+        this.setCellElementDisabled(event.cellElement, disabled);
+      }
+    }
+  }
+
+  setCellElementDisabled(cellElement: HTMLElement, disabled: boolean) {
+    const textElement = cellElement.querySelector('.dx-template-wrapper') as HTMLElement;
+    if (textElement) {
+      const colorValue = disabled ? this.disabledColor : 'white';
+      const disabledValue = disabled ? 'disabled' : undefined; // disabled is funny, the "true" state is set with *any* string value
+
+      cellElement.style.backgroundColor = colorValue;     
+      cellElement.setAttribute('disabled', disabledValue);
+      
+      textElement.style.backgroundColor = colorValue;          
+      textElement.setAttribute('disabled', disabledValue);
     }
   }
 
@@ -120,6 +140,20 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       let tooltip = column.columnHeaderTooltip ?? column.caption;
       element.setAttribute('title', tooltip);
     }
+  }
+
+  onEditorPreparing(event: EditorPreparingEvent) {
+    if (event.parentType === 'dataRow') {
+      if (this.gridOptions.disableCellEditor) {
+        const disabled = this.gridOptions.disableCellEditor(event.dataField, event.row.rowIndex, event.row.data);
+        this.setEditorEventDisabled (event, disabled);
+      }    
+    }
+  }
+
+  setEditorEventDisabled(event: EditorPreparingEvent, disabled: boolean) {
+    event.editorOptions.disabled = disabled;
+    event.editorElement.style.backgroundColor = disabled ? this.disabledColor : 'white';
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
