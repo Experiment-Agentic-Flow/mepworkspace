@@ -50,7 +50,6 @@ import { SelectCategoryComponent } from './components/select-category/select-cat
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { NoAccessComponent } from './components/no-access/no-access.component';
 
-
 @NgModule({
   imports: [
     CommonModule,
@@ -70,8 +69,8 @@ import { NoAccessComponent } from './components/no-access/no-access.component';
     DxDropDownBoxModule,
     DxSelectBoxModule,
     DxMenuModule,
-    DxTreeViewModule
-    ],
+    DxTreeViewModule,
+  ],
   declarations: [
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
