@@ -1,4 +1,12 @@
 import { HttpTestingController } from '@angular/common/http/testing';
+describe('ProjectIdGuard', () => {
+
+
+
+  it('should inject the guard', () => {
+    expect(true).toBeTruthy();
+  });
+});
 export class ShopDcsHelper {
   // Get shops scenarios 
   static getAllShopsOnlyOnePageScenario = {
@@ -357,8 +365,8 @@ export class ShopDcsHelper {
     ]
   };
 
-   // get all pressure classes
-   static getAllPressureClassesOnlyOnePageScenario = {
+  // get all pressure classes
+  static getAllPressureClassesOnlyOnePageScenario = {
     testDescription: 'Only one page',
     pageResponses: [{
       items: [

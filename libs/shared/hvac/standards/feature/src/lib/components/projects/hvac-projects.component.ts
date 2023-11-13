@@ -12,9 +12,9 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Router } from '@angular/router';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsFacade } from './../../../../../../../platform/projects/data-access/src/index';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
-import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { SharedPlatformProjectsDataAccessModule } from './../../../../../../../platform/projects/data-access/src/index';;
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({

@@ -1,7 +1,7 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
-import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
+import { SharedPlatformProjectsModelModule } from './../../../../../platform/projects/model/src/index';
 import * as fromHvacStandards from './+state/hvac-standards.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { HvacStandardsEffects } from './+state/hvac-standards.effects';
@@ -11,7 +11,7 @@ import {
   SharedPlatformProjectsDataAccessModule,
   initialState,
   reducer,
-} from '@hcworkspace/shared/platform/projects/data-access';
+} from  './../../../../../platform/projects/data-access/src/index';
 import { ShopGuard } from './guards/shop.guard';
 import { ProjectIdGuard } from './guards/project-id.guard';
 

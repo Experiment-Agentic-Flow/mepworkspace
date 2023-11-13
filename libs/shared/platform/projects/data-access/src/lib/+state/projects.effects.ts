@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ToastService } from  './../../../../../../legacy/utils-common/src/index';
+import { ProjectResponse, UserDetailsResponse } from './../../../../../../platform/projects/model/src/index';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
