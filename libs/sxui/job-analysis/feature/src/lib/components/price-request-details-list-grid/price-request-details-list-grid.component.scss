@@ -141,6 +141,14 @@
   .alt-label {
     padding: 0px 10px;
   }
+
+  .colored-chip {
+    border-radius: 2px;
+  }
+
+  .chip-text {
+    font-weight: 700;
+  }
 }
 
 :host ::ng-deep .price-request-details-outer-wrapper {
