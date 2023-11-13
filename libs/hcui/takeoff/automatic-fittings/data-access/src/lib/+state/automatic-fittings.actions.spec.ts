@@ -126,12 +126,10 @@ describe('AutomaticFittings Actions', () => {
     ).toBe('[Automatic Fittings] Generate Custom Solution Success');
   });
 
-  it('should return generateNoSolution action', () => {
+  it('should return skipZeroDegreesBendSolution action', () => {
     expect(
-      AutomaticFittingsActions.generateNoSolution({
-        message: null,
-      }).type
-    ).toBe('[Automatic Fittings] Generate No Solution');
+      AutomaticFittingsActions.skipZeroDegreesBendSolution().type
+    ).toBe('[Automatic Fittings] Skip Zero Degrees Bend Solution');
   });
 
   it('should return noSolutionForUncountedElements action', () => {
