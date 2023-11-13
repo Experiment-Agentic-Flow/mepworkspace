@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterContentInit, AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   ASSEMBLIES_HIDDEN_ROOT_FOLDER,
@@ -43,7 +43,7 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
     DxTooltipModule
   ]
 })
-export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit, CanComponentDeactivate {
+export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
@@ -93,7 +93,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .subscribe((customerId) => (this.currentCustomerId = customerId));
     this.stateService.access3DViewer$
       .pipe(take(1))
-      .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
+      .subscribe((access3DViewer) => {
+        this.access3DViewer = access3DViewer
+        if(this.access3DViewer){
+          this.add3dViewer();
+        }
+      });
 
     this.breadCrumbs = this.setupBreadCrumb();
 
@@ -153,10 +158,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     return navigateAway$;
   }
 
-  ngAfterViewInit(): void {
-    this.add3dViewer();
-  }
-
   add3dViewer() {
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
       this.viewerParent.nativeElement.appendChild(this.viewer);
@@ -176,6 +177,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
+        this.add3dViewer();
+
         this.assemblyItems = items;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
         this.assemblyName =
