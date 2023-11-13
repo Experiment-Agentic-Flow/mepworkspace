@@ -490,6 +490,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
     this.stateService.userName$?.pipe(takeUntil(this.unsubscribe)).subscribe((userName) => (this.userName = userName));
+    this.stateService.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
