@@ -77,7 +77,12 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.duplicateEstimateSuccess, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: { success: true, estimateId: action.estimateId },
+    duplicateEstimateInformation: { success: true, estimateId: action.estimateId, estimate: action.estimate },
+    estimateList: [...state.estimateList, action.estimate],
+    selectedId: action.estimateId,
+    selectedPhysicalDrawingId: null,
+    isSpinnerVisible: false,
+    isActionResultSuccessfull: true,
   })),
   on(HcuiEstimateActions.duplicateEstimateFailed, (state, action) => ({
     ...state,
