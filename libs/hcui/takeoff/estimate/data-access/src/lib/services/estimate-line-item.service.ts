@@ -43,6 +43,13 @@ export class EstimateLineItemService {
     );
   }
 
+  editAssembly(assembly: EstimateLineItem) {
+    return this.httpClient.post<EstimateLineItem>(
+      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/replace`,
+      assembly
+    );
+  }
+
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     if (this.isNewCustomItem(estimateLineItem)) {
       return this.httpClient.post<EstimateLineItem>(
