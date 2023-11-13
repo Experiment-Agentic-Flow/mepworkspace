@@ -84,11 +84,8 @@ export class ImportScheduleComponent {
     this.close.emit();    
   }
 
-  importSchedule(){
-    console.log("Before request");    
+  importSchedule(){ 
     const response = this.messageHandler.sendRequest('OnImportClick', [this.scheduleName]);
-    console.log("After request");
-    console.log(response);
     if(response == ImportScheduleReturnCodes.Success){
       this.showAlert('<b>Success</b>&nbsp <b>"' + this.scheduleName + '"</b> was imported successfully', AlertType.Success);
     } else if(response == ImportScheduleReturnCodes.ExcelNotFound){
@@ -98,7 +95,7 @@ export class ImportScheduleComponent {
     } else if(response == ImportScheduleReturnCodes.DuplicateName){
       this.showAlert('<b>Alert</b>&nbsp <b>"' + this.scheduleName + '"</b> is already in use, please input a unique unused name', AlertType.Warning);
     } else if(response == ImportScheduleReturnCodes.GeneralError){
-      this.showAlert('<b>Alert</b>&nbsp TODO Something went wrong, please try again', AlertType.Warning);
+      this.showAlert('<b>Alert</b>&nbsp Something went wrong, please try again', AlertType.Warning);
     }
   }
 }
