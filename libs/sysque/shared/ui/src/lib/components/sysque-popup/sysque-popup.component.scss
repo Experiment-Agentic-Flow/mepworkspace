@@ -16,10 +16,10 @@
     }
 
      .dx-popup-title.dx-toolbar {
-        height: 0px;
         padding: 0px;
         overflow: visible;
         background: var(--light-background-fill-color-layer-alt, #FFF);
+        min-height: 0px;
     }
 
     .dx-button-has-icon .dx-button-content {
@@ -31,14 +31,11 @@
         border-bottom: 0px ;
         border-bottom: 0px;
         border-bottom-width: 0px;
-        border-bottom-style: unset;
-        color: rgba(0, 0, 0, 0.90);
-        font-size: 28px;
-        font-family: "Segoe UI Variable";
-        font-weight: 600;
-        line-height: 36px;
-        word-wrap: break-word;
-   
     }
 
+    .dx-overlay-content{
+        border: 0px;
+        border-radius: 0px;
+        box-shadow: 0px 0px 0px 0px;
+    }
 }
