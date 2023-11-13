@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
-import { AddNewBomModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel, AddNewBomModel } from '@hcworkspace/sxui/search/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { map } from 'rxjs/operators';

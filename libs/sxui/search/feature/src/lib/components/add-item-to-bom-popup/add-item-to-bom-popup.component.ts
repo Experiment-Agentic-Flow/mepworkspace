@@ -3,7 +3,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel } from '@hcworkspace/sxui/search/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({

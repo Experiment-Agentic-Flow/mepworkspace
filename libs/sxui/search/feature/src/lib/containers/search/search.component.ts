@@ -7,7 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { BomLineInterface } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineInterface } from '@hcworkspace/sxui/search/model';
 
 @Component({
   selector: 'mep-search',

@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { BomLineInterface } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineInterface } from '@hcworkspace/sxui/search/model';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;

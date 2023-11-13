@@ -1,8 +1,8 @@
 import { Observable } from 'rxjs';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AddNewBomModel, BomLineInterface, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { BomModel, AddNewBomModel, BomLineInterface } from '@hcworkspace/sxui/search/model';
 
 export abstract class StateService {
   abstract isSearchItemEnabled$: Observable<boolean>;

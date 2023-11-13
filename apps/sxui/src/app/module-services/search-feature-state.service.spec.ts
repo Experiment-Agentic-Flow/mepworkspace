@@ -11,11 +11,11 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import {CompanySettings} from "@hcworkspace/data-models/estimate-models";
 import {provideMockStore} from "@ngrx/store/testing";
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BomLineInterface, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { MockService } from 'ng-mocks';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { BomLineInterface, BomModel } from '@hcworkspace/sxui/search/model';
 
 describe('Service: SearchStateService', () => {
   const config: DiscoveryDataAccessConfig = <any>{};

@@ -5,11 +5,11 @@ import { map } from 'rxjs/operators';
 import { SearchStateService } from '@hcworkspace/sxui/search/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { SxSearchConfigFactory } from '@hcworkspace/sxui/search/feature';
-import { AddNewBomModel, BomLineInterface, BomModel } from "@hcworkspace/sxui/procurement-projects/model";
 import { ProjectResponse } from "@hcworkspace/shared/platform/projects/model";
-import { Paginated } from "@hcworkspace/sxui/orders/model";
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { BomsService } from "@hcworkspace/sxui/procurement-projects/feature";
+import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
+import { AddNewBomModel, BomLineInterface, BomModel } from "@hcworkspace/sxui/search/model";
 
 @Injectable({
     providedIn: 'root',
