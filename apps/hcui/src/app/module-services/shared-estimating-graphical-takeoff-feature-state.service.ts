@@ -86,6 +86,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
 
   userName$ = this.mepAuthenticationFacade.userName$;
+  userId$ = this.mepAuthenticationFacade.userId$;
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));

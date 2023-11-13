@@ -50,8 +50,8 @@ import { IntervalUtils } from './interval-utils';
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @Input() userSettings: {
     userId: string;
+    userName: string;
     subJobId: string;
-    userName :string;
   };
   @Input() activeAnnotations: { objects?: UngroupedAnnotation[] };
   @Input() activeDrawing: Drawing;
@@ -130,6 +130,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.canvasManager.init({
         canvasId: 'annotationCanvas',
         activeUserId: this.userSettings ? this.userSettings.userId : '',
+        activeUserName: this.userSettings ? this.userSettings.userName : '',
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
@@ -142,7 +143,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
         subJobId: this.userSettings ? this.userSettings.subJobId : '',
         maxZoomLevel: this.canvasMaxZoomLevel,
-        activeUserName:  this.userSettings ? this.userSettings.userName : '',
       });
 
       this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {

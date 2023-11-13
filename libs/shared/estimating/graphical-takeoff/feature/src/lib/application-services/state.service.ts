@@ -50,7 +50,8 @@ export abstract class StateService {
   abstract showSegmentLength$: Observable<boolean>;
   abstract showVerticalLength$: Observable<string>;
   abstract userName$: Observable<string>;
-  
+  abstract userId$: Observable<string>;
+
   abstract canDeleteLinkedAnnotations();
   abstract deleteDrawingOverlay(drawingOverlayId: string);
   abstract getDrawingOverlays(estimateId: string);
