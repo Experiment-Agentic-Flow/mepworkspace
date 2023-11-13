@@ -900,7 +900,9 @@ export class CostTypeIconUtils {
     this.iconsInOrder.forEach(icon => iconsInOrder.push(""));
 
     Object.keys(costItemsByCode).forEach(key => {
-      let index = this.iconIndexesByCostTypeCode[key];
+      const parts = CostType.decomposeCostKey(key);
+      const costCode = parts[0];
+      const index = this.iconIndexesByCostTypeCode[costCode];
       if (index >= 0)
         iconsInOrder[index] = this.iconsInOrder[index];
     });
@@ -913,7 +915,9 @@ export class CostTypeIconUtils {
     this.iconsInOrder.forEach(icon => iconsInOrder.push(""));
 
     costItems.forEach(costItem => {
-      let index = this.iconIndexesByCostTypeCode[costItem.costType.code];
+      const parts = CostType.decomposeCostKey(costItem.costType.code);
+      const costCode = parts[0];
+      const index = this.iconIndexesByCostTypeCode[costCode];
       if (index >= 0)
         iconsInOrder[index] = this.iconsInOrder[index];
     });
