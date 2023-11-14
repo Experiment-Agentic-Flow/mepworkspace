@@ -98,15 +98,8 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [AssemblyBuilderComponent, TranslocoTestingModule, DevextremeTestDoublesModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [
-        AssemblyBuilderComponent,
-        MockComponent(MepBreadcrumbComponent),
-        MockComponent(AssemblyDetailsComponent),
-        MockComponent(AssemblyContentSearchComponent),
-        MockDirective(SpinnerDirective),
-      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssetManagerService, useValue: assetManagerService },

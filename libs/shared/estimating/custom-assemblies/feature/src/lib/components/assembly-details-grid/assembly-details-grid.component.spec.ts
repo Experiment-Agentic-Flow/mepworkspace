@@ -54,8 +54,7 @@ describe('AssemblyDetailsGridComponent', () => {
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [AssemblyDetailsGridComponent, MockComponent(MEPGridComponent)],
+      imports: [TranslocoTestingModule, AssemblyDetailsGridComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },

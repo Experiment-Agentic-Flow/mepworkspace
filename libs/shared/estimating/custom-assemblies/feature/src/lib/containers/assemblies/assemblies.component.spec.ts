@@ -51,7 +51,7 @@ describe('AssembliesComponent', () => {
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [AssembliesComponent],
+      imports: [AssembliesComponent],
       providers: [
         {
           provide: StateService,

@@ -11,8 +11,7 @@ describe('AssemblyPriceLaborComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [AssemblyPriceLaborComponent, MockComponent(AssemblyPriceLaborGridComponent)],
+      imports: [AssemblyPriceLaborComponent, TranslocoTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });

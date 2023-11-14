@@ -13,12 +13,11 @@ describe('AssemblyDetailsComponent', () => {
   beforeEach(waitForAsync(() => {
     const formBuilder: FormBuilder = new FormBuilder();
     TestBed.configureTestingModule({
-      declarations: [AssemblyDetailsComponent],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
-      imports: [TranslocoTestingModule, ReactiveFormsModule],
+      imports: [AssemblyDetailsComponent, TranslocoTestingModule, ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
