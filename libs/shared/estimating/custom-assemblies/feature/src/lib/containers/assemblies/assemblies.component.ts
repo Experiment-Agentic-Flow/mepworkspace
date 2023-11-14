@@ -1,19 +1,19 @@
-import { AfterViewChecked, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-assemblies',
   templateUrl: './assemblies.component.html',
   styleUrls: ['./assemblies.component.scss'],
 })
-export class AssembliesComponent implements OnInit, OnDestroy {
+export class AssembliesComponent implements OnDestroy {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
 
@@ -22,27 +22,25 @@ export class AssembliesComponent implements OnInit, OnDestroy {
   rootFolders: AssemblyFolder[];
   selectedIndustry: DiscriminatorIndustry;
 
-  ngOnInit(): void {
-
-    this.assembliesFacade.rootFolders$.pipe(takeUntil(this.unsubscribe$)).subscribe((rootFolders) => {
-      this.rootFolders = rootFolders;
-      this.updateSelectedIndustry(rootFolders[0].id);
-      this.selectedIndustry = this.rootFolders[0].folderName as DiscriminatorIndustry;
-    });
-  }
-
   constructor(
     private stateService: StateService,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade
   ) {
-    this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      const regionsIndustries = this.stateService.supportedRegionIndustries;
-      this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
-        regionsIndustries,
-        settings.region,
-        settings.selectedIndustries
-      );
+
+    combineLatest([this.stateService.applicationSettings$, this.assembliesFacade.rootFolders$, this.assembliesFacade.selectedRootFolderId$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([settings, rootFolders, selectedRootFolderId]) => {
+        const regionsIndustries = this.stateService.supportedRegionIndustries;
+        this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
+          regionsIndustries,
+          settings.region,
+          settings.selectedIndustries
+        );
+
+        this.rootFolders = rootFolders;
+
+        this.setSelectedIndustry(rootFolders, selectedRootFolderId, this.availableIndustries);
     });
 
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
@@ -57,6 +55,17 @@ export class AssembliesComponent implements OnInit, OnDestroy {
 
   onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){
     this.setRootFolderId(selectedIndustry);
+  }
+
+  private setSelectedIndustry(rootFolders: AssemblyFolder[], selectedRootFolderId: string, availableIndustries: DiscriminatorIndustry[]) {
+    if(selectedRootFolderId) {
+      this.updateSelectedIndustry(selectedRootFolderId);
+      this.selectedIndustry = rootFolders.find(rf => rf.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
+    } else {
+      const defaultFolder = rootFolders.find(rf => rf.folderName as DiscriminatorIndustry === availableIndustries[0]);
+      this.updateSelectedIndustry(defaultFolder.id);
+      this.selectedIndustry = defaultFolder.folderName as DiscriminatorIndustry;  
+    }
   }
 
   private updateSelectedIndustry(selectedRootFolderId: string) {
