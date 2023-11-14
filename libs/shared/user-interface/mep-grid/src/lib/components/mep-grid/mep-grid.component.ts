@@ -104,11 +104,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // this code is based an an support example from the DevExtreme forum
   onCellPrepared(event: CellPreparedEvent) {
-    if (event.rowType == 'header') {
+    if (event.rowType === 'header') {
       if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
         event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) => this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex]));
       }
-    } else if (event.rowType == 'data') {
+    } else if (event.rowType === 'data') {
       if (this.gridOptions.disableCellEditor) {
         const disabled = this.gridOptions.disableCellEditor(event.column.dataField, event.row.rowIndex, event.row.data);
         this.setCellElementDisabled(event.cellElement, disabled);

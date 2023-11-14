@@ -144,7 +144,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   gridNeedsRefresh(items: AssemblyItem[], hasSingleCountItem: boolean, hasSingleLengthItem: boolean, hasAllCountItems: boolean, hasAllLengthItems: boolean) {
-    return this.items.length != items?.length ||
+    return this.items?.length != items?.length ||
       hasSingleCountItem != this.hasSingleCountItem || 
       hasSingleLengthItem != this.hasSingleLengthItem ||
       hasAllCountItems != this.hasAllCountItems ||
