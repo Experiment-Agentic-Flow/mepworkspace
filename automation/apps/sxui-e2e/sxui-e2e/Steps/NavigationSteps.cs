@@ -285,7 +285,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserClicksTheMyBoMsLink()
     {
       _projectsPage.IsProjectsPageVisible();
-      _navigationPanelPage.ClickMyBomsLink();
+      _navigationPanelPage.ClickMyBOMsLink();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
   }
