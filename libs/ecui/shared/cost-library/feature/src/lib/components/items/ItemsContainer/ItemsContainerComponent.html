@@ -63,6 +63,15 @@
                         <div class="col-auto column-header-cell" style="width: 52px">
                         &nbsp;
                         </div>
+                        <div id="header4" class="col-1 column-header-cell centerVertical" style="cursor: pointer">
+                            <sorting-column-header
+                                fieldName="costTypesText" 
+                                [isCssMedium]="true" 
+                                label="{{translate('costTypes')}}" 
+                                (onSortBy)="resortedRows()"
+                                [columnHeadersLogic]="columnHeadersLogic">
+                            </sorting-column-header>
+                        </div>                        
                         <div id="header1" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
                             <sorting-column-header 
                                 fieldName="code" 
@@ -90,15 +99,6 @@
                                 [columnHeadersLogic]="columnHeadersLogic">
                             </sorting-column-header>
                         </div>
-                        <div id="header4" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
-                            <sorting-column-header
-                                fieldName="costTypes" 
-                                [isCssMedium]="true" 
-                                label="{{translate('costTypes')}}" 
-                                (onSortBy)="resortedRows()"
-                                [columnHeadersLogic]="columnHeadersLogic">
-                            </sorting-column-header>
-                        </div>
                     </div>
                     <div class="col-auto">
                         <div class="column-header-cell" style="width: 50px">
@@ -118,6 +118,13 @@
                                 <div style="text-align: center; font-size: 24px;" class="col-auto centerVertical" (click)="itemRowClicked(itemRow)">
                                     <i ngClass="ticons ticons-chevron_right" style="padding-left: 14px; padding-right: 14px;"></i>
                                 </div>
+                                <div id="item-row-cost-types" style="text-align: center; font-size: 16px;" class="col-1 centerVertical " [title]="costTypesText(itemRow)" (click)="itemRowClicked(itemRow)">
+                                    <ng-container *ngFor="let icon of costTypesIcons(itemRow)">
+                                        <i *ngIf="icon !== ''" class="ticons ticons-{{ icon }}" style="width: 16px; font-size: 16px; color:#363545;"></i>
+                                        <i *ngIf="icon === ''" class="ticons ticons-image" style="width: 16px; font-size: 16px; color:#363545; opacity: 0"></i>
+                                        <!-- <span *ngIf="icon === ''" style="width: 20px;">&nbsp;</span> -->
+                                    </ng-container>            
+                                </div>
                                 <div id="item-row-code" class="col-2 useEllipses item-row-cell" [title]="itemRow.code" style="width: 'calc(100vw / 4)';" (click)="itemRowClicked(itemRow)">
                                     {{itemRow.code}}
                                 </div>
@@ -132,13 +139,6 @@
                                     {{costTypesText(itemRow)}}
                                 </div>
  -->
-                                <div id="item-row-cost-types" style="text-align: center; font-size: 20px;" class="col-auto centerVertical " [title]="costTypesText(itemRow)" (click)="itemRowClicked(itemRow)">
-                                        <ng-container *ngFor="let icon of costTypesIcons(itemRow)">
-                                            <i *ngIf="icon !== ''" class="ticons ticons-{{ icon }}" style="width: 20px; font-size: 20px; color:#363545;"></i>
-                                            <i *ngIf="icon === ''" class="ticons ticons-image" style="width: 20px; font-size: 20px; color:#363545; opacity: 0"></i>
-                                            <!-- <span *ngIf="icon === ''" style="width: 20px;">&nbsp;</span> -->
-                                        </ng-container>            
-                                </div>
                             </div>
                         </div>
                         <div class="col-auto more-menu" style="width: 40px;">
