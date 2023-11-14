@@ -27,6 +27,7 @@
       },
       "outputs": ["{workspaceRoot}/testreports/shared-hvac-standards-feature"]
     }
+  
   },
   "generators": {
     "@schematics/angular:component": {
