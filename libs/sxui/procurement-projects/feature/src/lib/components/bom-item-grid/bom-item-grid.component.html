@@ -19,4 +19,10 @@
     [selectedItems]="selectedBomLinesCount"
     [isPopUpVisible]="displayEditDialog">
   </mep-edit-bom-line-dialog>
+
+  <mep-project-mapping-popup
+    (closePopup)="closeAssignProjectDialog()"
+    [popupVisible]="projectMappingPopupVisible"
+    [bomId]="selectedBom.id"
+  ></mep-project-mapping-popup>
 </div>

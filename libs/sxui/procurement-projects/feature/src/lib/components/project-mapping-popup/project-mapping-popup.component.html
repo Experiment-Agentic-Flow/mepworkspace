@@ -1,0 +1,72 @@
+<div *transloco="let t; read: translationBaseSelector">
+  <dx-popup
+    (onHiding)="onClose()"
+    [dragEnabled]="false"
+    [maxHeight]="280"
+    [showCloseButton]="true"
+    [visible]="popupVisible"
+    [width]="560"
+    [wrapperAttr]="{ class: 'project-mapping-wrapper' }"
+    contentTemplate="popup-content"
+    height="initial"
+    id="addItemsToBomDialog"
+    title="{{ t('modalTitle') }}"
+  >
+    <div *dxTemplate="let data of 'popup-content'">
+      <div [mepSpinner]="showSpinner" mepSpinnerPosition="centre" mepSpinnerSize="medium"></div>
+
+      <div id="addItemsToBomDialogContainer">
+        <div class="theme-column fx-layout-column">
+          <form [formGroup]="projectMappingForm" autocomplete="off">
+            <div class="fx-layout-row fx-layout-align-space-between-center">
+              <div class="fx-flex-100">
+                <label class="theme-input-label theme-input-required-asterisk">
+                  {{ t('selectProject') }}
+                </label>
+                <dx-select-box
+                  [dataSource]="projectDisplayList"
+                  [elementAttr]="{ id: 'dropDownAssignToProject' }"
+                  [inputAttr]="{ id: 'inputAssignToProject' }"
+                  [searchEnabled]="true"
+                  [searchMode]="'contains'"
+                  formControlName="assignedProject"
+                >
+                  <div *dxTemplate="let data of 'item'">
+                    <div [attr.data-test-assign-project-select-item]="data" class="project-item">{{ data }}</div>
+                  </div>
+                </dx-select-box>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <dxi-toolbar-item location="after" toolbar="bottom">
+      <button (click)="onClose()"
+              class="theme-button-secondary"
+              id="cancel">
+        {{ t('cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item location="after" toolbar="bottom">
+      <button [disabled]="saveDisabled"
+              (click)="onSave()"
+              class="theme-button-primary"
+              id="addItemsToBomCancelBtn">
+        {{ t('save') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item location="after" toolbar="bottom">
+      <button
+        class="theme-button btn-outline-primary"
+        id="addItemsToBomSubmitBtn"
+        type="submit"
+      >
+        {{ t('create') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>
