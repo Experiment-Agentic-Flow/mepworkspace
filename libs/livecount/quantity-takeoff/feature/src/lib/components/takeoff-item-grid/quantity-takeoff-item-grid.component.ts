@@ -344,10 +344,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   currentGridState(gridState: any) {
     if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
-      let itemTypecolumn = gridState.columns.find((column) => column.dataField === 'itemType');
+      let itemTypeColumn = gridState.columns.find((column) => column.dataField === 'itemType');
       let groupInfo = [];
-      if (itemTypecolumn) {
-        itemTypecolumn.groupIndex = 0;
+      if (itemTypeColumn) {
+        itemTypeColumn.groupIndex = 0;
         groupInfo = ['itemType'];
       }
       this.stateService.updateMepGridView(this.selectedView.id, 'Value', {
