@@ -101,33 +101,43 @@ describe('AssembliesComponent', () => {
     expect(spyRegionsIndustriesHelper).toHaveBeenCalled();
   });
 
-  describe('ngOnInit', () => {
-    it('should update the selectedIndustry if the industry previously selected is still available in the industries selected by the user', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      stateService.applicationSettings$ = of({} as ApplicationSettings);
-      const rootFolders = [
-        { id: '1', folderName: 'Electrical' },
-        { id: '2', folderName: 'Mechanical' },
-        { id: '3', folderName: 'HVAC' },
-      ] as AssemblyFolder[];
+  it('should set rootFolders', () => { 
+    const rootFolders = [
+      { id: '1', folderName: 'Electrical' },
+      { id: '2', folderName: 'Mechanical' },
+    ] as AssemblyFolder[];
+    assembliesFacade.rootFolders$ = of(rootFolders);
 
-      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
-      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+    initComponent();
 
-      initComponent();
+    expect(component.rootFolders).toEqual(rootFolders);
+  });
 
-      const availableIndustries = [
-        DiscriminatorIndustry.Electrical,
-        DiscriminatorIndustry.Mechanical,
-      ] as DiscriminatorIndustry[];
-      component.availableIndustries = availableIndustries;
+  it('should set selectedIndustry to the first available industry if selectedRootFolderId is not set', () => { 
+    const rootFolders = [
+      { id: '1', folderName: 'Electrical' },
+      { id: '2', folderName: 'Mechanical' },
+    ] as AssemblyFolder[];
+    assembliesFacade.rootFolders$ = of(rootFolders);
+    const expectedSelectedIndustry = DiscriminatorIndustry.Electrical;
 
-      // flush the observable
-      getTestScheduler().flush();
-      fixture.detectChanges();
+    initComponent();
 
-      expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Mechanical);
-    });
+    expect(component.selectedIndustry).toEqual(expectedSelectedIndustry);
+  });
+
+  it('should set selectedIndustry to the industry of the selectedRootFolderId', () => { 
+    const rootFolders = [
+      { id: '1', folderName: 'Electrical' },
+      { id: '2', folderName: 'Mechanical' },
+    ] as AssemblyFolder[];
+    assembliesFacade.rootFolders$ = of(rootFolders);
+    assembliesFacade.selectedRootFolderId$ = of('2');
+    const expectedSelectedIndustry = DiscriminatorIndustry.Mechanical;
+
+    initComponent();
+
+    expect(component.selectedIndustry).toEqual(expectedSelectedIndustry);
   });
 
   it('should  update the rootFolderId according with the selected industry', () => {

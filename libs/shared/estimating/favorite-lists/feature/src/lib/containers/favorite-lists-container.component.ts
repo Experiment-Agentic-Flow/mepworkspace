@@ -48,7 +48,7 @@ export class FavoriteListsContainerComponent {
     );
 
     this.selectedIndustry = this.availableIndustries[0];
-    this.onIndustryTabChanged(this.availableIndustries[0]);
+    this.favoriteListsFacade.industrySelected(this.selectedIndustry);
   }
 
   onIndustryTabChanged(selectedIndustry: DiscriminatorIndustry) {
