@@ -32,8 +32,8 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
@@ -275,13 +275,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
     
-    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.activeTakeoff$.pipe(
-      distinctUntilChanged((prev, curr) => prev.catalog === curr.catalog),
-      filter((activeTakeoff) => activeTakeoff.catalog !== undefined),
-      switchMap((activeTakeoff) => {
-        return of(activeTakeoff.catalog === Catalog.Assemblies || activeTakeoff.catalog === Catalog.AssemblyLibrary);
-      })
-    );
+    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(     
+      map((activeTakeoff) =>
+          activeTakeoff.catalog === Catalog.Assemblies || activeTakeoff.catalog === Catalog.AssemblyLibrary
+    ));
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
