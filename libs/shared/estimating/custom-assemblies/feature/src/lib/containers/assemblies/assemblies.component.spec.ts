@@ -64,6 +64,13 @@ describe('AssembliesComponent', () => {
         },
       ],
     }).compileComponents();
+
+    TestBed.overrideComponent(AssembliesComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initComponent() {

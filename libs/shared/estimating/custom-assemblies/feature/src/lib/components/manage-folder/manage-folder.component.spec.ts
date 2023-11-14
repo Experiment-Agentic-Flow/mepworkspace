@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { ManageFolderComponent } from './manage-folder.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ManageFolderComponent', () => {
   let component: ManageFolderComponent;
@@ -41,6 +42,13 @@ describe('ManageFolderComponent', () => {
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
       ],
     }).compileComponents();
+    
+    TestBed.overrideComponent(ManageFolderComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initializeComponent() {

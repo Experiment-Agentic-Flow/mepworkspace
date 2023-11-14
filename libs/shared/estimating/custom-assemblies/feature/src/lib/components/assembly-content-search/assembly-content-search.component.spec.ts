@@ -13,6 +13,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -46,6 +47,13 @@ describe('AssemblyContentSearchComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
+
+    TestBed.overrideComponent(AssemblyContentSearchComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   it('should create', () => {
