@@ -1,7 +1,10 @@
 import { Component } from '@angular/core';
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxDataGridTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPGridOptionsDirective } from './mep-grid-options.directive';
 
 @Component({
@@ -11,14 +14,12 @@ class WrapperComponent {
   gridOptions;
 }
 describe('MEPGridOptionsDirective', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DevextremeTestDoublesModule],
-        declarations: [WrapperComponent, MEPGridOptionsDirective],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule],
+      declarations: [WrapperComponent, MEPGridOptionsDirective],
+    }).compileComponents();
+  }));
 
   it('should set the grid option for the dx data grid', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -324,6 +325,88 @@ describe('MEPGridOptionsDirective', () => {
         window.localStorage.setItem = jasmine.createSpy('setItem');
         gridOptions.stateStoring.customSave({ showBorders: true, pageIndex: 10 });
         expect(window.localStorage.setItem).toHaveBeenCalledWith('storage-key', JSON.stringify({ showBorders: true }));
+      });
+    });
+  });
+
+  describe('Configure mepGridOptions with onEditorPreparing', () => {
+    it('should set onEditorPreparing event handler when editing mode is cell', () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const gridOptions = {
+        stateStoring: {},
+        editing: {
+          mode: 'cell',
+        },
+      };
+      fixture.componentInstance.gridOptions = gridOptions;
+      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
+        .componentInstance as DxDataGridTestDoubleComponent;
+      dxGrid.instance.on = jasmine.createSpy('on');
+      fixture.detectChanges();
+
+      expect(dxGrid.instance.on).toHaveBeenCalledWith('editorPreparing', jasmine.any(Function));
+    });
+  });
+
+  describe('onEditorPreparing', () => {
+    it('should set the onFocusOut event handler when the editor parentType is a dataRow', () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const gridOptions = {
+        stateStoring: {},
+        editing: {
+          mode: 'cell',
+        },
+      };
+      fixture.componentInstance.gridOptions = gridOptions;
+      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
+        .componentInstance as DxDataGridTestDoubleComponent;
+      let editorPreparingCallback;
+      dxGrid.instance.on = jasmine.createSpy('on').and.callFake((eventName, eventCallback) => {
+        editorPreparingCallback = eventCallback;
+      });
+      fixture.detectChanges();
+
+      const event = {
+        parentType: 'dataRow',
+        editorOptions: { onFocusOut: undefined },
+      };
+      editorPreparingCallback(event);
+      expect(event.editorOptions.onFocusOut).toBeDefined();
+    });
+
+    [true, false].forEach((testValue) => {
+      it(`should${testValue ? ' ' : ' not '}call saveEditData when component hasEditData`, () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          stateStoring: {},
+          editing: {
+            mode: 'cell',
+          },
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
+          .componentInstance as DxDataGridTestDoubleComponent;
+        let editorPreparingCallback;
+        dxGrid.instance.on = jasmine.createSpy('on').and.callFake((eventName, eventCallback) => {
+          editorPreparingCallback = eventCallback;
+        });
+        fixture.detectChanges();
+
+        const event = {
+          parentType: 'dataRow',
+          editorOptions: { onFocusOut: jasmine.createSpy('onFocusOut').and.callThrough() },
+          component: {
+            hasEditData: () => {
+              return testValue;
+            },
+            saveEditData: jasmine.createSpy('saveEditData'),
+          },
+        };
+        editorPreparingCallback(event);
+        event.editorOptions.onFocusOut({});
+        testValue
+          ? expect(event.component.saveEditData).toHaveBeenCalled()
+          : expect(event.component.saveEditData).not.toHaveBeenCalled();
       });
     });
   });
