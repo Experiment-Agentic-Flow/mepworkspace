@@ -297,7 +297,7 @@ export class CanvasManager {
         const pointText = Decoration.drawText(object.pointText, {
           position: (object.adder && object.adder > 0) || object.elevation ? 'bottom-right' : 'top-right',
           backgroundColor: object.pointTextBackground || DEFAULT_POINT_TEXT_BACKGROUND,
-          fill: object.pointTextColor || DEFAULT_POINT_TEXT_COLOR
+          fill: object.pointTextColor || DEFAULT_POINT_TEXT_COLOR,
         });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
@@ -375,6 +375,7 @@ export class CanvasManager {
     areaText: string;
     stickyNoteText: string;
     maxZoomLevel?: number;
+    activeUserName: string;
   }) {
     for (var i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
 
@@ -408,6 +409,7 @@ export class CanvasManager {
     ActiveCanvas.drawingName = '';
     ActiveCanvas.subJobId = options.subJobId;
     ActiveUser.user.id = options.activeUserId;
+    ActiveUser.user.name = options.activeUserName;
     ActiveCanvas.activeLayer = '';
     ActiveCanvas.activeIndustry = '';
     Config.snapAngles = options.snapAngles;
@@ -894,14 +896,6 @@ export class CanvasManager {
     const activeSelection = new fabric.ActiveSelection(objsToSelect, { canvas: ActiveCanvas.canvas });
     ActiveCanvas.canvas.setActiveObject(activeSelection);
     return true;
-  }
-
-  private removeAnnotationGroupById(groupId: string) {
-    const group = Selector.getObjectGroup(groupId);
-    group.forEach((obj, i) => {
-      ObjectUtils.destroy(group[i]);
-    });
-    ActiveCanvas.canvas.requestRenderAll();
   }
 
   /**
@@ -1864,11 +1858,6 @@ export class CanvasManager {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.closeContextMenuCallBack);
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
-  }
-
-  cancelGroup(groupId: string, isExternal: boolean) {
-    this.removeAnnotationGroupById(groupId);
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelRunCallBack, { isExternal, groupId });
   }
 
   calibrateScaleMode(knownLength?: CalibrationKnownLength) {

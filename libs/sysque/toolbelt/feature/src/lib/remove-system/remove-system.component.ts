@@ -31,7 +31,6 @@ export class RemoveSystemComponent {
   removeSystem() {
     //TODO: Need to implement the logic for remove system
     const response = this.messageHandler.sendRequest('OnRemoveSystemDialogClick', [this.data.msgSystemName]);
-    console.log(response);
     if (response != null) {
       this.closeWindow();
     }
