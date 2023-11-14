@@ -1,21 +1,20 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { take, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Router } from '@angular/router';
-import { BomLineInterface } from './bom-line.interface';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BomLineInterface } from '@hcworkspace/sxui/search/model';
 
 @Component({
   selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
 })
-export class SearchComponent implements OnInit, OnDestroy {
+export class SearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
   unsubscribe$ = new Subject();
   isAddBomLinesPopupVisible = false;
@@ -31,7 +30,6 @@ export class SearchComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
-    private projectFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
     private router: Router
   ) {
@@ -53,19 +51,15 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.contentSearchOptions.providers = providers;
     });
 
-    this.projectFacade.selectedProject$.subscribe((project) => {
+    this.stateService.selectedProject$.subscribe((project) => {
       this.projectId = project.id;
     });
 
-    this.projectFacade.searchOpenedFromBomPage$.pipe(takeUntil(this.unsubscribe$)).subscribe((opened) => {
+    this.stateService.searchOpenedFromBomPage$.pipe(takeUntil(this.unsubscribe$)).subscribe((opened) => {
       this.searchOpenedFromBomPage = opened;
     });
 
     this.setupAddSearchItemTooltip()
-  }
-
-  ngOnDestroy() {
-    this.projectFacade.openSearchPageFromBomItem(false);
   }
 
   setupAddSearchItemTooltip(): void {
@@ -79,7 +73,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.selectedBomLines = selected.data.map(this.mapModel);
 
       if (this.searchOpenedFromBomPage) {
-        this.projectFacade.selectedBom$.subscribe((bom) => {
+        this.stateService.selectedBom$.pipe(take(1)).subscribe((bom) => {
           this.addNewBomLines(bom.id, this.selectedBomLines);
         });
       } else {
@@ -114,9 +108,9 @@ export class SearchComponent implements OnInit, OnDestroy {
   }
 
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
-    this.projectFacade.addNewBomLines(bomId, value);
+    this.stateService.addNewBomLines(bomId, value);
 
-    this.projectFacade.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.stateService.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.router.navigate([`/bom/${bomId}`]);
       this.toastService.success(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineSuccess`), 'addBomLineSuccessToast');
 
@@ -126,7 +120,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
     });
 
-    this.projectFacade.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.stateService.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.toastService.error(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineFailed`));
     });
   }

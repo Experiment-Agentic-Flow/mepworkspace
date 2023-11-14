@@ -5,13 +5,13 @@ import * as CoreTakeoffAction from '../core-takeoff.actions';
 export interface TakeoffPanelState {
   isTakeoffPanelOpen: boolean;
   isTakeoffPanelBusy: boolean;
-  isTakeoffPanelOpenForEdit: boolean;
+  isInEditMode: boolean;
 }
 
 export const initialPanelState: TakeoffPanelState = {
   isTakeoffPanelOpen: false,
   isTakeoffPanelBusy: false,
-  isTakeoffPanelOpenForEdit: false,
+  isInEditMode: false,
 };
 
 export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
@@ -20,7 +20,7 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     ...state,
     isTakeoffPanelOpen: false,
     isTakeoffPanelBusy: false,
-    isTakeoffPanelOpenForEdit: false,
+    isInEditMode: false,
   })),
   on(TakeoffPanelAction.panelCommitted, (state) => ({
     ...state,
@@ -30,19 +30,19 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     ...state,
     isTakeoffPanelBusy: true,
     isTakeoffPanelOpen: true,
-    isTakeoffPanelOpenForEdit: false,
+    isInEditMode: false,
   })),
   on(CoreTakeoffAction.contentLoadingFailure, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: false,
-    isTakeoffPanelOpenForEdit: false,
+    isInEditMode: false,
   })),
   on(CoreTakeoffAction.contentLoadingForEdit, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: true,
-    isTakeoffPanelOpenForEdit: true,
+    isInEditMode: true,
   })),
   on(CoreTakeoffAction.takeoffCommitFailure, (state) => ({
     ...state,
