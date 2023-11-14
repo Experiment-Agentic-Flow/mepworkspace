@@ -124,7 +124,7 @@ export class LoadLoadingComponent implements OnInit {
 
   onUpdateDesignCurrent() {
     //console.log("Entered the \"onUpdateDesignCurrent\" function");
-    this.isValidDesignCurrent = isNumberValid(this.designCurrent, this.loadingOptions!.current);
+    this.isValidDesignCurrent = isNumberValid(this.loading!.current, this.loadingOptions!.current);
 
     if (this.isValidDesignCurrent) {
       this.UpdateLoading();
@@ -133,7 +133,7 @@ export class LoadLoadingComponent implements OnInit {
 
   onUpdatePowerFactor() {
     //console.log("Entered the \"onUpdatePowerFactor\" function");
-    this.isValidPowerFactor = isNumberValid(this.powerFactor, this.loadingOptions!.powerFactor);
+    this.isValidPowerFactor = isNumberValid(this.loading!.powerFactor, this.loadingOptions!.powerFactor);
 
     if (this.isValidPowerFactor) {
       this.UpdateLoading();
@@ -142,7 +142,7 @@ export class LoadLoadingComponent implements OnInit {
 
   onUpdateThirdHarmonic() {
     //console.log("Entered the \"onUpdateThirdHarmonic\" function");
-    this.isValidThirdHarmonic = isNumberValid(this.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
+    this.isValidThirdHarmonic = isNumberValid(this.loading!.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
 
     if (this.isValidThirdHarmonic) {
       this.UpdateLoading();
