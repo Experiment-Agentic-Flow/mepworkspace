@@ -4,6 +4,7 @@ import { ConnectLicense, ProjectResponse } from '@hcworkspace/shared/platform/pr
 import { FSObject } from 'trimble-connect-sdk';
 
 import { ProjectsConfig } from './../config/projectsConfig';
+import { of } from "rxjs";
 
 @Injectable({
   providedIn: 'root',
@@ -28,6 +29,10 @@ export class ProjectsService {
   // where this method is needed in order to fetch the project with the pset from the backend
   getProject(projectId) {
     return this.httpClient.get<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
+  }
+
+  assignProject(bomId: string, projectId: string) {
+    return of(true); // todo: replace with api call
   }
 
   editProject(project) {
