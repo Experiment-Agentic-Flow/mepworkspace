@@ -15,7 +15,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { SummaryFeatureStateService } from './summary-feature-state.service';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('SummaryFeatureStateService', () => {
   beforeEach(() => {
@@ -25,7 +24,8 @@ describe('SummaryFeatureStateService', () => {
       isCHLicenseFlag$: EMPTY,
       featureTruEstCXSupplierPricing$: EMPTY,
       featureTruEstCXSupplierPricingUK$: EMPTY,
-      featureFlagData$: EMPTY
+      featureFlagData$: EMPTY,
+      featureTruEstCXSupplierPricingNAMech$: EMPTY,
     };
 
     const mepAuthenticateFacadeStub = <any>{
@@ -316,6 +316,17 @@ describe('SummaryFeatureStateService', () => {
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isSupplierPricingUKEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set "isSupplierPricingNaMechEnabled$" to value of "featureTruEstCXSupplierPricingNAMech$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureTruEstCXSupplierPricingNAMech$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isSupplierPricingNAMechEnabled$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });
