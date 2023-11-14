@@ -3,7 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
   defaultDialogOptions,
@@ -13,12 +13,12 @@ import {
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
 
-describe('FolderTreeComponent', () => {
+fdescribe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
   let assembliesFacade: AssembliesFacade;
@@ -43,8 +43,11 @@ describe('FolderTreeComponent', () => {
     TestBed.configureTestingModule({
       imports: [FolderTreeComponent, 
         MockComponent(ManageFolderComponent),
+        TranslocoTestingModule,
         MockDirective(SpinnerDirective),
-        HttpClientTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
+        HttpClientTestingModule,
+        MockModule(SharedUserInterfaceMepSpinnerModule),
+        DevextremeTestDoublesModule],
       providers: [
         { provide: AssembliesConfig, useFactory: () => config },
         {

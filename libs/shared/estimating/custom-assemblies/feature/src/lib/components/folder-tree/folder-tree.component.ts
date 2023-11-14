@@ -36,8 +36,8 @@ export const ROOT_FOLDER = 'root';
   ],
 })
 export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
-  @ViewChild('treeList', { static: false }) treeList: DxTreeListComponent;
-  @ViewChild(DxPopupComponent, { static: false }) manageFolderPopUp: DxPopupComponent;
+  @ViewChild('treeList', { static: true }) treeList: DxTreeListComponent;
+  @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
   @ViewChild('searchPanel', { static: true }) searchPanel: TemplateRef<any>;
   @ViewChild('drag', { static: true }) drag: DxoAppointmentDraggingComponent;
   @Input() dragAndDropGroup = 'none';
