@@ -109,6 +109,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       this.isBusy = false;
     });
 
+    let route = this.router.url;
+    let previousRoute = { route: route };
+    sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
+
     this.setCanDeleteBomLines();
   }
 
