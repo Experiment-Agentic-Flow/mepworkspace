@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
@@ -32,8 +32,8 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
+import { distinctUntilChanged, filter, map, pairwise, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
@@ -91,6 +91,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   //measure type used for AF code
   measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
   isCanvasVisible = true;
+  isAssemblyItemTakeoff$: Observable<boolean>;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -273,20 +274,29 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
+    
+    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.activeTakeoff$.pipe(
+      distinctUntilChanged((prev, curr) => prev.catalog === curr.catalog),
+      filter((activeTakeoff) => activeTakeoff.catalog !== undefined),
+      switchMap((activeTakeoff) => {
+        return of(activeTakeoff.catalog === Catalog.Assemblies || activeTakeoff.catalog === Catalog.AssemblyLibrary);
+      })
+    );
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
       this.measureTypeChanged$,
+      this.isAssemblyItemTakeoff$
     ])
       .pipe(
         filter(
-          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged]) =>
+          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged, isAssemblyItemTakeoff]) =>
             featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
-        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged]) => {
+        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged, isAssemblyItemTakeoff]) => {
           //enable/disable AF process when toggle or measure type changes
-          return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length;
+          return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff;
         }),
         takeUntil(this.unsubscribe$)
       )
