@@ -70,12 +70,12 @@ const reducer = createReducer(
 
   on(LoadActions.setLoading, (state, { loading }) => ({
     ...state,
-    LoadEntity:
+    loadEntity:
     {
       ...state.loadEntity,
       currentState:
       {
-        ...state.loadEntity?.currentState, loadingSettings: loading
+        ...state.loadEntity?.currentState, loading: loading
       }
     }
   })),
