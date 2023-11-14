@@ -3,7 +3,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
-import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
 
 import{

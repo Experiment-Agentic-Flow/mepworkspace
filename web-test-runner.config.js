@@ -1,5 +1,7 @@
 import { esbuildPlugin } from '@web/dev-server-esbuild';
 export default {
+  nodeResolve: true,
+  rootDir: '../../',
   presets: ["@babel/preset-env"],
   plugins: [esbuildPlugin({ ts: true }), ["@babel/plugin-proposal-decorators", { version: "2023-05" }]],
   nodeResolve: true,
