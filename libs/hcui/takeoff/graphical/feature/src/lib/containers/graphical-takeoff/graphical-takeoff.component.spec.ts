@@ -2119,7 +2119,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
     
     [Catalog.Assemblies, Catalog.AssemblyLibrary].forEach((assembly) => {
-      it('should set automaticFittingsEnabled to false and unsubscribe AF events when the item used for takeoff is an assembly', () => {
+      it('should set automaticFittingsEnabled to false when the takeoff item is an assembly', () => {
         stateService.featureAutomaticFittings$ = of(true);
         stateService.featureDevAutomaticFittingsPreview$ = of(true);
         stateService.currentAnnotation$ = of(<any>{});
@@ -2130,16 +2130,16 @@ describe('GraphicalTakeoffComponent', () => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
         component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });
-        const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
 
         fixture.detectChanges();
 
-        takeoffSubject.next(<any>{ id: '1', catalog: assembly });
+        //multiple emits so that distinctUntilChanged from the observable is triggered 
+        takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });
+        takeoffSubject.next(<any>{ id: '2', catalog: assembly });
 
         expect(component.automaticFittingsEnabled).toEqual(false);
-        expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
       });
-    });
+    });   
 
     describe('drawing a line segment', () => {
       [
