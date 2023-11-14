@@ -20,7 +20,6 @@ export class ProjectMappingPopupComponent implements OnDestroy {
   projectDisplayList: string[] = [];
 
   @Output() closePopup = new EventEmitter();
-  @Output() openAddBomPopupTrigger = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject<void>();
 
