@@ -114,6 +114,13 @@ describe('AssemblyBuilderComponent', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     }).compileComponents();
+
+    TestBed.overrideComponent(AssemblyBuilderComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initComponent() {

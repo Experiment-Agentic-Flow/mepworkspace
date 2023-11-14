@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyPriceLaborGridComponent } from './assembly-price-labor-grid.component';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('AssemblyPriceLaborGridComponent', () => {
   let component: AssemblyPriceLaborGridComponent;
@@ -60,7 +61,14 @@ describe('AssemblyPriceLaborGridComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
-    }).compileComponents();
+    }).compileComponents()
+    
+    TestBed.overrideComponent(AssemblyPriceLaborGridComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initComponent() {

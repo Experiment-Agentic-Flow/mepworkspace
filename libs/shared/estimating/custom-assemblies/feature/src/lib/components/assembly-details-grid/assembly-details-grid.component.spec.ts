@@ -17,6 +17,7 @@ import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -64,6 +65,13 @@ describe('AssemblyDetailsGridComponent', () => {
         { provide: AssemblyItemsUpdateMonitor, useValue: assemblyItemsUpdateMonitor },
       ],
     }).compileComponents();
+
+    TestBed.overrideComponent(AssemblyDetailsGridComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   beforeEach(() => {});

@@ -69,6 +69,7 @@ describe('AssembliesGridComponent', () => {
         },
       ],
     }).compileComponents();
+
     TestBed.overrideComponent(AssembliesGridComponent, {
       set: {
         imports: [],

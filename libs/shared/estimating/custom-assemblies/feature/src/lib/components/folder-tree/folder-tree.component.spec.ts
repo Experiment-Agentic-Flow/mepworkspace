@@ -10,15 +10,18 @@ import {
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MepToolbarComponent, SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
+import { DxTreeListModule } from 'devextreme-angular';
+import { FormsModule } from '@angular/forms';
 
-fdescribe('FolderTreeComponent', () => {
+
+describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
   let assembliesFacade: AssembliesFacade;
@@ -41,13 +44,7 @@ fdescribe('FolderTreeComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [FolderTreeComponent, 
-        MockComponent(ManageFolderComponent),
-        TranslocoTestingModule,
-        MockDirective(SpinnerDirective),
-        HttpClientTestingModule,
-        MockModule(SharedUserInterfaceMepSpinnerModule),
-        DevextremeTestDoublesModule],
+      imports: [FormsModule, TranslocoTestingModule, FolderTreeComponent],
       providers: [
         { provide: AssembliesConfig, useFactory: () => config },
         {
@@ -62,6 +59,13 @@ fdescribe('FolderTreeComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
+
+    TestBed.overrideComponent(FolderTreeComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initializeComponent() {

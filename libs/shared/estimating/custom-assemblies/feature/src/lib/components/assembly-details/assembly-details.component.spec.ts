@@ -20,6 +20,13 @@ describe('AssemblyDetailsComponent', () => {
       imports: [AssemblyDetailsComponent, TranslocoTestingModule, ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
+
+    TestBed.overrideComponent(AssemblyDetailsComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   }));
 
   beforeEach(() => {
