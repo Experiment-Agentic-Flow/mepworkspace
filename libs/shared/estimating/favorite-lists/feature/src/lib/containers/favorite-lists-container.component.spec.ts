@@ -94,6 +94,25 @@ describe('FavoriteListsContainerComponent', () => {
     });
   });
 
+  it('should set the selected industry to the first available industry', () => { 
+    const availableIndustries = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+      DiscriminatorIndustry.HVAC,
+    ] as DiscriminatorIndustry[];
+    const applicationSettings = new ApplicationSettings();
+    applicationSettings.selectedIndustries = availableIndustries;
+    const stateService = TestBed.inject(StateService);
+    stateService.applicationSettings$ = of(applicationSettings);
+    stateService.hvacFeatureEnabled$ = of(true);
+
+    const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+    favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+    initComponent();
+
+    expect(component.selectedIndustry).toEqual(availableIndustries[0]);
+  });
+
   describe('Content list configuration', () => {
     it('should configure the list catagories based on the currently active industry and the default category', () => {
       const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
