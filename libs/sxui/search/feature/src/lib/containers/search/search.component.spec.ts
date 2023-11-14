@@ -6,45 +6,17 @@ import { of, Subject } from 'rxjs';
 import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeFactory }from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import { BomLineInterface } from './bom-line.interface';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BomLineInterface } from '@hcworkspace/sxui/search/model';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
   let fixture: ComponentFixture<SearchComponent>;
   const routerStub = MockService(Router);
-
-  const facadeStub = {
-    get selectedBom$() {
-      return of({
-        id: '123',
-      });
-    },
-
-    isAddNewBomLinesSuccess$: of(true),
-
-    get isAddNewBomLinesFailure$() {
-      return of(false);
-    },
-
-    get selectedProject$() {
-      return of([]);
-    },
-
-    get searchOpenedFromBomPage$() {
-      return of(false);
-    },
-
-    addNewBomLines() {
-      return of([]);
-    },
-    openSearchPageFromBomItem() {},
-  };
 
   const stateServiceStub = {
     get isSearchItemEnabled$() {
@@ -53,6 +25,25 @@ describe('SearchComponent', () => {
     get searchProviderConfigs$() {
       return of();
     },
+    get selectedBom$() {
+      return of({
+        id: '123',
+      });
+    },
+    isAddNewBomLinesSuccess$: of(true),
+    get isAddNewBomLinesFailure$() {
+      return of(false);
+    },
+    get selectedProject$() {
+      return of([]);
+    },
+    get searchOpenedFromBomPage$() {
+      return of(false);
+    },
+    addNewBomLines() {
+      return of([]);
+    },
+    openSearchPageFromBomItem() {},
   };
 
   const toastServiceStub = MockService(MepToastService, {
@@ -67,7 +58,6 @@ describe('SearchComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
         { provide: Router, useFactory: () => routerStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         {
@@ -130,8 +120,6 @@ describe('SearchComponent', () => {
       size: 'Size',
       id: '123',
     };
-
-    fixture.componentInstance.bomId = '123';
 
     expect(fixture.componentInstance.mapModel(item)).toEqual({
       Description: item.itemDescription,
@@ -202,8 +190,6 @@ describe('SearchComponent', () => {
       const fixture = TestBed.createComponent(SearchComponent);
       const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
 
-      fixture.componentInstance.bomId = '123';
-
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
       options.api = <any>{
@@ -225,8 +211,6 @@ describe('SearchComponent', () => {
       const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
       const openDialogSpy = spyOn(fixture.componentInstance, 'openAddItemsPopup');
 
-      fixture.componentInstance.bomId = '123';
-
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
       options.api = <any>{
@@ -246,9 +230,9 @@ describe('SearchComponent', () => {
 
   it('addNewBomLines should call facade.addNewBomLines()', () => {
     const fixture = TestBed.createComponent(SearchComponent);
-    const facadeService: SxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
-    const addNewBomLines = spyOn(facadeService, 'addNewBomLines');
-    fixture.componentInstance.bomId = '123';
+    const stateService: StateService = TestBed.inject(StateService);
+    const addNewBomLines = spyOn(stateService, 'addNewBomLines');
+
     const mapped = {
       Description: 'itemDescription',
       Catalog: 'Catalog',
@@ -318,12 +302,14 @@ describe('SearchComponent', () => {
   describe('isAddNewBomLinesSuccess$ subscription', () => {
     it('should show success toaster', fakeAsync(() => {
       let isAddNewBomLinesSuccess$: Subject<any> = new Subject<any>;
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const stateService: StateService = TestBed.inject(StateService);
 
-      projectsFacade.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
+      stateService.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
       component.ngOnInit();
+
+      component.addNewBomLines('1', []);
       isAddNewBomLinesSuccess$.next()
       tick()
       expect(toastServiceStub.success).toHaveBeenCalledWith(`en.${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');

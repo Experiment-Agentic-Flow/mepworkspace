@@ -208,6 +208,27 @@ describe('AnnotationSerializer', () => {
       });
     });
 
+
+    describe('user', () => {
+      it('should be set group.user from annotation when you call groupRawShapes and group.user is undefined', () => {
+        const result = annotationSerializer.groupRawShapes(
+          [
+            JSON.stringify({
+              id: '1',
+              userName:'username1'
+            }),
+            JSON.stringify({
+              id: '2',
+              userName:'username2'
+            }),
+          ],
+          'new-takeoff-id'
+        );
+
+        expect(result.user.name).toEqual('username1');
+      });
+    });
+
     it('should set the highlighterPath property for free hand highlighter annotation', () => {
       const result = annotationSerializer.groupRawShapes<FreehandHighlighterAnnotation>([
         JSON.stringify({

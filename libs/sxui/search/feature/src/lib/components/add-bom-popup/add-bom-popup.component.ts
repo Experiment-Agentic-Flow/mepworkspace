@@ -1,12 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
-import { AddNewBomModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomModel, AddNewBomModel } from '@hcworkspace/sxui/search/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { map } from 'rxjs/operators';
-import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-add-bom-popup',
@@ -31,12 +30,11 @@ export class AddBomPopupComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private formBuilder: FormBuilder,
-              private projectFacade: SxuiProjectsFacade,
               private toastService: MepToastService,
               private translocoService: TranslocoService,
-              private bomService: BomsService
+              private stateService: StateService
   ) {
-    this.boms$ = this.projectFacade.boms$.pipe(map(response => response?.items));
+    this.boms$ = this.stateService.boms$.pipe(map(response => response?.items));
   }
 
   get submitDisabled() {
@@ -53,24 +51,6 @@ export class AddBomPopupComponent implements OnInit {
 
   ngOnInit(): void {
     this.setAddBomItemsForm();
-
-    this.projectFacade.isAddNewBomSuccess$.subscribe(({ bomId }) => {
-      this.bomId = bomId;
-      this.bomService.loadAllBoms(this.projectId);
-    });
-
-    this.projectFacade.isAddNewBomFailure$.subscribe(() => {
-      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.bomCreationFailed`));
-    })
-
-    this.boms$.subscribe((boms: BomModel[]) => {
-      const bom = boms?.find((bom) => bom.id === this.bomId);
-
-      if (bom) {
-        this.projectFacade.bomSelected(bom);
-        this.addNewBomWithItems.emit(bom.id);
-      }
-    });
   }
 
   ngOnDestroy(): void {
@@ -87,7 +67,25 @@ export class AddBomPopupComponent implements OnInit {
       projectId: this.projectId,
     };
 
-    this.projectFacade.addNewBom(bomData);
+    this.stateService.addNewBom(bomData);
+
+    this.stateService.isAddNewBomSuccess$.subscribe(({ bomId }) => {
+      this.bomId = bomId;
+      this.stateService.loadAllBoms(this.projectId);
+    });
+
+    this.stateService.isAddNewBomFailure$.subscribe(() => {
+      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.bomCreationFailed`));
+    })
+
+    this.boms$.subscribe((boms: BomModel[]) => {
+      const bom = boms?.find((bom) => bom.id === this.bomId);
+
+      if (bom) {
+        this.stateService.bomSelected(bom);
+        this.addNewBomWithItems.emit(bom.id);
+      }
+    });
   }
 
   closePopup(): void {
