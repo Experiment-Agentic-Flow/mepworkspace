@@ -81,6 +81,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
+  @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() linkAnnotationClicked = new EventEmitter<{
@@ -188,6 +189,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
+          console.log("selected", this.selectedRows.value[0])
+          this.editSelectedRowClicked.emit(this.selectedRows.value[0]);
           this.assemblyTakeoffFacade.assemblySelectedForEdit(this.selectedRows.value[0]);
         },
         visible: this.isEditAssemblyAfterTOEnabled,
