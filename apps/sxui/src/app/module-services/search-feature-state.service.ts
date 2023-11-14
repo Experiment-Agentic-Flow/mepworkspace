@@ -62,10 +62,6 @@ import { AddNewBomModel, BomLineInterface, BomModel } from "@hcworkspace/sxui/se
       this.projectsFacade.bomSelected(bom);
     }
 
-    openSearchPageFromBomItem(searchOpenedFromBomPage: boolean) {
-      this.projectsFacade.openSearchPageFromBomItem(searchOpenedFromBomPage);
-    }
-
     addNewBom(bom: AddNewBomModel) {
       this.projectsFacade.addNewBom(bom);
     }
