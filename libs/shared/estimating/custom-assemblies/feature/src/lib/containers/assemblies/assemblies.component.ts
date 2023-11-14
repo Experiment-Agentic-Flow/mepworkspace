@@ -13,7 +13,7 @@ import { Subject } from 'rxjs';
   templateUrl: './assemblies.component.html',
   styleUrls: ['./assemblies.component.scss'],
 })
-export class AssembliesComponent implements OnInit, OnDestroy, AfterViewChecked {
+export class AssembliesComponent implements OnInit, OnDestroy {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
 
@@ -23,25 +23,18 @@ export class AssembliesComponent implements OnInit, OnDestroy, AfterViewChecked 
   selectedIndustry: DiscriminatorIndustry;
 
   ngOnInit(): void {
-    this.assembliesFacade.selectedRootFolderId$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.rootFolders$))
-      .subscribe(([selectedRootFolderId, rootFolders]) => {
-        this.rootFolders = rootFolders;
-        this.updateSelectedIndustry(selectedRootFolderId);
-      });
-  }
 
-  ngAfterViewChecked() {
-    // NOTE: this is used to fix error: "ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked"
-    // temporary workaround that will be removed by https://jira.trimble.tools/browse/HON-23280
-    this.changeDetectionRef.detectChanges();
+    this.assembliesFacade.rootFolders$.pipe(takeUntil(this.unsubscribe$)).subscribe((rootFolders) => {
+      this.rootFolders = rootFolders;
+      this.updateSelectedIndustry(rootFolders[0].id);
+      this.selectedIndustry = this.rootFolders[0].folderName as DiscriminatorIndustry;
+    });
   }
 
   constructor(
     private stateService: StateService,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
-    private assembliesFacade: AssembliesFacade,
-    private changeDetectionRef: ChangeDetectorRef
+    private assembliesFacade: AssembliesFacade
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
       const regionsIndustries = this.stateService.supportedRegionIndustries;
