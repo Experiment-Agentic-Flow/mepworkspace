@@ -1397,7 +1397,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     //updating isoLength and isIsometric to first segment of rawShape here
     const line = this.quantityEventData.objects[1];
     const shape = JSON.parse(line.rawShape);
-    shape.totalIsoLength = quantity; /**/
+    shape.totalIsoLength = quantity;
     shape.isIsometric = true;
     line.rawShape = JSON.stringify(shape);
 
