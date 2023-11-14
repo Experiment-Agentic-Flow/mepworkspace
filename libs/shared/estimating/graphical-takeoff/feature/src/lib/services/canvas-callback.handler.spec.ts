@@ -220,35 +220,42 @@ describe('CanvasCallbackHandler', () => {
     });
 
     describe('on "save" action', () => {
-      it(`should call saveNewIsometricCallback if annotation is new, isometric and type is connectedLine`, () => {
-        const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42' } as Annotation;
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43', isIsometric: true }] as (Annotation & {
-          rawShape: string;
-        })[];
+      [
+        { isAddition: true, isNew: false },
+        { isAddition: false, isNew: true },
+      ].forEach((testCase) => {
+        it(`should call saveNewIsometricCallback if annotation isNew is  ${testCase.isNew}, isAddition is ${testCase.isAddition} and type is connectedLine`, () => {
+          const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42' } as Annotation;
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43', isIsometric: true }] as (Annotation & {
+            rawShape: string;
+          })[];
 
-        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
-        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
-        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+          (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+          (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
+          (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
 
-        const fakeEvent = {
-          action: 'save',
-          data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
-        };
+          const fakeEvent = {
+            action: 'save',
+            data: {
+              objects: mockCanvasObjects,
+              options: { runEnded: false, isNew: testCase.isNew, isAddition: testCase.isAddition },
+            },
+          };
 
-        const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
-        canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, '');
+          const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
+          canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, '');
 
-        expect(saveNewIsometricCallback).toHaveBeenCalledWith({
-          objects: mockCanvasObjects,
-          options: { runEnded: false, isNew: true },
+          expect(saveNewIsometricCallback).toHaveBeenCalledWith({
+            objects: mockCanvasObjects,
+            options: { runEnded: false, isNew: testCase.isNew, isAddition: testCase.isAddition },
+          });
+          expect(spySaveAnnotationObjects).not.toHaveBeenCalled();
+          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
         });
-        expect(spySaveAnnotationObjects).not.toHaveBeenCalled();
-        expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
       });
 
       [
         { isIsometric: false, isNew: false, groupType: 'connectedLine' },
-        { isIsometric: true, isNew: false, groupType: 'connectedLine' },
         { isIsometric: false, isNew: true, groupType: 'connectedLine' },
         { isIsometric: true, isNew: true, groupType: 'something' },
       ].forEach((testCase) => {
