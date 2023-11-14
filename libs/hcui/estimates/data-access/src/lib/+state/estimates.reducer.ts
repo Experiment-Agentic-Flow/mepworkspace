@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
@@ -16,7 +17,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimate?: HcuiEstimate;
   pendingEstimateMode?: PendingEstimateMode;
   hasEstimatesWithoutProject?: boolean;
-  duplicateEstimateInformation?: { success: boolean; estimateId?: string; errorMessage?: string };
+  duplicateEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
 }
 
 export interface EstimatesPartialState {
@@ -77,9 +78,9 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.duplicateEstimateSuccess, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: { success: true, estimateId: action.estimateId, estimate: action.estimate },
+    duplicateEstimateInformation: { success: true, estimate: action.estimate },
     estimateList: [...state.estimateList, action.estimate],
-    selectedId: action.estimateId,
+    selectedId: action.estimate.id,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,

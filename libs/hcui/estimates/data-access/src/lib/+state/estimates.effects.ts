@@ -93,11 +93,11 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       filter(action => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDuplicateEstimateSuccess$ = hub
-          .on<{ success: boolean; estimateId: string, estimate: Estimate }>('DuplicateEstimateCompleted')
+          .on<{ success: boolean; estimate: Estimate }>('DuplicateEstimateCompleted')
           .pipe(
             map((duplicateResult) => {
               this.toastService.success(this.translocoService.translate('mepEstimates.estimates.duplicateSuccess'));
-            return HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: duplicateResult.estimateId, estimate: duplicateResult.estimate });
+            return HcuiEstimateActions.duplicateEstimateSuccess({ estimate: duplicateResult.estimate });
             })
           );
 
