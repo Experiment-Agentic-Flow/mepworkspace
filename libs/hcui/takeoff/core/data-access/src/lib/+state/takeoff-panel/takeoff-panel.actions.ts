@@ -10,4 +10,3 @@ export const panelCommitted = createAction('[Core Takeoff Panel] Panel Committed
 export const panelClosed = createAction('[Core Takeoff Panel] Panel Closed');
 
 export const panelDestroyed = createAction('[Core Takeoff Panel] Panel Destroyed');
- 

@@ -844,6 +844,15 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.selectedEstimateId).toEqual('Estimate123');
     });
 
+    it('should set userName and userId from getDefaultUserSettings on ngOnInit', () => {
+      stateService.userName$ = of('user-name');
+      stateService.userId$ = of('user-id');
+      createComponent();
+
+      expect(component.userName).toEqual('user-name');
+      expect(component.userId).toEqual('user-id');
+    });
+
     describe('activeCanvasService.activeTool$', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
         activeCanvasService.activeTool$.next({ name: 'testTool' });

@@ -68,7 +68,9 @@ export function estimatesTakeoffReducer(
     }
     case EstimateTakeoffActions.saveLineItemsSuccess.type:
     case EstimateTakeoffActions.createAssemblySuccess.type:
-    case EstimateTakeoffActions.createLineItemSuccess.type: {
+    case EstimateTakeoffActions.editAssemblySuccess.type:
+    case EstimateTakeoffActions.createLineItemSuccess.type: 
+    {
       state = {
         ...state,
         selectedEstimateLineItem: undefined,

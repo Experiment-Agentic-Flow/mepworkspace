@@ -5,10 +5,9 @@ import { take, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Router } from '@angular/router';
-import { BomLineInterface } from './bom-line.interface';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BomLineInterface } from '@hcworkspace/sxui/search/model';
 
 @Component({
   selector: 'mep-search',
@@ -18,7 +17,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 export class SearchComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
   unsubscribe$ = new Subject();
-  bomId: string;
   isAddBomLinesPopupVisible = false;
   isAddBomPopupVisible = false;
   selectedBomLines: BomLineInterface[] = [];
@@ -32,7 +30,6 @@ export class SearchComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
-    private projectFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
     private router: Router
   ) {
@@ -54,24 +51,11 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.contentSearchOptions.providers = providers;
     });
 
-    this.projectFacade.selectedBom$.subscribe((bom) => {
-      this.bomId = bom.id;
-    });
-
-    this.projectFacade.selectedProject$.subscribe((project) => {
+    this.stateService.selectedProject$.subscribe((project) => {
       this.projectId = project.id;
     });
 
-    this.projectFacade.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.router.navigate([`/bom/${this.bomId}`]);
-      this.toastService.success(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineSuccess`), 'addBomLineSuccessToast');
-    });
-
-    this.projectFacade.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineFailed`));
-    })
-
-    this.projectFacade.searchOpenedFromBomPage$.pipe(takeUntil(this.unsubscribe$)).subscribe((opened) => {
+    this.stateService.searchOpenedFromBomPage$.pipe(takeUntil(this.unsubscribe$)).subscribe((opened) => {
       this.searchOpenedFromBomPage = opened;
     });
 
@@ -79,7 +63,7 @@ export class SearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.projectFacade.openSearchPageFromBomItem(false);
+    this.stateService.openSearchPageFromBomItem(false);
   }
 
   setupAddSearchItemTooltip(): void {
@@ -93,7 +77,9 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.selectedBomLines = selected.data.map(this.mapModel);
 
       if (this.searchOpenedFromBomPage) {
-        this.addNewBomLines(this.bomId, this.selectedBomLines);
+        this.stateService.selectedBom$.pipe(take(1)).subscribe((bom) => {
+          this.addNewBomLines(bom.id, this.selectedBomLines);
+        });
       } else {
         this.openAddItemsPopup();
       }
@@ -126,7 +112,21 @@ export class SearchComponent implements OnInit, OnDestroy {
   }
 
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
-    this.projectFacade.addNewBomLines(bomId, value);
+    this.stateService.addNewBomLines(bomId, value);
+
+    this.stateService.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.router.navigate([`/bom/${bomId}`]);
+      this.toastService.success(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineSuccess`), 'addBomLineSuccessToast');
+
+      let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+      let previousRoute = { route: route };
+
+      sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
+    });
+
+    this.stateService.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineFailed`));
+    });
   }
 
   openAddItemsPopup(): void {

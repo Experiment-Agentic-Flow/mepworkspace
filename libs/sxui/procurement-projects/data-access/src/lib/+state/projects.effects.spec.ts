@@ -13,6 +13,7 @@ import { SxuiProjectsFacade } from './projects.facade';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   AddNewBomModel,
+  BomLineInterface,
   BomLineResponse,
   BomMetaData,
   BomModel,
@@ -32,7 +33,6 @@ import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
-import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
