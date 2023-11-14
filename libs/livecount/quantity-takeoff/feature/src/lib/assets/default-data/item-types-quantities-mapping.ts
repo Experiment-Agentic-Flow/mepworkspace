@@ -129,7 +129,7 @@ export class ItemTypesQuantitiesMapping {
         QuantityNames.bottomSurfaceArea,
         QuantityNames.topSurfaceArea,
         QuantityNames.perimeter,
-        QuantityNames.holeCount,
+        QuantityNames.edgeSurfaceArea,
         QuantityNames.holeSurfaceArea,
     ];
     wall = [
