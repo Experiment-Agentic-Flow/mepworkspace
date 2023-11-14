@@ -2039,7 +2039,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('automatic fittings preview', () => {
-    it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled from the toggle and the measure type is length when takeoff started', () => {
+    it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled from the toggle, item is not assembly and the measure type is length when takeoff started', () => {
       stateService.featureAutomaticFittings$ = of(true);
       stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
@@ -2056,7 +2056,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.automaticFittingsEnabled).toEqual(true);
     });
 
-    it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled and measure type changes to length', () => {
+    it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled, item is not assembly and measure type changes to length', () => {
       stateService.featureAutomaticFittings$ = of(true);
       stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
@@ -2116,6 +2116,29 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.automaticFittingsEnabled).toEqual(false);
       expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
+    });
+    
+    [Catalog.Assemblies, Catalog.AssemblyLibrary].forEach((assembly) => {
+      it('should set automaticFittingsEnabled to false and unsubscribe AF events when the item used for takeoff is an assembly', () => {
+        stateService.featureAutomaticFittings$ = of(true);
+        stateService.featureDevAutomaticFittingsPreview$ = of(true);
+        stateService.currentAnnotation$ = of(<any>{});
+
+        const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+        automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(false);
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });
+        const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
+
+        fixture.detectChanges();
+
+        takeoffSubject.next(<any>{ id: '1', catalog: assembly });
+
+        expect(component.automaticFittingsEnabled).toEqual(false);
+        expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
+      });
     });
 
     describe('drawing a line segment', () => {
