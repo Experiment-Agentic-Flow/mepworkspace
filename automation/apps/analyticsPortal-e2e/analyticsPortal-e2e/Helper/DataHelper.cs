@@ -233,11 +233,17 @@ namespace analyticsPortal_e2e.Helper
         case "ChooseCustomerMFGbasic":
           result = profiledata.ChooseCustomer.ManufacturerBasic;
           break;
+        case "ChooseCustomerInternalUser":
+          result = profiledata.ChooseCustomer.Internaluser;
+          break;
         case "MyProfileMFG":
           result = profiledata.MyProfile.Manufacturer;
           break;
         case "MyProfileMFGbasic":
           result = profiledata.MyProfile.ManufacturerBasic;
+          break;
+        case "MyProfileInternalUser":
+          result = profiledata.MyProfile.Internaluser;
           break;
         default:
           _output.WriteLine("~~~~ Invalid request for MyProfile data");

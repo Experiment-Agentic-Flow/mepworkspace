@@ -15,7 +15,7 @@ export const getIsTakeoffPanelOpen = createSelector(
 
 export const getIsTakeoffPanelOpenForEdit = createSelector(
   getTakeoffPanelState,
-  (state: TakeoffPanelState) => state.isTakeoffPanelOpenForEdit
+  (state: TakeoffPanelState) => state.isInEditMode && state.isTakeoffPanelOpen
 );
 
 export const getIsTakeoffPanelBusy = createSelector(
