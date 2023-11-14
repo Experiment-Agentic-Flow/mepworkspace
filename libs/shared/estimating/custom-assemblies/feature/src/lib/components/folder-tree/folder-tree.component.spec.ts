@@ -18,7 +18,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
 
-fdescribe('FolderTreeComponent', () => {
+describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
   let assembliesFacade: AssembliesFacade;
