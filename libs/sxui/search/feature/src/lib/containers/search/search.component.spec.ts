@@ -42,8 +42,7 @@ describe('SearchComponent', () => {
     },
     addNewBomLines() {
       return of([]);
-    },
-    openSearchPageFromBomItem() {},
+    }
   };
 
   const toastServiceStub = MockService(MepToastService, {
