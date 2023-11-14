@@ -3,6 +3,7 @@ import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { Url } from '../assets/constants/create-bom-constants';
 
 @Injectable()
 export class BomBreadcrumbsService {
@@ -16,22 +17,22 @@ export class BomBreadcrumbsService {
         {
           id: 'projects',
           name: this.translocoService.translateObject('procurementProjects.projects'),
-          path: '/projects',
+          path: Url.projects,
         },
         {
           id: 'projectName',
           name: selectedProject.name,
-          path: '/projects/' + selectedProject.id,
+          path: `${Url.projects}/${selectedProject.id}`,
         },
         {
           id: 'bomList',
           name: this.translocoService.translateObject('procurementProjects.bomList'),
-          path: '/bomlist',
+          path: Url.bomList,
         },
         {
           id: 'bomName',
           name: bom.name,
-          path: `/bom/${bom.id}`
+          path: `${Url.bom}/${bom.id}`
         },
       ];
     })
@@ -42,11 +43,26 @@ export class BomBreadcrumbsService {
       {
         id: 'myBoms',
         name: this.translocoService.translateObject('procurementProjects.myBoms'),
-        path: '/myboms'
+        path: Url.myBoms
       },
       {
         id: 'bomName',
         name: bom.name
+      }
+    ]
+  }));
+
+  searchBreadCrumbs$ = this.projectsFacade.bom$.pipe(map((bom) => {
+    return [
+      {
+        id: 'search',
+        name: this.translocoService.translateObject('procurementProjects.search'),
+        path: Url.search
+      },
+      {
+        id: 'bomName',
+        name: bom.name,
+        path: `${Url.bom}/${bom.id}`
       }
     ]
   }));
@@ -56,12 +72,12 @@ export class BomBreadcrumbsService {
       {
         id: 'myQuotesAndOrders',
         name: this.translocoService.translateObject('procurementProjects.myQuotesAndOrders'),
-        path: '/orders/myquotesandorders'
+        path: Url.myQuotesAndOrders
       },
       {
         id: 'bomName',
         name: bom.name,
-        path: `/bom/${bom.id}`
+        path: `${Url.bom}/${bom.id}`
       }
     ]
   })
@@ -73,22 +89,22 @@ export class BomBreadcrumbsService {
         {
           id: 'projects',
           name: this.translocoService.translateObject('procurementProjects.projects'),
-          path: '/projects',
+          path: Url.projects,
         },
         {
           id: 'projectName',
           name: project?.name,
-          path: '/projects/' + project?.id,
+          path: `${Url.projects}/${project?.id}`,
         },
         {
           id: 'orderList',
           name: this.translocoService.translateObject('procurementProjects.quotesAndOrders'),
-          path: '/orders/quoteandorderlist',
+          path: Url.orderList,
         },
         {
           id: 'bomName',
           name: bom.name,
-          path: `/bom/${bom.id}`,
+          path: `${Url.bom}/${bom.id}`,
         },
       ];
     })

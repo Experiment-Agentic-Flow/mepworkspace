@@ -208,6 +208,27 @@ describe('AnnotationSerializer', () => {
       });
     });
 
+
+    describe('user', () => {
+      it('should be set group.user from annotation when you call groupRawShapes and group.user is undefined', () => {
+        const result = annotationSerializer.groupRawShapes(
+          [
+            JSON.stringify({
+              id: '1',
+              userName:'username1'
+            }),
+            JSON.stringify({
+              id: '2',
+              userName:'username2'
+            }),
+          ],
+          'new-takeoff-id'
+        );
+
+        expect(result.user.name).toEqual('username1');
+      });
+    });
+
     it('should set the highlighterPath property for free hand highlighter annotation', () => {
       const result = annotationSerializer.groupRawShapes<FreehandHighlighterAnnotation>([
         JSON.stringify({
@@ -412,6 +433,7 @@ describe('AnnotationSerializer', () => {
         groupId: 'a1',
         id: 'foo42',
         takeoffId: 'takeoffId',
+        isIsometric: false,
       } as UngroupedAnnotation;
       const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
         rawShape: string;
@@ -442,6 +464,52 @@ describe('AnnotationSerializer', () => {
       expect(result).toEqual({
         ...existingGroup,
         annotations: mockCanvasObjects,
+        totalIsoLength: null
+      });
+
+      expect(spyGroupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+    });
+
+    it(`should use existing annotation group even when isometric`, () => {
+      const mockObject = {
+        groupType: AnnotationGroupType.areaTakeoff,
+        groupId: 'a1',
+        id: 'foo42',
+        takeoffId: 'takeoffId',
+        isIsometric: true,
+      } as UngroupedAnnotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
+        rawShape: string;
+      })[];
+
+      mockCanvasObjects[1].rawShape = JSON.stringify({ totalIsoLength: 20 });
+
+      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+        annotations: mockCanvasObjects,
+      });
+
+      const existingGroup = {
+        id: 'a1',
+        drawingId: 'c3',
+        estimateId: 'b9',
+        measureType: null,
+        estimateLineItemId: null,
+        annotations: [],
+        user: { id: 'asdf1', name: 'pirithous' },
+      } as AnnotationGroup;
+
+      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(
+        mockCanvasObjects,
+        'c3',
+        'b2',
+        'subJobId',
+        existingGroup
+      );
+
+      expect(result).toEqual({
+        ...existingGroup,
+        annotations: mockCanvasObjects,
+        totalIsoLength: 20,
       });
 
       expect(spyGroupObjects).toHaveBeenCalledWith(mockCanvasObjects);
