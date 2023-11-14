@@ -10,14 +10,14 @@ import {
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent, SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
-fdescribe('AssembliesGridComponent', () => {
+describe('AssembliesGridComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let fixture: ComponentFixture<AssembliesGridComponent>;
   let component: AssembliesGridComponent;
@@ -57,7 +57,7 @@ fdescribe('AssembliesGridComponent', () => {
       imports: [
         AssembliesGridComponent,
         TranslocoTestingModule,
-        SharedUserInterfaceMepSpinnerModule      
+        MockModule(SharedUserInterfaceMepSpinnerModule)      
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

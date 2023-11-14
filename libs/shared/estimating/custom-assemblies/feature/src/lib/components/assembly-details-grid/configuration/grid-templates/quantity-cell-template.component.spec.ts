@@ -4,7 +4,7 @@ import { QuantityCellTemplateComponent } from './quantity-cell-template.componen
 describe('QuantityCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [QuantityCellTemplateComponent],
+      imports: [QuantityCellTemplateComponent],
     }).compileComponents();
   }));
 

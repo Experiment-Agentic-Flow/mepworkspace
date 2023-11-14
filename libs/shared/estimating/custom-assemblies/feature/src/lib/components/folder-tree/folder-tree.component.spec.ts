@@ -18,7 +18,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
 
-describe('FolderTreeComponent', () => {
+fdescribe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
   let assembliesFacade: AssembliesFacade;
@@ -41,13 +41,10 @@ describe('FolderTreeComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [
-        FolderTreeComponent,
-        MockComponent(MepToolbarComponent),
+      imports: [FolderTreeComponent, 
         MockComponent(ManageFolderComponent),
         MockDirective(SpinnerDirective),
-      ],
-      imports: [HttpClientTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
+        HttpClientTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
       providers: [
         { provide: AssembliesConfig, useFactory: () => config },
         {

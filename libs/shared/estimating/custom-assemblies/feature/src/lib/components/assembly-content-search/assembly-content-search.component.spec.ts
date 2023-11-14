@@ -2,17 +2,16 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchComponent, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
-import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 
 describe('AssemblyContentSearchComponent', () => {
@@ -31,12 +30,13 @@ describe('AssemblyContentSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
+      imports: [ 
         AssemblyContentSearchComponent,
-        MockComponent(ContentSearchComponent),
-        MockComponent(AssemblyDetailsGridComponent),
-      ],
-      imports: [DxToolbarModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule, TranslocoTestingModule],
+        MockModule(SharedContentUnifiedSearchFeatureModule),
+        DxToolbarModule,
+        AngularSvgIconModule.forRoot(),
+        HttpClientTestingModule,
+        TranslocoTestingModule],
       providers: [
         {
           provide: StateService,
