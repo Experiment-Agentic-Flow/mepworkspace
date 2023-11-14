@@ -29,6 +29,7 @@ import { AssemblyDetailsComponent } from '../../components/assembly-details/asse
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { StoreModule } from '@ngrx/store';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -98,7 +99,9 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [AssemblyBuilderComponent, TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [AssemblyBuilderComponent,
+        StoreModule.forRoot({}),
+        TranslocoTestingModule, DevextremeTestDoublesModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
