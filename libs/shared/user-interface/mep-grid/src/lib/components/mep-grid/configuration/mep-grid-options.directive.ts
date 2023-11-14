@@ -19,6 +19,11 @@ export class MEPGridOptionsDirective implements AfterViewInit {
       this.options.stateStoring.customSave = this.customSave;
     }
     (this.options.stateStoring as any).ignoreColumnOptionNames = [];
+
+    if (this.options.editing?.mode === 'cell') {
+      this.host.instance.on('editorPreparing', this.onEditorPreparing);
+    }
+
     this.host.instance.option(this.options);
   }
 
@@ -44,5 +49,15 @@ export class MEPGridOptionsDirective implements AfterViewInit {
     delete state.searchText;
     delete state.pageIndex;
     localStorage.setItem(this.options.stateStoring.storageKey, JSON.stringify(state));
+  };
+
+  onEditorPreparing = (evt) => {
+    if (evt.parentType === 'dataRow') {
+      evt.editorOptions.onFocusOut = function (_: any) {
+        if (evt.component.hasEditData()) {
+          evt.component.saveEditData();
+        }
+      };
+    }
   };
 }
