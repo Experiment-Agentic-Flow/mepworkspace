@@ -2130,14 +2130,14 @@ describe('GraphicalTakeoffComponent', () => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
         component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });
+        const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
 
         fixture.detectChanges();
 
-        //multiple emits so that distinctUntilChanged from the observable is triggered 
-        takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });
-        takeoffSubject.next(<any>{ id: '2', catalog: assembly });
+        takeoffSubject.next(<any>{ id: '1', catalog: assembly });
 
         expect(component.automaticFittingsEnabled).toEqual(false);
+        expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
       });
     });   
 
