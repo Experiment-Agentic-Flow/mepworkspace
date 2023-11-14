@@ -57,7 +57,7 @@ describe('AssembliesGridComponent', () => {
       imports: [
         AssembliesGridComponent,
         TranslocoTestingModule,
-        MockModule(SharedUserInterfaceMepSpinnerModule)      
+        MockDirective(SpinnerDirective)      
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -69,7 +69,6 @@ describe('AssembliesGridComponent', () => {
         },
       ],
     }).compileComponents();
-
     TestBed.overrideComponent(AssembliesGridComponent, {
       set: {
         imports: [],
