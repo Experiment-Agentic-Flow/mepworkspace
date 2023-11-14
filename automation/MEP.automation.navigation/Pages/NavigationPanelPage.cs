@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+// ReSharper disable InconsistentNaming
 
 namespace MEP.automation.navigation.Pages
 {
@@ -32,7 +33,7 @@ namespace MEP.automation.navigation.Pages
     public void ClickJobAnalysisLink() => ActionsHelper.Click(_byJobAnalysisLink);
 
     public void ClickManageContractorsLink() => ActionsHelper.Click(_byManageContractorsLink);
-    public void ClickMyBomsLink() => ActionsHelper.Click(_byMyBOMs);
+    public void ClickMyBOMsLink() => ActionsHelper.Click(_byMyBOMs);
     public void ClickMyQuotesOrdersLink() => ActionsHelper.Click(_byMyQuotesOrdersLink);
 
     public void ClickMySuppliersLink() => ActionsHelper.Click(_byMySuppliersLink);
