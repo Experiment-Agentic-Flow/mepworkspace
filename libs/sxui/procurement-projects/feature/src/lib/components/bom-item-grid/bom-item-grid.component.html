@@ -20,9 +20,9 @@
     [isPopUpVisible]="displayEditDialog">
   </mep-edit-bom-line-dialog>
 
-  <mep-project-mapping-popup
-    (closePopup)="closeAssignProjectDialog()"
-    [popupVisible]="projectMappingPopupVisible"
+  <mep-assign-project-popup
+    (closePopup)="closeAssignProjectPopup()"
+    [popupVisible]="assignProjectPopupVisible"
     [bomId]="selectedBom.id"
-  ></mep-project-mapping-popup>
+  ></mep-assign-project-popup>
 </div>
