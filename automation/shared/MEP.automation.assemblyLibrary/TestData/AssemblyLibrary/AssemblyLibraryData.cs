@@ -1,8 +1,8 @@
 using Newtonsoft.Json;
 
-namespace MEP.automation.assemblyLibrary.TestData.AssembliesData
+namespace MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData
 {
-  public class AssembliesData
+  public class AssemblyLibraryData
   {
     public string assemblyName { get; set; }
     public string assemblyNameEdited { get; set; }
@@ -20,12 +20,12 @@ namespace MEP.automation.assemblyLibrary.TestData.AssembliesData
     public int noOfAssemblies { get; set; }
     public string warningUniqueFolderName { get; set; }
 
-    public static AssembliesData LoadFromJsonFile(string filePath)
+    public static AssemblyLibraryData LoadFromJsonFile(string filePath, int index)
     {
-      return JsonConvert.DeserializeObject<AssembliesData>(File.ReadAllText(filePath));
+      return JsonConvert.DeserializeObject<List<AssemblyLibraryData>>(File.ReadAllText(filePath))[index];
     }
 
-    public AssembliesData()
+    public AssemblyLibraryData()
     {
       assemblyName = "AssemblyNameBDDCreated" + "_" + DateTime.Now.ToString("yyyyMMdd");
       assemblyNameEdited = "AssemblyNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMdd");
