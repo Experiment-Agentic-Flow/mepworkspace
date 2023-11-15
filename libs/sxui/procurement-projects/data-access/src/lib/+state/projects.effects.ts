@@ -14,6 +14,7 @@ import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-
 import { ProfilesService } from 'libs/shared/platform/projects/data-access/src/lib/services/profiles.service';
 import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ProcurementProjectsService } from "../services/procurement-projects.service";
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -248,7 +249,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     this.actions$.pipe(
       ofType(SxuiProjectsActions.assignProject),
       switchMap((action) => {
-        return this.projectsService.assignProject(action.bomId, action.projectId).pipe(
+        return this.procurementProjectsService.assignProject(action.bomId, action.projectId).pipe(
           map(() => {
             return SxuiProjectsActions.assignProjectSuccess();
           }),
@@ -265,6 +266,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected projectsService: ProjectsService,
+    protected procurementProjectsService: ProcurementProjectsService,
     protected profilesService: ProfilesService,
     protected projectsFacade: SxuiProjectsFacade,
     private bomService: BomService,

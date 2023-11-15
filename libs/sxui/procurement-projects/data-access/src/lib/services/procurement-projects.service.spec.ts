@@ -84,6 +84,16 @@ describe('ProcurementProjectsService', () => {
     expect(request.request.url).toEqual('http://projects.service/procurementprojects/123456');
   });
 
+  it('should assign the specified project', () => {
+    // todo: replace with api call
+    const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
+    const results = [];
+    subject.assignProject('bomId', 'projectId').subscribe((result) => results.push(result));
+
+    expect(results.length).toEqual(1);
+    expect(results[0]).toEqual(true);
+  });
+
   describe('addUsersToProject', () => {
     it('should invite the user to the specified project', () => {
       const invitedUser = <any>{

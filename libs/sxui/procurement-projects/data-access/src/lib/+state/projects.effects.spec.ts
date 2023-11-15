@@ -33,6 +33,7 @@ import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
+import { ProcurementProjectsService } from "@hcworkspace/sxui/procurement-projects/data-access";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -187,6 +188,7 @@ describe('ProjectsEffects', () => {
       providers: [
         SxuiProjectsEffects,
         { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
+        { provide: ProcurementProjectsService, useFactory: () => MockService(ProcurementProjectsService) },
         { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: BomService, useFactory: () => MockService(BomService) },
         { provide: BomConfig, useValue: {} },
@@ -789,7 +791,7 @@ describe('ProjectsEffects', () => {
   describe('assignProject$', () => {
     it('should get the project and dispatch a assignProjectSuccess action', () => {
       effects = TestBed.inject(SxuiProjectsEffects);
-      const service = TestBed.inject(ProjectsService);
+      const service = TestBed.inject(ProcurementProjectsService);
       service.assignProject = jasmine.createSpy('assignProject').and.returnValue(of(true));
 
       let result;
@@ -802,7 +804,7 @@ describe('ProjectsEffects', () => {
 
     it('should dispatch loadProjectsError action when error is thrown', () => {
       effects = TestBed.inject(SxuiProjectsEffects);
-      const service = TestBed.inject(ProjectsService);
+      const service = TestBed.inject(ProcurementProjectsService);
       service.assignProject = jasmine.createSpy('assignProject').and.returnValue(throwError('error'));
 
       let result;

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { of } from "rxjs";
 
 @Injectable({
   providedIn: 'root',
@@ -57,5 +58,9 @@ export class ProcurementProjectsService {
 
   getUsersConnectLicenses() {
     return this.httpClient.get<any>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
+  }
+
+  assignProject(bomId: string, projectId: string) {
+    return of(true); // todo: replace with api call
   }
 }
