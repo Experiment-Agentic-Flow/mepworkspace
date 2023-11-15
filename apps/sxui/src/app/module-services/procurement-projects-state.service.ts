@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, OrderSummaryResponse, ProcurementPage, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, OrderSummaryResponse, ProcurementPage, ProjectInfo, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
