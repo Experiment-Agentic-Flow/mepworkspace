@@ -139,7 +139,9 @@
       },
       "grouping": {
         "noSupplier": "Aucun fournisseur"
-      }
+      },
+      "selectedItem": "item selected",
+      "selectedItems": "items selected"
     }
   },
   "projects": "Projets",
