@@ -338,6 +338,19 @@ describe('OrderListGridComponent', () => {
       expect(component.totalOrders).toEqual(mockOrderSummaries.totalOrders);
       expect(component.totalQuotes).toEqual(mockOrderSummaries.totalQuotes);
     });
+
+    it('should set count of quotes and orders to 0 when no one order/quote is on state', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderSummaries$ = of(undefined);
+
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.totalOrders).toEqual(0);
+      expect(component.totalQuotes).toEqual(0);
+    });
   });
 
   describe('ngOnChanges', () => {

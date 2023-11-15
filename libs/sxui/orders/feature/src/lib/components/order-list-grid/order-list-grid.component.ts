@@ -118,8 +118,8 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   setupDataSource(): void {
     this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.gridOptions.dataSource = response?.items;
-      this.totalOrders = response?.totalOrders;
-      this.totalQuotes = response?.totalQuotes;
+      this.totalOrders = response?.totalOrders ?? 0;
+      this.totalQuotes = response?.totalQuotes ?? 0;
     });
   }
 
