@@ -5,6 +5,7 @@ import {
   OrderResponse,
   OrderStatusEnum,
   OrderSummaryResponse,
+  Paginated,
   ProcurementPage,
   ProgressStatusEnum,
   ProjectInfo,
@@ -12,7 +13,6 @@ import {
 } from '@hcworkspace/sxui/orders/model';
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('Orders Reducer', () => {
   const mockAddress = {

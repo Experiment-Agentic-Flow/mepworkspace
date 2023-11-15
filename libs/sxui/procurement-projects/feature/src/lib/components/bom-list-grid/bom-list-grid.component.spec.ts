@@ -15,8 +15,7 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomLineResponse, BomModel, OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { BomLineResponse, BomModel, OrderLineModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,

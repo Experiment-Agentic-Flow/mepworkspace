@@ -1,4 +1,4 @@
-import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
+import { Paginated } from "./paginated.mode";
 
 export interface ProcurementPage<T> extends Paginated<T> {
   totalOrders: number;

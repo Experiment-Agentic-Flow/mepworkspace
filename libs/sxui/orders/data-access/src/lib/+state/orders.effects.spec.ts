@@ -17,6 +17,7 @@ import {
   BatchResponse,
   ResolutionEnum,
   ProcurementPage,
+  Paginated,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
@@ -24,7 +25,6 @@ import { OrderService } from '../services/order.service';
 import { StateService } from '../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;

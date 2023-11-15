@@ -14,10 +14,10 @@ import {
   UpdateOrderLinesRequest,
   UpdateOrderLineView,
   BatchResponse,
-  ProcurementPage
+  ProcurementPage,
+  Paginated
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 const defaultVersion = "v1";
 const secondVersion = "v2";

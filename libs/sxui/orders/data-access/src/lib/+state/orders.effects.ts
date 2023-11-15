@@ -1,4 +1,4 @@
-import { OrderLineResponse, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
+import { OrderLineResponse, OrderSummaryResponse, Paginated, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
@@ -9,7 +9,6 @@ import * as OrdersActions from './orders.actions';
 import { OrdersFacade } from './orders.facade';
 import { StateService } from '../application-services/state.service';
 import { SyncOrderService } from '../services/sync-order.service';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class OrdersEffects {

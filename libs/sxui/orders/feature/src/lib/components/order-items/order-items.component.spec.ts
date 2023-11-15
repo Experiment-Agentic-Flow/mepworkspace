@@ -31,7 +31,8 @@ import {
   PhaseTypeEnum,
   Pricing,
   ProgressStatusEnum,
-  ResolutionEnum
+  ResolutionEnum,
+  Paginated
 } from '@hcworkspace/sxui/orders/model';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { StateService } from '../../application-services/state.service';
@@ -39,7 +40,6 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsComponent } from './order-items.component';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;

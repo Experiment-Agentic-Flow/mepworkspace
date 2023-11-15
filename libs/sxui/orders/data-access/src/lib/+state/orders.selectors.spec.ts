@@ -5,11 +5,11 @@ import {
   OrderStatusEnum,
   OrderSummaryResponse,
   ProcurementPage,
-  ProjectInfo
+  ProjectInfo,
+  Paginated
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersState } from './orders.reducer';
 import * as OrdersSelectors from './orders.selectors';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('Orders Selectors', () => {
   let storeState: {

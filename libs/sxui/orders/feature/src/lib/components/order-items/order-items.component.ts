@@ -21,6 +21,7 @@ import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
+  Paginated,
   PhaseTypeEnum,
   ProgressStatusEnum,
   ResolutionEnum,
@@ -32,7 +33,6 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { Location } from '@angular/common';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-sxui-order-items',

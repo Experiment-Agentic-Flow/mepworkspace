@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProcurementProject, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { ProcurementProject, BomModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService, MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -14,7 +14,6 @@ import { StateService } from '../../../application-services/state.service';
 import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
