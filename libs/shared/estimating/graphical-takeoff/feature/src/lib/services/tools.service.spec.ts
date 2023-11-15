@@ -133,7 +133,6 @@ describe('ToolsService', () => {
         toolsProvider.lengthTakeoffAnnotation,
         toolsProvider.manualCountTakeoffAnnotation,
         toolsProvider.autoCount,
-        toolsProvider.automateTakeoff,
       ]);
     });
 
@@ -155,12 +154,6 @@ describe('ToolsService', () => {
       stateService.enableAutoCountTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
       expect(tools).not.toContain(toolsProvider.autoCount);
-    });
-
-    it('should not include automate takeoff if not enabled', () => {
-      stateService.enableAutomateTakeoffTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.automateTakeoff);
     });
 
     it('should not include area if not enabled', () => {
