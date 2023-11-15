@@ -124,6 +124,7 @@ describe('GraphicalTakeoffComponent', () => {
         return EMPTY;
       },
       featureDevAutomaticFittingsPreview$: of(false),
+      featureSaveEditedAssembly$: of(false),
     });
 
     const graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade, {
