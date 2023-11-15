@@ -45,6 +45,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byChooseCustomerAnchorElement = By.CssSelector("#headerParentCustomerName > a");
     private By _byAllTextTopHeader = By.CssSelector("nav[id='caHeader']");
     private By _byModalContainerBackgroundElement = By.CssSelector("modal-container.modal");
+    private By _byUnexpectedError = By.CssSelector("app-error > div");
 
     #endregion
 
@@ -66,6 +67,7 @@ namespace analyticsPortal_e2e.Pages
     public void ClickMainSidebar() => ActionsHelper.Click(_byMainSidebar);
     public void WaitForModalContainerIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byModalContainerBackgroundElement);
     public void ClickModalContainerBackgroundElement() => ActionsHelper.DoubleClick(_byModalContainerBackgroundElement);
+    public string ReturnTextUnexpectedError() => ActionsHelper.ReturnText(_byUnexpectedError);     // An Unexpected Error Occurred!
 
     public void MenuBtnClickableWait()
     {

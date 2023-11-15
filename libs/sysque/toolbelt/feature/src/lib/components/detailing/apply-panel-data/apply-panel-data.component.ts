@@ -40,13 +40,12 @@ export class ApplyPanelDataComponent implements OnInit {
 
   closeWindow() {
     this.visible = false;
-    this.close;
+    this.close.emit();
   }
 
   onProjectValueChanged(event) {
     this.project = event.value;
     this.panel = '';
-    this.height = 500;
     this.getPanelData();
   }
 
