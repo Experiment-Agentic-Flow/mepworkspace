@@ -13,9 +13,9 @@ namespace MEP.automation.navigation.Pages
 
     #region By Locators
 
-    private By _byMyBOMs = By.Id("menuMyBoms");
     private By _byJobAnalysisLink = By.Id("menujobAnalysis");
     private By _byManageContractorsLink = By.Id("menuContractorManagement");
+    private By _byMyBOMs = By.Id("menuMyBoms");
     private By _byMyQuotesOrdersLink = By.Id("menuMyQuotesAndOrders");
     private By _byMySuppliersLink = By.Id("menuMyDistributors");
     private By _byPriceFileProcessingLink = By.Id("menuPriceFileProcessing");
