@@ -18,12 +18,12 @@ namespace sxui_e2e.Steps
   [Binding]
   public class NavigationSteps
   {
-    private MyBOMPage _myBOMPage;
-    private MyBOMFields _myBOMFields;
+    private BOMListPage _bomListPage;
     private JobAnalysisFields _jobAnalysisFields;
     private JobAnalysisPage _jobAnalysisPage;
     private ManageContractorsFields _manageContractorsFields;
     private ManageContractorsPage _manageContractorsPage;
+    private MyBOMFields _myBOMFields;
     private MyQuoteOrderSummaryFields _myQuoteOrderSummaryFields;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
     private MySuppliersFields _mySuppliersFields;
@@ -43,11 +43,12 @@ namespace sxui_e2e.Steps
     private Spinners _spinners;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
-    public NavigationSteps(MyBOMPage myBOMPage, MyQuotesOrdersPage myOrdersPage, NavigationPanelPage navigationPanelPage, JobAnalysisPage jobAnalysisPage,
+    public NavigationSteps(BOMListPage bomListPage, MyQuotesOrdersPage myOrdersPage, NavigationPanelPage navigationPanelPage, JobAnalysisPage jobAnalysisPage,
                           ProjectHelper projectHelper, ManageContractorsPage manageContractorsPage, ProjectsPage projectsPage,
                           SearchPage searchPage, Spinners spinners, QuotesOrdersPage quotesOrdersPage, PriceFileProcessingPage priceFileProcessingPage,
                           MyQuotesOrdersPage myQuotesOrdersPage, MySuppliersPage mySuppliersPage, SettingsPage settingsPage)
     {
+      _bomListPage = bomListPage;
       _searchPage = searchPage;
       _navigationPanelPage = navigationPanelPage;
       _spinners = spinners;
@@ -64,11 +65,10 @@ namespace sxui_e2e.Steps
       _jobAnalysisFields = JsonConvert.DeserializeObject<List<JobAnalysisFields>>(File.ReadAllText(@"TestData/Job Analysis Data/JobAnalysisData.json"))[0];
       _quotesOrdersFields = JsonConvert.DeserializeObject<List<QuotesOrdersFields>>(File.ReadAllText(@"TestData/Quotes Orders Data/QuotesOrdersData.json"))[0];
       _priceFileProcessingFields = JsonConvert.DeserializeObject<List<PriceFileProcessingFields>>(File.ReadAllText(@"TestData/Price File Processing Data/PriceFileProcessingData.json"))[0];
-      _myBOMFields = JsonConvert.DeserializeObject<List<MyBOMFields>>(File.ReadAllText(@"TestData/My BOM Data/MyBOMData.json"))[0];
+      _myBOMFields = JsonConvert.DeserializeObject<List<MyBOMFields>>(File.ReadAllText(@"TestData/BOMData/MyBOMData.json"))[0];
       _mySuppliersFields = JsonConvert.DeserializeObject<List<MySuppliersFields>>(File.ReadAllText(@"TestData/My Suppliers Data/MySuppliersData.json"))[0];
       _quotesOrdersPage = quotesOrdersPage;
       _priceFileProcessingPage = priceFileProcessingPage;
-      _myBOMPage = myBOMPage;
       _myQuotesOrdersPage = myQuotesOrdersPage;
       _mySuppliersPage = mySuppliersPage;
       _settingsPage = settingsPage;
@@ -200,16 +200,15 @@ namespace sxui_e2e.Steps
     }
 
     [Then(@"the My BOMs page is displayed")]
-    public void ThenTheMyBoMsPageIsDisplayed()
+    public void ThenTheMyBOMsPageIsDisplayed()
     {
-      Assert.Equal(_myBOMFields.NameHeader, _myBOMPage.ReturnNameHeader());
-      Assert.Equal(_myBOMFields.NameHeader, _myBOMPage.ReturnNameHeader());
-      Assert.Equal(_myBOMFields.DescriptionHeader, _myBOMPage.ReturnDescriptionHeader());
-      Assert.Equal(_myBOMFields.SourceTypeHeader, _myBOMPage.ReturnSourceTypeHeader());
-      Assert.Equal(_myBOMFields.ProjectNameHeader, _myBOMPage.ReturnProjectNameHeader());
-      Assert.Equal(_myBOMFields.DateCreatedHeader, _myBOMPage.ReturnDateCreatedHeader());
-      Assert.Equal(_myBOMFields.CreatedByHeader, _myBOMPage.ReturnCreatedByHeader());
-      Assert.Equal(_myBOMFields.DateLastUpdatedHeader, _myBOMPage.ReturnDateLastUpdatedHeader());
+      Assert.Equal(_myBOMFields.NameHeader, _bomListPage.ReturnNameHeader());
+      Assert.Equal(_myBOMFields.DescriptionHeader, _bomListPage.ReturnDescriptionHeader());
+      Assert.Equal(_myBOMFields.SourceTypeHeader, _bomListPage.ReturnSourceTypeHeader());
+      Assert.Equal(_myBOMFields.ProjectNameHeader, _bomListPage.ReturnProjectNameHeader());
+      Assert.Equal(_myBOMFields.DateCreatedHeader, _bomListPage.ReturnDateCreatedHeader());
+      Assert.Equal(_myBOMFields.CreatedByHeader, _bomListPage.ReturnCreatedByHeader());
+      Assert.Equal(_myBOMFields.DateLastUpdatedHeader, _bomListPage.ReturnDateLastUpdatedHeader());
     }
 
     [When(@"the user clicks the Job Analysis link")]
