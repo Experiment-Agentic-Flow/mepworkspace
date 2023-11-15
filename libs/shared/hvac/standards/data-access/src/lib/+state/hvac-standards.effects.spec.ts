@@ -40,7 +40,7 @@ import { HvacStandardsFacade } from './hvac-standards.facade';
 @Component({ template: '' })
 class FakeComponent { }
 
-fdescribe('HvacStandardsEffects', () => {
+describe('HvacStandardsEffects', () => {
   let actions$;
 
   beforeEach(() => {
