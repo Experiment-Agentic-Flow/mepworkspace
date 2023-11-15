@@ -902,12 +902,49 @@ describe('TakeoffItemGridComponent', () => {
 
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
-    const gridState = { columns: [], filterValue: null, pageIndex: 0, pageSize: 100, searchText: '' } as any;
+    const gridState = {
+      columns: [
+        {
+          visibleIndex: 2,
+          dataField: 'itemType',
+          name: 'itemType',
+          dataType: 'string',
+          visible: true,
+          fixed: true,
+        },
+      ],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 100,
+      searchText: '',
+    } as any;
+
+    const expectedGridState = {
+      columns: [
+        {
+          visibleIndex: 2,
+          dataField: 'itemType',
+          name: 'itemType',
+          dataType: 'string',
+          visible: true,
+          fixed: true,
+          groupIndex: 0,
+        },
+      ],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 100,
+      searchText: '',
+    } as any;
 
     mepGrid.gridOptions.stateStoring.customSave(gridState);
-    expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(view.id, 'Value', { gridConfig: gridState, isDefaultView: true });
-    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(gridState);
-    expect(component.currentGridStateInfo).toEqual(gridState);
+    expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(view.id, 'Value', {
+      gridConfig: expectedGridState,
+      isDefaultView: true,
+      groupInfo: ['itemType'],
+    });
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
+    expect(component.currentGridStateInfo).toEqual(expectedGridState);
   });
 
   describe('on Editing Grid ', () => {
