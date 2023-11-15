@@ -21,9 +21,9 @@ import {
   ReplacePressureClassRequest,
   UpdateStandard,
   CreateShopRequest,
-  CreateShopResponse,
   ProjectStandardResponse,
   UpdateGaugeRequest,
+  CreateShopResponse,
 } from './../../../../model/src/index';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
