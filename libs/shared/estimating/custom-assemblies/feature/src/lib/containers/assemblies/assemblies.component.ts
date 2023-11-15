@@ -1,24 +1,24 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { take, takeUntil } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Subject, combineLatest } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-assemblies',
   templateUrl: './assemblies.component.html',
   styleUrls: ['./assemblies.component.scss'],
 })
-export class AssembliesComponent implements OnDestroy {
+export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
 
   availableIndustries: DiscriminatorIndustry[] = [];
-  private unsubscribe$ = new Subject<void>();
   rootFolders: AssemblyFolder[];
   selectedIndustry: DiscriminatorIndustry;
 
@@ -29,7 +29,7 @@ export class AssembliesComponent implements OnDestroy {
   ) {
 
     combineLatest([this.stateService.applicationSettings$, this.assembliesFacade.rootFolders$, this.assembliesFacade.selectedRootFolderId$])
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed())
       .subscribe(([settings, rootFolders, selectedRootFolderId]) => {
         const regionsIndustries = this.stateService.supportedRegionIndustries;
         this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
@@ -83,9 +83,5 @@ export class AssembliesComponent implements OnDestroy {
       (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
     ).id;
     this.assembliesFacade.setRootFolderId(industryFolderId);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }
