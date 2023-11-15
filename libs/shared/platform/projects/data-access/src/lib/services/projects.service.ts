@@ -4,7 +4,6 @@ import { ConnectLicense, ProjectResponse } from '@hcworkspace/shared/platform/pr
 import { FSObject } from 'trimble-connect-sdk';
 
 import { ProjectsConfig } from './../config/projectsConfig';
-import { of } from "rxjs";
 
 @Injectable({
   providedIn: 'root',
