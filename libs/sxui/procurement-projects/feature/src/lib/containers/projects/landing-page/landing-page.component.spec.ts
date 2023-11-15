@@ -11,16 +11,17 @@ import { ManageProcurementProjectComponent } from '../../../components/manage-pr
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
 import { LandingPageComponent } from './landing-page.component';
 import { StateService } from '../../../application-services/state.service';
-import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
   let fixture: ComponentFixture<LandingPageComponent>;
   let currentProject: any;
   let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
-  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
+  let mockOrderSummaries: ProcurementPage<OrderSummaryResponse>;
   let mockBom1: BomModel;
   let mockBoms: Paginated<BomModel>;
 
@@ -105,7 +106,7 @@ describe('LandingPageComponent', () => {
         totalItems: 2,
         pageNumber: 1,
         pageSize: 2
-      } as Paginated<OrderSummaryResponse>;
+      } as ProcurementPage<OrderSummaryResponse>;
 
       const projectsFacadeStub = MockService(SxuiProjectsFacade, {
         get selectedProject$() {

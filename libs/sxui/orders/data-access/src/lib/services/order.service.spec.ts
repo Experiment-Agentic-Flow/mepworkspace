@@ -8,12 +8,12 @@ import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
-  Paginated,
   ProgressStatusEnum,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('OrderService', () => {
   let mockAddress: CivicAddress;
