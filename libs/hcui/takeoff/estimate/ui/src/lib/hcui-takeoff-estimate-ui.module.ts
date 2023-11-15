@@ -1,4 +1,3 @@
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoModule } from '@ngneat/transloco';
 import { RouterModule } from '@angular/router';
@@ -37,7 +36,6 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
         deps: [HttpClient],
       },
     }),
-    NgbTooltipModule,
     FormsModule,
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule,
