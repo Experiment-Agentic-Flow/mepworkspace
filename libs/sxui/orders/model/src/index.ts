@@ -18,7 +18,7 @@ export * from './lib/models/sync-order/purchase-order-item.model';
 export * from './lib/models/sync-order/sync-order.model'
 export * from './lib/models/sync-order/work-break-down.model';
 export * from './lib/models/enum/resolution-enum';
-export * from './lib/models/common/paginated.mode';
+export * from './lib/models/common/paginated.model';
 export * from './lib/models/common/procurement-page.model';
 export * from './lib/models/order-summary-response.model';
 export * from './lib/models/common/erp-sync.model';
