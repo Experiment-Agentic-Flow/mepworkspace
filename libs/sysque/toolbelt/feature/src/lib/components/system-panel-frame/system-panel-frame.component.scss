@@ -1,4 +1,11 @@
 .s-panel-frame {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 5px;
+    display: flex;
+    padding-left: 12px;
+    padding-top: 5px;
   // min-width: 365px;
   // max-width: 400px;
   flex-direction: column;
@@ -46,6 +53,18 @@
     opacity: unset;
   }
 
+    .dx-dropdowneditor .dx-dropdowneditor-active .dx-dropdowneditor-icon {
+        background-position: center;
+        background-repeat: no-repeat;
+        border: 0px solid transparent;
+        color: transparent;
+        font: "18px/18px DXIcons", system-ui, sans-serif;
+        width: 32px;
+        height: 100%;
+        text-align: center;
+        border-radius: 3px;
+        background-color: transparent !important;
+    }
   .dx-dropdowneditor .dx-dropdowneditor-active .dx-dropdowneditor-icon {
     background-position: center;
     background-repeat: no-repeat;
@@ -87,6 +106,9 @@
     word-wrap: break-word;
   }
 
+    .panel-name ::ng-deep .dx-dropdowneditor-button .dx-button-content {
+        margin-top: 5px;
+    }
   .panel-name ::ng-deep .dx-dropdowneditor-button .dx-button-content {
     margin-top: 5px;
   }
@@ -185,6 +207,10 @@
 }
 
 .manage-mode {
+    width: 550px;
+    height: 863px;
+    padding: 18px;
+    gap: 16px;
   width: 550px;
   height: 863px;
   padding: 18px;
