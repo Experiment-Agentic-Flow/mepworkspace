@@ -31,10 +31,6 @@ export class ProjectsService {
     return this.httpClient.get<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
   }
 
-  assignProject(bomId: string, projectId: string) {
-    return of(true); // todo: replace with api call
-  }
-
   editProject(project) {
     return this.httpClient.patch<any>(`${this.projectConfig.connectURI}/projects/${project.id}`, project);
   }
