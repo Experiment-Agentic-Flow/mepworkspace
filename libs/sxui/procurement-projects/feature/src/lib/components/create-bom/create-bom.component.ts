@@ -5,7 +5,7 @@ import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspac
 import { take, takeUntil } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomConstants } from '../../assets/constants/create-bom-constants';
-import { Subject, combineLatest } from 'rxjs';
+import { Subject } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -163,6 +163,8 @@ export class CreateBomComponent implements OnInit, OnDestroy {
      .pipe(takeUntil(this.unsubscribe$)).subscribe((bomId) => {
       if (bomId) {
         this.signalRService.createBomRequest.next(undefined);
+        this.signalRService.createBomSuccessSubject.next(undefined);
+
         this.showSpinner = false;
 
         this.closeDialog();
@@ -177,6 +179,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$)).subscribe((reason) => {
        if (reason) {
         this.signalRService.createBomRequest.next(undefined);
+        this.signalRService.createBomFailedSubject.next(undefined);
 
         this.showSpinner = false;
         this.toastService.error(
