@@ -5,7 +5,7 @@
 import { ApplyIdComponent } from '../components/detailing/apply-id/apply-id.component';
 import { ImportScheduleComponent } from '../components/tools/import-schedule/import-schedule.component';
 import { AboutDialogComponent } from '../components/workspace/about-dialog/about-dialog.component';
-import { ApplyPanelDataComponent } from '../components/workspace/apply-panel-data/apply-panel-data.component';
+import { ApplyPanelDataComponent } from '../components/detailing/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from '../components/workspace/configuration-location/configuration-location.component';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { RemoveSystemComponent } from '../remove-system/remove-system.component';
