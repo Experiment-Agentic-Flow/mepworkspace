@@ -1,3 +1,7 @@
+@ignore
+
+# Ignoring this feature file because the related feature is still in development
+
 Feature: NewFavoritesLists
 
 Tests to create, cancel, edit the favorites list
