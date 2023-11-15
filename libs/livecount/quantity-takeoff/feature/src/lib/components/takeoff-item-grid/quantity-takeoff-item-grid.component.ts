@@ -363,7 +363,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
-
+    this.gridOptions.groupPanel.visible = true;
     this.setUpToolbarOptions();
   }
 
@@ -388,13 +388,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   setUpToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
-    this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomHtmlToolbarItem,
         id: 'showConnectViewer',
         location: 'before',
         htmlTemplateRef: this.showConnectViewer,
+      },
+      {
+        name: 'groupPanel',
       },
       {
         ...defaultDeleteToolbarItem,
@@ -463,9 +465,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let uniqueItemTypes = [];
     if (gridItems) {
       if (this.isGroupingApplied) {
-        //get ItemType based on the Key and filter for desired ItemType and map ID value
-        let itemTypes = [...new Set(gridItems.map((row) => this.itemTypes[row.key]))];
-        uniqueItemTypes = itemTypes?.map((itemType) => itemType.id);
+        gridItems.forEach((row) => {
+          row.items.forEach((item) => {
+            uniqueItemTypes.push(item.itemType);
+          });
+        });
       } else {
         uniqueItemTypes = [...new Set(gridItems?.map((row) => row.itemType))];
       }
@@ -478,7 +482,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
    * @returns
    */
   private loadColumnsByRowsItemType(uniqueItemTypes: string[]) {
-    //Remove the below filter line once all the item types implementations are done.
     if (uniqueItemTypes) {
       let tempCol = [];
       uniqueItemTypes.forEach((itemType) => {
@@ -507,6 +510,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   private onOptionChanged = (event) => {
+    if (event.fullName.includes('groupIndex')) {
+      this.isGroupingApplied = event.value >= 0;
+    }
     this.validateIsGridEditEvent(event);
 
     if (event.fullName.match(/columns\[\d+].filterValue/)) {

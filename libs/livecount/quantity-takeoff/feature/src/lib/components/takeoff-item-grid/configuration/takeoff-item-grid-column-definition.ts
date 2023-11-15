@@ -18,6 +18,7 @@ export class TakeoffItemGridColumnDefinition {
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.itemDescription'),
     allowEditing: true,
     allowFiltering: true,
+    allowGrouping: true,
     cssClass: 'item-description-class',
     allowFixing: true,
     fixed: true,
@@ -88,6 +89,7 @@ export class TakeoffItemGridColumnDefinition {
       allowEditing: true,
       allowSearch: true,
       allowFiltering: true,
+      allowGrouping: true,
       visible: false,
       customCellTemplate: {
         templateName: 'cellValidationTemplate',
