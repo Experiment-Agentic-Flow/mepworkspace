@@ -52,6 +52,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   ActiveCanvasService,
+  CanvasDataSaveOptions,
   CanvasManager,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
@@ -116,6 +117,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
+  userName: string = null;
   activeAnnotations: { objects: UngroupedAnnotation[] } = null;
   filteredAnnotationGroups: AnnotationGroup[];
   tabs = [
@@ -161,8 +163,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   isIsoQuantityHandled = true;
+  previousAnnotationQuantity = 0;
   isIsometric = false;
-  quantityEventData;
+  quantityEventData: {
+    options: CanvasDataSaveOptions;
+    objects: (UngroupedAnnotation & { rawShape: string })[];
+    groupCount: { countedLength: number; countedCount: number };
+  };
   canRotate = true;
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
@@ -265,6 +272,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   };
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
+  component: { objects: any; options: { runEnded: boolean; isNew: boolean } };
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -316,9 +324,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     return {
       id: '57868145abcf3357ba547073',
-      name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.feet'),  
+      name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.feet'),
       abbreviation: 'ft',
-      isMetric: false
+      isMetric: false,
     };
   }
 
@@ -480,6 +488,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+    this.stateService.userName$?.pipe(takeUntil(this.unsubscribe)).subscribe((userName) => (this.userName = userName));
+    this.stateService.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
@@ -654,7 +665,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       this.knownLength = {
         ...this.knownLength,
-        uom: this.getUnitOfMeasureForKnownLength(this.isMetric)
+        uom: this.getUnitOfMeasureForKnownLength(this.isMetric),
       };
     });
 
@@ -1349,6 +1360,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private dataHandlerOptions: DataHandlerOptions = {
     saveNewIsometricCallback: (data) => {
       this.quantityEventData = data;
+      if (this.quantityEventData.options.isNew) {
+        this.previousAnnotationQuantity = 0;
+      } else {
+        this.previousAnnotationQuantity = data.objects[1].totalIsoLength;
+      }
       this.toggleQuantityPopup(true);
     },
     saveAnnotationGroupsCallBack: (data) => {
@@ -1376,7 +1392,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onQuantityCanceled() {
     if (!this.isIsoQuantityHandled) {
-      this.canvasManager.cancelGroup(this.quantityEventData.objects[1].groupId, false);
+      this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
       this.toggleQuantityPopup(false);
     }
   }
@@ -1395,7 +1411,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.selectedEstimateId,
       this.selectedSubJob?.id
     );
-    group.totalIsoLength = quantity;
+    this.quantityEventData.groupCount.countedLength = quantity;
     this.annotationsFacade.setCurrentAnnotationGroup(group);
     setTimeout(() => {
       // Delay to allow to update current annotation group.
@@ -1437,6 +1453,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       adderValue: 10,
       showOnDrawing: true,
       subJobId: this.selectedSubJob?.id,
+      userName: this.userName,
     };
   }
 
