@@ -40,6 +40,7 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
+import { IntervalUtils } from './interval-utils';
 
 @Component({
   selector: 'mep-canvas',
@@ -47,38 +48,9 @@ import { ToolsService } from '../../services/tools.service';
   styleUrls: ['./canvas.component.css'],
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
-  @ViewChild('backgroundCanvas') backgroundCanvasElement: ElementRef;
-  @ViewChild('foregroundCanvas') foregroundCanvasElement: ElementRef;
-  @ViewChild('annotationCanvas') annotationCanvasElement: ElementRef;
-  @ViewChild('logrocketCanvasImage') logRocketImageElement: ElementRef;
-
-  private unsubscribe$ = new Subject();
-
-  foregroundCanvasVisible: boolean;
-  private canvasMaxZoomLevel: number;
-  private captureInterval = null;
-
-  constructor(
-    private annotationClipboard: AnnotationClipboard,
-    private annotationReverter: AnnotationReverter,
-    public canvasManager: CanvasManager,
-    private legendProcessor: LegendProcessor,
-    private stateService: StateService,
-    private translocoService: TranslocoService,
-    private activeCanvasService: ActiveCanvasService,
-    private toolsService: ToolsService
-  ) {
-    stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
-      this.polarSettings = polarSettings;
-    });
-
-    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasSettings) => {
-      this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
-    });
-  }
-
   @Input() userSettings: {
     userId: string;
+    userName: string;
     subJobId: string;
   };
   @Input() activeAnnotations: { objects?: UngroupedAnnotation[] };
@@ -95,6 +67,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
   @Output() canvasResized = new EventEmitter<any>();
 
+  @ViewChild('backgroundCanvas') backgroundCanvasElementRef: ElementRef;
+  @ViewChild('annotationCanvas') annotationCanvasElementRef: ElementRef;
+  @ViewChild('foregroundCanvas') foregroundCanvasElementRef: ElementRef;
+  @ViewChild('logRocketCanvasImage') logRocketImageElementRef: ElementRef;
+
+  foregroundCanvasVisible: boolean;
+
   currentRotation = 0;
   resizeId = null;
   currentViewport: { width: number; height: number };
@@ -105,9 +84,32 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   crosshairTop = '0px';
   isCrosshairEnabled = false;
 
-  // This was being used to get canvas/viewport size however at one point we were getting erroneous height values on resize
-  // Now using 'takeoffMasterContainer' div which seems to always have correct dimensions of the canvas
-  // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
+  private unsubscribe$ = new Subject();
+  private canvasMaxZoomLevel: number;
+
+  constructor(
+    private annotationClipboard: AnnotationClipboard,
+    private annotationReverter: AnnotationReverter,
+    public canvasManager: CanvasManager,
+    private legendProcessor: LegendProcessor,
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+    private activeCanvasService: ActiveCanvasService,
+    private toolsService: ToolsService,
+    intervalUtils: IntervalUtils
+  ) {
+    stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
+      this.polarSettings = polarSettings;
+    });
+
+    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasSettings) => {
+      this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
+    });
+
+    intervalUtils.intervalUntilDestroyed(() => {
+      this.captureLogRocketCanvas();
+    }, 1000);
+  }
 
   ngOnInit() {
     let showVerticalLength;
@@ -128,6 +130,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.canvasManager.init({
         canvasId: 'annotationCanvas',
         activeUserId: this.userSettings ? this.userSettings.userId : '',
+        activeUserName: this.userSettings ? this.userSettings.userName : '',
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
@@ -197,7 +200,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    this.stopCanvasCapture();
     this.canvasManager.teardown();
   }
 
@@ -214,40 +216,31 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.canvasManager.setViewport(this.currentViewport);
   }
 
-  logrocketCanvasCapture() {
-    this.captureCanvasElements();
-    this.stopCanvasCapture();
-    this.captureInterval = setInterval(() => {
-      this.captureCanvasElements();
-    }, 1000);
-  }
-  
-  private stopCanvasCapture() {
-    if (this.captureInterval != null) {
-      clearInterval(this.captureInterval);
-      this.captureInterval = null;
-    }
-  }
-
-  private captureCanvasElements() {
-    if (!this.backgroundCanvasElement) {
+  private captureLogRocketCanvas() {
+    const backgroundCanvasElement = this.backgroundCanvasElementRef?.nativeElement as HTMLCanvasElement;
+    if (!backgroundCanvasElement) {
       return;
     }
-    const backgroundCanvas = this.backgroundCanvasElement.nativeElement;
+
+    const { width, height } = backgroundCanvasElement;
 
     const combinedCanvas = document.createElement('canvas');
-    combinedCanvas.width = backgroundCanvas.width;
-    combinedCanvas.height = backgroundCanvas.height;
-    const combinedCtx = combinedCanvas.getContext('2d', { willReadFrequently: true });
+    combinedCanvas.width = width;
+    combinedCanvas.height = height;
 
-    combinedCtx.drawImage(backgroundCanvas, 0, 0);
-    combinedCtx.drawImage(this.annotationCanvasElement.nativeElement, 0, 0);
-    combinedCtx.drawImage(this.foregroundCanvasElement.nativeElement, 0, 0);
+    const combinedCtx = combinedCanvas.getContext('2d', { willReadFrequently: true });
+    combinedCtx.drawImage(backgroundCanvasElement, 0, 0);
+
+    const annotationCanvasElement = this.annotationCanvasElementRef?.nativeElement as HTMLCanvasElement;
+    combinedCtx.drawImage(annotationCanvasElement, 0, 0);
+
+    const foregroundCanvasElement = this.foregroundCanvasElementRef?.nativeElement as HTMLCanvasElement;
+    combinedCtx.drawImage(foregroundCanvasElement, 0, 0);
 
     const combinedDataURL = combinedCanvas.toDataURL();
 
-    const imageToCapture = this.logRocketImageElement.nativeElement;
-    imageToCapture.src = combinedDataURL;
+    const logRocketImageElement = this.logRocketImageElementRef?.nativeElement as HTMLImageElement;
+    logRocketImageElement.src = combinedDataURL;
   }
 
   calculateCanvasSize() {
@@ -256,10 +249,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     return { width: width, height: height };
   }
 
-  // simple little change tracker, copied verbatim from angular.io tutorials
-  // tracks initial and changed states of any @Input() variable
-  // if Input() canvasCommand has a 'type' property we can process it change state or execute commands against the canvas
-  //
   ngOnChanges(changes: SimpleChanges) {
     if (changes.canvasCommand) {
       const canvasCommand: CanvasCommand = changes.canvasCommand.currentValue;
@@ -434,7 +423,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
             this.setCanvasViewPort();
-            this.logrocketCanvasCapture();
           }
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.saveLegendPositionCallBack) {
             this.saveLegendPosition(callbackEvent.data);

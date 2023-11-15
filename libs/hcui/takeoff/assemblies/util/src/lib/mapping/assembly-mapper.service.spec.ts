@@ -76,7 +76,7 @@ describe('AssemblyMapperService', () => {
       measureType: ItemMeasureType.Length,
       priceQuantity: 1,
       quantity: 10,
-      size: 'item-size',
+      size: 'item-size',      
       unitPrice: 123
     } as EstimateLineItem;
     
@@ -97,7 +97,10 @@ describe('AssemblyMapperService', () => {
       measureType: ItemMeasureType.Length,
       priceQuantity: 100,
       sizeString: 'item-size',
-      unitPrice: 123
+      unitPrice: 123,
+      assemblyItemFrequency: 12,
+      assemblyItemQuantity: 4,
+      quantity: 9,
     };
     
     return componentLineItem;
@@ -183,7 +186,7 @@ describe('AssemblyMapperService', () => {
       estimateLineItemId: componentLine.id,
       assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
-      frequency: 0,
+      frequency: 12,
       itemDescription: componentLine.itemDescription,
       itemId: componentLine.itemId,
       itemType: componentLine.itemType,
@@ -193,9 +196,9 @@ describe('AssemblyMapperService', () => {
       material: componentLine.material,
       measureType: componentLine.measureType,
       priceQuantity: componentLine.priceQuantity,
-      quantity: 0,
+      quantity: 4,
       size: componentLine.sizeString,
-      totalQuantity: 0,
+      totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
     });
   });
@@ -203,12 +206,16 @@ describe('AssemblyMapperService', () => {
   it('should map a line item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
     
-    let assembly = {...mockEstimateLineItem(), assemblyItemFrequency: undefined, assemblyCount: 10, assemblyLength: 100};
-    let content = [{...mockEstimateLineItem(), assemblyItemFrequency: 1, assemblyItemQuantity: 0.1, quantity: 1 }, {...mockEstimateLineItem(), assemblyItemFrequency: 1, assemblyItemQuantity: 1, quantity: 10 }];
+    let assembly = {...mockEstimateLineItem(), assemblyItemFrequency: 5, assemblyCount: 10, assemblyLength: 100};
+    let content = [
+      {...mockEstimateLineItem(), assemblyItemFrequency: 3, assemblyItemQuantity: 2, quantity: 14}, 
+      {...mockEstimateLineItem(), assemblyItemFrequency: 5, assemblyItemQuantity: 4, quantity: 19}
+    ];
 
     //"old" assemblies don't have an assemblyItemFrequency property
     assembly.assemblyItemFrequency = undefined;
     content[1].measureType = ItemMeasureType.Count;
+    content[1].id = undefined;
 
     // Act
     const result = subject.mapEstimateLineItemToAssembly(assembly, content);
@@ -223,14 +230,14 @@ describe('AssemblyMapperService', () => {
       measureType: assembly.measureType,
       length: assembly.assemblyLength,
       count: assembly.assemblyCount,
-      annotationGroupId: undefined,
+      annotationGroupId: assembly.annotationGroupId,
+      estimateLineItemId: assembly.id,
       items: [
         {
-          estimateLineItemId: assembly.id,
-          assemblyItemId: result.items[0].assemblyItemId,
+          assemblyItemId: 'item-id',
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
-          frequency: 1,
+          frequency: 3,
           frequencyManuallyChanged: false,
           itemDescription: assembly.itemDescription,
           itemId: assembly.itemId,
@@ -241,18 +248,17 @@ describe('AssemblyMapperService', () => {
           material: assembly.material,
           measureType: assembly.measureType,
           priceQuantity: assembly.priceQuantity,
-          quantity: 0.1,
+          quantity: 2,
           quantityManuallyChanged: false,
           size: assembly.sizeString,
-          totalQuantity: 1,
+          totalQuantity: 14,
           unitPrice: assembly.unitPrice
         } as AssemblyItem,
         {
-          estimateLineItemId: assembly.id,
           assemblyItemId: result.items[1].assemblyItemId,
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
-          frequency: 1,
+          frequency: 5,
           frequencyManuallyChanged: false,
           itemDescription: assembly.itemDescription,
           itemId: assembly.itemId,
@@ -263,10 +269,10 @@ describe('AssemblyMapperService', () => {
           material: assembly.material,
           measureType: ItemMeasureType.Count,
           priceQuantity: assembly.priceQuantity,
-          quantity: 1,
+          quantity: 4,
           quantityManuallyChanged: false,
           size: assembly.sizeString,
-          totalQuantity: 10,
+          totalQuantity: 19,
           unitPrice: assembly.unitPrice
         } as AssemblyItem
       ]
@@ -289,7 +295,7 @@ describe('AssemblyMapperService', () => {
       estimateLineItemId: componentLine.id[0],
       assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
-      frequency: 0,
+      frequency: 12,
       itemDescription: componentLine.itemDescription,
       itemId: componentLine.itemId,
       itemType: componentLine.itemType,
@@ -299,9 +305,9 @@ describe('AssemblyMapperService', () => {
       material: componentLine.material,
       measureType: componentLine.measureType,
       priceQuantity: componentLine.priceQuantity,
-      quantity: 0,
+      quantity: 4,
       size: componentLine.sizeString,
-      totalQuantity: 0,
+      totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
     });
   });

@@ -3637,37 +3637,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('cancelGroup', () => {
-    it('should remove objects of group from canvas', () => {
-      const spyOnDestroy = spyOn(ObjectUtils, 'destroy');
-      const groups = [
-        { groupId: 'groupId', counted: false, id: 'test', type: 'circle' },
-        { groupId: 'groupId', counted: false, id: 'test1', type: 'line' },
-        { groupId: 'groupId', counted: true, id: 'test2', type: 'circle' },
-      ] as any;
-
-      (Selector.getObjectGroup as jasmine.Spy).and.returnValue(groups);
-      canvasManager.cancelGroup('groupId', false);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      groups.forEach((group) => {
-        expect(spyOnDestroy).toHaveBeenCalledWith(group);
-      });
-    });
-
-    [true, false].forEach((value) => {
-      it('should invoke cancelRunCallBack', () => {
-        spyOn(ObjectUtils, 'destroy');
-        canvasManager.cancelGroup('groupId', value);
-
-        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelRunCallBack, {
-          isExternal: value,
-          groupId: 'groupId',
-        });
-      });
-    });
-  });
-
   it('should set showSegmentLength to config', () => {
     canvasManager.setShowSegmentLength(true);
 

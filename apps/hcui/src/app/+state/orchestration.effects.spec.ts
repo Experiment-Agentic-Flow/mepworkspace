@@ -207,7 +207,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
         hot('a', {
-          a: EstimateActions.editEstimate({ estimate: <any>{ projectId: 'test' } }),
+          a: EstimateActions.editEstimate({ estimate: <any>{ projectId: 'test' }, removeFromActiveEstimates: true }),
         })
       );
     });

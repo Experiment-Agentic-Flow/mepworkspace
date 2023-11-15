@@ -20,8 +20,8 @@
       "deleteYesButton": "Yes, Delete"
     },
     "bomListGrid": {
-      "bomName": "BOM Name",
-      "bomDescription": "BOM Description",
+      "name": "Name",
+      "description": "Description",
       "sourceType": "Source Type",
       "createDate": "Created On",
       "dateCreated": "Date Created",
@@ -140,7 +140,9 @@
       },
       "grouping": {
         "noSupplier": "No supplier"
-      }
+      },
+      "selectedItem": "item selected",
+      "selectedItems": "items selected"
     },
     "assignProjectPopup": {
       "modalTitle": "In order to continue, please select from your current projects:",
@@ -177,6 +179,8 @@
     "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
+  "myBoms": "My BOMs",
+  "search": "Search",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",

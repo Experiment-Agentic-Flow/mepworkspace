@@ -85,4 +85,16 @@ describe('AssemblyFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffCommitted());
     });
   });
+
+  describe('takeoffEdited', () => {
+    it('should dispatch the takeoff save changes action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.takeoffEdited();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited());
+    });
+  });
 });

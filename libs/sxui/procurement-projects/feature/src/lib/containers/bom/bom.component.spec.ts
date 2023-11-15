@@ -113,7 +113,7 @@ describe('BomComponent', () => {
   });
 
   describe('Create Orders Success', () => {
-    ['/orders/myquotesandorders', '/orders/quoteandorderlist', 'testRoute'].forEach((route) => {
+    ['/orders/myquotesandorders', '/bom', '/myboms', '/orders/quoteandorderlist', 'testRoute'].forEach((route) => {
       it('should navigate to the orders page when create orders got success', () => {
         router = TestBed.inject(Router);
         spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
@@ -127,11 +127,12 @@ describe('BomComponent', () => {
         initComponent();
 
         const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
+
         bomBreadcrumbsService.projectBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
-        bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$ = of([
-          { id: 'test-id', name: 'selected-bom', path: '/bom' },
-        ]);
+        bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
+        bomBreadcrumbsService.myBomsBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
         bomBreadcrumbsService.orderListBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
+        bomBreadcrumbsService.searchBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
 
         fixture = TestBed.createComponent(BomComponent);
 
@@ -186,6 +187,61 @@ describe('BomComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('createOrdersFailure');
     });
+  });
+
+  describe('Bread Crumbs', () => {
+    [true, false].forEach((searchOpenedFromBomPage) => {
+      it('should setup right bread crumbs for search case', () => {
+        const bomBreadCrumb = {
+          id: 'bom-id',
+          name: 'selected-bom',
+          path: '/bom',
+        }
+
+        const searchBreadCrumb = {
+          id: 'search-id',
+          name: 'search',
+          path: '/search',
+        }
+
+        router = TestBed.inject(Router);
+          spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+            previousNavigation: <NavigationExtras>{
+              finalUrl: '/search',
+            },
+          });
+          spyOn(router, 'navigate');
+
+          sessionStorage.setItem('previousRoute', JSON.stringify({ route: '/search' }));
+
+          const projectFacade = TestBed.inject(SxuiProjectsFacade);
+          projectFacade.searchOpenedFromBomPage$ = of(searchOpenedFromBomPage);
+
+          initComponent();
+
+          const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
+
+          bomBreadcrumbsService.projectBreadCrumbs$ = of([bomBreadCrumb]);
+          bomBreadcrumbsService.searchBreadCrumbs$ = of([searchBreadCrumb]);
+
+          fixture = TestBed.createComponent(BomComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          const bomItemGridComponent = fixture.debugElement
+            .query(By.directive(BomItemGridComponent))
+            .injector.get(BomItemGridComponent);
+
+          bomItemGridComponent.createOrdersSuccess.emit(['1']);
+
+          expect(router.navigate).toHaveBeenCalledWith(['/orders'], {
+            queryParams: Object({ ids: ['1'] }),
+            state: {
+              breadCrumbs: searchOpenedFromBomPage ? [bomBreadCrumb, searchBreadCrumb] : [searchBreadCrumb],
+            },
+          });
+      });
+    })
   });
 
   // describe('Destroy', () => {
