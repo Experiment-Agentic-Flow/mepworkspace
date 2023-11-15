@@ -1,8 +1,8 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
-using System;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -12,6 +12,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WebDriverManager _webDriverManager;
+    private readonly WaitHelper _waitHelper;
 
     public CanvasAnnotationHelper(WebDriverManager WebDriverManager)
     {
@@ -19,12 +20,24 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _actions = new Actions(_webDriverManager.WebDriver);
       _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(_webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     public void ClickAndDragMouseFromOneLocationToAnother(int[] xyCoords)
     {
+      //wait to be saved drawed annotations
+      _waitHelper.PowerNap("large");
+
       _actions.Reset();
-      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[0], xyCoords[1]).ClickAndHold().MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[2], xyCoords[3]).Release().Perform();
+      _actions
+        .MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[0], xyCoords[1])
+        .ClickAndHold()
+        .MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[2], xyCoords[3])
+        .Release()
+        .Perform();
+
+      // wait to be saved annotations after moving
+      _waitHelper.PowerNap("large");
     }
 
     public void DeleteAnnotationWithDelete(int[] xyCoords)
