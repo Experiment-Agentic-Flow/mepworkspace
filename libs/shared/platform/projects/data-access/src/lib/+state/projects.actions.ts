@@ -65,18 +65,6 @@ export const deleteProjectError = createAction('[Projects] Delete Project Error'
 
 export const selectProject = createAction('[Projects] Select Project', (projectId: string) => ({ projectId }));
 
-export const assignProject = createAction(
-  '[Projects] Assign Project',
-  (bomId: string, projectId: string) => ({ bomId,  projectId })
-);
-
-export const assignProjectSuccess = createAction('[Projects] Assign Project Success');
-
-export const assignProjectFailure = createAction(
-  '[Projects] Assign Project Error',
-  props<{ errorMessage: any }>()
-);
-
 export const getFilesAndFolders = createAction('[Files And Folders] Get Files And Folders');
 
 export const getFilesAndFoldersSuccess = createAction(

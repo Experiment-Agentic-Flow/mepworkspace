@@ -785,4 +785,32 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(SxuiProjectsActions.deleteBomFailure({ errorMessage: 'error' }));
     });
   })
+
+  describe('assignProject$', () => {
+    it('should get the project and dispatch a assignProjectSuccess action', () => {
+      effects = TestBed.inject(SxuiProjectsEffects);
+      const service = TestBed.inject(ProjectsService);
+      service.assignProject = jasmine.createSpy('assignProject').and.returnValue(of(true));
+
+      let result;
+      effects.assignProject$.subscribe((action) => (result = action));
+      actions$.next(SxuiProjectsActions.assignProject('bomId', 'projectId'));
+
+      expect(service.assignProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.assignProjectSuccess());
+    });
+
+    it('should dispatch loadProjectsError action when error is thrown', () => {
+      effects = TestBed.inject(SxuiProjectsEffects);
+      const service = TestBed.inject(ProjectsService);
+      service.assignProject = jasmine.createSpy('assignProject').and.returnValue(throwError('error'));
+
+      let result;
+      effects.assignProject$.subscribe((action) => (result = action));
+      actions$.next(SxuiProjectsActions.assignProject('bomId', 'projectId'));
+
+      expect(service.assignProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.assignProjectFailure({ errorMessage: 'error' }));
+    });
+  });
 });

@@ -124,4 +124,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   deleteBom(bomId: string) {
     this.store.dispatch(SxuiProjectsActions.deleteBom({ bomId: bomId }));
   }
+
+  assignProject(bomId: string, projectId: string) {
+    this.store.dispatch(SxuiProjectsActions.assignProject(bomId, projectId));
+  }
 }

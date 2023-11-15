@@ -692,34 +692,6 @@ describe('ProjectsEffects', () => {
     });
   });
 
-  describe('assignProject$', () => {
-    it('should get the project and dispatch a assignProjectSuccess action', () => {
-      effects = TestBed.inject(ProjectsEffects);
-      const service = TestBed.inject(ProjectsService);
-      service.assignProject = jasmine.createSpy('assignProject').and.returnValue(of(true));
-
-      let result;
-      effects.assignProject$.subscribe((action) => (result = action));
-      actions$.next(ProjectsActions.assignProject('bomId', 'projectId'));
-
-      expect(service.assignProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.assignProjectSuccess());
-    });
-
-    it('should dispatch loadProjectsError action when error is thrown', () => {
-      effects = TestBed.inject(ProjectsEffects);
-      const service = TestBed.inject(ProjectsService);
-      service.assignProject = jasmine.createSpy('assignProject').and.returnValue(throwError('error'));
-
-      let result;
-      effects.assignProject$.subscribe((action) => (result = action));
-      actions$.next(ProjectsActions.assignProject('bomId', 'projectId'));
-
-      expect(service.assignProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.assignProjectFailure({ errorMessage: 'error' }));
-    });
-  });
-
   describe('getFilesAndFolders$', () => {
     it('should get files and folders for current project', (done) => {
       projectsFacade.selectedProjectId$ = of('selected-project-id');

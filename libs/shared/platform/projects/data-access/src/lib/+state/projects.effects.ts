@@ -258,22 +258,6 @@ export class ProjectsEffects implements OnInitEffects {
     )
   );
 
-  assignProject$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.assignProject),
-      switchMap((action) => {
-        return this.projectsService.assignProject(action.bomId, action.projectId).pipe(
-          map(() => {
-            return ProjectsActions.assignProjectSuccess();
-          }),
-          catchError((error) => {
-            return of(ProjectsActions.assignProjectFailure({ errorMessage: error }));
-          })
-        );
-      })
-    )
-  );
-
   getFilesAndFolders$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getFilesAndFolders),
