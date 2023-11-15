@@ -23,7 +23,7 @@ namespace sxui_e2e.Helper
       _bOMListPage = bOMListPage;
       _projectDetailPage = projectDetailPage;
       _spinner = spinner;
-      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOM Data/BOMCreation.json"))[0];
+      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
       _scenarioContext = scenarioContext;
     }
 
