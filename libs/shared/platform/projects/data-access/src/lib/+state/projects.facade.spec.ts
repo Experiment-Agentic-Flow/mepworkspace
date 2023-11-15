@@ -135,16 +135,6 @@ describe('ProjectsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.selectProject('123456'));
   });
 
-  it('assignProject should dispatch a assignProject action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ProjectsFacade);
-
-    subject.assignProject('bomId', 'projectId');
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.assignProject('bomId', 'projectId'));
-  });
-
   it('loadUsersForProject should dispatch a loadUsersForProject action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');

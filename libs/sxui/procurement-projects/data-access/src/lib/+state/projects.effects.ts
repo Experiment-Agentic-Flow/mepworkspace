@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { forkJoin, Observable, of } from 'rxjs';
-import {catchError, concatMap, map, mergeMap, switchMap, tap} from 'rxjs/operators';
+import { catchError, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
@@ -238,6 +238,22 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           }),
           catchError((error) => {
             return of(SxuiProjectsActions.deleteBomFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  assignProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.assignProject),
+      switchMap((action) => {
+        return this.projectsService.assignProject(action.bomId, action.projectId).pipe(
+          map(() => {
+            return SxuiProjectsActions.assignProjectSuccess();
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.assignProjectFailure({ errorMessage: error }));
           })
         );
       })

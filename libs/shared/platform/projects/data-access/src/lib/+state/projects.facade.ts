@@ -60,10 +60,6 @@ export class ProjectsFacade {
     this.store.dispatch(ProjectsActions.selectProject(projectId));
   }
 
-  assignProject(bomId: string, projectId: string) {
-    this.store.dispatch(ProjectsActions.assignProject(bomId, projectId));
-  }
-
   getFilesAndFolders() {
     this.store.dispatch(ProjectsActions.getFilesAndFolders());
   }

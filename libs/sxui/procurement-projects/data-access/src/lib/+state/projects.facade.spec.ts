@@ -693,4 +693,14 @@ describe('ProjectsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBom({bomId: 'bom-line-id-1'}));
     });
   });
+
+  it('assignProject should dispatch a assignProject action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(SxuiProjectsFacade);
+
+    subject.assignProject('bomId', 'projectId');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.assignProject('bomId', 'projectId'));
+  });
 });
