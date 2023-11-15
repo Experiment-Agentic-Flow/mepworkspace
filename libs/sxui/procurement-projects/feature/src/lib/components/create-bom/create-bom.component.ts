@@ -159,9 +159,9 @@ export class CreateBomComponent implements OnInit, OnDestroy {
   }
 
   private handleCreateBomSignalREvents(): void {
-    combineLatest([this.signalRService.createBomSuccess$, this.signalRService.bomResultReceived$])
-     .pipe(takeUntil(this.unsubscribe$)).subscribe(([bomId, bomResultReceived]) => {
-      if (bomId && bomResultReceived === true) {
+    this.signalRService.createBomSuccess$
+     .pipe(takeUntil(this.unsubscribe$)).subscribe((bomId) => {
+      if (bomId) {
         this.signalRService.createBomRequest.next(undefined);
         this.showSpinner = false;
 
@@ -173,15 +173,15 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       }
     });
 
-    combineLatest([this.signalRService.createBomFailed$, this.signalRService.bomResultReceived$])
-      .pipe(takeUntil(this.unsubscribe$)).subscribe(([reason, bomResultReceived]) => {
-       if (reason && bomResultReceived === true) {
+    this.signalRService.createBomFailed$
+      .pipe(takeUntil(this.unsubscribe$)).subscribe((reason) => {
+       if (reason) {
         this.signalRService.createBomRequest.next(undefined);
-        this.showSpinner = false;
 
-          this.toastService.error(
-            `${this.translocoService.translate('procurementProjects.createBomDialog.processError')}`
-          );
+        this.showSpinner = false;
+        this.toastService.error(
+          `${this.translocoService.translate('procurementProjects.createBomDialog.processError')}`
+        );
         }
     });
   }
