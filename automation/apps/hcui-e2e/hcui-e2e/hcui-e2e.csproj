@@ -213,7 +213,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\NewFavorites\" />
+    <Folder Include="Features\NewFavoritesLists\" />
   </ItemGroup>
 
 </Project>
