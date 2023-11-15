@@ -14,12 +14,12 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {MEPAppliedResultFilterComponent } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
-import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
   let fixture: ComponentFixture<OrderListGridComponent>;
-  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
+  let mockOrderSummaries: ProcurementPage<OrderSummaryResponse>;
 
   beforeEach(waitForAsync(() => {
     const mockGridOptions = () => ({
@@ -116,8 +116,10 @@ describe('OrderListGridComponent', () => {
       totalPages: 2,
       totalItems: 2,
       pageNumber: 1,
-      pageSize: 2
-    } as Paginated<OrderSummaryResponse>
+      pageSize: 2,
+      totalOrders: 1,
+      totalQuotes: 1
+    } as ProcurementPage<OrderSummaryResponse>
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), MEPAppliedResultFilterComponent],
@@ -222,6 +224,54 @@ describe('OrderListGridComponent', () => {
       { defaultConfiguration: true, exepected: false },
       { defaultConfiguration: false, exepected: true }
     ].forEach((testCase) => {
+      it('should show/not show the count of quotes and orders', () => {
+        const fixture = TestBed.createComponent(OrderListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const counts = mepGrid.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'counts'
+        );
+
+        expect(counts).toBeTruthy();
+        expect(counts.id).toEqual('counts');
+        expect(counts.location).toEqual('after');
+        expect(counts.template).toEqual('customHtmlAction');
+        expect(counts.visible).toEqual(testCase.exepected);
+      });
+    });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
+      it('should show/not show the dividerLine', () => {
+        const fixture = TestBed.createComponent(OrderListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const counts = mepGrid.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'dividerLine'
+        );
+
+        expect(counts).toBeTruthy();
+        expect(counts.id).toEqual('dividerLine');
+        expect(counts.location).toEqual('after');
+        expect(counts.template).toEqual('customHtmlAction');
+        expect(counts.visible).toEqual(testCase.exepected);
+      });
+    });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
       it('should dispaly/not display the showAll button', () => {
         const fixture = TestBed.createComponent(OrderListGridComponent);
         const component = fixture.componentInstance;
@@ -274,6 +324,19 @@ describe('OrderListGridComponent', () => {
 
       expect(mepGrid.gridOptions.dataSource).not.toBeNull();
       expect(mepGrid.gridOptions.dataSource).toEqual(mockOrderSummaries.items);
+    });
+
+    it('should get count of quotes and orders from state', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderSummaries$ = of(mockOrderSummaries);
+
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.totalOrders).toEqual(mockOrderSummaries.totalOrders);
+      expect(component.totalQuotes).toEqual(mockOrderSummaries.totalQuotes);
     });
   });
 

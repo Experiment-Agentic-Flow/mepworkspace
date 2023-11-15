@@ -11,12 +11,12 @@ import {
   CreateOrderResponse,
   OrderStatusEnum,
   OrderSummaryResponse,
-  Paginated,
   OrderResponse,
   CivicAddress,
   OrderLineResponse,
   BatchResponse,
   ResolutionEnum,
+  ProcurementPage,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
@@ -24,13 +24,14 @@ import { OrderService } from '../services/order.service';
 import { StateService } from '../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
   let mockAddress: CivicAddress;
   let mockOrder: OrderResponse;
   let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
-  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
+  let mockOrderSummaries: ProcurementPage<OrderSummaryResponse>;
   let mockOrderLine: OrderLineResponse;
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
   let mocksSessionToken: SessionToken;
@@ -103,7 +104,7 @@ describe('OrdersEffects', () => {
       totalItems: 2,
       pageNumber: 1,
       pageSize: 2
-    } as Paginated<OrderSummaryResponse>;
+    } as ProcurementPage<OrderSummaryResponse>;
 
     mockOrderLine = {
       bomLineId: 'bom-line-id-1',

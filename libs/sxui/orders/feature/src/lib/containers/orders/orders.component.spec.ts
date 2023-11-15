@@ -14,7 +14,16 @@ import { OrderDetailsComponent } from '../../components/order-details/order-deta
 import { OrdersComponent } from './orders.component';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CivicAddress, ErpSync, OrderLineResponse, OrderResponse, OrderStatusEnum, Paginated, PhaseTypeEnum, Pricing, ProgressStatusEnum, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import {
+  CivicAddress,
+  ErpSync,
+  OrderLineResponse,
+  OrderResponse,
+  OrderStatusEnum,
+  PhaseTypeEnum,
+  ProgressStatusEnum,
+  ResolutionEnum
+} from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -32,6 +41,7 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { OrderTemplateService } from '../../services/order-template.service';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;

@@ -5,7 +5,7 @@ import { MockService } from "ng-mocks";
 import { EMPTY, of } from "rxjs";
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
-import { Paginated } from "@hcworkspace/sxui/orders/model";
+import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('BomService', () => {
   const projectsFacadeStub = {
