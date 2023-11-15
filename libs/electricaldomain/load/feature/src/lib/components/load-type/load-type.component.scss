@@ -1,0 +1,19 @@
+.mat-select-type {
+    // Controls the label font of the mat-select element.
+    --mat-select-trigger-text-font: Open Sans;
+    // Controls the label font size of the mat-select element.
+    --mat-select-trigger-text-size: 16px;
+
+    // Controls the color of the downward direction arrow of the mat-select element when in focus.
+    --mat-select-focused-arrow-color: rgba(63, 81, 181, 0.87);
+}
+
+.mat-option-type {
+    // Controls the label font of the mat-option element.
+    --mat-option-label-text-font: Open Sans;
+    // Controls the label font size of the mat-option element.
+    --mat-option-label-text-size: 16px;
+
+    // Controls the label color of the selected mat-option element.
+    --mat-option-selected-state-label-text-color: #3f51b5;
+}

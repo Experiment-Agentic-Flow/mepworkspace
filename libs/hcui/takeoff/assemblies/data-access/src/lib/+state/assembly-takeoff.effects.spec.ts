@@ -1,5 +1,5 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -36,12 +36,13 @@ describe('AssemblyTakeoffEffects', () => {
       assembliesContentProviders$: [],
       libraryContentProviders$: [],
     };
-
+    
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
       getAssemblyContents: (estimateId, assemblyLineItemId) => {
         return of([{}] as EstimateLineItem[]);
       },
+
     });
 
     let initialState = {} as any;
@@ -324,6 +325,88 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
+  describe('editLineItem$', () => {
+    it('should dispatch the takeoff orchestrator editLineItem action', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+        assemblyType: AssemblyType.LengthAndCount,
+        annotationGroupId: '123',
+        estimateLineItemId: '567',
+        assemblyItems: [
+          { 
+            itemId: '1234'
+          }
+        ] 
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        count: 15,
+        length: 25
+      } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.editLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffEdited);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.editLineItem({
+        estimateLineItem: {
+          assemblyCount: 15,
+          assemblyLength: 25,
+          assemblyType: AssemblyType.LengthAndCount,
+          catalog: Catalog.Custom,
+          children: [
+            jasmine.objectContaining({itemId: '1234'})
+          ],
+          isAssembly: true,
+          annotationGroupId: '123',
+          id: '567'
+        }
+      } as any)));
+    });
+
+    it('should dispatch the takeoff orchestrator editLineItem action and set assembly count and length to undefined if not set', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+        assemblyType: AssemblyType.LengthAndCount,
+        annotationGroupId: '123',
+        estimateLineItemId: '567',
+        assemblyItems: [
+          { 
+            itemId: '1234'
+          }
+        ] 
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        count: null,
+        length: null
+      } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.editLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffEdited);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.editLineItem({
+        estimateLineItem: {
+          assemblyCount: undefined,
+          assemblyLength: undefined,
+          assemblyType: AssemblyType.LengthAndCount,
+          catalog: Catalog.Custom,
+          children: [
+            jasmine.objectContaining({itemId: '1234'})
+          ],
+          isAssembly: true,
+          annotationGroupId: '123',
+          id: '567'
+        }
+      } as any)));
+    });
+  });
+
   describe('loadAssemblyForEdit$', () => {
     it('should dispatch AssemblyAction.assemblyLoaded action', fakeAsync(() => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -343,7 +426,6 @@ describe('AssemblyTakeoffEffects', () => {
         itemId: undefined,
         annotationGroupId: undefined,
         items: [{
-          estimateLineItemId: undefined,
           assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
           catalog: undefined, 
           catalogNumber: undefined, 
@@ -367,6 +449,7 @@ describe('AssemblyTakeoffEffects', () => {
         measureType: undefined,
         length: undefined,
         count: undefined,
+        estimateLineItemId: '123',
       } } as any)));
     }));
 

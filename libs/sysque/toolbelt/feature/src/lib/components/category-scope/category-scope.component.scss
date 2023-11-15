@@ -11,7 +11,7 @@
         color: rgba(0, 0, 0, 0.61);
         height: 8px;
         font-size: 12px;
-        font-family: "Segoe Fluent Icons";
+        font-family: "Segoe Fluent Icons", system-ui, sans-serif;
         font-weight: 400;
         line-height: 12px;
         word-wrap: break-word;
@@ -96,7 +96,7 @@
         background-repeat: no-repeat;
         border: 0px solid transparent;
         color: transparent;
-        font: "18px/18px DXIcons";
+        font: "18px/18px DXIcons", system-ui, sans-serif;
         width: 32px;
         height: 100%;
         text-align: center;
