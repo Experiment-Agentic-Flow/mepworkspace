@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineResponse, Paginated, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderLineResponse, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 

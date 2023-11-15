@@ -2,7 +2,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import {
   OrderStatusEnum,
   OrderSummaryResponse,
-  Paginated,
+  ProcurementPage,
   ProjectInfo,
   OrderResponse,
   OrderLineResponse,
@@ -12,13 +12,14 @@ import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
 import * as OrdersActions from './orders.actions';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const ORDERS_FEATURE_KEY = 'orders';
 
 export interface OrdersState {
   orderIds: string[];
   order: OrderResponse;
-  orderSummaries: Paginated<OrderSummaryResponse>;
+  orderSummaries: ProcurementPage<OrderSummaryResponse>;
   orderLines: Paginated<OrderLineResponse>;
   ordersBreadcrumbs: Breadcrumb[];
   projectInfo: ProjectInfo;

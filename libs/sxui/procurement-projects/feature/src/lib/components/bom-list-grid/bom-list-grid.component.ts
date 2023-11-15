@@ -1,12 +1,13 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import {
   defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultLabelToolbarItem,
   defaultLinkWithImageToolbarItem,
   MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import {
   CreateBomSignalRReceiverService,
   SxuiProjectsFacade
@@ -33,6 +34,9 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('dividerLine', { static: true }) dividerLine: TemplateRef<any>;
+  @ViewChild('count', { static: true }) count: TemplateRef<any>;
+
   @Input() defaultConfiguration = true;
   @Input() isMyBomsPage: boolean = false;
   tableBuffering: boolean;
@@ -46,6 +50,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   selectedProjectId: string;
   private unsubscribe$: Subject<void>;
   private isCreateBomEnabled: boolean;
+  totalBoms: number = 0;
 
   constructor(
     private gridConfig: BomListGridConfig,
@@ -139,6 +144,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   setupDatasource(): void {
     this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.gridOptions.dataSource = response?.items;
+      this.totalBoms = response?.totalItems;
     });
   }
 
@@ -172,6 +178,27 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate('procurementProjects.boms'),
         location: 'before',
         visible: !this.defaultConfiguration
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'dividerLine',
+        location: 'after',
+        htmlTemplateRef: this.dividerLine,
+        visible: !this.defaultConfiguration,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'count',
+        location: 'after',
+        htmlTemplateRef: this.count,
+        visible: !this.defaultConfiguration,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'dividerLine',
+        location: 'after',
+        htmlTemplateRef: this.dividerLine,
+        visible: !this.defaultConfiguration,
       },
       {
         ...defaultLinkWithImageToolbarItem,
