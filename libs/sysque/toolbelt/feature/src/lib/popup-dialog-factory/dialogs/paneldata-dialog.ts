@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ApplyPanelDataComponent } from "../../components/workspace/apply-panel-data/apply-panel-data.component";
+import { ApplyPanelDataComponent } from "../../components/detailing/apply-panel-data/apply-panel-data.component";
 import { ProjectList } from "../../models/paneldata-info";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { PopupDialog } from "../popup-dialog.interface";
@@ -16,8 +16,8 @@ export class PanelDialog implements PopupDialog {
     sysquePopupConfig.component.data = sysquePopupConfig.data
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
-    sysquePopupConfig.width = 650;
-    sysquePopupConfig.height = 500;
+    sysquePopupConfig.width = 613;
+    sysquePopupConfig.height = 444;
     sysquePopupConfig.componentTitle = "Apply Panel / Circuit ID";
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;

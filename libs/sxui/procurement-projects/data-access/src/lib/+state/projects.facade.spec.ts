@@ -2,6 +2,7 @@ import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/p
 import { TestBed } from '@angular/core/testing';
 import {
   AddNewBomModel,
+  BomLineInterface,
   BomLineResponse,
   BomModel,
   CrossReference,
@@ -24,7 +25,6 @@ import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -592,6 +592,18 @@ describe('ProjectsFacade', () => {
       actions$.next(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
 
       expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('isLoadBomsFailure$', () => {
+    it('should capture add load boms failure action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isLoadBomsFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(SxuiProjectsActions.loadBomsFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.loadBomsFailure({ errorMessage: 'error' }));
     });
   });
 

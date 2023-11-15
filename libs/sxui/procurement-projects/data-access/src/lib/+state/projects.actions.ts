@@ -5,11 +5,11 @@ import {
   CreateBomDefinitionRequest,
   ErpProjectResponse,
   JobContentsSource,
-  UpdateBomLineRequest
+  UpdateBomLineRequest,
+  BomLineInterface
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
-import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 export const loadProjectDistributors = createAction(
   '[Procurement Projects] Load Distributors',
