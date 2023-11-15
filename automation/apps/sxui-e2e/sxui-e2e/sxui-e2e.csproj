@@ -37,6 +37,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="TestData\SettingsData\SettingsFields.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -49,52 +55,52 @@
     <None Update="TestData\Accubid_Classic_Nine_Items.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\BOM Data\BOMCreation.json">
+    <None Update="TestData\BOMData\BOMCreation.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\BOM Data\BOMResults.json">
+    <None Update="TestData\BOMData\BOMResults.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\BOM Import Files\Accubid_Classic_Nine_Items.csv">
+    <None Update="TestData\BOMImportFiles\Accubid_Classic_Nine_Items.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\BOM Import Files\Autobid_Nine_Items.csv">
+    <None Update="TestData\BOMImportFiles\Autobid_Nine_Items.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\BOMFieldsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Job Analysis Data\JobAnalysisData.json">
+    <None Update="TestData\JobAnalysisData\JobAnalysisData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\JobAnalysisData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Manage Contractors Data\ManageContractorsData.json">
+    <None Update="TestData\ManageContractorsData\ManageContractorsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\ManageContractorsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\My Suppliers Data\MySuppliersData.json">
+    <None Update="TestData\MySuppliersData\MySuppliersData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\MySuppliersData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Price File Processing Data\PriceFileProcessingData.json">
+    <None Update="TestData\PriceFileProcessingData\PriceFileProcessingData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\PriceFileProcessingData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Quotes Orders Data\QuotesOrdersData.json">
+    <None Update="TestData\QuotesOrdersData\QuotesOrdersData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\QuotesOrdersData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Search Data\SearchData.json">
+    <None Update="TestData\SearchData\SearchData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\SettingsData.json">
@@ -125,6 +131,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\ProjectFieldsData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\SettingsData\SettingsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="xunit.runner.json">
