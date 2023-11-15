@@ -6,7 +6,6 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using System.Collections;
 using System.Linq;
-using System.Security.Policy;
 using System.Text.RegularExpressions;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
@@ -371,7 +370,7 @@ namespace analyticsPortal_e2e.Helper
 
       else
       {
-        _output.WriteLine("&&&&&&  ELSE() block; not REPORTS page, Nav to REPORTS page, then to correct tab. URL= {0}, reportName= {1}", url, reportName);
+        _output.WriteLine("^^^^^Nav to REPORTS page, then to correct tab. current URL= {0}, target report= {1}", url, reportName);
         NavigateToPage("ReportsMFG");
         navigateCount = true;
         ClickReportTab(reportName);

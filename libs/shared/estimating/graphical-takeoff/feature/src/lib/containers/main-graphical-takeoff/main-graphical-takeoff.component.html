@@ -416,6 +416,7 @@
 
 <mep-quantity-popup
   [showQuantityPopup]="!isIsoQuantityHandled"
+  [previousQuantity]="previousAnnotationQuantity"
   (quantitySubmitted)="onQuantitySubmitted($event)"
   (quantityCanceled)="onQuantityCanceled()"
 >

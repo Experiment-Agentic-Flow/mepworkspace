@@ -167,7 +167,7 @@ const estimatesReducer = createReducer(
     };
 
     const estimateList = [...state.estimateList];
-    if (estimate.projectId !== updatedEstimate.projectId) {
+    if (action.removeFromActiveEstimates) {
       estimateList.splice(targetEstimateIndex, 1);
     } else {
       estimateList[targetEstimateIndex] = updatedEstimate;

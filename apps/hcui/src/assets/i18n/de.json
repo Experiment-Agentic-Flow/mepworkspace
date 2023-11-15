@@ -616,7 +616,8 @@
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Benutzerdefinierte Baugruppe",
     "AssemblyLibrary": "Baugruppenbibliothek",
-    "UPCCODE": "Supplier Priced"
+    "UPCCODE": "Supplier Priced",
+    "EstimateAssembly": "Estimate Assembly"
   },
   "takeoff": {
     "countBased": "Anzahl",
