@@ -96,7 +96,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           .on<{ success: boolean; estimate: Estimate }>('DuplicateEstimateCompleted')
           .pipe(
             map((duplicateResult) => {
-              this.toastService.success(this.translocoService.translate('mepEstimates.estimates.duplicateSuccess'));
             return HcuiEstimateActions.duplicateEstimateSuccess({ estimate: duplicateResult.estimate });
             })
           );
