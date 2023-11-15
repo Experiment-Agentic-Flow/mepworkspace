@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { ProjectsActions } from  './../../../../../../platform/projects/data-access/src/index';
+
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { ShopDcsService } from '../services/shop-dcs.service';
 import { map, switchMap, catchError, filter } from 'rxjs/operators';
@@ -11,8 +11,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import {
   CreateShopResponse, Gauge, PressureClass, ProjectStandardResponse, ReplaceStandardResponse, Shop,
   ShopStandard, UiStandard
-} from  './../../../../model/src/index';;
+} from  './../../../../model/src/index';
 import { Guid } from 'guid-typescript';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 
 
 @Injectable()
