@@ -6,16 +6,16 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
-  selector: 'mep-project-mapping-popup',
-  templateUrl: './project-mapping-popup.component.html',
-  styleUrls: ['./project-mapping-popup.component.scss'],
+  selector: 'mep-assign-project-popup',
+  templateUrl: './assign-project-popup.component.html',
+  styleUrls: ['./assign-project-popup.component.scss'],
 })
-export class ProjectMappingPopupComponent implements OnDestroy {
+export class AssignProjectPopupComponent implements OnDestroy {
   @Input() popupVisible: boolean;
   @Input() bomId: string;
-  readonly translationBaseSelector: string = 'procurementProjects.projectDetails.projectMapping';
+  readonly translationBaseSelector: string = 'procurementProjects.projectDetails.assignProjectPopup';
   showSpinner = false;
-  projectMappingForm: FormGroup;
+  assignProjectForm: FormGroup;
   projectList = [];
   projectDisplayList: string[] = [];
 
@@ -29,11 +29,11 @@ export class ProjectMappingPopupComponent implements OnDestroy {
   }
 
   get saveDisabled() {
-    return this.projectMappingForm.invalid;
+    return this.assignProjectForm.invalid;
   }
 
   get assignToProjectControl() {
-    return this.projectMappingForm?.get('assignedProject');
+    return this.assignProjectForm?.get('assignedProject');
   }
 
   get assignedProjectId() {
@@ -41,7 +41,7 @@ export class ProjectMappingPopupComponent implements OnDestroy {
   }
 
   ngOnInit(): void {
-    this.setProjectMappingForm();
+    this.setAssignProjectForm();
 
     this.projectFacade.allUserProjects$.pipe(take(1)).subscribe((projects) => {
       this.projectList = projects;
@@ -55,7 +55,7 @@ export class ProjectMappingPopupComponent implements OnDestroy {
 
   onClose() {
     this.closePopup.emit();
-    this.projectMappingForm.reset();
+    this.assignProjectForm.reset();
   }
 
   onSave() {
@@ -65,8 +65,8 @@ export class ProjectMappingPopupComponent implements OnDestroy {
     }
   }
 
-  setProjectMappingForm() {
-    this.projectMappingForm = this.formBuilder.group({
+  setAssignProjectForm() {
+    this.assignProjectForm = this.formBuilder.group({
       assignedProject: new FormControl(null, [Validators.required]),
     });
   }

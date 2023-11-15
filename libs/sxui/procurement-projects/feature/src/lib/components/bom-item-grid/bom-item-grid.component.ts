@@ -65,7 +65,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   selectedBomLinesCount : number;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   private canDeleteBomLines: BomItemDeleteModalEnum = BomItemDeleteModalEnum.Forbidden;
-  projectMappingPopupVisible: boolean = false;
+  assignProjectPopupVisible: boolean = false;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -112,12 +112,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     this.setCanDeleteBomLines();
     if (!this.selectedBom.projectId) {
-      this.projectMappingPopupVisible = true;
+      this.assignProjectPopupVisible = true;
     }
   }
 
-  closeAssignProjectDialog() {
-    this.projectMappingPopupVisible = false;
+  closeAssignProjectPopup() {
+    this.assignProjectPopupVisible = false;
   }
 
   async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {

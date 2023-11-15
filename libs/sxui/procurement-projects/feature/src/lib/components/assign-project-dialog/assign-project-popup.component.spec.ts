@@ -7,11 +7,11 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ProjectMappingPopupComponent } from "./project-mapping-popup.component";
+import { AssignProjectPopupComponent } from "./assign-project-popup.component";
 
-describe('ProjectMappingPopupComponent', () => {
-  let component: ProjectMappingPopupComponent;
-  let fixture: ComponentFixture<ProjectMappingPopupComponent>;
+describe('AssignProjectPopupComponent', () => {
+  let component: AssignProjectPopupComponent;
+  let fixture: ComponentFixture<AssignProjectPopupComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
   const mockProject = { id: 'projectId-1', name: 'test' };
@@ -29,7 +29,7 @@ describe('ProjectMappingPopupComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ProjectMappingPopupComponent],
+      declarations: [AssignProjectPopupComponent],
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -39,7 +39,7 @@ describe('ProjectMappingPopupComponent', () => {
       schemas: [NO_ERRORS_SCHEMA],
     });
 
-    fixture = TestBed.createComponent(ProjectMappingPopupComponent);
+    fixture = TestBed.createComponent(AssignProjectPopupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -48,8 +48,8 @@ describe('ProjectMappingPopupComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call setProjectMappingForm during ngOnInit', () => {
-    const spy = spyOn(component, 'setProjectMappingForm');
+  it('should call setAssignProjectForm during ngOnInit', () => {
+    const spy = spyOn(component, 'setAssignProjectForm');
 
     component.ngOnInit();
 
@@ -71,7 +71,7 @@ describe('ProjectMappingPopupComponent', () => {
 
   describe('saveDisabled', () => {
     it('should return true when the form is invalid', () => {
-      component.projectMappingForm.setErrors({});
+      component.assignProjectForm.setErrors({});
       expect(component.saveDisabled).toBe(true);
     });
 
@@ -148,21 +148,21 @@ describe('ProjectMappingPopupComponent', () => {
   });
 
 
-  describe('setProjectMappingForm()', () => {
+  describe('setAssignProjectForm()', () => {
     it('should create the form with assignedProject and selectBom controls', () => {
-      component.setProjectMappingForm();
+      component.setAssignProjectForm();
 
       expect(component.assignToProjectControl).toBeTruthy();
     });
 
     it('should make assignedProject control required', () => {
-      component.setProjectMappingForm();
+      component.setAssignProjectForm();
 
       expect(component.assignToProjectControl.hasError('required')).toBeTruthy();
     });
 
     it('should make selectBom control required', () => {
-      component.setProjectMappingForm();
+      component.setAssignProjectForm();
 
       expect(component.assignToProjectControl.hasError('required')).toBeTruthy();
     });

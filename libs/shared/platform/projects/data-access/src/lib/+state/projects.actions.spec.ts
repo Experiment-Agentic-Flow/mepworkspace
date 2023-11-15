@@ -86,6 +86,18 @@ describe('Projects Actions', () => {
     expect(fromProjects.selectProject(payload).type).toBe('[Projects] Select Project');
   });
 
+  it('should return assignProject action', () => {
+    expect(fromProjects.assignProject('bomId', 'projectId').type).toBe('[Projects] Assign Project');
+  });
+
+  it('should return assignProjectSuccess action', () => {
+    expect(fromProjects.assignProjectSuccess().type).toBe('[Projects] Assign Project Success');
+  });
+
+  it('should return assignProjectFailure action', () => {
+    expect(fromProjects.assignProjectFailure({ errorMessage: 'failed' }).type).toBe('[Projects] Assign Project Error');
+  });
+
   it('should return loadUsersForProject action', () => {
     expect(fromProjects.loadUsersForProject({ projectId: 'asdf' }).type).toBe('[Projects] Load Users For Project');
   });

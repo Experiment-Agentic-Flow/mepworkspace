@@ -142,7 +142,7 @@
         "noSupplier": "No supplier"
       }
     },
-    "projectMapping": {
+    "assignProjectPopup": {
       "modalTitle": "In order to continue, please select from your current projects:",
       "selectProject": "Select A Project",
       "cancel": "Cancel",
