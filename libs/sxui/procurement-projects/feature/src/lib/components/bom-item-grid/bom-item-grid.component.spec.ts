@@ -1534,6 +1534,36 @@ describe('BomGridComponent', () => {
     });
   });
 
+  describe('Item Selection Count', () => {
+    it('should display \'item selected\'', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, compnentId: "componentId-1" }] } as any);
+      component.setSelectedItemsText();
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.selectedItem'
+      );
+    })
+
+    it('should display \'items selected\'', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          { id: 1, compnentId: "componentId-1" },
+          { id: 2, compnentId: "componentId-2" }]
+      } as any);
+      component.setSelectedItemsText();
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.selectedItems'
+      );
+    })
+  })
+
   describe('On row prepared', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;
     let component: BomItemGridComponent;
