@@ -221,6 +221,19 @@ describe('BomListGridComponent', () => {
       expect(component.totalBoms).toEqual(mockBoms.totalItems);
     });
 
+    it('should set count of boms to 0 when no one bom is on state', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      sxuiProjectsFacade.boms$ = of(undefined);
+      sxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
+
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.totalBoms).toEqual(0);
+    });
+
     it('should set the grid dataSource on My Boms Page', () => {
       const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
       const mockBom = {
