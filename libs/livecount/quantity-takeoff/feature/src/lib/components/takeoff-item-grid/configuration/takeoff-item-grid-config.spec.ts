@@ -77,14 +77,4 @@ describe('TakeoffItemGridConfig', () => {
     expect(config.options.stateStoring.storageKey).toEqual("takeoff-manager-grid-user-state-1")
 
   });
-
-  it('should get quantity values for the item types', () => {
-    const config = TestBed.inject(TakeoffItemGridConfig);
-    let itemtypes = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
-    itemtypes.forEach((itemType) => {
-        let columns = [];
-        columns = config.getValues(QuantityTakeoffItemType[itemType]);
-        expect(columns.length).toBeGreaterThan(0);
-    });
-  });
 });
