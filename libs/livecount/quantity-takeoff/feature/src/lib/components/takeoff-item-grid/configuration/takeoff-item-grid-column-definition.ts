@@ -58,6 +58,8 @@ export class TakeoffItemGridColumnDefinition {
     allowEditing: false,
     allowFiltering: true,
     allowSearch: true,
+    visible: true,
+    visibleIndex: 3
   });
 
   itemTypeDisplayValue(data) {

@@ -136,6 +136,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.setUpColumnsByRowsItemType();
         // rowselector column needs to be fixed in order to show up as a first column
         this.mepGrid.dxGrid?.instance.columnOption('rowSelector', 'fixed', true);
+        this.mepGrid.dxGrid?.instance.columnOption('origin', 'visible', true);
         //on grid setup, all collumns are not available so do this after populating columns
         this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
 
@@ -397,7 +398,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (this.mepGrid?.dxGrid) {
       const allColumns = this.gridOptions.columns.map((col) => col?.name) as string[];
       allColumns.forEach((columnName) => {
-        if (columnName !== 'itemDescription' && columnName !== 'itemType' && columnName !== 'rowSelector') {
+        if (columnName !== 'itemDescription' && columnName !== 'itemType' && columnName !== 'rowSelector' && columnName !== 'origin') {
           this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', columnsToShow.indexOf(columnName) > -1);
         }
       });
@@ -410,10 +411,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         columnName !== 'itemDescription' &&
         columnName !== 'itemType' &&
         columnName !== 'rowSelector' &&
+        columnName !== 'origin' &&
         columnsToShow
       ) {
         column.visible = columnsToShow.indexOf(columnName) > -1;
       }
+      console.log("setUpColumnsByRowsItemType", this.gridOptions.columns);
     });
   }
 
