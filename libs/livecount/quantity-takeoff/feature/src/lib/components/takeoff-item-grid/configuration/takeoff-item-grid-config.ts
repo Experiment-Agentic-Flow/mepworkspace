@@ -172,6 +172,7 @@ export class TakeoffItemGridConfig {
 
   constructor(private columnDefinitions: TakeoffItemGridColumnDefinition, private stateService: StateService) {
     const gridColumns = this.getGridColumns();
+    console.log("gridColumns", gridColumns);
     this.options = createGridOptions({
       columns: gridColumns,
       toolbarOptions: createToolbarOptions(),

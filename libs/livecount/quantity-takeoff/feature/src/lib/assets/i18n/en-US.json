@@ -2,6 +2,7 @@
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
+    "origin": "Origin",
     "count": "Count",
     "length": "Length",
     "width": "Width",
@@ -66,7 +67,6 @@
       "panelHeader": "New Takeoff Item",
       "itemDescription": "Item Description",
       "itemType": "Item Type",
-      "origin": "Origin",
       "itemDescriptionPlaceHolder": "Description",
       "itemTypePlaceHolder": "Select Item Type",
       "cancel": "Cancel",
