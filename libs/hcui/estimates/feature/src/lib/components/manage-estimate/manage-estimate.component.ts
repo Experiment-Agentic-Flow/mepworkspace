@@ -427,7 +427,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     if (this.isNewEstimate) {
-      if(this.featureDuplicateEstimate && this.isCopyFromEstimateEnabled && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
+      if(this.featureDuplicateEstimate && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
         this.storeSelectedIndustry();
         this.isFormSubmitted = true;
 
