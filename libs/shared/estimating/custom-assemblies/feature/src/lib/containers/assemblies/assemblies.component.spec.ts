@@ -15,7 +15,6 @@ describe('AssembliesComponent', () => {
   let fixture: ComponentFixture<AssembliesComponent>;
   let stateService: StateService;
   let assembliesFacade: AssembliesFacade;
-  var rootFoldersSubject = new Subject<AssemblyFolder[]>();
 
   beforeEach(() => {
     stateService = MockService(StateService, {
@@ -40,7 +39,7 @@ describe('AssembliesComponent', () => {
   
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
-    assembliesFacade.rootFolders$ = rootFoldersSubject;
+    assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.selectedRootFolderId$ = new Subject<string>();
 
