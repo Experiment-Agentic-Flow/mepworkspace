@@ -20,6 +20,7 @@ import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
+  Paginated,
   PhaseTypeEnum,
   ProgressStatusEnum,
   ResolutionEnum
@@ -30,7 +31,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import {
   defaultDialogOptions,
   MEPDialogOptions,
-  MepDialogService,
+  MepDialogService
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
@@ -41,7 +42,6 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { OrderTemplateService } from '../../services/order-template.service';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;

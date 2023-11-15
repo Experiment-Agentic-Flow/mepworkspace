@@ -1,4 +1,3 @@
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   CreateOrdersRequest,
@@ -9,6 +8,7 @@ import {
   ProjectInfo,
   OrderResponse,
   OrderLineResponse,
+  Paginated,
 } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 

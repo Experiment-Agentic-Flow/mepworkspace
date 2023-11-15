@@ -7,12 +7,12 @@ import {
   OrderResponse,
   OrderLineResponse,
   ProgressStatusEnum,
-  ErpSync} from '@hcworkspace/sxui/orders/model';
+  ErpSync,
+  Paginated} from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
 import * as OrdersActions from './orders.actions';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const ORDERS_FEATURE_KEY = 'orders';
 

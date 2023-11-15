@@ -7,11 +7,11 @@ import {
   Pricing,
   Product,
   Supplier,
-  WorkBreakDown
+  WorkBreakDown,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
 import * as SxuiProjectsActions from './projects.actions';
 import { reducer, SxuiProjectsState } from './projects.reducer';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('Projects Reducer', () => {
   const mockErpProjectsResponse = {
