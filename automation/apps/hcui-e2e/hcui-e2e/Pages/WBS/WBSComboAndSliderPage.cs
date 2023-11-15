@@ -23,8 +23,8 @@ namespace hcui_e2e.Pages.WBS
     private By _bySelectedTagChip => By.Id("chipText");
     private By _bySelectWbsComboBox = By.CssSelector(".dx-dropdowneditor-icon");
     private By _byWbsName = By.Id("manageExtendedWbsDisplaytemplate");
-    
-    #endregion
+
+    #endregion By locators
 
     #region Methods
 
@@ -44,7 +44,7 @@ namespace hcui_e2e.Pages.WBS
 
     public void EnterWBSTagName(string wbsTagName) => ActionsHelper.SendKeys(_byNewWbsRowInputBox, wbsTagName + Keys.Enter);
 
-    public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.TEN_SECONDS);
+    public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.FIVE_SECONDS);
 
     public bool IsSelectedTagChipDisplayed(string tagName)
     {
@@ -59,6 +59,7 @@ namespace hcui_e2e.Pages.WBS
       }
       return isDisplayed;
     }
+
     public bool IsTagToBeSetIsAlreadyAdded(string tagName)
     {
       try
@@ -71,6 +72,7 @@ namespace hcui_e2e.Pages.WBS
         return false;
       }
     }
+
     public bool IsWBSTagDisplayedInCombo(string tagName)
     {
       bool isDisplayed;
@@ -128,9 +130,9 @@ namespace hcui_e2e.Pages.WBS
     }
 
     public void SelectWBSTagRowInManageWbsSlider(string wbsTagName) => ActionsHelper.ClickOnEqualText(_byWbsName, wbsTagName);
-        
+
     public void WaitForWBSComboToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsComboBox);
-    
-    #endregion
+
+    #endregion Methods
   }
 }

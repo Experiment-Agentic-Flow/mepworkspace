@@ -25,7 +25,7 @@ describe('AssemblyTakeoffService', () => {
     const service: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
     expect(service).toBeTruthy();
   });
-
+ 
   describe('getAssemblyContents', () => {
     it('should get list of contents of the estimate assembly line item', () => {
       const config = TestBed.inject(AssemblyTakeoffConfig);

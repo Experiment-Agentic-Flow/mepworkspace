@@ -39,6 +39,6 @@ export const environment: IEnvironment = {
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Always,
+    useLicenseV4: LicenseV4Using.On,
   },
 };

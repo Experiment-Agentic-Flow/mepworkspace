@@ -1,5 +1,5 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -36,12 +36,13 @@ describe('AssemblyTakeoffEffects', () => {
       assembliesContentProviders$: [],
       libraryContentProviders$: [],
     };
-
+    
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
       getAssemblyContents: (estimateId, assemblyLineItemId) => {
         return of([{}] as EstimateLineItem[]);
       },
+
     });
 
     let initialState = {} as any;
@@ -272,6 +273,7 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
           length: undefined,
           count: undefined,
+          isLinked: false,
       })
       );
     });
@@ -280,6 +282,7 @@ describe('AssemblyTakeoffEffects', () => {
       const assembly = {...mockAssembly()};
       assembly.length = 5;
       assembly.count = 2;
+      assembly.annotationGroupId = "fake_id";
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const emits = [];
@@ -299,6 +302,7 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
           length: 5,
           count: 2,
+          isLinked: true,
       })
       );
     });
@@ -321,6 +325,88 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
+  describe('editLineItem$', () => {
+    it('should dispatch the takeoff orchestrator editLineItem action', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+        assemblyType: AssemblyType.LengthAndCount,
+        annotationGroupId: '123',
+        estimateLineItemId: '567',
+        assemblyItems: [
+          { 
+            itemId: '1234'
+          }
+        ] 
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        count: 15,
+        length: 25
+      } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.editLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffEdited);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.editLineItem({
+        estimateLineItem: {
+          assemblyCount: 15,
+          assemblyLength: 25,
+          assemblyType: AssemblyType.LengthAndCount,
+          catalog: Catalog.Custom,
+          children: [
+            jasmine.objectContaining({itemId: '1234'})
+          ],
+          isAssembly: true,
+          annotationGroupId: '123',
+          id: '567'
+        }
+      } as any)));
+    });
+
+    it('should dispatch the takeoff orchestrator editLineItem action and set assembly count and length to undefined if not set', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+        assemblyType: AssemblyType.LengthAndCount,
+        annotationGroupId: '123',
+        estimateLineItemId: '567',
+        assemblyItems: [
+          { 
+            itemId: '1234'
+          }
+        ] 
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        count: null,
+        length: null
+      } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.editLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffEdited);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.editLineItem({
+        estimateLineItem: {
+          assemblyCount: undefined,
+          assemblyLength: undefined,
+          assemblyType: AssemblyType.LengthAndCount,
+          catalog: Catalog.Custom,
+          children: [
+            jasmine.objectContaining({itemId: '1234'})
+          ],
+          isAssembly: true,
+          annotationGroupId: '123',
+          id: '567'
+        }
+      } as any)));
+    });
+  });
+
   describe('loadAssemblyForEdit$', () => {
     it('should dispatch AssemblyAction.assemblyLoaded action', fakeAsync(() => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -338,8 +424,8 @@ describe('AssemblyTakeoffEffects', () => {
         catalog: undefined,
         description: undefined,
         itemId: undefined,
+        annotationGroupId: undefined,
         items: [{
-          estimateLineItemId: undefined,
           assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
           catalog: undefined, 
           catalogNumber: undefined, 
@@ -363,6 +449,7 @@ describe('AssemblyTakeoffEffects', () => {
         measureType: undefined,
         length: undefined,
         count: undefined,
+        estimateLineItemId: '123',
       } } as any)));
     }));
 
@@ -396,6 +483,33 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForEdit());
+    }));
+  });
+
+  describe('pricingAndLabourDetails$', () => {
+    it('should dispatch pricingAndLabourDetails', fakeAsync(() => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      const assembly =  { estimateId: "abc", id: "123", 
+        unitPrice: 123, priceQuantity: 234, priceTotal: 345, 
+        labor: 123, laborQuantity: 234, laborTotal: 345, 
+      };
+      effect.pricingAndLabourDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: assembly as any }));
+      tick(100);
+      const result = { 
+        price: assembly.unitPrice,           
+        priceQuantity: assembly.priceQuantity,           
+        priceTotal: assembly.priceTotal,           
+        labor: assembly.labor,           
+        laborQuantity: assembly.laborQuantity,           
+        laborTotal: assembly.laborTotal
+      };
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(result));
     }));
   });
 

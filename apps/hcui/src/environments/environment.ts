@@ -35,7 +35,7 @@ export const environment: IEnvironment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Always,
+    useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
@@ -222,7 +222,7 @@ export const environment: IEnvironment = {
   },
   get listManagementURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentlistmanager';
-    // return "https://localhost:57296/contentlistmanager";
+    //return "https://localhost:57296/contentlistmanager";
   },
   get luckinsURI() {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice';
