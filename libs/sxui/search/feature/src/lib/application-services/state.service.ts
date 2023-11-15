@@ -21,7 +21,6 @@ export abstract class StateService {
   abstract loadAllBoms(projectId: string);
   abstract selectProject(projectId: string);
   abstract bomSelected(bom: BomModel);
-  abstract openSearchPageFromBomItem(searchOpenedFromBomPage: boolean);
   abstract addNewBom(bom: AddNewBomModel);
   abstract addNewBomLines(bomId: string, value: BomLineInterface[]);
 }
