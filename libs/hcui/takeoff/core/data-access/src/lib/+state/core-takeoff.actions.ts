@@ -41,11 +41,13 @@ export const contentLoadingForEdit = createAction('[Core Takeoff] Content Loadin
 
 export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit Success');
 
+export const takeoffEditSuccess = createAction('[Core Takeoff] Takeoff Edit Success');
+
 export const takeoffCommitFailure = createAction('[Core Takeoff] Takeoff Commit Failure');
 
 export const detailsLoaded = createAction(
   '[Core Takeoff] Details Loaded',
-  props<{ count?: number, length?: number, details: TakeoffDetail & { measureType: ItemMeasureType } }>()
+  props<{ count?: number, length?: number, isLinked?: boolean, details: TakeoffDetail & { measureType: ItemMeasureType } }>()
 );
 
 export const pricingLoaded = createAction(

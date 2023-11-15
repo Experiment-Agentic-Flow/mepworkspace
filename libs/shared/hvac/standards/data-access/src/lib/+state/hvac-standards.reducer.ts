@@ -49,6 +49,11 @@ export const hvacStandardsReducer = createReducer(
     selectedPressureClassId: null,
     isSpinnerVisible: false,
   })),
+  on(hvacStandardsActions.importShopStandardsSuccess, (state, action) => ({
+    ...state,
+    standards: [...state.standards, ...action.standards],
+    isSpinnerVisible: false,
+  })),
   on(hvacStandardsActions.createStandardFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
@@ -304,7 +309,7 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedProject, (state, action) => ({
     ...state,
     selectedProjectId: action.projectId,
-    isSpinnerVisible:true,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.importShopStandards, (state, action) => ({
     ...state,

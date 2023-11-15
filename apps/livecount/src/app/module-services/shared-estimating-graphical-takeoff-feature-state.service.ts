@@ -20,6 +20,7 @@ import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -85,6 +86,10 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       };
     })
   );
+
+  userName$ = this.mepAuthenticationFacade.userName$;
+  userId$ = this.mepAuthenticationFacade.userId$;
+
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
@@ -136,7 +141,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade
+
   ) {
     super();
   }

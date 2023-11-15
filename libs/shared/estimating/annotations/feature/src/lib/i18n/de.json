@@ -197,6 +197,7 @@
     "quantity": "Menge",
     "enterQuantity": "Menge eingeben",
     "quantityRequired": "Die Menge ist erforderlich",
+    "previousValue": "[Previous Value:]",
     "save": "Speichern",
     "cancel": "Abbrechen"
   },

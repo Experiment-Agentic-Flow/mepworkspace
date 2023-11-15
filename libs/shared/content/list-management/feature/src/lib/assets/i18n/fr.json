@@ -10,7 +10,10 @@
     "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
     "listCreatedSuccess": "La nouvelle liste a été créée avec succès",
     "listDeletedSuccess": "La liste a été supprimée avec succès",
-    "listDeletedFailure": "Échec de la suppression de la liste"
+    "listDeletedFailure": "Échec de la suppression de la liste",
+    "listMovedSuccess": "La liste a bien été déplacée",
+    "listMovedFailure": "La liste n'a pas été déplacée",
+    "listMovedDuplicateNameFailure": "La liste n'a pas été déplacée. Deux listes de niveau supérieur ou listes enfants sous le même parent ne sont pas autorisées à porter le même nom."
   },
   "contentListsGrid": {
     "noItems": "Le dossier sélectionné ne contient aucun élément",
@@ -33,5 +36,9 @@
   "contentListItemManagement": {
     "addItemsToList": "Ajouter des éléments à la liste",
     "library": "Bibliothèque"
+  },
+  "addListItem": {
+    "addItemSuccess": "Ajouté avec succès à la liste",
+    "addItemFailure": "Échec de l'ajout d'un élément à la liste"
   }
 }

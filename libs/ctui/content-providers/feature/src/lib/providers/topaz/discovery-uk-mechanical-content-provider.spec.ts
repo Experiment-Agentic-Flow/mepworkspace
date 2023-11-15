@@ -105,7 +105,6 @@ describe('Discovery UK Mechanical Content Provider', () => {
           measureType: measureType.measureTypeEnum,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnitMeasure: '',
           size: 'size-1',
           unitPrice: 1000,
         });

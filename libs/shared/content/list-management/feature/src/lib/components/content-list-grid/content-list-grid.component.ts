@@ -4,7 +4,7 @@ import { MEPGridComponent, MEPGridOptions, createColumnOptions } from '@hcworksp
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { MEPToolbarItem, defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ContentListGridConfig } from '../configuration/content-list-grid.config';
+import { ContentListGridConfig } from './configuration/content-list-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -25,7 +25,7 @@ export class ContentListGridComponent implements OnDestroy, OnInit {
   gridOptions: MEPGridOptions;
   toolbarItems: MEPToolbarItem[];
 
-  @Output() openAddListItem: EventEmitter<boolean> = new EventEmitter();
+  @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   constructor(
@@ -58,7 +58,7 @@ export class ContentListGridComponent implements OnDestroy, OnInit {
         text: this.translocoService.translate('listManagement.contentListsGrid.addItem'),
         id: 'addContentListitem',
         itemClicked: (e) => {
-          this.openAddListItem.emit(true);
+          this.addItemClicked.emit(true);
         },
       },
     ];

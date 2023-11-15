@@ -81,7 +81,7 @@ export class EstimatesEffects {
       switchMap(([action, estimates]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
-            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate: data })];
+            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate: data, removeFromActiveEstimates: Boolean(action.removeFromActiveEstimates) })];
             const estimate = estimates.find((estimate) => estimate.id === action.estimate.id);
             if (
               action.estimate.region === 'US' &&

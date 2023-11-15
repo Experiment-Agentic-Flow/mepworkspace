@@ -1,8 +1,7 @@
-<div class="estimate-takeoff hasBreadcrumbs" id="estimateTakeoffFeature"
-  [class.disabled]="disableTakeoff">
->
+<div class="estimate-takeoff hasBreadcrumbs" id="estimateTakeoffFeature">
   <div class="col-12">
     <mep-takeoff-toolbar
+      [isAddTakeoffDisabled]="disableTakeoff"
       (searchClicked)="onTakeoffToolbarSearch()"
       (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
       (addCustomItemClicked)="onTakeoffToolbarCustomItem()"
