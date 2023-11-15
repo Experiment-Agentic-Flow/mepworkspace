@@ -23,6 +23,7 @@ describe('ToolsService', () => {
     stateService = MockService(StateService, {
       enableAreaTool$: of(true),
       enableAutoCountTool$: of(true),
+      enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
       canvasSettings$: EMPTY,
       enableDebugTool$: EMPTY,
