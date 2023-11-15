@@ -46,7 +46,6 @@ export class ApplyPanelDataComponent implements OnInit {
   onProjectValueChanged(event) {
     this.project = event.value;
     this.panel = '';
-    this.height = 500;
     this.getPanelData();
   }
 
