@@ -43,7 +43,7 @@ describe('PriceResultsComponent', () => {
           distributorId: 'id-1',
           distributorPrice: 0,
           distributorTotalPrice: 0,
-          isPriceExists: true,
+          isPriceExists: false,
           isSelected: false,
           name: ' Distribuitor 1',
           uom: 0,
@@ -52,7 +52,7 @@ describe('PriceResultsComponent', () => {
           distributorId: 'id-2',
           distributorPrice: 0,
           distributorTotalPrice: 0,
-          isPriceExists: true,
+          isPriceExists: false,
           isSelected: false,
           name: ' Distribuitor 2',
           uom: 0,
@@ -67,7 +67,7 @@ describe('PriceResultsComponent', () => {
           distributorId: 'id-1',
           distributorPrice: 0,
           distributorTotalPrice: 0,
-          isPriceExists: true,
+          isPriceExists: false,
           isSelected: false,
           name: ' Distribuitor 1',
           uom: 0,
@@ -76,7 +76,7 @@ describe('PriceResultsComponent', () => {
           distributorId: 'id-2',
           distributorPrice: 0,
           distributorTotalPrice: 0,
-          isPriceExists: true,
+          isPriceExists: false,
           isSelected: false,
           name: ' Distribuitor 2',
           uom: 0,
@@ -304,7 +304,7 @@ describe('PriceResultsComponent', () => {
                   distributorId: 'id-1',
                   distributorPrice: 0,
                   distributorTotalPrice: 0,
-                  isPriceExists: true,
+                  isPriceExists: false,
                   isSelected: false,
                   name: ' Distribuitor 1',
                   uom: 0,
@@ -313,7 +313,7 @@ describe('PriceResultsComponent', () => {
                   distributorId: 'id-2',
                   distributorPrice: 0,
                   distributorTotalPrice: 0,
-                  isPriceExists: true,
+                  isPriceExists: false,
                   isSelected: false,
                   name: ' Distribuitor 2',
                   uom: 0,
@@ -322,7 +322,7 @@ describe('PriceResultsComponent', () => {
                   distributorId: 'id-3',
                   distributorPrice: 0,
                   distributorTotalPrice: 0,
-                  isPriceExists: true,
+                  isPriceExists: false,
                   isSelected: false,
                   name: ' Distribuitor 3',
                   uom: 0,
@@ -338,7 +338,7 @@ describe('PriceResultsComponent', () => {
                   distributorId: 'id-1',
                   distributorPrice: 0,
                   distributorTotalPrice: 0,
-                  isPriceExists: true,
+                  isPriceExists: false,
                   isSelected: false,
                   name: ' Distribuitor 1',
                   uom: 0,
@@ -347,7 +347,7 @@ describe('PriceResultsComponent', () => {
                   distributorId: 'id-2',
                   distributorPrice: 0,
                   distributorTotalPrice: 0,
-                  isPriceExists: true,
+                  isPriceExists: false,
                   isSelected: false,
                   name: ' Distribuitor 2',
                   uom: 0,
@@ -356,7 +356,7 @@ describe('PriceResultsComponent', () => {
                   distributorId: 'id-3',
                   distributorPrice: 0,
                   distributorTotalPrice: 0,
-                  isPriceExists: true,
+                  isPriceExists: false,
                   isSelected: false,
                   name: ' Distribuitor 3',
                   uom: 0,
@@ -373,7 +373,7 @@ describe('PriceResultsComponent', () => {
         const testFixture = TestBed.createComponent(PricingResultsComponent);
         const testComponent = testFixture.componentInstance;
         testComponent.pricingRequestId$ = of('pricingRequest-id');
-        testComponent.dataSourceChangedCount = 1;
+        testComponent.shouldCheckItemPrices = true;
         spyOn(dialogServiceStub, 'customDialog').and.returnValue({
           afterClosed$: of(false),
         });
@@ -501,7 +501,7 @@ describe('PriceResultsComponent', () => {
       expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
     });
 
-    it('should navigate to initial route when dialog s closed', () => {
+    it('should navigate to initial route when dialog is closed', () => {
       dialogServiceStub = TestBed.inject(MepDialogService);
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{});
@@ -525,8 +525,7 @@ describe('PriceResultsComponent', () => {
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
       testComponent.pricingRequestId$ = of('pricingRequest-id');
-      testComponent.noDistributorPricingFound = true;
-      testComponent.dataSourceChangedCount = 1;
+      testComponent.shouldCheckItemPrices = true;
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({
         afterClosed$: of(true),
       });

@@ -1,6 +1,6 @@
 [
   {
-    "QuoteOrderHeader": "Quote/Order #",
+    "QuoteOrderHeader": "ID",
     "SupplierHeader": "Supplier",
     "TypeHeader": "Type",
     "ProjectNameHeader": "Project Name",
