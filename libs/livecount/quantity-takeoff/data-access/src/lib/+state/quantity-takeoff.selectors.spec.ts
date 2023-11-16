@@ -81,6 +81,7 @@ describe('Takeoff Selectors', () => {
         itemType: featureState.quantityTakeoffItemDetails.itemType,
         ...featureState.quantityTakeoffItemQuantities,
         estimateId: undefined,
+        origin: undefined
       });
     });
   });

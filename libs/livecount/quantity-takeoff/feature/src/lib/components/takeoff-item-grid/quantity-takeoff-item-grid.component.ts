@@ -136,7 +136,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.setUpColumnsByRowsItemType();
         // rowselector column needs to be fixed in order to show up as a first column
         this.mepGrid.dxGrid?.instance.columnOption('rowSelector', 'fixed', true);
-        this.mepGrid.dxGrid?.instance.columnOption('origin', 'visible', true);
         //on grid setup, all collumns are not available so do this after populating columns
         this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
 
@@ -416,7 +415,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       ) {
         column.visible = columnsToShow.indexOf(columnName) > -1;
       }
-      console.log("setUpColumnsByRowsItemType", this.gridOptions.columns);
     });
   }
 

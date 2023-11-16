@@ -49,6 +49,7 @@ describe('TakeoffItemGridComponent', () => {
       itemDescription: 'item',
       itemType: QuantityTakeoffItemType.other,
       estimateId: '1',
+      origin: 'manual'
     }),
     isTakeoffManagerLoaded$: EMPTY,
     isTakeoffItemDeleted$: EMPTY,
@@ -329,7 +330,7 @@ describe('TakeoffItemGridComponent', () => {
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
       let spy = spyOn(facade, 'rowSelected');
-      let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, estimateId: '1' };
+      let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: 'manual', estimateId: '1' };
       component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
@@ -381,7 +382,7 @@ describe('TakeoffItemGridComponent', () => {
       },
     ];
 
-    let row1 = { id: '1', itemDescription: 'item', itemType: 'window', estimateId: '1' };
+    let row1 = { id: '1', itemDescription: 'item', itemType: 'window', origin: 'manual', estimateId: '1' };
     dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -459,7 +460,7 @@ describe('TakeoffItemGridComponent', () => {
       { id: 'window', name: 'Window' },
     ];
 
-    let row1 = { id: '1', itemDescription: 'item', itemType: 'window', estimateId: '1' };
+    let row1 = { id: '1', itemDescription: 'item', itemType: 'window', origin: 'manual', estimateId: '1' };
     let row = { key: '1', items: [row1] };
     dataSource = new DataSource({
       store: new ArrayStore({
@@ -598,6 +599,7 @@ describe('TakeoffItemGridComponent', () => {
         itemDescription: 'desc',
         itemType: QuantityTakeoffItemType.window,
         estimateId: 'estId',
+        origin: 'manual',
       };
       component.selectedRow = row1;
       dataSource = new DataSource({
@@ -641,6 +643,7 @@ describe('TakeoffItemGridComponent', () => {
         itemDescription: 'desc',
         itemType: QuantityTakeoffItemType.window,
         estimateId: 'estId',
+        origin: 'manual',
       };
       component.selectedRow = row1;
       dataSource = new DataSource({
