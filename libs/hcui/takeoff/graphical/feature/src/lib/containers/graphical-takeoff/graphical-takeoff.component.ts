@@ -390,22 +390,20 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        filter((qty) => Boolean(qty?.countedCount)),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffCount(qty.countedCount);
+        this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount|| undefined);
       });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        filter((qty) => Boolean(qty?.countedLength)),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffLength(qty.countedLength);
+        this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength  || undefined);
       });
   }
 
