@@ -111,16 +111,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     } else if (event.rowType === 'data') {
       if (this.gridOptions.disableCellEditor) {
         const disabled = this.gridOptions.disableCellEditor(event.column.dataField, event.row.rowIndex, event.row.data);
-        this.setCellElementDisabled(event.cellElement, disabled);
+        if (disabled) {
+          this.setCellElementDisabled(event.cellElement);
+        }
       }
     }
   }
 
-  setCellElementDisabled(cellElement: HTMLElement, disabled: boolean) {
+  setCellElementDisabled(cellElement: HTMLElement) {
     const textElement = cellElement.querySelector('.dx-template-wrapper') as HTMLElement;
     if (textElement) {
-      const colorValue = disabled ? this.disabledColor : 'white';
-      const disabledValue = disabled ? 'disabled' : undefined; // disabled is funny, the "true" state is set with *any* string value
+      const colorValue = this.disabledColor;
+      const disabledValue = 'disabled'; // disabled is funny, the "true" state is set with *any* string value
 
       cellElement.style.backgroundColor = colorValue;     
       cellElement.setAttribute('disabled', disabledValue);
@@ -146,14 +148,16 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (event.parentType === 'dataRow') {
       if (this.gridOptions.disableCellEditor) {
         const disabled = this.gridOptions.disableCellEditor(event.dataField, event.row.rowIndex, event.row.data);
-        this.setEditorEventDisabled (event, disabled);
+        if (disabled) {
+          this.setEditorEventDisabled (event);
+        }
       }    
     }
   }
 
-  setEditorEventDisabled(event: EditorPreparingEvent, disabled: boolean) {
-    event.editorOptions.disabled = disabled;
-    event.editorElement.style.backgroundColor = disabled ? this.disabledColor : 'white';
+  setEditorEventDisabled(event: EditorPreparingEvent) {
+    event.editorOptions.disabled = true;
+    event.editorElement.style.backgroundColor = this.disabledColor;
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
