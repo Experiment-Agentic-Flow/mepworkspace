@@ -85,13 +85,30 @@ describe('ProcurementProjectsService', () => {
   });
 
   it('should assign the specified project', () => {
-    // todo: replace with api call
+    // todo: replace with appropriate api call
+    const editedBom = <any>{
+      bomId: 'bomId',
+      projectId: 'projectId',
+    };
+
+    const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+    config.extendedProjectsURI = 'http://projects.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
+
     const results = [];
     subject.assignProject('bomId', 'projectId').subscribe((result) => results.push(result));
 
+    const request = httpTestingController.expectOne('http://projects.service/procurementprojects');
+    request.flush(editedBom);
+
     expect(results.length).toEqual(1);
-    expect(results[0]).toEqual(true);
+    expect(results[0]).toEqual(editedBom);
+
+    expect(request.request.method).toEqual('PUT');
+    expect(request.request.url).toEqual('http://projects.service/procurementprojects');
+    expect(request.request.body).toEqual({ bomId: 'bomId', projectId: 'projectId' });
   });
 
   describe('addUsersToProject', () => {
