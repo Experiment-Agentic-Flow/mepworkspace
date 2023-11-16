@@ -14,15 +14,18 @@ export const toolGroupsData = [{
             items: [
                 {
                     itemName:'Apply Conduit ID',
-                    itemIcon: 'conduit-id_32x32.png'
+                    itemIcon: 'conduit-id_32x32.png',
+                    disabled: false
                 },
                 {
                     itemName:'Apply Equipment/Device ID',    
-                    itemIcon: 'apply-equipment-device-id_32x32.png'
+                    itemIcon: 'apply-equipment-device-id_32x32.png',
+                    disabled: false
+
                 },
                 {
                     itemName:'Apply Panel/Circuit Data',
-                    itemIcon: 'apply-panel-circuit-data_32x32.png'
+                    itemIcon: 'apply-panel-circuit-data_32x32.png',
                 }
             ]
         },
