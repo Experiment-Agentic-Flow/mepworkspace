@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProcurementProject, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { ProcurementProject, BomModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService, MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -11,7 +11,7 @@ import { ManageProcurementProjectComponent } from '../../../components/manage-pr
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
 import { LandingPageComponent } from './landing-page.component';
 import { StateService } from '../../../application-services/state.service';
-import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 
@@ -20,7 +20,7 @@ describe('LandingPageComponent', () => {
   let fixture: ComponentFixture<LandingPageComponent>;
   let currentProject: any;
   let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
-  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
+  let mockOrderSummaries: ProcurementPage<OrderSummaryResponse>;
   let mockBom1: BomModel;
   let mockBoms: Paginated<BomModel>;
 
@@ -105,7 +105,7 @@ describe('LandingPageComponent', () => {
         totalItems: 2,
         pageNumber: 1,
         pageSize: 2
-      } as Paginated<OrderSummaryResponse>;
+      } as ProcurementPage<OrderSummaryResponse>;
 
       const projectsFacadeStub = MockService(SxuiProjectsFacade, {
         get selectedProject$() {

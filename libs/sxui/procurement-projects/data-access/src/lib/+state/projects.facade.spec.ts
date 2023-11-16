@@ -13,9 +13,10 @@ import {
   Product,
   Supplier,
   UpdateBomLineRequest,
-  WorkBreakDown
+  WorkBreakDown,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
