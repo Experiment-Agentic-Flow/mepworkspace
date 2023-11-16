@@ -44,7 +44,7 @@ export const duplicateEstimate = createAction(
 );
 export const duplicateEstimateSuccess = createAction(
   '[Estimates] Duplicate Estimate Success',
-  props<{ estimateId: string, estimate: Estimate }>()
+  props<{ estimate: Estimate }>()
 );
 export const duplicateEstimateFailed = createAction(
   '[Estimates] Duplicate Estimate Failed',
