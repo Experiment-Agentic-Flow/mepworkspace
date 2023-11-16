@@ -393,7 +393,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount|| undefined);
+        this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount|| null);
       });
   }
 
@@ -403,7 +403,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength  || undefined);
+        this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength  || null);
       });
   }
 
