@@ -4,6 +4,7 @@ import {
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {
+  OriginType,
   QuantityAnnotationType,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
@@ -43,7 +44,7 @@ describe('TakeoffContainerComponent', () => {
       itemDescription: 'desc',
       itemType: QuantityTakeoffItemType.other,
       estimateId: '1',
-      origin: 'manual',
+      origin: OriginType.manual,
     };
 
     canvasManager = MockService(CanvasManager);
