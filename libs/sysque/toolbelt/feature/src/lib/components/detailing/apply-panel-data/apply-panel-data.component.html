@@ -14,7 +14,7 @@
       displayExpr="project"
       valueExpr="project"
       (onValueChanged)="onProjectValueChanged($event)"
-      placeholder="Please select..."
+      placeholder="Project Name"
     >
       <div *dxTemplate="let data of 'dropDownButton'">
         <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
@@ -26,42 +26,52 @@
       displayExpr="panel"
       valueExpr="panel"
       (onValueChanged)="onPanelValueChanged($event)"
-      placeholder="Please select..."
+      placeholder="Panel Name"
     >
       <div *dxTemplate="let data of 'dropDownButton'">
         <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
       </div>
     </dx-select-box>
 
-    <div class="content-inner">
-      <div class="header-container-parent">
-        <div class="header-container">
-          <div class="header-text">Circuit Names</div>
-        </div>
-        <dx-scroll-view style="height: 80px">
-          <div class="items-parent">
-            <div class="items" *ngFor="let item of circuit$ | async">
-              <div class="sysque-checkbox-container">
-                <div class="sysque-checkbox-input">
-                  <input type="checkbox" [checked]="item.isChecked" />
-                  <label class="sysque-checkbox-label text-wrapper2">{{ item.circuitName }}</label>
-                </div>
-              </div>
+      <div class="content-inner">
+
+         <div class="header-container-parent">
+            <div class="header-container">
+               <div class="header-text">Circuit Names</div>
             </div>
-            <br />
-          </div>
-        </dx-scroll-view>
+            <dx-scroll-view style="height: 147px ; ">
+               <div class="items-parent">
+
+                  <div class="items" *ngFor="let item of circuit$ |async">
+
+                     <div class="checkbox-checkbox">
+
+                        <input type="checkbox" [checked]="item.isChecked" class="checkbox-icon" alt="checkbox icon"
+                           src="assets/img/checkbox.png" alt="checkbox icon">
+
+                        <div class="text-wrapper2">
+                           <div class="text">{{item.circuitName}}</div>
+                           <div class="minwidth">
+                           </div>
+                        </div>
+                     </div>
+
+                  </div>
+
+               </div>
+            </dx-scroll-view>
+         </div>
       </div>
-    </div>
-    <div style="width: 100%">
-      <modus-toast *ngIf="isSuccess" type="success">Panel/Circuit Data Successfully Applied.</modus-toast>
-      <modus-toast *ngIf="isWarning" type="warning">Please Select Fittings to Apply Panel/Circuit Data.</modus-toast>
-      <modus-toast *ngIf="isError" type="danger"
-        >Connection to the internet is not detected and is required.Please Connect to the internet and Try
-        Again.</modus-toast
-      >
-    </div>
-  </div>
+      <div style="width: 100%;">
+         <modus-toast *ngIf="isSuccess" type="success">Panel/Circuit Data
+            Successfully Applied.</modus-toast>
+         <modus-toast *ngIf="isWarning" type="warning">Please Select Fittings to
+            Apply Panel/Circuit Data.</modus-toast>
+         <modus-toast *ngIf="isError" type="danger">Connection to the internet
+            is not detected and is required.Please Connect to the internet and
+            Try Again.</modus-toast>
+      </div>
+   </div>
 
   <span class="btnbutton-grid" style="background: rgba(243, 243, 243, 0.5)">
     <dx-button class="apply-button btnbutton-button btnmin-width" text="Apply" (onClick)="saveData()"></dx-button>
