@@ -59,11 +59,12 @@ import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcw
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssembliesGuard, StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { AssembliesGuard, AssemblyItemsUpdateMonitor, StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { StateService as CtuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature'
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 
 if (environment.production) {
   enableProdMode();
@@ -105,6 +106,8 @@ bootstrapApplication(AppComponent, {
       TranslocoLocaleModule.forRoot(),
       SharedLegacyLoggerModule.forRoot(loggerConfig),
       TranslocoRootModule,
+      SharedAssembliesFeatureModule,
+      AssemblyItemsUpdateMonitor,
       SharedLegacyUiModule,
       SharedApplicationNavigationFeatureModule,
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
