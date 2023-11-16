@@ -116,13 +116,12 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
           );
         };
 
-        dataSourceItems.forEach(response => {
-          if(response.items) {
-            this.noDistributorPricingFound = !hasDistributorWithPrice(response.items);
-          } else {
-            this.noDistributorPricingFound = !hasDistributorWithPrice(dataSourceItems);
-          }
-        });
+        //ensure that the items are flattened. the items are grouped when asking for alternates
+        const items: any[] = dataSourceItems.some( x => x.items) ? dataSourceItems.reduce((tempItems: any[], obj) => {
+          return tempItems.concat(obj.items);
+        }, []) : dataSourceItems;
+
+        this.noDistributorPricingFound = !hasDistributorWithPrice(items);
 
         this.dataSourceChangedCount++;
 
