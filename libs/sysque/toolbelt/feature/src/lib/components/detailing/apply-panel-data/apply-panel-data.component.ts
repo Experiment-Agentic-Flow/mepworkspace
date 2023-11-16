@@ -65,6 +65,6 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   saveData() {
-    this.height = 550;
+   this.height = 490;
   }
 }
