@@ -2,9 +2,11 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 
 import { AssemblyDetailsComponent } from './assembly-details.component';
+import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
@@ -12,17 +14,33 @@ describe('AssemblyDetailsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const formBuilder: FormBuilder = new FormBuilder();
+
+    const translocoServiceStub: TranslocoService = {
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return 'en'+key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    } as TranslocoService;
+
     TestBed.configureTestingModule({
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
       ],
       imports: [AssemblyDetailsComponent, TranslocoTestingModule, ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsComponent, {
       set: {
-        imports: [],
+        imports: [TranslocoTestingModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });

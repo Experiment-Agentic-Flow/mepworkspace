@@ -6,10 +6,11 @@ import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { Observable, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-manage-folder',
@@ -24,6 +25,13 @@ import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
   ]
 })
 export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {

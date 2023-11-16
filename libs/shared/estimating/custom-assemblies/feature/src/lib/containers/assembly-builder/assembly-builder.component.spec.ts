@@ -9,23 +9,18 @@ import {
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { Item } from '@trimble-creator/assembly';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
-import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
-import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -85,6 +80,21 @@ describe('AssemblyBuilderComponent', () => {
       access3DViewer$: EMPTY,
     });
 
+    const translocoServiceStub: TranslocoService = {
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return 'en.'+key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    } as TranslocoService;
+
     assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
     spyOnAllFunctions(assemblyItemsUpdateMonitor);
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
@@ -99,12 +109,13 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [AssemblyBuilderComponent,
+      imports: [
+        AssemblyBuilderComponent,
         StoreModule.forRoot({}),
-        TranslocoTestingModule, DevextremeTestDoublesModule],
+        TranslocoTestingModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: AssemblyItemsUpdateMonitor, useValue: assemblyItemsUpdateMonitor },
@@ -114,10 +125,9 @@ describe('AssemblyBuilderComponent', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     }).compileComponents();
-
     TestBed.overrideComponent(AssemblyBuilderComponent, {
       set: {
-        imports: [],
+        imports: [TranslocoTestingModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });
@@ -166,6 +176,7 @@ describe('AssemblyBuilderComponent', () => {
       component.viewerParent = {
         nativeElement: {
           appendChild(obj) {},
+          contains: () => false,
         } as any,
       } as any;
 
@@ -176,6 +187,25 @@ describe('AssemblyBuilderComponent', () => {
       component.add3dViewer();
 
       expect(viewerParentSpy).toHaveBeenCalled();
+    });
+
+    it('should not call appendChild', () => {
+      initComponent();
+
+      component.viewerParent = {
+        nativeElement: {
+          appendChild(obj) {},
+          contains: () => true,
+        } as any,
+      } as any;
+
+      component.viewer = new Web3DViewer();
+
+      let viewerParentSpy = spyOn(component.viewerParent.nativeElement, 'appendChild');
+
+      component.add3dViewer();
+
+      expect(viewerParentSpy).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -386,18 +416,18 @@ describe('AssemblyBuilderComponent', () => {
       expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
     });
 
-    it('should have 3DViewer when have access to it', () => {
+    it('should have access to 3DViewer', () => {
       stateService.access3DViewer$ = of(true);
 
       initComponent();
-      expect(component.viewerParent).toBeTruthy();
+      expect(component.access3DViewer).toBe(true);
     });
 
-    it('should NOT have 3DViewer when NOT have access to it', () => {
+    it('should NOT have access to3DViewer', () => {
       stateService.access3DViewer$ = of(false);
 
       initComponent();
-      expect(component.viewerParent).toBeFalsy();
+      expect(component.access3DViewer).toBe(false);
     });
 
     it('should not save the assembly when assembly item has been edited with invalid value ', () => {
@@ -614,14 +644,14 @@ describe('AssemblyBuilderComponent', () => {
       flush();
 
       expect(dialogSpy).toHaveBeenCalledOnceWith({
-        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
-        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
-        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
+        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBeFalse();
@@ -641,14 +671,14 @@ describe('AssemblyBuilderComponent', () => {
       flush();
 
       expect(dialogSpy).toHaveBeenCalledOnceWith({
-        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
-        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
-        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
+        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBeTrue();

@@ -2,7 +2,8 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-price-labor.component';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -15,6 +16,13 @@ import { TranslocoModule } from '@ngneat/transloco';
     ReactiveFormsModule,
     AssemblyDetailsGridComponent,
     AssemblyPriceLaborComponent
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
   ]
 })
 export class AssemblyDetailsComponent implements OnInit {

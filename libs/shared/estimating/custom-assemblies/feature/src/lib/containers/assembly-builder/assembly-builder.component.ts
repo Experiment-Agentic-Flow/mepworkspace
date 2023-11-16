@@ -1,4 +1,4 @@
-import { AfterContentInit, AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   ASSEMBLIES_HIDDEN_ROOT_FOLDER,
@@ -11,7 +11,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
@@ -24,6 +24,7 @@ import { CommonModule } from '@angular/common';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -41,6 +42,13 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
     AngularSplitModule,
     DxTemplateModule,
     DxTooltipModule
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
   ]
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
@@ -95,9 +103,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       .pipe(take(1))
       .subscribe((access3DViewer) => {
         this.access3DViewer = access3DViewer
-        if(this.access3DViewer){
-          this.add3dViewer();
-        }
       });
 
     this.breadCrumbs = this.setupBreadCrumb();
@@ -132,7 +137,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         this.assembliesFacade.updateAssemblyItems(assemblyItems);
       });
   }
-
+ 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     if (!this.hasUnsavedChanges) {
       return true;
@@ -160,14 +165,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   add3dViewer() {
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
-      this.viewerParent.nativeElement.appendChild(this.viewer);
-      console.log('Add 3d viewer');
+      if(!this.viewerParent.nativeElement.contains(this.viewer)){
+        this.viewerParent.nativeElement.appendChild(this.viewer);
 
-      //temporary fix - the viewer needs to be appended before the grid can be fit to the view
-      setTimeout(() => {
-        console.log('Fit To grid');
-        this.assetManager.fitGridToView();
-      }, 1);
+        //temporary fix - the viewer needs to be appended before the grid can be fit to the view
+        setTimeout(() => {
+          this.assetManager.fitGridToView();
+        }, 1);
+      }
     }
   }
 
@@ -177,7 +182,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
-        this.add3dViewer();
+
+        if(this.access3DViewer) {
+          this.add3dViewer();
+        }
 
         this.assemblyItems = items;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store

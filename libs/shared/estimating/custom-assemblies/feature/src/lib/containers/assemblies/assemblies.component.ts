@@ -11,6 +11,8 @@ import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace
 import { FolderTreeComponent } from '../../components/folder-tree/folder-tree.component';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { AngularSplitModule } from 'angular-split';
+import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-assemblies',
@@ -22,6 +24,13 @@ import { AngularSplitModule } from 'angular-split';
     AssembliesGridComponent,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
     AngularSplitModule,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
   ]
 })
 export class AssembliesComponent implements OnInit, OnDestroy, AfterViewChecked {

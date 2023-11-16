@@ -1,25 +1,35 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToolbarComponent, SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
-import { DxTreeListModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+  @Input() mepSpinnerPosition;
+}
+@Directive({
+  selector: '[dxTemplate]',
+  standalone: true
+})
+class DxTemplateStubDirective {
+  @Input() dxTemplateOf: any;
+}
 
 describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
@@ -39,30 +49,49 @@ describe('FolderTreeComponent', () => {
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
 
+    const translocoServiceStub: TranslocoService = {
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return 'en.'+ key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+
+      langChanges$: of(),
+    } as TranslocoService;
+
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
 
     TestBed.configureTestingModule({
-      imports: [FormsModule, TranslocoTestingModule, FolderTreeComponent],
+      imports: [
+        FormsModule,
+        TranslocoTestingModule,
+        FolderTreeComponent,
+      ],
       providers: [
         { provide: AssembliesConfig, useFactory: () => config },
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
         },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: MepDialogService, useValue: mepDialogService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-
     TestBed.overrideComponent(FolderTreeComponent, {
       set: {
-        imports: [],
+        imports: [ 
+          DxTemplateStubDirective,
+          MepSpinnerDirectiveStub
+        ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });
@@ -879,13 +908,13 @@ describe('FolderTreeComponent', () => {
       await fixture.whenStable();
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith({
-        message: 'en.assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
-        primaryButtonText: 'en.assemblies.deleteConfirmButtonText',
-        secondaryButtonText: 'en.assemblies.deleteCancelButtonText',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
+        message: 'en.assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
+        primaryButtonText: 'en.assemblies.deleteConfirmButtonText',
+        secondaryButtonText: 'en.assemblies.deleteCancelButtonText',
       } as MEPDialogOptions);
     });
   });

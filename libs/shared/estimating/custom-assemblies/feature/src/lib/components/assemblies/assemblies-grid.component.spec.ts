@@ -1,21 +1,28 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MepToolbarComponent, SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('AssembliesGridComponent', () => {
   let assembliesFacade: AssembliesFacade;
@@ -36,6 +43,7 @@ describe('AssembliesGridComponent', () => {
       } as any,
       stateStoring: { enabled: true },
     } as MEPGridOptions;
+
     const gridConfigStub = MockService(AssembliesGridConfig, {
       getGridOptions: () => mockGridOptions,
     });
@@ -53,14 +61,28 @@ describe('AssembliesGridComponent', () => {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
 
+    const translocoServiceStub: TranslocoService = {
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return 'en.'+ key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    } as TranslocoService;
+
     await TestBed.configureTestingModule({
       imports: [
         AssembliesGridComponent,
-        TranslocoTestingModule,
-        MockDirective(SpinnerDirective)      
+        TranslocoTestingModule         
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
         { provide: MepDialogService, useValue: mepDialogService },
         {
@@ -71,7 +93,7 @@ describe('AssembliesGridComponent', () => {
     }).compileComponents();
     TestBed.overrideComponent(AssembliesGridComponent, {
       set: {
-        imports: [],
+        imports: [MepSpinnerDirectiveStub],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });

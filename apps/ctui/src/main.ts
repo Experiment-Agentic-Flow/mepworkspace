@@ -2,7 +2,7 @@ import { enableProdMode, importProvidersFrom } from '@angular/core';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { AppRoutingModule } from './app/app-routing.module';
+import { routes } from './app/routes';
 import { AppComponent } from './app/app.component';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
@@ -34,7 +34,6 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NAVIGATION_STATE_SERVICE, SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { AssembliesConfigService, AssetManagerConfig, SharedAssembliesDataAccessModule } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
@@ -60,7 +59,7 @@ import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcw
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { AssembliesGuard, StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { StateService as CtuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature'
 
@@ -70,7 +69,7 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-      importProvidersFrom(BrowserModule, CommonModule, AppRoutingModule, StoreModule.forRoot(reducers, {
+      importProvidersFrom(BrowserModule, CommonModule, RouterModule.forRoot(routes, {}), StoreModule.forRoot(reducers, {
           metaReducers,
           runtimeChecks: {
               strictStateImmutability: true,
@@ -82,7 +81,6 @@ bootstrapApplication(AppComponent, {
       BrowserModule,
       HttpClientModule,
       CommonModule,
-      AppRoutingModule,
       RouterModule.forRoot([]),
       EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
       SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
@@ -101,7 +99,6 @@ bootstrapApplication(AppComponent, {
       SharedApplicationNavigationFeatureModule,
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedGainsightDataAccessModule,
-      SharedAssembliesFeatureModule,
       SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
       EstimateModelsModule,
       SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),

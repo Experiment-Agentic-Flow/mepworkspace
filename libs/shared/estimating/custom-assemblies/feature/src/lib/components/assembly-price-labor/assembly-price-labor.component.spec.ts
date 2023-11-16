@@ -1,24 +1,42 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
 
-import { AssemblyPriceLaborGridComponent } from '../assembly-price-labor-grid/assembly-price-labor-grid.component';
 import { AssemblyPriceLaborComponent } from './assembly-price-labor.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { of } from 'rxjs';
 
 describe('AssemblyPriceLaborComponent', () => {
   let component: AssemblyPriceLaborComponent;
   let fixture: ComponentFixture<AssemblyPriceLaborComponent>;
 
   beforeEach(async () => {
+
+    const translocoServiceStub: TranslocoService = {
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return 'en.'+key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    } as TranslocoService;
+
     await TestBed.configureTestingModule({
       imports: [AssemblyPriceLaborComponent, TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+      ],
     }).compileComponents();
 
     TestBed.overrideComponent(AssemblyPriceLaborComponent, {
       set: {
-        imports: [],
+        imports: [TranslocoTestingModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });

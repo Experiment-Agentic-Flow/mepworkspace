@@ -1,9 +1,9 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -18,10 +18,8 @@ import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assemb
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-fdescribe('AssemblyDetailsGridComponent', () => {
+describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
   let assembliesFacade: AssembliesFacade;
@@ -57,12 +55,7 @@ fdescribe('AssemblyDetailsGridComponent', () => {
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
 
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        AssemblyDetailsGridComponent,
-        MockModule(SharedUserInterfaceMepToolbarModule),
-        MockModule(SharedUserInterfaceMepGridModule),
-        MockModule(SharedUserInterfaceMepSpinnerModule)],
+      imports: [TranslocoTestingModule, AssemblyDetailsGridComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
@@ -246,12 +239,15 @@ fdescribe('AssemblyDetailsGridComponent', () => {
       assembliesFacadeStub.topazItems$ = topazItems;
 
       initComponent();
-      
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          selectRows: (param1: any[], param2: any) => Promise.resolve([]),
-        },
-      };
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: <any>{
+            selectRows: (param1: any[], param2: any) => Promise.resolve([]),
+          }
+        }
+      } as any;
+
       spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
       component.onSelectionChanged({ selectedRowsData: expectedSelection });
 
@@ -265,12 +261,15 @@ fdescribe('AssemblyDetailsGridComponent', () => {
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
         initComponent();
 
-        component.mepGrid.dxGrid = <any>{
-          instance: <any>{
-            saveEditData: () => {},
-            hasEditData: () => false,
-          },
-        };
+        component.mepGrid = {
+          dxGrid: {
+            instance: <any>{
+              saveEditData: () => {},
+              hasEditData: () => false,
+            }
+          }
+        } as any;
+
         component.ngOnInit();
 
         expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledOnceWith(false);
@@ -280,17 +279,17 @@ fdescribe('AssemblyDetailsGridComponent', () => {
       });
 
       it('should stop editing and put status on updateFailure if the entered data is invalid', fakeAsync(() => {
-        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
         assembliesFacade.isEditingAssemblyItem$ = of(true);
 
-        component.mepGrid.dxGrid = <any>{
-          instance: <any>{
-            saveEditData: () => Promise.resolve({}),
-            hasEditData: () => {},
-          },
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: <any>{
+              saveEditData: () => Promise.resolve({}),
+              hasEditData: () => {},
+            },
+          }
         };
 
         const hasEditDataSpy = spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').and.returnValue(true);
@@ -310,12 +309,14 @@ fdescribe('AssemblyDetailsGridComponent', () => {
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
         assembliesFacade.isEditingAssemblyItem$ = of(true);
 
-        component.mepGrid.dxGrid = <any>{
-          instance: <any>{
-            saveEditData: () => Promise.resolve({}),
-            hasEditData: () => {},
-          },
-        };
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: <any>{
+              saveEditData: () => Promise.resolve({}),
+              hasEditData: () => {},
+            }
+          }
+        } as any;
 
         const hasEditDataSpy = spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').and.returnValues(true, false);
 
@@ -346,11 +347,13 @@ fdescribe('AssemblyDetailsGridComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        component.mepGrid.dxGrid = {
-          instance: {
-            element: () => grid,
-          },
-        } as any;
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: <any>{
+              element: () => grid,
+            }
+          }
+        };
 
         window.dispatchEvent(new Event('resize'));
         tick(100);
