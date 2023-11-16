@@ -2,6 +2,7 @@ import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/p
 import { TestBed } from '@angular/core/testing';
 import {
   AddNewBomModel,
+  BomLineInterface,
   BomLineResponse,
   BomModel,
   CrossReference,
@@ -12,9 +13,10 @@ import {
   Product,
   Supplier,
   UpdateBomLineRequest,
-  WorkBreakDown
+  WorkBreakDown,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
@@ -24,7 +26,6 @@ import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;

@@ -1,11 +1,10 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { BomModel } from '@hcworkspace/sxui/search/model';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-add-item-to-bom-popup',
@@ -32,8 +31,7 @@ export class AddItemToBomPopupComponent implements OnDestroy {
 
   constructor(
     private formBuilder: FormBuilder,
-    private projectFacade: SxuiProjectsFacade,
-    private bomService: BomsService) {
+    private stateService: StateService) {
   }
 
   get submitDisabled() {
@@ -55,25 +53,25 @@ export class AddItemToBomPopupComponent implements OnDestroy {
   ngOnInit(): void {
     this.setAddBomItemsForm();
 
-    this.projectFacade.allUserProjects$.pipe(take(1)).subscribe((projects) => {
+    this.stateService.allUserProjects$.pipe(take(1)).subscribe((projects) => {
       this.projectList = projects;
       this.projectDisplayList = projects.map((x: ProjectResponse) => x.name);
     });
 
-    this.projectFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+    this.stateService.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       if (response && response.pageNumber === response.totalPages) {
         this.bomDisplayList = response?.items;
         this.showSpinner = false;
       }
     });
 
-    combineLatest([this.projectFacade.isAddNewBomLinesFailure$, this.projectFacade.isLoadBomsFailure$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isAddNewBomLinesFailure, isLoadBomsFailure, , ]) => {
-        if(isAddNewBomLinesFailure || isLoadBomsFailure) {
-          this.showSpinner = false;
-        }
-      });
+    this.stateService.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+    });
+
+    this.stateService.isLoadBomsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+    });
   }
 
   ngOnDestroy(): void {
@@ -89,15 +87,15 @@ export class AddItemToBomPopupComponent implements OnDestroy {
   getBomsByProjectId(): void {
     if (this.assignedProjectId) {
       this.showSpinner = true;
-      this.projectFacade.selectProject(this.assignedProjectId);
-      this.bomService.loadAllBoms(this.assignedProjectId);
+      this.stateService.selectProject(this.assignedProjectId);
+      this.stateService.loadAllBoms(this.assignedProjectId);
     }
   }
 
   submitForm(): void {
     this.showSpinner = true;
     const bom: BomModel = this.bomDisplayList.find((bom) => bom.id === this.selectBomControl.value);
-    this.projectFacade.bomSelected(bom);
+    this.stateService.bomSelected(bom);
     this.addNewItems.emit(this.selectBomControl?.value);
   }
 

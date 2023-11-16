@@ -1,4 +1,4 @@
-import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { projectsQuery } from './projects.selectors';
 import {
   BomLineResponse,
@@ -10,6 +10,7 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('SxuiProjects Selectors', () => {

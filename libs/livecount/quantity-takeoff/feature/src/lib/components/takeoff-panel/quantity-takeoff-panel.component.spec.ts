@@ -243,7 +243,7 @@ describe('TakeoffPanelComponent', () => {
   });
 
   describe('onItemTypeChange',()=>{
-    it('should show Quantities section only on clicking Window or Other Item Type',()=>{
+    it('should show Quantities section on clicking any Item Type',()=>{
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -254,7 +254,7 @@ describe('TakeoffPanelComponent', () => {
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
 
       component.onItemTypeChange('other');
-      expect(component.showTakeoffQuantitiesSection).toBeFalsy();
+      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
     })
   })
 });

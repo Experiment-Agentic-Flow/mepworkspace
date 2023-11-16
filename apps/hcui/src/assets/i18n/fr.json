@@ -616,7 +616,8 @@
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Assemblage personnalisé",
     "AssemblyLibrary": "Bibliothèque des assemblages",
-    "UPCCODE": "Prix ​​du fournisseur"
+    "UPCCODE": "Prix ​​du fournisseur",
+    "EstimateAssembly": "Assemblage de devis"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -669,7 +670,6 @@
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
       "autoCount": "Comptage automatique",
-      "automateTakeoff": "Saisie automatique",
       "activatePolarMode": "Activer le mode polaire",
       "deactivatePolarMode": "Désactiver le mode polaire",
       "searchResults": "Résultats de recherche",
