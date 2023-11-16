@@ -42,7 +42,7 @@ export class CoreTakeoffFacade {
     );
 
     this.takeoffFinished$ = this.actions$.pipe(
-      ofType(TakeoffPanelAction.panelCancelled, TakeoffPanelAction.panelClosed, CoreTakeoffAction.takeoffCommitSuccess)
+      ofType(TakeoffPanelAction.panelCancelled, TakeoffPanelAction.panelClosed, CoreTakeoffAction.takeoffCommitSuccess, CoreTakeoffAction.takeoffEditSuccess)
     );
 
     this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));

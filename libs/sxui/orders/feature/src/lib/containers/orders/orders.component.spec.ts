@@ -14,14 +14,24 @@ import { OrderDetailsComponent } from '../../components/order-details/order-deta
 import { OrdersComponent } from './orders.component';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CivicAddress, ErpSync, OrderLineResponse, OrderResponse, OrderStatusEnum, Paginated, PhaseTypeEnum, Pricing, ProgressStatusEnum, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import {
+  CivicAddress,
+  ErpSync,
+  OrderLineResponse,
+  OrderResponse,
+  OrderStatusEnum,
+  Paginated,
+  PhaseTypeEnum,
+  ProgressStatusEnum,
+  ResolutionEnum
+} from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
-  MepDialogService,
+  MepDialogService
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';

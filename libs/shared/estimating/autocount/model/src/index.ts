@@ -2,10 +2,6 @@ export * from './lib/count.model';
 export * from './lib/match-extended';
 export * from './lib/match-selection.model';
 export * from './lib/match.model';
-export * from './lib/quickcount/process-request.model';
-export * from './lib/quickcount/process-result-response.model';
-export * from './lib/quickcount/process-result.model';
-export * from './lib/quickcount/result-item.model';
 export * from './lib/repeat-search-options.model';
 export * from './lib/repeat-search-source.model';
 export * from './lib/repeat-search-target.model';
@@ -17,4 +13,3 @@ export * from './lib/search-template.model';
 export * from './lib/secondary-search-area.model';
 export * from './lib/shared-autocount-model.module';
 export * from './lib/update-subsearch-request.model';
-
