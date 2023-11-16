@@ -7,11 +7,11 @@ import {
   Pricing,
   Product,
   Supplier,
-  WorkBreakDown
+  WorkBreakDown,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
 import * as SxuiProjectsActions from './projects.actions';
 import { reducer, SxuiProjectsState } from './projects.reducer';
-import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('Projects Reducer', () => {
   const mockErpProjectsResponse = {
@@ -87,7 +87,6 @@ describe('Projects Reducer', () => {
     totalItems: 1,
     totalPages: 1
   } as Paginated<BomLineResponse>;
-
 
   const mockBom1 = {
     id: '1',
