@@ -2,11 +2,11 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { timer, of, ReplaySubject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import omit from 'lodash/omit';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debounceTime } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { NewRowModel } from './new-row.model';
 import { NewRowConfig } from './new-row.config';
-import { AptrinsicService } from  './../../../../../../gainsight/data-access/src/index';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.

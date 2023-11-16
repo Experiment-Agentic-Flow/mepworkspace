@@ -3,7 +3,7 @@ import {
   ProjectResponse,
   ProjectStatus,
   UserDetailsResponse,
-} from './../../../../../../platform/projects/model/src/index';
+} from '@hcworkspace/shared/platform/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
 
