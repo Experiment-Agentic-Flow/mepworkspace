@@ -28,6 +28,7 @@ describe('TakeoffItemGridConfig', () => {
     const dataFields = [
       'itemDescription',
       'itemType',
+      'origin',
       'count',
       'length',
       'width',

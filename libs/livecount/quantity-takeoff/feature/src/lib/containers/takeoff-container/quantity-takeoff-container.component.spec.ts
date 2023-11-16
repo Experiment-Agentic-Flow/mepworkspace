@@ -43,6 +43,7 @@ describe('TakeoffContainerComponent', () => {
       itemDescription: 'desc',
       itemType: QuantityTakeoffItemType.other,
       estimateId: '1',
+      origin: 'manual',
     };
 
     canvasManager = MockService(CanvasManager);

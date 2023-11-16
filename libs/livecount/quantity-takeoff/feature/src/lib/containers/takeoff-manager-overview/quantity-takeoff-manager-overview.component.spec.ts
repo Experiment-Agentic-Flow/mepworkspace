@@ -26,6 +26,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       itemDescription: 'desc',
       itemType: QuantityTakeoffItemType.other,
       estimateId: '1',
+      origin: 'manual',
     };
 
     const takeoffFacade = MockService(QuantityTakeoffFacade, {
