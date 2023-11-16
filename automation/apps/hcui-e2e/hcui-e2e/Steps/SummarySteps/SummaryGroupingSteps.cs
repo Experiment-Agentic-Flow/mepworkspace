@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
@@ -48,9 +49,17 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the summary grid grouping is displayed with Supplier")]
     public void ThenTheSummaryGridGroupingIsDisplayedWithSupplier()
     {
-      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[36], summaryDataList[37], summaryDataList[38] };
+      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() {summaryDataList[37], summaryDataList[38] };
        _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(_supplierBasedGroupedItems);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[36].TotalLaborInFooter, summaryDataList[36].TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[37].TotalLaborInFooter, summaryDataList[37].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Supplier for graphical")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithSupplierForGraphical()
+    {
+      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[39], summaryDataList[40] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(_supplierBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[39].TotalLaborInFooter, summaryDataList[39].TotalPriceInFooter, false);
     }
 
     [Then(@"the summary grid grouping is displayed with WBS")]
@@ -96,7 +105,6 @@ namespace hcui_e2e.Steps.SummarySteps
       WhenTheEstimatorGroupByWBS();
       _summaryHelper.clearAppliedGroup();
     }
-
 
     [When(@"the estimator group by Supplier")]
     public void WhenTheEstimatorGroupBySupplier()
