@@ -81,7 +81,7 @@ bootstrapApplication(AppComponent, {
       BrowserModule,
       HttpClientModule,
       CommonModule,
-      RouterModule.forRoot([]),
+      AssembliesGuard,
       EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
       SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
       !environment.production ? StoreDevtoolsModule.instrument() : [],
