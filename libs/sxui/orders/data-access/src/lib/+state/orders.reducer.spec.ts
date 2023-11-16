@@ -6,6 +6,7 @@ import {
   OrderStatusEnum,
   OrderSummaryResponse,
   Paginated,
+  ProcurementPage,
   ProgressStatusEnum,
   ProjectInfo,
   ResolutionEnum,
@@ -98,7 +99,7 @@ describe('Orders Reducer', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummaryResponse>
+  } as ProcurementPage<OrderSummaryResponse>
 
   const mockOrderLine = [
     {

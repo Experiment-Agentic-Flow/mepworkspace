@@ -19,9 +19,9 @@ import {
   Supplier,
   WorkBreakDown,
   UpdateBomLineRequest,
-  BomLineInterface
+  BomLineInterface,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('BomService', () => {
   const getStore = (options: any) => {
