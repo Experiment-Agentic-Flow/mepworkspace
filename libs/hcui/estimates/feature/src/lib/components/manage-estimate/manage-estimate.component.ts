@@ -427,11 +427,23 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     if (this.isNewEstimate) {
-      this.storeSelectedIndustry();
-      this.isFormSubmitted = true;
-      this.estimateStateService.setProjectId(this.selectedProjectId);
-      this.estimateFacade.createEstimate(this.estimateViewModel);
-      this.estimateStateService.resetUsedWorkBreakdowns();
+      if(this.featureDuplicateEstimate && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
+        this.storeSelectedIndustry();
+        this.isFormSubmitted = true;
+
+        this.estimateFacade.duplicateEstimate(this.selectedEstimateForCopy.id);
+        
+        this.estimateStateService.resetUsedWorkBreakdowns();
+      }
+      else
+      {
+        this.storeSelectedIndustry();
+        this.isFormSubmitted = true;
+        this.estimateStateService.setProjectId(this.selectedProjectId);
+        this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.estimateStateService.resetUsedWorkBreakdowns();
+      }
+      
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
     }

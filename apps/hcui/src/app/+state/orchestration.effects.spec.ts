@@ -228,6 +228,19 @@ describe('Orchestration effects', () => {
 
       expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
     });
+
+    it('should redirect to takeoff-options when the duplicateEstimateSuccess action is dispatched', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+
+      actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess(<any>{}) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.navigateToDrawings$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+    });
   });
 
   it('should redirect to drawings when the selectEstimate action is dispatched', () => {
@@ -676,4 +689,21 @@ describe('Orchestration effects', () => {
       }
     );
   });
+
+  it(`should dispatch ${LayersActions.initializeEstimateTree}
+        and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
+        and ${ItemManagerActions.clearSelectedFavorite}
+    actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ estimate: <any>{} }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.selectOrCreateEstimate$).toBeObservable(
+        cold('(abc)', {
+          a: LayersActions.initializeEstimateTree(),
+          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: ItemManagerActions.clearSelectedFavorite(),
+        })
+      );
+    });
+
 });
