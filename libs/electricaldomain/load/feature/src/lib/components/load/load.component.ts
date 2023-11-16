@@ -27,16 +27,19 @@ export class LoadComponent implements OnInit {
   isLoaded$: Observable<boolean>;
   load: ViewLoad;
   loadEntity: LoadEntity;
+  loaded:boolean;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>, private route: ActivatedRoute, private readonly router: Router) {
     this.loadId = route.snapshot.paramMap.get('loadId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
+    this.loaded = false;
     this.load = {} as ViewLoad;
     this.loadEntity = {} as LoadEntity;
   }
 
   ngOnInit(): void {
+    this.loadFacade.isLoaded$.pipe().subscribe(isloaded => this.loaded = isloaded);
     this.route.params.subscribe(routeParams => {
       this.isLoaded$ = this.loadFacade.isLoaded$;
       this.projectId = routeParams['projectId'];

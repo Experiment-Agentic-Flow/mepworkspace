@@ -1,3 +1,4 @@
+using analyticsPortal_e2e.Helper;
 using analyticsPortal_e2e.Pages;
 using analyticsPortal_e2e.Pages.Reports;
 using MEP.automation.authentication.Helper;
@@ -67,7 +68,7 @@ namespace analyticsPortal_e2e.Hooks
           if(featureContext.FeatureInfo.Title == "Visit Each CA Page")
           {
             outputHelper.WriteLine(" >>> For this test - start at Default page");
-            new Helper.CANavHelper(webDriverManager, scenarioContext, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
+            new CANavHelper(webDriverManager, scenarioContext, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
           }
         }
       }
@@ -109,6 +110,7 @@ namespace analyticsPortal_e2e.Hooks
       specFlowOutputHelper.WriteLine("An error was encountered: " + scenarioContext.TestError.Message);
       specFlowOutputHelper.WriteLine("Error was of type: " + scenarioContext.TestError.GetType().Name);
       new UICommonPage(webDriverManager).PressEscKey();                 // in Error condition: closes any modals remaining open
+      if (webDriverManager.WebDriver.Url.Contains("error")) new CALoginHelper(webDriverManager, specFlowOutputHelper).ErrorRecoveryRefreshPage();
     }
 
     [AfterTestRun]
