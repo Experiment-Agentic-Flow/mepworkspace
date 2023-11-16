@@ -554,6 +554,7 @@
     "assembliesTakeoff": "Assemblies",
     "library": "Library",
     "customItemText": "Custom Items",
+    "estimateItemText": "Estimate Items",
     "ductwork": "Ductwork"
   },
   "sharedAnnotationsDataAccess": {

@@ -213,6 +213,7 @@
   },
   "projects": "Projekte",
   "orders": "Bestellungen",
+  "quotes": "Quotes",
   "quotesAndOrders": "Quotes & Orders",
   "myQuotesAndOrders": "My Quotes & Orders",
   "zeroQtyItemsOrderDialog": {
