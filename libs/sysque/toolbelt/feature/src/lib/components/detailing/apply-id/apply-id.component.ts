@@ -2,12 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
-import { log } from 'logrocket';
 
 @Component({
   selector: 'apply-id',
