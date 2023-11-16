@@ -118,6 +118,113 @@ describe('EditAssemblyPanelComponent', () => {
 
       expect(wbsComponent.form).toBe(expectedForm);
     });
+
+    it('should load WBS data when slider opens', () => {
+      // const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      // const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+      // fixture.detectChanges();
+      // const expectedForm = new FormGroup({});
+
+      // const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      // ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      // const wbsComponent = fixture.debugElement
+      //   .query(By.directive(WbsExtendedSelectionComponent))
+      //   .injector.get(WbsExtendedSelectionComponent);
+
+        const workBreakdown2 = <any>{
+          id: '12',
+          nodeName: 'node12_test',
+          treeId: 'tr12',
+          treeName: 'WorkBreakdown2',
+          forestId: 'forest_test',
+        };
+        const workBreakdown3 = <any>{
+          id: '13',
+          nodeName: 'node13_test',
+          treeId: 'tr13',
+          treeName: 'WorkBreakdown3',
+          forestId: 'forest_test',
+        };
+        const wbsMockData = <any>[
+          {
+            id: '12',
+            nodeName: 'node12_test',
+            treeId: 'tr12',
+            treeName: 'WorkBreakdown2',
+          },
+          {
+            id: '11',
+            nodeName: 'office area test',
+            treeId: 'wbs_1',
+            treeName: 'Workbreakdown1',
+          },
+          {
+            id: '13',
+            nodeName: 'node13_test',
+            treeId: 'tr13',
+            treeName: 'WorkBreakdown3',
+          },
+          {
+            id: '14',
+            nodeName: 'level 2',
+            treeId: 'wbs_1',
+            treeName: 'Workbreakdown4',
+          },
+        ];
+  
+        const expectedSelectedItems = <any>[
+          {
+            id: '12',
+            nodeName: 'node12_test',
+            treeId: 'tr12',
+            treeName: 'WorkBreakdown2',
+          },
+          {
+            id: '13',
+            nodeName: 'node13_test',
+            treeId: 'tr13',
+            treeName: 'WorkBreakdown3',
+          },
+        ];
+  
+        const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+        stateService.customerWbsNodes$ = of(wbsMockData);
+        const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+  
+        let component = fixture.componentInstance;
+        component.editItem = <any>{
+          itemDescription: 'description',
+          catalogNumber: 'catalog-number',
+          sizeString: 'size',
+          isAssembly: true,
+          estimateId: 'estimateId',
+          id: 'id',
+          workBreakdown2: workBreakdown2.nodeName,
+          workBreakdown3: workBreakdown3.nodeName,
+          wbsMetadata: {
+            workBreakdown2: {
+              nodeId: workBreakdown2.id,
+              forestId: workBreakdown2.forestId,
+              treeId: workBreakdown2.treeId,
+            },
+            workBreakdown3: {
+              nodeId: workBreakdown3.id,
+              forestId: workBreakdown3.forestId,
+              treeId: workBreakdown3.treeId,
+            },
+          },
+        };
+  
+        // fixture.componentInstance.isEd = true;
+        fixture.detectChanges();
+
+        const wbsComponent = fixture.debugElement
+          .query(By.directive(WbsExtendedSelectionComponent))
+          .injector.get(WbsExtendedSelectionComponent);
+  
+        expect(component.selectedItems).toEqual(expectedSelectedItems);
+    });
   });
 
   describe('TakeoffPricingAndLaborComponent', () => {
