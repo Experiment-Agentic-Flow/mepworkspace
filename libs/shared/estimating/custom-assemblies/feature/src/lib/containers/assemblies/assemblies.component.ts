@@ -11,7 +11,7 @@ import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace
 import { FolderTreeComponent } from '../../components/folder-tree/folder-tree.component';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { AngularSplitModule } from 'angular-split';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
@@ -23,7 +23,8 @@ import { featureScopeFactory } from '../../transloco.scope';
     FolderTreeComponent,
     AssembliesGridComponent,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
-    AngularSplitModule
+    AngularSplitModule,
+    TranslocoModule
   ],
   providers: [
     {
