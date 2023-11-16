@@ -15,8 +15,7 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomLineResponse, BomModel, OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { BomLineResponse, BomModel, OrderLineModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -208,6 +207,32 @@ describe('BomListGridComponent', () => {
       expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
     });
 
+     it('should get count of boms from state', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      sxuiProjectsFacade.boms$ = of(mockBoms);
+      sxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
+
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.totalBoms).toEqual(mockBoms.totalItems);
+    });
+
+    it('should set count of boms to 0 when no one bom is on state', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      sxuiProjectsFacade.boms$ = of(undefined);
+      sxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
+
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.totalBoms).toEqual(0);
+    });
+
     it('should set the grid dataSource on My Boms Page', () => {
       const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
       const mockBom = {
@@ -284,6 +309,52 @@ describe('BomListGridComponent', () => {
         expect(gridTitle.id).toEqual('bomGridTitle');
         expect(gridTitle.location).toEqual('before');
         expect(gridTitle.template).toEqual('labelToolbarItem');
+        expect(gridTitle.visible).toEqual(testCase.exepected);
+      });
+    });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
+      it('should show/not show count of boms', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const gridTitle = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'count'
+        );
+
+        expect(gridTitle).toBeTruthy();
+        expect(gridTitle.id).toEqual('count');
+        expect(gridTitle.location).toEqual('after');
+        expect(gridTitle.template).toEqual('customHtmlAction');
+        expect(gridTitle.visible).toEqual(testCase.exepected);
+      });
+    });
+
+    [
+      { defaultConfiguration: true, exepected: false },
+      { defaultConfiguration: false, exepected: true }
+    ].forEach((testCase) => {
+      it('should show/not show dividerLine', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const gridTitle = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'dividerLine'
+        );
+
+        expect(gridTitle).toBeTruthy();
+        expect(gridTitle.id).toEqual('dividerLine');
+        expect(gridTitle.location).toEqual('after');
+        expect(gridTitle.template).toEqual('customHtmlAction');
         expect(gridTitle.visible).toEqual(testCase.exepected);
       });
     });
