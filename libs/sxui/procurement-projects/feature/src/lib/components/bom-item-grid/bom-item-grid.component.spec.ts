@@ -30,14 +30,14 @@ import {
   Pricing,
   Product,
   Supplier,
-  WorkBreakDown
+  WorkBreakDown,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { PhaseTypeEnum, Pricing as OrderPricing } from '@hcworkspace/sxui/orders/model';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { EditBomLineDialogComponent } from '../edit-bom-line-dialog/edit-bom-line-dialog.component';
 import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
 
@@ -908,7 +908,7 @@ describe('BomGridComponent', () => {
         'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
       );
     });
-    
+
 
     it(`should show disabled tooltip text and disable button of get prices button if over ${GENERAL_CONSTANTS.LIMIT_ITEMS} rows are selected from the grid`, () => {
       let emit: boolean;
@@ -1533,6 +1533,36 @@ describe('BomGridComponent', () => {
       );
     });
   });
+
+  describe('Item Selection Count', () => {
+    it('should display \'item selected\'', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, compnentId: "componentId-1" }] } as any);
+      component.setSelectedItemsText();
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.selectedItem'
+      );
+    })
+
+    it('should display \'items selected\'', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          { id: 1, compnentId: "componentId-1" },
+          { id: 2, compnentId: "componentId-2" }]
+      } as any);
+      component.setSelectedItemsText();
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.selectedItems'
+      );
+    })
+  })
 
   describe('On row prepared', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;

@@ -58,13 +58,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(imperialLengthScaleChange.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          _graphicalTakeoffAnnotationSidePanelPage.WaitForTotalLengthText(imperialLengthScaleChange.totalLength);
           Assert.Equal(imperialLengthScaleChange.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(imperialLengthScaleChange.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricLengthScaleChange.totalLengthOneTo1000, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          _graphicalTakeoffAnnotationSidePanelPage.WaitForTotalLengthText(metricLengthScaleChange.totalLengthOneTo1000);
           Assert.Equal(metricLengthScaleChange.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(metricLengthScaleChange.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
