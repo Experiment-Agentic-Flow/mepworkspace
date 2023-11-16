@@ -6,14 +6,14 @@ import { ShopDcsService } from '../services/shop-dcs.service';
 import { map, switchMap, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
-import { MepToastService } from './../../../../../../user-interface/mep-toast/src/index';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   CreateShopResponse, Gauge, PressureClass, ProjectStandardResponse, ReplaceStandardResponse, Shop,
   ShopStandard, UiStandard
-} from  './../../../../model/src/index';
+} from  '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 
 @Injectable()

@@ -3,7 +3,7 @@ import {
   CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest,
   PressureClass, ReplacePressureClassRequest, CreateDimensionRequest,
   CreateShopRequest, ShopStandard, UpdateGaugeRequest
-} from './../../../../../../hvac/standards/model/src/index';
+} from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(

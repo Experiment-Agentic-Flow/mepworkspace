@@ -5,7 +5,7 @@ import {
   initialState,
 } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
-import { Dimension, Gauge, Material, PressureClass, Shape, UiStandard } from './../../../../model/src/index';
+import { Dimension, Gauge, Material, PressureClass, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandards Reducer', () => {
   const defaultGauges: Gauge[] = [

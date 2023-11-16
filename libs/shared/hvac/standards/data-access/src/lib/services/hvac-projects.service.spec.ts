@@ -1,8 +1,8 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ProjectsConfig } from './../../../../../../platform/projects/data-access/src/index'
 
 import { HvacProjectsService } from './hvac-projects.service';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('ProjectsService', () => {
   beforeEach(() => {

@@ -1,6 +1,6 @@
-import { using } from 'jasmine-test-cases';
+
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { Dimension, Gauge, Material, Shape, ShopStandard, UiStandard } from './../../../../model/src/index';
+import { Dimension, Gauge, Material, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('Hvac standards Selectors', () => {
   // describe('getSelectedShopId', () => {
