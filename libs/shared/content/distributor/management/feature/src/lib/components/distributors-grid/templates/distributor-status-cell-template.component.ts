@@ -2,10 +2,19 @@ import { Component } from '@angular/core';
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 enum DistributorStatusColors {
-  Approved = '#76A030',
-  Submitted = '#FFBE00',
-  Rejected = '#C81922',
-  Available = '#E2E2E7',
+  Approved = '#1e8a44',
+  Submitted = '#fbad26',
+  Rejected = '#da212c',
+  Available = '#cbcdd6',
+  Failed = '#da212c'
+}
+
+enum TextColor {
+  Approved = '#ffffff',
+  Submitted = '#252a2e',
+  Rejected = '#ffffff',
+  Available = '#252a2e',
+  Failed = '#ffffff'
 }
 
 @Component({
@@ -49,34 +58,17 @@ export class DistributorStatusCellTemplateComponent {
   };
 
   public getBackgroundColor = (cellValue: string) => {
-    switch (cellValue.toLocaleLowerCase()) {
-      case DistributorStatus.Approved.toLocaleLowerCase():
-        return DistributorStatusColors.Approved;
-
-      case DistributorStatus.Rejected.toLocaleLowerCase():
-        return DistributorStatusColors.Rejected;
-
-      case DistributorStatus.Submitted.toLocaleLowerCase():
-        return DistributorStatusColors.Submitted;
-
-      case DistributorStatus.Available.toLocaleLowerCase():
-        return DistributorStatusColors.Available;
-
-      case DistributorStatus.Failed.toLocaleLowerCase():
-        return DistributorStatusColors.Rejected;
-    }
+    return this.getEnumValue(DistributorStatusColors, cellValue);
   };
 
   public getColor = (cellValue: string) => {
-    switch (cellValue.toLocaleLowerCase()) {
-      case DistributorStatus.Approved.toLocaleLowerCase():
-      case DistributorStatus.Rejected.toLocaleLowerCase():
-      case DistributorStatus.Failed.toLocaleLowerCase():
-        return 'white';
+    return this.getEnumValue(TextColor, cellValue);
+  };
 
-      case DistributorStatus.Submitted.toLocaleLowerCase():
-      case DistributorStatus.Available.toLocaleLowerCase():
-        return 'black';
-    }
+  private getEnumValue<T>(enumObject: T, cellValue: string) {
+    const keys = Object.keys(enumObject);
+    const key = keys.find((key: string) => key.toLowerCase() === cellValue.toLowerCase());
+
+    return key ? enumObject[key] : '';
   };
 }

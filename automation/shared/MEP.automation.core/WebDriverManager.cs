@@ -4,7 +4,6 @@ using OpenQA.Selenium.Chrome;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace MEP.automation.core
 {
@@ -15,7 +14,7 @@ namespace MEP.automation.core
     public string ActiveDriverKey;
     public static ConcurrentDictionary<string, bool> WebDriverLoginStatus { get; private set; } = new ConcurrentDictionary<string, bool>();
 
-    public static readonly ConcurrentDictionary<string, IWebDriver> WebDrivers = new ConcurrentDictionary<string, IWebDriver>();
+    public static readonly ConcurrentDictionary<string, IWebDriver> WebDriversCache = new ConcurrentDictionary<string, IWebDriver>();
     public IWebDriver WebDriver { get; private set; }
 
     public WebDriverManager()
@@ -32,23 +31,23 @@ namespace MEP.automation.core
       else
       {
         // shouldn't be possible, all started drivers should have a status of false.
-        throw new Exception($"Missing driver for key { driverKey }");
+        throw new Exception($"Missing driver for key {driverKey}");
       }
     }
     public void SwitchWebDriver(string driverKey)
     {
-      this.StartWebDriver(driverKey);
+      StartWebDriver(driverKey);
     }
-    public void StartWebDriver(string driverKey, int horizontalSize= 1920, int verticalSize= 1080)
+    public void StartWebDriver(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
     {
-      ChromeDriver webDriver;
       var featureDriverKey = driverKey;
       var env = ConfigurationHelper.EnvironmentConfiguration;
 
-      if (!WebDrivers.ContainsKey(featureDriverKey))
+      if (!WebDriversCache.ContainsKey(featureDriverKey))
       {
         bool cicd;
         bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
+        ChromeDriver webDriver;
         // if cicd variable is true set the chrome options for running inside a docker container
         if (cicd)
         {
@@ -74,7 +73,6 @@ namespace MEP.automation.core
           ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
           webDriver = new ChromeDriver(service, options);
-          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
         }
         else
         {
@@ -82,23 +80,27 @@ namespace MEP.automation.core
           ChromeOptions co = new ChromeOptions();
 
           co.AddArguments(
-
             "--lang=en-US" // to set the region to US region for dev/stg run
- );
+          );
           webDriver = new ChromeDriver(co);
-          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
         }
+
+        webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
+
+        WebDriversCache.TryAdd(featureDriverKey, webDriver);
+
         webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
-        WebDrivers.TryAdd(featureDriverKey, webDriver);
       }
-      ActiveDriverKey = driverKey;
+
+      ActiveDriverKey = featureDriverKey;
       if (!WebDriverLoginStatus.ContainsKey(featureDriverKey))
       {
         WebDriverLoginStatus.TryAdd(featureDriverKey, false);
       }
 
-      WebDriver = WebDrivers.GetValueOrDefault(featureDriverKey);
+      WebDriver = WebDriversCache.GetValueOrDefault(featureDriverKey);
     }
+
     public bool IsWebDriverLoggedin(string driverKey)
     {
       var isLoggedin = WebDriverLoginStatus.GetValueOrDefault(driverKey);
@@ -106,19 +108,20 @@ namespace MEP.automation.core
     }
     public void ReleaseWebDrivers()
     {
-      WebDrivers.Keys.ToList().ForEach(key =>
+      foreach (var key in WebDriversCache.Keys)
       {
-        IWebDriver webDriver;
-        WebDrivers.Remove(key, out webDriver);
-        webDriver.Quit();
-        webDriver.Dispose();
-      });
+        if (WebDriversCache.Remove(key, out IWebDriver webDriver))
+        {
+          webDriver.Quit();
+          webDriver.Dispose();
+        }
+      }
 
-      WebDriverLoginStatus.Keys.ToList().ForEach(key =>
+      foreach (var key in WebDriverLoginStatus.Keys)
       {
         bool isLoggedIn;
         WebDriverLoginStatus.Remove(key, out isLoggedIn);
-      });
+      }
     }
   }
 }

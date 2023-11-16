@@ -111,7 +111,8 @@
     "DiscountMultiplier": "1.000",
     "WorkBreakdown": "WBS",
     "NetPrice": "19,029.20",
-    "CountQuantity": "10.00",
+    "MeasureType": "Count Based",
+    "Count": "10.00",
     "Size": "1-1/4\" D",
     "TotalLabor": "1.000",
     "TotalPrice": "1,902.92"
@@ -121,9 +122,11 @@
     "CatalogNumber": "",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
+    "Manufacturer": "",
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
     "Labor": "1.540",
     "MeasureType": "Count Based",
+    "Count": "10.00",
     "NetPrice": "519.91",
     "Origin": "Manual",
     "Price": "519.91",
@@ -668,14 +671,14 @@
   // NA Electrical trade service drilldown search
   {
     "CatalogNumber": "TP709",
-	  "Size": "No Size",
+    "Size": "No Size",
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
     "MeasureType": "Count Based",
-	  "Price": "998.09",
-	  "Labor": "6.000",
-	  "PriceUnit": "100",
+    "Price": "998.09",
+    "Labor": "6.000",
+    "PriceUnit": "100",
     "LaborUnit": "100"
-   },
+  },
   // Assembly Library assembly
   {
     "SearchString": "AssemblyNameHCUI",
@@ -686,18 +689,17 @@
     "Manufacturer": "",
     "Source": "Assembly Library",
     "Count": "2.00",
-    "Labor": "0.100",
+    "Labor": "0.040",
     "MeasureType": "Count Based",
-    "NetPrice": "1.10",
+    "NetPrice": "1.27",
     "Origin": "Manual",
-    "Price": "1.10",
+    "Price": "1.27",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalLabor": "0.200",
-    "TotalPrice": "2.21",
+    "TotalLabor": "0.080",
+    "TotalPrice": "2.53",
     "Size": "",
     "WorkBreakdown": "",
     "Quantity": "2"
   }
 ]
-

@@ -16,7 +16,7 @@ export class CreateSystemDialog implements PopupDialog {
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
         sysquePopupConfig.width = 493;
-        sysquePopupConfig.height = 331;
+        sysquePopupConfig.height = 285;
         sysquePopupConfig.componentTitle = "Create System";
         sysquePopupConfig.hideOnOutsideClick = false;
         sysquePopupConfig.showCloseButton = true;

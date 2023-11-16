@@ -16,10 +16,11 @@ import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { AssemblyTakeoffDetailComponent } from 'libs/hcui/takeoff/assemblies/feature/src/lib/components/assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+
 
 describe('EditAssemblyPanelComponent', () => {
-  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { takeoffAssembly: () => {} });
+  const assemblyFacade = MockService(AssemblyFacade);
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -41,9 +42,13 @@ describe('EditAssemblyPanelComponent', () => {
           provide: TakeoffAssembliesFeatureStateServiceInterface,
           useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface),
         },
+        {
+          provide: AssemblyFacade,
+          useFactory: () => assemblyFacade,
+        },
       ],
     }).compileComponents();
-    TestBed.overrideProvider(AssemblyTakeoffFacade, { useFactory: () => assemblyTakeoffFacade });
+    TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
   }));
 
   it('should create', () => {
@@ -60,27 +65,18 @@ describe('EditAssemblyPanelComponent', () => {
     expect(panel.title).toEqual('en.assembliesTakeoffFeature.editAssemblyPanel.editAssembly');
   });
 
-  //TODO: future work
-  // it('onSaveChanges should call AssemblyTakeoffFacade.saveChanges', () => {
-  //   const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
-  //   const component = fixture.componentInstance;
-  //   const assemblyFacade = TestBed.inject(AssemblyTakeoffFacade);
-  //   spyOn(assemblyFacade, 'saveChanges');
+  describe('onTakeoffCommitted', () => {
+    it('should call takeoffSaveChanges when take off is committed', () => {
+      let assemblyFacade = TestBed.inject(AssemblyFacade);
+      spyOn(assemblyFacade, "takeoffEdited");
+      const fixture = TestBed.createComponent(EditAssemblyPanelComponent);      
 
-  //   component.onSaveChanges();
-  //   expect(assemblyFacade.saveChanges).toHaveBeenCalled();
-  // });
+      const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
 
-  //TEMP: we can remove once actual implementation is done
-  it('should call method when commit button called', () => {
-    const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
-    const component = fixture.componentInstance;
-    spyOn(console, 'log');
+      panel.committed.emit();
 
-    const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    panel.committed.emit();
-
-    expect(console.log).toHaveBeenCalledWith('Not Implemented Yet');
+      expect(assemblyFacade.takeoffEdited).toHaveBeenCalled();
+    });
   });
 
   describe('onAddAssemblyItemClicked', () => {

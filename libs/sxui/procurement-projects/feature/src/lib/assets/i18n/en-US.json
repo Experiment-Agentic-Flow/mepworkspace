@@ -20,8 +20,8 @@
       "deleteYesButton": "Yes, Delete"
     },
     "bomListGrid": {
-      "bomName": "BOM Name",
-      "bomDescription": "BOM Description",
+      "name": "Name",
+      "description": "Description",
       "sourceType": "Source Type",
       "createDate": "Created On",
       "dateCreated": "Date Created",
@@ -81,6 +81,7 @@
         "getPrice": "Get Prices",
         "selectToGetPrice": "To get prices, select item(s) first",
         "getPriceRequestFailedMessage": "Failed to send items for pricing",
+        "limitItems" : "To get prices, select 100 items or less",
         "priceUpdateSuccessMessage": "Prices have been updated",
         "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
         "userDefinedPriceTooltip": "Supplier Price set by user"
@@ -139,7 +140,9 @@
       },
       "grouping": {
         "noSupplier": "No supplier"
-      }
+      },
+      "selectedItem": "item selected",
+      "selectedItems": "items selected"
     }
   },
   "projects": "Projects",
@@ -169,6 +172,8 @@
     "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
+  "myBoms": "My BOMs",
+  "search": "Search",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",

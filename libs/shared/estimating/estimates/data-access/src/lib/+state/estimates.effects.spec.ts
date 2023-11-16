@@ -318,6 +318,7 @@ describe('EstimatesEffects', () => {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborUnits({
             estimate: <any>{
@@ -380,6 +381,7 @@ describe('EstimatesEffects', () => {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })
@@ -430,6 +432,7 @@ describe('EstimatesEffects', () => {
             estimate: <any>{
               id: 'estimate-id-1',
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })
@@ -480,6 +483,7 @@ describe('EstimatesEffects', () => {
             estimate: <any>{
               id: 'estimate-id-1',
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })
@@ -527,6 +531,7 @@ describe('EstimatesEffects', () => {
             estimate: <any>{
               id: 'estimate-id-1',
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })
