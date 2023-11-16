@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { routes } from './app/routes';
 import { AppComponent } from './app/app.component';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -62,6 +62,8 @@ import { StateService as SharedAssembliesDataAccessStateServiceInterface } from 
 import { AssembliesGuard, StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { StateService as CtuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature'
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 
 if (environment.production) {
   enableProdMode();
@@ -78,6 +80,13 @@ bootstrapApplication(AppComponent, {
               strictActionSerializability: false,
           },
       }), 
+      AngularSvgIconModule.forRoot({
+            loader: {
+                provide: SvgLoader,
+                useClass: SvgCustomLoader,
+                deps: [HttpClient],
+            },
+        }),
       BrowserModule,
       HttpClientModule,
       CommonModule,
@@ -105,7 +114,8 @@ bootstrapApplication(AppComponent, {
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
-      SharedEstimatingUtilitiesRegionsIndustriesModule),
+      SharedEstimatingUtilitiesRegionsIndustriesModule
+      ),
       {
         provide: HTTP_INTERCEPTORS,
         useClass: HttpInterceptService,
