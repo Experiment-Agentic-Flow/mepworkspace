@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AdditionalProjectFieldsService } from '../../../services/additional-project-fields.service';
 import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
-import { DatePipe } from '@angular/common';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({
   selector: 'mep-additional-project-fields',
@@ -22,6 +22,13 @@ import { DatePipe } from '@angular/common';
     SharedPlatformProjectsDataAccessModule,
     SharedPlatformProjectsFeatureModule
   ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class AdditionalProjectFieldsComponent implements OnInit {
   projectForm: FormGroup;

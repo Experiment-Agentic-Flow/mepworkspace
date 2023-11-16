@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { select, Store } from '@ngrx/store';
+import { Store, select } from '@ngrx/store';
 
-import * as LoadActions from './load.actions';
 import * as LoadSelectors from './load.selectors';
 
 @Injectable()
@@ -16,7 +15,8 @@ export class LoadFacade {
   fetchedLoadId$ = this.store.pipe(select(LoadSelectors.fetchedLoadId));
   isLoaded$ = this.store.pipe(select(LoadSelectors.isLoaded));
   fetchedLoad$ = this.store.pipe(select(LoadSelectors.fetchedLoad));
-
+  fetchedLoadTypeOptions$ = this.store.pipe(select(LoadSelectors.fetchedLoadTypeOptions));
+  fetchedLoadingOptions$ = this.store.pipe(select(LoadSelectors.fetchedLoadingSettingsOptions));
   /**
    * Use the initialization action to perform one
    * or more tasks in your Effects.

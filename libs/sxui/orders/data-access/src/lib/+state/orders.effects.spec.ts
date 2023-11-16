@@ -11,12 +11,13 @@ import {
   CreateOrderResponse,
   OrderStatusEnum,
   OrderSummaryResponse,
-  Paginated,
   OrderResponse,
   CivicAddress,
   OrderLineResponse,
   BatchResponse,
   ResolutionEnum,
+  ProcurementPage,
+  Paginated,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
@@ -30,7 +31,7 @@ describe('OrdersEffects', () => {
   let mockAddress: CivicAddress;
   let mockOrder: OrderResponse;
   let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
-  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
+  let mockOrderSummaries: ProcurementPage<OrderSummaryResponse>;
   let mockOrderLine: OrderLineResponse;
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
   let mocksSessionToken: SessionToken;
@@ -103,7 +104,7 @@ describe('OrdersEffects', () => {
       totalItems: 2,
       pageNumber: 1,
       pageSize: 2
-    } as Paginated<OrderSummaryResponse>;
+    } as ProcurementPage<OrderSummaryResponse>;
 
     mockOrderLine = {
       bomLineId: 'bom-line-id-1',

@@ -116,17 +116,16 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
           );
         };
 
-        dataSourceItems.forEach(response => {
-          if(response.items) {
-            this.noDistributorPricingFound = !hasDistributorWithPrice(response.items);
-          } else {
-            this.noDistributorPricingFound = !hasDistributorWithPrice(dataSourceItems);
-          }
-        });
+        //ensure that the items are flattened. the items are grouped when asking for alternates
+        const items: any[] = dataSourceItems.some( x => x.items) ? dataSourceItems.reduce((tempItems: any[], obj) => {
+          return tempItems.concat(obj.items);
+        }, []) : dataSourceItems;
+
+        this.noDistributorPricingFound = !hasDistributorWithPrice(items);
 
         this.dataSourceChangedCount++;
 
-        this.mepGrid.dxGrid.instance.endUpdate();
+        this.mepGrid?.dxGrid?.instance.endUpdate();
         this.isGridRefreshing = false;
 
         if(this.noDistributorPricingFound && this.dataSourceChangedCount === 2) {
@@ -339,6 +338,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     // Seperating the loading and rendering stages appears to resolve this somewhat bizarre issue, which needs some further investigation
     // and will be carried out as part of: https://jira.trimble.tools/browse/HON-15723
     this.isGridRefreshing = true;
+    this.mepGrid?.dxGrid?.instance.refresh();
     (this.gridOptions.dataSource as DataSource).reload();
   }
 

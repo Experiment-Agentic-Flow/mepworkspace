@@ -33,10 +33,18 @@ describe('RemoveSystemComponent', () => {
   it('should create the component', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should remove system', () => {
-    jest.spyOn(component, 'closeWindow');
+  
+  it('should call closeWindow() if response is not null', () => {
+    jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue('some response' as any);
+    const spy = jest.spyOn(component, 'closeWindow');
     component.removeSystem();
-    expect(component.closeWindow).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should not call closeWindow() if response is null', () => {
+    jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(null as any);
+    const spy = jest.spyOn(component, 'closeWindow');
+    component.removeSystem();
+    expect(spy).not.toHaveBeenCalled();
   });
 });

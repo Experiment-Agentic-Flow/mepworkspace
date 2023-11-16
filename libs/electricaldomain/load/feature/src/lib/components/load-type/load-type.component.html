@@ -1,0 +1,13 @@
+<div *ngIf="showLoadTypeForm()">
+    <label class="common-content-area-section-header-text">{{ getStringType() }}</label>
+
+    &nbsp;
+    <mat-form-field style="width:700px;">
+        <mat-select class="mat-select-type" [(ngModel)]="loadType!.id" (selectionChange)="onUpdateLoadType()">
+            <mat-option class="mat-option-type" *ngFor="let item of loadTypeOptions!.id.availableOptions" [value]="item.value"
+                [disabled]="!item.available">
+                {{item.description}}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+</div>

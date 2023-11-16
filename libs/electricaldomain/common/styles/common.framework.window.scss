@@ -42,12 +42,22 @@
 /* #region Content-Area*/
 .common-contentarea {
     display: flex;
-    width: 1262px;
-    height: 794px;
-    // padding: 20px;
     align-items: flex-start;
+    flex-direction: column;
     gap: 1px;
     flex: 1 0 0;
+    padding: 0px 20px 0px 20px;
+    border-radius: 8px;
+    border: 1px dashed var(--neutral-gray-0, #E0E1E9);
+}
+
+.common-item-content-area {
+    display: flex;
+    padding: 16px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 40px;
+    align-self: stretch;
 }
 
 .common-side-nav {
@@ -124,7 +134,8 @@
     background-color: #FFF;
 }
 
-.common-content-area-section { //replace .frequency-section and phase-section
+.common-content-area-section {
+    //replace .frequency-section and phase-section
     display: flex;
     flex-direction: column;
     align-items: flex-start;

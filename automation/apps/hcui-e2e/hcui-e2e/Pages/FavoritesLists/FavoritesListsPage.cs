@@ -21,7 +21,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byDeleteFavoriteItem = By.Id("deleteFavoriteItem");
     private By _byDeleteFavoriteList = By.Id("deleteFavoriteList");
     private By _byDescription = By.CssSelector("[data-test-field='description']");
-    private By _byEditButton = By.Id("editButton");
+    private By _byEditButton = By.Id("editContainer");
     private By _byFavoritesLists = By.Id("menuFavorites");
     private By _byFavouriteContentLanguageSelect = By.Id("favouriteContentLanguageSelect");
     private By _byFavouriteIndustrySelect = By.Id("favouriteIndustrySelect");
@@ -38,7 +38,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byModalSubmit = By.Id("modalSubmit");
     private By _byMyContentMenuDownArrow = By.CssSelector(".menu-toggle-arrow.center.ticons.ticons-chevron_down");
     private By _byName = By.CssSelector("[data-seeded='false']");
-    private By _byNoItemsMessage = By.Id("noItemsMessage");
+    private By _byNoItemsMessage = By.Id("noDataInfographic");
     private By _bySize = By.CssSelector("[data-test-field='size']");
     private By _bySource = By.CssSelector("[data-test-field='source']");
     private By _byUniqueWarningMessage = By.CssSelector(".text-danger");

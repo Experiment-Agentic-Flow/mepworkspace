@@ -8,3 +8,5 @@ export const fetchedProjectId = createSelector(getLoadState, (state: LoadState) 
 export const fetchedLoadId = createSelector(getLoadState, (state: LoadState) => state.loadId);
 export const isLoaded = createSelector(getLoadState, (state: LoadState) => state.loaded);
 export const fetchedLoad = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState);
+export const fetchedLoadTypeOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loadType);
+export const fetchedLoadingSettingsOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loading);

@@ -1,12 +1,11 @@
 export class ToolbeltActionsNames {
   static InitializeToolbeltAccordionGroups = (): string => '[Toolbelt] InitializeToolbeltAccordionGroups';
 
-  static InitializeToolbeltAccordionGroupsSuccess = (): string =>
-    '[Toolbelt] InitializeToolbeltAccordionGroups Success';
+  static InitializeToolbeltAccordionGroupsSuccess = (): string =>'[Toolbelt] InitializeToolbeltAccordionGroups Success';
 
-  static InitializeSystemDef = (): string => '[Toolbelt] InitializeSystemDef';
+  static InitializeSystemInfo = (): string => '[Toolbelt] InitializeSystemInfo';
 
-  static InitializeSystemDefSuccess = (): string => '[Toolbelt] InitializeSystemDef Success';
+  static InitializeSystemInfoSuccess = (): string => '[Toolbelt] InitializeSystemInfo Success';
 
   static InitializeHangerSpecifications = (): string => '[Toolbelt] InitializeHangerSpecifications';
 
@@ -17,6 +16,8 @@ export class ToolbeltActionsNames {
   static ShowSysquePopupAction = (): string => '[Toolbelt] ShowSysquePopupAction Success';
 
   static setAddFittingModeAction = (): string => '[Toolbelt] show Add Fitting Panel';
+
+  static setManageModeAction = (): string => '[Toolbelt] Set Manage Panel';
   
   static showAddFittingResultPanelAction = (): string => '[Toolbelt] Set Add Fitting Panel';
 
@@ -24,13 +25,12 @@ export class ToolbeltActionsNames {
 
   static sendPopupRoutingActionSuccess = (): string => '[Toolbelt] Send popup routing action success';
 
+  static getCategoryListAction = (): string => '[Toolbelt] Get category list action';
+
+  static getCategoryListActionSuccess = (): string => '[Toolbelt] Get category list action success';
+
   static sendClosePopupAction = (): string => '[Add Fittings] Send close popup action';
 
   static sendClosePopupActionSuccess = (): string => '[Add Fittings] Send close popup action success';
-
-  
-
-
-  
 
 }

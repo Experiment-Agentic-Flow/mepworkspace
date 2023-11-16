@@ -21,11 +21,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     private string quantity = "  10  ";
 
-    EstimateLineItemData count_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
-    EstimateLineItemData length_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
-    EstimateLineItemData length_Assembly_02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
-    EstimateLineItemData lncAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
-    EstimateLineItemData naElecAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+    private EstimateLineItemData count_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
+    private EstimateLineItemData lncAssembly02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[5];
+    private EstimateLineItemData length_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
+    private EstimateLineItemData length_Assembly_02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
+    private EstimateLineItemData lncAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
+    private EstimateLineItemData naElecAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+
     public Favorites_TradeSevice_CustomAssembly_Steps(ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomAssemblyHelper customAssemblyHelper, ScenarioContext scenarioContext)
     {
       _contentSearchHelper = contentSearchHelper;
@@ -59,7 +61,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _customAssemblyHelper.AddFavoriteToCustomAssembly();
 
-      _contentSearchHelper.TakeoffCustomAssembly(count_Assembly, quantity, true);
+      _contentSearchHelper.TakeoffCustomAssembly(lncAssembly02, quantity, true);
     }
 
     [When(@"the estimator choose to take off a Custom Length only assembly and length based Favorites item")]
@@ -116,6 +118,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _customAssemblyHelper.AddFavoriteToCustomAssembly();
 
       _contentSearchHelper.TakeoffCustomAssembly(lncAssembly, quantity, true);
+    }
+
+    [Given(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInFullscreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen();
+    }
+
+    [Given(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInFullscreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
     }
   }
 }

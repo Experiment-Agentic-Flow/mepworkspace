@@ -31,6 +31,7 @@
         <div *ngIf="submitted && quantityForm.get('quantity').errors" class="invalid">
           {{ t('quantityRequired') }}
         </div>
+        <label *ngIf="previousQuantity">{{ t('previousValue') + " " + previousQuantity + " " + (annotationLengthUom$ | async) }}</label>
       </div>
       <div class="buttons-section">
         <button type="button" class="btn btn-secondary" (click)="cancel()">

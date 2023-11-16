@@ -1,4 +1,6 @@
 import { Component, Input } from '@angular/core';
+import { Observable } from 'rxjs';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 @Component({
   selector: 'hcworkspace-category-scope',
@@ -7,6 +9,8 @@ import { Component, Input } from '@angular/core';
 })
 export class CategoryScopeComponent {
   @Input() addFittingMode: boolean;
+  @Input() categoryList$: Observable<TabDescription[]>;
+  @Input() manageMode: boolean;
   categoryList: string[] = [];
   items: string[] = ["ItemImage.png", "ItemImage.png", "ItemImage.png",
   "ItemImage.png", "ItemImage.png", "ItemImage.png",
@@ -16,6 +20,5 @@ export class CategoryScopeComponent {
   "ItemImage.png", "ItemImage.png", "ItemImage.png",
   "ItemImage.png", "ItemImage.png", "ItemImage.png",
   "ItemImage.png", "ItemImage.png", "ItemImage.png",
-
-                    ];
+  ];
 }

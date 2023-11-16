@@ -7,7 +7,7 @@
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-drawing-tab>
-  <router-outlet name="mep-split-primary-drawing" ></router-outlet>
+  <router-outlet name="mep-split-primary-drawing"></router-outlet>
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
   <mep-main-graphical-takeoff-toolbar
@@ -19,7 +19,6 @@
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="graphicalTakeoffToolsDisabled$ | async"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
-    [isAutomateTakeoffPanelOpen]="isAutomateTakeoffPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -349,13 +348,6 @@
 >
 </mep-autocount-side-panel>
 
-<mep-automate-takeoff-side-panel
-  [isOpen]="isAutomateTakeoffPanelOpen"
-  (automateTakeoffPanelCancelled)="onAutomateTakeoffPanelCancelled()"
-  (automateTakeoffDrawResults)="onDrawQuickCountResults($event)"
->
-</mep-automate-takeoff-side-panel>
-
 <mep-drawing-compare-side-panel
   [isOpen]="isDrawingComparePanelOpen"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
@@ -416,6 +408,7 @@
 
 <mep-quantity-popup
   [showQuantityPopup]="!isIsoQuantityHandled"
+  [previousQuantity]="previousAnnotationQuantity"
   (quantitySubmitted)="onQuantitySubmitted($event)"
   (quantityCanceled)="onQuantityCanceled()"
 >
