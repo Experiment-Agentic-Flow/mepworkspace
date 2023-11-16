@@ -61,6 +61,10 @@ export class ProcurementProjectsService {
   }
 
   assignProject(bomId: string, projectId: string) {
-    return of(true); // todo: replace with api call
+    // todo: replace with appropriate api call
+    return this.httpClient.put<ProjectResponse>(
+      `${this.projectConfig.extendedProjectsURI}/procurementprojects`,
+      { bomId, projectId }
+    );
   }
 }
