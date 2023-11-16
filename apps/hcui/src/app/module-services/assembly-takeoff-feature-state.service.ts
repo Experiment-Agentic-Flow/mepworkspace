@@ -7,7 +7,7 @@ import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/asse
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -17,7 +17,6 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
   selectedEstimateId$: Observable<string>;
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-  // selectedNodesExtended$: Observable<WbsNodeExtended[]>;
   customerWbsNodes$: Observable<WbsNode[]>;
 
   constructor(
@@ -35,7 +34,6 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
     this.favoritesSearchProviderConfigs$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$.pipe(
       map((providers) => providers.map((provider) => provider.contentSearchConfig))
     );
-    // this.selectedNodesExtended$ = this.wbsFacade.selectedNodesExtended$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
   }
 }
