@@ -4,8 +4,7 @@ import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-
 import { MockService } from "ng-mocks";
 import { EMPTY, of } from "rxjs";
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
-import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
-import { Paginated } from "@hcworkspace/sxui/orders/model";
+import { BomModel, Paginated } from "@hcworkspace/sxui/procurement-projects/model";
 
 describe('BomService', () => {
   const projectsFacadeStub = {

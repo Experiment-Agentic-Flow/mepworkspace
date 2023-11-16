@@ -57,23 +57,8 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.quantityResolved({ quantityName }));
   }
 
-  updateQuantityTakeoffCount(quantity: QuantityValue) {
-    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffCount({ quantity }));
+  updateTakeoffQuantity(quantityName: string, quantity: QuantityValue){
+    this.store.dispatch(QuantityTakeoffAction.updateTakeoffQuantity({ quantityName, quantity }));
   }
 
-  updateQuantityTakeoffWidth(quantity: QuantityValue) {
-    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffWidth({ quantity }));
-  }
-
-  updateQuantityTakeoffHeight(quantity: QuantityValue) {
-    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffHeight({ quantity }));
-  }
-
-  updateQuantityTakeoffPerimeter(quantity: QuantityValue) {
-    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffPerimeter({ quantity }));
-  }
-
-  updateQuantityTakeoffElementSurfaceArea(quantity: QuantityValue) {
-    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffElementSurfaceArea({ quantity }));
-  }
 }
