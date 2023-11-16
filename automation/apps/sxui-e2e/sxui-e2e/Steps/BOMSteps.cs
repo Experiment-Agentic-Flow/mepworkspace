@@ -25,11 +25,10 @@ namespace sxui_e2e.Steps
     private PricingHelper _pricingHelper;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
+    private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
-    private ScenarioContext _scenarioContext;    
-    private int[] xyCoords = { 0, 0, 500, 0 };
     private WebDriverManager _webDriverManager;
-
+    private int[] xyCoords = { 0, 0, 500, 0 };
 
     public BOMSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage,
                     ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper)
@@ -38,8 +37,8 @@ namespace sxui_e2e.Steps
       _projectHelper = projectHelper;
       _pricingHelper = pricingHelper;
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
-      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMResults.json"))[0];
-      _bOMCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMCreation.json"));
+      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"))[0];
+      _bOMCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"));
       _bOMFieldsAccubidClassic = _bOMCreationDataAll[0];
       _bOMFieldsAutobid = _bOMCreationDataAll[1];
       _bomdetailPage = bomdetailPage;
@@ -50,7 +49,7 @@ namespace sxui_e2e.Steps
 
     [Then(@"the BOM is created")]
     public void ThenTheBOMIsCreated()
-    {     
+    {
       Assert.Equal(_bOMResults.ExpectedNumberOfItems, _bomdetailPage.ReturnItemCount());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnBOMName());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnProjectName());

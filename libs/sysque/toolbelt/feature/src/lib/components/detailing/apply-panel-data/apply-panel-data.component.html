@@ -4,13 +4,13 @@
    <div class="content">
 
       <dx-select-box class="chevrondownmed1" [items]="project$ |async" displayExpr="project" valueExpr="project"
-         (onValueChanged)="onProjectValueChanged($event)" placeholder="Please select...">
+         (onValueChanged)="onProjectValueChanged($event)" placeholder="Project Name">
          <div *dxTemplate="let data of 'dropDownButton'">
             <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
          </div>
       </dx-select-box>
       <dx-select-box class="chevrondownmed1" [items]="panel$|async" displayExpr="panel" valueExpr="panel"
-         (onValueChanged)="onPanelValueChanged($event)" placeholder="Please select...">
+         (onValueChanged)="onPanelValueChanged($event)" placeholder="Panel Name">
          <div *dxTemplate="let data of 'dropDownButton'">
             <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
          </div>
@@ -22,14 +22,14 @@
             <div class="header-container">
                <div class="header-text">Circuit Names</div>
             </div>
-            <dx-scroll-view style="height: 80px ; ">
+            <dx-scroll-view style="height: 147px ; ">
                <div class="items-parent">
 
                   <div class="items" *ngFor="let item of circuit$ |async">
 
                      <div class="checkbox-checkbox">
 
-                        <input type="checkbox" [checked]="item.isChecked" class="checkbox-icon" alt
+                        <input type="checkbox" [checked]="item.isChecked" class="checkbox-icon" alt="checkbox icon"
                            src="assets/img/checkbox.png">
 
                         <div class="text-wrapper2">
@@ -56,7 +56,7 @@
       </div>
    </div>
 
-   <span class="btnbutton-grid" style="background: rgba(243, 243, 243, 0.5);">
+   <span class="btnbutton-grid">
       <dx-button class="apply-button btnbutton-button btnmin-width" text="Apply"
          (onClick)="saveData()"></dx-button>
    </span>
