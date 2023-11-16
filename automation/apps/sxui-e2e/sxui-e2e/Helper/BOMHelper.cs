@@ -43,8 +43,6 @@ namespace sxui_e2e.Helper
       _spinner.WaitForTinyBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      // _waitHelper.PowerNap("large");
-      // _waitHelper.WaitUntilTextIsPresentInElementLocated(_bOMDetailPage._byItemsSelected, "0 items selected");
     }
 
     public void CreateBOMAndInitiatePricing()
