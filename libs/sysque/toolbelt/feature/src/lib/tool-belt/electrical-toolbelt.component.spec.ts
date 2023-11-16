@@ -62,9 +62,14 @@ describe('ElectricalToolbelComponent', () => {
 
   it('should emit ShiftAction', () => {
     const shiftAction: ShiftAction = { toLeftEnd: false, toLeft: true, toRight: false, toRightEnd: false };
-
     component.emitShiftValue(shiftAction);
     expect(component.shiftAction).toBe(shiftAction);
+  });
+
+  it('should disable the toolbelt button by the existance of the selection', () => {
+    const spy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(true);
+    component.showSysquePopup({ itemData: { itemName: 'Test Item' } });
+    expect(component.isDisabled).toBe(false);
   });
 
   it('should not dispatch the ShowSysquePopupAction when dialog is null', () => {
