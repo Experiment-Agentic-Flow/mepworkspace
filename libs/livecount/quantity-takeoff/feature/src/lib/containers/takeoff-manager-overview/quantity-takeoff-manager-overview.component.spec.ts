@@ -1,26 +1,26 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
-import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ManageViewComponent } from '@hcworkspace/livecount/mep-grid-views/feature';
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { EMPTY, of } from 'rxjs';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ManageViewComponent } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
+import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
+import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
   let fixture: ComponentFixture<TakeoffManagerOverviewComponent>;
   let takeoffItemGridStub: any;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const newItem = {
       id: '1',
       itemDescription: 'desc',
@@ -59,7 +59,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         TakeoffManagerOverviewComponent,
@@ -77,7 +77,7 @@ describe('TakeoffManagerOverviewComponent', () => {
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);

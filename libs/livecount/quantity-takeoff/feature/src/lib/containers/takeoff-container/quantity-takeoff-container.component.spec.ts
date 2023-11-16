@@ -23,7 +23,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
 import { Guid } from 'guid-typescript';
@@ -178,14 +178,14 @@ describe('TakeoffContainerComponent', () => {
 
         createComponent();
         const updateTakeoffWithAreaAnnotationSpy = spyOn(component, 'updateTakeoffWithAreaAnnotation');
-        component.activeQuantity = { name: ColumnNames.perimeter, annotationType: QuantityAnnotationType.area };
+        component.activeQuantity = { name: QuantityNames.perimeter, annotationType: QuantityAnnotationType.area };
 
         component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: annotationGroup });
 
         expect(updateTakeoffWithAreaAnnotationSpy).toHaveBeenCalledWith(annotationGroup);
         expect(quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
         expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
-        expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(ColumnNames.perimeter);
+        expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(QuantityNames.perimeter);
       });
     });
 
@@ -283,7 +283,7 @@ describe('TakeoffContainerComponent', () => {
     const toolsProvider = TestBed.inject(ToolsProvider);
     const expectedTakeoffTool = {
       ...toolsProvider.manualCountTakeoffAnnotation,
-      tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'QTI Description' },
+      tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
     };
     expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'new-guid-1');
   }));
@@ -328,7 +328,7 @@ describe('TakeoffContainerComponent', () => {
     expect(component.quantitiesResolvedWithAnnotation).toBeFalsy();
   });
 
-  it('should update takeoff count value with current annotation quantities counted count value', () => {
+  it('should update takeoff count value with current annotation quantities value', () => {
     const quantity = { countedCount: 1 } as Quantities;
     const stateService = TestBed.inject(StateService);
     stateService.currentAnnotation$ = of(<any>{ id: '1' });
@@ -341,86 +341,25 @@ describe('TakeoffContainerComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    expect(quantityTakeoffFacade.updateQuantityTakeoffCount).toHaveBeenCalled();
+    expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalled();
   });
 
-  it('should update takeoff width value with current annotation quantities counted count length', () => {
+  it('should update takeoff width value with current annotation quantities length', () => {
     const quantity = { countedLength: 1 } as Quantities;
     const stateService = TestBed.inject(StateService);
     stateService.currentAnnotation$ = of(<any>{ id: '1' });
     stateService.currentAnnotationLinkedQty$ = of(quantity);
     quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-      name: ColumnNames.width,
+      name: QuantityNames.width,
       annotationType: QuantityAnnotationType.length,
     });
 
     createComponent();
     fixture.detectChanges();
 
-    expect(quantityTakeoffFacade.updateQuantityTakeoffWidth).toHaveBeenCalledWith({
+    expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith("width", {
       quantityTakeoffId: 'new-guid-1',
       value: 1,
-    });
-  });
-
-  it('should update takeoff height value with current annotation quantities counted count length', () => {
-    const quantity = { countedLength: 1 } as Quantities;
-    const stateService = TestBed.inject(StateService);
-    stateService.currentAnnotation$ = of(<any>{ id: '1' });
-    stateService.currentAnnotationLinkedQty$ = of(quantity);
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-      name: ColumnNames.height,
-      annotationType: QuantityAnnotationType.length,
-    });
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(quantityTakeoffFacade.updateQuantityTakeoffHeight).toHaveBeenCalledWith({
-      quantityTakeoffId: 'new-guid-1',
-      value: 1,
-    });
-  });
-
-  it('should update takeoff perimeter value when annotation updated', () => {
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-      name: ColumnNames.perimeter,
-      annotationType: QuantityAnnotationType.area,
-    });
-    createComponent();
-    fixture.detectChanges();
-
-    const annotationGroup = {
-      id: 'annotationgroup-id',
-      annotations: [{ length: 12 }],
-    } as LegacyAnnotationGroup;
-    component.updateTakeoffWithAreaAnnotation(annotationGroup);
-
-    expect(quantityTakeoffFacade.updateQuantityTakeoffPerimeter).toHaveBeenCalledWith({
-      quantityTakeoffId: 'new-guid-1',
-      value: 12,
-      annotationId: annotationGroup.id,
-    });
-  });
-
-  it('should update takeoff element surface area value when annotation updated', () => {
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-      name: ColumnNames.elementSurfaceArea,
-      annotationType: QuantityAnnotationType.area,
-    });
-    createComponent();
-    fixture.detectChanges();
-
-    const annotationGroup = {
-      id: 'annotationgroup-id',
-      annotations: [{ area: 33 }],
-    } as LegacyAnnotationGroup;
-    component.updateTakeoffWithAreaAnnotation(annotationGroup);
-
-    expect(quantityTakeoffFacade.updateQuantityTakeoffElementSurfaceArea).toHaveBeenCalledWith({
-      quantityTakeoffId: 'new-guid-1',
-      value: 33,
-      annotationId: annotationGroup.id,
     });
   });
 

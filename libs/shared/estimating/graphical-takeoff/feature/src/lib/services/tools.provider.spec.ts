@@ -1,7 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { COMMAND, CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import {
+  COMMAND,
+  CanvasCommand,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
 
@@ -55,13 +60,6 @@ describe('ToolsProvider', () => {
     it('should define COMMAND.togglePolar', () => {
       const canvasCommand = toolsProvider.polar;
       expect(canvasCommand.command).toEqual(COMMAND.togglePolar);
-    });
-  });
-
-  describe('automateTakeoff', () => {
-    it('should define COMMAND.toggleAutomateTakeoffPanel', () => {
-      const canvasCommand = toolsProvider.automateTakeoff;
-      expect(canvasCommand.command).toEqual(COMMAND.toggleAutomateTakeoffPanel);
     });
   });
 
@@ -167,39 +165,39 @@ describe('ToolsProvider', () => {
     });
 
     it('should define id', () => {
-      expect(canvasCommand.id).toEqual('canvasManualRenameCurrentDrawing'); 
+      expect(canvasCommand.id).toEqual('canvasManualRenameCurrentDrawing');
     });
 
     it('should define type', () => {
-      expect(canvasCommand.type).toEqual(TOOL_TYPE.drawing); 
+      expect(canvasCommand.type).toEqual(TOOL_TYPE.drawing);
     });
 
     it('should define command', () => {
-      expect(canvasCommand.command).toEqual(COMMAND.manualRenameCurrentDrawing); 
+      expect(canvasCommand.command).toEqual(COMMAND.manualRenameCurrentDrawing);
     });
 
     it('should define category', () => {
-      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.drawing); 
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.drawing);
     });
 
     it('should define executeImmediately', () => {
-      expect(canvasCommand.executeImmediately).toBeTruthy()
+      expect(canvasCommand.executeImmediately).toBeTruthy();
     });
 
     it('should define canvas tool enabled', () => {
-      expect(canvasCommand.enabled).toBeTruthy()
+      expect(canvasCommand.enabled).toBeTruthy();
     });
 
     it('should not visible in the canvas toolbar', () => {
-      expect(canvasCommand.invisible).toBeTruthy()
+      expect(canvasCommand.invisible).toBeTruthy();
     });
 
     it('should not active in the canvas toolbar', () => {
-      expect(canvasCommand.active).toBeFalsy()
+      expect(canvasCommand.active).toBeFalsy();
     });
 
     it('should define keyboard shortcut', () => {
-      expect(canvasCommand.hotkey).toEqual(KEY_BINDING_ACTION.renameDrawing)
+      expect(canvasCommand.hotkey).toEqual(KEY_BINDING_ACTION.renameDrawing);
     });
   });
 

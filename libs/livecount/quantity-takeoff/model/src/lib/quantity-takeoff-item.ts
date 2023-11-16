@@ -1,4 +1,4 @@
-import { QuantityValue } from "./quantity-value";
+import { QuantityValue } from './quantity-value';
 
 export interface QuantityTakeoffItem {
     id: string;
@@ -10,9 +10,34 @@ export interface QuantityTakeoffItem {
     origin:string; // Manual or 3D Model
     estimateId: string;
     count?: QuantityValue;
-    width?: QuantityValue;
-    height?: QuantityValue;
-    perimeter?: QuantityValue;
-    elementSurfaceArea?: QuantityValue;
-  }
-  
+  length?: QuantityValue;
+  width?: QuantityValue;
+  height?: QuantityValue;
+  netVolume?: QuantityValue;
+  grossVolume?: QuantityValue;
+  bottomSurfaceArea?: QuantityValue;
+  topSurfaceArea?: QuantityValue;
+  endsSurfaceArea?: QuantityValue;
+  netReferenceSideSurfaceArea?: QuantityValue;
+  netOppositeReferenceSideSurfaceArea?: QuantityValue;
+  referenceSideOpeningSurfaceArea?: QuantityValue;
+  oppositeReferenceSideOpeningSurfaceArea?: QuantityValue;
+  perimeter?: QuantityValue;
+  edgePerimeter?: QuantityValue;
+  netBottomSurfaceArea?: QuantityValue;
+  netTopSurfaceArea?: QuantityValue;
+  edgeSurfaceArea?: QuantityValue;
+  holeCount?: QuantityValue;
+  holePerimeter?: QuantityValue;
+  holeSurfaceArea?: QuantityValue;
+  referenceSideSurfaceArea?: QuantityValue;
+  oppositeReferenceSideSurfaceArea?: QuantityValue;
+  verticalSurfaceArea?: QuantityValue;
+  elementSurfaceArea?: QuantityValue;
+  surfaceArea?: QuantityValue;
+  floorSurfaceArea?: QuantityValue;
+  treadSurfaceArea?: QuantityValue;
+  sideSurfaceArea?: QuantityValue;
+  verticalMullions?: QuantityValue;
+  horizontalMullions?: QuantityValue;
+}
