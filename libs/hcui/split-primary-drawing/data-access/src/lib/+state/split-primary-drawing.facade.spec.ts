@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
-import * as primaryDrawingActions from './primary-drawing.actions';
-import { PrimaryDrawingFacade } from './primary-drawing.facade';
-import { PrimaryDrawingPartialState, initialState } from './primary-drawing.reducer';
-import { primaryDrawingQuery } from './primary-drawing.selector';
+import * as primaryDrawingActions from './split-primary-drawing.actions';
+import { PrimaryDrawingFacade } from './split-primary-drawing.facade';
+import { PrimaryDrawingPartialState, initialState } from './split-primary-drawing.reducer';
+import { primaryDrawingQuery } from './split-primary-drawing.selector';
 
 describe('PrimaryDrawingFacade', () => {
   let facade: PrimaryDrawingFacade;
@@ -28,18 +28,18 @@ describe('PrimaryDrawingFacade', () => {
     facade = TestBed.inject(PrimaryDrawingFacade);
     const spy = spyOn(store, 'dispatch');
 
-    facade.primaryDrawingDetached();
+    facade.splitPrimaryDrawing();
 
-    expect(spy).toHaveBeenCalledWith(primaryDrawingActions.primaryDrawingDetached());
+    expect(spy).toHaveBeenCalledWith(primaryDrawingActions.splitPrimaryDrawing());
   });
 
   it('should dispatch primaryDrawingCombined action', () => {
     facade = TestBed.inject(PrimaryDrawingFacade);
     const spy = spyOn(store, 'dispatch');
 
-    facade.primaryDrawingCombined();
+    facade.combinePrimaryDrawing();
 
-    expect(spy).toHaveBeenCalledWith(primaryDrawingActions.primaryDrawingCombined());
+    expect(spy).toHaveBeenCalledWith(primaryDrawingActions.combinePrimaryDrawing());
   });
 
   it('should select isPrimaryDrawingDetached$', () => {
