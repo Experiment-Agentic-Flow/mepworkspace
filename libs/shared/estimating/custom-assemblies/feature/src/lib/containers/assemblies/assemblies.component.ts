@@ -23,7 +23,7 @@ import { featureScopeFactory } from '../../transloco.scope';
     FolderTreeComponent,
     AssembliesGridComponent,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
-    AngularSplitModule,
+    AngularSplitModule
   ],
   providers: [
     {
