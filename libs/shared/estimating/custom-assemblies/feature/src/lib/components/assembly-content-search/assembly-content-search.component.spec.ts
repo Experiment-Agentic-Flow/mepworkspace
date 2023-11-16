@@ -1,14 +1,12 @@
 /* tslint:disable:no-unused-variable */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { ContentSearchComponent, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
@@ -30,11 +28,24 @@ describe('AssemblyContentSearchComponent', () => {
   };
 
   beforeEach(async () => {
+    const translocoServiceStub: TranslocoService = {
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    } as TranslocoService;
+
     await TestBed.configureTestingModule({
       imports: [ 
         AssemblyContentSearchComponent,
-        MockModule(SharedContentUnifiedSearchFeatureModule),
-        DxToolbarModule,
         AngularSvgIconModule.forRoot(),
         HttpClientTestingModule,
         TranslocoTestingModule],
@@ -44,13 +55,13 @@ describe('AssemblyContentSearchComponent', () => {
           useFactory: () => stateServiceStub,
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
       ],
     }).compileComponents();
 
     TestBed.overrideComponent(AssemblyContentSearchComponent, {
       set: {
-        imports: [],
+        imports: [TranslocoTestingModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });
@@ -74,11 +85,7 @@ describe('AssemblyContentSearchComponent', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     fixture.detectChanges();
 
-    const contentSearchComponent = fixture.debugElement
-      .query(By.directive(ContentSearchComponent))
-      .injector.get(ContentSearchComponent);
-
-    expect(contentSearchComponent.options.providers).toEqual(<any>[
+    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(<any>[
       { providerKey: 'first' },
       { providerKey: 'second' },
     ]);
