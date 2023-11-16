@@ -667,15 +667,9 @@ describe('MEPGridComponent', () => {
       cellElement.querySelector = () => { return undefined; };
       
       spyOn(cellElement, 'setAttribute');
-      component.setCellElementDisabled(cellElement, false);
-      expect(cellElement.setAttribute).not.toHaveBeenCalled();
-
       cellElement.querySelector = () => { return textElement; };
       
-      component.setCellElementDisabled(cellElement, false);
-      expect(cellElement.setAttribute).toHaveBeenCalled();
-
-      component.setCellElementDisabled(cellElement, true);
+      component.setCellElementDisabled(cellElement);
       expect(cellElement.setAttribute).toHaveBeenCalled();
 
     });    
@@ -752,11 +746,8 @@ describe('MEPGridComponent', () => {
       const component = fixture.componentInstance;
 
       const epEvent = { parentType: 'data', editorElement: {style: {} }, editorOptions: { disabled: false} } as EditorPreparingEvent;
-      component.setEditorEventDisabled(epEvent, true);
+      component.setEditorEventDisabled(epEvent);
       expect(epEvent.editorOptions.disabled).toBe(true);
-
-      component.setEditorEventDisabled(epEvent, false);
-      expect(epEvent.editorOptions.disabled).toBe(false);
     });    
   });
 
