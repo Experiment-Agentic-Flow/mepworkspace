@@ -28,11 +28,11 @@ import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
-  Paginated,
   PhaseTypeEnum,
   Pricing,
   ProgressStatusEnum,
-  ResolutionEnum
+  ResolutionEnum,
+  Paginated
 } from '@hcworkspace/sxui/orders/model';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { StateService } from '../../application-services/state.service';

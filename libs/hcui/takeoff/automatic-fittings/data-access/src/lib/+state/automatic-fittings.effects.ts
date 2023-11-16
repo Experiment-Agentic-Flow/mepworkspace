@@ -238,11 +238,16 @@ export class AutomaticFittingsEffects {
           action.lineSegments.firstLine,
           action.lineSegments.secondLine
         );
+
+        if (bendAngle === 0) {
+          return AutomaticFittingsActions.skipZeroDegreesBendSolution();
+        }
+
         const partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(
-          bendAngle,
-          action.groupInformation.id,
-          action.connectorId
-        );
+            bendAngle,
+            action.groupInformation.id,
+            action.connectorId
+          );
 
         return AutomaticFittingsActions.generateCustomSolutionSuccess({
           partialLineItemFittingSolution: partialLineItemFittingSolution,

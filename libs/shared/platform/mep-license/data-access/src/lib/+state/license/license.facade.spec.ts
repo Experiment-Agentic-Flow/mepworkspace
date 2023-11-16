@@ -299,6 +299,21 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
+  it('featureTruEstCXSupplierPricingNAMech$ should return whether the current user has the TruEst_CX_Supplier_Pricing_NAMech feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.getFlagsData) {
+        return of(<FeatureToggleData>{ TruEst_CX_Supplier_Pricing_NAMech: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureTruEstCXSupplierPricingNAMech$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
   it('featureAutomaticFittings$ should return whether the current user has the TruEst_AutomaticFittings feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {

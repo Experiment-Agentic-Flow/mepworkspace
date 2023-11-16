@@ -1,5 +1,5 @@
-import { BomLineResponse, BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { BomLineResponse, BomModel, ErpProjectResponse, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   initialState as sharedProjectsInitialState,
   ProjectsState,

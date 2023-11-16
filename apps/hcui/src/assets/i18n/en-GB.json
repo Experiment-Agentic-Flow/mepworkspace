@@ -615,7 +615,8 @@
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Custom Assembly",
     "AssemblyLibrary": "Assembly Library",
-    "UPCCODE": "Supplier Priced"
+    "UPCCODE": "Supplier Priced",
+    "EstimateAssembly": "Estimate Assembly"
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -669,7 +670,6 @@
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
       "autoCount": "Auto Count",
-      "automateTakeoff": "Automate Takeoff",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
@@ -716,7 +716,7 @@
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
     },
-    "assemblyLibraryUnavailable":"Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"
+    "assemblyLibraryUnavailable": "Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
