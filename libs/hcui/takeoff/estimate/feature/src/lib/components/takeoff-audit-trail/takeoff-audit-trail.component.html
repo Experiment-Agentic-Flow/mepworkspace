@@ -47,6 +47,7 @@
   ></mep-takeoff-audit-trail-attachments>
 
   <mep-edit-assembly-panel
-  [editItem]="editItem"
+    *ngIf="isEditTakeoffPanelOpen"
+    [editItem]="editItem"
   ></mep-edit-assembly-panel>
 </div>
