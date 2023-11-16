@@ -424,7 +424,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('Count Annotation Drawn', () => {
-      it('should set annotation quantities if there exists or are set to undefined', () => {
+      it('should set annotation quantities if there exists or are set to null', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
@@ -438,9 +438,9 @@ describe('GraphicalTakeoffComponent', () => {
         quantitySubject.next({ countedCount: 1 });
         quantitySubject.next({});
         expect(updateCountSpy).toHaveBeenCalledTimes(3);
-        expect(updateCountSpy).toHaveBeenCalledWith(undefined);
+        expect(updateCountSpy).toHaveBeenCalledWith(null);
         expect(updateCountSpy).toHaveBeenCalledWith(1);
-        expect(updateCountSpy).toHaveBeenCalledWith(undefined);
+        expect(updateCountSpy).toHaveBeenCalledWith(null);
       });
 
       it('should update the takeoff count when a count annotation is drawn', () => {
@@ -479,7 +479,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('Length Annotation Drawn', () => {
-      it('should set annotation length quantities if there exists or are set to undefined', () => {
+      it('should set annotation length quantities if there exists or are set to null', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
 
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
@@ -494,9 +494,9 @@ describe('GraphicalTakeoffComponent', () => {
         quantitySubject.next({ countedLength: 1 });
         quantitySubject.next({});
         expect(updateLengthSpy).toHaveBeenCalledTimes(3);
-        expect(updateLengthSpy).toHaveBeenCalledWith(undefined);
+        expect(updateLengthSpy).toHaveBeenCalledWith(null);
         expect(updateLengthSpy).toHaveBeenCalledWith(1);
-        expect(updateLengthSpy).toHaveBeenCalledWith(undefined);
+        expect(updateLengthSpy).toHaveBeenCalledWith(null);
 
       });
 
