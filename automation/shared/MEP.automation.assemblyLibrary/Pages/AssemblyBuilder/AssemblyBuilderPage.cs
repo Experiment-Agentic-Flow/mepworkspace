@@ -90,7 +90,7 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
       ClickSearchItem();
     }
 
-    public void SelectItemByDescription(string catalogNumber)
+    public void SelectItemByCatalogNumber(string catalogNumber)
     {
       ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
     }
