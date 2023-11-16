@@ -1599,7 +1599,6 @@ describe('ManageEstimateComponent', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        const resetWorkBreakdownsSpy = spyOn(stateServiceStub, 'resetUsedWorkBreakdowns');
         stateServiceStub.isCHLicense$ = of(false);
 
         component.statuses = [
@@ -1617,7 +1616,6 @@ describe('ManageEstimateComponent', () => {
 
         expect(component.isFormSubmitted).toBe(true);
         expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId);
-        expect(resetWorkBreakdownsSpy).toHaveBeenCalledTimes(1);
       });
     });
 

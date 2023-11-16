@@ -37,6 +37,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -49,7 +50,8 @@ export class OrchestrationEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade,
+    private licenseFacade: LicenseFacade,
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -278,6 +280,17 @@ export class OrchestrationEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  resetUsedWorkBreakdowns$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.duplicateEstimateSuccess),
+      withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
+      filter(([_, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
+      map(([, _]) => {
+        return WbsActions.resetUsedWorkBreakdowns();
+      })
+    )
   );
 
   navigateApiError(errorString: any) {
