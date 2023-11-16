@@ -8,7 +8,7 @@ import {
   ReplacePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse,
   UiStandard, CreatePressureClassResponse, ReplaceStandardResponse, CreateDimensionResponse, UpdateGaugeRequest
-} from './../../../../../standards/model/src/index';
+} from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { map, mergeMap, catchError } from 'rxjs/operators';
 

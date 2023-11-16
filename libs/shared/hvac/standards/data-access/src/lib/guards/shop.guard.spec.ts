@@ -1,5 +1,4 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 import { ShopGuard } from './shop.guard';
 import { HvacStandardsFacade } from '../+state/hvac-standards.facade';

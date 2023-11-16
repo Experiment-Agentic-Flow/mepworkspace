@@ -1,11 +1,10 @@
 import { TestBed, inject } from '@angular/core/testing';
-
-import { ProjectsFacade } from './../../../../../../platform/projects/data-access/src/index';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { hot } from 'jasmine-marbles';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { ProjectIdGuard } from './project-id.guard';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { hot } from 'jasmine-marbles';
 
 describe('ProjectIdGuard', () => {
   let subject: ProjectIdGuard;

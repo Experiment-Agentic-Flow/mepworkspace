@@ -5,6 +5,17 @@ import { ShopDcsService } from '../services/shop-dcs.service';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacStandardsEffects } from './hvac-standards.effects';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { HvacStandardsConfig } from '../config/hvac-standards.config';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Component } from '@angular/core';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Guid } from 'guid-typescript';
+import { HvacStandardsFacade } from './hvac-standards.facade';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   CreateDimensionRequest,
   CreatePressureClassRequest,
@@ -24,18 +35,7 @@ import {
   ProjectStandardResponse,
   UpdateGaugeRequest,
   CreateShopResponse,
-} from './../../../../model/src/index';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
-import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { Router, Routes } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Component } from '@angular/core';
-import { MepToastService } from './../../../../../../user-interface/mep-toast/src/index'
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Guid } from 'guid-typescript';
-import { HvacStandardsFacade } from './hvac-standards.facade';
+} from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -652,7 +652,7 @@ describe('HvacStandardsEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy =jest. spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId: 'shopId', projectId: null } }) });
 
