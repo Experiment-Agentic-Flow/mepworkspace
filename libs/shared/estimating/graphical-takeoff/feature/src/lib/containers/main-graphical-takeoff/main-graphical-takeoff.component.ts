@@ -39,7 +39,6 @@ import {
 import {
   MatchSelection,
   PatternSearchArea,
-  QuickcountResultItem,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
@@ -77,13 +76,13 @@ import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -144,7 +143,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showFiltersPanel = false;
   showDrawingsPanel = false;
   isAutoCountPanelOpen = false;
-  isAutomateTakeoffPanelOpen = false;
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
@@ -1212,9 +1210,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
-      case CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback:
-        this.toggleAutomateTakeoffPanel();
-        break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
         break;
@@ -1491,10 +1486,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
-  onAutomateTakeoffPanelCancelled(): void {
-    this.isAutomateTakeoffPanelOpen = false;
-  }
-
   onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
     this.isDrawingComparePanelOpen = false;
     if (!toolbarClicked) {
@@ -1537,10 +1528,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
-  }
-
-  private toggleAutomateTakeoffPanel() {
-    this.isAutomateTakeoffPanelOpen = !this.isAutomateTakeoffPanelOpen;
   }
 
   private toggleDebugToolsPanel() {
@@ -1787,12 +1774,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawSearchResults, e);
-    this.processCommand(command);
-  }
-
-  /* istanbul ignore next */
-  onDrawQuickCountResults(e: { items: QuickcountResultItem[]; imageHeight: number }): void {
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawQuickCountResults, e);
     this.processCommand(command);
   }
 

@@ -5,8 +5,7 @@ import { ManageProcurementProjectComponent } from './manage-procurement-project.
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpProjectResponse, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { EMPTY, of } from 'rxjs';
 import { Directive, EventEmitter, Input } from '@angular/core';
