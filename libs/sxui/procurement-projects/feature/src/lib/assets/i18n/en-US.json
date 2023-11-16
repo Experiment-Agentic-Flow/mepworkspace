@@ -140,7 +140,9 @@
       },
       "grouping": {
         "noSupplier": "No supplier"
-      }
+      },
+      "selectedItem": "item selected",
+      "selectedItems": "items selected"
     }
   },
   "projects": "Projects",
@@ -171,6 +173,7 @@
   },
   "myQuotesAndOrders": "My Quotes & Orders",
   "myBoms": "My BOMs",
+  "search": "Search",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
