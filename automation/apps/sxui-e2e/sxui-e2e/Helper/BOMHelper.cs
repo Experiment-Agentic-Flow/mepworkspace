@@ -18,8 +18,7 @@ namespace sxui_e2e.Helper
     private ProjectDetailPage _projectDetailPage;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
-    private WaitHelper _waitHelper;
-    public BOMHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext, Spinners spinner, WaitHelper waitHelper)
+    public BOMHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext, Spinners spinner)
     {
       _bOMDetailPage = bOMDetailPage;
       _bOMListPage = bOMListPage;
@@ -27,7 +26,6 @@ namespace sxui_e2e.Helper
       _spinner = spinner;
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
       _scenarioContext = scenarioContext;
-      _waitHelper = waitHelper;
     }
 
     public void CreateBOM(BOMCreation bOMFields)
