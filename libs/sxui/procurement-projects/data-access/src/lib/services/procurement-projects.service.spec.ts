@@ -2,13 +2,23 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProcurementProjectsService } from '../services/procurement-projects.service';
+import { SxuiProcurementProjectsDataAccessModule } from "@hcworkspace/sxui/procurement-projects/data-access";
+import { MockModule } from "ng-mocks";
 
 describe('ProcurementProjectsService', () => {
   beforeEach(() => {
     const config: ProjectsConfig = <any>{};
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [
+        HttpClientTestingModule,
+        MockModule(
+          SxuiProcurementProjectsDataAccessModule.forRoot(
+            { contentProcurementManagerURI: '' },
+            { jobContentURI: '', modelItemURI: '' }
+          )
+        )
+      ],
       providers: [ProcurementProjectsService, { provide: ProjectsConfig, useFactory: () => config }],
     });
   });
