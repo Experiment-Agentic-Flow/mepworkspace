@@ -1,0 +1,52 @@
+import { Injectable } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { filter, map, tap } from 'rxjs/operators';
+import * as AnnotationActions from './annotations.actions';
+import * as AnnotationBroadcastedActions from './annotations-broadcasted.actions';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+
+@Injectable()
+export class AnnotationsBroadcastEffects {
+  constructor(
+    private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
+    private store: Store<any>,
+    private translocoService: TranslocoService,
+    private toastService: MepToastService,
+    private broadcastService: BroadcastService
+  ) {}
+
+  onMessage$ = createEffect(() =>
+    this.broadcastService.onMessage$.pipe(
+      filter(({ type }) => type === AnnotationActions.deleteTakeoffSuccess.type),
+      map((action) => ({
+        ...action,
+        type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
+      }))
+    )
+  );
+
+  deleteTakeoffSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationActions.deleteTakeoffSuccess, AnnotationActions.unlinkAnnotationSuccess),
+        tap((action) => this.broadcastService.publish(action))
+      ),
+    { dispatch: false }
+  );
+
+  broadcastedDeleteTakeoffSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess),
+        tap(() => {
+          this.toastService.success(
+            this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric') //TODO: change the string
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+}

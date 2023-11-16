@@ -65,6 +65,7 @@ import {
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
 } from './annotations.actions';
+import { AnnotationBroadcastedActionsUnion, broadcastedDeleteTakeoffSuccess } from './annotations-broadcasted.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -145,7 +146,7 @@ export interface AnnotationsPartialState {
 
 export function annotationsReducer(
   state: AnnotationsState = initialState,
-  action: AnnotationActionsUnion
+  action: AnnotationActionsUnion | AnnotationBroadcastedActionsUnion
 ): AnnotationsState {
   switch (action.type) {
     case setCurrentAnnotationGroup.type: {
@@ -814,7 +815,8 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteTakeoffSuccess.type: {
+    case deleteTakeoffSuccess.type:
+    case broadcastedDeleteTakeoffSuccess.type: {
       const annotationGroups = state.annotationGroups.filter((group) => {
         if (group.id === action.deletedAnnotationGroupId) {
           return false;
@@ -842,7 +844,6 @@ export function annotationsReducer(
         return true;
       });
 
-
       const annotationsDeleted = buildAnnotationsDeleted(drawingId, listWithDeletedGroupRemoved);
 
       state = {
@@ -852,8 +853,8 @@ export function annotationsReducer(
         annotationsDeleted,
       };
       break;
+    }
   }
-}
   return state;
 }
 
