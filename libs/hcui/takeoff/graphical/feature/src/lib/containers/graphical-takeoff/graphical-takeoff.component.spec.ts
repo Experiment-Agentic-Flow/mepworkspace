@@ -424,7 +424,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('Count Annotation Drawn', () => {
-      it('should ignore annotation quantities until a positive value is receieved', () => {
+      it('should set annotation quantities if there exists or are set to undefined', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
@@ -434,10 +434,13 @@ describe('GraphicalTakeoffComponent', () => {
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
-        quantitySubject.next({ countedCount: 0 });
-        quantitySubject.next({ countedCount: 1 });
 
-        expect(updateCountSpy).toHaveBeenCalledOnceWith(1);
+        quantitySubject.next({ countedCount: 1 });
+        quantitySubject.next({});
+        expect(updateCountSpy).toHaveBeenCalledTimes(3);
+        expect(updateCountSpy).toHaveBeenCalledWith(undefined);
+        expect(updateCountSpy).toHaveBeenCalledWith(1);
+        expect(updateCountSpy).toHaveBeenCalledWith(undefined);
       });
 
       it('should update the takeoff count when a count annotation is drawn', () => {
@@ -476,7 +479,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('Length Annotation Drawn', () => {
-      it('should ignore annotation length quantities until a positive value is receieved', () => {
+      it('should set annotation length quantities if there exists or are set to undefined', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
 
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
@@ -488,10 +491,13 @@ describe('GraphicalTakeoffComponent', () => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
 
-        quantitySubject.next({ countedLength: 0 });
         quantitySubject.next({ countedLength: 1 });
+        quantitySubject.next({});
+        expect(updateLengthSpy).toHaveBeenCalledTimes(3);
+        expect(updateLengthSpy).toHaveBeenCalledWith(undefined);
+        expect(updateLengthSpy).toHaveBeenCalledWith(1);
+        expect(updateLengthSpy).toHaveBeenCalledWith(undefined);
 
-        expect(updateLengthSpy).toHaveBeenCalledOnceWith(1);
       });
 
       it('should update the takeoff length when a length annotation is drawn', () => {
