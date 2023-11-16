@@ -1,6 +1,6 @@
 import { enableProdMode, importProvidersFrom } from '@angular/core';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { routes } from './app/routes';
 import { AppComponent } from './app/app.component';
@@ -71,6 +71,8 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
+      AssembliesGuard,
+      DatePipe,
       importProvidersFrom(BrowserModule, CommonModule, RouterModule.forRoot(routes, {}), StoreModule.forRoot(reducers, {
           metaReducers,
           runtimeChecks: {
@@ -90,7 +92,6 @@ bootstrapApplication(AppComponent, {
       BrowserModule,
       HttpClientModule,
       CommonModule,
-      AssembliesGuard,
       EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
       SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
       !environment.production ? StoreDevtoolsModule.instrument() : [],
