@@ -33,9 +33,9 @@
   Scenario: Takeoff Trade Service items and apply Group By Supplier in a Fullscreen Estimate
 
 	Given the estimator for <regionIndustry> has logged in
-  And the estimator navigate to summary page after takeoff custom items in Fullscreen Estimate
-  #And the estimator navigate to summary page after takeoff multiple Trade Service item in Fullscreen Takeoff
-	When the estimator group by Supplier
+  And the estimator navigate to summary page after takeoff multiple Trade Service item in Fullscreen Takeoff
+  And enter supplier name in all items
+  When the estimator group by Supplier
   Then the summary grid grouping is displayed with Supplier
 
 	Examples:
@@ -46,8 +46,9 @@
 
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff multiple Trade Service item in Graphical Takeoff
+  And enter supplier name in all items
 	When the estimator group by Supplier
-  Then the summary grid grouping is displayed with Supplier
+  Then the summary grid grouping is displayed with Supplier for graphical
 
 	Examples:
 		| regionIndustry |
@@ -68,8 +69,9 @@
 
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff
+  And enter supplier name in all items
 	When the estimator group by Supplier
-  Then the summary grid is displayed with no grouping header for Assembly
+  Then the summary grid is displayed with Supplier for Assembly
 
   Examples:
   | regionIndustry |
