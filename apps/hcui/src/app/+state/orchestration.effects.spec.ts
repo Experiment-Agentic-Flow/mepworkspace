@@ -47,12 +47,7 @@ describe('Orchestration effects', () => {
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
-      get featureFlagData$() {
-        return EMPTY;
-      },
-      license$: EMPTY,
-      loaded$: EMPTY,
-      get featureAutomaticFittings$() {
+      get featureDuplicateEstimate$() {
         return EMPTY;
       },
     };
@@ -217,8 +212,6 @@ describe('Orchestration effects', () => {
     it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched and the drawingList feature flag is true', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
 
       actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
 
@@ -704,6 +697,23 @@ describe('Orchestration effects', () => {
           c: ItemManagerActions.clearSelectedFavorite(),
         })
       );
+    });
+
+
+    it('should dispatch resetUsedWorkBreakdowns action', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
+
+      const estimate = <any>{ id: '1234' };
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.duplicateEstimateSuccess({
+          estimate: estimate,
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.resetUsedWorkBreakdowns$).toBeObservable(hot('a', { a:  WbsActions.resetUsedWorkBreakdowns() }));
     });
 
 });
