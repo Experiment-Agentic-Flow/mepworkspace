@@ -16,7 +16,7 @@ export class QuantityTakeoffItemDetailsFacade {
   takeoffItemDescription$ = this.store.select(quantityTakeoffItemDetailQuery.getItemDescription);
   takeoffItemTypeUpdated$ = this.store.select(quantityTakeoffItemDetailQuery.getItemType);
 
-  constructor(private store: Store<any>, actions$: Actions) { }
+  constructor(private store: Store<any>, actions$: Actions) {}
 
   descriptionUpdated(value: string) {
     this.store.dispatch(quantityTakeoffItemDetailsAction.quantityTakeoffItemDescriptionUpdated({ value }));
@@ -25,8 +25,12 @@ export class QuantityTakeoffItemDetailsFacade {
   itemTypeUpdated(value: string) {
     this.store.dispatch(quantityTakeoffItemDetailsAction.quantityTakeoffItemTypeUpdated({ value }));
   }
-  
+
   clearItemDetails() {
     this.store.dispatch(quantityTakeoffItemDetailsAction.clearItemDetails());
+  }
+
+  referenceIdUpdate(referenceId: string,instanceId: string) {
+    this.store.dispatch(quantityTakeoffItemDetailsAction.quantityTakeoffItemFileIdsUpdate({ referenceId,instanceId }));
   }
 }

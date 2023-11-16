@@ -4,14 +4,22 @@ import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/mod
 
 export const getQuantityTakeoffState = createFeatureSelector<QuantityTakeoffState>(QUANTITY_TAKEOFF_FEATURE_KEY);
 
-export const getQuantityTakeoffIdState = createSelector(getQuantityTakeoffState, (state: QuantityTakeoffState) => state.id.value);
-export const getPanelState = createSelector(getQuantityTakeoffState,(state: QuantityTakeoffState)=> state.quantityTakeoffPanel.isQuantityTakeoffPanelOpen);
+export const getQuantityTakeoffIdState = createSelector(
+  getQuantityTakeoffState,
+  (state: QuantityTakeoffState) => state.id.value
+);
+export const getPanelState = createSelector(
+  getQuantityTakeoffState,
+  (state: QuantityTakeoffState) => state.quantityTakeoffPanel.isQuantityTakeoffPanelOpen
+);
 export const getQuantityTakeoff = createSelector(getQuantityTakeoffState, (state: QuantityTakeoffState) => {
   return {
     id: state.id.value,
     itemDescription: state.quantityTakeoffItemDetails.itemDescription,
     itemType: state.quantityTakeoffItemDetails.itemType,
+    referenceId: state.quantityTakeoffItemDetails.referenceId,
+    instanceId: state.quantityTakeoffItemDetails.instanceId,
     ...state.quantityTakeoffItemQuantities,
-    estimateId: undefined
+    estimateId: undefined,
   } as QuantityTakeoffItem;
 });
