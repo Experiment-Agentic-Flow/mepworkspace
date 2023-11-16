@@ -6,9 +6,10 @@ import {
   ErpProjectResponse,
   JobContentsSource,
   UpdateBomLineRequest,
-  BomLineInterface
+  BomLineInterface,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadProjectDistributors = createAction(
