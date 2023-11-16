@@ -1,5 +1,5 @@
-import { PrimaryDrawingState } from './primary-drawing.reducer';
-import { primaryDrawingQuery } from './primary-drawing.selector';
+import { PrimaryDrawingState } from './split-primary-drawing.reducer';
+import { primaryDrawingQuery } from './split-primary-drawing.selector';
 
 describe('PrimaryDrawing Selectors', () => {
   const initialState: PrimaryDrawingState = {

@@ -45,13 +45,13 @@ export class SplitPrimaryDrawingButtonComponent {
     const primaryDrawingWindow = window.open(url, '_blank');
     primaryDrawingWindow['stateOptions'] = { activeDrawingId: this.activeDrawingId, isPrimaryDrawingDetached: true };
 
-    this.primaryDrawingFacade.primaryDrawingDetached();
+    this.primaryDrawingFacade.splitPrimaryDrawing();
   }
 
   combinePrimaryDrawingWindow() {
     if (!this.isPrimaryDrawingDetached) {
       return;
     }
-    this.primaryDrawingFacade.primaryDrawingCombined();
+    this.primaryDrawingFacade.combinePrimaryDrawing();
   }
 }
