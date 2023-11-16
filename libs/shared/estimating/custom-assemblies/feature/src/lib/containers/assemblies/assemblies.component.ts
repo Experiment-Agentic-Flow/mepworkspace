@@ -39,7 +39,7 @@ export class AssembliesComponent {
         );
 
         this.rootFolders = rootFolders;
-
+        
         this.setSelectedIndustry(rootFolders, selectedRootFolderId, this.availableIndustries);
     });
 
@@ -66,6 +66,7 @@ export class AssembliesComponent {
       this.updateSelectedIndustry(defaultFolder.id);
       this.selectedIndustry = defaultFolder.folderName as DiscriminatorIndustry;  
     }
+    this.setRootFolderId(this.selectedIndustry);
   }
 
   private updateSelectedIndustry(selectedRootFolderId: string) {
