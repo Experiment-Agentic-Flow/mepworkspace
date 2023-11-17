@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -638,49 +638,49 @@ describe('PriceResultsComponent', () => {
       { isAlternate: false, id: '12345' },
       { isAlternate: true, id: '5678' },
     ].forEach((testData) => {
-    it('should set selected distributor price as accepted price and refresh the grid', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.sessionToken$ = of(<any>{});
+      it('should set selected distributor price as accepted price and refresh the grid', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.sessionToken$ = of(<any>{});
 
-      const dataSourceMock = {
-        reload: jasmine.createSpy('reload'),
-        on() {},
-      };
-      const pricingServiceStub = TestBed.inject(DistributorPricingService);
-      pricingServiceStub.getPricingResultsDataSource = (x) => {
-        return <any>dataSourceMock;
-      };
-      pricingServiceStub.acceptDistributorPrice = jasmine.createSpy('acceptDistributorPrice').and.callFake(() => {
-        return of(true);
-      });
+        const dataSourceMock = {
+          reload: jasmine.createSpy('reload'),
+          on() {},
+        };
+        const pricingServiceStub = TestBed.inject(DistributorPricingService);
+        pricingServiceStub.getPricingResultsDataSource = (x) => {
+          return <any>dataSourceMock;
+        };
+        pricingServiceStub.acceptDistributorPrice = jasmine.createSpy('acceptDistributorPrice').and.callFake(() => {
+          return of(true);
+        });
 
-      const testFixture = TestBed.createComponent(PricingResultsComponent);
-      const testComponent = testFixture.componentInstance;
-      testComponent.pricingRequestId$ = of('pricingRequest-id');
+        const testFixture = TestBed.createComponent(PricingResultsComponent);
+        const testComponent = testFixture.componentInstance;
+        testComponent.pricingRequestId$ = of('pricingRequest-id');
 
-      testFixture.detectChanges();
+        testFixture.detectChanges();
 
-      testComponent.onCellClicked({
-        rowType: 'data',
-        key: '12345',
-        column: { dataField: '6789' } as any,
-        data: {
-          distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }],
+        testComponent.onCellClicked({
+          rowType: 'data',
+          key: '12345',
+          column: { dataField: '6789' } as any,
+          data: {
+            distributors: [{ distributorId: '6789', isSelected: false, isPriceExists: true }],
+            isAlternate: testData.isAlternate,
+            parentId: '5678',
+          },
+        } as any);
+
+        const acceptDistributorPriceRequest = {
+          id: testData.id,
+          distributorId: '6789',
           isAlternate: testData.isAlternate,
-          parentId: '5678',
-        },
-      } as any);
+        } as AcceptDistributorPriceRequest;
 
-      const acceptDistributorPriceRequest = {
-        id: testData.id,
-        distributorId: '6789',
-        isAlternate: testData.isAlternate,
-      } as AcceptDistributorPriceRequest;
-
-      expect(pricingServiceStub.acceptDistributorPrice).toHaveBeenCalledWith(acceptDistributorPriceRequest);
-      expect(dataSourceMock.reload).toHaveBeenCalled();
+        expect(pricingServiceStub.acceptDistributorPrice).toHaveBeenCalledWith(acceptDistributorPriceRequest);
+        expect(dataSourceMock.reload).toHaveBeenCalled();
+      });
     });
-  });
 
     it('should NOT set selected distributor price if the grid is refreshing', () => {
       component.isGridRefreshing = true;
@@ -749,11 +749,11 @@ describe('PriceResultsComponent', () => {
             return of(true);
           });
 
-     const testFixture = TestBed.createComponent(PricingResultsComponent);
-      const testComponent = testFixture.componentInstance;
-      testComponent.pricingRequestId$ = of('pricingRequest-id');
+        const testFixture = TestBed.createComponent(PricingResultsComponent);
+        const testComponent = testFixture.componentInstance;
+        testComponent.pricingRequestId$ = of('pricingRequest-id');
 
-      testFixture.detectChanges();
+        testFixture.detectChanges();
 
         testComponent.onCellClicked({
           rowType: 'data',
@@ -1062,7 +1062,6 @@ describe('PriceResultsComponent', () => {
       expect(result.visible).toEqual(false);
     });
   });
-
 
   describe('groupItems', () => {
     it('should set configuration for "acceptedPriceTotal" and "budgetTotal" columns', () => {

@@ -56,7 +56,6 @@
     "@iconfu/svg-inject": "1.2.3",
     "@mep/web-browser-bridge": "1.0.1",
     "@microsoft/signalr": "6.0.6",
-    "@ng-bootstrap/ng-bootstrap": "15.1.0",
     "@ng-select/ng-select": "11.0.0",
     "@ngneat/dialog": "4.0.0",
     "@ngneat/hot-toast": "5.0.2",
