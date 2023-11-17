@@ -3,6 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
+  MeasureType,
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -70,7 +71,7 @@ describe('Assemblies Selectors', () => {
         priceUnit: 1,
         laborUnit: 10,
         id: '11',
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       },
       {
@@ -81,7 +82,7 @@ describe('Assemblies Selectors', () => {
         priceUnit: 1,
         laborUnit: 10,
         id: '12',
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: true,
       },
     ];

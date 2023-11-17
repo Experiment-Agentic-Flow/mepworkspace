@@ -3,6 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
+  MeasureType,
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -492,7 +493,7 @@ describe('Assemblies Reducer', () => {
         priceUnit: 1,
         laborUnit: 10,
         size: '2',
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
       initialState.topazItems = [
@@ -504,7 +505,7 @@ describe('Assemblies Reducer', () => {
           priceUnit: 1,
           laborUnit: 10,
           size: '2',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
       ];
@@ -522,7 +523,7 @@ describe('Assemblies Reducer', () => {
             priceUnit: 1,
             laborUnit: 10,
             size: '2',
-            measureType: 'Count',
+            measureType: MeasureType.Count,
             hasMateria3DImage: false,
           },
           {
@@ -533,7 +534,7 @@ describe('Assemblies Reducer', () => {
             priceUnit: 1,
             laborUnit: 10,
             size: '2',
-            measureType: 'Count',
+            measureType: MeasureType.Count,
             hasMateria3DImage: true,
           },
         ],
@@ -549,7 +550,7 @@ describe('Assemblies Reducer', () => {
         priceUnit: 1,
         laborUnit: 10,
         size: '2',
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: true,
       };
       initialState.topazItems = [
@@ -561,7 +562,7 @@ describe('Assemblies Reducer', () => {
           priceUnit: 1,
           laborUnit: 10,
           size: '2',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
       ];
@@ -579,7 +580,7 @@ describe('Assemblies Reducer', () => {
             priceUnit: 1,
             laborUnit: 10,
             size: '2',
-            measureType: 'Count',
+            measureType: MeasureType.Count,
             hasMateria3DImage: true,
           },
         ],

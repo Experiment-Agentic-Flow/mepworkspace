@@ -8,6 +8,7 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  MeasureType,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -53,7 +54,7 @@ describe('AssembliesEffects', () => {
     assetManagerService = MockService(AssetManagerService);
 
     const router: Router = {
-      navigate: () => {},
+      navigate: () => { },
     } as any;
 
     TestBed.configureTestingModule({
@@ -450,7 +451,7 @@ describe('AssembliesEffects', () => {
         labor: 12,
         priceUnit: 1,
         laborUnit: 10,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
 
@@ -483,7 +484,7 @@ describe('AssembliesEffects', () => {
         labor: 12,
         priceUnit: 1,
         laborUnit: 10,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
       actions$ = hot('-a', {
@@ -627,48 +628,50 @@ describe('AssembliesEffects', () => {
   });
 
   describe('searchForTopazItems', () => {
-    it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
-      const topazItems = [
-        {
-          componentId: '1',
-          product: {
-            name: 'Stud (Wedge) Anchor - Plated Steel',
-            manufacturerName: 'Powers Fasteners',
-            class: 'Anchors',
-            line: 'Plated Steel Anchors',
-            type: 'Wedge Anchor',
+    [MeasureType.Count, MeasureType.Length].forEach(measureType => {
+      it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
+        const topazItems = [
+          {
+            componentId: '1',
+            product: {
+              name: 'Stud (Wedge) Anchor - Plated Steel',
+              manufacturerName: 'Powers Fasteners',
+              class: 'Anchors',
+              line: 'Plated Steel Anchors',
+              type: 'Wedge Anchor',
+            },
+            componentName: '3/8-16 x 2-1/4"',
+            attributes: { measureType: measureType === MeasureType.Count ? "Count" : "Length", material: 'Steel' },
+            references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+            componentGroup: 'Hardware',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
+              { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
+            ],
           },
-          componentName: '3/8-16 x 2-1/4"',
-          attributes: { measureType: 'Count', material: 'Steel' },
-          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
-          componentGroup: 'Hardware',
-          contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
-            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
-          ],
-        },
-      ] as DiscoveryItemResponse[];
+        ] as DiscoveryItemResponse[];
 
-      const topazItem = {
-        id: '1',
-        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-        size: '3/8-16 x 2-1/4"',
-        price: 20.2,
-        labor: 30,
-        priceUnit: 2,
-        laborUnit: 3,
-        measureType: 'Count',
-        hasMateria3DImage: false,
-      } as TopazItem;
+        const topazItem = {
+          id: '1',
+          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+          size: '3/8-16 x 2-1/4"',
+          price: 20.2,
+          labor: 30,
+          priceUnit: 2,
+          laborUnit: 3,
+          measureType: measureType,
+          hasMateria3DImage: false,
+        } as TopazItem;
 
-      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+        stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
 
-      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+        actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
 
-      const effect = TestBed.inject(AssembliesEffects);
-      expect(effect.searchForTopazItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
-      );
+        const effect = TestBed.inject(AssembliesEffects);
+        expect(effect.searchForTopazItems$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+        );
+      });
     });
 
     it('should dispatch addTopazItem on success of Search For Topaz Items WITH MATERIA 3D when materia was found in source ', () => {
@@ -702,7 +705,7 @@ describe('AssembliesEffects', () => {
         labor: 30,
         priceUnit: 2,
         laborUnit: 3,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: true,
       } as TopazItem;
 
@@ -746,7 +749,7 @@ describe('AssembliesEffects', () => {
         labor: 0,
         priceUnit: 2,
         laborUnit: 3,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       } as TopazItem;
 
@@ -790,7 +793,7 @@ describe('AssembliesEffects', () => {
         labor: 30,
         priceUnit: 2,
         laborUnit: 2,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       } as TopazItem;
 
@@ -838,7 +841,7 @@ describe('AssembliesEffects', () => {
         labor: 30,
         priceUnit: 3,
         laborUnit: 3,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       } as TopazItem;
 
@@ -882,7 +885,7 @@ describe('AssembliesEffects', () => {
         labor: 30,
         priceUnit: 1,
         laborUnit: 1,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       } as TopazItem;
 
@@ -922,7 +925,7 @@ describe('AssembliesEffects', () => {
         labor: 0,
         priceUnit: 1,
         laborUnit: 1,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       } as TopazItem;
 
@@ -954,7 +957,7 @@ describe('AssembliesEffects', () => {
       const serviceSpy = spyOn(serviceStub, 'updateItem').and.returnValue(of(true));
 
       actions$ = hot('-a', {
-        a: AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: 'Count', quantity: 10 }),
+        a: AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: MeasureType.Count, quantity: 10 }),
       });
 
       expect(subject.updateAssemblyItemIn3D$).toBeObservable(
@@ -969,7 +972,7 @@ describe('AssembliesEffects', () => {
 
       const serviceSpy = spyOn(serviceStub, 'updateItem').and.returnValue(cold('#', {}, 'error'));
       actions$ = hot('-a', {
-        a: AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: 'Count', quantity: 10 }),
+        a: AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: MeasureType.Count, quantity: 10 }),
       });
 
       expect(subject.updateAssemblyItemIn3D$).toBeObservable(

@@ -37,7 +37,7 @@ export class AssetManagerService {
       description: topazItem.itemDescription,
       size: topazItem.size,
       base: 'Count',
-      measureType: topazItem.measureType.toString(),
+      measureType: topazItem.measureType === MeasureType.Count ? 'Count' : 'Length',  
       quantity: 1,
     };
     if (assemblyItemData.measureType === 'Count') {
