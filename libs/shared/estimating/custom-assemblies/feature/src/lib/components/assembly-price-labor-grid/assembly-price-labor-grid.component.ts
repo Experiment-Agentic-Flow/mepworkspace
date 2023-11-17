@@ -29,7 +29,6 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
     private gridConfig: AssemblyPriceLaborGridConfig,
     private route: ActivatedRoute,
     private assembliesFacade: AssembliesFacade,
-    private stateService: StateService,
   ) {}
 
   ngOnInit(): void {

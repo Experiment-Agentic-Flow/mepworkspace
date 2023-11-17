@@ -66,13 +66,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
-
-    this.translocoService.selectTranslate('assembliesGrid.viewAssemblyInFolder', {}, this.translationScope).pipe(mergeMap((payload) => { 
-      
-      console.log("init grid");
+    this.translocoService.selectTranslate('assembliesGrid.viewAssemblyInFolder', {}, this.translationScope).pipe(mergeMap(() => { 
       return of(this.setupGridOptions()); })).subscribe(() => {
-//forkJoin([this.translocoService.selectTranslate('assembliesGrid.viewAssemblyInFolder', {}, this.translationScope), of(this.setupGridOptions())]).subscribe(() => {
-
       combineLatest([this.assembliesFacade.folders$, this.assembliesFacade.selectedRootFolderId$])
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(([folders, selectedRootFolderId]) => {
