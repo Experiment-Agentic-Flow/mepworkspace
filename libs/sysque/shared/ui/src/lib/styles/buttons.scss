@@ -1,0 +1,22 @@
+@import 'colors.scss';
+$tb_button_font_size: 14px;
+$tb_button_font_weight: 600;
+
+$tb_button_padding_left: 16px;
+$tb_button_padding_right: 16px;
+$tb_button_padding_top: 0;
+$tb_button_padding_bottom: 0;
+
+$tb_button_border_width: 1px;
+$tb_button_border_style: solid;
+$tb_button_border_radius: 2px;
+
+$tb_button_primary_color: white;
+$tb_button_primary_background_color: #005FB8;
+$tb_button_primary_hover_color: $col_white;
+$tb_button_primary_hover_background_color: $col_blue_light;
+$tb_button_primary_focused_color: $col_white;
+$tb_button_primary_focused_background_color: $col_sysque_brand_blue_dark;
+$tb_button_primary_disabled_color: #000000;
+$tb_button_primary_disabled_background_color: #F9F9F9;
+
