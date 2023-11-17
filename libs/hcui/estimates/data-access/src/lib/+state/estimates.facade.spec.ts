@@ -248,15 +248,30 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id', () => {
-    const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-    const estimateId = '112';
+  [
+    {
+      isNewProject: false,
+      projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+    },
+    { isNewProject: false, projectInfo: undefined },
+    { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' } },
+  ].forEach((data) => {
+    it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject and projectInfo', () => {
+      const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      const estimateId = '112';
 
-    subject.duplicateEstimate(estimateId);
+      subject.duplicateEstimate(estimateId, data.isNewProject, data.projectInfo);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        HcuiEstimateActions.duplicateEstimate({
+          estimateId: estimateId,
+          isNewProject: data.isNewProject,
+          projectInfo: data.projectInfo,
+        })
+      );
+    });
   });
 
   it('should provide the duplicateEstimateInformation from state', () => {

@@ -39,7 +39,7 @@ export const duplicateEstimate = createAction(
   props<{
     estimateId: string;
     isNewProject: boolean;
-    projectInfo: { projectId?: string; projectName: string; trimbleConnectLicenseId: string };
+    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
   }>()
 );
 export const duplicateEstimateSuccess = createAction(
