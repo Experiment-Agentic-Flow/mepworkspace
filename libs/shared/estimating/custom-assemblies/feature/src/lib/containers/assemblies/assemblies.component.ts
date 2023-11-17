@@ -39,7 +39,7 @@ export class AssembliesComponent {
         );
 
         this.rootFolders = rootFolders;
-        
+
         this.setSelectedIndustry(rootFolders, selectedRootFolderId, this.availableIndustries);
     });
 
@@ -58,6 +58,12 @@ export class AssembliesComponent {
   }
 
   private setSelectedIndustry(rootFolders: AssemblyFolder[], selectedRootFolderId: string, availableIndustries: DiscriminatorIndustry[]) {
+    const filteredFolders = this.rootFolders.filter(folder => this.availableIndustries.includes(folder.folderName as DiscriminatorIndustry));
+    var availableFolder = filteredFolders.find(f => f.id === selectedRootFolderId);
+    if(!!availableFolder === false) {
+      selectedRootFolderId = null;
+    }
+
     if(selectedRootFolderId) {
       this.updateSelectedIndustry(selectedRootFolderId);
       this.selectedIndustry = rootFolders.find(rf => rf.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
