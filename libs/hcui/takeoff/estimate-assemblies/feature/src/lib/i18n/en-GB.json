@@ -4,7 +4,7 @@
   "itemDescriptionRequired": "Description is required",
   "grid": {
     "source": "Source",
-    "itemDescription": "Item Description",
+    "itemDescription": "Assembly Name",
     "noData": "No data",
     "noDataText": "There are no items to display."
   },

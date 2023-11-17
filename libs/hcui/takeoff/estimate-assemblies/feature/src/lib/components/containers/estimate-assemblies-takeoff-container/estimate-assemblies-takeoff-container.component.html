@@ -1,3 +1,6 @@
 <div id="estimateAssembliesTakeoffContainer" class="h-100">
-  <!--  mep-estimate-assemblies-takeoff-grid will go here on the next ticket -->
+  <mep-estimate-assemblies-takeoff-grid
+    [gridStoreKey]="gridStoreKey"
+    (takeoffSelectedEstimateAssembly)="onTakeoffContentSelected($event)"
+  ></mep-estimate-assemblies-takeoff-grid>
 </div>

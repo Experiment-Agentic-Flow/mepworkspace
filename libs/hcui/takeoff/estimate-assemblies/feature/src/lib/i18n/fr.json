@@ -4,7 +4,7 @@
   "itemDescriptionRequired": "La description est requise",
   "grid": {
     "source": "Source",
-    "itemDescription": "Description de l'article",
+    "itemDescription": "Nom de l'assemblage",
     "noData": "Pas de données",
     "noDataText": "Il n'y a pas d'articles à afficher."
   },
