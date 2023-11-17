@@ -1507,6 +1507,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = true;
+        component.selectedEstimateForCopy = component.doNotCopyFromEstimateOption;
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
