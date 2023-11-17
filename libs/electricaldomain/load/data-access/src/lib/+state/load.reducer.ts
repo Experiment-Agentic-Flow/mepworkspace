@@ -90,6 +90,17 @@ const reducer = createReducer(
       }
     }
   })),
+  on(LoadActions.setPhase, (state, { phase }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, phase: phase
+      }
+    }
+  })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {
