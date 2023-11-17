@@ -4,5 +4,6 @@ import { AnnotationGroupProps } from '../server/annotation-domain/annotation-gro
 export type UngroupedAnnotation<TAnnotation extends Annotation = Annotation> = TAnnotation &
   AnnotationGroupProps & {
     userName?: string;
+    userId?: string;
     path?: any[];
   };

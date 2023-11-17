@@ -28,6 +28,7 @@ export abstract class StateService {
   abstract isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   abstract featureDevAutomaticFittingsPreview$: Observable<boolean>;
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
+  abstract featureSaveEditedAssembly$: Observable<boolean>;
 
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {

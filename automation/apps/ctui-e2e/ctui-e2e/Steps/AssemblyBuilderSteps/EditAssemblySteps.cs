@@ -2,7 +2,7 @@ using MEP.automation.assemblyLibrary.Helpers;
 using MEP.automation.assemblyLibrary.Helpers.Assemblies;
 using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
 using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.TestData.AssembliesData;
+using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -12,7 +12,8 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
   [Binding]
   public class EditAssemblySteps
   {
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
+    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
     private AssembliesHelper _assembliesHelper;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssemblyBuilderPage _assemblyBuilderPage;
@@ -55,19 +56,19 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [When(@"the estimator adds an item")]
     public void WhenTheEstimatorAddsAnItem()
     {
-      _assemblyBuilderHelper.AddItem(_assembliesData.itemName);
+      _assemblyBuilderHelper.AddItem(_assemblyBuilderData.itemName);
     }
 
     [When(@"the estimator changes the name of the assembly")]
     public void WhenTheEstimatorChangesTheNameOfTheAssembly()
     {
-      _assemblyBuilderHelper.EditAssemblyName(_assembliesData.assemblyNameEdited);
+      _assemblyBuilderHelper.EditAssemblyName(_assemblyLibraryData.assemblyNameEdited);
     }
 
     [When(@"the estimator changes the quantity of the existing item")]
     public void WhenTheEstimatorChangesTheQuantityOfTheExistingItem()
     {
-      _assemblyBuilderHelper.ChangeQuantity(_assembliesData.newQuantity);
+      _assemblyBuilderHelper.ChangeQuantity(_assemblyBuilderData.newQuantity);
     }
 
     [When(@"the estimator deletes the item")]
@@ -79,7 +80,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the assembly is saved successfully with the new name")]
     public void ThenTheAssemblyIsSavedSuccessfullyWithTheNewName()
     {
-      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyNameEdited);
+      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyNameEdited);
     }
 
     [Then(@"the count of items is correct")]
@@ -92,7 +93,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the edited assembly is saved successfully")]
     public void ThenTheEditedAssemblyIsSavedSuccessfully()
     {
-      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
+      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyName);
     }
 
     [Then(@"the estimator opens the assembly")]
@@ -104,7 +105,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the quantity is correct")]
     public void ThenTheQuantityIsCorrect()
     {
-      Assert.Equal(_assembliesData.newQuantity, _assemblyBuilderPage.ReturnTextForQuanity());
+      Assert.Equal(_assemblyBuilderData.newQuantity, _assemblyBuilderPage.ReturnTextForQuanity());
       _assembliesHelper.ClickCloseAssembly();
     }
   }

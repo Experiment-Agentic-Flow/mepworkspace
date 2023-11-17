@@ -47,9 +47,8 @@ export class EstimateTakeoffAssembliesEffects {
       concatMap((action) =>
         this.estimateItemService.editAssembly(action.assembly).pipe(
           map((assembly) => {
-            const itemDescription = assembly.itemDescription;
             this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', { itemDescription })
+              this.translocoService.translate('estimateTakeoffFeature.updateEditedAssembly.successUpdate')
             );
             return EstimateTakeoffActions.editAssemblySuccess({ assembly });
           }),
@@ -57,7 +56,7 @@ export class EstimateTakeoffAssembliesEffects {
             if (err.status === 409) {
               return of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
             } else {
-              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
+              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateEditedAssembly.failedUpdate'));
               return of(EstimateTakeoffActions.estimateTakeoffError());
             }
           })
