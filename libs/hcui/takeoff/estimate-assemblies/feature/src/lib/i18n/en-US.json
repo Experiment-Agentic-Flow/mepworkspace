@@ -6,7 +6,7 @@
     "source": "Source",
     "itemDescription": "Item Description",
     "noData": "No data",
-    "noDataText": "There are no items to display.",
+    "noDataText": "There are no items to display."
   },
   "estimateAssembly": {
     "takeoff": "Takeoff"
