@@ -144,7 +144,7 @@ describe('HcuiEstimatesReducer', () => {
       isSpinnerVisible: false,
     };
 
-    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimate({ estimateId: '' }));
+    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimate({ estimateId: '', isNewProject: false }));
 
     expect(result.duplicateEstimateInformation).toBeUndefined();
     expect(result.isSpinnerVisible).toEqual(true);
@@ -157,7 +157,7 @@ describe('HcuiEstimatesReducer', () => {
       isSpinnerVisible: true,
       duplicateEstimateInformation: null,
     };
-    
+
     const estimate: Estimate = <any>{
       id: 'estimate-1'
     };

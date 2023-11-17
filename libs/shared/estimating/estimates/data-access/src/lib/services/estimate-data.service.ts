@@ -68,7 +68,7 @@ export class EstimateDataService {
   duplicateEstimate(
     estimateId: string,
     isNewProject: boolean,
-    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string }
+    projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string }
   ): Observable<any> {
     const request = {
       createNewProject: isNewProject,
