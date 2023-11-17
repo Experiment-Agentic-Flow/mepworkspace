@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { Observable, Subject, combineLatest, merge } from 'rxjs';
+import { map, take, takeUntil, startWith } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -63,22 +63,35 @@ export class BomComponent implements OnInit, OnDestroy {
   private setupBreadCrumbs() {
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
-    switch(previousRoute.route) {
-      case Url.myQuotesAndOrders:
+    switch(true) {
+      case (previousRoute.route === Url.myQuotesAndOrders):
         this.projectsFacade.selectedBom$ = this.projectsFacade.bom$;
         this.breadCrumbs$ = this.bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$;
         break;
 
-      case Url.orderList:
+      case (previousRoute.route === Url.orderList):
         this.breadCrumbs$ = this.bomBreadcrumbsService.orderListBreadCrumbs$;
         break;
 
-      case Url.myBoms:
+      case (previousRoute.route === Url.myBoms):
         this.breadCrumbs$ = this.bomBreadcrumbsService.myBomsBreadCrumbs$;
         break;
 
-      case Url.search:
-        this.breadCrumbs$ = this.bomBreadcrumbsService.searchBreadCrumbs$;
+      case (previousRoute.route.startsWith(Url.bom)):
+        this.breadCrumbs$ = this.bomBreadcrumbsService.projectBreadCrumbs$;
+        break;
+
+      case (previousRoute.route === Url.search):
+        this.projectsFacade.searchOpenedFromBomPage$.pipe(take(1)).subscribe((result) => {
+          if(result) {
+            this.breadCrumbs$ = combineLatest([this.bomBreadcrumbsService.projectBreadCrumbs$,this.bomBreadcrumbsService.searchBreadCrumbs$])
+              .pipe(map(([projectBreadcrumbs, searchBreadcrumbs]) => [...projectBreadcrumbs, ...searchBreadcrumbs]));
+
+            this.projectsFacade.openSearchPageFromBomItem(false);
+          } else {
+            this.breadCrumbs$ = this.bomBreadcrumbsService.searchBreadCrumbs$;
+          }
+        });
         break;
 
       default:

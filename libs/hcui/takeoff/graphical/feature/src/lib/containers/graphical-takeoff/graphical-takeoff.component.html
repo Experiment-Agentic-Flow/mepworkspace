@@ -58,6 +58,7 @@
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
               [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"                 
               [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
+              [isSaveEditedAssembliesEnabled]="isSaveEditedAssembliesEnabled"
               [(activeToolbarItem)]="activeToolbarItem"
               [showNextButton]="false"
               [nextButtonText]="t('nextSummary')"

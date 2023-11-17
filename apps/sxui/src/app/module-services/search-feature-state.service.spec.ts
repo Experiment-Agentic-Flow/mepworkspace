@@ -47,7 +47,6 @@ describe('Service: SearchStateService', () => {
 
       selectProject: () => {},
       bomSelected: () => {},
-      openSearchPageFromBomItem: () => {},
       addNewBom: () => {},
       addNewBomLines: () => {}
     });
@@ -312,18 +311,6 @@ describe('Service: SearchStateService', () => {
       subject.bomSelected(mockBom);
 
       expect(projectFacade.bomSelected).toHaveBeenCalledWith(mockBom);
-    });
-  });
-
-  describe('openSearchPageFromBomItem', () => {
-    it('should open search page from bom item page', () => {
-      const projectFacade = TestBed.inject(SxuiProjectsFacade);
-      spyOn(projectFacade, 'openSearchPageFromBomItem');
-
-      const subject = TestBed.inject(SearchFeatureStateService);
-      subject.openSearchPageFromBomItem(true);
-
-      expect(projectFacade.openSearchPageFromBomItem).toHaveBeenCalledWith(true);
     });
   });
 
