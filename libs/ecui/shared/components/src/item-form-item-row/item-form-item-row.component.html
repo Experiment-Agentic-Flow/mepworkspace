@@ -5,7 +5,7 @@
   </ng-container> -->
   <ng-container *ngFor="let dataEntryLogicBlock of dataEntryLogicBlocks; let ix = index">
     <div
-      [ngStyle]="{ 'border-bottom': ix === dataEntryLogicBlocks.length-1? '1px solid #e9e3e3' : '', 'padding-bottom': ix === dataEntryLogicBlocks.length-1 ? '13px' : '8px' }">
+      [ngStyle]="{ 'padding-bottom': ix === dataEntryLogicBlocks.length-1 ? '13px' : '8px' }">
 
         <span *ngFor="let dataEntryLogic of dataEntryLogicBlock" style="display: inline-block; vertical-align: top;">
             <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"
