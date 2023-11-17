@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -11,20 +11,21 @@ import {
   MEPToolbarItem,
   SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { map, mergeMap, takeUntil } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CommonModule } from '@angular/common';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-assemblies-grid',
   templateUrl: './assemblies-grid.component.html',
   styleUrls: ['./assemblies-grid.component.scss'],
   standalone: true,
-  imports:[
+  imports: [
     CommonModule,
     TranslocoModule,
     SharedUserInterfaceMepSpinnerModule,
@@ -49,6 +50,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   draggedRowIndex = -1;
   private folderNameItem: MEPToolbarItem;
   assembliesLoaded$: Observable<boolean>;
+  translationScope: ProviderScope;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -56,60 +58,69 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private gridConfig: AssembliesGridConfig,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
   ) {
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
     this.setToolbarItems();
   }
 
   ngOnInit(): void {
-    this.setupGridOptions();
-    combineLatest([this.assembliesFacade.folders$, this.assembliesFacade.selectedRootFolderId$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([folders, selectedRootFolderId]) => {
-        const countWithoutDefaultFolders = folders.filter(
-          (e) => e.parentId !== null && e.parentId === selectedRootFolderId
-        ).length;
 
-        this.hasNoFolders = countWithoutDefaultFolders === 0;
-      });
+    this.translocoService.selectTranslate('assembliesGrid.viewAssemblyInFolder', {}, this.translationScope).pipe(mergeMap((payload) => { 
+      
+      console.log("init grid");
+      return of(this.setupGridOptions()); })).subscribe(() => {
+//forkJoin([this.translocoService.selectTranslate('assembliesGrid.viewAssemblyInFolder', {}, this.translationScope), of(this.setupGridOptions())]).subscribe(() => {
 
-    this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
-      this.clearDataSource();
-      this.selectedFolderId = folder?.id;
-      if (folder) {
-        this.assembliesFacade.loadAssemblies(this.selectedFolderId);
-        this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
-          folder: folder.folderName,
+      combineLatest([this.assembliesFacade.folders$, this.assembliesFacade.selectedRootFolderId$])
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(([folders, selectedRootFolderId]) => {
+          const countWithoutDefaultFolders = folders.filter(
+            (e) => e.parentId !== null && e.parentId === selectedRootFolderId
+          ).length;
+
+          this.hasNoFolders = countWithoutDefaultFolders === 0;
         });
-      }
-    });
 
-    combineLatest([this.assembliesFacade.assemblies$, this.assembliesFacade.selectedAssembly$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([assemblies, selectedAssembly]) => {
-        this.selectedAssemblyId = selectedAssembly?.id;
-        this.hasAssemblies = assemblies.length > 0;
-
-        this.gridOptions.dataSource = assemblies;
-        const hasSelectedKey =
-          this.selectedAssemblyId && assemblies.filter((item) => item.id === this.selectedAssemblyId).length > 0;
-
-        if (hasSelectedKey) {
-          this.gridOptions.selectedRowKeys = [this.selectedAssemblyId];
-          setTimeout(() => {
-            this.mepGrid?.dxGrid.instance.selectRows([this.selectedAssemblyId], false);
-          }, 500);
-        } else {
-          this.gridOptions.selectedRowKeys = [];
-          this.assembliesFacade.selectAssembly(null);
+      this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+        this.clearDataSource();
+        this.selectedFolderId = folder?.id;
+        if (folder) {
+          this.assembliesFacade.loadAssemblies(this.selectedFolderId);
+          this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
+            folder: folder.folderName,
+          });
         }
-
       });
 
-    this.assembliesLoaded$ = this.assembliesFacade.assembliesLoaded$;
+      combineLatest([this.assembliesFacade.assemblies$, this.assembliesFacade.selectedAssembly$])
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(([assemblies, selectedAssembly]) => {
+          this.selectedAssemblyId = selectedAssembly?.id;
+          this.hasAssemblies = assemblies.length > 0;
 
-    this.assembliesFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSpinnerVisible) => {
-      this.isSpinnerVisible = isSpinnerVisible;
+          this.gridOptions.dataSource = assemblies;
+          const hasSelectedKey =
+            this.selectedAssemblyId && assemblies.filter((item) => item.id === this.selectedAssemblyId).length > 0;
+
+          if (hasSelectedKey) {
+            this.gridOptions.selectedRowKeys = [this.selectedAssemblyId];
+            setTimeout(() => {
+              this.mepGrid?.dxGrid.instance.selectRows([this.selectedAssemblyId], false);
+            }, 500);
+          } else {
+            this.gridOptions.selectedRowKeys = [];
+            this.assembliesFacade.selectAssembly(null);
+          }
+
+        });
+
+      this.assembliesLoaded$ = this.assembliesFacade.assembliesLoaded$;
+
+      this.assembliesFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSpinnerVisible) => {
+        this.isSpinnerVisible = isSpinnerVisible;
+      });
     });
   }
 

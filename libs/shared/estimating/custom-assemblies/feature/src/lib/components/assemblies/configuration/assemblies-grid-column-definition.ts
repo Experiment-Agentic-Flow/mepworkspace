@@ -4,18 +4,23 @@ import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) {
+    console.log("c-tor configurations");
+  }
 
-  description = createColumnOptions({
-    caption: this.translocoService.translate('assemblies.assembliesGrid.description'),
-    dataField: 'assetName',
-    allowResizing: false,
-    allowSorting: false,
-    allowFiltering: false,
-    width: '33%',
-  });
+  get description() {
+    return createColumnOptions({
+      caption: this.translocoService.translate('assemblies.assembliesGrid.description'),
+      dataField: 'assetName',
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      width: '33%',
+    });
+  }
 
-  creationDate = createColumnOptions({
+  get creationDate (){ 
+    return createColumnOptions({
     dataField: 'createdDate',
     caption: this.translocoService.translate('assemblies.assembliesGrid.creationDate'),
     cssClass: 'read-only-cell',
@@ -26,8 +31,10 @@ export class AssembliesGridColumnDefinition {
     allowFiltering: false,
     width: '33%',
   });
+  }
 
-  modificationDate = createColumnOptions({
+ get  modificationDate() {
+  return  createColumnOptions({
     dataField: 'modifiedDate',
     caption: this.translocoService.translate('assemblies.assembliesGrid.modificationDate'),
     cssClass: 'read-only-cell',
@@ -38,5 +45,6 @@ export class AssembliesGridColumnDefinition {
     allowFiltering: false,
     width: '33%',
   });
+}
 
 }
