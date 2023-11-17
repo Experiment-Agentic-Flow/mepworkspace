@@ -1,4 +1,4 @@
-Feature: BOM
+Feature: BOMUploads
 
 Basic CRUD for BOMs
 

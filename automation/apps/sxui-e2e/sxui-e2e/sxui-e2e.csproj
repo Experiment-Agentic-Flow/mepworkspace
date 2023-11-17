@@ -166,6 +166,9 @@
     <None Update="TestData\BOMData\BOMCreation.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\BOMImportFiles\Accubid_Classic_FiveHundred_Items.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
