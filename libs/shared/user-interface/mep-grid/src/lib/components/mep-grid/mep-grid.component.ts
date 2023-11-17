@@ -121,13 +121,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   setCellElementDisabled(cellElement: HTMLElement) {
     const textElement = cellElement.querySelector('.dx-template-wrapper') as HTMLElement;
     if (textElement) {
-      const colorValue = this.disabledColor;
       const disabledValue = 'disabled'; // disabled is funny, the "true" state is set with *any* string value
 
-      cellElement.style.backgroundColor = colorValue;     
+      cellElement.style.backgroundColor = this.disabledColor;     
       cellElement.setAttribute('disabled', disabledValue);
       
-      textElement.style.backgroundColor = colorValue;          
+      textElement.style.backgroundColor = this.disabledColor;          
       textElement.setAttribute('disabled', disabledValue);
     }
   }
