@@ -6,7 +6,7 @@
     "source": "Source",
     "itemDescription": "Description de l'article",
     "noData": "Pas de données",
-    "noDataText": "Il n'y a pas d'articles à afficher.",
+    "noDataText": "Il n'y a pas d'articles à afficher."
   },
   "estimateAssembly": {
     "takeoff": "Ajouter"
