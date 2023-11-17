@@ -4,7 +4,7 @@
   "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
   "grid": {
     "source": "Quelle",
-    "itemDescription": "Artikel Bezeichnung",
+    "itemDescription": "[Assembly Name]",
     "noData": "Keine Daten",
     "noDataText": "Keine Artikel zum Anzeigen vorhanden."
   },

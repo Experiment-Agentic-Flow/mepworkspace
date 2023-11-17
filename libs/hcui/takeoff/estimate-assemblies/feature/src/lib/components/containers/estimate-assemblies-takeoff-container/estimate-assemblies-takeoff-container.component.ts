@@ -7,6 +7,7 @@ import { Observable, Subject } from 'rxjs';
   selector: 'mep-estimate-assemblies-takeoff-container',
   templateUrl: './estimate-assemblies-takeoff-container.component.html',
   styleUrls: ['./estimate-assemblies-takeoff-container.component.scss'],
+  providers: [EstimateAssembliesTakeoffContainerFacade]
 })
 export class EstimateAssembliesTakeoffContainerComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
