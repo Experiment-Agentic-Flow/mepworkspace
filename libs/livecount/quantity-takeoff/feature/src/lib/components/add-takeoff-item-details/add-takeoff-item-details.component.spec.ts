@@ -29,7 +29,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
     const quantityTakeoffItemQuantitiesFacadeStub = MockService(QuantityTakeoffItemQuantitiesFacade, {
       quantitiesResolved$: EMPTY,
-      takeoffItemQuantitiesDetails$: EMPTY
+      takeoffItemQuantitiesDetails$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -72,7 +72,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let spy = spyOn(facade, 'itemTypeUpdated');
     let emitterSpy = spyOn(component.itemTypeChanged, 'emit');
 
-    component.itemDetailsForm.setValue({description: 'new', itemType: QuantityTakeoffItemType.other})
+    component.itemDetailsForm.setValue({ description: 'new', itemType: QuantityTakeoffItemType.other });
     component.onItemTypeChange(QuantityTakeoffItemType.other);
     expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.other);
     expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.other);
@@ -106,7 +106,6 @@ describe('AddTakeoffItemDetailsComponent', () => {
   });
 
   it('should enable item type control when all quantities annotations has been cleared', () => {
-
     let quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
     quantityTakeoffItemQuantitiesFacade.quantitiesResolved$ = of({ quantityName: 'count' });
 
@@ -118,7 +117,39 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
     expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
     quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({ count: undefined, elementSurfaceArea: {quantityTakeoffId: '1', value:1, annotationId: undefined}, height: undefined, perimeter: undefined, width: undefined });
+    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({
+      count: undefined,
+      elementSurfaceArea: { quantityTakeoffId: '1', value: 1, annotationId: undefined },
+      height: undefined,
+      perimeter: undefined,
+      width: undefined,
+      bottomSurfaceArea: undefined,
+      edgePerimeter: undefined,
+      edgeSurfaceArea: undefined,
+      endsSurfaceArea: undefined,
+      floorSurfaceArea: undefined,
+      grossVolume: undefined,
+      holeCount: undefined,
+      holePerimeter: undefined,
+      holeSurfaceArea: undefined,
+      horizontalMullions: undefined,
+      length: undefined,
+      netBottomSurfaceArea: undefined,
+      netOppositeReferenceSideSurfaceArea: undefined,
+      netReferenceSideSurfaceArea: undefined,
+      netTopSurfaceArea: undefined,
+      netVolume: undefined,
+      oppositeReferenceSideOpeningSurfaceArea: undefined,
+      oppositeReferenceSideSurfaceArea: undefined,
+      referenceSideOpeningSurfaceArea: undefined,
+      referenceSideSurfaceArea: undefined,
+      sideSurfaceArea: undefined,
+      surfaceArea: undefined,
+      topSurfaceArea: undefined,
+      treadSurfaceArea: undefined,
+      verticalMullions: undefined,
+      verticalSurfaceArea: undefined
+    });
 
     fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
     component = fixture.componentInstance;
@@ -146,7 +177,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
     let component = fixture.componentInstance;
     component.takeoffItemForm = new FormGroup({});
-    
+
     fixture.detectChanges();
     component.takeoffItemForm.controls.takeoffItemDetails.patchValue({ description: '', itemType: '' });
 

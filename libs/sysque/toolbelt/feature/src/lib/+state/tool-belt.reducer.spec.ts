@@ -3,72 +3,74 @@
  */
 
 import { MockStore } from '@ngrx/store/testing';
-import { ToolBeltState, toolbeltReducer, initialState  } from './tool-belt.reducer';
-import { InitializeHangerSpecificationsSuccess, InitializeSystemDefSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction, setAddFittingModeAction, setManageModeAction, showAddFittingResultPanelAction } from './toolbelt.actions';
-import { SystemDef } from '../../../../data-access/src/lib/domain/system-def';
+import { ToolBeltState, toolbeltReducer, initialState } from './tool-belt.reducer';
+import {
+  InitializeHangerSpecificationsSuccess,
+  InitializeSystemInfoSuccess,
+  InitializeToolbeltAccordionGroupsSuccess,
+  ShowSysquePopupAction,
+  setAddFittingModeAction,
+  setManageModeAction,
+  showAddFittingResultPanelAction,
+  getCategoryListActionSuccess,
+} from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
-
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('ToolBelt Reducer', () => {
   let store: MockStore<ToolBeltState>;
   let state: ToolBeltState;
 
-
   beforeEach(() => {
     state = initialState;
-    
   });
 
   it('should return the previous state', () => {
-
-    const result = toolbeltReducer(state,{type:'NO ACTION'});
+    const result = toolbeltReducer(state, { type: 'NO ACTION' });
 
     expect(result).toBe(state);
   });
 
-
-  
   it('should handle InitializeSystemDefSuccess', () => {
-    const systemDef: SystemDef[] = [{
-      name: '',
-      unit: '',
-      id: '',
-      systemShape: '',
-      systemUniqueId: '',
-      hangerDisabledFor: '',
-      isClearence: '',
-      fittings: []
-    }];
-    const action = InitializeSystemDefSuccess(
-        {systemDef:  systemDef });
+    const systemInfo: SystemInfo[] = [
+      {
+        name: '',
+        id: '',
+        type: '',
+        inVisibility: '',
+      },
+    ];
+    const action = InitializeSystemInfoSuccess({ systemInfo: systemInfo });
     const result = toolbeltReducer(state, action);
-    expect(result.systemDef).toEqual(systemDef);
+    expect(result.systemInfo).toEqual(systemInfo);
   });
 
   it('should handle InitializeHangerSpecificationsSuccess', () => {
-    const hangerSpecifications:HangerSpecification[] = [{
-      specId: '',
-      id: '',
-      type: '',
-      unit: '',
-      path: '',
-      name: '',
-      systemName: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCoupling: '',
-      distFromBeam: '',
-      errHangRodLen: '',
-      errHangColor: '',
-      rodDia: '',
-      noOverride: ''
-    }];
-    const action = InitializeHangerSpecificationsSuccess(
-          { hangerSpecifications:hangerSpecifications });
+    const hangerSpecifications: HangerSpecification[] = [
+      {
+        specId: '',
+        id: '',
+        type: '',
+        unit: '',
+        path: '',
+        name: '',
+        systemName: '',
+        diameter: '',
+        depth: '',
+        width: '',
+        spacing: '',
+        distFromFittings: '',
+        distFromCoupling: '',
+        distFromBeam: '',
+        errHangRodLen: '',
+        errHangColor: '',
+        rodDia: '',
+        noOverride: '',
+      },
+    ];
+    const action = InitializeHangerSpecificationsSuccess({ hangerSpecifications: hangerSpecifications });
     const result = toolbeltReducer(state, action);
 
     expect(result.hangerSpecifications).toEqual(hangerSpecifications);
@@ -76,29 +78,28 @@ describe('ToolBelt Reducer', () => {
 
   it('should handle InitializeToolbeltAccordionGroupsSuccess', () => {
     const gr = {
-      key: "workspace",
-      keyIcon: "icon",
-      apps:["electrical"],
-      items:[]
-    }
-    const accordionGroups:ToolGroup[] = [gr];
+      key: 'workspace',
+      keyIcon: 'icon',
+      apps: ['electrical'],
+      items: [],
+    };
+    const accordionGroups: ToolGroup[] = [gr];
     const action = InitializeToolbeltAccordionGroupsSuccess({ accordionGroups });
     const result = toolbeltReducer(state, action);
 
     expect(result.accordionGroups).toEqual(accordionGroups);
   });
 
-
   it('should handle ShowSysquePopupAction', () => {
-    const comp = null
-    const action = ShowSysquePopupAction({ sysquePopupConfig:null });
+    const comp = null;
+    const action = ShowSysquePopupAction({ sysquePopupConfig: null });
     const result = toolbeltReducer(state, action);
 
     expect(result.sysquePopupConfig).toEqual(null);
   });
 
   it('should show a fitting result panel', () => {
-    const action = showAddFittingResultPanelAction({ mode:true });
+    const action = showAddFittingResultPanelAction({ mode: true });
     const result = toolbeltReducer(state, action);
     expect(result.showAddFittingResultPanel).toEqual(true);
   });
@@ -127,4 +128,17 @@ describe('ToolBelt Reducer', () => {
     expect(state.manageMode).toEqual(false);
   });
 
+  it('should show category combo box', () => {
+    const categoryList: TabDescription[] = [
+      {
+        tabName: '',
+        tabType: '',
+        isCustomContent: '',
+      },
+    ];
+    const action = getCategoryListActionSuccess({ categoryList: categoryList });
+    const result = toolbeltReducer(state, action);
+
+    expect(result.categoryList).toEqual(categoryList);
+  });
 });

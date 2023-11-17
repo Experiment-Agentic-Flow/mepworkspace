@@ -27,7 +27,7 @@ export class SysqueSystemOptionsComponent {
   alertMessage: string;
   alertType: string;
   alertHeight = 355;
-  nonAlertHeight = 301;
+  nonAlertHeight = 295;
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;
@@ -100,10 +100,8 @@ export class SysqueSystemOptionsComponent {
       this.hideAlert();
       console.log(this.systemName, this.selectedCategory);
       const response = this.requestSystemOptions();
-      console.log(response);
       if (response != null) {
-        if (response.item1 == 'systemExists') {
-          console.log('systemExists');
+        if (response == SystemOptionsReturnCodes.SystemExists) {
           this.showAlertOnSystemExists()
         }
         else {
@@ -125,4 +123,11 @@ export class SysqueSystemOptionsComponent {
   }
 
   categories = SystemCategories.getSystemCategories();
+}
+
+export enum SystemOptionsReturnCodes
+{
+    SystemExists =0,
+    Success = 1,
+    Failed = 2
 }

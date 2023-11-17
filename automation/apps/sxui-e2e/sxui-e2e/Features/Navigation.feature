@@ -91,3 +91,14 @@ Then the Settings page is displayed
 Examples:
       | user           |
       | ProjectOwner   |
+
+@Navigation
+Scenario: Navigate to My BOMs
+  Given the <user> has logged in
+  When the user clicks the My BOMs link
+  Then the My BOMs page is displayed
+
+Examples:
+  | user         |
+  | ProjectOwner |
+

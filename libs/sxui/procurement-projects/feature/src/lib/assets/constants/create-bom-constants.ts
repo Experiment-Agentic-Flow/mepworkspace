@@ -27,5 +27,15 @@ export class CreateBomConstants {
 }
 
 export const GENERAL_CONSTANTS = {
-    LIMIT_ITEMS : 100,
+  LIMIT_ITEMS : 100,
+}
+
+export const Url = {
+  myQuotesAndOrders: '/orders/myquotesandorders',
+  orderList: '/orders/quoteandorderlist',
+  myBoms: '/myboms',
+  search: '/search',
+  projects: '/projects',
+  bom: '/bom',
+  bomList: '/bomlist'
 }
