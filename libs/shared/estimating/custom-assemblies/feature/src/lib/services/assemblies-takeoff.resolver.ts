@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 
-import { combineLatest, merge, Observable, of, throwError } from 'rxjs';
+import { combineLatest, merge, Observable, of } from 'rxjs';
 import { AssembliesActions, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { map, switchMap, switchMapTo, take } from 'rxjs/operators';
+import { map, switchMapTo, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { Actions, ofType } from '@ngrx/effects';
 

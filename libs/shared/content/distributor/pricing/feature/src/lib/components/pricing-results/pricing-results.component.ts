@@ -17,7 +17,10 @@ import { PricingResultsGridDistributorColumnDefinition } from './configuration/p
 import { combineLatest, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { AcceptDistributorPriceRequest, PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import {
+  AcceptDistributorPriceRequest,
+  PricingResultsRequestOptions,
+} from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -70,7 +73,11 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
     private translocoLocaleService: TranslocoLocaleService
   ) {
-    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$, this.distributorPricingFacade.displayAlternatesItems$])
+    combineLatest([
+      this.distributorPricingFacade.selectedDistributors$,
+      this.stateService.isDistributorStockVisible$,
+      this.distributorPricingFacade.displayAlternatesItems$,
+    ])
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe(([selectedDistributors, isDistributorStockVisible, displayAlternatesItems]) => {
         this.isDistributorStockVisible = isDistributorStockVisible;
@@ -147,7 +154,9 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
 
     if (!this.displayAlternatesItems) {
-      this.gridOptions.columns = this.gridOptions.columns.filter(x => x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField)
+      this.gridOptions.columns = this.gridOptions.columns.filter(
+        (x) => x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField
+      );
     }
 
     this.gridOptions.summary = this.setupPricingResultsTotals();
@@ -220,7 +229,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess) {
-      this.shouldCheckItemPrices = true;
+      //this.shouldCheckItemPrices = true;
       this.isGridLoadPanelDisabled = false;
       this.refreshGrid();
       this.setSelectedPriceItemsCount();
@@ -244,7 +253,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       const acceptDistributorPriceRequest = {
         id: pricingLineId,
         distributorId: selectedDistributorId,
-        isAlternate: isAlternate
+        isAlternate: isAlternate,
       } as AcceptDistributorPriceRequest;
 
       const acceptedPriceSelectionChange$ = distributorSelected
@@ -319,22 +328,29 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     const dataSourceItems = (this.gridOptions.dataSource as DataSource).items();
 
     //ensure that the items are flattened. the items are grouped when asking for alternates
-    const items: any[] = dataSourceItems.some(x => x.items) ? dataSourceItems.reduce((tempItems: any[], obj) => {
-      return tempItems.concat(obj.items);
-    }, []) : dataSourceItems;
+    const items: any[] = dataSourceItems.some((x) => x.items)
+      ? dataSourceItems.reduce((tempItems: any[], obj) => {
+          return tempItems.concat(obj.items);
+        }, [])
+      : dataSourceItems;
 
-    const noDistributorPricingFound = items.every(item => !item.distributors || item.distributors.every(distributor => !distributor.isPriceExists));
+    const noDistributorPricingFound = items.every(
+      (item) => !item.distributors || item.distributors.every((distributor) => !distributor.isPriceExists)
+    );
 
     if (noDistributorPricingFound) {
       const dialogOptions = createDialogOptions({
         title: this.translocoService.translate(`distributorPricing.priceResultsPage.noDistributorPricingFound`),
         primaryButtonText: this.translocoService.translate(`distributorPricing.priceResultsPage.ok`),
-        dialogWidth: '400px'
+        dialogWidth: '400px',
       });
 
-      this.dialogService.customDialog(dialogOptions).afterClosed$.pipe(take(1)).subscribe(() => {
-        this.router.navigate([this.rootRoutes[0].path]);
-      });
+      this.dialogService
+        .customDialog(dialogOptions)
+        .afterClosed$.pipe(take(1))
+        .subscribe(() => {
+          this.router.navigate([this.rootRoutes[0].path]);
+        });
     }
   }
 

@@ -28,7 +28,7 @@
   }
 }
 
-::ng-deep .takeoff-quantity-floating-tooltip {
-  z-index: 1503;
-  top: -50px !important;
+.takeoff-quantity-floating-tooltip {
+  white-space: normal;
+  max-width: 160px;
 }
