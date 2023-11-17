@@ -221,19 +221,6 @@ describe('Orchestration effects', () => {
 
       expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
     });
-
-    it('should redirect to takeoff-options when the duplicateEstimateSuccess action is dispatched', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess(<any>{}) });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.navigateToDrawings$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
-    });
   });
 
   it('should redirect to drawings when the selectEstimate action is dispatched', () => {
@@ -686,34 +673,36 @@ describe('Orchestration effects', () => {
   it(`should dispatch ${LayersActions.initializeEstimateTree}
         and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
         and ${ItemManagerActions.clearSelectedFavorite}
+        and ${WbsActions.resetUsedWorkBreakdowns}
     actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
+
       actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(abc)', {
+      expect(subject.duplicateEstimateSuccess$).toBeObservable(
+        cold('(abcd)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           c: ItemManagerActions.clearSelectedFavorite(),
+          d: WbsActions.resetUsedWorkBreakdowns(),
         })
       );
     });
 
-
-    it('should dispatch resetUsedWorkBreakdowns action', () => {
+    it('should redirect to takeoff-options when the duplicateEstimateSuccess action is dispatched', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
 
-      const estimate = <any>{ id: '1234' };
-      actions$ = hot('a', {
-        a: HcuiEstimateActions.duplicateEstimateSuccess({
-          estimate: estimate,
-        }),
-      });
+      actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess(<any>{}) });
 
-      const effect = TestBed.inject(OrchestrationEffects);
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.duplicateEstimateSuccess$.subscribe();
+      getTestScheduler().flush();
 
-      expect(effect.resetUsedWorkBreakdowns$).toBeObservable(hot('a', { a:  WbsActions.resetUsedWorkBreakdowns() }));
+      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
     });
-
 });

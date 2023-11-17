@@ -68,7 +68,7 @@ export class OrchestrationEffects {
   navigateToDrawings$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateActions.createEstimateSuccess, HcuiEstimateActions.duplicateEstimateSuccess),
+        ofType(EstimateActions.createEstimateSuccess),
         tap(() => {
           this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         })
@@ -177,7 +177,7 @@ export class OrchestrationEffects {
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess, HcuiEstimateActions.duplicateEstimateSuccess),
+      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
@@ -282,13 +282,19 @@ export class OrchestrationEffects {
     { dispatch: false }
   );
 
-  resetUsedWorkBreakdowns$ = createEffect(() =>
+  duplicateEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimateSuccess),
       withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
       filter(([_, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
-      map(([, _]) => {
-        return WbsActions.resetUsedWorkBreakdowns();
+      mergeMap(() => {
+        this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+        return [
+          LayersActions.initializeEstimateTree(),
+          AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          ItemManagerActions.clearSelectedFavorite(),
+          WbsActions.resetUsedWorkBreakdowns()
+        ];
       })
     )
   );

@@ -170,13 +170,15 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.isSpinnerVisible).toEqual(false);
   });
 
-  it('should set duplicateEstimateInformation with success on false and the error message on duplicateEstimateFailed', () => {
+  it('should stop the spinner and set duplicateEstimateInformation with success on false and the error message on duplicateEstimateFailed', () => {
     const initialState = {
       duplicateEstimateInformation: null,
+      isSpinnerVisible: true,
     };
 
     const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: 'unknown' }));
 
     expect(result.duplicateEstimateInformation).toEqual({ success: false, errorMessage: 'unknown' });
+    expect(result.isSpinnerVisible).toEqual(false);
   });
 });
