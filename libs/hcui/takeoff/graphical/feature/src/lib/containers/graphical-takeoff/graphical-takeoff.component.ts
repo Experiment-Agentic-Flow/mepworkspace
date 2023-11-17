@@ -90,6 +90,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   disableGraphicalTakeoff = false;
   //measure type used for AF code
   measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
+  isSaveEditedAssembliesEnabled: boolean;
   isCanvasVisible = true;
   isAssemblyItemTakeoff$: Observable<boolean>;
 
@@ -210,6 +211,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
       this.isAutomaticFittings = featureAutomaticFittings;
     });
+
+    this.stateService.featureSaveEditedAssembly$.pipe(take(1)).subscribe((feature) => this.isSaveEditedAssembliesEnabled = feature);
 
     this.stateService.annotationGroups$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
@@ -397,22 +400,20 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        filter((qty) => Boolean(qty?.countedCount)),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffCount(qty.countedCount);
+        this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount|| null);
       });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        filter((qty) => Boolean(qty?.countedLength)),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffLength(qty.countedLength);
+        this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength  || null);
       });
   }
 
