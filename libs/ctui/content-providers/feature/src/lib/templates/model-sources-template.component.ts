@@ -5,8 +5,5 @@ import { Component } from '@angular/core';
   templateUrl: './model-sources-template.component.html',
   styleUrls: ['./model-sources-template.component.scss'],
 })
-export class ModelSourcesTemplateComponent {
-
-  constructor() {}
-  
+export class ModelSourcesTemplateComponent {  
 }

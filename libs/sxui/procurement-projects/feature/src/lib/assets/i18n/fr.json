@@ -142,6 +142,13 @@
       },
       "selectedItem": "item selected",
       "selectedItems": "items selected"
+    },
+    "assignProjectPopup": {
+      "modalTitle": "In order to continue, please select from your current projects:",
+      "selectProject": "Select A Project",
+      "cancel": "Cancel",
+      "save": "Save",
+      "create": "Create New"
     }
   },
   "projects": "Projets",

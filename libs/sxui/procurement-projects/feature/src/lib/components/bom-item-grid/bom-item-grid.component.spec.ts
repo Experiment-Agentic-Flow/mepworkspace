@@ -3118,4 +3118,30 @@ describe('BomGridComponent', () => {
       expect(mepGrid.gridOptions.dataSource).not.toBeNull();
     });
   });
+
+  describe('assignProjectPopupVisible', () => {
+
+    beforeEach(() => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: '1', projectId: null } as BomModel;
+    });
+
+    it('should set assignProjectPopupVisible to true', () => {
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.assignProjectPopupVisible).toBe(true);
+    });
+
+    it('should set assignProjectPopupVisible to false', () => {
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      component.closeAssignProjectPopup();
+      fixture.detectChanges();
+
+      expect(component.assignProjectPopupVisible).toBe(false);
+    });
+  });
 });
