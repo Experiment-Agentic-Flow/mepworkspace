@@ -37,7 +37,7 @@ export class AssetManagerService {
       description: topazItem.itemDescription,
       size: topazItem.size,
       base: 'Count',
-      measureType: topazItem.measureType,
+      measureType: topazItem.measureType.toString(),
       quantity: 1,
     };
     if (assemblyItemData.measureType === 'Count') {
@@ -76,7 +76,7 @@ export class AssetManagerService {
   }
 
   updateItem(id: string, measureType: MeasureType, quantity: number): Observable<boolean> {
-    if (measureType === 'Count') {
+    if (measureType === MeasureType.Count) {
       this.assetManager.updateItemCount(id, quantity);
     } else {
       this.assetManager.updateItemLength(id, quantity);
