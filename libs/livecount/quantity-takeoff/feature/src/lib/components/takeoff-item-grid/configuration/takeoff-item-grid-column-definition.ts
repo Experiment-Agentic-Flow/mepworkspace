@@ -52,14 +52,14 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   documentName = createColumnOptions({
-    dataField: 'referenceId',
+    dataField: 'instanceId',
     name: 'documentName',
     dataType: 'string',
-    //customizeText: this.getDocumentName.bind(this),
+    filterOperations: ['contains'],
     calculateDisplayValue: this.getDocumentName.bind(this),
+    calculateFilterExpression: this.documentNameFilterExpression.bind(this),
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.documentName'),
     allowFiltering: true,
-    cssClass: 'item-description-class',
   });
 
   itemTypeDisplayValue(data) {
@@ -91,5 +91,21 @@ export class TakeoffItemGridColumnDefinition {
   getDocumentName(data) {
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
     return documentNames.find((details) => details.id === data.instanceId)?.name;
+  }
+  sortDocumentName(data) {
+    return this.stateService.getAllDocumentNames();
+  }
+  documentNameFilterExpression(value) {
+    const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
+    const matchingFileIds: string[] = documentNames
+      .filter((document) => document.name.includes(value))
+      .map((document) => document.id);
+    const query = [];
+    for (let index = 0; index < matchingFileIds.length - 1; index++) {
+      query.push(['instanceId', '=', matchingFileIds[index]]);
+      query.push('or');
+    }
+    query.push(['instanceId', '=', matchingFileIds[matchingFileIds.length - 1]]);
+    return query;
   }
 }
