@@ -23,6 +23,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = ToolbarOptions.AuditTrail;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
+  showEstimateAssembliesTakeoff$: Observable<boolean>;
   disableTakeoff = false;
 
   constructor(
@@ -53,10 +54,22 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.isAssembliesTakeoffEnabled$,
       this.stateService.selectedEstimate$,
     ]).pipe(
-      filter(([hvacIndustryEnabled, selectedEstimate]) => Boolean(selectedEstimate)),
+      filter(([isAssembliesTakeoffEnabled, selectedEstimate]) => Boolean(selectedEstimate)),
       takeUntil(this.isDestroyed$),
       map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
         return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
+      })
+    );
+
+    this.showEstimateAssembliesTakeoff$ = combineLatest([
+      this.stateService.isAssembliesTakeoffEnabled$,
+      this.stateService.selectedEstimate$,
+      this.stateService.featureDevEditAssemblyAfterTO$,      
+    ]).pipe(
+      filter(([isAssembliesTakeoffEnabled, selectedEstimate, featureDevEditAssemblyAfterTO]) => Boolean(selectedEstimate)),
+      takeUntil(this.isDestroyed$),
+      map(([isAssembliesTakeoffEnabled, selectedEstimate, featureDevEditAssemblyAfterTO]) => {
+        return isAssembliesTakeoffEnabled && featureDevEditAssemblyAfterTO;
       })
     );
 
@@ -80,6 +93,10 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
       case 'assembly':
         this.activeToolbarItem = ToolbarOptions.Assemblies;
         break;
+        
+      case 'estimate-assemblies':
+        this.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
+        break;
 
       case 'hvac':
         this.activeToolbarItem = ToolbarOptions.HVAC;
@@ -88,6 +105,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
       case 'library':
         this.activeToolbarItem = ToolbarOptions.Search;
         break;
+
       case 'custom-items':
         this.activeToolbarItem = ToolbarOptions.CustomItem;
         break;
@@ -120,6 +138,10 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   onTakeoffToolbarAssembliesTakeoff() {
     this.router.navigateByUrl(`${this.URL_ROOT}/assembly/assemblytakeoff`);
   }
+
+  onTakeoffToolbarEstimateAssembliesTakeoff() {
+    this.router.navigateByUrl(`${this.URL_ROOT}/estimate-assemblies/estimate-assemblies-takeoff`);
+  }  
 
   onReplacementSuccess() {
     this.customItemTakeoffFacade.loadCustomItems();

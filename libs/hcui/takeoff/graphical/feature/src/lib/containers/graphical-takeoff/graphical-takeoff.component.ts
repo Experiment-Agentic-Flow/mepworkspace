@@ -73,6 +73,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
+  showEstimateAssembliesTakeoff$: Observable<boolean>;  
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
@@ -206,6 +207,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
 
+    this.showEstimateAssembliesTakeoff$ = combineLatest([
+      this.stateService.isAssembliesTakeoffEnabled$,
+      this.stateService.selectedEstimate$,
+      this.stateService.featureDevEditAssemblyAfterTO$,      
+    ]).pipe(
+      map(([isAssembliesTakeoffEnabled, selectedEstimate, featureDevEditAssemblyAfterTO]) => {
+        return Boolean(selectedEstimate) && isAssembliesTakeoffEnabled && featureDevEditAssemblyAfterTO;
+      })
+    );
+    
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
       this.isAutomaticFittings = featureAutomaticFittings;
     });
@@ -487,6 +498,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
   }
 
+  onTakeoffToolbarEstimateAssembliesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.EstimateAssemblies);
+  }
+
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
     if (!this.isBottomPanelOpen) {
       this.isBottomPanelOpen = true;
@@ -650,6 +665,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case TakeoffBottomPanelType.CustomItem:
         this.activeToolbarItem = ToolbarOptions.CustomItem;
+        break;
+      case TakeoffBottomPanelType.EstimateAssemblies:
+        this.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
         break;
       case TakeoffBottomPanelType.AuditTrail:
         this.activeToolbarItem = ToolbarOptions.AuditTrail;

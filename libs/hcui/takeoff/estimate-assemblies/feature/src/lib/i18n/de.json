@@ -1,0 +1,14 @@
+{
+  "itemDescriptionAndSizeMustBeUnique": "Die Kombination aus Artikel Bezeichnung und Abmessung muss eindeutig sein. Bitte geben Sie eine andere Artikel Bezeichnung oder Abmessung ein",
+  "itemDescriptionAndSizeMustBeUniqueShort": "Die Kombination aus Bezeichnung und Abmessung muss eindeutig sein",
+  "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
+  "grid": {
+    "source": "Quelle",
+    "itemDescription": "Artikel Bezeichnung",
+    "noData": "Keine Daten",
+    "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
+  },
+  "estimateAssembly": {
+    "takeoff": "Hinzufügen"
+  }
+}

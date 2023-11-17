@@ -1,0 +1,14 @@
+{
+  "itemDescriptionAndSizeMustBeUnique": "The combination of the Item description and Size must be unique. Please enter a different item description or size",
+  "itemDescriptionAndSizeMustBeUniqueShort": "The combination of Description and Size must be unique",
+  "itemDescriptionRequired": "Description is required",
+  "grid": {
+    "source": "Source",
+    "itemDescription": "Item Description",
+    "noData": "No data",
+    "noDataText": "There are no items to display.",
+  },
+  "estimateAssembly": {
+    "takeoff": "Takeoff"
+  }
+}

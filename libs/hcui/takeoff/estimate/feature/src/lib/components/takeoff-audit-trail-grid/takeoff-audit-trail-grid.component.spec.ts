@@ -88,7 +88,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getWorkBreakdownTreeIdColors() {
         return of([]);
       },
-      get featureEditAssemblyAfterTO$() {
+      get featureDevEditAssemblyAfterTO$() {
         return of(false);
       },
       get isUnlinkedSuccessfully$() {
@@ -526,7 +526,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       component.isAlive = true;
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureEditAssemblyAfterTO$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'featureDevEditAssemblyAfterTO$').and.returnValue(of(true));
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
@@ -559,7 +559,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureEditAssemblyAfterTO$').and.returnValue(of(false));
+      spyOnProperty(stateService, 'featureDevEditAssemblyAfterTO$').and.returnValue(of(false));
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
@@ -1650,9 +1650,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set isEditAssemblyAfterTOEnabled with featureEditAssemblyAfterTO value', () => {
+    it('should set isEditAssemblyAfterTOEnabled with featureDevEditAssemblyAfterTO value', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureEditAssemblyAfterTO$').and.returnValue(of(testcase));
+      spyOnProperty(stateService, 'featureDevEditAssemblyAfterTO$').and.returnValue(of(testcase));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
