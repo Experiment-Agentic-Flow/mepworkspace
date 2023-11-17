@@ -8,11 +8,13 @@
       (auditTrailClicked)="onTakeoffToolbarAuditTrail()"
       (hvacTakeoffClicked)="onTakeoffToolbarHvac()"
       (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
+      (estimateAssembliesTakeoffClicked)="onTakeoffToolbarEstimateAssembliesTakeoff()"
       [(activeToolbarItem)]="activeToolbarItem"
       [nextButtonText]="'estimateTakeoffFeature.footer.nextSummary' | transloco"
       [nextButtonRouterLink]="'/summary'"
       [showHvacTakeoff]="showHvacTakeoff$ | async"
       [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
+      [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"      
     ></mep-takeoff-toolbar>
   </div>
   <div class="col-12 takeoff-container">

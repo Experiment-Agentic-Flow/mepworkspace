@@ -132,6 +132,16 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/assembly/assemblytakeoff');
     });
+
+    it('should navigate to /estimate-takeoff/estimate-assemblies/estimate-assemblies-takeoff on onTakeoffToolbarEstimateAssembliesTakeoff', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+
+      const stateService = TestBed.inject(StateService);
+      component.onTakeoffToolbarEstimateAssembliesTakeoff();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/estimate-assemblies/estimate-assemblies-takeoff');
+    });
   });
 
   describe('isTakeoffPanelOpenForEdit$', () => {
@@ -152,6 +162,7 @@ describe('EstimateTakeoffComponent', () => {
       { page: 'Audit Trail', path: './audit-trail', toolbarOption: ToolbarOptions.AuditTrail },
       { page: 'Favorites', path: './favorites', toolbarOption: ToolbarOptions.Favorites },
       { page: 'Assemblies', path: './assembly/takeoff', toolbarOption: ToolbarOptions.Assemblies },
+      { page: 'EstimateAssemblies', path: './estimate-assemblies/takeoff', toolbarOption: ToolbarOptions.EstimateAssemblies },      
       { page: 'New Ductwork', path: './hvac/takeoff', toolbarOption: ToolbarOptions.HVAC },
       { page: 'Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
       { page: 'Custom Items', path: './custom-items/takeoff', toolbarOption: ToolbarOptions.CustomItem },
@@ -273,6 +284,62 @@ describe('EstimateTakeoffComponent', () => {
       fixture.detectChanges();
       const emits = [];
       component.showHvacTakeoff$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBeTruthy();
+    });
+  });
+  
+  describe('showEstimateAssembliesTakeoff$', () => {
+    [null, undefined].forEach((testCase) => {
+      it('should not emit when selectedEstimate is not set', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of(testCase);
+  
+        fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+  
+        expect(emits.length).toEqual(0);
+      });
+    });
+
+    [
+      { isAssembliesTakeoffEnabled: false, featureDevEditAssemblyAfterTO: false },
+      { isAssembliesTakeoffEnabled: false, featureDevEditAssemblyAfterTO: true },
+      { isAssembliesTakeoffEnabled: true, featureDevEditAssemblyAfterTO: false },
+    ].forEach((testCase) => {
+      it('should emit false when the conditions for showing EstimateAssembliesTakeoff are not met', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of({} as Estimate);
+        stateService.isAssembliesTakeoffEnabled$ = of(testCase.isAssembliesTakeoffEnabled);
+        stateService.featureDevEditAssemblyAfterTO$ = of(testCase.featureDevEditAssemblyAfterTO);
+
+        fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBeFalsy();
+      });
+    });
+
+    it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
+      const testSelectedEstimate = { id: '1'} as Estimate
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of(testSelectedEstimate);
+      stateService.isAssembliesTakeoffEnabled$ = of(true);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
+
+      fixture = TestBed.createComponent(EstimateTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const emits = [];
+      component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toBeTruthy();
