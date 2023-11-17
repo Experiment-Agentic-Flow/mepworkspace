@@ -120,5 +120,9 @@
     "defaultView": "Default",
     "viewSavedSuccessfully": "Your view \"{{viewName}}\" has been saved.",
     "viewUpdatedSuccessfully": "Changes have been saved to \"{{viewName}}\" view."
+  },
+  "origin": {
+    "manual": "Manual",
+    "model3D": "3D Model"
   }
 }

@@ -14,6 +14,7 @@ import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-gr
 import { TranslocoService } from '@ngneat/transloco';
 import {
   ItemType,
+  OriginTypeTranslated,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   QuantityValue,
@@ -76,6 +77,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isGridLoaded: boolean;
   currentGridStateInfo: any;
   groupKeys: string[];
+  originValues: OriginTypeTranslated[] = [];
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -96,6 +98,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
+    this.originValues = this.gridConfig.getOriginValues();
   }
 
   ngOnInit(): void {
@@ -341,6 +344,17 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
+
+    this.gridOptions.columns.find((col) => col.dataField === 'origin').lookup = {
+      dataSource: (options) => {
+        return {
+          store: this.originValues,
+          filter: options.data ? ['Origin', '=', options.data.Origin] : null,
+        };
+      },
+      valueExpr: 'key',
+      displayExpr: 'translation',
+    };
     this.setUpToolbarOptions();
   }
 

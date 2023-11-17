@@ -6,3 +6,4 @@ export * from './lib/quantity-takeoff-item-type';
 export * from './lib/quantity-takeoff-model.module';
 export * from './lib/quantity-value';
 export * from './lib/quantity-origin-type';
+export * from './lib/quantity-origin-type-translated';

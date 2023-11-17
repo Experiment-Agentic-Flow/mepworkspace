@@ -1,4 +1,4 @@
 export enum OriginType {
-  manual = 'manual',
-  Model3D = 'Model3D',
+  manual = 'Manual',
+  model3D = '3D Model',
 }
