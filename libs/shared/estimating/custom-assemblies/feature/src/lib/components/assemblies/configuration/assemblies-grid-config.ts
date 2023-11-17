@@ -10,12 +10,12 @@ export class AssembliesGridConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: AssembliesGridColumnDefinition) {
-    this.options = createGridOptions({
-      columns: this.getGridColumns(),
-    });
+   // this.options =
   }
 
-  getGridOptions = (): MEPGridOptions => this.options;
+  getGridOptions = (): MEPGridOptions =>  createGridOptions({
+    columns: this.getGridColumns(),
+  });
 
   private getGridColumns() {
     return [
