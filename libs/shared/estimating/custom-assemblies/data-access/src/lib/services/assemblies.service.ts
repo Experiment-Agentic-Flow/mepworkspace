@@ -2,7 +2,7 @@ import { AssembliesConfig } from '../config/assemblies.config';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { filter, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import {
   Assembly,
