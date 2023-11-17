@@ -1,0 +1,27 @@
+{
+  "beginYourSearchTextTitle": "Wählen Sie eine Liste aus ",
+  "beginYourSearchTextMessage": "Wählen Sie eine Favoritenliste aus, um die Artikel anzuzeigen, die schnell aus der Liste entfernt werden können",
+  "columns": {
+    "catalogNumber": "Katalognummer",
+    "description": "Artikel Bezeichnung",
+    "size": "Abmessung",
+    "itemType": "Elementtyp",
+    "manufacturer": "Hersteller",
+    "source": "Quelle"
+  },
+  "providerName": "Favoriten",
+  "source": {
+    "ItemLibrary": "Elementebibliothek",
+    "Assemblies": "Trimble Baugruppen",
+    "BuildingData": "Trade Service",
+    "Custom": "Benutzerdefiniert",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service",
+    "TopazComponent": "Trade Service",
+    "CustomAssembly": "Benutzerdefinierte Baugruppe",
+    "AssemblyLibrary": "Baugruppenbibliothek",
+    "UPCCODE": "Supplier Priced",
+    "EstimateAssembly": "Estimate Assembly"
+  }
+}
