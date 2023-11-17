@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
@@ -99,7 +99,7 @@ describe('AssemblyContentSearchComponent', () => {
         labor: 0,
         priceUnit: 1,
         laborUnit: 1,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
 
@@ -111,7 +111,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: undefined,
         priceUnit: 0,
         laborUnit: 0,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         modelSources: ['buildingData'],
       };
       addItemSubject.next({ data: [item] });
@@ -142,7 +142,7 @@ describe('AssemblyContentSearchComponent', () => {
         labor: 3,
         priceUnit: 3,
         laborUnit: 5,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
 
@@ -154,7 +154,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 3,
         laborQuantity: 5,
-        measureType: 'Count',
+        measureType:MeasureType.Count,
         modelSources: ['buildingData'],
       };
       addItemSubject.next({ data: [item] });
@@ -185,7 +185,7 @@ describe('AssemblyContentSearchComponent', () => {
         labor: 3,
         priceUnit: 5,
         laborUnit: 5,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
 
@@ -197,7 +197,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 0,
         laborQuantity: 5,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         modelSources: ['buildingData'],
       };
       addItemSubject.next({ data: [item] });
@@ -228,7 +228,7 @@ describe('AssemblyContentSearchComponent', () => {
         labor: 3,
         priceUnit: 7,
         laborUnit: 7,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
 
@@ -240,7 +240,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 7,
         laborQuantity: 0,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         modelSources: ['buildingData'],
       };
       addItemSubject.next({ data: [item] });
