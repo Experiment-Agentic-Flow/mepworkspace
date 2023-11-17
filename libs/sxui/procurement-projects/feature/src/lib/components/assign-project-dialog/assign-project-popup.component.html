@@ -15,7 +15,7 @@
     <div *dxTemplate="let data of 'popup-content'">
       <div [mepSpinner]="showSpinner" mepSpinnerPosition="centre" mepSpinnerSize="medium"></div>
 
-      <div id="addItemsToBomDialogContainer">
+      <div id="assignProjectDialogContainer">
         <div class="theme-column fx-layout-column">
           <form [formGroup]="assignProjectForm" autocomplete="off">
             <div class="fx-layout-row fx-layout-align-space-between-center">
@@ -54,7 +54,7 @@
       <button [disabled]="saveDisabled"
               (click)="onSave()"
               class="theme-button-primary"
-              id="addItemsToBomCancelBtn">
+              id="save">
         {{ t('save') }}
       </button>
     </dxi-toolbar-item>
@@ -62,7 +62,7 @@
     <dxi-toolbar-item location="after" toolbar="bottom">
       <button
         class="theme-button btn-outline-primary"
-        id="addItemsToBomSubmitBtn"
+        id="submit"
         type="submit"
       >
         {{ t('create') }}
