@@ -58,7 +58,6 @@ export class AnnotationSerializer {
       ordinal: obj.ordinal,
       rawShape,
       type: obj.type,
-      apprentice: obj.apprentice,
       counted: obj.counted,
       elevation: obj.elevation,
       adder: obj.adder,

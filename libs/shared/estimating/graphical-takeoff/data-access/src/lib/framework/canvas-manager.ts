@@ -1114,7 +1114,6 @@ export class CanvasManager {
         fontSize: properties.fontSize,
         fontWeight: properties.fontWeight,
         fontFamily: properties.fontFamily,
-        apprentice: properties.apprentice,
         counted: properties.counted,
         elevation: properties.elevation,
         adder: properties.adder,

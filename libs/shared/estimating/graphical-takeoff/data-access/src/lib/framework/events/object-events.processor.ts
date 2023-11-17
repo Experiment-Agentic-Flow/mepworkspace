@@ -140,12 +140,6 @@ export class ObjectEventsProcessor {
 
     this.utilities.setObjectSelectionBehavior(e.target);
 
-    if (e.target.apprentice !== undefined) {
-      if (e.target.apprentice === true) {
-        this.utilities.setObjectSpecialStyle(e.target);
-      }
-    }
-
     if (e.target.counted !== undefined) {
       //these are decorative annotations, not takeoff, so they'll never be counted
       if (e.target.type !== 'stickyNote' && e.target.type !== 'path') {
