@@ -229,7 +229,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess) {
-      this.shouldCheckItemPrices = true;
+      //this.shouldCheckItemPrices = true;
       this.isGridLoadPanelDisabled = false;
       this.refreshGrid();
       this.setSelectedPriceItemsCount();
