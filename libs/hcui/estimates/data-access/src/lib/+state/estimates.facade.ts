@@ -8,6 +8,7 @@ import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
 import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -41,8 +42,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
   }
 
-  duplicateEstimate(estimateId: string) {
-    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }));
+  duplicateEstimate(estimateId: string, estimate: Estimate) {
+    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId, estimate: estimate }));
   }
 
   duplicateEstimateHubConnection(userId: string) {

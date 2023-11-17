@@ -486,12 +486,17 @@ describe('EstimateDataService', () => {
       const subject = TestBed.inject(EstimateDataService);
 
       const estimateId = '112';
-      subject.duplicateEstimate(estimateId).subscribe();
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
+      subject.duplicateEstimate(estimateId, estimate).subscribe();
 
       const requestResult = httpTestingController.expectOne(config.copyJobOrchestratorURI + '/copyjob/duplicate');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateId).toEqual(estimateId);
+      expect(requestResult.request.body.estimate).toEqual(estimate);
     });
   });
 });

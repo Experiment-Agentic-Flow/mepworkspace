@@ -34,7 +34,7 @@ export const failedProjectCreationFromManageEstimate = createAction(
   '[Estimates] Failed Project Creation From Manage Estimate'
 )
 
-export const duplicateEstimate = createAction('[Estimates] Duplicate Estimate', props<{ estimateId: string }>());
+export const duplicateEstimate = createAction('[Estimates] Duplicate Estimate', props<{ estimateId: string, estimate: Estimate }>());
 export const duplicateEstimateSuccess = createAction(
   '[Estimates] Duplicate Estimate Success',
   props<{ estimate: Estimate }>()
