@@ -29,7 +29,7 @@ function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): Topaz
     labor: priceLaborDetail.laborHours ?? 0,
     priceUnit: priceLaborDetail.priceQuantity ?? 1,
     laborUnit: priceLaborDetail.laborQuantity ?? 1,
-    measureType: item.attributes.measureType as MeasureType,
+    measureType: item.attributes.measureType === 'Count' ? MeasureType.Count : MeasureType.Length,
     hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
   };
 
