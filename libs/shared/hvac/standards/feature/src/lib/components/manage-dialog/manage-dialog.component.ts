@@ -20,11 +20,6 @@ import { featureScopeFactory } from '../../transloco.scope';
       }
     ]
 })
-export class ManageDialogComponent implements OnInit {
+export class ManageDialogComponent {
   @Input() data: any;
-
-  constructor() { }
-
-  ngOnInit() {
-  }
 }

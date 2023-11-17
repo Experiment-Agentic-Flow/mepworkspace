@@ -20,7 +20,6 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { EstimateTakeoffConfig } from '@hcworkspace/takeoff/estimate/data-access';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -163,7 +162,6 @@ export const estimateTakeoffRoutes = (menuType) => [
         deps: [HttpClient],
       },
     }),
-    NgbTooltipModule,
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogModule,
     DxSelectBoxModule,
