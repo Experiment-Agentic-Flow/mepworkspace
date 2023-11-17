@@ -3,7 +3,7 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -21,6 +21,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   isAlive = true;
   isSpinnerVisible = false;
   unsubscribe$ = new Subject();
+  isSaveEditedAssembliesEnabled: boolean;
 
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
@@ -54,6 +55,8 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     this.stateService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
+
+    this.stateService.featureSaveEditedAssembly$.pipe(take(1)).subscribe((feature) => this.isSaveEditedAssembliesEnabled = feature);
   }
 
   onCloseAssemblyItemSearch() {

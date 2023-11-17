@@ -58,6 +58,7 @@
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
               [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
+              [isSaveEditedAssembliesEnabled]="isSaveEditedAssembliesEnabled"
               [(activeToolbarItem)]="activeToolbarItem"
               [showNextButton]="false"
               [nextButtonText]="t('nextSummary')"

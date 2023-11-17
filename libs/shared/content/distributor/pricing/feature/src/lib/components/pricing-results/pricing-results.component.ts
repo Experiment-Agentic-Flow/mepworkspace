@@ -48,9 +48,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   isGridRefreshing = false;
   isDistributorStockVisible: boolean;
   isCurrencySymbolVisible: boolean;
-  noDistributorPricingFound = false;
   displayAlternatesItems = false;
-  dataSourceChangedCount = 0;
+  shouldCheckItemPrices = false;
 
   private isPriceSelectionInProgress = false;
   private requestOptions: PricingResultsRequestOptions = {
@@ -105,45 +104,18 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       .subscribe(([pricingRequestId, sessionToken]) => {
         this.requestOptions.pricingRequestId = pricingRequestId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
-
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
+
         this.gridOptions.dataSource.on('changed', (_) => {
+          this.mepGrid.dxGrid.instance.endUpdate();
+          this.isGridRefreshing = false;
 
-        const dataSourceItems = (this.gridOptions.dataSource as DataSource).items();
-        const hasDistributorWithPrice = (items) => {
-          return items.some(item =>
-            item.distributors && item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
-          );
-        };
-
-        //ensure that the items are flattened. the items are grouped when asking for alternates
-        const items: any[] = dataSourceItems.some( x => x.items) ? dataSourceItems.reduce((tempItems: any[], obj) => {
-          return tempItems.concat(obj.items);
-        }, []) : dataSourceItems;
-
-        this.noDistributorPricingFound = !hasDistributorWithPrice(items);
-
-        this.dataSourceChangedCount++;
-
-        this.mepGrid?.dxGrid?.instance.endUpdate();
-        this.isGridRefreshing = false;
-
-        if(this.noDistributorPricingFound && this.dataSourceChangedCount === 2) {
-          const dialogOptions = createDialogOptions({
-            title: this.translocoService.translate(`distributorPricing.priceResultsPage.noDistributorPricingFound`),
-            primaryButtonText: this.translocoService.translate(`distributorPricing.priceResultsPage.ok`),
-            dialogWidth: '400px'
-          });
-
-          const result = this.dialogService.customDialog(dialogOptions);
-          result.afterClosed$.pipe(take(1)).subscribe((dialogResult) => {
-            if (dialogResult) {
-              this.router.navigate([this.rootRoutes[0].path]);
-            }
-          });
-        }
+          if (this.shouldCheckItemPrices) {
+            this.shouldCheckItemPrices = false;
+            this.checkItemPrices();
+          }
+        });
       });
-    });
   }
 
   private setupGridOptions() {
@@ -174,8 +146,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
     this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
 
-    if(!this.displayAlternatesItems) {
-      this.gridOptions.columns = this.gridOptions.columns.filter(x=>x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField)
+    if (!this.displayAlternatesItems) {
+      this.gridOptions.columns = this.gridOptions.columns.filter(x => x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField)
     }
 
     this.gridOptions.summary = this.setupPricingResultsTotals();
@@ -248,6 +220,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess) {
+      //this.shouldCheckItemPrices = true;
       this.isGridLoadPanelDisabled = false;
       this.refreshGrid();
       this.setSelectedPriceItemsCount();
@@ -340,6 +313,29 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.isGridRefreshing = true;
     this.mepGrid?.dxGrid?.instance.refresh();
     (this.gridOptions.dataSource as DataSource).reload();
+  }
+
+  private checkItemPrices() {
+    const dataSourceItems = (this.gridOptions.dataSource as DataSource).items();
+
+    //ensure that the items are flattened. the items are grouped when asking for alternates
+    const items: any[] = dataSourceItems.some(x => x.items) ? dataSourceItems.reduce((tempItems: any[], obj) => {
+      return tempItems.concat(obj.items);
+    }, []) : dataSourceItems;
+
+    const noDistributorPricingFound = items.every(item => !item.distributors || item.distributors.every(distributor => !distributor.isPriceExists));
+
+    if (noDistributorPricingFound) {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate(`distributorPricing.priceResultsPage.noDistributorPricingFound`),
+        primaryButtonText: this.translocoService.translate(`distributorPricing.priceResultsPage.ok`),
+        dialogWidth: '400px'
+      });
+
+      this.dialogService.customDialog(dialogOptions).afterClosed$.pipe(take(1)).subscribe(() => {
+        this.router.navigate([this.rootRoutes[0].path]);
+      });
+    }
   }
 
   ngOnDestroy(): void {
