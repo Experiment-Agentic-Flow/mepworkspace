@@ -172,6 +172,7 @@ import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hc
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { SharedEstimatingContentProviderFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import {
   AssetManagerConfig,
   SharedAssembliesDataAccessModule,
@@ -669,6 +670,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig),
     HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
     HcuiSplitPrimaryDrawingFeatureModule,
+    SharedEstimatingContentProviderFavoriteListsFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

@@ -1,0 +1,28 @@
+{
+  
+  "beginYourSearchTextTitle": "Select A List",
+  "beginYourSearchTextMessage": "Select a Favourite List to show the items that can be quickly taken off from it",
+  "columns": {
+    "catalogNumber": "Catalogue Number",
+    "description": "Item Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "source": "Source"
+  },
+  "providerName": "Favourites",
+  "source": {
+    "ItemLibrary": "Item Library",
+    "Assemblies": "Trimble Assemblies",
+    "BuildingData": "Trade Service",
+    "Custom": "Custom",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazNaElectrical": "Trade Service",
+    "TopazComponent": "Trade Service",
+    "CustomAssembly": "Custom Assembly",
+    "AssemblyLibrary": "Assembly Library",
+    "UPCCODE": "Supplier Priced",
+    "EstimateAssembly": "Estimate Assembly"
+  }
+}

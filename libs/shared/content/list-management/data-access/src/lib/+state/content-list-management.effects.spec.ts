@@ -112,7 +112,7 @@ describe('ContentListManagementEffects', () => {
       ] as ContentListItem[];
 
       const contentListManagementServiceResponse = cold('a', { a: itemsResponse });
-      const serviceSpy = spyOn(serviceStub, 'loadItems').and.returnValue(contentListManagementServiceResponse);
+      const serviceSpy = spyOn(serviceStub, 'loadListItems').and.returnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
         a: contentListManagementActions.listSelected({
           selectedList: { id: '123', description: 'test', hasChildren: true } as ContentList,
@@ -139,7 +139,7 @@ describe('ContentListManagementEffects', () => {
       });
 
       const itemsResponse = cold('#', {}, errorResponse);
-      spyOn(serviceStub, 'loadItems').and.returnValue(itemsResponse);
+      spyOn(serviceStub, 'loadListItems').and.returnValue(itemsResponse);
       actions$ = hot('-a', {
         a: contentListManagementActions.listSelected({
           selectedList: { id: '123', description: 'test', hasChildren: true } as ContentList,
