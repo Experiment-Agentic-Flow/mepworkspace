@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItem, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -111,7 +111,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           labor: 2,
           priceUnit: 5,
           laborUnit: 2,
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
         {
@@ -122,7 +122,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           labor: 2,
           priceUnit: 5,
           laborUnit: 2,
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
       ])

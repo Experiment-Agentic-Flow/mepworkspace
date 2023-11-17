@@ -11,6 +11,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   AssemblyItemView,
+  MeasureType,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { StateService } from '../../application-services/state.service';
@@ -183,7 +184,7 @@ describe('AssemblyDetailsGridComponent', () => {
           labor: 1,
           price: 3,
           size: '1/2',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
       ] as AssemblyItemView[];
@@ -197,7 +198,7 @@ describe('AssemblyDetailsGridComponent', () => {
           size: '1/2',
           labor: 1,
           price: 3,
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         } as TopazItem,
       ]);
@@ -444,7 +445,7 @@ describe('AssemblyDetailsGridComponent', () => {
         isValid: true,
         data: {
           id: '1',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           quantity: {
             oldValue: 10,
             value: 11,
@@ -453,7 +454,7 @@ describe('AssemblyDetailsGridComponent', () => {
       };
 
       component.onRowUpdated(event);
-      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', 'Count', 11);
+      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', MeasureType.Count, 11);
     });
 
     it('should update quantity.oldValue with quantity.value on row updated event', () => {
