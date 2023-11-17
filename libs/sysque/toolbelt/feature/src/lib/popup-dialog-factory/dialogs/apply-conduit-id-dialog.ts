@@ -17,7 +17,7 @@ export class ApplyConduitIdDialog implements PopupDialog{
             sysquePopupConfig.dragEnabled = true;
             sysquePopupConfig.visible = true;
             sysquePopupConfig.width = 320;
-            sysquePopupConfig.height = 238;
+            sysquePopupConfig.height = 208;
             sysquePopupConfig.componentTitle = "Apply Conduit ID";
             sysquePopupConfig.hideOnOutsideClick = false;
             sysquePopupConfig.showCloseButton = true;

@@ -1,6 +1,9 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, Output  } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
+
 @Component({
   selector: 'sysque-import-schedule',
   templateUrl: './import-schedule.component.html',
@@ -25,12 +28,12 @@ export class ImportScheduleComponent {
   alertHeight = 338;
   nonAlertHeight = 282;
 
-  constructor(private cd: ChangeDetectorRef) { }
+  constructor(private cd: ChangeDetectorRef, private messageHandler: DotNetRequestMessageService) { }
 
-  onFileSelected(event: any) {
+  onBrowseClick() {
+    const fileName = this.messageHandler.sendRequest('OnBrowseClick');
+    const fileExtension = fileName.split('.').pop();
     const allowedExtensions = ['.xls', '.xlsx'];
-    const file = event.value[0];
-    const fileExtension = file.name.split('.').pop();
 
     if (!allowedExtensions.includes(`.${fileExtension}`)) {
       // Clear the selected file name
@@ -40,7 +43,7 @@ export class ImportScheduleComponent {
       // Show a toast notification with an error message
       this.showAlert('<b>Alert</b>&nbsp Please select a valid Excel file', AlertType.Warning);
     } else {
-      this.selectedFileName = file.name;
+      this.selectedFileName = fileName;
       this.validateImportButton();
       this.hideAlert();
     }
@@ -62,6 +65,7 @@ export class ImportScheduleComponent {
   }
 
   showAlert(message: string, alertType: string) {
+    this.messageHandler.sendRequest('ChangeHeight', [this.alertHeight]);
     this.height = this.alertHeight;
     this.warningMessage = message;
     this.alertType = alertType;
@@ -69,6 +73,7 @@ export class ImportScheduleComponent {
   }
 
   hideAlert() {
+    this.messageHandler.sendRequest('ChangeHeight', [this.nonAlertHeight]);
     this.warningMessage = '';
     this.height = this.nonAlertHeight;
     this.cd.detectChanges();
@@ -79,7 +84,18 @@ export class ImportScheduleComponent {
     this.close.emit();    
   }
 
-  importSchedule(){
-    console.log('importSchedule');
+  importSchedule(){ 
+    const response = this.messageHandler.sendRequest('OnImportClick', [this.scheduleName]);
+    if(response == ImportScheduleReturnCodes.Success){
+      this.showAlert('<b>Success</b>&nbsp <b>"' + this.scheduleName + '"</b> was imported successfully', AlertType.Success);
+    } else if(response == ImportScheduleReturnCodes.ExcelNotFound){
+      this.showAlert('<b>Failure</b>&nbsp Microsoft Excel application not found', AlertType.Error);
+    } else if(response == ImportScheduleReturnCodes.DataNotFound){
+      this.showAlert('<b>Alert</b>&nbsp File does not contain importable data', AlertType.Warning);
+    } else if(response == ImportScheduleReturnCodes.DuplicateName){
+      this.showAlert('<b>Alert</b>&nbsp <b>"' + this.scheduleName + '"</b> is already in use, please input a unique unused name', AlertType.Warning);
+    } else if(response == ImportScheduleReturnCodes.GeneralError){
+      this.showAlert('<b>Alert</b>&nbsp Something went wrong, please try again', AlertType.Warning);
+    }
   }
 }
