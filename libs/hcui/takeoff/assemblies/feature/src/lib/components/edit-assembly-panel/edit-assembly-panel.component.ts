@@ -30,9 +30,6 @@ export class EditAssemblyPanelComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.currency$ = this.stateService.currency$;
-  }
-
-  ngOnChanges() {
     this.stateService.customerWbsNodes$.pipe(takeUntil(this.isDestroyed$)).subscribe((wbsNodes) => {
       if (this.editItem.wbsMetadata != null) {
         this.selectedItems = wbsNodes.filter(
