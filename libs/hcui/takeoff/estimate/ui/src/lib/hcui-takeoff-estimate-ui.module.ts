@@ -1,4 +1,3 @@
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoModule } from '@ngneat/transloco';
 import { RouterModule } from '@angular/router';
@@ -10,7 +9,6 @@ import { DxDataGridModule, DxNumberBoxModule, DxToolbarModule } from 'devextreme
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
 import { windowProvider, WindowToken } from './window';
-import { QuantityCellTemplateComponent } from './components/templates/quantity-cell-template.component';
 import { FormsModule } from '@angular/forms';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MeasureTypeCellTemplateComponent } from './components/templates/measure-type-cell-template.component';
@@ -38,7 +36,6 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
         deps: [HttpClient],
       },
     }),
-    NgbTooltipModule,
     FormsModule,
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule,
@@ -46,7 +43,6 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
   declarations: [
     TakeoffToolbarComponent,
     DiscountMultiplierCellTemplateComponent,
-    QuantityCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
     SizeEditCellTemplateComponent,
     SizeCellTemplateComponent,
@@ -57,7 +53,6 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
   exports: [
     TakeoffToolbarComponent,
     DiscountMultiplierCellTemplateComponent,
-    QuantityCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
     TakeoffAuditTrailAttachmentsComponent,

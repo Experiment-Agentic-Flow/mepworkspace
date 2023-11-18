@@ -8,5 +8,6 @@ export abstract class TakeoffAssembliesFeatureStateServiceInterface {
   abstract librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract selectedEstimateId$: Observable<string>;
+  abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
 }

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { ResolutionEnum, OrderLineResponse, Paginated, OrderStatusEnum, OrderResponse } from '@hcworkspace/sxui/orders/model';
+import { ResolutionEnum, OrderLineResponse, OrderStatusEnum, OrderResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTemplateModule } from 'devextreme-angular';

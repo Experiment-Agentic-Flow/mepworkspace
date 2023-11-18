@@ -1,5 +1,5 @@
 import { Actions, ofType } from '@ngrx/effects';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
@@ -18,7 +18,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultCustomButtonToolbarItem, defaultEditToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCustomButtonToolbarItem, defaultCustomHtmlToolbarItem, defaultEditToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -42,6 +42,8 @@ import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
 })
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('showItemsSelected', { static: true }) showItemsSelected: TemplateRef<any>;
+  @ViewChild('divider', { static: true }) divider: TemplateRef<any>;
   @Input() selectedBom: BomModel;
 
   @Output() createOrdersSuccess = new EventEmitter<string[]>();
@@ -65,6 +67,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   selectedBomLinesCount : number;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   private canDeleteBomLines: BomItemDeleteModalEnum = BomItemDeleteModalEnum.Forbidden;
+  assignProjectPopupVisible: boolean = false;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -114,6 +117,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
 
     this.setCanDeleteBomLines();
+    if (!this.selectedBom.projectId) {
+      this.assignProjectPopupVisible = true;
+    }
+  }
+
+  closeAssignProjectPopup() {
+    this.assignProjectPopupVisible = false;
   }
 
   async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {
@@ -267,6 +277,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     };
   }
 
+  public setSelectedItemsText(){
+    return this.translocoService.translate(this.selectedRows$.value.length === 1 ? 
+    `${this.bomGridTranslationKey}.selectedItem` : `${this.bomGridTranslationKey}.selectedItems`);
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
@@ -349,6 +364,16 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private setupToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id:'showItemsSelected',
+        htmlTemplateRef: this.showItemsSelected,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id:'divider',
+        htmlTemplateRef: this.divider
+      },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-delete-item',
