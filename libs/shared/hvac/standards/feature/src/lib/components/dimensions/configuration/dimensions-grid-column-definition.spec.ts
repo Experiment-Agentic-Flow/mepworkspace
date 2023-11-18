@@ -86,7 +86,7 @@ describe('DimensionsGridColumnDefinition', () => {
       const options = definitions.getDimensionEditorOptions();
       options.onPaste(event);
 
-      expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event, MeasurementType.Length, /[^0-9]/g);
+      expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event, MeasurementType.Length, /\D/g);
     });
   });
 

@@ -4,7 +4,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { Observable, Subject, combineLatest } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
@@ -24,6 +24,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   disableTakeoff = false;
+  isSaveEditedAssembliesEnabled: boolean;
 
   constructor(
     private router: Router,
@@ -59,6 +60,8 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
         return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
       })
     );
+
+    this.stateService.featureSaveEditedAssembly$.pipe(take(1)).subscribe((feature) => this.isSaveEditedAssembliesEnabled = feature);
 
     this.setActiveToolbarItem(this.router.url);
     this.router.events

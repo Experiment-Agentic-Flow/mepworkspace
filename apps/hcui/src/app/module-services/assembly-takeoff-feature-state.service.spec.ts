@@ -7,10 +7,12 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/assemblies-takeoff-search-config.factory';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('AssembliesDataAccessStateService', () => {
   let estimateFacade = MockService(HcuiEstimatesFacade);
+  let licenseFacade = MockService(LicenseFacade);
   let assembliesTakeoffSearchConfigFactory = MockService(AssembliesTakeoffSearchConfigFactory);
   let libraryTakeoffSearchConfigFactory = MockService(LibraryTakeoffSearchConfigFactory);
   let contentProviderFactory = MockService(ContentProviderFactory);
@@ -49,6 +51,7 @@ describe('AssembliesDataAccessStateService', () => {
       providers: [
         TakeoffAssembliesFeatureStateService,
         { provide: HcuiEstimatesFacade, useValue: estimateFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: AssembliesTakeoffSearchConfigFactory,useValue: assembliesTakeoffSearchConfigFactory },
         { provide: LibraryTakeoffSearchConfigFactory,useValue: libraryTakeoffSearchConfigFactory },
         { provide: ContentProviderFactory, useValue: contentProviderFactory },

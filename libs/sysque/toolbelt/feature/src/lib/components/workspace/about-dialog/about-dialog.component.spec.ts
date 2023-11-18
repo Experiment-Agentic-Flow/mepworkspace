@@ -60,4 +60,23 @@ describe('AboutDialogComponent', () => {
     component.closeWindow();
     expect(component.visible).toBeFalsy();
   });
+
+
+it('should set userEmail and version on getInitialData', () => {
+  // Arrange
+  const expectedUserEmail = 'test@test.com';
+  const expectedVersion = '1.0.0';
+  component.userEmail="";
+  component.version="";
+  const messageHandlerSpy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue({ item1:expectedUserEmail,item2: expectedVersion});
+
+  // Act
+  component.getInitialData();
+
+  // Assert
+  expect(messageHandlerSpy).toHaveBeenCalledWith('OnAboutDialogClick');
+  expect(component.userEmail).toEqual(expectedUserEmail);
+  expect(component.version).toEqual(expectedVersion);
+});
+
 });
