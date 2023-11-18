@@ -26,7 +26,7 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
     private estimateFacade: HcuiEstimatesFacade,
     private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
     private contentProviderFactory: ContentProviderFactory,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
     private wbsFacade: WbsFacade
   ) {
     super();
