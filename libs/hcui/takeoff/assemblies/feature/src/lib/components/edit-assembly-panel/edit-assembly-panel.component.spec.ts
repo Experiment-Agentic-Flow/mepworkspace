@@ -17,6 +17,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui
 import { AssemblyTakeoffDetailComponent } from 'libs/hcui/takeoff/assemblies/feature/src/lib/components/assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { SimpleChange } from '@angular/core';
 
 
 describe('EditAssemblyPanelComponent', () => {
@@ -52,6 +53,10 @@ describe('EditAssemblyPanelComponent', () => {
   }));
 
   it('should create', () => {
+    const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+    stateService.currency$ = of('');
+    stateService.customerWbsNodes$ = of([]);
+        
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
@@ -178,7 +183,7 @@ describe('EditAssemblyPanelComponent', () => {
           },
         ];
   
-        const expectedSelectedItems = <any>[
+        const expectedSelectedWbsItems = <any>[
           {
             id: '12',
             nodeName: 'node12_test',
@@ -223,8 +228,9 @@ describe('EditAssemblyPanelComponent', () => {
         };
 
         fixture.detectChanges();
- 
-        expect(component.selectedItems).toEqual(expectedSelectedItems);
+        const change = new SimpleChange(undefined, component.editItem, true);
+        component.ngOnChanges({editItem: change});
+        expect(component.selectedWbsItems).toEqual(expectedSelectedWbsItems);
     });
   });
 
