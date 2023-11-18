@@ -1,6 +1,6 @@
 import { FieldInfo, FieldInfoBase, FieldValueGetter, ValueToText } from "./fieldinfo"
 import { SortCompare, SortCompareMode } from './sortinfo'
-
+import { TwineException } from "../common/twineexception";
 import { DataType } from "./datatype"
 //import { LocaleFormats } from '../util/Region'
 import { FieldPath } from "./fieldpath";
@@ -194,9 +194,10 @@ export class FieldUtils {
             index = keywordEnd + 2;
         }
 
-        if (dataTypeOutput === DataType.Number || dataTypeOutput === DataType.Boolean)
-            // tslint:disable-next-line: no-eval
-            output = eval(output);
+        if (dataTypeOutput === DataType.Number || dataTypeOutput === DataType.Boolean) {
+            TwineException.logException("DataType.Number and DataType.Boolean not supported yet")
+            //output = eval(output);
+        }
 
         return output;
     }
