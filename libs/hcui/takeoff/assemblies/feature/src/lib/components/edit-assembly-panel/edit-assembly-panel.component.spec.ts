@@ -58,6 +58,10 @@ describe('EditAssemblyPanelComponent', () => {
   });
 
   it('should set a translated panel title', () => {
+    const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+    stateService.currency$ = of('');
+    stateService.customerWbsNodes$ = of([]);
+  
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
     fixture.detectChanges();
 
@@ -67,6 +71,9 @@ describe('EditAssemblyPanelComponent', () => {
 
   describe('onTakeoffCommitted', () => {
     it('should call takeoffSaveChanges when take off is committed', () => {
+      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+      stateService.currency$ = of('');
+      stateService.customerWbsNodes$ = of([]);
       let assemblyFacade = TestBed.inject(AssemblyFacade);
       spyOn(assemblyFacade, "takeoffEdited");
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);      
@@ -81,6 +88,9 @@ describe('EditAssemblyPanelComponent', () => {
 
   describe('onAddAssemblyItemClicked', () => {
     it('should set isAssemblyItemSearchVisible to true', () => {
+      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+      stateService.currency$ = of('');
+      stateService.customerWbsNodes$ = of([]);
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const component = fixture.componentInstance;
       component.isAssemblyItemSearchVisible = false;
@@ -93,6 +103,9 @@ describe('EditAssemblyPanelComponent', () => {
 
   describe('onAssemblyItemSearchClosed', () => {
     it('should set isAssemblyItemSearchVisible to false', () => {
+      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+      stateService.currency$ = of('');
+      stateService.customerWbsNodes$ = of([]);
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const component = fixture.componentInstance;
       component.isAssemblyItemSearchVisible = true;
@@ -105,6 +118,10 @@ describe('EditAssemblyPanelComponent', () => {
 
   describe('WbsComponent', () => {
     it('should have the takeoffForm set', () => {
+      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+      stateService.currency$ = of('');
+      stateService.customerWbsNodes$ = of([]);
+  
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
@@ -120,18 +137,6 @@ describe('EditAssemblyPanelComponent', () => {
     });
 
     it('should load WBS data when slider opens', () => {
-      // const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
-      // const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      // fixture.detectChanges();
-      // const expectedForm = new FormGroup({});
-
-      // const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-      // ngMocks.render(mockDirective, mockDirective, expectedForm);
-
-      // const wbsComponent = fixture.debugElement
-      //   .query(By.directive(WbsExtendedSelectionComponent))
-      //   .injector.get(WbsExtendedSelectionComponent);
-
         const workBreakdown2 = <any>{
           id: '12',
           nodeName: 'node12_test',
@@ -190,6 +195,7 @@ describe('EditAssemblyPanelComponent', () => {
   
         const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
         stateService.customerWbsNodes$ = of(wbsMockData);
+        stateService.currency$ = of('');        
         const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
   
         let component = fixture.componentInstance;
@@ -215,14 +221,9 @@ describe('EditAssemblyPanelComponent', () => {
             },
           },
         };
-  
-        // fixture.componentInstance.isEd = true;
-        fixture.detectChanges();
 
-        const wbsComponent = fixture.debugElement
-          .query(By.directive(WbsExtendedSelectionComponent))
-          .injector.get(WbsExtendedSelectionComponent);
-  
+        fixture.detectChanges();
+ 
         expect(component.selectedItems).toEqual(expectedSelectedItems);
     });
   });
@@ -232,6 +233,8 @@ describe('EditAssemblyPanelComponent', () => {
       const expectedCurrency = 'USD';
       let stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
       stateService.currency$ = of(expectedCurrency);
+      stateService.customerWbsNodes$ = of([]);
+
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
@@ -260,6 +263,8 @@ describe('EditAssemblyPanelComponent', () => {
       const expectedCurrency = 'USD';
       let stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
       stateService.currency$ = of(expectedCurrency);
+      stateService.customerWbsNodes$ = of([]);
+
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
