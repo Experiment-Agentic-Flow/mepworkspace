@@ -465,11 +465,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let uniqueItemTypes = [];
     if (gridItems) {
       if (this.isGroupingApplied) {
-        gridItems.forEach((row) => {
-          row.items.forEach((item) => {
-            uniqueItemTypes.push(item.itemType);
-          });
-        });
+        //get ItemType based on the Key and filter for desired ItemType and map ID value
+        let itemTypes = [...new Set(gridItems.map((row) => this.itemTypes[row.key]))];
+        uniqueItemTypes = itemTypes?.map((itemType) => itemType.id);
       } else {
         uniqueItemTypes = [...new Set(gridItems?.map((row) => row.itemType))];
       }
