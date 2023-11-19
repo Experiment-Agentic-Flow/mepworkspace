@@ -33,6 +33,7 @@ export class LicenseFacade {
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
   featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));
   featureTruEstCXSupplierPricingUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing_UK));
+  featureTruEstCXSupplierPricingNAMech$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing_NAMech));
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings));
   featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement));
   featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
@@ -49,6 +50,7 @@ export class LicenseFacade {
   featureDevUkAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Assemblies_UK));
   featureSplitPrimaryDrawing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow));
   featureDevFavouritesNewUX$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_FavouritesNewUX));
+  featureDevSaveEditedAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_SaveEditedAssembly));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

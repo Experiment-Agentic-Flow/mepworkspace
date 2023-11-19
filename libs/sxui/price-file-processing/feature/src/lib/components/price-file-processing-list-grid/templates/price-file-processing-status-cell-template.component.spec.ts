@@ -1,57 +1,77 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { PriceFileProcessingStatusCellTemplateComponent } from './price-file-processing-status-cell-template.component';
-import { Directive, Input } from '@angular/core';
 
 describe('PriceFileProcessingStatusCellTemplateComponent', () => {
   let component: PriceFileProcessingStatusCellTemplateComponent;
   let fixture: ComponentFixture<PriceFileProcessingStatusCellTemplateComponent>;
-  const columnMockData = [
-    {
-      value: 'Failed',
-      percentage: 0,
-      expectedClass: 'price-file-processing-failed',
-    },
-    {
-      value: 'Completed',
-      percentage: 50,
-      expectedClass: 'price-file-processing-warning',
-    },
-    {
-      value: 'Completed',
-      percentage: 100,
-      expectedClass: 'price-file-processing-completed',
-    }
-  ];
 
-  @Directive({
-    selector: '[dxTemplate]',
-  })
-  class DxTemplateStubDirective {
-    @Input() dxTemplateOf: any;
-  }
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [PriceFileProcessingStatusCellTemplateComponent],
+      }).compileComponents();
+      fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
+      component = fixture.componentInstance;
+    })
+  );
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [PriceFileProcessingStatusCellTemplateComponent, DxTemplateStubDirective],
-    }).compileComponents();
+  describe('getBackgroundColor', () => {
+    const cases = [
+      {
+        status: "Completed",
+        expectedBackgroundColor: '#006638',
+        processedPercentage: 100
+      },
+      {
+        status: "Failed",
+        expectedBackgroundColor: '#DA212C',
+        processedPercentage: 0
+      },
+      {
+        status: "Completed",
+        expectedBackgroundColor: '#FBAD26',
+        processedPercentage: 99
+      },
+      {
+        status: "statusTest",
+        expectedBackgroundColor: '',
+        processedPercentage: 0
+      }
+    ];
 
-    fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    cases.forEach((testData) => {
+      it(`should display the correct background color for status ${testData.status}`, () => {
+        const result = component.getBackgroundColor(testData.status, testData.processedPercentage);
+
+        expect(result).toEqual(testData.expectedBackgroundColor);
+      });
+    });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  describe('getTextColor', () => {
+    const cases = [
+      {
+        status: "Completed",
+        expectedColor: '#FFFFFF',
+        processedPercentage: 100
+      },
+      {
+        status: "Failed",
+        expectedColor: '#FFFFFF',
+        processedPercentage: 0
+      },
+      {
+        status: "Completed",
+        expectedColor: '#252A2E',
+        processedPercentage: 99
+      }
+    ];
 
-  describe('getStatusColorClass', () => {
-    columnMockData.forEach((testData) => {
-      it(`should get the class for value : ${testData.value}`, () => {
-        const fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'getStatusColorClass').and.callThrough();
-        const result = component.getStatusColorClass(testData.value, testData.percentage);
-        expect(result).toEqual(testData.expectedClass);
+    cases.forEach((testData) => {
+      it(`should display the correct color for status ${testData.status}`, () => {
+        const result = component.getTextColor(testData.status, testData.processedPercentage);
+
+        expect(result).toEqual(testData.expectedColor);
       });
     });
   });
