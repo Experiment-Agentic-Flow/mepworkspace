@@ -7,6 +7,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { CustomNumberInputFieldTypeComponent } from './components/field-types/number-input/number-input.component';
 import { CustomFieldWrapperComponent } from './components/field-wrappers/custom-wrapper/custom-wrapper.component';
 import { DxNumberBoxModule } from 'devextreme-angular';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 
 export function minValidationMessage(error: any, field: FormlyFieldConfig) {
@@ -43,6 +44,7 @@ export function maxValidationMessage(error: any, field: FormlyFieldConfig) {
       ],
     }),
     ReactiveFormsModule,
+    SharedLegacyUiModule,
     DxNumberBoxModule,
   ],
   declarations:[

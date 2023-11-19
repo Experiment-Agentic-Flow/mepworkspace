@@ -10,9 +10,9 @@ import { DistributorIntegrationService } from '../services/distributor-integrati
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsEffects } from './projects.effects';
 import { SxuiProjectsFacade } from './projects.facade';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   AddNewBomModel,
+  BomLineInterface,
   BomLineResponse,
   BomMetaData,
   BomModel,
@@ -25,14 +25,15 @@ import {
   Supplier,
   UpdateBomLineRequest,
   UploadBomFileResponse,
-  WorkBreakDown
+  WorkBreakDown,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
-import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
+import { ProcurementProjectsService } from "@hcworkspace/sxui/procurement-projects/data-access";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -187,6 +188,7 @@ describe('ProjectsEffects', () => {
       providers: [
         SxuiProjectsEffects,
         { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
+        { provide: ProcurementProjectsService, useFactory: () => MockService(ProcurementProjectsService) },
         { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: BomService, useFactory: () => MockService(BomService) },
         { provide: BomConfig, useValue: {} },
@@ -785,4 +787,32 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(SxuiProjectsActions.deleteBomFailure({ errorMessage: 'error' }));
     });
   })
+
+  describe('assignProject$', () => {
+    it('should get the project and dispatch a assignProjectSuccess action', () => {
+      effects = TestBed.inject(SxuiProjectsEffects);
+      const service = TestBed.inject(ProcurementProjectsService);
+      service.assignProject = jasmine.createSpy('assignProject').and.returnValue(of(true));
+
+      let result;
+      effects.assignProject$.subscribe((action) => (result = action));
+      actions$.next(SxuiProjectsActions.assignProject('bomId', 'projectId'));
+
+      expect(service.assignProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.assignProjectSuccess());
+    });
+
+    it('should dispatch loadProjectsError action when error is thrown', () => {
+      effects = TestBed.inject(SxuiProjectsEffects);
+      const service = TestBed.inject(ProcurementProjectsService);
+      service.assignProject = jasmine.createSpy('assignProject').and.returnValue(throwError('error'));
+
+      let result;
+      effects.assignProject$.subscribe((action) => (result = action));
+      actions$.next(SxuiProjectsActions.assignProject('bomId', 'projectId'));
+
+      expect(service.assignProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.assignProjectFailure({ errorMessage: 'error' }));
+    });
+  });
 });

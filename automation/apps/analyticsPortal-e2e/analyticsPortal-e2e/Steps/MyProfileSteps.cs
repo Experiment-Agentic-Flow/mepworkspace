@@ -21,7 +21,8 @@ namespace analyticsPortal_e2e.Steps
     public string email;
     public string userRole;
     public string companyName;
-    public string affiliates; 
+    public string affiliates;
+    public string reportType;
     public string jobTitle;
     public string phoneNumber;
     public string customerNameTopHeader;
@@ -42,7 +43,7 @@ namespace analyticsPortal_e2e.Steps
     private string testRole;
     private readonly ReportsHelper _reportsHelper;
     private readonly ReportsPage _reportsPage;
-    private readonly ReportFiltersAndDataPage _mfgReportsPage;
+    private readonly ReportFiltersAndDataPage _reportDataPage;
     private ReportMatrix _reportData1;
     private ReportMatrix _reportData2;
 
@@ -59,9 +60,8 @@ namespace analyticsPortal_e2e.Steps
       testRole = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _reportsHelper = new ReportsHelper(webDriverManager, output, _scenarioContext, _waitHelper);
       _reportsPage = new ReportsPage(_webDriverManager);
-      _mfgReportsPage = new ReportFiltersAndDataPage(webDriverManager);
+      _reportDataPage = new ReportFiltersAndDataPage(webDriverManager);
     }
-
 
     [When(@"User opens the (.*) modal")]
     public void WhenUserOpensTheMyProfileModal(string modalName)
@@ -85,12 +85,22 @@ namespace analyticsPortal_e2e.Steps
     [When(@"User visits Reports page and opens the (.*) modal")]
     public void WhenUserVisitsReportsPageThenOpensMyProfileModal(string modalName)
     {
-      int iFrameIndex = _navHelper.ReportsPageRefresh("ContentHealth");                // Navigates to Reports page
-      _mfgReportsPage.SwitchToIframe(iFrameIndex);
+      int iFrameIndex = 0;
+      if (testRole == "InternalUser") iFrameIndex = _navHelper.ReportsPageRefresh("TrimbleConstructionContent");
+      else iFrameIndex = _navHelper.ReportsPageRefresh("ContentHealth"); 
+      _reportDataPage.SwitchToIframe(iFrameIndex);
       _reportData1 = _reportsHelper.CaptureDataFromReport();                                // capture initial values from Report
-      _mfgReportsPage.SwitchToParentFrame();
+      _reportDataPage.SwitchToParentFrame();
 
-      if (modalName == "Choose Customer") _uiCommon.ClickChooseCustomer();
+      if (modalName == "Choose Customer" && testRole == "InternalUser")
+      {
+        _uiCommon.ClickChooseCustomer();
+        _myProfilePage.WaitChooseCompany2ndSpinnerInVisible();
+      }
+      else if (modalName == "Choose Customer" && testRole != "InternalUser")
+      {
+        _uiCommon.ClickChooseCustomer();
+      }
       else _uiCommon.ClickMyProfile();
     }
 
@@ -111,64 +121,92 @@ namespace analyticsPortal_e2e.Steps
     }
 
     [When(@"User selects an Affiliate company")]
-    public void WhenUserSelectsAnAffiliateCompany()
+    public void WhenUserSelectsAnAffiliateCompany()                                     // MFG users starting at Choose Customer modal and switching affiliates
     {
-      _myProfilePage.WaitAffiliateElementIsVisible2();
-      _profileData = _myProfileHelper.CaptureMyProfileData("Choose Customer", testRole);         // capture current profile data from ChooseCustomer modal
-      string nameCheck = _myProfileHelper.SelectSecondAffiliate("Choose Customer");
-      IDictionary<string, bool> profileValidations = _myProfileHelper.ValidateMyProfile(_profileData, "Choose Customer", testRole);  // expected settings for parent-company
-      string test1 = _myProfileHelper.GetCustomerNameTopHeader();
-      bool test = test1.Contains(nameCheck);
-      profileValidations.Add("TopHeaderNameMatchChooseCompany", test);                           // checks Customer-name in top header matches Choose Company setting
-
-      foreach (var (key, value) in profileValidations)
-      {
-        _output.WriteLine($" ~~~~~ {key}:  {value}");
-        Assert.True(value);
-      }
+      _myProfilePage.WaitAffiliateElementIsVisible();
+      _profileData = _myProfileHelper.CaptureMyProfileData("Choose Customer", testRole);
+      string affiliateNameFromModal = _myProfileHelper.SelectAffiliateCompany("Choose Customer", "second");
+      RunValidationsChooseCustomerModal(affiliateNameFromModal);
     }
 
     [When(@"User clicks Choose Customer button and selects an Affiliate company")]
-    public void WhenUserClicksChooseCustomerButtonAndSelectsAnAffiliateCompany()
+    public void WhenUserClicksChooseCustomerButtonAndSelectsAnAffiliateCompany()      // MFG users starting at MyProfile modal and switching affiliates
     {    
       _myProfilePage.ClickChooseCustomer();
-      _myProfilePage.WaitAffiliateElementIsVisible2();
-      _profileData = _myProfileHelper.CaptureMyProfileData("Choose Customer", testRole);      // only Choose Customer data needs to be checked for this test
-      string nameCheck = _myProfileHelper.SelectSecondAffiliate("My Profile");
-      IDictionary<string, bool> profileValidations = _myProfileHelper.ValidateMyProfile(_profileData, "Choose Customer", testRole);  // expected settings for parent-company
-      string test1 = _myProfileHelper.GetCustomerNameTopHeader();
-      bool test = test1.Contains(nameCheck);
-      profileValidations.Add("TopHeaderNameMatchChooseCompany", test);            // checks that  on Customer name displayed in top header matches Choose Company setting
-
-      foreach (var (key, value) in profileValidations)
-      {
-        _output.WriteLine($" ~~~~~ {key}:  {value}");
-        Assert.True(value);                                       
-      }
+      _myProfilePage.WaitAffiliateElementIsVisible();
+      _profileData = _myProfileHelper.CaptureMyProfileData("Choose Customer", testRole);      // only data from Choose Customer modal needs to be checked for this test
+      string customerNameTopHeader = _myProfileHelper.SelectAffiliateCompany("My Profile", "second");
+      RunValidationsChooseCustomerModal(customerNameTopHeader);
     }
 
-    [Then(@"Reports page displays reports for the selected company")]
-    public void ThenReportsPageDisplaysReportsForTheSelectedCompany()
+    [Then(@"Reports page displays reports for the affiliate company")]
+    public void ThenReportsPageDisplaysReportsForTheAffiliateCompany()      // Manufacturer, ManufacturerBasic users
     {
-      _mfgReportsPage.SwitchToIframe(0);
-      _reportData2 = _reportsHelper.CaptureDataFromReport();                // capture values from Report again and validate the data in Report has changed
-      _mfgReportsPage.SwitchToParentFrame();
-      bool result = _reportsHelper.compareResults(_reportData1, _reportData2);  
-      _output.WriteLine(" ~~~~~ Customer name from top header ---" + _myProfileHelper.GetCustomerNameTopHeader() + "---");
+      bool result = RunCaptureDataForAffiliate();
       Assert.True(result);
 
       if (result)                     // opens Choose-Customer modal to switch back to parent company, at end of the test
       {
         _uiCommon.ClickChooseCustomer();
-        _myProfilePage.ClickAffiliateElement();
-        _myProfilePage.SelectFirstAffiliateElement();
-        _waitHelper.PowerNap("small");
-        _myProfilePage.ClickChooseCompanySaveButton();
-        _reportsPage.WaitForLoadingDataModalToBeVisible();
-        _reportsPage.WaitForLoadingDataModalToClose();
-        _reportsPage.WaitForReportsPageTitleToDisplay();
+        string affiliateNameFromModal = _myProfileHelper.SelectAffiliateCompany("Choose Customer", "first");
         _output.WriteLine(" ~~~~~ Resetting back to parent customer");
         Assert.True(_profileData.companyName == _myProfileHelper.GetCustomerNameTopHeader());
+      }
+    }
+
+    [When(@"User changes Report Type and selects (.*) Company, Affiliate")]
+    public void WhenUserChangesReportTypeAndSelectsCompanyAffiliate(string targetUserRole)
+    {
+      string newCustomerNameTopHeader = "";
+      _profileData = _myProfileHelper.CaptureMyProfileData("Choose Customer", testRole);         // capture profile data from ChooseCustomer modal
+      _scenarioContext.Add("TargetUserRole", targetUserRole);
+
+      if (targetUserRole == "Contractor")
+      {
+        newCustomerNameTopHeader = _myProfileHelper.SelectUserRoleAffiliateCompany("Contractor", "TRIMBLE CONTRACTOR");
+        _waitHelper.PowerNap("large");
+        string customerName = _uiCommon.GetAllTextTopHeader();
+      }
+      else
+      {
+        newCustomerNameTopHeader = _myProfileHelper.SelectUserRoleAffiliateCompany("Manufacturer", "3M");
+        _waitHelper.PowerNap("large");
+        string customerName = _uiCommon.GetAllTextTopHeader();
+        RunValidationsChooseCustomerModal(newCustomerNameTopHeader);
+      }
+      _output.WriteLine("^^^^^^^^ WHEN[ ] - topheader companyname= " + newCustomerNameTopHeader);
+    }
+
+    [When(@"User changes Report Type and selects Manufacturer Company and Affiliate by text-entry")]
+    public void WhenUserChangesReportTypeAndSelectsManufacturerCompanyAndAffiliateByText_Entry()
+    {
+      _scenarioContext.Add("TargetUserRole", "Manufacturer");
+      string newCustomerNameTopHeader = "";
+      _profileData = _myProfileHelper.CaptureMyProfileData("Choose Customer", testRole);         // capture profile data from ChooseCustomer modal
+      newCustomerNameTopHeader = _myProfileHelper.SelectUserRoleAffiliateByTextEntry("NIBCO");
+
+      _waitHelper.PowerNap("large");
+      string customerName = _uiCommon.GetAllTextTopHeader();
+    }
+
+    [Then(@"Reports page displays reports for the selected company")]
+    public void ThenReportsPageDisplaysReportsForTheSelectedCompany()       // Internal users
+    {
+      bool result = false;    
+      _reportDataPage.SwitchToParentFrame();
+      string targetUserRole = _scenarioContext.Get<string>("TargetUserRole");
+      if (targetUserRole == "Contractor") result = true;
+      else result = RunCaptureDataForAffiliate();
+      Assert.True(result);
+
+      if (result)                                                     // to switch back to parent company, at end of the test
+      {
+        _uiCommon.ClickChooseCustomer();
+        _myProfilePage.WaitChooseCompany2ndSpinnerInVisible();
+        _myProfileHelper.SelectUserRoleAffiliateCompany("InternalUser", "Internal");
+        _waitHelper.PowerNap("small");      
+        Assert.Contains(_myProfileHelper.GetCustomerNameTopHeader(), _profileData.companyName);
+        _output.WriteLine(" Last check, profiledata.companyname= {0}, CustomerNameTopHeader= {1}", _profileData.companyName, _myProfileHelper.GetCustomerNameTopHeader());
       }
     }
 
@@ -184,7 +222,6 @@ namespace analyticsPortal_e2e.Steps
     public void ThenUpdatedInformationIsDisplayedInMyProfile()
     {
       // ADD steps to validate the changes to MyProfile / ChooseCustomer modal
-      _output.WriteLine(" ~~~~~ profile data.companyName= {0}, email= {1} ", _profileData.companyName, _profileData.email);
     }
 
     [When(@"User makes changes and clicks Cancel/Close buttons")]
@@ -198,7 +235,29 @@ namespace analyticsPortal_e2e.Steps
     public void ThenVerifyNoChangeToUserEditableFieldsInMyProfile()
     {
       // ADD steps to reopen MyProfile modal, capture data again, validate no-change to MyProfile data from previous steps
-      _output.WriteLine(" ~~~~~ profile data.companyName= {0}, email= {1} ", _profileData.companyName, _profileData.email);
+    }
+
+    private void RunValidationsChooseCustomerModal(string affiliateName)
+    {
+      IDictionary<string, bool> profileValidations = _myProfileHelper.ValidateMyProfile(_profileData, "Choose Customer", testRole);  // expected settings for parent-company
+      string customerNameFromHeader = _myProfileHelper.GetCustomerNameTopHeader();
+      bool test = customerNameFromHeader.Contains(affiliateName);
+      profileValidations.Add("TopHeaderNameMatchChooseCompany", test);                 // checks Customer-name in top header matches Choose Company setting
+
+      foreach (var (key, value) in profileValidations)
+      {
+        _output.WriteLine($" ~~~~~ {key}:  {value}");
+        Assert.True(value);
+      }
+    }
+
+    private bool RunCaptureDataForAffiliate()
+    {
+      _reportDataPage.SwitchToIframe(0);
+      _reportData2 = _reportsHelper.CaptureDataFromReport();                // capture values from Report again and validate the data in Report has changed
+      _reportDataPage.SwitchToParentFrame();
+      bool result = _reportsHelper.compareResults(_reportData1, _reportData2);
+      return result;
     }
   }
 }

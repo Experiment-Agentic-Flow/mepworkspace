@@ -10,12 +10,12 @@ import { FormlyFieldConfig, FormlyFormOptions } from '@ngx-formly/core';
 export class MepDynamicFormComponent {
   @Input() form : FormGroup;
   @Input() fields: FormlyFieldConfig[];
+  @Input() formModel;
   
   model: any = {};
 
   constructor() {}
 
-  formModel = {};
   options: FormlyFormOptions = {
     formState: {
       customState: false,

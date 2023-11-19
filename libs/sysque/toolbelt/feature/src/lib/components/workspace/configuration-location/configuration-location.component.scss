@@ -79,7 +79,7 @@
     .path-file-enabled ::content{
       color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
       font-feature-settings: 'rclt' off;
-      font-family: Segoe UI Variable;
+      font-family: "Segoe UI Variable", system-ui, sans-serif;
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
@@ -161,8 +161,7 @@
       }    
   }
 
-  .bottom-container {
-    position: absolute;
+  .bottom-container {    
     bottom: 0;
     left: 0;
     right: 0;

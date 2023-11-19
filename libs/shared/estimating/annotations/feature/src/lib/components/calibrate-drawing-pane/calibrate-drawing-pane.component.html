@@ -27,19 +27,37 @@
       />
       <button
         id="clearInputButton"
+        #clearInputButton
         *ngIf="!!paneInput.value"
         class="theme-input-icon clear ticons ticons-clear"
         (click)="clearPaneInput()"
         placement="top"
-        ngbTooltip="{{ t('clear') }}"
-      ></button>
+      >
+        <dx-tooltip
+          id="clearInputButtonTooltip"
+          [target]="clearInputButton"
+          position="top"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
+          <div *dxTemplate="let data of 'content'">
+            {{ t('clear') }}
+          </div>
+          <span>{{ t('clear') }}</span>
+        </dx-tooltip>
+      </button>
     </div>
   </form>
   <div class="pane-button-container" id="paneButtonContainer">
     <button id="pane-button-secondary" class="theme-button-secondary" (click)="cancel($event)">
       {{ cancelText }}
     </button>
-    <button id="pane-button-primary" class="theme-button-primary" (click)="submit($event)" [disabled]="isSubmitDisabled">
+    <button
+      id="pane-button-primary"
+      class="theme-button-primary"
+      (click)="submit($event)"
+      [disabled]="isSubmitDisabled"
+    >
       {{ submitText }}
     </button>
   </div>

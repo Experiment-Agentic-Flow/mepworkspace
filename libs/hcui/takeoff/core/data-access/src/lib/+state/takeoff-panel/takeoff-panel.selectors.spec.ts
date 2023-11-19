@@ -24,12 +24,40 @@ describe('Takeoff Panel Selectors', () => {
   });
 
   describe('getIsTakeoffPanelOpenForEdit', () => {
-    it('should return the current state value', () => {
-      panelState.isTakeoffPanelOpenForEdit = true;
+    it('should return the true if the panel is open and in edit mode', () => {
+      panelState.isInEditMode = true;
+      panelState.isTakeoffPanelOpen = true;
 
       const result = TakeoffPanelQuery.getIsTakeoffPanelOpenForEdit(storeState);
 
       expect(result).toEqual(true);
+    });
+
+    it('should return false if the panel is open but not in edit mode', () => {
+      panelState.isInEditMode = false;
+      panelState.isTakeoffPanelOpen = true;
+
+      const result = TakeoffPanelQuery.getIsTakeoffPanelOpenForEdit(storeState);
+
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if the panel is closed but in edit mode', () => {
+      panelState.isInEditMode = true;
+      panelState.isTakeoffPanelOpen = false;
+
+      const result = TakeoffPanelQuery.getIsTakeoffPanelOpenForEdit(storeState);
+
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if the panel is closed and not in edit mode', () => {
+      panelState.isInEditMode = false;
+      panelState.isTakeoffPanelOpen = false;
+
+      const result = TakeoffPanelQuery.getIsTakeoffPanelOpenForEdit(storeState);
+
+      expect(result).toEqual(false);
     });
   });
 

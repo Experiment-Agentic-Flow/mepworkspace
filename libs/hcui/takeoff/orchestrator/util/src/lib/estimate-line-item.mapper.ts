@@ -17,7 +17,7 @@ export const mapToEstimateLineItem = (
     discountMultiplier: 1,
     drawingId: drawing?.id,
     estimateId: estimateId,
-    id: takeoff.id,
+    id: takeoff.id ?? estimateLineItem.id,
     isAssembly: estimateLineItem.isAssembly,
     itemDescription: takeoff.description,
     itemId: takeoff.itemId,
@@ -33,14 +33,13 @@ export const mapToEstimateLineItem = (
     priceTotal: takeoff.pricing.priceTotal,
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
     unitPrice: takeoff.pricing.price,
-  };
-};
+  };};
 
 const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineItem): EstimateLineItem[] => {
   return estimateLineItem.children.map((childItem: EstimateLineItem) => {
     return {
       ...childItem,
-      id: Guid.create().toString(),
+      id: childItem.id ?? Guid.create().toString(),
       drawingId: drawing?.id,
       estimateId: estimateId,
       discountMultiplier: 1,
