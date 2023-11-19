@@ -23,6 +23,7 @@ export class FavoriteListsFeatureStateService extends StateService {
   applicationSettings$: Observable<ApplicationSettings>;
   hvacFeatureEnabled$: Observable<boolean>;
   componentProviders$: Observable<ContentProvider[]>;
+  isUkLicense$: Observable<boolean>;
 
   constructor(
     private applicationSettingsFacade: ApplicationSettingsFacade,
@@ -46,6 +47,7 @@ export class FavoriteListsFeatureStateService extends StateService {
     ]);
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.hvacFeatureEnabled$ = this.licenseFacade.featureHvacIndustry$;
+    this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
   }
 
   getSearchConfigs(industry: string): Observable<ContentSearchProviderConfig[]> {
