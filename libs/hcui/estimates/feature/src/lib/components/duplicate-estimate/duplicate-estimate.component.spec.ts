@@ -86,6 +86,6 @@ describe('DuplicateEstimateComponent', () => {
 
     component.onSubmit();
 
-    expect(duplicateSpy).toHaveBeenCalledOnceWith(estimateId);
+   expect(duplicateSpy).toHaveBeenCalledOnceWith(estimateId, false);
   });
 });
