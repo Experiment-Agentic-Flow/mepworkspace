@@ -5,6 +5,7 @@ import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -38,9 +39,15 @@ export class ColumnFactory {
       },
     }),
   ];
+  private isUKLicense: boolean;
 
-  constructor(private translocoService: TranslocoService, @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]) {
+  constructor(
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+  ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+    this.stateService.isUKLicense$.pipe(take(1)).subscribe((isUKLicense) => (this.isUKLicense = isUKLicense));
   }
 
   getColumns(): Observable<MEPColumnOptions[]> {
@@ -59,7 +66,11 @@ export class ColumnFactory {
 
   private getTranslatedSource = (cellText: string) => {
     if (cellText in Catalog) {
-      return this.translocoService.translate(`${featureScopeName}.source.${cellText}`);
+      return this.translocoService.translate(
+        `${featureScopeName}.source.${
+          cellText === Catalog.TopazComponent && this.isUKLicense ? Catalog.Luckins : cellText
+        }`
+      );
     }
     return cellText;
   };
