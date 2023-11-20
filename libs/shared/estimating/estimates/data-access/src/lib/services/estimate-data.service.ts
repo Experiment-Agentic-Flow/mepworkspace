@@ -65,10 +65,10 @@ export class EstimateDataService {
     return this.httpClient.put<Estimate>(this.env.estimateDataURI, estimate, this.requestOptions);
   }
 
-  duplicateEstimate(estimateId: string, estimate: Estimate): Observable<any> {
+  duplicateEstimate(estimateIdToCopyFrom: string, estimate: Estimate): Observable<any> {
     const request = {
       correlationId: Guid.create().toString(),
-      estimateId: estimateId,
+      estimateId: estimateIdToCopyFrom,
       estimate: estimate
     };
 

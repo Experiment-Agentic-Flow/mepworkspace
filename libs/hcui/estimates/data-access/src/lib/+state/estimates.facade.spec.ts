@@ -252,15 +252,15 @@ describe('HcuiEstimatesFacade', () => {
     const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(HcuiEstimatesFacade);
-    const estimateId = '112';
+    const estimateIdToCopyFrom = '112';
     const estimate: Estimate = <any>{
       id: 'estimateId',
       name: 'estimateName',
     };
 
-    subject.duplicateEstimate(estimateId, estimate);
+    subject.duplicateEstimate(estimateIdToCopyFrom, estimate);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId, estimate: estimate }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateIdToCopyFrom, estimate: estimate }));
   });
 
   it('should provide the duplicateEstimateInformation from state', () => {
