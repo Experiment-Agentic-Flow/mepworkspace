@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { CircuitList, PanelList, ProjectList } from '../../../feature/src/lib/models/paneldata-info';
+import { CircuitList, PanelList, ProjectList } from '../../../../feature/src/lib/models/paneldata-info';
 
 @Injectable({
   providedIn: 'root'

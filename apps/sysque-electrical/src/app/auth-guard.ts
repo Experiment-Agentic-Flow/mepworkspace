@@ -18,13 +18,21 @@ export class AuthGuard {
       this.checkTokenExpiration(token) &&
       this.messageHandler.sendRequest('ValidateAccesstoken', [token])
     ) {
+      localStorage.setItem('token', token);
       return true;
-    } else {
-      this.router.navigate(['/no-access']);
-      return false;
-    }
-  }
+    } 
+    
+    var tempToken = localStorage.getItem('token');
+    if (tempToken && this.checkExpProp(tempToken)) {
+       var newToken = this.messageHandler.sendRequest('GetValideAccessToken');
+       localStorage.setItem('token', newToken);
 
+        return true;
+    }
+     
+      this.router.navigate(['/no-access']);      return false;
+    }
+  
   checkTokenExpiration(token: string) {
     console.dir(token);
     
@@ -33,7 +41,7 @@ export class AuthGuard {
     return tokenExpiration > currentTimeStamp;
   }
 
-  checkExpProp(token) {
+  checkExpProp(token:string) {
     try {
       return jwt_decode(token)['exp'] !== undefined;
     } 
