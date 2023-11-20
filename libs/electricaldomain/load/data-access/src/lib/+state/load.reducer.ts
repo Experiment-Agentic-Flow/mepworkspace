@@ -95,7 +95,7 @@ const reducer = createReducer(
       }
     }
   })),
-  on(LoadActions.setPhase, (state, { phase }) => ({
+  on(LoadActions.setLoadPhase, (state, { phase }) => ({
     ...state,
     loadEntity:
     {
