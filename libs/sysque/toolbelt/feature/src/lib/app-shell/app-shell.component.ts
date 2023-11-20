@@ -6,6 +6,7 @@ import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import {
   InitializeHangerSpecifications,
+  InitializeRootPath,
   InitializeSystemInfo,
   InitializeToolbeltAccordionGroups,
   ShowSysquePopupAction,
@@ -14,6 +15,7 @@ import {
 } from '../+state/toolbelt.actions';
 import {
   selectAddFittingMode,
+  selectRootPath,
   selectShowAddFittingResultPanel,
   selectSysquePopup,
   selectSystemInfo,
@@ -36,6 +38,7 @@ export class AppShellComponent implements OnInit {
   systemInfo$: Observable<SystemInfo[]>;
   systemInfo: SystemInfo[] = [];
   sysDef$: Observable<SystemDef[]>;
+  rootPath$: Observable<string>;
   sysDef: SystemDef[] = [];
   sysDefSub: Subscription = new Subscription();
   config: SysquePopupConfig = null;
@@ -50,7 +53,9 @@ export class AppShellComponent implements OnInit {
     this.store.dispatch(InitializeToolbeltAccordionGroups());
     this.store.dispatch(InitializeSystemInfo());
     this.store.dispatch(InitializeHangerSpecifications());
-
+    this.store.dispatch(InitializeRootPath());
+    this.rootPath$ = this.store.select(selectRootPath);
+    console.log(this.rootPath$);
     this.toolBeltItems$ = this.store.select(selectToolBeltItems);
     this.systemInfo$ = this.store.select(selectSystemInfo);
     this.addFittingMode$ = this.store.select(selectAddFittingMode);

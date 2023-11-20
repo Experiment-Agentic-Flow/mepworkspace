@@ -14,6 +14,9 @@ import {
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
   sendPopupRoutingActionSuccess,
+  InitializeRootPath,
+  InitializeRootPathSuccess,
+
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
@@ -88,6 +91,19 @@ export class ToolbeltEffects {
         this.backendService
           .sendClosePopupAction()
           .pipe(map((data) => data && sendClosePopupActionSuccess({ response: data })))
+      )
+    );
+  });
+
+ RootPath$ = createEffect(() => {
+  debugger;
+    return this.actions$.pipe(
+    
+      ofType(InitializeRootPath),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeRootPath()
+          .pipe(map((data) => data && InitializeRootPathSuccess({ rootPath: data })))
       )
     );
   });

@@ -33,4 +33,8 @@ export class ToolbeltActionsNames {
 
   static sendClosePopupActionSuccess = (): string => '[Add Fittings] Send close popup action success';
 
+  static InitializeRootPath = (): string => '[Toolbelt] InitializeRootPath';
+
+  static InitializeRootPathSuccess = (): string => '[Toolbelt] InitializeRootPath Success';
+
 }

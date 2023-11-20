@@ -1,6 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import { 
   InitializeHangerSpecificationsSuccess, 
+  InitializeRootPathSuccess, 
   InitializeSystemInfoSuccess, 
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
@@ -24,6 +25,7 @@ export interface ToolBeltState {
   addFittingMode: boolean;
   manageMode: boolean;
   showAddFittingResultPanel:boolean;
+  rootPath:string;
 }
 
 export const initialState: ToolBeltState = {
@@ -34,7 +36,8 @@ export const initialState: ToolBeltState = {
   sysquePopupConfig: undefined, 
   addFittingMode: false,
   manageMode: false,
-  showAddFittingResultPanel:false
+  showAddFittingResultPanel:false,
+  rootPath:"",
 };
 
 export const toolbeltReducer = createReducer(
@@ -78,6 +81,13 @@ export const toolbeltReducer = createReducer(
   on(getCategoryListActionSuccess, (state, action) => ({
     ...state,
     categoryList: action.categoryList,
+  })),
+
+  on(InitializeRootPathSuccess, (state, action) => ({
+    ...state,
+    rootPath: action.rootPath,
   }))
+
+ 
   
 );

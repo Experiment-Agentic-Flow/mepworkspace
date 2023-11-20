@@ -74,3 +74,10 @@ export const getCategoryListActionSuccess = createAction(
   ToolbeltActionsNames.getCategoryListActionSuccess(),
   props<{ categoryList: TabDescription[] }>()
 );
+
+export const InitializeRootPath = createAction(ToolbeltActionsNames.InitializeRootPath());
+
+export const InitializeRootPathSuccess = createAction(
+  ToolbeltActionsNames.InitializeRootPathSuccess(),
+  props<{ rootPath: string }>()
+);
