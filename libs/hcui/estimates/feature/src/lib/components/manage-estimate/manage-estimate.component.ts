@@ -263,7 +263,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-    if(this.featureDuplicateEstimate && this.isCopyFromEstimateEnabled) {
+    if (this.featureDuplicateEstimate && this.isCopyFromEstimateEnabled) {
       this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
     }
   }
@@ -422,28 +422,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
     this.mapFormFieldsToViewModel();
 
-    if (!this.isNewEstimate) {
-      this.estimateFacade.editEstimate(this.estimateViewModel);
-      return;
-    }
-
-    if (this.featureDuplicateEstimate && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
-      let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
-        projectId: this.selectedProjectId,
-      } as any;
-      let generateNewProject = false;
-      if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
-        generateNewProject = true;
-        projectInfo.projectName = this.estimateViewModel.name;
-        projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
-      }
-
-      this.storeSelectedIndustry();
-      this.isFormSubmitted = true;
-
-      this.estimateFacade.duplicateEstimate(this.selectedEstimateForCopy.id, generateNewProject, projectInfo);
-
-      this.estimateStateService.resetUsedWorkBreakdowns();
+    if (
+      this.featureDuplicateEstimate &&
+      this.isCopyFromEstimateEnabled &&
+      this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption
+    ) {
+      this.handleCreateEstimateFromTemplate();
     } else {
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         this.estimateFacade.manageEstimateWithNewProject(
@@ -452,11 +436,16 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         );
         return;
       }
-      this.storeSelectedIndustry();
-      this.isFormSubmitted = true;
-      this.estimateStateService.setProjectId(this.selectedProjectId);
-      this.estimateFacade.createEstimate(this.estimateViewModel);
-      this.estimateStateService.resetUsedWorkBreakdowns();
+
+      if (this.isNewEstimate) {
+        this.storeSelectedIndustry();
+        this.isFormSubmitted = true;
+        this.estimateStateService.setProjectId(this.selectedProjectId);
+        this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.estimateStateService.resetUsedWorkBreakdowns();
+      } else {
+        this.estimateFacade.editEstimate(this.estimateViewModel);
+      }
     }
   }
 
@@ -550,5 +539,23 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
           color: wbsTree.color,
         };
       });
+  }
+
+  private handleCreateEstimateFromTemplate() {
+    let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
+      projectId: this.selectedProjectId,
+    } as any;
+    let generateNewProject = false;
+    if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
+      generateNewProject = true;
+      projectInfo.projectName = this.estimateViewModel.name;
+      projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
+    }
+
+    this.estimateFacade.duplicateEstimate(this.selectedEstimateForCopy.id, generateNewProject, projectInfo);
+
+    this.storeSelectedIndustry();
+    this.isFormSubmitted = true;
+    this.estimateStateService.resetUsedWorkBreakdowns();
   }
 }
