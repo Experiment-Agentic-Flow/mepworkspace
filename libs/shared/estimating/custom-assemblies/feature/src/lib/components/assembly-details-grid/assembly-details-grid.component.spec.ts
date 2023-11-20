@@ -11,6 +11,8 @@ import {
   AssemblyFolder,
   AssemblyItem,
   AssemblyItemView,
+  CalculationBaseType,
+  MeasureType,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { StateService } from '../../application-services/state.service';
@@ -177,18 +179,18 @@ describe('AssemblyDetailsGridComponent', () => {
         {
           id: '1',
           topazId: '12345677',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: { value: 1, oldValue: 1 },
           itemDescription: 'desc',
           labor: 1,
           price: 3,
           size: '1/2',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
       ] as AssemblyItemView[];
       assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = of([
         {
@@ -197,7 +199,7 @@ describe('AssemblyDetailsGridComponent', () => {
           size: '1/2',
           labor: 1,
           price: 3,
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         } as TopazItem,
       ]);
@@ -216,7 +218,7 @@ describe('AssemblyDetailsGridComponent', () => {
     it('should NOT set dataSource without topazItems$', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
       assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = of([]);
 
@@ -231,7 +233,7 @@ describe('AssemblyDetailsGridComponent', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
 
       assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = topazItems;
 
@@ -444,7 +446,7 @@ describe('AssemblyDetailsGridComponent', () => {
         isValid: true,
         data: {
           id: '1',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           quantity: {
             oldValue: 10,
             value: 11,
@@ -453,7 +455,7 @@ describe('AssemblyDetailsGridComponent', () => {
       };
 
       component.onRowUpdated(event);
-      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', 'Count', 11);
+      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', MeasureType.Count, 11);
     });
 
     it('should update quantity.oldValue with quantity.value on row updated event', () => {
