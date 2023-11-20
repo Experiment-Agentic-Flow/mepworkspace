@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Actions, concatLatestFrom, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { concatMap, map} from 'rxjs/operators';
 import {
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
