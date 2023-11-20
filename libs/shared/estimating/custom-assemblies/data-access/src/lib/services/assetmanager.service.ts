@@ -1,4 +1,4 @@
-import { Assembly, BaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, CalculationBaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/assembly';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { Inject, Injectable } from '@angular/core';
@@ -36,7 +36,7 @@ export class AssetManagerService {
       sourceId: topazItem.id,
       description: topazItem.itemDescription,
       size: topazItem.size,
-      base: BaseType.Count,
+      base: CalculationBaseType.Count,
       measureType: topazItem.measureType,  
       quantity: 1,
     };

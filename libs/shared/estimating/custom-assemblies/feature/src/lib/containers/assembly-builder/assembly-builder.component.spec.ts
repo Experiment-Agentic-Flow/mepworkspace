@@ -6,7 +6,7 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
-  BaseType,
+  CalculationBaseType,
   MeasureType,
   SplitterConfig,
   TopazItem,
@@ -145,7 +145,7 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyName = testCase.assemblyName;
       const assemblyItems = [
         {
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
           topazId: '23',
@@ -262,7 +262,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
         } as AssemblyItem,
@@ -283,7 +283,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
         } as AssemblyItem,
@@ -306,7 +306,7 @@ describe('AssemblyBuilderComponent', () => {
 
         const assemblyItems = [
           {
-            base: BaseType.Count,
+            base: CalculationBaseType.Count,
             quantity: 2,
             id: '1',
           } as AssemblyItem,
@@ -332,7 +332,7 @@ describe('AssemblyBuilderComponent', () => {
 
       const assemblyItems = [
         {
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
         } as AssemblyItem,
@@ -355,7 +355,7 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(component.assemblyName).toEqual(undefined);
     });
-    [BaseType.Count, BaseType.Length].forEach((base) => {
+    [CalculationBaseType.Count, CalculationBaseType.Length].forEach((base) => {
       it('should subscribe to item update', () => {
         const item: Item = {
           id: '1',
@@ -438,7 +438,7 @@ describe('AssemblyBuilderComponent', () => {
     beforeEach(() => {
       assemblyItems = [
         {
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
           topazId: '23',
