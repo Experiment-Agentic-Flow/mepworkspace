@@ -21,8 +21,7 @@ export class ListManagementSearchAdapter implements ContentSearchAdapter {
 
   constructor(
     private contentListManagementService: ContentListManagementService,
-    private listCategories: string[],
-    private listItemResolver: (listItem: ContentListItem) => any
+    private listCategories: string[]
   ) {}
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
@@ -30,7 +29,7 @@ export class ListManagementSearchAdapter implements ContentSearchAdapter {
     const listId = leafCategoryFilter.filterKey;
 
     return this.contentListManagementService.loadListItems(listId).pipe(
-      map((items) => ({ data: [...items.map((item) => this.listItemResolver(item))] } as SearchResults)),
+      map((items) => ({ data: [...items] } as SearchResults)),
       catchError((error) => {
         return throwError(error);
       })

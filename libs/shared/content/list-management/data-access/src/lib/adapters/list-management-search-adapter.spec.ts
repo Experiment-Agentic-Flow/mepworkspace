@@ -23,8 +23,6 @@ describe('ListManagementSearchAdapter', () => {
     },
   });
 
-  const listItemResolver = (listItem: ContentListItem) => ({ ...listItem });
-
   beforeEach(() => {
     listCategories = [];
     TestBed.configureTestingModule({
@@ -34,7 +32,7 @@ describe('ListManagementSearchAdapter', () => {
         {
           provide: ListManagementSearchAdapter,
           useFactory: () =>
-            new ListManagementSearchAdapter(contentListManagementServiceStub, listCategories, listItemResolver),
+            new ListManagementSearchAdapter(contentListManagementServiceStub, listCategories),
         },
         { provide: ContentListManagementService, useFactory: () => contentListManagementServiceStub },
       ],

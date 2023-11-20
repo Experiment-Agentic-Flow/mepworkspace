@@ -6,7 +6,7 @@
     "description": "Artikel Bezeichnung",
     "size": "Abmessung",
     "itemType": "Elementtyp",
-    "manufacturer": "Hersteller",
+    "manufacturerName": "Hersteller",
     "source": "Quelle"
   },
   "providerName": "Favoriten",

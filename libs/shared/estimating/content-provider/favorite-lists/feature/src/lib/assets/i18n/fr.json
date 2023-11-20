@@ -6,7 +6,7 @@
     "description": "Description de l'article",
     "size": "Dimension",
     "itemType": "Type d'article",
-    "manufacturer": "Fabricant",
+    "manufacturerName": "Fabricant",
     "source": "Source de l'article"
   },
   "providerName": "Favoris",

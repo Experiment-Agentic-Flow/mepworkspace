@@ -11,22 +11,28 @@ export class ColumnFactory {
   private translationScope: ProviderScope | undefined;
   private columns = [
     createColumnOptions({
-      dataField: 'catalogNumber'
+      dataField: 'itemProps.catalogNumber',
+      caption: 'catalogNumber',
     }),
     createColumnOptions({
-      dataField: 'description'
+      dataField: 'description',
+      caption: 'description',
     }),
     createColumnOptions({
-      dataField: 'size'
+      dataField: 'itemProps.size',
+      caption: 'size',
     }),
     createColumnOptions({
-      dataField: 'itemType'
+      dataField: 'itemProps.itemType',
+      caption: 'itemType',
     }),
     createColumnOptions({
-      dataField: 'manufacturer'
+      dataField: 'itemProps.manufacturerName',
+      caption: 'manufacturerName',
     }),
     createColumnOptions({
       dataField: 'source',
+      caption: 'source',
       calculateDisplayValue: (rowData) => {
         return this.getTranslatedSource(rowData.source);
       },
@@ -42,7 +48,7 @@ export class ColumnFactory {
     providerColumns = this.columns;
 
     const translatedColumns = providerColumns.map((column) => {
-      return this.translocoService.selectTranslate(`columns.${column.dataField}`, {}, this.translationScope).pipe(
+      return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
         map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
         take(1)
       );
@@ -53,7 +59,7 @@ export class ColumnFactory {
 
   private getTranslatedSource = (cellText: string) => {
     if (cellText in Catalog) {
-      return this.translocoService.translate(`source.${cellText}`);
+      return this.translocoService.translate(`${featureScopeName}.source.${cellText}`);
     }
     return cellText;
   };
