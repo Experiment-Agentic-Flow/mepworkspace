@@ -58,8 +58,9 @@ export class AssembliesComponent {
   }
 
   private setSelectedIndustry(rootFolders: AssemblyFolder[], selectedRootFolderId: string, availableIndustries: DiscriminatorIndustry[]) {
-    const filteredFolders = this.rootFolders.filter(folder => this.availableIndustries.includes(folder.folderName as DiscriminatorIndustry));
-    var availableFolder = filteredFolders.find(f => f.id === selectedRootFolderId);
+    const availableFolder = this.rootFolders.find(folder =>
+      folder.id === selectedRootFolderId && this.availableIndustries.includes(folder.folderName as DiscriminatorIndustry)
+    );
     if(!!availableFolder === false) {
       selectedRootFolderId = null;
     }
