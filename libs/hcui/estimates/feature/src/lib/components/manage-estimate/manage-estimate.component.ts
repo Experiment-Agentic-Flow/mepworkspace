@@ -432,8 +432,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.isFormSubmitted = true;
 
         this.estimateFacade.duplicateEstimate(this.selectedEstimateForCopy.id, this.estimateViewModel);
-        
-        this.estimateStateService.resetUsedWorkBreakdowns();
       }
       else
       {
