@@ -17,7 +17,7 @@ import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 export class SystemPanelFrameComponent {
   isPanelSystem = true;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
-  showAddFittingBtn = false;
+  //showAddFittingBtn = false;
   menuItems: any[] = [
     { label: 'Create System', disabled: false },
     { label: 'Rename System', disabled: () => this.system === '' },
@@ -25,6 +25,7 @@ export class SystemPanelFrameComponent {
   ];
   system: string = '';
   @Input() addFittingMode: boolean ;
+  @Input() showAddFittingBtn: boolean ;
   @Input() categoryList$: Observable<any[]>;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;

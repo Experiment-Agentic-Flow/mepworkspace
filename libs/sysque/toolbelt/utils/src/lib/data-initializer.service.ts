@@ -34,4 +34,9 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest('GetCategories', [systemName]);
     return of(result as TabDescription[]);
   }
+
+  InitializeRootPath(): Observable<string> {
+    const result = this.messageHandler.sendRequest('GetRootPath');
+    return of(result as string);
+  }
 }
