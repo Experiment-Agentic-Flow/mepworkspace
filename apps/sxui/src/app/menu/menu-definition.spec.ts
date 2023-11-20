@@ -43,6 +43,21 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuMyQuotesAndOrders');
   });
 
+  it('should provide the myBoms menu item', () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.myBoms();
+
+    expect(data.link).toEqual('myboms');
+    expect(data.icon).toEqual('icon-boms.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuMyBoms');
+  });
+
   it('should provide the Search menu item', () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {

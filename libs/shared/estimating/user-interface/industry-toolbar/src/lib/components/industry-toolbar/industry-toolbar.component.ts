@@ -21,9 +21,6 @@ export class IndustryToolbarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     if (this.selectedIndustry) {
       this.activeIndustryTab = this.selectedIndustry as DiscriminatorIndustry;
-    } else {
-      const firstPreferredIndustry = this.industries[0];
-      this.onToolbarItemClick(firstPreferredIndustry);
     }
   }
 

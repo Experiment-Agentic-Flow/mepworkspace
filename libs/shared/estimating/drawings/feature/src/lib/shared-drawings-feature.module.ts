@@ -15,7 +15,6 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import {
@@ -75,7 +74,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DxTemplateModule,
     DxTextBoxModule,
     DxTooltipModule,
-    NgbTooltipModule,
     NgSelectModule,
     SharedDrawingsUiModule,
     SharedLegacyUiModule,

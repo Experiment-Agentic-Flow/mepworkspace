@@ -13,9 +13,10 @@ import {
   Product,
   Supplier,
   UpdateBomLineRequest,
-  WorkBreakDown
+  WorkBreakDown,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
@@ -704,5 +705,15 @@ describe('ProjectsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBom({bomId: 'bom-line-id-1'}));
     });
+  });
+
+  it('assignProject should dispatch a assignProject action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(SxuiProjectsFacade);
+
+    subject.assignProject('bomId', 'projectId');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.assignProject('bomId', 'projectId'));
   });
 });

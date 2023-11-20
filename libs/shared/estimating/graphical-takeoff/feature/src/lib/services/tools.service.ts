@@ -97,9 +97,6 @@ export class ToolsService implements OnDestroy {
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
     }
-    if (this.enableAutomateTakeoff) {
-      !detached && tools.push(this.toolsProvider.automateTakeoff);
-    }
 
     return tools;
   }
