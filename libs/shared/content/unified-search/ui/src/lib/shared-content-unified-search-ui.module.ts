@@ -12,7 +12,6 @@ import { ResultsGridComponent } from './default-components/search-results/result
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ResultFilterComponent } from './default-components/result-filter/result-filter.component';
@@ -33,7 +32,6 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
     TranslocoLocaleModule.forRoot(),
     FormsModule,
     SharedLegacyUiModule,
-    NgbTooltipModule,
     NgSelectModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedUserInterfaceMepSliderPanelModule,

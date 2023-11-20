@@ -6,5 +6,4 @@ import { Component } from '@angular/core';
   styleUrls: ['./assembly-price-labor.component.scss'],
 })
 export class AssemblyPriceLaborComponent {
-  constructor() {}
 }

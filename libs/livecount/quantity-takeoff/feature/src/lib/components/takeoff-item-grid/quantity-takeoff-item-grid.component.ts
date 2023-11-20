@@ -41,6 +41,7 @@ import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Guid } from 'guid-typescript';
+import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
 
 @Component({
   selector: 'mep-quantity-takeoff-item-grid',
@@ -91,7 +92,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private toastService: MepToastService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
@@ -307,7 +309,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     const takeoffQuantity: QuantityValue = cell.data[columnName];
     showAnnotation = takeoffQuantity && !!takeoffQuantity.annotationId;
 
-    let isExists = this.gridConfig.getValues(QuantityTakeoffItemType[itemType])?.includes(columnName);
+    let isExists = this.itemTypesQuantitiesMapping[itemType]?.includes(columnName);
     isReadOnlyCell = !isExists || (isExists && showAnnotation);
 
     return [isReadOnlyCell, showAnnotation];
@@ -344,7 +346,17 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   currentGridState(gridState: any) {
     if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
-      this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: gridState, isDefaultView: true });
+      let itemTypeColumn = gridState.columns.find((column) => column.dataField === 'itemType');
+      let groupInfo = [];
+      if (itemTypeColumn) {
+        itemTypeColumn.groupIndex = 0;
+        groupInfo = ['itemType'];
+      }
+      this.stateService.updateMepGridView(this.selectedView.id, 'Value', {
+        gridConfig: gridState,
+        groupInfo: groupInfo,
+        isDefaultView: true,
+      });
     }
     this.currentGridStateInfo = gridState;
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
@@ -436,12 +448,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       if (this.isGroupingApplied) {
         //get ItemType based on the Key and filter for desired ItemType and map ID value
         let itemTypes = [...new Set(gridItems.map((row) => this.itemTypes[row.key]))];
-        itemTypes = itemTypes?.filter((itemType) => itemType?.name === QuantityTakeoffItemType.window);
         uniqueItemTypes = itemTypes?.map((itemType) => itemType.id);
       } else {
-        gridItems = gridItems?.filter(
-          (row) => QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
-        );
         uniqueItemTypes = [...new Set(gridItems?.map((row) => row.itemType))];
       }
     }
@@ -457,7 +465,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (uniqueItemTypes) {
       let tempCol = [];
       uniqueItemTypes.forEach((itemType) => {
-        let columnNames = this.gridConfig.getValues(QuantityTakeoffItemType[itemType]);
+        let columnNames = this.itemTypesQuantitiesMapping[itemType];
         tempCol.push(...columnNames);
       });
       let result = this.removeDuplicateColumns(tempCol);

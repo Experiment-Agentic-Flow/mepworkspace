@@ -1,4 +1,13 @@
-import { CivicAddress, OrderLineResponse, OrderResponse, OrderStatusEnum, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import {
+  CivicAddress,
+  OrderLineResponse,
+  OrderResponse,
+  OrderStatusEnum,
+  OrderSummaryResponse,
+  ProcurementPage,
+  ProjectInfo,
+  Paginated
+} from '@hcworkspace/sxui/orders/model';
 import { OrdersState } from './orders.reducer';
 import * as OrdersSelectors from './orders.selectors';
 
@@ -9,7 +18,7 @@ describe('Orders Selectors', () => {
   let mockAddress: CivicAddress;
   let mockOrder1: OrderResponse;
   let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
-  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
+  let mockOrderSummaries: ProcurementPage<OrderSummaryResponse>;
   let mockOrderLine: OrderLineResponse;
   let mockProjectInfo: ProjectInfo;
 
@@ -79,7 +88,7 @@ describe('Orders Selectors', () => {
       totalItems: 2,
       pageNumber: 1,
       pageSize: 2
-    } as Paginated<OrderSummaryResponse>;
+    } as ProcurementPage<OrderSummaryResponse>;
 
     mockOrderLine = {
       bomLineId: 'bom-line-id-1',

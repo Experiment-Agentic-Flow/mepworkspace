@@ -18,6 +18,7 @@ export class FavoriteListsContainerComponent {
   availableIndustries: DiscriminatorIndustry[] = [];
   contentSearchProviderConfigs: ContentSearchProviderConfig[];
   contentListOptions$: Observable<ContentListOptions>;
+  selectedIndustry: DiscriminatorIndustry;
 
   private scope = 'Favorites';
 
@@ -45,6 +46,9 @@ export class FavoriteListsContainerComponent {
         );
       })
     );
+
+    this.selectedIndustry = this.availableIndustries[0];
+    this.favoriteListsFacade.industrySelected(this.selectedIndustry);
   }
 
   onIndustryTabChanged(selectedIndustry: DiscriminatorIndustry) {
