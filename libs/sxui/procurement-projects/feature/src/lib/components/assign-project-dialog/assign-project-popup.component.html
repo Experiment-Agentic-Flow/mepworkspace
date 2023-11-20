@@ -10,7 +10,7 @@
     contentTemplate="popup-content"
     height="initial"
     id="addItemsToBomDialog"
-    title="{{ t('modalTitle') }}"
+    title="{{ t('title') }}"
   >
     <div *dxTemplate="let data of 'popup-content'">
       <div [mepSpinner]="showSpinner" mepSpinnerPosition="centre" mepSpinnerSize="medium"></div>
@@ -61,6 +61,7 @@
 
     <dxi-toolbar-item location="after" toolbar="bottom">
       <button
+        (click)="onCreate()"
         class="theme-button btn-outline-primary"
         id="submit"
         type="submit"

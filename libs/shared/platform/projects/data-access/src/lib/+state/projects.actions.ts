@@ -7,6 +7,7 @@ import {
 } from '@hcworkspace/shared/platform/projects/model';
 import { createAction, props, union } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
+import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
 
 export const projectsEffectsInit = createAction('[Projects] Init');
 
@@ -39,8 +40,9 @@ export const setCustomersConnectLicenseIdFailure = createAction(
 
 export const createProject = createAction('[Projects] Create Project', (payload: SaveProjectConfig) => ({ payload }));
 
-export const createProjectSuccess = createAction('[Projects] Create Project Success', (payload: ProjectResponse) => ({
-  payload,
+export const createProjectSuccess = createAction('[Projects] Create Project Success', (projectResponse: ProjectResponse, selectedBom?: BomModel) => ({
+  projectResponse,
+  selectedBom
 }));
 
 export const createProjectError = createAction('[Projects] Create Project Error');

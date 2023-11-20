@@ -22,9 +22,17 @@
 
   <mep-assign-project-popup
     (closePopup)="closeAssignProjectPopup()"
+    (createProject)="createProject()"
     [popupVisible]="assignProjectPopupVisible"
     [bomId]="selectedBom.id"
   ></mep-assign-project-popup>
+  <mep-manage-project
+    manageProjectComponent
+    (close)="onCloseManageProjectPopup()"
+    [isPopUpVisible]="manageProjectPopUpVisible"
+    [isNewProject]="true"
+    [selectedBom]="selectedBom"
+  ></mep-manage-project>
 </div>
 <ng-template #showItemsSelected>
     <span

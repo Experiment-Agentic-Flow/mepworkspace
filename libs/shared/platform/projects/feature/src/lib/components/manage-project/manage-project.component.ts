@@ -32,6 +32,7 @@ import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-ci
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { CivicAddress } from '@hcworkspace/sxui/orders/model';
+import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
 
 @Component({
   selector: 'mep-manage-project',
@@ -45,6 +46,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
+  @Input() selectedBom: BomModel;
   /**
    * Optionally defines the project name to be filled for a new project.
    */
@@ -305,6 +307,9 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
         project: this.manageProjectService.getProjectFromForm(licenseId, this.projectForm, addressUuid),
         usersToAdd: this.getUsersToAdd(true),
       };
+      if (this.selectedBom) {
+        config.selectedBom = this.selectedBom;
+      }
       this.projectsFacade.createProject(config);
     });
 

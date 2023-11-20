@@ -145,8 +145,9 @@
       "selectedItems": "items selected"
     },
     "assignProjectPopup": {
-      "modalTitle": "In order to continue, please select from your current projects:",
-      "selectProject": "Select A Project",
+      "title": "Assign to Project",
+      "message": "To continue, please select from your current projects or click Create New button",
+      "selectProject": "Select a Project",
       "cancel": "Cancel",
       "save": "Save",
       "create": "Create New"

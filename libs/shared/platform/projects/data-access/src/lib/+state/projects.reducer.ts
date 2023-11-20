@@ -58,10 +58,10 @@ export const reducer = createReducer(
   })),
   on(ProjectsActions.createProjectSuccess, (state, action) => ({
     ...state,
-    projects: [...(state.projects ?? []), action.payload],
+    projects: [...(state.projects ?? []), action.projectResponse],
     projectStatus: ProjectStatus.CreateProjectSuccess,
-    selectedProjectId: action.payload.id,
-    selectedProject: { ...state.projects?.find((p) => p.id === action.payload.id), ...action.payload },
+    selectedProjectId: action.projectResponse.id,
+    selectedProject: { ...state.projects?.find((p) => p.id === action.projectResponse.id), ...action.projectResponse },
     filesAndFolders: [],
   })),
   on(ProjectsActions.createProject, (state) => ({
