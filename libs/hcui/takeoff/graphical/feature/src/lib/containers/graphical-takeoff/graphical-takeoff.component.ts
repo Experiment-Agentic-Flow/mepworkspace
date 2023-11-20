@@ -214,8 +214,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimate$,
       this.stateService.featureSaveEditedAssembly$,      
     ]).pipe(
+      filter(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => Boolean(selectedEstimate)),
       map(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => {
-        return Boolean(selectedEstimate) && isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
+        return isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
       })
     );
     
