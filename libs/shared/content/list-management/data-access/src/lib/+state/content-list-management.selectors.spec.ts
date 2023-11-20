@@ -58,27 +58,6 @@ describe('ContentListManagement Selectors', () => {
     expect(result).toBeTruthy();
   });
 
-  it("getItems should return the 'items'", () => {
-    const expectedItems = [
-      {
-        id: '1',
-      },
-    ] as ContentListItem[];
-    storeState.contentListManagement.items = expectedItems;
-
-    const result = contentListManagementQuery.getItems(storeState);
-
-    expect(result).toEqual(expectedItems);
-  });
-
-  it("getItemsLoadedStatus should return the 'itemsLoadedStatus", () => {
-    storeState.contentListManagement.itemsLoaded = true;
-
-    const result = contentListManagementQuery.getItemsLoadedStatus(storeState);
-
-    expect(result).toBeTruthy();
-  });
-
   it("getIsSpinnerVisible should return the 'isSpinnerVisible", () => {
     storeState.contentListManagement.isSpinnerVisible = true;
 

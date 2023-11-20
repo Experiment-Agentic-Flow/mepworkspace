@@ -7,6 +7,7 @@
     (selectedItemId)="onSelectItemId($event)"
     (showAttachments)="onShowAttachments($event)"
     (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
+    (editSelectedRowClicked)="onAuditTrailGridEditRowClicked($event)"
     (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
     (linkAnnotationClicked)="onAnnotationLinkClicked($event)"
   >
@@ -45,5 +46,8 @@
     (formCanceled)="onCancelForm()"
   ></mep-takeoff-audit-trail-attachments>
 
-  <mep-edit-assembly-panel></mep-edit-assembly-panel>
+  <mep-edit-assembly-panel
+    *ngIf="isEditTakeoffPanelOpen"
+    [editItem]="editItem"
+  ></mep-edit-assembly-panel>
 </div>
