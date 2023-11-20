@@ -1,7 +1,7 @@
 using MEP.automation.assemblyLibrary.Helpers;
 using MEP.automation.assemblyLibrary.Helpers.Assemblies;
 using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.TestData.AssembliesData;
+using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 
@@ -10,7 +10,8 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
   [Binding]
   public class CreateAssemblySteps
   {
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
+    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
     private AssembliesHelper _assembliesHelper;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssertHelper _assertHelper;
@@ -27,7 +28,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Given(@"the estimator adds an item")]
     public void GivenTheEstimatorAddsAnItem()
     {
-      _assemblyBuilderHelper.AddItem(_assembliesData.itemName);
+      _assemblyBuilderHelper.AddItem(_assemblyBuilderData.itemName);
     }
 
     [Given(@"the estimator clicks on create assembly button")]
@@ -39,7 +40,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Given(@"the estimator enters a name for the assembly")]
     public void GivenTheEstimatorEntersANameForTheAssembly()
     {
-      _assemblyBuilderHelper.AddAssemblyName(_assembliesData.assemblyName);
+      _assemblyBuilderHelper.AddAssemblyName(_assemblyLibraryData.assemblyName);
     }
 
     [When(@"the estimatior clicks on leave button")]
@@ -75,13 +76,13 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the assembly is saved successfully")]
     public void ThenTheAssemblyIsSavedSuccessfully()
     {
-      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
+      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyName);
     }
 
     [Then(@"the estimator cancels creation of the assembly")]
     public void ThenTheEstimatorCancelsCreationOfTheAssembly()
     {
-      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assembliesData.noAssemblyMessage);
+      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assemblyLibraryData.noAssemblyMessage);
     }
 
     [Then(@"the estimator remains with the assembly opened")]

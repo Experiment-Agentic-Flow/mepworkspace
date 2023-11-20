@@ -10,7 +10,7 @@ import { QuoteAndOrderListComponent } from './quote-and-order-list.component';
 import { By } from '@angular/platform-browser';
 import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
@@ -18,7 +18,7 @@ describe('QuoteAndOrderListComponent', () => {
   let component: QuoteAndOrderListComponent;
   let fixture: ComponentFixture<QuoteAndOrderListComponent>;
   let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
-  let mockOrderSummaries: Paginated<OrderSummaryResponse>
+  let mockOrderSummaries: ProcurementPage<OrderSummaryResponse>
 
   beforeEach(async () => {
     mockOrderSummary1 = {
@@ -58,7 +58,7 @@ describe('QuoteAndOrderListComponent', () => {
       totalItems: 2,
       pageNumber: 1,
       pageSize: 2
-    } as Paginated<OrderSummaryResponse>;
+    } as ProcurementPage<OrderSummaryResponse>;
 
     const stateServiceStub = {
       selectedProject$: of({}),

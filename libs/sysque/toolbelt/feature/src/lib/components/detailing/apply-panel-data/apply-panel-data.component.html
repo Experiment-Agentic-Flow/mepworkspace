@@ -1,20 +1,37 @@
-<sysque-popup [(visible)]="visible" [componentTitle]="componentTitle" [width]="width" [height]="height"
-   [dragEnabled]="dragEnabled" [hideOnOutsideClick]="hideOnOutsideClick" 
-   (onHiding)="closeWindow()">
-   <div class="content">
-
-      <dx-select-box class="chevrondownmed1" [items]="project$ |async" displayExpr="project" valueExpr="project"
-         (onValueChanged)="onProjectValueChanged($event)" placeholder="Project Name">
-         <div *dxTemplate="let data of 'dropDownButton'">
-            <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
-         </div>
-      </dx-select-box>
-      <dx-select-box class="chevrondownmed1" [items]="panel$|async" displayExpr="panel" valueExpr="panel"
-         (onValueChanged)="onPanelValueChanged($event)" placeholder="Panel Name">
-         <div *dxTemplate="let data of 'dropDownButton'">
-            <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
-         </div>
-      </dx-select-box>
+<sysque-popup
+  [(visible)]="visible"
+  [componentTitle]="componentTitle"
+  [width]="width"
+  [height]="height"
+  [dragEnabled]="dragEnabled"
+  [hideOnOutsideClick]="hideOnOutsideClick"
+  (onHiding)="closeWindow()"
+>
+  <div class="content">
+    <dx-select-box
+      class="chevrondownmed1"
+      [items]="project$ | async"
+      displayExpr="project"
+      valueExpr="project"
+      (onValueChanged)="onProjectValueChanged($event)"
+      placeholder="Project Name"
+    >
+      <div *dxTemplate="let data of 'dropDownButton'">
+        <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
+      </div>
+    </dx-select-box>
+    <dx-select-box
+      class="chevrondownmed1"
+      [items]="panel$ | async"
+      displayExpr="panel"
+      valueExpr="panel"
+      (onValueChanged)="onPanelValueChanged($event)"
+      placeholder="Panel Name"
+    >
+      <div *dxTemplate="let data of 'dropDownButton'">
+        <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
+      </div>
+    </dx-select-box>
 
       <div class="content-inner">
 
@@ -30,7 +47,7 @@
                      <div class="checkbox-checkbox">
 
                         <input type="checkbox" [checked]="item.isChecked" class="checkbox-icon" alt="checkbox icon"
-                           src="assets/img/checkbox.png">
+                           src="assets/img/checkbox.png" alt="checkbox icon">
 
                         <div class="text-wrapper2">
                            <div class="text">{{item.circuitName}}</div>
@@ -56,8 +73,7 @@
       </div>
    </div>
 
-   <span class="btnbutton-grid">
-      <dx-button class="apply-button btnbutton-button btnmin-width" text="Apply"
-         (onClick)="saveData()"></dx-button>
-   </span>
+  <span class="btnbutton-grid" style="background: rgba(243, 243, 243, 0.5)">
+    <dx-button class="apply-button btnbutton-button btnmin-width" text="Apply" (onClick)="saveData()"></dx-button>
+  </span>
 </sysque-popup>
