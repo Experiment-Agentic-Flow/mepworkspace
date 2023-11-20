@@ -92,9 +92,7 @@ export class TakeoffItemGridColumnDefinition {
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
     return documentNames.find((details) => details.id === data.instanceId)?.name;
   }
-  sortDocumentName(data) {
-    return this.stateService.getAllDocumentNames();
-  }
+
   documentNameFilterExpression(value) {
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
     const matchingFileIds: string[] = documentNames

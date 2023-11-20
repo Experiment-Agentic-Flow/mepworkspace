@@ -76,12 +76,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isGridLoaded: boolean;
   currentGridStateInfo: any;
   groupKeys: string[];
-  quantityTakeoffItemDetailColumns: string[] = [
-    this.takeoffItemGridColumnDefinition.itemDescription.name,
-    this.takeoffItemGridColumnDefinition.itemType.name,
-    this.takeoffItemGridColumnDefinition.documentName.name,
-    'rowSelector',
-  ];
+  quantityTakeoffItemDetailColumns: string[];
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -101,6 +96,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
+    this.quantityTakeoffItemDetailColumns = [
+      this.takeoffItemGridColumnDefinition.itemDescription.name,
+      this.takeoffItemGridColumnDefinition.itemType.name,
+      this.takeoffItemGridColumnDefinition.documentName.name,
+      'rowSelector',
+    ];
   }
 
   ngOnInit(): void {

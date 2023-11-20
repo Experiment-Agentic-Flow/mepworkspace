@@ -155,5 +155,16 @@ describe('TakeoffItemGridColumnDefinition', () => {
       });
       expect(result).toEqual('Document 1');
     });
+
+    it('should return the document name filter expression with multiple file id', () => {
+      stateService.getAllDocumentNames = () => {
+        return [
+          { id: '1-1', name: 'Document 1' },
+          { id: '1-2', name: 'Document 1 2' },
+        ];
+      };
+      const result = columnDefinition.documentNameFilterExpression('Document 1');
+      expect(result).toEqual([['instanceId', '=', '1-1'], 'or', ['instanceId', '=', '1-2']]);
+    });
   });
 });
