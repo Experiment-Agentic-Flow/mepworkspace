@@ -648,7 +648,6 @@
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
     <Folder Include="Features\CanvasDrawingsList\" />
-    <Folder Include="Features\Settings\" />
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />

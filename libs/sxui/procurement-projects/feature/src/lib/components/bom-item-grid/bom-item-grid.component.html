@@ -20,6 +20,11 @@
     [isPopUpVisible]="displayEditDialog">
   </mep-edit-bom-line-dialog>
 
+  <mep-assign-project-popup
+    (closePopup)="closeAssignProjectPopup()"
+    [popupVisible]="assignProjectPopupVisible"
+    [bomId]="selectedBom.id"
+  ></mep-assign-project-popup>
 </div>
 <ng-template #showItemsSelected>
     <span

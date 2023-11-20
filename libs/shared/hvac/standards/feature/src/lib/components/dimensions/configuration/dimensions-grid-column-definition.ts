@@ -103,7 +103,7 @@ export class DimensionsGridColumnDefinition {
       showSpinButtons: false,
       valueChangeEvent: 'keyup',
       onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
-      onPaste: (event) => this.properiesConfigurationService.pasteEvent(event, MeasurementType.Length, /[^0-9]/g)
+      onPaste: (event) => this.properiesConfigurationService.pasteEvent(event, MeasurementType.Length, /\D/g)
     };
   }
   getLookupEditorOptions() {

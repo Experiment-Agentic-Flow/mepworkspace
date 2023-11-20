@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConnectFileOrFolderItem, Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -317,6 +317,19 @@ describe('DrawingTabComponent', () => {
   });
 
   describe('clearDrawingSearch', () => {
+    it('should display tooltip on the clear drawing search button', fakeAsync(() => {
+      drawingsFacade.drawingsListFilterText$ = of('testText');
+      drawingsFacade.drawingsFilesAndFolders$ = of([{ id: 'drawing1' } as ConnectFileOrFolderItem]);
+      createComponent();
+      component.isDropdownOpen = true;
+      fixture.detectChanges();
+      tick(100);
+
+      const btnClearTooltip = fixture.debugElement.nativeElement.querySelector('#btnClearTooltip') as HTMLElement;
+
+      expect(btnClearTooltip).not.toBeNull();
+    }));
+
     it('should call setDrawingsListFilterText from DrawingFacade with empty string for text', () => {
       createComponent();
 
