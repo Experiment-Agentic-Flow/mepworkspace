@@ -32,7 +32,8 @@ describe('EstimateTakeoffComponent', () => {
     const stateService = MockService(StateService, {
       hvacIndustryEnabled$: of(false),
       selectedEstimate$: of(<any>{ industry: undefined }),
-      isAssembliesTakeoffEnabled$: of(false)
+      isAssembliesTakeoffEnabled$: of(false),
+      featureSaveEditedAssembly$: of(false),
     });
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);

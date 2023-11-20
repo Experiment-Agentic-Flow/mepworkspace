@@ -17,6 +17,7 @@ import {
   DxSelectBoxModule,
   DxTemplateModule,
   DxPopupModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
 import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
@@ -33,7 +34,6 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { customItemTypeGroupingTemplateComponent } from './components/takeoff-item-grid/templates/custom-group-template/custom-item-type-group-template.component';
 import { ConnectViewerFeatureModule } from '@hcworkspace/livecount/connect-viewer/feature';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
@@ -62,6 +62,7 @@ export const takeoffRoutes: Route[] = [
     DxPopupModule,
     DxSelectBoxModule,
     DxTemplateModule,
+    DxTooltipModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
     HcuiSharedLegacyUiModule,
@@ -76,7 +77,6 @@ export const takeoffRoutes: Route[] = [
         deps: [HttpClient],
       },
     }),
-    NgbTooltipModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedLegacyUiModule,
     SharedAnnotationsFeatureModule,

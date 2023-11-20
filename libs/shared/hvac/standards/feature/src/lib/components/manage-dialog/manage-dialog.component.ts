@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgClass, NgIf, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,11 +20,6 @@ import { featureScopeFactory } from '../../transloco.scope';
       }
     ]
 })
-export class ManageDialogComponent implements OnInit {
+export class ManageDialogComponent {
   @Input() data: any;
-
-  constructor() { }
-
-  ngOnInit() {
-  }
 }
