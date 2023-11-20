@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItem, CalculationBaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -103,7 +103,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         {
           id: '1',
           topazId: '11',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 5,
         },
       ])
@@ -118,7 +118,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           labor: 2,
           priceUnit: 5,
           laborUnit: 2,
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
         {
@@ -129,7 +129,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           labor: 2,
           priceUnit: 5,
           laborUnit: 2,
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
       ])
@@ -152,13 +152,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
     it('should calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 5,
           id: '11',
           topazId: '11TopazId',
         },
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 22,
           id: '21',
           topazId: '21TopazId',
@@ -195,13 +195,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
     it('should calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 5,
           id: '11',
           topazId: '11TopazId',
         },
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 22,
           id: '21',
           topazId: '21TopazId',
@@ -239,7 +239,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
     it('should map assembly items to topazItems before calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 5,
           id: '11',
           topazId: '11TopazId',
