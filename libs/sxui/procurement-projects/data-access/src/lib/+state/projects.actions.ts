@@ -6,9 +6,10 @@ import {
   ErpProjectResponse,
   JobContentsSource,
   UpdateBomLineRequest,
-  BomLineInterface
+  BomLineInterface,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadProjectDistributors = createAction(
@@ -165,3 +166,14 @@ export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom 
 
 export const deleteBomFailure = createAction('[Procurement Projects] Delete Bom Failure', props<{ errorMessage: string }>());
 
+export const assignProject = createAction(
+  '[Projects] Assign Project',
+  (bomId: string, projectId: string) => ({ bomId,  projectId })
+);
+
+export const assignProjectSuccess = createAction('[Projects] Assign Project Success');
+
+export const assignProjectFailure = createAction(
+  '[Projects] Assign Project Error',
+  props<{ errorMessage: any }>()
+);

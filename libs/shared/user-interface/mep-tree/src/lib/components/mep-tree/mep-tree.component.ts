@@ -25,15 +25,15 @@ export class MepTreeComponent{
   @Input() parentIdExpr: string | Function;
   @Input() hasItemsExpr: string | Function;
   @Input() itemsExpr: string | Function;
-  @Input() width: Number; // number in pixels
+  @Input() width: number; // in pixels
   @Input() rootValue: any;
   @Input() selectByClick = true;
   @Input() createChildren: Function;
   @Input() expandEvent: ExpandEvent;
   @Input() expandedExpr: string | Function;
-  @Input() selectNodesRecursive: Boolean;
+  @Input() selectNodesRecursive: boolean;
   @Input() selectionMode: string;
-  @Input() animationEnabled: Boolean;
+  @Input() animationEnabled: boolean;
 
   // custom
   @Input() idPrefix: string;
@@ -45,8 +45,6 @@ export class MepTreeComponent{
   @Output() itemExpandedEvent = new EventEmitter<any>();
   @Output() contentReadyEvent = new EventEmitter<any>();
   @Output() itemClickEvent = new EventEmitter<any>();
-
-  constructor() {}
 
   onSelectionChanged(e) {
     this.selectionChangedEvent.emit(e);

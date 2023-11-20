@@ -1,3 +1,10 @@
+::ng-deep #sysque-popup {
+    .component-title {
+		height: 0px;
+		margin-top: 10px;
+   }
+}
+
 .base {
 	position: absolute;
 	height: 100%;
