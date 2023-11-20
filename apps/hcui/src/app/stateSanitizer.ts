@@ -5,10 +5,11 @@ export function stateSanitizer(state: any): any {
       ...state.customer,
       list: undefined,
     },
-    // estimates: {
-    //   ...state.estimates,
-    //   estimateList: undefined,
-    // },
+    estimates: {
+      ...state.estimates,
+      loadedEstimates: undefined,
+      allEstimatesInfo: undefined,
+    },
     drawings: {
       ...state.drawings,
       scales: undefined,

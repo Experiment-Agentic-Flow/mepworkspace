@@ -48,7 +48,7 @@ export class EstimatesEffects implements OnInitEffects {
           }),
           catchError((error) => {
             console.error('Estimates Load Error', error);
-            this.apiErrorRaise(error, 'loadEstimates');
+            this.apiErrorRaise(error, 'loadEstimatesInfo');
             return of(EstimateActions.loadEstimatesInfoFailure({ error }));
           })
         );

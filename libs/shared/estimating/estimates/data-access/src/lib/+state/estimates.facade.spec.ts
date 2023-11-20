@@ -25,7 +25,7 @@ describe('EstimatesFacade', () => {
 
   beforeEach(() => {
     const initialState = {
-      estimateList: [
+      loadedEstimates: [
         <Estimate>{
           id: 'estimateId',
           name: 'estname',

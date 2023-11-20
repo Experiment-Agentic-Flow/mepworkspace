@@ -1,3 +1,4 @@
+import { loaded } from './../../../../../../construction-content-portal/content-tools/data-access/src/lib/+state/content-tools.actions';
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
@@ -22,7 +23,7 @@ describe('HcuiEstimatesFacade', () => {
 
   beforeEach(() => {
     const initialState: HcuiEstimatesState = {
-      estimateList: [
+      loadedEstimates: [
         <HcuiEstimate>{
           id: 'estimateId',
           name: 'estname',
@@ -45,6 +46,7 @@ describe('HcuiEstimatesFacade', () => {
           contentLanguage: 'en',
         },
       ],
+      allEstimatesInfo: [],
       loaded: false,
       selectedId: null,
       selectedEstimateLoaded: false,
