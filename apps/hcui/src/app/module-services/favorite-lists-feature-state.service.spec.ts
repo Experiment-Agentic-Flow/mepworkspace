@@ -77,6 +77,15 @@ describe('FavoriteListsFeatureStateService', () => {
     });
   });
 
+  describe('isUkLicense$', () => {
+    it('should provide the isUkLicense flag', () => {
+      const subject = TestBed.inject(FavoriteListsFeatureStateService);
+      const emits = [];
+      subject.isUkLicense$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual(false);
+    });
+  });
+
   describe('componentProviders$', () => {
     it('should provide a list of all the available content providers', () => {
       TestBed.inject(FavoriteListsFeatureStateService);

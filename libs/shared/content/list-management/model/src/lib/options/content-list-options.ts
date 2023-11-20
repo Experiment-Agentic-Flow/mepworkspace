@@ -1,4 +1,5 @@
 import { AddListItemOptions } from './add-list-item-options';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 /**
  * Options for configuration of the content list management feature
@@ -12,4 +13,7 @@ export interface ContentListOptions {
 
   /** Options for the add item to list component */
   addListItemOptions: AddListItemOptions;
+
+  /** Options for the column definitions of the grid */
+  columnOptions: MEPColumnOptions[];
 }

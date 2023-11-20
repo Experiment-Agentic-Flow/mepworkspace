@@ -2,10 +2,9 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { AutomateTakeoffSidePanelComponent } from './components/automate-takeoff-side-panel/automate-takeoff-side-panel.component';
-import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -15,8 +14,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedLegacyUiModule,
     SharedUserInterfaceMepSpinnerModule,
   ],
-  declarations: [AutomateTakeoffSidePanelComponent],
-  exports: [AutomateTakeoffSidePanelComponent],
+  declarations: [],
+  exports: [],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -4,7 +4,7 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/tak
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
-import { map, switchMap, takeUntil } from 'rxjs/operators';
+import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { filter } from 'rxjs/operators';
@@ -41,6 +41,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
   private featureTopazDiscoveryUK: boolean;
+  isSaveEditedAssembliesEnabled: boolean;
 
   isTooltipVisible = false;
   isReplaceAllEnabled = false;
@@ -91,6 +92,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.stateService.featureTopazDiscoveryUK$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));
+
+    this.stateService.featureSaveEditedAssembly$.pipe(take(1)).subscribe((feature) => this.isSaveEditedAssembliesEnabled = feature);
 
     this.customItemsTakeoffFacade.replaceItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((lineItem) => {
       this.itemToReplace = lineItem;
