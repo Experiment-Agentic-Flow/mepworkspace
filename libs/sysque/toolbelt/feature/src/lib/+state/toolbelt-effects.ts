@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, map } from 'rxjs/operators';
+import { Actions, concatLatestFrom, createEffect, ofType } from '@ngrx/effects';
+import { concatMap, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import {
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
@@ -10,6 +10,8 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   getCategoryListAction,
   getCategoryListActionSuccess,
+  selectionExistsAction,
+  selectionExistsActionSuccess,
   sendClosePopupAction,
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
@@ -17,14 +19,17 @@ import {
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
+import { Store } from '@ngrx/store';
+import { selectSelectionExists } from './tool-belt.selector';
 
 @Injectable()
 export class ToolbeltEffects {
   constructor(
     private readonly actions$: Actions,
     private dataInitializerService: DataInitializerService,
-    private backendService: BackendService
-  ) {}
+    private backendService: BackendService,
+    private store: Store
+  ) { }
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -64,11 +69,11 @@ export class ToolbeltEffects {
       ofType(sendPopupRoutingAction),
       concatMap((action) =>
         this.backendService
-        .sendPopupRouting(action.route, action.width, action.height)
-        .pipe(map((data) => data && sendPopupRoutingActionSuccess({response: data})))
-        )
-      );
-    });
+          .sendPopupRouting(action.route, action.width, action.height)
+          .pipe(map((data) => data && sendPopupRoutingActionSuccess({ response: data })))
+      )
+    );
+  });
 
   CategoryListAction$ = createEffect(() => {
     return this.actions$.pipe(
@@ -91,4 +96,18 @@ export class ToolbeltEffects {
       )
     );
   });
-}
+
+  SelectionExistsAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(selectionExistsAction),
+      mergeMap((action) =>
+        this.backendService
+          .selectionExists()
+          .pipe(
+            map((result) => selectionExistsActionSuccess({ response: result }))
+          )
+      )
+    );
+  });
+
+};

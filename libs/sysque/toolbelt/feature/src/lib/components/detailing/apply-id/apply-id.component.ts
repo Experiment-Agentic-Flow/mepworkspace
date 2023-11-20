@@ -2,11 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
+import { Store } from '@ngrx/store';
+import { ApplyIdClick, ChangeDialogDimensions, ValidateSelection } from '../../../+state/apply-id-actions';
+import { Observable, Subscription } from 'rxjs';
+import { selectApplyClickResponse, selectValidSelection } from '../../../+state/apply-id-selector';
 
 @Component({
   selector: 'apply-id',
@@ -14,7 +17,7 @@ import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '..
   styleUrls: ['./apply-id.component.scss'],
 })
 
-export class ApplyIdComponent implements OnInit {
+export class ApplyIdComponent implements OnInit, OnDestroy {
   @Input() title: string;
   @Input() data: ApplyIdInfo
   @Input() visible: boolean;
@@ -29,6 +32,10 @@ export class ApplyIdComponent implements OnInit {
   id: string = '';
   isApplyButtonDisabled: boolean = true;
   invalidSelection: boolean = false;
+  validSelection$: Observable<any>;
+  validSelectionSubscription: Subscription;
+  applyIdClickResponse$: Observable<any>;
+  applyIdClickResponseSubscription: Subscription;
   alertType: string;
   warningMessage: string;
   alertHeight = 264;
@@ -36,11 +43,12 @@ export class ApplyIdComponent implements OnInit {
   alertWidth = 416;
   nonAlertWidth = 320;
 
-  constructor(public messageHandler: DotNetRequestMessageService) {
+  constructor(public store: Store) {
+    this.verifySelection();
   }
 
   ngOnInit(): void {
-    this.verifySelection();
+
   }
 
   closeWindow() {
@@ -53,7 +61,7 @@ export class ApplyIdComponent implements OnInit {
   }
 
   validateApplyButton() {
-    this.isApplyButtonDisabled = !this.id || (this.id && this.id.length < 1) || (this.id && this.id === ' ');
+    this.isApplyButtonDisabled = !this.id || (this.id && this.id.length < 1) || (this.id && this.id.trim() === '');
     if (this.isApplyButtonDisabled) {
       this.showAlert('<b>Hint</b>&nbsp Please enter a valid ID', AlertType.Info);
     } else {
@@ -62,7 +70,7 @@ export class ApplyIdComponent implements OnInit {
   }
 
   showAlert(message: string, alertType: string) {
-    this.messageHandler.sendRequest('ChangeDialogDimensions', [this.alertWidth, this.alertHeight]);
+    this.store.dispatch(ChangeDialogDimensions({ width: this.alertWidth, height: this.alertHeight }));
     this.width = this.alertWidth;
     this.height = this.alertHeight;
     this.warningMessage = message;
@@ -70,35 +78,50 @@ export class ApplyIdComponent implements OnInit {
   }
 
   hideAlert() {
-    this.messageHandler.sendRequest('ChangeDialogDimensions', [this.nonAlertWidth, this.nonAlertHeight]);
+    this.store.dispatch(ChangeDialogDimensions({ width: this.nonAlertWidth, height: this.nonAlertHeight }));
     this.warningMessage = '';
     this.width = this.nonAlertWidth;
     this.height = this.nonAlertHeight;
   }
 
   verifySelection() {
-    const response = this.messageHandler.sendRequest('ValidateSelection');
-    if (response == ApplyConduitIdReturnCodes.ValidSelection || response == ApplyEquipmentDeviceIdReturnCodes.ValidSelection) {
-      this.hideAlert();
-      this.invalidSelection = false;
-    } else if (response == ApplyConduitIdReturnCodes.NoSelection || response == ApplyEquipmentDeviceIdReturnCodes.NoSelection) {
-      this.showAlert('<b>Alert</b>&nbsp Selection invalid, please select something.', AlertType.Warning);
-      this.invalidSelection = true;
-    } else if (response == ApplyConduitIdReturnCodes.NoConduitSelection) {
-      this.showAlert('<b>Alert</b>&nbsp Selection invalid, please select conduit selection.', AlertType.Warning);
-      this.invalidSelection = true;
-    } else if (response == ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection) {
-      this.showAlert('<b>Alert</b>&nbsp Selection invalid, please select equipment or device selection.', AlertType.Warning);
-      this.invalidSelection = true;
-    }
+    this.store.dispatch(ValidateSelection());
+    this.validSelection$ = this.store.select(selectValidSelection);
+    this.validSelectionSubscription = this.validSelection$.subscribe((response) => {
+      if (response == ApplyConduitIdReturnCodes.ValidSelection || response == ApplyEquipmentDeviceIdReturnCodes.ValidSelection) {
+        this.hideAlert();
+        this.invalidSelection = false;
+      } else if (response == ApplyConduitIdReturnCodes.NoSelection || response == ApplyEquipmentDeviceIdReturnCodes.NoSelection) {
+        this.showAlert('<b>Alert</b>&nbsp Selection invalid, please select something.', AlertType.Warning);
+        this.invalidSelection = true;
+      } else if (response == ApplyConduitIdReturnCodes.NoConduitSelection) {
+        this.showAlert('<b>Alert</b>&nbsp Selection invalid, please select conduit selection.', AlertType.Warning);
+        this.invalidSelection = true;
+      } else if (response == ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection) {
+        this.showAlert('<b>Alert</b>&nbsp Selection invalid, please select equipment or device selection.', AlertType.Warning);
+        this.invalidSelection = true;
+      }
+    });
   }
 
   applyId() {
-    const response = this.messageHandler.sendRequest('OnApplyButtonClick', [this.id]);
-    if (response == ApplyConduitIdReturnCodes.Success) {
-      this.showAlert('<b>Success</b>&nbsp Conduit ID successfully applied.', AlertType.Success);
-    } else if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
-      this.showAlert('<b>Success</b>&nbsp Equipment/Device ID successfully applied.', AlertType.Success);
+    this.store.dispatch(ApplyIdClick({ id: this.id }));
+    this.applyIdClickResponse$ = this.store.select(selectApplyClickResponse);
+    this.applyIdClickResponseSubscription = this.applyIdClickResponse$.subscribe((response) => {
+      if (response == ApplyConduitIdReturnCodes.Success) {
+        this.showAlert('<b>Success</b>&nbsp Conduit ID successfully applied.', AlertType.Success);
+      } else if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
+        this.showAlert('<b>Success</b>&nbsp Equipment/Device ID successfully applied.', AlertType.Success);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.validSelectionSubscription) {
+      this.validSelectionSubscription.unsubscribe();
+    }
+    if (this.applyIdClickResponseSubscription) {
+      this.applyIdClickResponseSubscription.unsubscribe();
     }
   }
 }
