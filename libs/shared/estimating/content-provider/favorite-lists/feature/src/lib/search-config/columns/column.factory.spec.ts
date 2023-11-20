@@ -11,16 +11,20 @@ import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockService } from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
     const scopes = [];
+    const stateService = MockService(StateService, { isUKLicense$: of(false) });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateService },
       ],
     });
   });
@@ -76,37 +80,59 @@ describe('ColumnFactory', () => {
     });
   });
 
-  [...Object.values(Catalog)].forEach((source) => {
-    it(`should show translated source text`, () => {
+  describe('Source translation', () => {
+    [...Object.values(Catalog)].forEach((source) => {
+      it(`should show translated source text`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        spyOn(transloco, 'selectTranslate')
+          .withArgs(jasmine.anything(), jasmine.anything(), undefined)
+          .and.returnValue(of(''));
+        spyOn(transloco, 'translate').withArgs(`${featureScopeName}.source.${source}`).and.returnValue(source);
+
+        const subject = TestBed.inject(ColumnFactory);
+        let columns: MEPColumnOptions[];
+        subject.getColumns().subscribe((result) => (columns = result));
+        const sourceColumn = columns.find((c) => c.dataField === 'source');
+        const sourceValue = (sourceColumn.calculateDisplayValue as any)({ source });
+
+        expect(sourceValue).toEqual(source);
+      });
+    });
+
+    it(`should show translated source as luckins when source is TopazComponent and UK License is enabled`, () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isUKLicense$ = of(true);
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'selectTranslate')
         .withArgs(jasmine.anything(), jasmine.anything(), undefined)
         .and.returnValue(of(''));
-      spyOn(transloco, 'translate').withArgs(`${featureScopeName}.source.${source}`).and.returnValue(source);
+      spyOn(transloco, 'translate')
+        .withArgs(`${featureScopeName}.source.${Catalog.Luckins}`)
+        .and.returnValue('Luckins');
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
       subject.getColumns().subscribe((result) => (columns = result));
       const sourceColumn = columns.find((c) => c.dataField === 'source');
-      const sourceValue = (sourceColumn.calculateDisplayValue as any)({ source });
+      const sourceValue = (sourceColumn.calculateDisplayValue as any)({ source: Catalog.TopazComponent });
 
-      expect(sourceValue).toEqual(source);
+      expect(sourceValue).toEqual('Luckins');
     });
-  });
 
-  it(`should not translate source text if its not part of catalog`, () => {
-    const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate')
-      .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-      .and.returnValue(of(''));
+    it(`should not translate source text if its not part of catalog`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'selectTranslate')
+        .withArgs(jasmine.anything(), jasmine.anything(), undefined)
+        .and.returnValue(of(''));
 
-    const subject = TestBed.inject(ColumnFactory);
-    let columns: MEPColumnOptions[];
-    subject.getColumns().subscribe((result) => (columns = result));
-    const sourceColumn = columns.find((c) => c.dataField === 'source');
-    const sourceValue = (sourceColumn.calculateDisplayValue as any)({ source: 'unknown catalog' });
+      const subject = TestBed.inject(ColumnFactory);
+      let columns: MEPColumnOptions[];
+      subject.getColumns().subscribe((result) => (columns = result));
+      const sourceColumn = columns.find((c) => c.dataField === 'source');
+      const sourceValue = (sourceColumn.calculateDisplayValue as any)({ source: 'unknown catalog' });
 
-    expect(sourceValue).toEqual('unknown catalog');
+      expect(sourceValue).toEqual('unknown catalog');
+    });
   });
 
   it(`should not leave active translation subscriptions`, () => {

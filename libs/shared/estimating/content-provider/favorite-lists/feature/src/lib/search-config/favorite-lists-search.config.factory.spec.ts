@@ -17,10 +17,12 @@ import {
   FAVORITE_LISTS_PROVIDER_KEY,
   FavoriteListsProvider,
 } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
-import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { StateService } from '../application-services/state.service';
 
 describe('FavoriteListsSearchConfigFactory', () => {
   beforeEach(() => {
+    const stateService = MockService(StateService, { isUKLicense$: of(false) });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -37,6 +39,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
           multi: true,
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateService },
       ],
     });
   });
