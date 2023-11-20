@@ -9,7 +9,7 @@ import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definit
 export class AssembliesGridConfig {
   constructor(private columnDefinitions: AssembliesGridColumnDefinition) {}
 
-  getGridOptions = (): MEPGridOptions =>  createGridOptions({
+  getGridOptions = (): MEPGridOptions => createGridOptions({
     columns: this.getGridColumns(),
   });
 

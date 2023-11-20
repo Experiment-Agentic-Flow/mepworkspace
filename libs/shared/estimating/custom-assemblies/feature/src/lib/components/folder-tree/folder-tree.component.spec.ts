@@ -7,7 +7,7 @@ import {
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, ProviderScope } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -31,7 +31,7 @@ class DxTemplateStubDirective {
   @Input() dxTemplateOf: any;
 }
 
-fdescribe('FolderTreeComponent', () => {
+describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
   let assembliesFacade: AssembliesFacade;
@@ -50,7 +50,7 @@ fdescribe('FolderTreeComponent', () => {
     assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
 
     const translocoServiceStub: TranslocoService = {
-      selectTranslate(key) {
+      selectTranslate(key: string, params: any, scope: ProviderScope) {
         return of(key);
       },
       translate(key) {
@@ -568,12 +568,12 @@ fdescribe('FolderTreeComponent', () => {
 
     it('should call translate for add tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('add'));
       initializeComponent();
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.addAssembliesFolder');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.addAssembliesFolder', jasmine.anything(), jasmine.anything());
     });
     [0, 1].forEach((value) => {
       it('should set disabledItem$ to true when folder selected', () => {
@@ -613,24 +613,24 @@ fdescribe('FolderTreeComponent', () => {
         hasItems: true,
       };
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('delete'));
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonTooltip', jasmine.anything(), jasmine.anything());
     });
 
     it('should call translate for delete disabled tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('delete'));
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonDisabledTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonDisabledTooltip', jasmine.anything(), jasmine.anything());
     });
 
     it('should call translate for edit enabled tooltip text', () => {
@@ -642,24 +642,24 @@ fdescribe('FolderTreeComponent', () => {
         hasItems: true,
       };
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('edit'));
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.editAssembliesFolderTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.editAssembliesFolderTooltip', jasmine.anything(), jasmine.anything());
     });
 
     it('should call translate for edit disabled tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('select'));
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.selectAssembliesFolderToEditTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.selectAssembliesFolderToEditTooltip', jasmine.anything(), jasmine.anything());
     });
 
     it('should set isManageFolderPopUpVisible to true when create item clicked', () => {
@@ -697,10 +697,10 @@ fdescribe('FolderTreeComponent', () => {
   describe('ngOnInit', () => {
     it('should call translate for no data text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('No Data'));
       initializeComponent();
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.noData');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.noData', jasmine.anything(), jasmine.anything());
     });
 
     it(`should call loadFolders when selectedRootFolderId$ emits and no folders are loaded`, () => {
