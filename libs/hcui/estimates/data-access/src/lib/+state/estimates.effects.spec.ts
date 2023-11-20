@@ -194,7 +194,7 @@ describe('HcuiEstimatesEffects', () => {
         name: 'estimateName',
       };
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId, estimate: estimate }) });
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateId, estimate: estimate }) });
 
       expect(subject.duplicateEstimate$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -210,7 +210,7 @@ describe('HcuiEstimatesEffects', () => {
         name: 'estimateName',
       };
 
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: '112', estimate: estimate }) });
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: '112', estimate: estimate }) });
 
       expect(subject.duplicateEstimate$).toBeObservable(
         hot('a', { a: HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: errorMessage }) })

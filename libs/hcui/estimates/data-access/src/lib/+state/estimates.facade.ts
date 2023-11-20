@@ -42,8 +42,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
   }
 
-  duplicateEstimate(estimateId: string, estimate: Estimate) {
-    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId, estimate: estimate }));
+  duplicateEstimate(estimateIdToCopyFrom: string, estimate: Estimate) {
+    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateIdToCopyFrom, estimate: estimate }));
   }
 
   duplicateEstimateHubConnection(userId: string) {
