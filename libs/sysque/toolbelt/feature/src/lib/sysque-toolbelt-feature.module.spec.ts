@@ -8,7 +8,6 @@ describe('SysqueToolbeltFeatureModule', () => {
     }).compileComponents();
   }));
 
-
   it('should have a module definition', () => {
     expect(SysqueToolbeltFeatureModule).toBeDefined();
   });
