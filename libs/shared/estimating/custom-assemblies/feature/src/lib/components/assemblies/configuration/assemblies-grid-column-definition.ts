@@ -5,7 +5,6 @@ import { TranslocoService } from '@ngneat/transloco';
 @Injectable({ providedIn: 'root' })
 export class AssembliesGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {
-    console.log("c-tor configurations");
   }
 
   get description() {

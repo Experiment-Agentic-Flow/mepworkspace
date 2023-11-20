@@ -62,11 +62,11 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
-    this.setToolbarItems();
   }
 
   ngOnInit(): void {
-    this.translocoService.selectTranslate('assembliesGrid.viewAssemblyInFolder', {}, this.translationScope).pipe(mergeMap(() => { 
+    this.translocoService.selectTranslate('assembliesGrid.createAssemblyButton', {}, this.translationScope).pipe(mergeMap(() => { 
+      this.setToolbarItems();
       return of(this.setupGridOptions()); })).subscribe(() => {
       combineLatest([this.assembliesFacade.folders$, this.assembliesFacade.selectedRootFolderId$])
         .pipe(takeUntil(this.unsubscribe$))
