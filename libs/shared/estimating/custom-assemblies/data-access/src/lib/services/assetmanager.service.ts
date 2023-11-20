@@ -1,4 +1,4 @@
-import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, BaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/assembly';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { Inject, Injectable } from '@angular/core';
@@ -36,11 +36,11 @@ export class AssetManagerService {
       sourceId: topazItem.id,
       description: topazItem.itemDescription,
       size: topazItem.size,
-      base: 'Count',
-      measureType: topazItem.measureType === MeasureType.Count ? 'Count' : 'Length',  
+      base: BaseType.Count,
+      measureType: topazItem.measureType,  
       quantity: 1,
     };
-    if (assemblyItemData.measureType === 'Count') {
+    if (assemblyItemData.measureType === MeasureType.Count) {
       this.assetManager.createCountTypeItem(assemblyItemData, accessToken);
     } else {
       this.assetManager.createLengthTypeItem(assemblyItemData, accessToken);

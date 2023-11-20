@@ -642,7 +642,7 @@ describe('AssembliesEffects', () => {
               type: 'Wedge Anchor',
             },
             componentName: '3/8-16 x 2-1/4"',
-            attributes: { measureType: measureType === MeasureType.Count ? "Count" : "Length", material: 'Steel' },
+            attributes: { measureType: measureType, material: 'Steel' },
             references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
             componentGroup: 'Hardware',
             contributors: [
@@ -687,7 +687,7 @@ describe('AssembliesEffects', () => {
             type: 'Wedge Anchor',
           },
           componentName: '3/8-16 x 2-1/4"',
-          attributes: { measureType: 'Count', material: 'Steel' },
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
           references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
           componentGroup: 'Hardware',
           contributors: [
@@ -732,7 +732,7 @@ describe('AssembliesEffects', () => {
             type: 'Wedge Anchor',
           },
           componentName: undefined,
-          attributes: { measureType: 'Count', material: 'Steel' },
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
           references: { catalogNumber: '7410SD1' } as any,
           componentGroup: 'Hardware',
           contributors: [
@@ -776,7 +776,7 @@ describe('AssembliesEffects', () => {
             type: 'Wedge Anchor',
           },
           componentName: '3/8-16 x 2-1/4"',
-          attributes: { measureType: 'Count', material: 'Steel' },
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
           contributors: [
@@ -820,7 +820,7 @@ describe('AssembliesEffects', () => {
             type: 'Wedge Anchor',
           },
           componentName: '3/8-16 x 2-1/4"',
-          attributes: { measureType: 'Count', material: 'Steel' },
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
           contributors: [
@@ -868,7 +868,7 @@ describe('AssembliesEffects', () => {
             type: 'Wedge Anchor',
           },
           componentName: '3/8-16 x 2-1/4"',
-          attributes: { measureType: 'Count', material: 'Steel' },
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
           contributors: [
@@ -912,7 +912,7 @@ describe('AssembliesEffects', () => {
             type: 'Wedge Anchor',
           },
           componentName: '3/8-16 x 2-1/4"',
-          attributes: { measureType: 'Count', material: 'Steel' },
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
         },
