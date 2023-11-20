@@ -4,11 +4,11 @@ import { EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
-import { EstimatesProjectsResolverService } from './estimates-projects-resolver.service';
+import { EstimatesWithoutProjectResolverService } from './estimates-without-project-resolver.service';
 import { hot } from 'jasmine-marbles';
 
-describe('EstimatesProjectsResolverService', () => {
-  let subject: EstimatesProjectsResolverService;
+describe('EstimatesWithoutProjectResolverService', () => {
+  let subject: EstimatesWithoutProjectResolverService;
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
@@ -17,13 +17,13 @@ describe('EstimatesProjectsResolverService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        EstimatesProjectsResolverService,
+        EstimatesWithoutProjectResolverService,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         provideMockActions(() => actions$),
       ],
     });
 
-    subject = TestBed.inject(EstimatesProjectsResolverService);
+    subject = TestBed.inject(EstimatesWithoutProjectResolverService);
   });
 
   it('should call checkEstimatesWithoutProject on the estimate facade', () => {
