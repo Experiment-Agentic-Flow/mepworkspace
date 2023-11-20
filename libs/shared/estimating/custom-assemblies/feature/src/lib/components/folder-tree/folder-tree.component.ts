@@ -26,13 +26,13 @@ export const ROOT_FOLDER = 'root';
 @Component({
   standalone: true,
   imports: [
+    TranslocoModule,
     CommonModule,
     DxTreeListModule,
     ManageFolderComponent,
     DxTemplateModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSpinnerModule,
-    TranslocoModule,
   ],
   providers: [
     {

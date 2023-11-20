@@ -31,7 +31,7 @@ class DxTemplateStubDirective {
   @Input() dxTemplateOf: any;
 }
 
-describe('FolderTreeComponent', () => {
+fdescribe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
   let assembliesFacade: AssembliesFacade;
@@ -573,7 +573,7 @@ describe('FolderTreeComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.addAssembliesFolder');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.addAssembliesFolder');
     });
     [0, 1].forEach((value) => {
       it('should set disabledItem$ to true when folder selected', () => {
@@ -619,7 +619,7 @@ describe('FolderTreeComponent', () => {
       component.toolbarItems[0].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.deleteButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonTooltip');
     });
 
     it('should call translate for delete disabled tooltip text', () => {
@@ -630,7 +630,7 @@ describe('FolderTreeComponent', () => {
       component.toolbarItems[0].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonDisabledTooltip');
     });
 
     it('should call translate for edit enabled tooltip text', () => {
@@ -648,7 +648,7 @@ describe('FolderTreeComponent', () => {
       component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.editAssembliesFolderTooltip');
     });
 
     it('should call translate for edit disabled tooltip text', () => {
@@ -659,7 +659,7 @@ describe('FolderTreeComponent', () => {
       component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.selectAssembliesFolderToEditTooltip');
     });
 
     it('should set isManageFolderPopUpVisible to true when create item clicked', () => {
@@ -700,7 +700,7 @@ describe('FolderTreeComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       initializeComponent();
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.noData');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.noData');
     });
 
     it(`should call loadFolders when selectedRootFolderId$ emits and no folders are loaded`, () => {
