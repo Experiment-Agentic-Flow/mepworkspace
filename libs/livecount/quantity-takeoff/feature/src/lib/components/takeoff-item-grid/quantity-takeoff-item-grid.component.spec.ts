@@ -229,6 +229,9 @@ describe('TakeoffItemGridComponent', () => {
             type: 'custom',
             enabled: true,
           }),
+          groupPanel: jasmine.objectContaining({
+            visible: true,
+          }),
         })
       );
 
