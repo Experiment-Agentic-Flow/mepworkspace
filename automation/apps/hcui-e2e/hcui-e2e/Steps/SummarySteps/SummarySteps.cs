@@ -357,7 +357,7 @@ namespace hcui_e2e.Steps.SummarySteps
     }
 
     [Given(@"enters supplier name")]
-    public void GivenEnterSupplierNameInAllItems()
+    public void GivenEntersSupplierName()
     {
       var _tradeserviceItemsInSummaryGrid = new List<EstimateLineItemData>() { tradeserviceItemDataList[1], tradeserviceItemDataList[9] };
       _summaryHelper.EntersSupplierName(_tradeserviceItemsInSummaryGrid);
