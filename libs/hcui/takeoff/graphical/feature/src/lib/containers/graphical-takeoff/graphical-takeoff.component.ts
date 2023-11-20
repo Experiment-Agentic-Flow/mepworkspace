@@ -263,6 +263,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         )
       )
       .subscribe(() => {
+        this.customItemTakeoffFacade.loadCustomItems();
         this.onToggleSpinner(false);
       });
 
