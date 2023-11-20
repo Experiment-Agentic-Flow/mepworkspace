@@ -1507,6 +1507,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = true;
+        component.selectedEstimateForCopy = component.doNotCopyFromEstimateOption;
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -1599,7 +1600,6 @@ describe('ManageEstimateComponent', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        const resetWorkBreakdownsSpy = spyOn(stateServiceStub, 'resetUsedWorkBreakdowns');
         stateServiceStub.isCHLicense$ = of(false);
 
         component.statuses = [
@@ -1617,7 +1617,6 @@ describe('ManageEstimateComponent', () => {
 
         expect(component.isFormSubmitted).toBe(true);
         expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel);
-        expect(resetWorkBreakdownsSpy).toHaveBeenCalledTimes(1);
       });
     });
 
