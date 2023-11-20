@@ -217,7 +217,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
     let breadcrumbFolders = [];
     foldersList.forEach((folder) => {
-      breadcrumbFolders.push({ name: folder.replace(new RegExp('␞', 'g'), '/'), path: null });
+      breadcrumbFolders.push({ name: folder.replace(/␞/g, '/'), path: null });
     });
 
     return breadcrumbFolders;

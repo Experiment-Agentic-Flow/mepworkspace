@@ -27,11 +27,23 @@
         />
         <button
           id="btnClear"
+          #btnClear
           *ngIf="drawingSearchText !== ''"
           class="theme-input-icon clear ticons ticons-clear"
           (click)="clearDrawingSearch()"
-          ngbTooltip="{{ tc('clear') }}"
-        ></button>
+        >
+          <dx-tooltip
+            id="btnClearTooltip"
+            [target]="btnClear"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+          <div *dxTemplate="let data of 'content'">
+            {{ tc('clear') }}
+          </div>
+          </dx-tooltip>
+        </button>
       </div>
     </ng-template>
     <ng-template ng-option-tmp let-item="item" let-index="index">

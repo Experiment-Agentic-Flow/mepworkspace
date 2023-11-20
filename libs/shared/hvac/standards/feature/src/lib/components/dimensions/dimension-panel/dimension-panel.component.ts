@@ -134,7 +134,7 @@ export class DimensionPanelComponent implements OnInit {
   }
 
   onKeypressValidator(event: KeyboardEvent) {
-    const numbers = /[0-9]/;
+    const numbers = /\d/;
     if (event.key.length < 2 && !numbers.test(event.key)) {
       event.preventDefault();
     }

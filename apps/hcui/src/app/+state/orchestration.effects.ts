@@ -37,6 +37,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -49,7 +50,8 @@ export class OrchestrationEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade,
+    private licenseFacade: LicenseFacade,
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -66,7 +68,7 @@ export class OrchestrationEffects {
   navigateToDrawings$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateActions.createEstimateSuccess, HcuiEstimateActions.duplicateEstimateSuccess),
+        ofType(EstimateActions.createEstimateSuccess),
         tap(() => {
           this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         })
@@ -175,7 +177,7 @@ export class OrchestrationEffects {
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess, HcuiEstimateActions.duplicateEstimateSuccess),
+      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
@@ -278,6 +280,23 @@ export class OrchestrationEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  duplicateEstimateSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.duplicateEstimateSuccess),
+      withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
+      filter(([_, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
+      mergeMap(() => {
+        this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+        return [
+          LayersActions.initializeEstimateTree(),
+          AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          ItemManagerActions.clearSelectedFavorite(),
+          WbsActions.resetUsedWorkBreakdowns()
+        ];
+      })
+    )
   );
 
   navigateApiError(errorString: any) {
