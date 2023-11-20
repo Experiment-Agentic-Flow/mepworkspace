@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { BaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CalculationBaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Web3DViewer } from '@technology/web3d';
 import { AssemblyItemData, IAssetManager, Item, AssetData, FileViewModel } from '@trimble-creator/assembly';
 
@@ -96,7 +96,7 @@ describe('AssetManagerService', () => {
         sourceId: '121',
         description: 'name',
         size: '3',
-        base: BaseType.Count,
+        base: CalculationBaseType.Count,
         measureType: MeasureType.Count,
         quantity: 1,
       };
@@ -125,7 +125,7 @@ describe('AssetManagerService', () => {
         sourceId: '121',
         description: 'name',
         size: '3',
-        base: BaseType.Count,
+        base: CalculationBaseType.Count,
         measureType:MeasureType.Length,
         quantity: 1,
       };

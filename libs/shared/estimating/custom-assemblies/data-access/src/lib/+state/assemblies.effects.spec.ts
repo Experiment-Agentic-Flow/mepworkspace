@@ -8,7 +8,7 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
-  BaseType,
+  CalculationBaseType,
   MeasureType,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -384,7 +384,7 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
 
-      const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: BaseType.Count };
+      const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: CalculationBaseType.Count };
 
       const response = cold('a', { a: [item] });
       const serviceSpy = spyOn(serviceStub, 'openAssembly').and.returnValue(response);

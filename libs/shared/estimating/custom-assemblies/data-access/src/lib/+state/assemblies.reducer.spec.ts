@@ -2,7 +2,7 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
-  BaseType,
+  CalculationBaseType,
   FolderStatusMode,
   MeasureType,
   SplitterConfig,
@@ -263,7 +263,7 @@ describe('Assemblies Reducer', () => {
         {
           id: '1',
           topazId: '1topazId',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
         },
       ];
@@ -382,7 +382,7 @@ describe('Assemblies Reducer', () => {
         {
           id: '1',
           topazId: '1topazId',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
         },
       ];
@@ -407,13 +407,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -428,7 +428,7 @@ describe('Assemblies Reducer', () => {
         assemblyItems: [
           {
             id: '1',
-            base: BaseType.Count,
+            base: CalculationBaseType.Count,
             quantity: 4,
             topazId: '1topazId',
           },
@@ -440,13 +440,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -593,7 +593,7 @@ describe('Assemblies Reducer', () => {
     it('should a new AssemblyItem to state', () => {
       const newAssemblyItem: AssemblyItem = {
         id: '1',
-        base: BaseType.Count,
+        base: CalculationBaseType.Count,
         quantity: 1,
         topazId: '2',
       };
@@ -605,7 +605,7 @@ describe('Assemblies Reducer', () => {
         assemblyItems: [
           {
             id: '1',
-            base: BaseType.Count,
+            base: CalculationBaseType.Count,
             quantity: 1,
             topazId: '2',
           },
@@ -721,13 +721,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -736,13 +736,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 20,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -764,13 +764,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -779,13 +779,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },
@@ -808,13 +808,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -823,13 +823,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },
@@ -853,13 +853,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -868,13 +868,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },

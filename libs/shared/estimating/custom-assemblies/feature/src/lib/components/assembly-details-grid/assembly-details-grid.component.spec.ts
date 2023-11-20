@@ -11,7 +11,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   AssemblyItemView,
-  BaseType,
+  CalculationBaseType,
   MeasureType,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -179,7 +179,7 @@ describe('AssemblyDetailsGridComponent', () => {
         {
           id: '1',
           topazId: '12345677',
-          base: BaseType.Count,
+          base: CalculationBaseType.Count,
           quantity: { value: 1, oldValue: 1 },
           itemDescription: 'desc',
           labor: 1,
@@ -190,7 +190,7 @@ describe('AssemblyDetailsGridComponent', () => {
         },
       ] as AssemblyItemView[];
       assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: BaseType.Count, quantity: 1 } as AssemblyItem,
+        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = of([
         {
@@ -218,7 +218,7 @@ describe('AssemblyDetailsGridComponent', () => {
     it('should NOT set dataSource without topazItems$', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
       assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: BaseType.Count, quantity: 1 } as AssemblyItem,
+        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = of([]);
 
@@ -233,7 +233,7 @@ describe('AssemblyDetailsGridComponent', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
 
       assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: BaseType.Count, quantity: 1 } as AssemblyItem,
+        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = topazItems;
 
