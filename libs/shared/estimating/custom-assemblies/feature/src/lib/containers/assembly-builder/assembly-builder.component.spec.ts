@@ -6,6 +6,8 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  CalculationBaseType,
+  MeasureType,
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -36,7 +38,7 @@ describe('AssemblyBuilderComponent', () => {
   let mepDialogService: MepDialogService;
 
   const router: Router = <any>{
-    navigate() {},
+    navigate() { },
   };
 
   beforeEach(async () => {
@@ -156,7 +158,7 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyName = testCase.assemblyName;
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
           topazId: '23',
@@ -293,7 +295,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
         } as AssemblyItem,
@@ -314,7 +316,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
         } as AssemblyItem,
@@ -337,7 +339,7 @@ describe('AssemblyBuilderComponent', () => {
 
         const assemblyItems = [
           {
-            base: 'Count',
+            base: CalculationBaseType.Count,
             quantity: 2,
             id: '1',
           } as AssemblyItem,
@@ -363,7 +365,7 @@ describe('AssemblyBuilderComponent', () => {
 
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
         } as AssemblyItem,
@@ -386,34 +388,35 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(component.assemblyName).toEqual(undefined);
     });
+    [CalculationBaseType.Count, CalculationBaseType.Length].forEach((base) => {
+      it('should subscribe to item update', () => {
+        const item: Item = {
+          id: '1',
+          assemblyItemData: {
+            sourceId: '2',
+            description: 'itemDescription',
+            base: base,
+            size: '2',
+            measureType: MeasureType.Count,
+            quantity: 1,
+          },
+        };
 
-    it('should subscribe to item update', () => {
-      const item: Item = {
-        id: '1',
-        assemblyItemData: {
-          sourceId: '2',
-          description: 'itemDescription',
-          base: 'Count',
-          size: '2',
-          measureType: 'Count',
-          quantity: 1,
-        },
-      };
+        const topazItems = [
+          {
+            id: '55',
+          },
+        ] as TopazItem[];
 
-      const topazItems = [
-        {
-          id: '55',
-        },
-      ] as TopazItem[];
+        assetManagerService.updatedItems$ = new Subject<Item[]>();
 
-      assetManagerService.updatedItems$ = new Subject<Item[]>();
+        initComponent();
 
-      initComponent();
+        (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
+        (assetManagerService.updatedItems$ as Subject<Item[]>).next([item]);
 
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-      (assetManagerService.updatedItems$ as Subject<Item[]>).next([item]);
-
-      expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
+        expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
+      });
     });
 
     it('should have access to 3DViewer', () => {
@@ -468,7 +471,7 @@ describe('AssemblyBuilderComponent', () => {
     beforeEach(() => {
       assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
           topazId: '23',

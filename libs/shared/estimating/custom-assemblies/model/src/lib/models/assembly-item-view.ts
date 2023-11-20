@@ -1,4 +1,4 @@
-import { BaseType } from './assembly-item';
+import { CalculationBaseType } from './assembly-item';
 import { MeasureType } from './topaz-item';
 
 export interface AssemblyItemView {
@@ -6,7 +6,7 @@ export interface AssemblyItemView {
   topazId: string;
   itemDescription: string;
   size: string;
-  base: BaseType;
+  base: CalculationBaseType;
   quantity: Quantity;
   price: number;
   labor: number;
