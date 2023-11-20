@@ -2,7 +2,7 @@
  * Interface for the 'Load' data
  */
 
-import { Phase } from "../../../../../common/data-access/src/lib/common.models";
+import { NumberOptions, Phase } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface LoadEntity {
   currentState?: ViewLoad | null;
@@ -22,10 +22,12 @@ export interface ViewLoad {
   phase?: Phase;
   hasNeutral?: boolean;
   loadType?: LoadType;
+  loading? : Loading;
 }
 
 export interface LoadOptions {
   loadType?: LoadTypeOptions;
+  loading? : LoadingOptions
 }
 
 export interface LoadType {
@@ -44,4 +46,16 @@ export interface LoadTypeSelectionOption {
   value: number;
   description: string;
   available: boolean;
+}
+
+export interface LoadingOptions{
+  current: NumberOptions;
+  powerFactor: NumberOptions;
+  thirdHarmonic: NumberOptions;
+}
+
+export interface Loading{
+  current : number;
+  powerFactor : number;
+  thirdHarmonic : number;
 }

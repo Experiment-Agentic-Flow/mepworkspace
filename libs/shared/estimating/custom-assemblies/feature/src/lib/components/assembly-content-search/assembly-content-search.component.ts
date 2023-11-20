@@ -56,24 +56,30 @@ export class AssemblyContentSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.subscribe((item: any) => {
+      let itemData0 = item.data[0];
+
+      let priceUnit = 1;
+      if (itemData0.priceQuantity) {
+          priceUnit = itemData0.priceQuantity;
+      } else if (itemData0.laborQuantity) {
+          priceUnit = itemData0.laborQuantity;
+      }
+      let laborUnit = 1;
+      if (itemData0.laborQuantity) {
+          laborUnit = itemData0.laborQuantity;
+      } else if (itemData0.priceQuantity) {
+          laborUnit = itemData0.priceQuantity;
+      }
       const topazItem: TopazItem = {
-        id: item.data[0].id,
-        itemDescription: item.data[0].itemDescription,
-        size: item.data[0].size,
-        price: item.data[0].unitPrice ?? 0,
-        labor: item.data[0].laborHours ?? 0,
-        priceUnit: item.data[0].priceQuantity
-          ? item.data[0].priceQuantity
-          : item.data[0].laborQuantity
-            ? item.data[0].laborQuantity
-            : 1,
-        laborUnit: item.data[0].laborQuantity
-          ? item.data[0].laborQuantity
-          : item.data[0].priceQuantity
-            ? item.data[0].priceQuantity
-            : 1,
-        measureType: item.data[0].measureType,
-        hasMateria3DImage: item.data[0].modelSources?.find((cont) => cont === 'materia') !== undefined,
+        id: itemData0.id,
+        itemDescription: itemData0.itemDescription,
+        size: itemData0.size,
+        price: itemData0.unitPrice ?? 0,
+        labor: itemData0.laborHours ?? 0,
+        priceUnit,
+        laborUnit,
+        measureType: itemData0.measureType,
+        hasMateria3DImage: itemData0.modelSources?.find((cont) => cont === 'materia') !== undefined,
       };
 
       this.assembliesFacade.addTopazItem([topazItem]);

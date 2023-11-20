@@ -35,7 +35,7 @@ namespace sxui_e2e.Helper
       _orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
       _orderFieldsData = _orderFieldsDataAll[0];
       _orderFieldsDataEdits = _orderFieldsDataAll[1];
-      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOM Data/BOMCreation.json"))[0];
+      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
     }
 
     public void AssertOrderDetails(bool edit = false)

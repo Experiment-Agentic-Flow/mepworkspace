@@ -1,8 +1,7 @@
-<div class="context-menu" *ngIf="isContextMenuVisible">
-    <ul>
-      <li><button (click)="addSystem()">Create System</button></li>
-      <li><button [disabled]="system === ''" (click)="editSystem()">Rename System</button></li>
-      <li><button [disabled]="system === ''" (click)="removeSystem()">Remove System</button></li>
-    </ul>
-  </div>
-  
+<div class="context-menu" *ngIf="menuItems && menuItems.length > 0 && isContextMenuVisible">
+  <dx-context-menu>
+    <dx-context-menu-item *ngFor="let item of menuItems">
+      <button [disabled]="item.disabled" (click)="emitEvent(item.label)">{{ item.label }}</button>
+    </dx-context-menu-item>
+  </dx-context-menu>
+</div>

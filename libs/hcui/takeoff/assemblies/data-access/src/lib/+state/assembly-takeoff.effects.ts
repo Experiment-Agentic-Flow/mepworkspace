@@ -23,7 +23,7 @@ export class AssemblyTakeoffEffects {
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private assemblyMapperService: AssemblyMapperService,
-    private store: Store
+    private store: Store,
   ) {}
 
   takeoffLoading$ = createEffect(() =>
@@ -80,6 +80,7 @@ export class AssemblyTakeoffEffects {
         CoreTakeoffAction.detailsLoaded({
           count: action.assembly.count,
           length: action.assembly.length,
+          isLinked: !!action.assembly.annotationGroupId,
           details: {
             catalog: action.assembly.catalog,
             description: action.assembly.description,
@@ -134,6 +135,46 @@ export class AssemblyTakeoffEffects {
         
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
+    )
+  );
+
+  editLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.takeoffEdited),
+      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
+      map(([_, assemblyTakeoff, coreTakeoff]) => {
+        // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
+        const line: Partial<EstimateLineItem> = 
+        {
+          assemblyCount: coreTakeoff.count || undefined,
+          assemblyLength: coreTakeoff.length || undefined,
+          assemblyType: assemblyTakeoff.assemblyType,
+          catalog: Catalog.Custom,
+          // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
+          children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
+          isAssembly: true,
+          annotationGroupId: assemblyTakeoff.annotationGroupId,
+          id: assemblyTakeoff.estimateLineItemId
+        };
+        
+        return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
+      })
+    )
+  );
+
+  pricingAndLabourDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
+      map((action) =>
+        CoreTakeoffAction.priceAndLaborCalculated({           
+          price: action.assembly.unitPrice,           
+          priceQuantity: action.assembly.priceQuantity,           
+          priceTotal: action.assembly.priceTotal,           
+          labor: action.assembly.labor,           
+          laborQuantity: action.assembly.laborQuantity,           
+          laborTotal: action.assembly.laborTotal
+        })
+      )
     )
   );
 

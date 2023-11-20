@@ -21,5 +21,4 @@ import { featureScopeFactory } from '../../transloco.scope';
   ]
 })
 export class AssemblyPriceLaborComponent {
-  constructor() {}
 }

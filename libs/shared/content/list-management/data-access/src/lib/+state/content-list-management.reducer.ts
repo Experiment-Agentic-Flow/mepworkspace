@@ -10,8 +10,7 @@ export interface ContentListManagementState {
   selectedList: ContentList;
   listsLoaded?: boolean;
   categories: string[];
-  items: ContentListItem[];
-  itemsLoaded?: boolean;
+  isSpinnerVisible: boolean;
 }
 
 export interface ContentListManagementPartialState {
@@ -23,8 +22,7 @@ export const initialState: ContentListManagementState = {
   selectedList: undefined,
   listsLoaded: false,
   categories: [],
-  items: [],
-  itemsLoaded: false,
+  isSpinnerVisible: false,
 };
 
 const contentListManagementReducer = createReducer(
@@ -35,13 +33,10 @@ const contentListManagementReducer = createReducer(
     lists: [],
     listsLoaded: false,
     selectedList: undefined,
-    items: [],
-    itemsLoaded: false,
   })),
   on(ContentListManagementActions.listSelected, (state, action) => ({
     ...state,
     selectedList: action.selectedList,
-    itemsLoaded: false,
   })),
   on(ContentListManagementActions.listsLoadedSuccess, (state, action) => ({
     ...state,
@@ -62,18 +57,30 @@ const contentListManagementReducer = createReducer(
       lists: updatedLists,
     };
   }),
-  on(ContentListManagementActions.listDeletedSuccess, (state, action) => ({
+  on(ContentListManagementActions.listDeletedSuccess, (state) => ({
     ...state,
     selectedList: undefined,
+  })),
+  on(ContentListManagementActions.listMoved, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(ContentListManagementActions.listMovedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listMovedDuplicateNameFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
   on(ContentListManagementActions.listsReloadedSuccess, (state, action) => ({
     ...state,
     lists: action.loadedLists,
+    isSpinnerVisible: false,
   })),
-  on(ContentListManagementActions.itemsLoadedSuccess, (state, action) => ({
+  on(ContentListManagementActions.listsReloadedFailure, (state) => ({
     ...state,
-    items: action.loadedItems,
-    itemsLoaded: true,
+    isSpinnerVisible: false,
   }))
 );
 
