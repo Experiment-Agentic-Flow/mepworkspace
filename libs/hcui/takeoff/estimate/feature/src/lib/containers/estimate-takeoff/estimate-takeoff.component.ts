@@ -65,12 +65,12 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
     this.showEstimateAssembliesTakeoff$ = combineLatest([
       this.stateService.isAssembliesTakeoffEnabled$,
       this.stateService.selectedEstimate$,
-      this.stateService.featureDevEditAssemblyAfterTO$,      
+      this.stateService.featureSaveEditedAssembly$,      
     ]).pipe(
-      filter(([isAssembliesTakeoffEnabled, selectedEstimate, featureDevEditAssemblyAfterTO]) => Boolean(selectedEstimate)),
+      filter(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => Boolean(selectedEstimate)),
       takeUntil(this.isDestroyed$),
-      map(([isAssembliesTakeoffEnabled, selectedEstimate, featureDevEditAssemblyAfterTO]) => {
-        return isAssembliesTakeoffEnabled && featureDevEditAssemblyAfterTO;
+      map(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => {
+        return isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
       })
     );
 
