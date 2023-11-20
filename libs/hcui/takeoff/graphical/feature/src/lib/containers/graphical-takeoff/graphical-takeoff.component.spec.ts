@@ -594,7 +594,7 @@ describe('GraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimate$ = of(testSelectedEstimate);
       stateService.isAssembliesTakeoffEnabled$ = of(true);
-      stateService.featureDevEditAssemblyAfterTO$ = of(true);
+      stateService.featureSaveEditedAssembly$ = of(true);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
