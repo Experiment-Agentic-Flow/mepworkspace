@@ -1,4 +1,5 @@
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
 export const checkEstimatesWithoutProject = createAction('[Estimates] Check Estimates Without Project Id');
@@ -36,7 +37,7 @@ export const failedProjectCreationFromManageEstimate = createAction(
 export const duplicateEstimate = createAction('[Estimates] Duplicate Estimate', props<{ estimateId: string }>());
 export const duplicateEstimateSuccess = createAction(
   '[Estimates] Duplicate Estimate Success',
-  props<{ estimateId: string }>()
+  props<{ estimate: Estimate }>()
 );
 export const duplicateEstimateFailed = createAction(
   '[Estimates] Duplicate Estimate Failed',
