@@ -26,8 +26,6 @@ export class CreatePopoverMenuComponent {
   @Input() isAddPressureDisabled = true; // used to disable the Add Pressure menu item
   private clickedInside = true;
 
-  constructor() {}
-
   @HostListener('click')
   clickInside() {
     this.clickedInside = true;

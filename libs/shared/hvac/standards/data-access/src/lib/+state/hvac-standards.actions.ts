@@ -2,7 +2,7 @@ import {
   Gauge, Material, ReplaceMaterialRequest, UiStandard, UpdateStandard,
   CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest,
   PressureClass, ReplacePressureClassRequest, CreateDimensionRequest,
-  CreateShopRequest, ShopStandard, UpdateGaugeRequest
+  CreateShopRequest, UpdateGaugeRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 

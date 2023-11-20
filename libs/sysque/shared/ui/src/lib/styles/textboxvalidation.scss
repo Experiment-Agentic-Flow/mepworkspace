@@ -1,0 +1,45 @@
+.text-name-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  align-self: stretch;
+}
+.text-name-input {
+  width: 399px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  border: 1px solid var(--light-stroke-color-control-stroke-default, rgba(215, 14, 14, 0.06));
+  background: var(--light-fill-color-control-disabled, rgba(249, 249, 249, 0.3));
+  padding-left: 10px;
+  margin-top: 10px;
+
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: transparent;
+    border: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
+    border-bottom-color: var(--light-stroke-color-control-stroke-active, #0078d4);
+    border-bottom-width: 2px;
+  }
+
+  &::placeholder {
+    width: 353px;
+    color: var(--light-fill-color-text-disabled, rgba(0, 0, 0, 0.36));
+    font-feature-settings: 'rclt' off;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+  }
+
+  &.ng-invalid {
+    outline: none;
+    box-shadow: none;
+    border-color: transparent;
+    border: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
+    border-bottom-color: var(--light-stroke-color-control-stroke-active, #9d5d00);
+    border-bottom-width: 2px;
+  }
+}
