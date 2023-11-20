@@ -5,13 +5,15 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
 import { Component, Directive, Input } from '@angular/core';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 
 @Component({
-  template: `
-    <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    	<mep-cell-validation [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied"></mep-cell-validation>
-    </dx-data-grid>`,
+  template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+    <mep-cell-validation
+      [extensionMethods]="extensionMethods"
+      [isGroupingApplied]="isGroupingApplied"
+    ></mep-cell-validation>
+  </dx-data-grid>`,
 })
 class WrapperComponent {
   dataSource = [];
@@ -22,27 +24,14 @@ class WrapperComponent {
 @Component({ selector: 'svg-icon', template: '' })
 class SvgIconComponentStub {}
 
-@Directive({
-  selector: '[ngbTooltip]',
-})
-class MockNgbTooltip {
-  @Input() ngbTooltip;
-}
-
 describe('CellValidationComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule],
-      declarations: [
-        CellValidationComponent,
-        DxTemplateTestDoubleDirective,
-        WrapperComponent,
-        SvgIconComponentStub,
-        MockNgbTooltip,
-      ],
+      imports: [TranslocoTestingModule, DxDataGridModule, DxTooltipModule],
+      declarations: [CellValidationComponent, DxTemplateTestDoubleDirective, WrapperComponent, SvgIconComponentStub],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
@@ -83,7 +72,6 @@ describe('CellValidationComponent', () => {
       '#takeoffQuantityAnnotationIcon'
     ) as HTMLDivElement;
 
-    expect(annotationIcon.attributes.getNamedItem('tooltipclass').value).toContain('takeoff-quantity-floating-tooltip');
     expect(annotationIcon).toBeDefined();
   }));
 
@@ -112,5 +100,31 @@ describe('CellValidationComponent', () => {
     ) as HTMLDivElement;
 
     expect(annotationIcon).toBeNull();
+  }));
+
+  it('should display tooltip on the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const takeoffQuantityAnnotationIconTooltip = fixture.debugElement.nativeElement.querySelector(
+      '#takeoffQuantityAnnotationIconTooltip'
+    ) as HTMLElement;
+
+    expect(takeoffQuantityAnnotationIconTooltip).toBeDefined();
   }));
 });

@@ -2,6 +2,7 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
 using liveCount_e2e.TestData.LinkedLength.DisconnectedTakeoff;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -21,6 +22,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -40,12 +42,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
     (
       CanvasSetupHelper canvasSetupHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      WaitHelper waitHelper
     )
     {
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -99,12 +103,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Disconnected
       };
 
       int[] xyCoords2 = {
-        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawBasicDisconnectedUnlinkedLength(xyCoords1, xyCoords2);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      // wait to be saved annotations on canvas
+      _waitHelper.PowerNap("large");
     }
   }
 }
