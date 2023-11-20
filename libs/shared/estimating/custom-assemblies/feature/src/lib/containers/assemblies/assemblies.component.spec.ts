@@ -174,7 +174,7 @@ describe('AssembliesComponent', () => {
       expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Electrical);
   });
 
-  it('should set selectedIndustry to the industry of the selectedRootFolderId', () => { 
+  it('should set selectedIndustry to the industry of the selectedRootFolderId if the selectedRootFolderId is available into available industries identifiers', () => { 
     const assembliesFacade = TestBed.inject(AssembliesFacade);
       stateService.applicationSettings$ = of({} as ApplicationSettings);
       const rootFolders = [
@@ -202,6 +202,36 @@ describe('AssembliesComponent', () => {
       fixture.detectChanges();
 
       expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Mechanical);
+  });
+
+  it('should set selectedIndustry to the first available industry if the selectedRootFolderId is not available into available industries identifier', () => { 
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+      stateService.applicationSettings$ = of({} as ApplicationSettings);
+      const rootFolders = [
+        { id: '1', folderName: 'Electrical' },
+        { id: '2', folderName: 'Mechanical' },
+        { id: '3', folderName: 'HVAC' },
+      ] as AssemblyFolder[];
+
+      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
+      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '3' });
+
+      initComponent();
+
+      const availableIndustries = [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+      ] as DiscriminatorIndustry[];
+      
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+        availableIndustries);
+
+      // flush the observable
+      getTestScheduler().flush();
+      fixture.detectChanges();
+
+      expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Electrical);
   });
 
   it('should call assembliesFacade setRootFolderId with the id of the selected industry', () => {
