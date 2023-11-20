@@ -16,7 +16,18 @@
 
       <div class="v-line" *ngIf="!isManageMode"></div>
 
-      <div class="fitting-result" *ngIf="!isManageMode"></div> 
+      <div class="fitting-result" *ngIf="!isManageMode">
+        <hcworkspace-result-container></hcworkspace-result-container>
+        <!-- <modus-button (click)="getNext()"  
+                  button-Style="borderless" 
+                  color="primary" 
+                  size="medium"
+                  [disabled]="!showGetMoreCurateSearchResult"
+        show-caret="true">
+        show more
+    </modus-button> -->
+     <!-- <button disable={{showGetMoreCurateSearchResult$ | async}} (click)="getNext()">next</button> -->
+      </div> 
 
       <div class="v-line" *ngIf="!isManageMode"></div>
 
@@ -46,7 +57,8 @@
         <div class="ds-2">
           <div class="ds-3">
             <div class="ds-4"></div>
-            <modus-button (buttonClick)="onDoneClick()">Done</modus-button>
+            <modus-button (buttonClick)="onDoneClick()">
+              <div class="ds-font">Done</div></modus-button>
           </div>
         </div>
       </div>
