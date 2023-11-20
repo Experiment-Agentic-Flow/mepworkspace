@@ -137,10 +137,9 @@ export class GaugesGridColumnDefinition implements OnDestroy {
 
   // Will return the currency based on the region specified
   private getCurrencySymbolBasedOnRegion(region: Region): string {
-    switch (region) {
-      case "UK":
+    if (region === 'UK') {
         return "£";
-      default:
+    } else {
         return "$";
     }
   }

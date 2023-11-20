@@ -31,10 +31,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsDrawingName);
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsSheetNumber);
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameSidePanelButton();
-      _spinner.WaitForTinyBlueSpinnerToBeVisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();
       _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameModalButton();
       _graphicalTakeoffAnnotationPage.ClickRenameDrawingButton();
       _waitHelper.PowerNap("large");
