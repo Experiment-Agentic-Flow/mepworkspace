@@ -18,4 +18,4 @@ export const applyLoadChangesFailure = createAction('[Apply Load Changes] Failur
 export const setLoadType = createAction('[Set Load Type]', props<{ loadType: LoadType }>());
 export const setLoading = createAction('[Set Loading settings]', props<{loading: Loading}>());
 export const setLoadName = createAction('[Set Load name]', props<{loadName: string}>());
-export const setPhase = createAction('[Set Load phase]', props<{phase: Phase}>());
+export const setLoadPhase = createAction('[Set Load phase]', props<{phase: Phase}>());

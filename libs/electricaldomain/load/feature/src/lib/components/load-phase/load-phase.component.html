@@ -1,20 +1,10 @@
-<div *ngIf="
-  phaseOptions !== undefined &&
-  phase !== undefined && phaseOptions!.available">
-    <br>
-    <label class="common-content-area-section-header-text">Phase</label>
-    &nbsp;
-
-    <!-- The Title, acts as a Tooltip. -->
-    <select [(ngModel)]="phase" (change)="onUpdatePhase()" title="{{phaseSelectTitle()}}">
-        <!-- The Title, acts as a Tooltip. -->
-        <option *ngFor="let item of getOptions(true)" [ngValue]="item.value" [selected]="item.value == phase"
-            title="{{item.displayValue}}">
-            {{item.displayValue}}
-        </option>
-        <option disabled *ngFor="let item of getOptions(false)" [ngValue]="item.value" [selected]="item.value == phase"
-            title="{{item.notAvailableReason}}">
-            {{item.displayValue}}
-        </option>
-    </select>
+<div class="phase-section" >
+  <label class="section-header-text">Phase</label>
+  <mat-chip-list class="chips-section" *ngIf="phaseOptions !== undefined &&
+  phase !== undefined">
+    <mat-chip class="phase-chip" *ngFor="let phaseOpt of phaseOptions?.availableOptions" [editable]="false" disableRipple="true"
+      [highlighted]="phaseOpt.value === phase" (click)="onClickPhase(phaseOpt?.value)">
+      {{phaseOpt.displayValue}}
+    </mat-chip>
+  </mat-chip-list>
 </div>
