@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItem, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItem, BaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -96,7 +96,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         {
           id: '1',
           topazId: '11',
-          base: 'Count',
+          base: BaseType.Count,
           quantity: 5,
         },
       ])
@@ -145,13 +145,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
     it('should calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
-          base: 'Count',
+          base: BaseType.Count,
           quantity: 5,
           id: '11',
           topazId: '11TopazId',
         },
         {
-          base: 'Count',
+          base: BaseType.Count,
           quantity: 22,
           id: '21',
           topazId: '21TopazId',
@@ -188,13 +188,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
     it('should calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
-          base: 'Count',
+          base: BaseType.Count,
           quantity: 5,
           id: '11',
           topazId: '11TopazId',
         },
         {
-          base: 'Count',
+          base: BaseType.Count,
           quantity: 22,
           id: '21',
           topazId: '21TopazId',
@@ -232,7 +232,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
     it('should map assembly items to topazItems before calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
-          base: 'Count',
+          base: BaseType.Count,
           quantity: 5,
           id: '11',
           topazId: '11TopazId',

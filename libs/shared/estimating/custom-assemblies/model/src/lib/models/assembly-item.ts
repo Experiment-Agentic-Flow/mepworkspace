@@ -5,4 +5,4 @@ export interface AssemblyItem {
   base: BaseType;
 }
 
-export type BaseType = 'Count' | 'Length';
+export enum BaseType { Count = 'Count', Length = 'Length' };
