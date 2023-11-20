@@ -34,7 +34,7 @@
 
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff multiple Trade Service item in Fullscreen Takeoff
-  And enter supplier name in all items
+  And enters supplier name
   When the estimator group by Supplier
   Then the summary grid grouping is displayed with Supplier
 
@@ -46,7 +46,7 @@
 
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff multiple Trade Service item in Graphical Takeoff
-  And enter supplier name in all items
+  And enters supplier name
 	When the estimator group by Supplier
   Then the summary grid grouping is displayed with Supplier for graphical
 
@@ -69,7 +69,7 @@
 
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff
-  And enter supplier name in all items
+  And enters supplier name
 	When the estimator group by Supplier
   Then the summary grid is displayed with Supplier for Assembly
 

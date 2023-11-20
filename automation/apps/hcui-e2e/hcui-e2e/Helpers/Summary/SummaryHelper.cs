@@ -209,7 +209,7 @@ namespace hcui_e2e.Helpers.Summary
         Assert.Equal(summaryGridDataList[index].TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
       }
     }
-    public void GivenEnterSupplierNameInAllItems(List<EstimateLineItemData> summaryGridDataList)
+    public void EntersSupplierName(List<EstimateLineItemData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();

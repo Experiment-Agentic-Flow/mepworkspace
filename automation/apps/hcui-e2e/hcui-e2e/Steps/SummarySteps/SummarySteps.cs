@@ -356,11 +356,11 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[41].TotalLaborInFooter, summaryDataList[41].TotalPriceInFooter, false);
     }
 
-    [Given(@"enter supplier name in all items")]
+    [Given(@"enters supplier name")]
     public void GivenEnterSupplierNameInAllItems()
     {
       var _tradeserviceItemsInSummaryGrid = new List<EstimateLineItemData>() { tradeserviceItemDataList[1], tradeserviceItemDataList[9] };
-      _summaryHelper.GivenEnterSupplierNameInAllItems(_tradeserviceItemsInSummaryGrid);
+      _summaryHelper.EntersSupplierName(_tradeserviceItemsInSummaryGrid);
     }
   }
 }
