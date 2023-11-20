@@ -22,3 +22,5 @@ export const assemblySelected = createAction(
 );
 
 export const takeoffCommitted = createAction('[Assembly Takeoff] Assembly Takeoff Committed');
+
+export const takeoffEdited = createAction('[Assembly Takeoff] Assembly Takeoff Edited');

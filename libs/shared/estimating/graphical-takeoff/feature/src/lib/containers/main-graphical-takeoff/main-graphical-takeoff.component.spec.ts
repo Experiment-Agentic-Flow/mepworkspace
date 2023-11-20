@@ -35,7 +35,6 @@ import {
   DetachedMessage,
   MeasurementReportRequest,
   UngroupedAnnotation,
-  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -58,8 +57,7 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { AutomateTakeoffSidePanelComponent } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -381,7 +379,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountSidePanelComponent),
-        MockComponent(AutomateTakeoffSidePanelComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
@@ -842,6 +839,15 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
 
       expect(component.selectedEstimateId).toEqual('Estimate123');
+    });
+
+    it('should set userName and userId from getDefaultUserSettings on ngOnInit', () => {
+      stateService.userName$ = of('user-name');
+      stateService.userId$ = of('user-id');
+      createComponent();
+
+      expect(component.userName).toEqual('user-name');
+      expect(component.userId).toEqual('user-id');
     });
 
     describe('activeCanvasService.activeTool$', () => {
@@ -2157,7 +2163,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         const estimate: Estimate = <any>{
           id: 'id',
           name: 'estimateName',
-          measurementSystem: MeasurementSystem.MetricScale
+          measurementSystem: MeasurementSystem.MetricScale,
         };
 
         stateService.selectedEstimate$ = of(estimate);
@@ -3147,20 +3153,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
         expect(component.isAutoCountPanelOpen).toBeFalsy();
-      });
-    });
-
-    describe('toggleAutomateTakeoffPanel', () => {
-      it('should toggle isAutomateTakeoffPanelOpen on toggleAutomateTakeoffPanel', () => {
-        const event = { name: CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback } as CanvasCallback;
-        createComponent();
-        component.isAutomateTakeoffPanelOpen = false;
-
-        component.onNotifyUser(event);
-        expect(component.isAutomateTakeoffPanelOpen).toBeTruthy();
-
-        component.onNotifyUser(event);
-        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
       });
     });
 
@@ -4233,13 +4225,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
 
         expect(component.closeFilterAndViewsPanel).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('onAutomateTakeoffPanelCancelled', () => {
-      it('should set isAutomateTakeoffPanelOpen to false on panel cancelled', () => {
-        createComponent().onAutomateTakeoffPanelCancelled();
-        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
       });
     });
 

@@ -127,7 +127,7 @@ Valid values are:
 | dev | https://dev-shared-projects-desktop-ui.trimbleplatform.ninja |
 | stg | https://stg-shared-projects-desktop-ui.trimbleplatform.ninja |
 | prod | https://shared-projects-desktop-ui.trimbleplatform.com |
-| | |
+| prod-eu | https://shared-projects-desktop-ui-eu.trimbleplatform.com |
 
 Paste in a valid access token into the **Access Token** field.
 

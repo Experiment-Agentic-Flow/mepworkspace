@@ -19,4 +19,20 @@
     [selectedItems]="selectedBomLinesCount"
     [isPopUpVisible]="displayEditDialog">
   </mep-edit-bom-line-dialog>
+
+  <mep-assign-project-popup
+    (closePopup)="closeAssignProjectPopup()"
+    [popupVisible]="assignProjectPopupVisible"
+    [bomId]="selectedBom.id"
+  ></mep-assign-project-popup>
 </div>
+<ng-template #showItemsSelected>
+    <span
+    class="items-count-cell"
+    *transloco="let t; read: 'procurementProjects.projectDetails.bomGrid'">
+    {{ selectedRows$.value.length }} {{ setSelectedItemsText() }}</span>
+</ng-template>
+
+<ng-template #divider>
+  <div class="divider"></div>
+</ng-template>

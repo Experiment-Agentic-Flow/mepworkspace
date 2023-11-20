@@ -104,6 +104,62 @@ describe('EstimateTakeoffAssembliesEffects', () => {
     });
   });
 
+  describe('editAssembly$', () => {
+    it('should call editAssembly() service method and dispatch editAssemblySuccess() action when service result is valid', () => {
+      const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'editAssembly').and.returnValue(of(assembly));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const editToastSpy = spyOn(toastServiceStub, 'success');
+
+      actions$.next(EstimateTakeoffActions.editAssembly({ assembly }));
+      const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
+
+      const emits = [];
+      effect.editAssembly$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.editAssemblySuccess({ assembly }));
+
+      expect(serviceSpy).toHaveBeenCalledWith(assembly);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(editToastSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.editAssembly()', () => {
+      const estimateLineItem: EstimateLineItem = <any>{ id: '12313', isAssembly: true };
+      actions$.next(EstimateTakeoffActions.editAssembly({ assembly: estimateLineItem }));
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: '500 Server error', status: 500 };
+      const serviceSpy = spyOn(estimateItemService, 'editAssembly').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const editToastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
+
+      effect.editAssembly$.subscribe((result) => {
+        expect(editToastSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+      expect(serviceSpy).toHaveBeenCalledWith(estimateLineItem);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.editAssembly()', () => {
+      const estimateLineItem: EstimateLineItem = <any>{ id: '12313', isAssembly: true };
+      actions$.next(EstimateTakeoffActions.editAssembly({ assembly: estimateLineItem }));
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: 'Server error', status: 409 };
+      const serviceSpy = spyOn(estimateItemService, 'editAssembly').and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
+
+      effect.editAssembly$.subscribe((result) => {
+        expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
+      });
+      expect(serviceSpy).toHaveBeenCalledWith(estimateLineItem);
+    });
+  });
+
   describe('duplicateAssembly$', () => {
     it('should call duplicateAssembly() service method and dispatch duplicateAssemblySuccess() action when service result is valid', () => {
       const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };

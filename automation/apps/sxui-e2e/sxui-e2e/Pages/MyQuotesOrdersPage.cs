@@ -23,7 +23,7 @@ namespace sxui_e2e.Pages
     private By _byRequiredByDateHeader = By.CssSelector("[data-test-header='requiredByDate']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _bySearchBox = By.CssSelector(".dx-texteditor-input");
-    private By _byStatusHeader = By.CssSelector("[data-test-header='status']");
+    private By _byStatusHeader = By.CssSelector("[data-test-header='status.value']");
     private By _bySupplierHeader = By.CssSelector("[data-test-header='supplier']");
     private By _byTotalCostHeader = By.CssSelector("[data-test-header='totalCost']");
     private By _byTotalQuantityHeader = By.CssSelector("[data-test-header='totalQuantity']");

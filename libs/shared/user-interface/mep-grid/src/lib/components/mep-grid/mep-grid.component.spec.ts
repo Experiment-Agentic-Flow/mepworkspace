@@ -20,7 +20,11 @@ import {
   MEPExtensionMethods,
 } from './extensions/extension-methods';
 import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { rowSelectorColumn, MEPColumnOptions, defaultColumnOptions, createColumnOptions } from './options/column-options';
+import {
+  rowSelectorColumn,
+  MEPColumnOptions,
+  createColumnOptions,
+} from './options/column-options';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -599,9 +603,21 @@ describe('MEPGridComponent', () => {
 
       const cellElement = document.createElement('div');
 
-      const cellPreparedEventWrongType = { rowType: '', columnIndex: 0, cellElement: <any>cellElement } as CellPreparedEvent;
-      const cellPreparedEventBadColumn = { rowType: 'header', columnIndex: 3, cellElement: <any>cellElement } as CellPreparedEvent;
-      const cellPreparedEvent = { rowType: 'header', columnIndex: 1, cellElement: <any>cellElement } as CellPreparedEvent;
+      const cellPreparedEventWrongType = {
+        rowType: '',
+        columnIndex: 0,
+        cellElement: <any>cellElement,
+      } as CellPreparedEvent;
+      const cellPreparedEventBadColumn = {
+        rowType: 'header',
+        columnIndex: 3,
+        cellElement: <any>cellElement,
+      } as CellPreparedEvent;
+      const cellPreparedEvent = {
+        rowType: 'header',
+        columnIndex: 1,
+        cellElement: <any>cellElement,
+      } as CellPreparedEvent;
 
       spyOn(cellElement, 'addEventListener');
 
@@ -690,7 +706,11 @@ describe('MEPGridComponent', () => {
       const component = fixture.componentInstance;
 
       const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
-      const column2 = createColumnOptions({ caption: 'caption2', dataField: 'quantity', columnHeaderTooltip: 'tooltip2' });
+      const column2 = createColumnOptions({
+        caption: 'caption2',
+        dataField: 'quantity',
+        columnHeaderTooltip: 'tooltip2',
+      });
       const cellElement = document.createElement('div');
       let tooltip = '';
 
@@ -1376,7 +1396,7 @@ describe('MEPGridComponent', () => {
       it('should show when the custom store finishes loading and has NO data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new CustomStore(<any>{}) as any;
-        let dataSourceDataChangedCallBack;
+        let dataSourceDataChangedCallBack: (e: { data: any[]; totalCount: number }) => void;
         dataSource.on = jasmine.createSpy('on').and.callFake((loaded, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;
         });
@@ -1393,11 +1413,8 @@ describe('MEPGridComponent', () => {
         };
         fixture.detectChanges();
 
-        fixture.componentInstance.dxGrid.instance = {
-          totalCount: jasmine.createSpy('totalCount').and.returnValue(0),
-        } as any;
-
-        dataSourceDataChangedCallBack();
+        const eventData = { data: [], totalCount: 0 };
+        dataSourceDataChangedCallBack(eventData);
         fixture.detectChanges();
         const noDataPlaceholder = fixture.debugElement
           .query(By.directive(MepInfographicComponent))
@@ -1409,7 +1426,7 @@ describe('MEPGridComponent', () => {
       it('should NOT show when the custom store finishes loading and has data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new CustomStore();
-        let dataSourceDataChangedCallBack;
+        let dataSourceDataChangedCallBack: (e: { data: any[]; totalCount: number }) => void;
         dataSource.on = jasmine.createSpy('on').and.callFake((loaded, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;
         });
@@ -1426,11 +1443,8 @@ describe('MEPGridComponent', () => {
         };
         fixture.detectChanges();
 
-        fixture.componentInstance.dxGrid.instance = {
-          totalCount: jasmine.createSpy('totalCount').and.returnValue(1),
-        } as any;
-
-        dataSourceDataChangedCallBack();
+        const eventData = { data: [{}], totalCount: 1 };
+        dataSourceDataChangedCallBack(eventData);
         fixture.detectChanges();
         const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
 
@@ -2323,7 +2337,7 @@ describe('MEPGridComponent', () => {
 
       component.gridOptions.toolbarOptions.showColumnGrouping = true;
       component.gridOptions.toolbarOptions.visible = true;
-      component.gridOptions.toolbarOptions.items =  [{ template: '123456', location: 'after' }];
+      component.gridOptions.toolbarOptions.items = [{ template: '123456', location: 'after' }];
 
       component.ngAfterViewInit();
 
