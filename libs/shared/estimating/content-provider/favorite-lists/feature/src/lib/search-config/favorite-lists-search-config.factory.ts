@@ -38,7 +38,7 @@ export class FavoriteListsSearchConfigFactory {
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
         const listCategories = this.listCategoriesFactory.getListCategories(provider);
         const config = {
-          searchAdapter: this.listManagementSearchAdapterFactory.createAdapter(listCategories, this.listItemResolver),
+          searchAdapter: this.listManagementSearchAdapterFactory.createAdapter(listCategories),
           providerName,
           providerKey: FAVORITE_LISTS_PROVIDER_KEY,
           components: {
@@ -57,18 +57,5 @@ export class FavoriteListsSearchConfigFactory {
       take(1)
     );
     return config$;
-  }
-
-  listItemResolver(listItem: ContentListItem) {
-    return {
-      id: listItem.id,
-      catalogNumber: listItem.itemProps.catalogNumber,
-      description: listItem.description,
-      size: listItem.itemProps.size,
-      itemType: listItem.itemProps.itemType,
-      manufacturer: listItem.itemProps.manufacturerName,
-      source: listItem.source,
-      sourceId: listItem.sourceIdentifier
-    };
   }
 }

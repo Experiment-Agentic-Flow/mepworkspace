@@ -13,6 +13,7 @@ import { switchMap } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class TakeoffFavoritesFeatureStateService extends TakeoffFavoritesFeatureStateServiceInterface {
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  isFavoritesNewUXEnabled$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -21,6 +22,7 @@ export class TakeoffFavoritesFeatureStateService extends TakeoffFavoritesFeature
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory
   ) {
     super();
+    this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
     this.searchProviderConfigs$ = combineLatest([
       this.licenseFacade.featureDevFavouritesNewUX$,
       this.hcuiEstimatesFacade.selectedEstimate$,

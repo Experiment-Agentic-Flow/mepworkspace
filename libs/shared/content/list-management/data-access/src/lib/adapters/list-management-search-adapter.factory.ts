@@ -7,8 +7,8 @@ import { ContentListItem } from '@hcworkspace/shared/content/list-management/mod
 export class ListManagementSearchAdapterFactory {
   constructor(private contentListManagementService: ContentListManagementService) {}
 
-  createAdapter(listCategories: string[], listItemResolver: (listItem: ContentListItem) => any) {
-    const adapter = new ListManagementSearchAdapter(this.contentListManagementService, listCategories, listItemResolver);
+  createAdapter(listCategories: string[]) {
+    const adapter = new ListManagementSearchAdapter(this.contentListManagementService, listCategories);
     return adapter;
   }
 }

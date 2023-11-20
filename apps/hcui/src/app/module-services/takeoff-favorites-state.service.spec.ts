@@ -37,7 +37,7 @@ describe('TakeoffFavoritesStateService', () => {
 
   it('should provide favorite search configuration', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevFavouritesNewUX$ = of(false); 
+    licenseFacade.featureDevFavouritesNewUX$ = of(false);
     const hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     hcuiEstimatesFacade.selectedEstimate$ = of({} as Estimate);
     const expectedConfig = { providerKey: 'favorites' } as any;
@@ -68,6 +68,18 @@ describe('TakeoffFavoritesStateService', () => {
       const subject = TestBed.inject(TakeoffFavoritesFeatureStateService);
       subject.searchProviderConfigs$.subscribe((searchConfigs) => (configs = searchConfigs));
       expect(configs[0]).toEqual(expectedConfig);
+    });
+  });
+
+  [true, false].forEach((isFavoritesNewUXEnabled) => {
+    it(`should ${isFavoritesNewUXEnabled ? '': 'not'} enable new UX favorites if featureDevFavouritesNewUX feature flag is ${isFavoritesNewUXEnabled}`, () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevFavouritesNewUX$ = of(isFavoritesNewUXEnabled);
+
+      const emits = [];
+      const subject = TestBed.inject(TakeoffFavoritesFeatureStateService);
+      subject.isFavoritesNewUXEnabled$.subscribe((isFavoritesNewUXEnabled) => (emits.push(isFavoritesNewUXEnabled)));
+      expect(emits[0]).toEqual(isFavoritesNewUXEnabled);
     });
   });
 });

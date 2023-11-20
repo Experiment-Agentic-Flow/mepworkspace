@@ -177,35 +177,4 @@ describe('FavoriteListsSearchConfigFactory', () => {
       });
     }
   );
-
-  describe('List Item Resolver', () => {
-    it('should convert list item to desire favorite list item format', () => {
-      const expectedFavoriteListItem = {
-        id: 'id-1',
-        catalogNumber: 'catalog-number-1',
-        description: 'description-1',
-        size: 'size-1',
-        itemType: 'item-type-1',
-        manufacturer: 'manufacturer-1',
-        source: 'source-1',
-        sourceId: 'source-id-1',
-      };
-      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-      
-      const actualFavoriteListItem = subject.listItemResolver({
-        id: 'id-1',
-        description: 'description-1',
-        itemProps: {
-          catalogNumber: 'catalog-number-1',
-          size: 'size-1',
-          itemType: 'item-type-1',
-          manufacturerName: 'manufacturer-1',
-        },
-        source: 'source-1',
-        sourceIdentifier: 'source-id-1',
-      } as ContentListItem);
-
-      expect(actualFavoriteListItem).toEqual(expectedFavoriteListItem);
-    });
-  });
 });

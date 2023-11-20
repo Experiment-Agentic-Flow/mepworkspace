@@ -28,37 +28,43 @@ describe('ColumnFactory', () => {
   describe('Column heading translation', () => {
     [
       {
-        dataField: 'catalogNumber',
-        expectedHeading: 'catalogNumber',
+        caption: 'catalogNumber',
+        dataField: 'itemProps.catalogNumber',
+        expectedHeading: 'Catalog Number',
       },
       {
+        caption: 'description',
         dataField: 'description',
-        expectedHeading: 'description',
+        expectedHeading: 'Description',
       },
       {
-        dataField: 'size',
-        expectedHeading: 'size',
+        caption: 'size',
+        dataField: 'itemProps.size',
+        expectedHeading: 'Size',
       },
       {
-        dataField: 'itemType',
-        expectedHeading: 'itemType',
+        caption: 'itemType',
+        dataField: 'itemProps.itemType',
+        expectedHeading: 'Item Type',
       },
       {
-        dataField: 'manufacturer',
-        expectedHeading: 'manufacturer',
+        caption: 'manufacturerName',
+        dataField: 'itemProps.manufacturerName',
+        expectedHeading: 'Manufacturer Name',
       },
       {
+        caption: 'source',
         dataField: 'source',
-        expectedHeading: 'source',
+        expectedHeading: 'Source',
       },
     ].forEach((testCase) => {
-      it(`should provide translated column heading for column: ${testCase.dataField}`, () => {
+      it(`should provide translated column heading for column: ${testCase.caption}`, () => {
         const transloco = TestBed.inject(TranslocoService);
         spyOn(transloco, 'selectTranslate')
           .withArgs(jasmine.anything(), jasmine.anything(), undefined)
           .and.returnValue(of(''))
-          .withArgs(`columns.${testCase.dataField}`, jasmine.anything(), undefined)
-          .and.returnValue(of(testCase.dataField));
+          .withArgs(`columns.${testCase.caption}`, jasmine.anything(), undefined)
+          .and.returnValue(of(testCase.expectedHeading));
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
@@ -76,7 +82,7 @@ describe('ColumnFactory', () => {
       spyOn(transloco, 'selectTranslate')
         .withArgs(jasmine.anything(), jasmine.anything(), undefined)
         .and.returnValue(of(''));
-      spyOn(transloco, 'translate').withArgs(`source.${source}`).and.returnValue(source);
+      spyOn(transloco, 'translate').withArgs(`${featureScopeName}.source.${source}`).and.returnValue(source);
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
