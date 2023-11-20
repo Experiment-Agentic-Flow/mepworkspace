@@ -4,6 +4,7 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  BaseType,
   FolderStatusMode,
   MeasureType,
   SplitterConfig,
@@ -311,7 +312,7 @@ describe('AssembliesFacade', () => {
         id: '1',
         topazId: '12',
         quantity: 1,
-        base: 'Count',
+        base: BaseType.Count,
       };
       subject.addAssemblyItem(assemblyItem);
 
@@ -376,13 +377,13 @@ describe('AssembliesFacade', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: BaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: BaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },

@@ -2,6 +2,7 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  BaseType,
   FolderStatusMode,
   MeasureType,
   SplitterConfig,
@@ -43,13 +44,13 @@ describe('Assemblies Selectors', () => {
   it("getAssemblyItems() should return the 'assemblyItems' array", () => {
     const items: AssemblyItem[] = [
       {
-        base: 'Count',
+        base: BaseType.Count,
         quantity: 5,
         id: '11',
         topazId: '11topazId',
       },
       {
-        base: 'Length',
+        base: BaseType.Length,
         quantity: 22,
         id: '12',
         topazId: '12topazId',
