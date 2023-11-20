@@ -2,7 +2,13 @@
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BatchResponse, ContactResponseItem, Contractor, ContractorResponse, DistributorResponse, Relationship } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  BatchResponse,
+  ContactResponseItem,
+  Contractor,
+  DistributorResponse,
+  Relationship
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { Observable } from 'rxjs';
 import { ContractorsManagerDataAccessConfig } from '../config/contractors-manager-data-access.config';
 
@@ -14,9 +20,10 @@ const defaultVersion = 'v1';
 })
 export class ContractorService {
 
-  constructor(private httpClient: HttpClient, private config: ContractorsManagerDataAccessConfig) { }
+  constructor(private httpClient: HttpClient, private config: ContractorsManagerDataAccessConfig) {
+  }
 
-  getContractorDetails(contractorIds : string[]): Observable<BatchResponse<ContactResponseItem>>{
+  getContractorDetails(contractorIds: string[]): Observable<BatchResponse<ContactResponseItem>> {
     const body = { userIds: contractorIds };
     const url = `${this.config.contractorUrl}/${defaultVersion}/contacts`;
     return this.httpClient.post<BatchResponse<ContactResponseItem>>(url, body);
@@ -25,23 +32,23 @@ export class ContractorService {
 
   mapToContractor(contractorDetails: ContactResponseItem[], distributorsBranches: DistributorResponse[], relationships: Relationship[]) {
 
-    var contractors : Contractor[] = [];
-    for(var i = 0 ; i< distributorsBranches.length; i++){
+    var contractors: Contractor[] = [];
+    for (var i = 0; i < distributorsBranches.length; i++) {
 
       var contractor = new Contractor();
       var contractorDetail: ContactResponseItem = undefined;
-      var relationship = relationships.find(x=>x.relationship.distributor.id === distributorsBranches[i].id);
+      var relationship = relationships.find(x => x.relationship.distributor.id === distributorsBranches[i].id);
 
-      if(relationship !== undefined){
-        contractorDetail = contractorDetails.find(x=>x.item.contractor.id === relationship.relationship.contractor.id);
+      if (relationship !== undefined) {
+        contractorDetail = contractorDetails.find(x => x.item.contractor.id === relationship.relationship.contractor.id);
       }
 
-      if(contractorDetail !== undefined){
+      if (contractorDetail !== undefined) {
         contractor.users = [];
-        contractor.branch = distributorsBranches[i].branchName
+        contractor.branch = distributorsBranches[i].branchName;
         contractor.address = distributorsBranches[i].address.address1;
         contractor.status = relationship.relationship.status;
-        contractor.statusDate =  relationship.relationship.statusUtc;
+        contractor.statusDate = relationship.relationship.statusUtc;
         contractor.companyAddress = contractorDetail.item.contractor.address.address1;
         contractor.contractorEmail = contractorDetail.item.email;
         contractor.priceColumn = relationship.priceColumn;
@@ -53,12 +60,16 @@ export class ContractorService {
         contractor.companyName = contractorDetail.item.contractor.name;
         contractor.contactPerson = contractorDetail.item.name;
         contractor.contractorPhone = contractorDetail.item.contractor.phone;
+        contractor.relationShipId = relationship?.relationship?.id;
+        contractor.pricingEnabled = relationship?.pricingEnabled;
+        contractor.orderingEnabled = relationship?.orderingEnabled;
+
         contractors.push(contractor);
       }
     }
 
     return contractors;
-}
+  }
 }
 
 

@@ -4,13 +4,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
-import { Relationship } from '@hcworkspace/sxui/manage-contractors/model';
 import { RelationshipManagerConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { Relationship, UpdateRelationshipDetailsRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
 const defaultVersion = 'v1';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 
 export class RelationshipManagerService {
@@ -24,5 +24,14 @@ export class RelationshipManagerService {
 
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributors/relationships?${searchParams.toString()}`;
     return this.httpClient.post<Paginated<Relationship>>(url, body);
+  }
+
+  updateRelationShip(relationshipId: string, operations: UpdateRelationshipDetailsRequest[]) {
+    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributors/relationships/${relationshipId}`;
+
+    return this.httpClient.patch(url,
+      operations,
+      { observe: 'response' }
+    );
   }
 }
