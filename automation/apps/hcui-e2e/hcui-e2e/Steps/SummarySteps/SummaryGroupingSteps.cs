@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
@@ -43,6 +44,22 @@ namespace hcui_e2e.Steps.SummarySteps
       var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[24] };
       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithGrouping(_countBasedAssemblyItem);
       _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[24].TotalLaborInFooter, summaryDataList[24].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Supplier")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithSupplier()
+    {
+      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() {summaryDataList[37], summaryDataList[38] };
+       _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(_supplierBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[37].TotalLaborInFooter, summaryDataList[37].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Supplier for graphical")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithSupplierForGraphical()
+    {
+      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[39], summaryDataList[40] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(_supplierBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[39].TotalLaborInFooter, summaryDataList[39].TotalPriceInFooter, false);
     }
 
     [Then(@"the summary grid grouping is displayed with WBS")]
@@ -86,6 +103,19 @@ namespace hcui_e2e.Steps.SummarySteps
     public void WhenTheEstimatorClearTheAppliedGroupByWBS()
     {
       WhenTheEstimatorGroupByWBS();
+      _summaryHelper.clearAppliedGroup();
+    }
+
+    [When(@"the estimator group by Supplier")]
+    public void WhenTheEstimatorGroupBySupplier()
+    {
+      _summaryHelper.groupItemsBy("Supplier");
+    }
+
+    [When(@"the estimator clear the applied group by Supplier")]
+    public void WhenTheEstimatorClearTheAppliedGroupBySupplier()
+    {
+      WhenTheEstimatorGroupBySupplier();
       _summaryHelper.clearAppliedGroup();
     }
   }
