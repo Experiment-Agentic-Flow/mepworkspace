@@ -69,6 +69,7 @@ describe('TakeoffItemGridComponent', () => {
   const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
     itemDescription: {},
     itemType: {},
+    documentName: {},
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -90,7 +91,7 @@ describe('TakeoffItemGridComponent', () => {
     saveMepGridView: () => {},
     updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
     loadSelectedViewGridConfig: () => {},
-    setIsGridUpdated: () => {}
+    setIsGridUpdated: () => {},
   });
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
@@ -172,6 +173,7 @@ describe('TakeoffItemGridComponent', () => {
       const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
       takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
         dataField: 'itemDescription',
+        name: 'itemDescription',
         caption: 'Item Description',
         allowEditing: true,
         allowSorting: true,
@@ -181,12 +183,20 @@ describe('TakeoffItemGridComponent', () => {
 
       takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
         dataField: 'itemType',
+        name: 'itemType',
         caption: 'Item Type',
         allowSorting: true,
         cssClass: 'item-type-class',
         width: '30%',
       });
 
+      takeoffItemGridColumnDefinition['documentName'] = createColumnOptions({
+        dataField: 'instanceId',
+        name: 'documentName',
+        dataType: 'string',
+        filterOperations: ['contains'],
+        allowFiltering: true,
+      });
       createComponent();
       fixture.detectChanges();
 
@@ -231,6 +241,15 @@ describe('TakeoffItemGridComponent', () => {
           caption: 'Item Type',
         })
       );
+      expect(component.gridOptions.columns[2]).toEqual(
+        jasmine.objectContaining({
+          dataField: 'instanceId',
+          name: 'documentName',
+          dataType: 'string',
+          filterOperations: ['contains'],
+          allowFiltering: true,
+        })
+      );
     });
     it('should not set show3DViewer when modelId is not set in the route', () => {
       createComponent();
@@ -249,6 +268,7 @@ describe('TakeoffItemGridComponent', () => {
       takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
         dataField: 'itemType',
         caption: 'Item Type',
+        name: 'itemType',
       });
 
       createComponent();
@@ -309,16 +329,26 @@ describe('TakeoffItemGridComponent', () => {
       takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
         dataField: 'itemType',
         caption: 'Item Type',
+        name: 'itemType',
       });
 
       takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
         dataField: 'itemDescription',
+        name: 'itemDescription',
         caption: 'Item Description',
         allowEditing: true,
         allowSorting: false,
         cssClass: 'item-description-class',
         minWidth: 200,
         width: '30%',
+      });
+
+      takeoffItemGridColumnDefinition['documentName'] = createColumnOptions({
+        dataField: 'instanceId',
+        name: 'documentName',
+        dataType: 'string',
+        filterOperations: ['contains'],
+        allowFiltering: true,
       });
 
       createComponent();
@@ -338,15 +368,25 @@ describe('TakeoffItemGridComponent', () => {
     takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
       dataField: 'itemType',
       caption: 'Item Type',
+      name: 'itemType',
     });
 
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
       dataField: 'itemDescription',
+      name: 'itemDescription',
       caption: 'Item Description',
       allowEditing: true,
       allowSorting: false,
       cssClass: 'item-description-class',
       width: '30%',
+    });
+
+    takeoffItemGridColumnDefinition['documentName'] = createColumnOptions({
+      dataField: 'instanceId',
+      name: 'documentName',
+      dataType: 'string',
+      filterOperations: ['contains'],
+      allowFiltering: true,
     });
 
     createComponent();
@@ -396,7 +436,7 @@ describe('TakeoffItemGridComponent', () => {
         refresh: jasmine.createSpy('refresh'),
       },
     };
-    
+
     component.isGroupingApplied = false;
     component.setUpColumnsByRowsItemType();
 
@@ -409,10 +449,12 @@ describe('TakeoffItemGridComponent', () => {
     takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
       dataField: 'itemType',
       caption: 'Item Type',
+      name: 'itemType',
     });
 
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
       dataField: 'itemDescription',
+      name: 'itemDescription',
       caption: 'Item Description',
       allowEditing: true,
       allowSorting: false,
@@ -486,10 +528,12 @@ describe('TakeoffItemGridComponent', () => {
       takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
         dataField: 'itemType',
         caption: 'Item Type',
+        name: 'itemType',
       });
 
       takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
         dataField: 'itemDescription',
+        name: 'itemDescription',
         caption: 'Item Description',
         allowEditing: true,
         allowSorting: false,
@@ -664,7 +708,6 @@ describe('TakeoffItemGridComponent', () => {
     mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
     expect(component.isGroupingApplied).toBeTruthy();
     expect(spy).toHaveBeenCalledWith(['itemType']);
-    
   });
 
   it('should delete annotation group when deleted takeoff item has annotation', () => {
@@ -672,7 +715,12 @@ describe('TakeoffItemGridComponent', () => {
     stateService.selectedEstimateId$ = of(null);
     const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
 
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' } };
+    const row = {
+      id: '1',
+      itemDescription: 'Test 1',
+      itemType: 'window',
+      count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
+    };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -1048,7 +1096,7 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  it("should save the current grid state on save changes",()=>{
+  it('should save the current grid state on save changes', () => {
     createComponent();
     fixture.detectChanges();
 
@@ -1057,15 +1105,18 @@ describe('TakeoffItemGridComponent', () => {
 
     component.isGridEdited = true;
     component.currentGridStateInfo = { columns: [] };
-    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] }};
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
 
     let updateMepGridViewServiceSpy = spyOn(stateService, 'updateMepGridView');
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
-    component.groupKeys = [ 'itemType' ];
+    component.groupKeys = ['itemType'];
 
     component.saveCurrentGridState();
-    expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(component.selectedView.id, 'Value', { gridConfig: { columns: [] }, groupInfo:  [ 'itemType' ]  });
+    expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(component.selectedView.id, 'Value', {
+      gridConfig: { columns: [] },
+      groupInfo: ['itemType'],
+    });
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
-  })
+  });
 });

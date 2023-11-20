@@ -24,7 +24,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
   describe('quantityTakeoffItemDetails$', () => {
     it('should provide the quantity takeoff item details in state', () => {
-      const expectedItemDetails = {itemDescription: 'item 1', itemType: QuantityTakeoffItemType.other};
+      const expectedItemDetails = { itemDescription: 'item 1', itemType: QuantityTakeoffItemType.other };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemDetailsSelector.getQuantityTakeoffItemDetails, expectedItemDetails);
 
@@ -38,7 +38,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
   describe('updatedTakeoffItemDescription$', () => {
     it('should provide the update quantity takeoff item description in state', () => {
-      const expectedItemDesc = "Item 1";
+      const expectedItemDesc = 'Item 1';
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemDetailsSelector.getItemDescription, expectedItemDesc);
 
@@ -58,7 +58,9 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       subject.descriptionUpdated('new');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemDetailsAction.quantityTakeoffItemDescriptionUpdated({ value: 'new' }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffItemDetailsAction.quantityTakeoffItemDescriptionUpdated({ value: 'new' })
+      );
     });
   });
 
@@ -70,11 +72,12 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       subject.itemTypeUpdated(QuantityTakeoffItemType.other);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemDetailsAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.other }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffItemDetailsAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.other })
+      );
     });
-
   });
-  
+
   describe('clearItemDetails', () => {
     it('should dispatch a clearItemDetails action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -85,6 +88,24 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(QuantityTakeoffItemDetailsAction.clearItemDetails());
+    });
+  });
+
+  describe('referenceIdUpdate', () => {
+    it('should dispatch a referenceIdUpdate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+      subject.referenceIdUpdate('referenceId', 'instanceId');
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(
+        QuantityTakeoffItemDetailsAction.quantityTakeoffItemFileIdsUpdate({
+          referenceId: 'referenceId',
+          instanceId: 'instanceId',
+        })
+      );
     });
   });
 });
