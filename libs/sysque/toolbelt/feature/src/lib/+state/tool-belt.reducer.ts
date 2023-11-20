@@ -5,7 +5,6 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
   getCategoryListActionSuccess,
-  selectionExistsActionSuccess,
   setAddFittingModeAction,
   setManageModeAction,
   showAddFittingResultPanelAction} from './toolbelt.actions';
@@ -25,7 +24,6 @@ export interface ToolBeltState {
   addFittingMode: boolean;
   manageMode: boolean;
   showAddFittingResultPanel:boolean;
-  selectionExists: boolean;
 }
 
 export const initialState: ToolBeltState = {
@@ -36,8 +34,7 @@ export const initialState: ToolBeltState = {
   sysquePopupConfig: undefined, 
   addFittingMode: false,
   manageMode: false,
-  showAddFittingResultPanel:false,
-  selectionExists: false
+  showAddFittingResultPanel: false
 };
 
 export const toolbeltReducer = createReducer(
@@ -81,11 +78,6 @@ export const toolbeltReducer = createReducer(
   on(getCategoryListActionSuccess, (state, action) => ({
     ...state,
     categoryList: action.categoryList,
-  })),
-  
-  on(selectionExistsActionSuccess, (state, action) => ({
-    ...state,
-    selectionExists: action.response,
   }))
   
 );

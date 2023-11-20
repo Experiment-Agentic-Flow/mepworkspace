@@ -19,5 +19,3 @@ export const selectAddFittingMode= createSelector(selectElectricalToolBeltState,
 export const selectManageMode = createSelector(selectElectricalToolBeltState, (state) => state.manageMode);
 
 export const selectShowAddFittingResultPanel = createSelector(selectElectricalToolBeltState, (state) => state.showAddFittingResultPanel);
-
-export const selectSelectionExists = createSelector(selectElectricalToolBeltState, (state) => state.selectionExists);
