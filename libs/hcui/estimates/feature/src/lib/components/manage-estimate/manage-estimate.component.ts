@@ -427,12 +427,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (
-      this.featureDuplicateEstimate &&
-      this.isCopyFromEstimateEnabled &&
-      this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption
-    ) {
-      let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = { projectId: this.selectedProjectId } as any;
+    if (this.featureDuplicateEstimate && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
+      let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
+        projectId: this.selectedProjectId,
+      } as any;
       let generateNewProject = false;
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         generateNewProject = true;

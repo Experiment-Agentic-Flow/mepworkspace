@@ -18,11 +18,10 @@ export class ApplicationSettingsDataAccessStateService extends StateService {
     super();
     this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer.accountName));
     this.applicationId$ = of(environment.applicationId);
-    this.hvacIndustryEnabled$ = of(true); // TODO hardcoded - do we need this?
+    this.hvacIndustryEnabled$ = of(true);
   }
 
   createLuckinsCustomer(name: string, region): Observable<string> {
-    // TODO - do we need this?
     return EMPTY;
   }
 }
