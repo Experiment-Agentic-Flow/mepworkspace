@@ -1,23 +1,22 @@
 import { ContractorService } from './../../../../../data-access/src/lib/services/contractor.service';
-import { AfterContentChecked, Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
+  AssignPopupRequest,
   ContactResponseItem,
   Contractor,
   DistributorResponse,
-  Relationship,
+  Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Observable, Subject } from 'rxjs';
-import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
-import { ChangeDetectorRef } from '@angular/core';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
   templateUrl: './contractors-list-grid.component.html',
-  styleUrls: ['./contractors-list-grid.component.scss'],
+  styleUrls: ['./contractors-list-grid.component.scss']
 })
 export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
   isBusy = false;
@@ -39,7 +38,8 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     private manageContractorsFacade: ManageContractorsFacade,
     private contractorService: ContractorService,
     private cdref: ChangeDetectorRef
-  ) {}
+  ) {
+  }
 
   ngOnInit() {
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
@@ -53,7 +53,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
           contractorDetails.contractorDetails,
           this.distributorsBranches,
           this.relationships
-        ),
+        )
       ];
 
     });
@@ -83,7 +83,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   onAssignPopUpClose() {
     const assignPopupRequest: AssignPopupRequest = {
       flag: false,
-      data: null,
+      data: null
     };
     this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
   }
@@ -117,12 +117,12 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
       });
       this.manageContractorsFacade.loadAllRelationships(pageNumber, distributorIds, 100);
       this.manageContractorsFacade.getAllRelationships$.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((response) => {
-        if (response !== null && response.items.length > 0) {
-          resolve({ relationships: response.items, totalPages: response.totalPages });
-        }
-      });
-    })
+        .subscribe((response) => {
+          if (response !== null && response.items.length > 0) {
+            resolve({ relationships: response.items, totalPages: response.totalPages });
+          }
+        });
+    });
   }
 
   ngOnDestroy(): void {

@@ -2,9 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditRelationshipComponent } from './edit-relationship.component';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { ReactiveFormsModule, FormsModule, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor, RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -14,21 +14,17 @@ describe('EditRelationshipComponent', () => {
   let fixture: ComponentFixture<EditRelationshipComponent>;
   const statusMockData = [
     {
-      status: ContractorStatusEnum.Approved,
-      expectedValue: 'approved',
+      status: RelationshipStatusEnum.Approved,
+      expectedValue: 'approved'
     },
     {
-      status: ContractorStatusEnum.Pending,
-      expectedValue: 'pending',
+      status: RelationshipStatusEnum.Pending,
+      expectedValue: 'pending'
     },
     {
-      status: ContractorStatusEnum.NeedPriceFile,
-      expectedValue: 'pricefile',
-    },
-    {
-      status: ContractorStatusEnum.Rejected,
-      expectedValue: 'rejected',
-    },
+      status: RelationshipStatusEnum.Rejected,
+      expectedValue: 'rejected'
+    }
   ];
   const mockData: Contractor = {
     branch: 'Branch Name',
@@ -54,27 +50,27 @@ describe('EditRelationshipComponent', () => {
         notificationFlag: true,
         attachmentFlag: true,
         id: 1,
-        imageSrc: '/assets/images/profile.svg',
+        imageSrc: '/assets/images/profile.svg'
       },
       {
         userName: 'User Name 2',
         notificationFlag: true,
         attachmentFlag: true,
         id: 2,
-        imageSrc: '/assets/images/profile.svg',
-      },
-    ],
+        imageSrc: '/assets/images/profile.svg'
+      }
+    ]
   };
   const branchesListMockData = [
     {
       id: 1,
-      name: 'Branch Name',
-    },
+      name: 'Branch Name'
+    }
   ];
   const checkBoxStatus = [true, false];
 
   @Directive({
-    selector: '[dxTemplate]',
+    selector: '[dxTemplate]'
   })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
@@ -83,12 +79,14 @@ describe('EditRelationshipComponent', () => {
   beforeEach(async () => {
     const formBuilder: FormBuilder = new FormBuilder();
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openEditPopUp: () => {},
-      closeEditPopUp: () => {},
-      editRelationShipData$: EMPTY,
+      openEditPopUp: () => {
+      },
+      closeEditPopUp: () => {
+      },
+      editRelationShipData$: EMPTY
     });
     await TestBed.configureTestingModule({
-      imports:[
+      imports: [
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule,
@@ -100,7 +98,7 @@ describe('EditRelationshipComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ],
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(EditRelationshipComponent);
@@ -164,24 +162,13 @@ describe('EditRelationshipComponent', () => {
     });
   });
 
-  describe('getStatusOrValue', () => {
+  describe('getStatusColor', () => {
     it('should get disable status', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'getStatusOrValue').and.callThrough();
-      const result = component.getStatusOrValue(branchesListMockData,true);
-      expect(result).toEqual(true);
-    });
-
-    it('should select branch', () => {
-      const fixture = TestBed.createComponent(EditRelationshipComponent);
-      const component = fixture.componentInstance;
-      component.editRelationShipForm = new FormBuilder().group({
-        companyBranchName: new FormControl(null)
-      });
-      spyOn(component, 'getStatusOrValue').and.callThrough();
-      const result = component.getStatusOrValue(branchesListMockData,false);
-      expect(result).toEqual(branchesListMockData[0].id);
+      spyOn(component, 'getStatusColor').and.callThrough();
+      const result = component.getStatusColor(RelationshipStatusEnum.Pending);
+      expect(result).toEqual('pending');
     });
   });
 
@@ -208,7 +195,7 @@ describe('EditRelationshipComponent', () => {
         fixture.detectChanges();
       });
     });
-    });
+  });
 
   describe('onOrderingCheck', () => {
     checkBoxStatus.forEach((testData) => {
