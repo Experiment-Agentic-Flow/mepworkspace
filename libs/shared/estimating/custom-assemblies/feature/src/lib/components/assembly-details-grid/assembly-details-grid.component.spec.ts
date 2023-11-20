@@ -1,9 +1,8 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
