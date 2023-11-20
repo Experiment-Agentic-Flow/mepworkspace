@@ -5,7 +5,6 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { DxToolbarModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
