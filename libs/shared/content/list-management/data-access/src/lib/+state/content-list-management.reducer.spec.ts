@@ -12,8 +12,6 @@ describe('ContentListManagement Reducer', () => {
       selectedList: undefined,
       listsLoaded: false,
       categories: [],
-      items: [],
-      itemsLoaded: false,
       isSpinnerVisible: false,
     };
   });
@@ -42,7 +40,6 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         selectedList: expectedList,
-        itemsLoaded: false,
       });
     });
   });
@@ -198,29 +195,6 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         isSpinnerVisible: false,
-      });
-    });
-  });
-
-  describe('itemsLoadedSuccess', () => {
-    it('should set items with received value from action', () => {
-      const itemsResponse = [
-        {
-          id: '1234',
-        },
-      ] as ContentListItem[];
-      const state = Object.freeze({ ...initialState });
-
-      const newState = reducer(
-        state,
-        ContentListManagementActions.itemsLoadedSuccess({
-          loadedItems: itemsResponse,
-        })
-      );
-      expect(newState).toEqual({
-        ...state,
-        items: itemsResponse,
-        itemsLoaded: true,
       });
     });
   });
