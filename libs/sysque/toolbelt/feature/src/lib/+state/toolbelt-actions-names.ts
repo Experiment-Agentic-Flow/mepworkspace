@@ -29,6 +29,10 @@ export class ToolbeltActionsNames {
 
   static getCategoryListActionSuccess = (): string => '[Toolbelt] Get category list action success';
 
+  static selectionExistsAction = (): string => '[Toolbelt] Selection exists action';
+
+  static selectionExistsActionSuccess = (): string => '[Toolbelt] Selection exists action success';
+
   static sendClosePopupAction = (): string => '[Add Fittings] Send close popup action';
 
   static sendClosePopupActionSuccess = (): string => '[Add Fittings] Send close popup action success';

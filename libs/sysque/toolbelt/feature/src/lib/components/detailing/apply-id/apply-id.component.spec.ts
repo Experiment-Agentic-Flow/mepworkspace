@@ -10,19 +10,34 @@ import { DxButtonModule } from 'devextreme-angular';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { By } from '@angular/platform-browser';
+import { Store } from '@ngrx/store';
+import { ApplyIdState } from '../../../+state/apply-id-reducer';
+import { of } from 'rxjs';
+import { provideMockStore } from '@ngrx/store/testing';
+
+const initialState = {
+  validSelection: ApplyConduitIdReturnCodes.ValidSelection,
+  applyClickResponse: ApplyConduitIdReturnCodes.Success,
+};
 
 describe('ApplyIdComponent', () => {
   let component: ApplyIdComponent;
   let fixture: ComponentFixture<ApplyIdComponent>;
-
+  let store: Store<ApplyIdState>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyIdComponent],
-      imports: [SysQueSharedUiModule, FormsModule, DxButtonModule]
+      imports: [SysQueSharedUiModule, FormsModule, DxButtonModule],
+      providers: [
+        provideMockStore({
+          initialState,
+        }),
+      ],
     }).compileComponents();
   });
 
   beforeEach(() => {
+    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(ApplyIdComponent);
     component = fixture.componentInstance;
     component.data = new ApplyIdInfo();
@@ -85,7 +100,8 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.ValidSelection', () => {
-    const spy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(ApplyConduitIdReturnCodes.ValidSelection);
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyConduitIdReturnCodes.ValidSelection));
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(false);
@@ -93,7 +109,8 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.ValidSelection', () => {
-    const spy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(ApplyEquipmentDeviceIdReturnCodes.ValidSelection);
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.ValidSelection));
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(false);
@@ -101,7 +118,8 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.NoSelection', () => {
-    const spy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(ApplyConduitIdReturnCodes.NoSelection);
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyConduitIdReturnCodes.NoSelection));
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
@@ -109,7 +127,8 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoSelection', () => {
-    const spy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(ApplyEquipmentDeviceIdReturnCodes.NoSelection);
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.NoSelection));
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
@@ -117,7 +136,8 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.NoConduitSelection', () => {
-    const spy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(ApplyConduitIdReturnCodes.NoConduitSelection);
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyConduitIdReturnCodes.NoConduitSelection));
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
@@ -125,7 +145,9 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection', () => {
-    const spy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection);
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection));
+    component.verifySelection();
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
@@ -133,7 +155,8 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should apply id and verify message when applyId is called and response is ApplyConduitIdReturnCodes.Success', () => {
-    const spy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(ApplyConduitIdReturnCodes.Success);
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyConduitIdReturnCodes.Success));
     component.applyId();
     expect(spy).toHaveBeenCalled();
     const applyButton = fixture.debugElement.query(By.css('.apply-button'));
@@ -143,7 +166,8 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should apply id and verify message when applyId is called and response is ApplyEquipmentDeviceIdReturnCodes.Success', () => {
-    const spy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(ApplyEquipmentDeviceIdReturnCodes.Success);
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.Success));
     component.applyId();
     expect(spy).toHaveBeenCalled();
     const applyButton = fixture.debugElement.query(By.css('.apply-button'));

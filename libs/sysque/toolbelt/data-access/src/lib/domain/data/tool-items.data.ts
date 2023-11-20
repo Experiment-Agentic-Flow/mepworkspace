@@ -26,6 +26,7 @@ export const toolGroupsData = [{
                 {
                     itemName:'Apply Panel/Circuit Data',
                     itemIcon: 'apply-panel-circuit-data_32x32.png',
+                    disabled: false
                 }
             ]
         },
