@@ -145,10 +145,10 @@
     },
     "assignProjectPopup": {
       "title": "Assign to Project",
-      "message": "To continue, please select from your current projects or click Create New button",
+      "message": "Select an existing project, or create a new one to assign this BOM to.",
       "selectProject": "Select a Project",
       "cancel": "Cancel",
-      "save": "Save",
+      "save": "Save Changes",
       "create": "Create New"
     }
   },

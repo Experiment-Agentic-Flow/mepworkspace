@@ -21,15 +21,16 @@
   </mep-edit-bom-line-dialog>
 
   <mep-assign-project-popup
-    (closePopup)="closeAssignProjectPopup()"
-    (createProject)="createProject()"
+    (closePopup)="setAssignProjectPopupVisible(false)"
+    (createProject)="setManageProjectPopupVisible(true)"
     [popupVisible]="assignProjectPopupVisible"
     [bomId]="selectedBom.id"
   ></mep-assign-project-popup>
   <mep-manage-project
     manageProjectComponent
-    (close)="onCloseManageProjectPopup()"
-    [isPopUpVisible]="manageProjectPopUpVisible"
+    (close)="setManageProjectPopupVisible(false)"
+    (showPreviousPopup)="openPreviousPopup()"
+    [isPopUpVisible]="manageProjectPopupVisible"
     [isNewProject]="true"
     [selectedBom]="selectedBom"
   ></mep-manage-project>

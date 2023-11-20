@@ -166,7 +166,7 @@
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-secondary" id="btnCancelProject" (click)="closePopUp()">
+      <button class="theme-button-secondary" id="btnCancelProject" (click)="closePopUp(); emitPreviousPopupVisibility()">
         {{ t('projects.cancel') }}
       </button>
     </dxi-toolbar-item>

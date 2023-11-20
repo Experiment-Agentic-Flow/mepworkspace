@@ -52,6 +52,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
    */
   @Input() newProjectName: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Output() showPreviousPopup: EventEmitter<boolean> = new EventEmitter();
   @Output() open: EventEmitter<boolean> = new EventEmitter();
 
   loadAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
@@ -210,6 +211,12 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   closePopUp() {
     this.close.emit(false);
     this.clearForm();
+  }
+
+  emitPreviousPopupVisibility() {
+    if (this.selectedBom) {
+      this.showPreviousPopup.emit(true);
+    }
   }
 
   setEditValues() {
