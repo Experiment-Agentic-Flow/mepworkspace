@@ -18,7 +18,7 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     private By _byDeleteListButton = By.Id("deleteListButton");
     private By _byDescription = By.CssSelector("[data-test-field = 'description']");
     private By _byElectricalFavoritesTab = By.Id("ElectricalBtn");
-    private By _byGreenToastMessage = By.CssSelector(".dx-toast-message");
+    private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byListName = By.Id("listDescription");
     private By _byMechanicalFavoritesTab = By.Id("MechanicalBtn");
     private By _byMenuMyContent = By.Id("menuMycontent");
@@ -31,18 +31,6 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     #endregion By locators
 
     #region Methods
-
-    public bool IsCreateListButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateListButton, Times.ONE_SECOND);
-
-    public bool IsMyContentMenuIsCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
-
-    public int CountNameDisplayed() => ActionsHelper.ReturnCount(_byDescription, Times.FIVE_SECONDS);
-
-    public string IndustryDisplayed() => ActionsHelper.ReturnText(_byElectricalFavoritesTab, index: 0, Times.FIVE_SECONDS);
-
-    public string NameDisplayedValue() => ActionsHelper.ReturnText(_byDescription, index: 0, Times.FIVE_SECONDS);
-
-    public string ReturnTextForNoData() => ActionsHelper.ReturnText(_byNoData, index: 0, Times.FIVE_SECONDS);
 
     public void ClickAddListButton() => ActionsHelper.Click(_byAddListButton);
 
@@ -64,19 +52,33 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     {
       try
       {
+        ActionsHelper.MoveToElement(_byDescription);
         ActionsHelper.Click(_byDescription, index: i);
-        ActionsHelper.PressDownArrowKey();
       }
       catch (System.Exception)
       {
+        ActionsHelper.MoveToElement(_byDescription);
         ActionsHelper.Click(_byDescription, index: i);
-        ActionsHelper.PressDownArrowKey();
       }
     }
 
     public void ClickTitleName() => ActionsHelper.Click(_byDescription);
 
+    public int CountNameDisplayed() => ActionsHelper.ReturnCount(_byDescription, Times.FIVE_SECONDS);
+
+    public string ElectricalIndustryDisplayed() => ActionsHelper.ReturnText(_byElectricalFavoritesTab, index: 0, Times.FIVE_SECONDS);
+
     public void EnterFavoriteListName(string listName) => ActionsHelper.SendKeys(_byListName, listName);
+
+    public bool IsCreateListButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateListButton, Times.ONE_SECOND);
+
+    public bool IsMyContentMenuIsCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
+
+    public string MechanicalIndustryDisplayed() => ActionsHelper.ReturnText(_byMechanicalFavoritesTab, index: 0, Times.FIVE_SECONDS);
+
+    public string NameDisplayedValue() => ActionsHelper.ReturnText(_byDescription, index: 0, Times.FIVE_SECONDS);
+
+    public string ReturnTextForNoData() => ActionsHelper.ReturnText(_byNoData, index: 0, Times.FIVE_SECONDS);
 
     public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
 
@@ -89,6 +91,8 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     public void WaitForFavoritesMenuToBeDisplayed() => WaitHelper.WaitUntilElementIsClickable(_byNewFavoritesMenu);
 
     public void WaitForFavoritesNameInputToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byListName);
+
+    public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
 
     #endregion Methods
   }

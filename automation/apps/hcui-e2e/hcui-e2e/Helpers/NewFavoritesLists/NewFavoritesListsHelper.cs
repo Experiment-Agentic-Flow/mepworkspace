@@ -15,21 +15,27 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       _newFavoritesListsPage = newFavoritesListsPage;
     }
 
-    public bool CheckFavoritesListCreated(string regionIndustry, NewFavoritesDataModel newFavoritesDataModel, string industry = "default")
+    public bool CheckFavoritesListCreated(string regionIndustry, string favoriteListName, string industry = "default")
     {
       if (industry == "default")
       {
         industry = GetDefaultIndustry(regionIndustry);
       }
+
       _newFavoritesListsPage.ClickTitleName();
 
       try
       {
-        string expectedFavoritesListName = $"{newFavoritesDataModel.FavoriteListName}_{DateTime.Now:yyyyMMddHHmm}";
+        Assert.Equal(_newFavoritesListsPage.NameDisplayedValue(), favoriteListName);
 
-        Assert.Equal(_newFavoritesListsPage.NameDisplayedValue(), expectedFavoritesListName);
-
-        Assert.Equal(_newFavoritesListsPage.IndustryDisplayed(), industry);
+        if (industry == "Electrical")
+        {
+          Assert.Equal(_newFavoritesListsPage.ElectricalIndustryDisplayed(), industry);
+        }
+        else
+        {
+          Assert.Equal(_newFavoritesListsPage.MechanicalIndustryDisplayed(), industry);
+        }
 
         return true;
       }
@@ -41,6 +47,8 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
 
     public bool CheckFavoritesListDeleted(NewFavoritesDataModel newFavoritesDataModel)
     {
+      NavigateToFavoritesHelper();
+
       int count = _newFavoritesListsPage.CountNameDisplayed();
 
       bool listDeleted = count == 0;
@@ -55,19 +63,20 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       return listDeleted;
     }
 
-    public void CreateFavoritesList(NewFavoritesDataModel newFavoritesDataModel, ToastMessage toastMessage)
+    public void CreateFavoritesList(string favoriteListName, ToastMessage toastMessage)
     {
       _newFavoritesListsPage.ClickAddListButton();
 
       _newFavoritesListsPage.WaitForFavoritesNameInputToBeVisible();
-
-      string favoriteListName = $"{newFavoritesDataModel.FavoriteListName}_{DateTime.Now:yyyyMMddHHmm}";
 
       _newFavoritesListsPage.EnterFavoriteListName(favoriteListName);
 
       if (_newFavoritesListsPage.IsCreateListButtonEnabled())
       {
         _newFavoritesListsPage.ClickCreateListButton();
+
+        _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
+
         _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
       }
     }
@@ -94,6 +103,7 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
           _newFavoritesListsPage.ClickDeleteListButton();
           _newFavoritesListsPage.WaitForCancelButtonToBeVisible();
           _newFavoritesListsPage.ClickModalSubmit();
+          _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
           _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
           _newFavoritesListsPage.WaitForCancelButtonToBeInvisible();
           _newFavoritesListsPage.WaitForFavoritesListsToBeVisible();
