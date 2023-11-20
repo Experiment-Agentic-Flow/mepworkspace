@@ -39,7 +39,12 @@ const reducer = createReducer(
   })),
   on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(LoadActions.updateLoadOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.updateLoadOptions, (state) => {  
+    return ({      
+      ...state, loaded: false, error: null
+    });
+  }),
+
   on(LoadActions.updateLoadOptionsSuccess, (state, { load }) => ({
     ...state,
     loaded: true,

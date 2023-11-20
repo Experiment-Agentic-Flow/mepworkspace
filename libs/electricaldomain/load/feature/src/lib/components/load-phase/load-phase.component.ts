@@ -30,14 +30,14 @@ export class LoadPhaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadFacade.fetchedLoad$.pipe().subscribe((load => {
-      console.log('%cIn fetchedLoad$.pipe() in mep-load-phase', 'background: black; color: LightGreen');
+      //console.log('%cIn fetchedLoad$.pipe() in mep-load-phase', 'background: black; color: LightGreen');
       if (load !== null && load != undefined) {
         this.phase = load.phase;
       }
     }))
 
     this.loadFacade.fetchedPhaseOptions$.pipe().subscribe((options => {
-      console.log('%cIn fetchedPhaseOptions$.pipe() in mep-load-phase', 'background: black; color: LightGreen');
+      //console.log('%cIn fetchedPhaseOptions$.pipe() in mep-load-phase', 'background: black; color: LightGreen');
       if (options !== null && options != undefined) {
         this.phaseOptions = options;
       }
