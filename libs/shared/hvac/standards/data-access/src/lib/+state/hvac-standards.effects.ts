@@ -114,7 +114,7 @@ export class HvacStandardsEffects {
           action.payload.updateStandardModel.projectId,
           { name: action.payload.updateStandardModel.name }).pipe(
             map((replaceStandardResponse: ReplaceStandardResponse) => {
-              var uiStandard: UiStandard = {
+              const uiStandard: UiStandard = {
                 id: replaceStandardResponse.id,
                 name: replaceStandardResponse.name,
                 projectId: action.payload.updateStandardModel.projectId,
