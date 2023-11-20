@@ -62,13 +62,9 @@ export class ManageContractorsEffects {
   updateRelationShipDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.updatedRelationshipDetails),
-      mergeMap((action) => {
+      switchMap((action) => {
           return this.relationshipMangerService.updateRelationShip(action.relationshipId, action.operations).pipe(
-            map((response) => {
-              if (response.status === 204) {
-                return ManageContractorsActions.updatedRelationshipDetailsSuccess();
-              }
-            }),
+            map(() => ManageContractorsActions.updatedRelationshipDetailsSuccess()),
             catchError(() => {
               return of(ManageContractorsActions.updatedRelationshipDetailsFailure());
             })

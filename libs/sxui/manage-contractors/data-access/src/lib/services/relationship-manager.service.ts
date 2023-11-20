@@ -18,6 +18,7 @@ export class RelationshipManagerService {
 
   getRelationships(pageNumber = 1, pageSize = 100, distributorIds: string[]): Observable<Paginated<Relationship>> {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString()};
+
     const searchParams = new URLSearchParams(paramsObj);
 
     const body = { distributorIds: distributorIds };

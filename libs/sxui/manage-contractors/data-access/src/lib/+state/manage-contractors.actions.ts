@@ -81,6 +81,9 @@ export const updatedRelationshipDetails = createAction(
   props<{ relationshipId: string; operations: UpdateRelationshipDetailsRequest[] }>()
 );
 
-export const updatedRelationshipDetailsSuccess = createAction('[ManageContractors/API] Edit Relationship Details Success');
+export const updatedRelationshipDetailsSuccess = createAction('[ManageContractors/API] Edit Relationship Details Success'
+);
 
-export const updatedRelationshipDetailsFailure = createAction('[ManageContractors/API] Edit Relationship Details Failure');
+export const updatedRelationshipDetailsFailure = createAction(
+  '[ManageContractors/API] Edit Relationship Details Failed'
+);
