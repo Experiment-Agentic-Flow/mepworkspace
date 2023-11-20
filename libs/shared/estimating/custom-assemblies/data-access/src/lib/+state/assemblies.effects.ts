@@ -48,7 +48,7 @@ export class AssembliesEffects {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private stateService: StateService
-  ) {}
+  ) { }
 
   loadFolders$ = createEffect(() =>
     this.actions$.pipe(
