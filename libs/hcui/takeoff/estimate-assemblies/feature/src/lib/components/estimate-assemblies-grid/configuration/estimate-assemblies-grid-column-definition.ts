@@ -5,12 +5,13 @@ import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcwor
 import {
   createColumnOptions,
   MEPColumnOptions,
-  createRangeRule,
+  getDateFormatter,
   createRequiredRule,
   createAsyncRule,
   createCustomRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { Metadata } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable({
   providedIn: 'root',
@@ -25,6 +26,11 @@ export class EstimateAssembliesGridColumnDefinition {
     return createColumnOptions({
       dataField: 'itemDescription',
       caption: this.translocoService.translate('takeoffEstimateAssembliesFeature.grid.itemDescription'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      width: '50%',
+
       validationRules: [
         createRequiredRule({
           type: 'required',
@@ -32,11 +38,43 @@ export class EstimateAssembliesGridColumnDefinition {
         }),
         createAsyncRule({
           type: 'async',
-          message: this.translocoService.translate('takeoffEstimateAssembliesFeature.itemDescriptionAndSizeMustBeUnique'),
+          message: this.translocoService.translate('takeoffEstimateAssembliesFeature.itemDescriptionMustBeUnique'),
           validationCallback: this.validateItemDescriptionUnique.bind(this),
           reevaluate: false,
         }),
       ],
+    });
+  }
+  
+  get createdDate(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'metaData.createdDate',
+      caption: this.translocoService.translate('takeoffEstimateAssembliesFeature.grid.creationDate'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: false,
+      width: '25%',
+      cssClass: 'read-only-cell',
+      dataType: 'date',
+      calculateDisplayValue: this.createdDateCalculateDisplayValue.bind(this),      
+      format: getDateFormatter(true, this.translocoService.getActiveLang()),
+      });
+  }
+
+  get lastUpdatedDate(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'metaData.lastUpdatedDate',
+      caption: this.translocoService.translate('takeoffEstimateAssembliesFeature.grid.modificationDate'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: false,
+      width: '25%',
+      cssClass: 'read-only-cell',
+      dataType: 'date',
+      calculateDisplayValue: this.lastUpdatedDateCalculateDisplayValue.bind(this),      
+      format: getDateFormatter(true, this.translocoService.getActiveLang()),
     });
   }
 
@@ -46,8 +84,16 @@ export class EstimateAssembliesGridColumnDefinition {
     }
 
     return this.estimateAssemblyValidationService
-      .estimateAssemblyExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
+      .estimateAssemblyExists(event.data.itemId, event.data.estimateId, event.data.itemDescription)
       .pipe(map((result) => !result))
       .toPromise();
   }
+
+  createdDateCalculateDisplayValue(lineItem: { metadata: Metadata}) {
+    return lineItem.metadata.createdDate;
+  }
+
+  lastUpdatedDateCalculateDisplayValue(lineItem: { metadata: Metadata}) {
+    return lineItem.metadata.lastUpdatedDate;
+  }  
 }

@@ -12,7 +12,7 @@ export class EstimateAssemblyValidationService {
     private httpClient: HttpClient
   ) {}
 
-  estimateAssemblyExists(itemId: string, estimateId: string, itemDescription: string, sizeString: string) {
+  estimateAssemblyExists(itemId: string, estimateId: string, itemDescription: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
     return of(false);
     // return this.httpClient.get(
