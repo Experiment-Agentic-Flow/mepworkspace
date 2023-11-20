@@ -53,7 +53,7 @@ describe('Estimates Selectors', () => {
 
     storeState = {
       estimates: {
-        estimateList: [
+        loadedEstimates: [
           createEstimates(
             'PRODUCT-AAA',
             'name',
@@ -139,7 +139,7 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
-      storeState.estimates.estimateList[1].physicalDrawings = [
+      storeState.estimates.loadedEstimates[1].physicalDrawings = [
         { id: 'drawing1', name: 'name-drawing1' },
         { id: 'drawing2', name: 'name-drawing2' },
       ];
@@ -152,7 +152,7 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSelectedEstimatePhysicalDrawings should return empty array if no physical drawings', () => {
-      storeState.estimates.estimateList[1].physicalDrawings = null;
+      storeState.estimates.loadedEstimates[1].physicalDrawings = null;
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
 
       expect(result).toEqual([]);
@@ -314,7 +314,7 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSubJobs should return the sub jobs of the selected estimate', () => {
-      storeState.estimates.estimateList[1].subJobs = [
+      storeState.estimates.loadedEstimates[1].subJobs = [
         { id: 'subjobId 1', name: 'sub job 1' },
         { id: 'subjobId 2', name: 'sub job 2' },
       ];
@@ -327,7 +327,7 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSubJobs should return empty array if no sub jobs', () => {
-      storeState.estimates.estimateList[1].subJobs = null;
+      storeState.estimates.loadedEstimates[1].subJobs = null;
       const result = estimatesQuery.getSubJobs(storeState);
 
       expect(result).toEqual([]);
