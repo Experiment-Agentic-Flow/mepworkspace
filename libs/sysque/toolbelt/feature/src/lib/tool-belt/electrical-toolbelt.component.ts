@@ -3,18 +3,18 @@ import { Store } from '@ngrx/store';
 import { ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
 import { ShiftAction } from '../models/shift-action';
-import { selectionExistsAction, sendPopupRoutingAction } from '../+state/toolbelt.actions';
+import { sendPopupRoutingAction } from '../+state/toolbelt.actions';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
-import { selectSelectionExists } from '../+state/tool-belt.selector';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
   templateUrl: './electrical-toolbelt.component.html',
   styleUrls: ['./electrical-toolbelt.component.scss'],
 })
-export class ElectricalToolbeltComponent implements OnInit, OnDestroy{
+export class ElectricalToolbeltComponent {
   @Input() toolItems: ToolGroup[];
   rotationValue: number;
   rotationDirection: RotationDirection;
@@ -24,14 +24,8 @@ export class ElectricalToolbeltComponent implements OnInit, OnDestroy{
   selectionExists$: Observable<boolean>;
   selectionExists: boolean;
   selectionExistsSubscription: Subscription;
-  constructor(public store: Store) { 
-  }
-
-  ngOnInit(): void {
-    this.selectionExists$ = this.store.select(selectSelectionExists);
-    this.selectionExistsSubscription = this.selectionExists$.subscribe((response) => {
-      this.selectionExists = response;
-    });
+  constructor(public store: Store,
+    public messageHandler: DotNetRequestMessageService) {
   }
 
   emitRotationValue(value: number, direction: RotationDirection): void {
@@ -46,30 +40,16 @@ export class ElectricalToolbeltComponent implements OnInit, OnDestroy{
   }
 
   showSysquePopup(event: any) {
-    console.log('Step1', event);
-    this.store.dispatch(selectionExistsAction());
-   // if (event.itemData.itemName === 'Add Data Parameters') {
-    
-      // this.selectionExists$ = this.store.select(selectSelectionExists);
-      // this.selectionExistsSubscription = this.selectionExists$.subscribe((response) => {
-      //   console.log('Step2-service response:', response);
-      //   event.itemData.items.forEach((x: { disabled: boolean; }) => x.disabled = !response);
-      // });
-      // this.store.dispatch(selectionExistsAction());
-    //}
-    console.log('Step3', event);
+    console.log(event);
+    if (event.itemData.itemName === 'Add Data Parameters') {
+      const selectionExist = this.messageHandler.sendRequest('SelectionExists');
+      event.itemData.items.forEach((x: { disabled: boolean; }) => x.disabled = !selectionExist);
+    }
     this.itemName = event.itemData.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
-    let dialog = createDialog(sysquePopupConfig, event.itemData.itemName);
-    this.store.dispatch(sendPopupRoutingAction({ route: event.itemData.itemName, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
-    console.log('Step4', 'success');
-    console.log('Step5', this.selectionExists);
-  }
-
-  ngOnDestroy(): void {
-    if (this.selectionExistsSubscription) {
-      this.selectionExistsSubscription.unsubscribe();
+    createDialog(sysquePopupConfig, event.itemData.itemName);
+    if (event.itemData.items == undefined || event.itemData.items.length == 0) {
+      this.store.dispatch(sendPopupRoutingAction({ route: event.itemData.itemName, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
     }
   }
-
 }

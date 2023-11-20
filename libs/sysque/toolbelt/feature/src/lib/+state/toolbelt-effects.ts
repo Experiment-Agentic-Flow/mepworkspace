@@ -10,8 +10,6 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   getCategoryListAction,
   getCategoryListActionSuccess,
-  selectionExistsAction,
-  selectionExistsActionSuccess,
   sendClosePopupAction,
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
@@ -20,7 +18,6 @@ import {
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
 import { Store } from '@ngrx/store';
-import { selectSelectionExists } from './tool-belt.selector';
 
 @Injectable()
 export class ToolbeltEffects {
@@ -93,19 +90,6 @@ export class ToolbeltEffects {
         this.backendService
           .sendClosePopupAction()
           .pipe(map((data) => data && sendClosePopupActionSuccess({ response: data })))
-      )
-    );
-  });
-
-  SelectionExistsAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(selectionExistsAction),
-      mergeMap((action) =>
-        this.backendService
-          .selectionExists()
-          .pipe(
-            map((result) => selectionExistsActionSuccess({ response: result }))
-          )
       )
     );
   });

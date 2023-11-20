@@ -74,12 +74,3 @@ export const getCategoryListActionSuccess = createAction(
   ToolbeltActionsNames.getCategoryListActionSuccess(),
   props<{ categoryList: TabDescription[] }>()
 );
-
-export const selectionExistsAction = createAction(
-  ToolbeltActionsNames.selectionExistsAction()
-);
-
-export const selectionExistsActionSuccess = createAction(
-  ToolbeltActionsNames.selectionExistsActionSuccess(),
-  props<{ response: boolean }>()
-);
