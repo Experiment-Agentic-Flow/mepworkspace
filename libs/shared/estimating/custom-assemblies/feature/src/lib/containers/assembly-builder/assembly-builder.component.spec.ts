@@ -7,6 +7,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   BaseType,
+  MeasureType,
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -354,7 +355,7 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(component.assemblyName).toEqual(undefined);
     });
-    ['Count', 'Length'].forEach((base) => {
+    [BaseType.Count, BaseType.Length].forEach((base) => {
       it('should subscribe to item update', () => {
         const item: Item = {
           id: '1',
@@ -363,7 +364,7 @@ describe('AssemblyBuilderComponent', () => {
             description: 'itemDescription',
             base: base,
             size: '2',
-            measureType: 'Count',
+            measureType: MeasureType.Count,
             quantity: 1,
           },
         };
