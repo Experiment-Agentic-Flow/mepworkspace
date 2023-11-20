@@ -10,8 +10,6 @@ export interface ContentListManagementState {
   selectedList: ContentList;
   listsLoaded?: boolean;
   categories: string[];
-  items: ContentListItem[];
-  itemsLoaded?: boolean;
   isSpinnerVisible: boolean;
 }
 
@@ -24,8 +22,6 @@ export const initialState: ContentListManagementState = {
   selectedList: undefined,
   listsLoaded: false,
   categories: [],
-  items: [],
-  itemsLoaded: false,
   isSpinnerVisible: false,
 };
 
@@ -37,13 +33,10 @@ const contentListManagementReducer = createReducer(
     lists: [],
     listsLoaded: false,
     selectedList: undefined,
-    items: [],
-    itemsLoaded: false,
   })),
   on(ContentListManagementActions.listSelected, (state, action) => ({
     ...state,
     selectedList: action.selectedList,
-    itemsLoaded: false,
   })),
   on(ContentListManagementActions.listsLoadedSuccess, (state, action) => ({
     ...state,
@@ -88,11 +81,6 @@ const contentListManagementReducer = createReducer(
   on(ContentListManagementActions.listsReloadedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
-  })),
-  on(ContentListManagementActions.itemsLoadedSuccess, (state, action) => ({
-    ...state,
-    items: action.loadedItems,
-    itemsLoaded: true,
   }))
 );
 

@@ -115,24 +115,6 @@ export class ContentListManagementEffects {
     )
   );
 
-  listSelected$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementActions.listSelected),
-      switchMap((action) =>
-        this.contentListManagementService.loadListItems(action.selectedList.id).pipe(
-          map((items) => {
-            return ContentListManagementActions.itemsLoadedSuccess({
-              loadedItems: items,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.itemsLoadedFailure());
-          })
-        )
-      )
-    )
-  );
-
   listDeleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.listDeleted),
