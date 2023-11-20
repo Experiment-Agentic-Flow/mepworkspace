@@ -1,5 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { EditRelationshipComponent } from './edit-relationship.component';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
@@ -15,7 +16,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { AddressResponse } from '../../../../../model/src/lib/models/address-response.model';
-import { MockService } from 'ng-mocks';
 
 
 describe('EditRelationshipComponent', () => {
@@ -74,6 +74,12 @@ describe('EditRelationshipComponent', () => {
       }
     ]
   };
+  const branchesListMockData = [
+    {
+      id: 1,
+      name: 'Branch Name'
+    }
+  ];
 
   const mockAddressResponse = {
     address1: 'address-1-test',
