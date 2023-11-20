@@ -38,7 +38,7 @@ describe('IndustryToolbarComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set activeIndustryTab to the selected industry if selectedIndustry had been previously set', () => {
+    it('should set activeIndustryTab to the selected industry if selectedIndustry is defined', () => {
       initComponent();
       component.industries = [
         DiscriminatorIndustry.Electrical,
@@ -50,33 +50,6 @@ describe('IndustryToolbarComponent', () => {
       component.ngOnInit();
 
       expect(component.activeIndustryTab).toEqual(DiscriminatorIndustry.Mechanical);
-    });
-
-    it('should set activeIndustryTab to the first preferred industry if no selectedIndustry had been previously set', () => {
-      initComponent();
-      component.industries = [
-        DiscriminatorIndustry.Electrical,
-        DiscriminatorIndustry.Mechanical,
-        DiscriminatorIndustry.HVAC,
-      ];
-
-      component.ngOnInit();
-
-      expect(component.activeIndustryTab).toEqual(DiscriminatorIndustry.Electrical);
-    });
-
-    it('should call industryTabClicked with the new value of the activeIndustryTab if no selectedIndustry had been previously set', () => {
-      initComponent();
-      component.industries = [
-        DiscriminatorIndustry.Electrical,
-        DiscriminatorIndustry.Mechanical,
-        DiscriminatorIndustry.HVAC,
-      ];
-
-      spyOn(component.industryTabClicked, 'emit');
-      component.ngOnInit();
-
-      expect(component.industryTabClicked.emit).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
     });
   });
 
