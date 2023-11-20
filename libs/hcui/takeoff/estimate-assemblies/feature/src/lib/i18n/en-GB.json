@@ -1,10 +1,12 @@
 {
-  "itemDescriptionAndSizeMustBeUnique": "The combination of the Item description and Size must be unique. Please enter a different item description or size",
-  "itemDescriptionAndSizeMustBeUniqueShort": "The combination of Description and Size must be unique",
+  "itemDescriptionMustBeUnique": "The Assembly description must be unique. Please enter a different Assembly description",
+  "itemDescriptionMustBeUniqueShort": "The Assembly description must be unique",
   "itemDescriptionRequired": "Description is required",
   "grid": {
     "source": "Source",
-    "itemDescription": "Assembly Name",
+    "itemDescription": "Assembly Description",
+    "creationDate": "Created Date",
+    "modificationDate": "Modified Date",
     "noData": "No data",
     "noDataText": "There are no items to display."
   },

@@ -113,6 +113,8 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   private getGridColumns() {
     return [
       this.columnDefinitions.itemDescription,
+      this.columnDefinitions.createdDate,
+      this.columnDefinitions.lastUpdatedDate,
     ];
   }
 
