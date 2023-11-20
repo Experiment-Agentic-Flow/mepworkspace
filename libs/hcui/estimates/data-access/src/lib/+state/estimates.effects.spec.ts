@@ -14,6 +14,7 @@ import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -209,10 +210,8 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  it('should start hub, handle "DuplicateEstimateCompleted" event and show a success toast message', () => {
+  it('should start hub and handle "DuplicateEstimateCompleted" event', () => {
     const message = 'Estimate successfully duplicated';
-    const toastService: ToastService = TestBed.inject(ToastService);
-    toastService.success = jasmine.createSpy('success');
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate')
       .withArgs('mepEstimates.estimates.duplicateSuccess')
@@ -224,7 +223,11 @@ describe('HcuiEstimatesEffects', () => {
       url: 'http://copyJobOrchestrator.service'
     }
 
-    const duplicateResult = { success: true, estimateId: 'estimateId' };
+    const estimate: Estimate = <any>{
+      id: 'estimate-1'
+    };
+
+    const duplicateResult = { success: true, estimate: estimate};
     const hub = {
       on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
         if (eventName === 'DuplicateEstimateCompleted') {
@@ -254,13 +257,11 @@ describe('HcuiEstimatesEffects', () => {
     expect(hcuiEstimatesEffect.listenToDuplicateEvents$).toBeObservable(
       hot('(ab|)', {
         a: HcuiEstimateActions.duplicateEstimateSuccess({
-          estimateId: duplicateResult.estimateId,
+          estimate: duplicateResult.estimate,
         }),
         b: { type: 'fake-startSignalRHub', hub },
       })
     );
-    expect(toastService.success).toHaveBeenCalledTimes(1);
-    expect(toastService.success).toHaveBeenCalledWith(message);
   });
 
   it('should filter the hub', () => {

@@ -53,27 +53,17 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Move
         xy85CanvasCoordinates.xCoord,
         xy150CanvasCoordinates.yCoord
       };
-      int[] movedStartPoint = {
-        xy85CanvasCoordinates.xCoord,
-        xy150CanvasCoordinates.yCoord
-      };
+
       int[] interiorXyCoords = {
         xy100CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
         xy100CanvasCoordinates.xCoord,
         xy150CanvasCoordinates.yCoord
       };
-      int[] movedInteriorPoint = {
-       xy100CanvasCoordinates.xCoord,
-       xy150CanvasCoordinates.yCoord
-      };
+
       int[] endXyCoords = {
         xy250CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord,
-        xy150CanvasCoordinates.yCoord
-      };
-      int[] movedEndPoint = {
         xy250CanvasCoordinates.xCoord,
         xy150CanvasCoordinates.yCoord
       };
@@ -82,15 +72,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Move
       {
         case "start":
           _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(startXyCoords);
-          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(movedStartPoint);
           break;
         case "interior":
           _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(interiorXyCoords);
-          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(movedInteriorPoint);
           break;
         case "end":
           _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(endXyCoords);
-          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(movedEndPoint);
           break;
         default:
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
@@ -111,7 +98,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Move
         case "Imperial (feet, inches)|interior":
           Assert.Equal(annotationPropertiesImperialInteriorPointMoved.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesImperialInteriorPointMoved.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(annotationPropertiesImperialInteriorPointMoved.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments()); ;
+          Assert.Equal(annotationPropertiesImperialInteriorPointMoved.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
         case "Imperial (feet, inches)|end":
           Assert.Equal(annotationPropertiesImperialEndPointMoved.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());

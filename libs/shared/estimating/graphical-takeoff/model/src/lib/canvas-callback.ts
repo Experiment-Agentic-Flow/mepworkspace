@@ -48,7 +48,6 @@ export enum CANVAS_CALLBACK_NAME {
   /** Expected data: {svg: string} */
   svgExportedCallback = 'svgExportedCallback',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
-  toggleAutomateTakeoffPanelCallback = 'toggleAutomateTakeoffPanelCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
   toolChangedCallBack = 'toolChangedCallBack',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',

@@ -79,6 +79,7 @@
         <mep-takeoff-toolbar
         [showAuditTrail]="false"
         [showFavoritesTakeoff]="true"
+        [isSaveEditedAssembliesEnabled]="isSaveEditedAssembliesEnabled"
         [activeToolbarItem]="activeToolbarItem$ | async"
         (searchClicked)="onTakeoffToolbarItemClick($event)"
         (favoritesTakeoffClicked)="onTakeoffToolbarItemClick($event)"

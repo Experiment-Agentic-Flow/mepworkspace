@@ -1,12 +1,13 @@
-import { AfterViewChecked, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { Subject } from 'rxjs';
+import { combineLatest } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { FolderTreeComponent } from '../../components/folder-tree/folder-tree.component';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
@@ -34,43 +35,33 @@ import { featureScopeFactory } from '../../transloco.scope';
     }
   ]
 })
-export class AssembliesComponent implements OnInit, OnDestroy, AfterViewChecked {
+export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
 
   availableIndustries: DiscriminatorIndustry[] = [];
-  private unsubscribe$ = new Subject<void>();
   rootFolders: AssemblyFolder[];
   selectedIndustry: DiscriminatorIndustry;
-
-  ngOnInit(): void {
-    this.assembliesFacade.selectedRootFolderId$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.rootFolders$))
-      .subscribe(([selectedRootFolderId, rootFolders]) => {
-        this.rootFolders = rootFolders;
-        this.updateSelectedIndustry(selectedRootFolderId);
-      });
-  }
-
-  ngAfterViewChecked() {
-    // NOTE: this is used to fix error: "ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked"
-    // temporary workaround that will be removed by https://jira.trimble.tools/browse/HON-23280
-    this.changeDetectionRef.detectChanges();
-  }
 
   constructor(
     private stateService: StateService,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
-    private assembliesFacade: AssembliesFacade,
-    private changeDetectionRef: ChangeDetectorRef
+    private assembliesFacade: AssembliesFacade
   ) {
-    this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      const regionsIndustries = this.stateService.supportedRegionIndustries;
-      this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
-        regionsIndustries,
-        settings.region,
-        settings.selectedIndustries
-      );
+
+    combineLatest([this.stateService.applicationSettings$, this.assembliesFacade.rootFolders$, this.assembliesFacade.selectedRootFolderId$])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([settings, rootFolders, selectedRootFolderId]) => {
+        const regionsIndustries = this.stateService.supportedRegionIndustries;
+        this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
+          regionsIndustries,
+          settings.region,
+          settings.selectedIndustries
+        );
+
+        this.rootFolders = rootFolders;
+
+        this.setSelectedIndustry(rootFolders, selectedRootFolderId, this.availableIndustries);
     });
 
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
@@ -85,6 +76,25 @@ export class AssembliesComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){
     this.setRootFolderId(selectedIndustry);
+  }
+
+  private setSelectedIndustry(rootFolders: AssemblyFolder[], selectedRootFolderId: string, availableIndustries: DiscriminatorIndustry[]) {
+    const availableFolder = this.rootFolders.find(folder =>
+      folder.id === selectedRootFolderId && this.availableIndustries.includes(folder.folderName as DiscriminatorIndustry)
+    );
+    if(!!availableFolder === false) {
+      selectedRootFolderId = null;
+    }
+
+    if(selectedRootFolderId) {
+      this.updateSelectedIndustry(selectedRootFolderId);
+      this.selectedIndustry = rootFolders.find(rf => rf.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
+    } else {
+      const defaultFolder = rootFolders.find(rf => rf.folderName as DiscriminatorIndustry === availableIndustries[0]);
+      this.updateSelectedIndustry(defaultFolder.id);
+      this.selectedIndustry = defaultFolder.folderName as DiscriminatorIndustry;  
+    }
+    this.setRootFolderId(this.selectedIndustry);
   }
 
   private updateSelectedIndustry(selectedRootFolderId: string) {
@@ -102,9 +112,5 @@ export class AssembliesComponent implements OnInit, OnDestroy, AfterViewChecked 
       (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
     ).id;
     this.assembliesFacade.setRootFolderId(industryFolderId);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }

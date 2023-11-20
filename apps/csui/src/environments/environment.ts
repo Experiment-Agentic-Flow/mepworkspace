@@ -3,12 +3,11 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  // TODO - TODOs apply to all environments
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   applicationHome: 'home',
   applicationId: 'csui',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
-  aptrinsicKey: '', //TODO - gainsight
+  aptrinsicKey: '',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
@@ -19,18 +18,18 @@ export const environment: IEnvironment = {
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
   shopDcsURI: 'https://cloud.dev.api.trimblecloud.com/construction-hvac/shop-dcs/v1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }], // TODO - what is the correct core feature(s)
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: '',
-  loggerURI: '', //TODO - not set in other places as well, what's the purpose?
+  loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: 'nrtgow/csui',  // TODO - to be tested
+  logRocketKey: 'nrtgow/csui',
   productId: '54293f71-d243-4087-bce4-d12196da027f',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
-  termsCommonTag: 'MEP-COMMON', // TODO - copied from SXUI, is this the same?
+  termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Construction-Specifications-UI-preprod&response_type=code&redirect_uri=',

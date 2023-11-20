@@ -10,7 +10,6 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
@@ -23,6 +22,7 @@ import {
   DxSelectBoxModule,
   DxTagBoxModule,
   DxTextBoxModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
@@ -60,11 +60,11 @@ import { featureScopeFactory } from './transloco.scope';
     SharedCanvasFrameworkFeatureModule,
     NgxTrimDirectiveModule,
     DxSelectBoxModule,
-    NgbTooltipModule,
     DxTextBoxModule,
     DxTagBoxModule,
     DxListModule,
     DxCheckBoxModule,
+    DxTooltipModule,
     SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [

@@ -41,6 +41,30 @@ export class EstimateTakeoffAssembliesEffects {
     )
   );
 
+  editAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.editAssembly),
+      concatMap((action) =>
+        this.estimateItemService.editAssembly(action.assembly).pipe(
+          map((assembly) => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.updateEditedAssembly.successUpdate')
+            );
+            return EstimateTakeoffActions.editAssemblySuccess({ assembly });
+          }),
+          catchError((err) => {
+            if (err.status === 409) {
+              return of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
+            } else {
+              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateEditedAssembly.failedUpdate'));
+              return of(EstimateTakeoffActions.estimateTakeoffError());
+            }
+          })
+        )
+      )
+    )
+  );
+
   duplicateAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.duplicateAssembly),

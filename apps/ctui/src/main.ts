@@ -64,7 +64,10 @@ import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@
 import { StateService as CtuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature'
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 
 if (environment.production) {
   enableProdMode();
@@ -97,6 +100,8 @@ bootstrapApplication(AppComponent, {
       SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
       !environment.production ? StoreDevtoolsModule.instrument() : [],
       SharedMepLicenseFeatureModule,
+      SharedEstimatingUserInterfaceIndustryToolbarModule,
+      SharedContentUnifiedSearchFeatureModule,
       SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
       SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
@@ -106,7 +111,6 @@ bootstrapApplication(AppComponent, {
       TranslocoLocaleModule.forRoot(),
       SharedLegacyLoggerModule.forRoot(loggerConfig),
       TranslocoRootModule,
-      SharedAssembliesFeatureModule,
       AssemblyItemsUpdateMonitor,
       SharedLegacyUiModule,
       SharedApplicationNavigationFeatureModule,

@@ -6,6 +6,7 @@ import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/oper
 import { of, throwError } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import { Store } from '@ngrx/store';
+import { ErrorMessage, MoveListResponse } from '@hcworkspace/shared/content/list-management/model';
 import { CONTENT_LIST_ITEM_RESOLVER, ContentListItemResolver } from '@hcworkspace/shared/content/list-management/model';
 import { contentListManagementQuery } from './content-list-management.selectors';
 import { ScopeService } from '../services/scope.service';
@@ -114,24 +115,6 @@ export class ContentListManagementEffects {
     )
   );
 
-  listSelected$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementActions.listSelected),
-      switchMap((action) =>
-        this.contentListManagementService.loadItems(action.selectedList.id).pipe(
-          map((items) => {
-            return ContentListManagementActions.itemsLoadedSuccess({
-              loadedItems: items,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.itemsLoadedFailure());
-          })
-        )
-      )
-    )
-  );
-
   listDeleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.listDeleted),
@@ -148,9 +131,29 @@ export class ContentListManagementEffects {
     )
   );
 
+  listMoved$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.listMoved),
+      switchMap((action) =>
+        this.contentListManagementService.moveList(action.sourceListId, action.destinationListId).pipe(
+          map(() => {
+            return ContentListManagementActions.listMovedSuccess();
+          }),
+          catchError((serviceError) => {
+            const errorResponse = serviceError.error as MoveListResponse;
+            if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
+              return of(ContentListManagementActions.listMovedDuplicateNameFailure());
+            }
+            return of(ContentListManagementActions.listMovedFailure());
+          })
+        )
+      )
+    )
+  );
+
   listsReloaded$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.listDeletedSuccess),
+      ofType(ContentListManagementActions.listDeletedSuccess, ContentListManagementActions.listMovedSuccess),
       withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
       switchMap(([_, categories]) =>
         this.contentListManagementService.loadLists(categories).pipe(
