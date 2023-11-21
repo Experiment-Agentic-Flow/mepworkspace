@@ -30,6 +30,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
   user: string;
+  userId: string;
+  featureDuplicateEstimate: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -75,6 +77,16 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     this.stateService.clearSelectedEstimate();
     this.user = this.route.snapshot.data['user'];
+
+    combineLatest([this.stateService.userId$, this.stateService.featureDuplicateEstimate$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([userId, featureDuplicateEstimate]) => {
+        this.userId = userId;
+        this.featureDuplicateEstimate = featureDuplicateEstimate;
+        if (featureDuplicateEstimate) {
+          this.stateService.duplicateEstimateHubConnection(userId);
+        }
+      });
   }
 
   onCloseManageProjectPopup() {
@@ -109,10 +121,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     ];
   }
 
-  ngOnDestroy() {
-    this.unsubscribe.next();
-  }
-
   createEstimate() {
     this.isCreateEstimatePopUpVisible = true;
     this.estimateViewModel = new HcuiEstimateViewModel(this.user);
@@ -120,5 +128,12 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   onClosePopup() {
     this.isCreateEstimatePopUpVisible = false;
+  }
+
+  ngOnDestroy() {
+    if(this.featureDuplicateEstimate){
+      this.stateService.disconnectDuplicateEstimateHub(this.userId);
+    }
+    this.unsubscribe.next();
   }
 }
