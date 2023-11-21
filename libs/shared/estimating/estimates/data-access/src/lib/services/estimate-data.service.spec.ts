@@ -486,12 +486,23 @@ describe('EstimateDataService', () => {
       const subject = TestBed.inject(EstimateDataService);
 
       const estimateId = '112';
-      subject.duplicateEstimate(estimateId).subscribe();
+      const isNewEstimate = true;
+      const projectInfo = {
+        projectId: '112',
+        projectName: 'proj1',
+        trimbleConnectLicenseId: 'id1'
+      };
+
+      subject.duplicateEstimate(estimateId, isNewEstimate, projectInfo).subscribe();
 
       const requestResult = httpTestingController.expectOne(config.copyJobOrchestratorURI + '/copyjob/duplicate');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateId).toEqual(estimateId);
+      expect(requestResult.request.body.createNewProject).toEqual(isNewEstimate);
+      expect(requestResult.request.body.projectId).toEqual(projectInfo.projectId);
+      expect(requestResult.request.body.projectName).toEqual(projectInfo.projectName);
+      expect(requestResult.request.body.trimbleConnectLicenseId).toEqual(projectInfo.trimbleConnectLicenseId);
     });
   });
 });
