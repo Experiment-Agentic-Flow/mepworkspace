@@ -40,6 +40,7 @@ describe('TakeoffItemGridConfig', () => {
       'itemDescription',
       'itemType',
       'origin',
+      'documentName',
       'count',
       'length',
       'width',
