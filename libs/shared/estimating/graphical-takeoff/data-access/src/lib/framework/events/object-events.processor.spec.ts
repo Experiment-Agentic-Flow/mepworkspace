@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
-  CanvasTool,
   CANVAS_CALLBACK_NAME,
+  CanvasTool,
+  FabricLengthTakeoffCircleAnnotation,
   FabricPolygonCircle,
   MiscFabricGroupType,
   MiscFabricType,
@@ -187,7 +188,7 @@ describe('ObjectEventsProcessor', () => {
             const args = { target: eventTarget };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { notify: false });
           });
         }
       );
@@ -197,7 +198,7 @@ describe('ObjectEventsProcessor', () => {
           const eventTarget = AnnotationsHelper.generateAnnotationObject({
             groupId: 'test-group-id',
             groupType: testCase,
-          });
+          }) as any as FabricLengthTakeoffCircleAnnotation;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
           const args = { target: eventTarget };
@@ -211,14 +212,13 @@ describe('ObjectEventsProcessor', () => {
         it(`should call saveObject if object type is ${testCase}`, () => {
           const eventTarget = {
             type: testCase,
-            id: 'test-circle-id',
-            groupId: 'test-circle-group-id',
+            id: 1,
             polygon: {
               id: 'test-id',
               groupId: 'test-group-id',
             },
             canvas: {},
-          };
+          } as FabricPolygonCircle;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
           const args = { target: eventTarget };

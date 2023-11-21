@@ -1,13 +1,11 @@
 import { Injectable } from '@angular/core';
 import {
-  ActionType,
   AnnotationGroupType,
   AnnotationType,
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricObject,
   FabricObjectWith,
   FabricPolygonCircle,
@@ -141,17 +139,14 @@ export class AnnotationDeleteProcessor {
     objects.forEach((object) => takeoffIdsToDelete.push(object.takeoffId));
 
     if (updatedGroup.length > 0) {
-      this.dataSerializer.saveObjects(
-        updatedGroup,
-        {
-          isNew: false,
-          unCount: false,
-          notify: true,
-          context: null,
-          recalcOrdinal: true,
-        },
-        takeoffIdsToDelete
-      );
+      this.dataSerializer.saveObjects(updatedGroup, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        recalcOrdinal: true,
+        takeoffIdsToDelete,
+      });
     } else {
       if (objects[0]?.takeoffId) {
         this.annotationReverter.revert();
@@ -280,18 +275,11 @@ export class AnnotationDeleteProcessor {
     }
 
     ObjectUtils.destroy(selectedGroup);
-    const saveObjects = [
-      { annotationGroup: { id: selectedGroup[0].groupId, annotations: [] }, crudOperation: 'delete' },
-      {
-        annotationGroup: { id: selectedGroup[0].linkedView.linkedViewPartnerGroupId, annotations: [] },
-        crudOperation: 'delete',
-      },
-    ];
 
-    CallbackInvoker.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', {
-      objects: saveObjects,
-      options: { actionType: ActionType.linkedViewDelete },
-    });
+    CallbackInvoker.invokeDeleteLinkedViewsCallBack(
+      selectedGroup[0].groupId,
+      selectedGroup[0].linkedView.linkedViewPartnerGroupId
+    );
 
     return true;
   }

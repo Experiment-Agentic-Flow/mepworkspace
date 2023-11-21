@@ -1,7 +1,7 @@
 export type CanvasCallback = {
   name: CANVAS_CALLBACK_NAME;
   type: CANVAS_CALLBACK_TYPE;
-  action?: 'save' | 'saveGroups';
+  action?: 'deleteLinkedViews' | 'saveGroups';
   data?: any;
 };
 
@@ -39,7 +39,7 @@ export enum CANVAS_CALLBACK_NAME {
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
-  saveAnnotationGroupsCallBack = 'saveAnnotationGroupsCallBack',
+  saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   saveLegendPositionCallBack = 'saveLegendPositionCallBack',
   selectionClearedCallBack = 'selectionClearedCallBack',
