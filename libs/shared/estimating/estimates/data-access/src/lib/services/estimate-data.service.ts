@@ -69,7 +69,7 @@ export class EstimateDataService {
     const request = {
       correlationId: Guid.create().toString(),
       estimateId: estimateIdToCopyFrom,
-      estimate: estimate
+      newEstimate: estimate
     };
 
     return this.httpClient.post<any>(`${this.env.copyJobOrchestratorURI}/copyjob/duplicate`, request);

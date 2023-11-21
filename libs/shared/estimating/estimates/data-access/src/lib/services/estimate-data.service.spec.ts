@@ -496,7 +496,7 @@ describe('EstimateDataService', () => {
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateId).toEqual(estimateIdToCopyFrom);
-      expect(requestResult.request.body.estimate).toEqual(estimate);
+      expect(requestResult.request.body.newEstimate).toEqual(estimate);
     });
   });
 });
