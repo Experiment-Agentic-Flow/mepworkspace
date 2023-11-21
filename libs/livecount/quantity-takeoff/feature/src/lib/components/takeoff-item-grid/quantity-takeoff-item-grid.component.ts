@@ -14,6 +14,7 @@ import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-gr
 import { TranslocoService } from '@ngneat/transloco';
 import {
   ItemType,
+  OriginTypeTranslated,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   QuantityValue,
@@ -78,6 +79,17 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   groupKeys: string[];
   quantityTakeoffItemDetailColumns: string[];
   rowSelector: string = 'rowSelector';
+  originLookup = {
+    dataSource: (options) => {
+      return {
+        store: this.gridConfig.getOriginValues(),
+        filter: options.data ? ['Origin', '=', options.data.origin] : null,
+      };
+    },
+    valueExpr: 'key',
+    displayExpr: 'translation',
+  };
+
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -100,6 +112,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffItemDetailColumns = [
       this.takeoffItemGridColumnDefinition.itemDescription.name,
       this.takeoffItemGridColumnDefinition.itemType.name,
+      this.takeoffItemGridColumnDefinition.origin.name,
       this.takeoffItemGridColumnDefinition.documentName.name,
       this.rowSelector,
     ];
@@ -145,6 +158,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.setUpColumnsByRowsItemType();
         // rowselector column needs to be fixed in order to show up as a first column
         this.mepGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
+        this.mepGrid.dxGrid?.instance.columnOption(
+          this.takeoffItemGridColumnDefinition.origin.dataField,
+          'lookup',
+          this.originLookup
+        );
         //on grid setup, all collumns are not available so do this after populating columns
         this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
 
@@ -345,6 +363,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
+
     this.setUpToolbarOptions();
   }
 
