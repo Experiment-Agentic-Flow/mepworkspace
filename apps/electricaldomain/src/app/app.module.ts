@@ -3,7 +3,7 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
-import { appRoutes } from './app.routes';
+import { appRoutes, AppRoutingModule } from './app.routes';
 import { supplyConfig } from './module-configs/supply-data-access.config';
 import { projectConfig } from './module-configs/controlpanel-data-access.config';
 import { cableConfig } from './module-configs/cable-data-access.config';
@@ -27,13 +27,13 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { LoginOrchestrationEffects } from 'libs/shared/application/login-orchestration/data-access/src/lib/+state/login-orchestration/login-orchestration.effects';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
 @NgModule({
-  declarations: [AppComponent, RedirectGuard],
+  declarations: [AppComponent],
   imports: [
      BrowserModule,
      BrowserAnimationsModule,
+     AppRoutingModule,
      RouterModule.forRoot(appRoutes, { initialNavigation: 'enabledBlocking' }),    
      ElectricaldomainSupplyDataAccessModule.forRoot(supplyConfig),
      ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
@@ -56,7 +56,7 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
     ],
   providers: [
        {  provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
-       RedirectGuard
+       
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
