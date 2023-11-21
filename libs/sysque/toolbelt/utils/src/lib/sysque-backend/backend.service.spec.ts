@@ -61,4 +61,47 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith('OnApplyButtonClick', ['id']);
   });
 
+  it('should send GetCurateGroups notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getCurateGroups();
+    expect(spy).toHaveBeenCalledWith('GetCurateGroups');
+  });
+
+  it('should send GetInstallTypes notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getInstallTypes();
+    expect(spy).toHaveBeenCalledWith('GetInstallTypes');
+  });
+
+  it('should send GetCurateGroups notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getCurateGroups();
+    expect(spy).toHaveBeenCalledWith('GetCurateGroups');
+  });
+
+  it('should send GetManufacturers notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getManufacturers();
+    expect(spy).toHaveBeenCalledWith('GetManufacturers');
+  });
+
+  it('should send GetProductTypes notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getProductTypes();
+    expect(spy).toHaveBeenCalledWith('GetProductTypes');
+  });
+
+
+  it('should send GetSubProductTypes notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getSubProductTypes();
+    expect(spy).toHaveBeenCalledWith('GetSubProductTypes');
+  });
+
+  it('should send GetMaterialTypes notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getMaterialTypes();
+    expect(spy).toHaveBeenCalledWith('GetMaterialTypes');
+  });
+
 });

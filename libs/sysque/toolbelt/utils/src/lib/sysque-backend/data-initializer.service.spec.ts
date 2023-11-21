@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DataInitializerService } from './data-initializer.service';
-import { toolGroupsData } from '../../../data-access/src/lib/domain/data/tool-items.data';
-import { systemSpecification } from '../../../data-access/src/lib/domain/data/system-spec';
-import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src/lib/domain/hanger-specification';
+import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
+import { systemSpecification } from '../../../../data-access/src/lib/domain/data/system-spec';
+import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { of } from 'rxjs';
 
 describe('DataInitializerService', () => {
