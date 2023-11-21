@@ -38,7 +38,6 @@ apps/elementselector-e2e/	         @@TeklaMEP
 apps/hangers/			  	         @@Pulsar
 apps/hangers-e2e/		             @@Pulsar
 apps/hcui/                           @@EstimationGroup
-apps/hcui/src/app/+state/            @@Quantum
 apps/livecount/                      @@PinkPanther
 apps/quickconnector/                 @@TeklaMEP
 apps/quickconnector-e2e/             @@TeklaMEP
