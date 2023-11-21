@@ -11,14 +11,12 @@ import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { environment } from '../environments/environment';
-import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 
 @Component({
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: true,
-  imports: [SharedApplicationNavigationFeatureModule],
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'CraftTable';
