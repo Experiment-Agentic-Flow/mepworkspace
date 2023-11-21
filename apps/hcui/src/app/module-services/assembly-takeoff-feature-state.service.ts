@@ -8,6 +8,8 @@ import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatureStateServiceInterface {
@@ -17,13 +19,15 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   featureSaveEditedAssembly$: Observable<boolean>;
+  customerWbsNodes$: Observable<WbsNode[]>;
 
   constructor(
     private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory,
     private estimateFacade: HcuiEstimatesFacade,
     private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
     private contentProviderFactory: ContentProviderFactory,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.searchProviderConfigs$ = this.assembliesTakeoffSearchConfigFactory.getSearchConfigs();
@@ -33,6 +37,7 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
     this.favoritesSearchProviderConfigs$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$.pipe(
       map((providers) => providers.map((provider) => provider.contentSearchConfig))
     );
+    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$
   }
 }
