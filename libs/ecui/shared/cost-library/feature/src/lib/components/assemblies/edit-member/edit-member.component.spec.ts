@@ -170,7 +170,7 @@ describe('EditAssemblyMemberComponent', () => {
   //   expect(component.unitLogic.hasError).toBeTruthy();
   // });
 
-  it('onFormulaChanged definition', () => {
+  it('onFormulaDefinitionChanged definition', () => {
     const changes =  new FormulaDefinitionChanges('2');
 
     component.assemblyMember.id = '100';
@@ -192,20 +192,20 @@ describe('EditAssemblyMemberComponent', () => {
     // diff id
     changes.id = "100";
     changes.formulaDefinition = "5 * 5";
-    component.onFormulaChanged(changes, undefined);
+    component.onFormulaDefinitionChanged(changes, undefined);
 
     changes.unit = "cuyd";
     const spy = spyOn(component.fieldChanged,'emit');
-    component.onFormulaChanged(changes, undefined);
+    component.onFormulaDefinitionChanged(changes, undefined);
     expect(spy).toHaveBeenCalledTimes(2);
     expect(component.warningMessage).toBe("en.costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
 
     changes.id = "2";
-    component.onFormulaChanged(changes, "1");
+    component.onFormulaDefinitionChanged(changes, "1");
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
-  it('onFormulaChanged unit', () => {
+  it('onFormulaDefinitionChanged unit', () => {
     const changes =  new FormulaDefinitionChanges('2');
 
     component.assemblyMember.id = '2';
@@ -216,11 +216,11 @@ describe('EditAssemblyMemberComponent', () => {
     changes.id = "100";
     changes.unit = "test";
     const spy = spyOn(component.fieldChanged,'emit');
-    component.onFormulaChanged(changes, undefined);
+    component.onFormulaDefinitionChanged(changes, undefined);
     expect(spy).toHaveBeenCalledTimes(0);
 
     changes.id = "2";
-    component.onFormulaChanged(changes, undefined);
+    component.onFormulaDefinitionChanged(changes, undefined);
     expect(spy).toHaveBeenCalledTimes(1);
   });
 

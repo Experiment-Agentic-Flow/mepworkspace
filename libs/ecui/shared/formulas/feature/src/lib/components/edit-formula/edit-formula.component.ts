@@ -473,7 +473,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.updateVariable = true;
     this.formulaForCalculator = this.getFormulaForCalculator();
     this.saveFormula();
-    this.onFormulaChanged(this.formulaDefinitionChanges);
+    this.onFormulaDefinitionChanged(this.formulaDefinitionChanges);
   }
 
   onVariableRowClick(event: {row: Variable}) {
@@ -624,7 +624,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
   // the "changes" object passed in can have an number of propeties set or undefined.  Theundefined
   // ones are not applied, but the defined properties are applied
-    onFormulaChanged(changes: FormulaDefinitionChanges) {
+    onFormulaDefinitionChanged(changes: FormulaDefinitionChanges) {
         let changed = false;
         this.formulaDefinitionChanges = changes;
         if (changes) {
