@@ -3138,7 +3138,7 @@ describe('BomGridComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
 
-      component.closeAssignProjectPopup();
+      component.setAssignProjectPopupVisible(false);
       fixture.detectChanges();
 
       expect(component.assignProjectPopupVisible).toBe(false);
