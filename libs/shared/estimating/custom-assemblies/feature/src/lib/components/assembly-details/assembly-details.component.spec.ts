@@ -20,7 +20,7 @@ describe('AssemblyDetailsComponent', () => {
         return of(key);
       },
       translate(key) {
-        return 'en'+key;
+        return 'en' + key;
       },
       config: {
         availableLangs: ['en-en'],

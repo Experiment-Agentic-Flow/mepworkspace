@@ -1,28 +1,26 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  ASSEMBLIES_HIDDEN_ROOT_FOLDER,
-  AssembliesFacade,
-  AssetManagerService,
-  ROUTE_PATHS,
+import { CommonModule } from '@angular/common';
+import { AngularSplitModule } from 'angular-split';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { cloneDeep } from 'lodash';
+import { Observable, Subject, combineLatest } from 'rxjs';
+import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+
+import { Web3DViewer } from '@technology/web3d';
+import {  ASSEMBLIES_HIDDEN_ROOT_FOLDER, AssembliesFacade, AssetManagerService, ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
-import { Web3DViewer } from '@technology/web3d';
-import { cloneDeep } from 'lodash';
-import { Observable, Subject, combineLatest } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+
 import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
-import { AngularSplitModule } from 'angular-split';
-import { CommonModule } from '@angular/common';
-import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { featureScopeFactory } from '../../transloco.scope';
 
@@ -136,11 +134,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
         this.assembliesFacade.updateAssemblyItems(assemblyItems);
       });
   }
-  
+
   ngAfterViewInit(): void {
     this.add3dViewer();
   }
- 
+
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     if (!this.hasUnsavedChanges) {
       return true;

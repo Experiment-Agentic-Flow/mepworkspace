@@ -68,6 +68,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 if (environment.production) {
   enableProdMode();
@@ -101,6 +102,7 @@ bootstrapApplication(AppComponent, {
       !environment.production ? StoreDevtoolsModule.instrument() : [],
       SharedMepLicenseFeatureModule,
       SharedEstimatingUserInterfaceIndustryToolbarModule,
+      SharedUserInterfaceMepDialogModule,
       SharedContentUnifiedSearchFeatureModule,
       SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
       SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
