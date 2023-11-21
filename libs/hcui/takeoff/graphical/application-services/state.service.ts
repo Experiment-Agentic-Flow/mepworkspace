@@ -27,6 +27,8 @@ export abstract class StateService {
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   abstract featureDevAutomaticFittingsPreview$: Observable<boolean>;
+  abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
+  abstract featureSaveEditedAssembly$: Observable<boolean>;
 
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {

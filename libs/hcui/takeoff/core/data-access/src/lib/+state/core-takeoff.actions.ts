@@ -41,6 +41,8 @@ export const contentLoadingForEdit = createAction('[Core Takeoff] Content Loadin
 
 export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit Success');
 
+export const takeoffEditSuccess = createAction('[Core Takeoff] Takeoff Edit Success');
+
 export const takeoffCommitFailure = createAction('[Core Takeoff] Takeoff Commit Failure');
 
 export const detailsLoaded = createAction(

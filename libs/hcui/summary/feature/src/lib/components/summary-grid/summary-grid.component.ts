@@ -100,6 +100,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
   supplierPricingEnabled$: Observable<boolean>;
   supplierPricingUKEnabled$: Observable<boolean>;
+  supplierPricingNAMechEnabled$: Observable<boolean>;
   workBreakdownTrees: WorkBreakdownTree[] = [];
   isGridLoadPanelDisabled = true;
   isBusy = false;
@@ -167,6 +168,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$;
     this.supplierPricingUKEnabled$ = stateService.isSupplierPricingUKEnabled$;
+    this.supplierPricingNAMechEnabled$ = stateService.isSupplierPricingNAMechEnabled$;
   }
 
   ngOnInit() {
@@ -875,11 +877,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.stateService.contentViewType$,
       this.supplierPricingEnabled$,
       this.supplierPricingUKEnabled$,
+      this.supplierPricingNAMechEnabled$,
     ]).pipe(
-      map(([viewType, isSupplierPricingEnabled, isSupplierPricingUKEnabled]) => {
+      map(([viewType, isSupplierPricingEnabled, isSupplierPricingUKEnabled, isSupplierPricingNAMechEnabled]) => {
         switch (viewType) {
           case ContentViewType.NAElectrical:
             return !isSupplierPricingEnabled;
+          case ContentViewType.NAMechanical:
+            return !isSupplierPricingNAMechEnabled;
           case ContentViewType.UK:
             return !isSupplierPricingUKEnabled;
           default:

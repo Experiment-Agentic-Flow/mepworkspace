@@ -18,6 +18,32 @@
   overflow-y: auto;
 }
 
+.vertical-line {
+  width: 1px;
+  height: 24px;
+  margin-right: 10px;
+  background-color: #B7B9C3;
+}
+
+.count-container {
+  display: flex;
+  align-items: center;
+}
+
+.count-label {
+  size: 12px;
+  font-weight: 400;
+  margin-right: 4px;
+  font-family: 'Open Sans';
+}
+
+.count-value {
+  size: 12px;
+  font-weight: 700;
+  margin-right: 15px;
+  font-family: 'Open Sans';
+}
+
 :host ::ng-deep {
   .colored-chip  {
     height: 20px !important;
@@ -29,7 +55,6 @@
     font-weight: 700 !important;
   }
 }
-
 
 :host ::ng-deep #orderGridContainer mep-grid .dx-column-indicators {
   padding: 10px 15px 0px 0px !important;

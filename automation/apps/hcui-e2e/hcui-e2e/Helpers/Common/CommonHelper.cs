@@ -5,13 +5,15 @@ using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.GraphicalTakeOff;
-using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.Pages.NavigationMenu;
+using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.Canvas;
+using MEP.automation.assemblyLibrary.Helpers.Assemblies;
+using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
@@ -20,7 +22,6 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
-using MEP.automation.assemblyLibrary.Helpers.Assemblies;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -28,13 +29,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
-using MEP.automation.assemblyLibrary.TestData.AssembliesData;
+using hcui_e2e.Pages.ContentSearch;
 
 namespace hcui_e2e.Helpers.Common
 {
   public class CommonHelper
   {
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
     private AssembliesHelper _assembliesHelper;
     private AuditTrailPage _auditTrailPage;
     private NavigationMenuPage _navigationMenuPage;
@@ -78,10 +79,10 @@ namespace hcui_e2e.Helpers.Common
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     private UserSettingsHelper _userSettingsHelper;
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
-
+    private ContentSearchPage _contentSearchPage;
     public CommonHelper(AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
-      CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
+      CanvasSetupHelper canvasSetupHelper, ContentSearchPage contentSearchPage, CustomItemHelper.CustomItemHelper customItemHelper,
       ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
       EstimateHelper estimateHelper, EstimatesPage estimatesPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
@@ -116,7 +117,9 @@ namespace hcui_e2e.Helpers.Common
       _takeoffOptionsPage = takeoffOptionsPage;
       _waitHelper = waitHelper;
       _userSettingsHelper = userSettingsHelper;
+      _contentSearchPage = contentSearchPage;
     }
+
     public void CommonStepsAfterTakeoffAssemblyLibrary()
     {
       _projectHelper.DeleteAllProjects();
@@ -127,8 +130,9 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsBeforeTakeoffAssemblyLibrary()
     {
       _navigationMenuPage.ClickAssemblyLibraryLink();
-      _assembliesHelper.CreateAssemblyInEstimation(_assembliesData.folderUniqueName, 0, _assembliesData.assemblyNameHCUI, _assembliesData.itemName);
+      _assembliesHelper.CreateAssemblyInEstimation(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _assemblyBuilderData.itemName);
     }
+
     public void CommonStepsTillTakeOffWithDrawings()
     {
       _projectHelper.NavigateToProjects();
@@ -230,7 +234,17 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen()
+    public void CommonStepsToTakeoffMultipleTradeserviceitemsInGraphical()
+    {
+      CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();
+      _contentSearchPage.EnterDataInContentSourceSearchTextbox(_lengthBasedTradeService.CatalogNumber);
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+      public void CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
@@ -513,11 +527,12 @@ namespace hcui_e2e.Helpers.Common
       var _customItems = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
       CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
-      for (int i=0;i<_customItems.Count;i++)
+      for (int i = 0; i < _customItems.Count; i++)
       {
         _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItems[i]);
       }
     }
+
     public void CommonStepsToTakeoffAMultipleCustomItemsInGraphical()
     {
       var _customItems = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };

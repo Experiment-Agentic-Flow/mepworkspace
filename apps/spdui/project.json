@@ -121,6 +121,31 @@
           "extractLicenses": true,
           "vendorChunk": false,
           "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/spdui/src/environments/environment.ts",
+              "with": "apps/spdui/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/spdui/src/index/prod-eu/index.prod.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
         }
       },
       "outputs": ["{options.outputPath}"],
@@ -140,6 +165,9 @@
         },
         "prod": {
           "browserTarget": "spdui:build:prod"
+        },
+        "prod-eu": {
+          "browserTarget": "spdui:build:prod-eu"
         }
       }
     },

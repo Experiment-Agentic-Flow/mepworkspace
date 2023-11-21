@@ -19,6 +19,7 @@ import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { MockService } from '../services/mock.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -71,6 +72,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedDrawing$ = of(this.mockService.loadDrawings()[0]);
   selectedEstimateId$ = of(this.mockService.loadEstimate().id);
   selectedEstimate$ = of(this.mockService.loadEstimate());
+  userName$ = this.mepAuthenticationFacade.userName$;
+  userId$ = this.mepAuthenticationFacade.userId$;
+
   selectedSearchId$ = of(<string>{});
   selectedSubJob$ = of(<SubJob>{});
   polarSettings$ = of(this.polarSettings());
@@ -103,7 +107,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private layersFacade: LayersFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     private canvasStyleMapper: CanvasStyleMapper,
-    private mockService: MockService
+    private mockService: MockService,
+    private mepAuthenticationFacade: MepAuthenticateFacade,
   ) {
     super();
   }

@@ -1,5 +1,5 @@
 using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.TestData.AssembliesData;
+using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -13,7 +13,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
     private Spinners _spinner;
     private AssemblyBuilderPage _assemblybuilderpage;
 
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
 
     public AssemblyBuilderHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner, AssemblyBuilderPage assemblybuilderpage) : base(webDriverManager)
     {
@@ -33,7 +33,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
       _assemblybuilderpage.SearchItem(itemName);
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assemblybuilderpage.SelectItemByDescription(_assembliesData.catalogNumber);
+      _assemblybuilderpage.SelectItemByCatalogNumber(_assemblyBuilderData.catalogNumber);
       _assemblybuilderpage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();

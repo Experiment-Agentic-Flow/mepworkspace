@@ -289,6 +289,53 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
+  describe('editAssemblySuccess', () => {
+    it('should clear the currently selected estimate line item and the line item to create', () => {
+      const action = EstimateTakeoffActions.editAssemblySuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.selectedEstimateLineItem).toBeUndefined();
+    });
+
+    it('should set the isEstimateItemCreated on true and isLineItemDescriptionUniqueError on false', () => {
+      const item = <EstimateLineItem>{
+        id: 'test123',
+        itemDescription: 'description',
+      };
+
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: false,
+        isLineItemDescriptionUniqueError: true,
+      };
+
+      const action = EstimateTakeoffActions.editAssemblySuccess({ assembly: item });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(true);
+      expect(result.isLineItemDescriptionUniqueError).toBe(false);
+    });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.saveLineItemsSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.availableLineItemSizes).toEqual([]);
+    });
+  });
+
+
   describe('duplicateAssembly & duplicateAssemblySuccess', () => {
     it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateAssembly()', () => {
       const action = EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{} });

@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CalculationBaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Web3DViewer } from '@technology/web3d';
 import { AssemblyItemData, IAssetManager, Item, AssetData, FileViewModel } from '@trimble-creator/assembly';
 
@@ -89,15 +89,15 @@ describe('AssetManagerService', () => {
         labor: 2,
         priceUnit: 1,
         laborUnit: 10,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
       const assemblyItemData: AssemblyItemData = {
         sourceId: '121',
         description: 'name',
         size: '3',
-        base: 'Count',
-        measureType: 'Count',
+        base: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         quantity: 1,
       };
       assembliesService.addItem(topazItem, 'accessToken');
@@ -118,15 +118,15 @@ describe('AssetManagerService', () => {
         labor: 2,
         priceUnit: 1,
         laborUnit: 10,
-        measureType: 'Length',
+        measureType: MeasureType.Length,
         hasMateria3DImage: true,
       };
       const assemblyItemData: AssemblyItemData = {
         sourceId: '121',
         description: 'name',
         size: '3',
-        base: 'Count',
-        measureType: 'Length',
+        base: CalculationBaseType.Count,
+        measureType:MeasureType.Length,
         quantity: 1,
       };
       assembliesService.addItem(topazItem, 'accessToken');
@@ -225,7 +225,7 @@ describe('AssetManagerService', () => {
       const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount');
       const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
 
-      assembliesService.updateItem('1', 'Count', 10);
+      assembliesService.updateItem('1', MeasureType.Count, 10);
 
       expect(spyUpdateItemCount).toHaveBeenCalledWith('1', 10);
       expect(spyUpdateItemLength).not.toHaveBeenCalled();
@@ -237,7 +237,7 @@ describe('AssetManagerService', () => {
       const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount');
       const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
 
-      assetManagerService.updateItem('1', 'Length', 10);
+      assetManagerService.updateItem('1', MeasureType.Length, 10);
 
       expect(spyUpdateItemLength).toHaveBeenCalledWith('1', 10);
       expect(spyUpdateItemCount).not.toHaveBeenCalled();

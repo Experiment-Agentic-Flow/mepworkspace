@@ -1,0 +1,107 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { BackendService } from './backend.service';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+
+describe('BackendService', () => {
+  let service: BackendService;
+  let dotNetRequestMessageService: DotNetRequestMessageService;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [BackendService],
+    });
+    service = TestBed.inject(BackendService);
+    dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should send dialog/apply-equipment-details as routing', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.sendPopupRouting('Apply Equipment Details', 10, 10);
+    expect(service.popupRoutingValue).toEqual('dialog/create-system-dialog');
+    expect(spy).toHaveBeenCalledWith('OnToolBeltItemClick', ['dialog/create-system-dialog', 10, 10]);
+  });
+
+  it('should not set the popupRoutingValue', () => {
+    service.sendPopupRouting('unknown-Key', 10, 10);
+    expect(service.popupRoutingValue).toEqual('');
+  });
+
+  it('should send close popup notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.sendClosePopupAction();
+    expect(spy).toHaveBeenCalledWith('OnClosePopupAction');
+  });
+
+  it('should send selection exists notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.selectionExists();
+    expect(spy).toHaveBeenCalledWith('SelectionExists');
+  });
+
+  it('should send change dialog dimensions notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.changeDialogDimensions(10, 10);
+    expect(spy).toHaveBeenCalledWith('ChangeDialogDimensions', [10, 10]);
+  });
+
+  it('should send validate selection notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.validateSelection();
+    expect(spy).toHaveBeenCalledWith('ValidateSelection');
+  });
+
+  it('should send apply button click notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.applyButtonClick('id');
+    expect(spy).toHaveBeenCalledWith('OnApplyButtonClick', ['id']);
+  });
+
+  it('should send GetCurateGroups notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getCurateGroups();
+    expect(spy).toHaveBeenCalledWith('GetCurateGroups');
+  });
+
+  it('should send GetInstallTypes notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getInstallTypes();
+    expect(spy).toHaveBeenCalledWith('GetInstallTypes');
+  });
+
+  it('should send GetCurateGroups notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getCurateGroups();
+    expect(spy).toHaveBeenCalledWith('GetCurateGroups');
+  });
+
+  it('should send GetManufacturers notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getManufacturers();
+    expect(spy).toHaveBeenCalledWith('GetManufacturers');
+  });
+
+  it('should send GetProductTypes notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getProductTypes();
+    expect(spy).toHaveBeenCalledWith('GetProductTypes');
+  });
+
+
+  it('should send GetSubProductTypes notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getSubProductTypes();
+    expect(spy).toHaveBeenCalledWith('GetSubProductTypes');
+  });
+
+  it('should send GetMaterialTypes notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getMaterialTypes();
+    expect(spy).toHaveBeenCalledWith('GetMaterialTypes');
+  });
+
+});

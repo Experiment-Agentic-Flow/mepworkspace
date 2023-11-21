@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -20,7 +21,6 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { EstimateTakeoffConfig } from '@hcworkspace/takeoff/estimate/data-access';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -127,6 +127,17 @@ export const estimateTakeoffRoutes = (menuType) => [
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
+      {
+        path: 'estimate-assemblies',
+        loadChildren: () =>
+          import('@hcworkspace/hcui/takeoff/estimate-assemblies/feature').then((m) => m.HcuiTakeoffEstimateAssembliesFeatureModule),
+        data: {
+          breadcrumb: { skip: true },
+          estimatesGuard: { redirectTo: 'estimates' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
+        },
+      },
     ],
   },
 ];
@@ -163,12 +174,12 @@ export const estimateTakeoffRoutes = (menuType) => [
         deps: [HttpClient],
       },
     }),
-    NgbTooltipModule,
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogModule,
     DxSelectBoxModule,
     SharedUserInterfaceToggleButtonModule,
     HcuiTakeoffCustomItemsFeatureModule,
+    HcuiTakeoffEstimateAssembliesFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
     HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffAssembliesFeatureModule

@@ -4,8 +4,10 @@ import * as toolbeltReducer from './tool-belt.reducer';
 import {
   selectCategories,
   selectAddFittingMode,
+  selectCurateSearchResult,
   selectElectricalToolBeltState,
   selectHangerSpecifications,
+  selectHideGetMoreCurateSearchResult,
   selectManageMode,
   selectShowAddFittingResultPanel,
   selectSysquePopup,
@@ -32,6 +34,10 @@ describe('toolbelt Selectors', () => {
             addFittingMode: false,
             manageMode: false,
             showAddFittingResultPanel: false,
+            curateSearchResult:[],
+            lastCurateSearchResult:{},
+            curateSearchLastIndex: 0,
+            hideGetMoreCurateSearchResult: false,
           },
         }),
       ],
@@ -80,6 +86,20 @@ describe('toolbelt Selectors', () => {
     const result = selectManageMode.projector(state);
     expect(result).toEqual(false);
   });
+
+  it('should select the HideGetMoreCurateSearchResult state', () => {
+    const result = selectHideGetMoreCurateSearchResult.projector(state);
+    expect(result).toEqual(false);
+  });
+
+
+  it('should select the CurateSearchResult state', () => {
+    const result = selectCurateSearchResult.projector(state);
+    expect(result).toEqual([]);
+  });
+
+
+
   
 
   it('should select the categories', () => {

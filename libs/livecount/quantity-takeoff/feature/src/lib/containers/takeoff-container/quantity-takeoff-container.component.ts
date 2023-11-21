@@ -14,7 +14,8 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
+import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -51,7 +52,8 @@ export class TakeoffContainerComponent implements OnInit {
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private stateService: StateService,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
+    private quantitiesAnnotationTypeMapping: QuantitiesAnnotationTypeMapping
   ) {}
 
   ngOnInit(): void {
@@ -100,7 +102,7 @@ export class TakeoffContainerComponent implements OnInit {
         this.activeQuantity = activeQuantity;
         this.activeQuantityTakeoffId = Guid.create().toString();
         
-        this.setTakeoffTool(takeoff.itemDescription);
+        this.setTakeoffTool();
       });
   }
 
@@ -139,7 +141,7 @@ export class TakeoffContainerComponent implements OnInit {
     .subscribe(([quantity, takeoff]) => {
       if(this.activeQuantity.name === quantity.quantityName){
         this.activeQuantityTakeoffId = Guid.create().toString();
-        this.setTakeoffTool(takeoff.itemDescription);
+        this.setTakeoffTool();
       }
     });
   }
@@ -151,8 +153,8 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (this.activeQuantity.name === ColumnNames.count) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffCount({
+        if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+          this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedCount,
           });
@@ -167,27 +169,23 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (this.activeQuantity.name === ColumnNames.width) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffWidth({
+        if (this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+          this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedLength,
           });
-        } else if (this.activeQuantity.name === ColumnNames.height) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffHeight({
-            quantityTakeoffId: this.activeQuantityTakeoffId,
-            value: qty.countedLength,
-          });
-        }
+        } 
       });
   }
 
-  private setTakeoffTool(itemDescription: string) {
+  private setTakeoffTool() {
     this.activeQuantityChanged = false;
-
     const takeoffTool = this.getTakeoffToolFromQuantityAnnotationType(this.activeQuantity.annotationType);
-    takeoffTool.tool.itemDescription = itemDescription;
 
-    this.canvasManager.setTakeoffTool(takeoffTool, this.activeQuantityTakeoffId);
+    if (takeoffTool) {
+      this.canvasManager.setTakeoffTool(takeoffTool, this.activeQuantityTakeoffId);
+    }
+   
   }
 
   private getTakeoffToolFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
@@ -247,16 +245,17 @@ export class TakeoffContainerComponent implements OnInit {
 
   updateTakeoffWithAreaAnnotation(annotationGroup: LegacyAnnotationGroup) {
     if (this.activeQuantity.annotationType === 'area') {
-      if (this.activeQuantity.name === ColumnNames.perimeter) {
-        this.quantityTakeoffFacade.updateQuantityTakeoffPerimeter({
-          quantityTakeoffId: this.activeQuantityTakeoffId,
-          value: annotationGroup.annotations[0].length,
-          annotationId: annotationGroup.id,
-        });
-      } else if (this.activeQuantity.name === ColumnNames.elementSurfaceArea) {
-        this.quantityTakeoffFacade.updateQuantityTakeoffElementSurfaceArea({
+      if (this.quantitiesAnnotationTypeMapping.areaTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
           quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].area,
+          annotationId: annotationGroup.id,
+        });
+      }
+      else if (this.quantitiesAnnotationTypeMapping.perimeterTypesQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
+          quantityTakeoffId: this.activeQuantityTakeoffId,
+          value: annotationGroup.annotations[0].length,
           annotationId: annotationGroup.id,
         });
       }

@@ -15,6 +15,7 @@
   "deleteButton": "Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
+  "allText": "All",
   "currentUser": {
     "signOut": "Sign Out"
   },
@@ -107,7 +108,6 @@
       "count": "Count",
       "length": "Length",
       "autoCount": "Auto Count",
-      "automateTakeoff": "Automate Takeoff",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",

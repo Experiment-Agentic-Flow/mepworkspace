@@ -411,3 +411,6 @@ LocalEnv.json
 #Stopped ignoring AppExecutionEnv.json so azure file changes will be picked up, however, note that this will not impact non azure tests
 #AppExecutionEnv.json
 appsettings.localhost.json
+
+# This is a Rider file
+automation/.idea/.idea.mepworkspace-e2e/.idea/workspace.xml

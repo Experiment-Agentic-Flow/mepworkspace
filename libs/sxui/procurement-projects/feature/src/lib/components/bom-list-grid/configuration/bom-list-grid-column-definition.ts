@@ -10,7 +10,7 @@ export class BomListGridColumnDefinition {
 
   bomName = createColumnOptions({
     allowResizing: false,
-    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.bomName'),
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.name'),
     dataField: 'name',
     sortOrder: 'asc',
     minWidth: 100,
@@ -23,7 +23,7 @@ export class BomListGridColumnDefinition {
 
   bomDescription = createColumnOptions({
     allowResizing: false,
-    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.bomDescription'),
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.description'),
     dataField: 'description',
     cssClass: 'read-only-cell',
     minWidth: 200,

@@ -181,7 +181,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
     const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     service.viewSettingsGroupKey = viewSettingsGroupKey;
-    const view = {id: '1', name: 'new view', gridConfig: []};
+    const view = { id: '1', name: 'new view', gridConfig: [] };
 
     service.saveMepGridView(view);
 
@@ -193,14 +193,14 @@ describe('QuantityTakeoffFeatureStateService', () => {
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     service.viewSettingsGroupKey = viewSettingsGroupKey;
 
-    service.updateMepGridView('1','', '');
+    service.updateMepGridView('1', '', '');
 
     expect(mepGridViewsFacadeStub.updateMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, '1', '', '');
   });
 
   it('should set Selected View', () => {
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    const view = {id: '1', name: 'new view', gridConfig: []};
+    const view = { id: '1', name: 'new view', gridConfig: [] };
 
     service.setSelectedView(view);
 
@@ -223,5 +223,13 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.setIsGridUpdated(true);
 
     expect(mepGridViewsFacadeStub.setIsGridUpdated).toHaveBeenCalledWith(true);
+  });
+
+  it('should get All Document Names', () => {
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+
+    const result = service.getAllDocumentNames();
+
+    expect(result).toEqual([]);
   });
 });
