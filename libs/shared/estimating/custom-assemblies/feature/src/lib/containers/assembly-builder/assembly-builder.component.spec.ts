@@ -178,7 +178,6 @@ describe('AssemblyBuilderComponent', () => {
       component.viewerParent = {
         nativeElement: {
           appendChild(obj) {},
-          contains: () => false,
         } as any,
       } as any;
 
@@ -189,25 +188,6 @@ describe('AssemblyBuilderComponent', () => {
       component.add3dViewer();
 
       expect(viewerParentSpy).toHaveBeenCalled();
-    });
-
-    it('should not call appendChild', () => {
-      initComponent();
-
-      component.viewerParent = {
-        nativeElement: {
-          appendChild(obj) {},
-          contains: () => true,
-        } as any,
-      } as any;
-
-      component.viewer = new Web3DViewer();
-
-      let viewerParentSpy = spyOn(component.viewerParent.nativeElement, 'appendChild');
-
-      component.add3dViewer();
-
-      expect(viewerParentSpy).toHaveBeenCalledTimes(0);
     });
   });
 

@@ -62,7 +62,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   assemblyName: string;
   assemblyItems: AssemblyItem[];
   isSpinnerVisible$: Observable<boolean>;
-  access3DViewer: boolean = true;
+  access3DViewer: boolean = false;
   private hasUnsavedChanges = false;
   leaveDialog: {
     afterClosed$: Observable<boolean>;
@@ -168,14 +168,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
   add3dViewer() {
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
-      if(!this.viewerParent.nativeElement.contains(this.viewer)){
-        this.viewerParent.nativeElement.appendChild(this.viewer);
+      this.viewerParent.nativeElement.appendChild(this.viewer);
 
-        //temporary fix - the viewer needs to be appended before the grid can be fit to the view
-        setTimeout(() => {
-          this.assetManager.fitGridToView();
-        }, 1);
-      }
+      //temporary fix - the viewer needs to be appended before the grid can be fit to the view
+      setTimeout(() => {
+        this.assetManager.fitGridToView();
+      }, 1);
     }
   }
 
