@@ -77,7 +77,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isGridLoaded: boolean;
   currentGridStateInfo: any;
   groupKeys: string[];
-  originValues: OriginTypeTranslated[] = [];
+  originLookup = {
+    dataSource: (options) => {
+      return {
+        store: this.gridConfig.getOriginValues(),
+        filter: options.data ? ['Origin', '=', options.data.origin] : null,
+      };
+    },
+    valueExpr: 'key',
+    displayExpr: 'translation',
+  };
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -98,7 +107,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
-    this.originValues = this.gridConfig.getOriginValues();
   }
 
   ngOnInit(): void {
@@ -141,6 +149,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.setUpColumnsByRowsItemType();
         // rowselector column needs to be fixed in order to show up as a first column
         this.mepGrid.dxGrid?.instance.columnOption('rowSelector', 'fixed', true);
+        this.mepGrid.dxGrid?.instance.columnOption(
+          this.takeoffItemGridColumnDefinition.origin.dataField,
+          'lookup',
+          this.originLookup
+        );
         //on grid setup, all collumns are not available so do this after populating columns
         this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
 
@@ -345,16 +358,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
 
-    this.gridOptions.columns.find((col) => col.dataField === this.takeoffItemGridColumnDefinition.origin.dataField).lookup = {
-      dataSource: (options) => {
-        return {
-          store: this.originValues,
-          filter: options.data ? ['Origin', '=', options.data.Origin] : null,
-        };
-      },
-      valueExpr: 'key',
-      displayExpr: 'translation',
-    };
     this.setUpToolbarOptions();
   }
 
