@@ -30,7 +30,7 @@ export class QuantityTakeoffItemDetailsFacade {
     this.store.dispatch(quantityTakeoffItemDetailsAction.clearItemDetails());
   }
 
-  referenceIdUpdate(referenceId: string, instanceId: string) {
-    this.store.dispatch(quantityTakeoffItemDetailsAction.quantityTakeoffItemFileIdsUpdate({ referenceId, instanceId }));
+  updateReferenceId(referenceId: string, instanceId: string) {
+    this.store.dispatch(quantityTakeoffItemDetailsAction.updateQuantityTakeoffItemFileIds({ referenceId, instanceId }));
   }
 }

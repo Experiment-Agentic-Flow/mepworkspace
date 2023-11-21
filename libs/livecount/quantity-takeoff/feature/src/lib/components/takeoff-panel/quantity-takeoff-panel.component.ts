@@ -79,7 +79,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
           this.addTakeoffInProgress = true;
           this.stateService.saveAnnotationGroups(saveObjects);
-          this.quantityTakeoffItemDetailsFacade.referenceIdUpdate(
+          this.quantityTakeoffItemDetailsFacade.updateReferenceId(
             this.selectedDrawing.connectFileId,
             this.selectedDrawing.id
           );

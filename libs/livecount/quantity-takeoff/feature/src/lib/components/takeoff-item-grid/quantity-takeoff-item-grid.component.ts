@@ -77,6 +77,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   currentGridStateInfo: any;
   groupKeys: string[];
   quantityTakeoffItemDetailColumns: string[];
+  rowSelector: string = 'rowSelector';
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -100,7 +101,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.takeoffItemGridColumnDefinition.itemDescription.name,
       this.takeoffItemGridColumnDefinition.itemType.name,
       this.takeoffItemGridColumnDefinition.documentName.name,
-      'rowSelector',
+      this.rowSelector,
     ];
   }
 
@@ -143,7 +144,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
         this.setUpColumnsByRowsItemType();
         // rowselector column needs to be fixed in order to show up as a first column
-        this.mepGrid.dxGrid?.instance.columnOption('rowSelector', 'fixed', true);
+        this.mepGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
         //on grid setup, all collumns are not available so do this after populating columns
         this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
 
