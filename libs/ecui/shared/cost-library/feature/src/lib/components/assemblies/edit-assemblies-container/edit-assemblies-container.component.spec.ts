@@ -162,7 +162,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.disableRightPanel();
     expect(component.showEditVariablePanel).toBeFalsy();
     expect(component.showEditMemberPanel).toBeFalsy();
-    expect(component.noAssembliesSelected).toBeTruthy();
+    expect(component.noAssemblyMembersSelected).toBeTruthy();
     expect(component.selectedVariableRow).toBeUndefined();
     expect(component.selectedMemberRow).toBeUndefined();
   });
@@ -244,13 +244,13 @@ describe(EditAssembliesContainerComponent.name, () => {
   it('On Row click', () => {
     component.onMemberRowClick({ row: new AssemblyMember()});
     expect(component.showEditMemberPanel).toBeTruthy();
-    expect(component.noAssembliesSelected).toBeFalsy();
+    expect(component.noAssemblyMembersSelected).toBeFalsy();
     expect(component.showEditVariablePanel).toBeFalsy();
     expect(component.isVariableAddDisabled).toBeFalsy();
 
     component.onVariableRowClick({row: new Variable()});
     expect(component.showEditMemberPanel).toBeFalsy();
-    expect(component.noAssembliesSelected).toBeFalsy();
+    expect(component.noAssemblyMembersSelected).toBeFalsy();
     expect(component.showEditVariablePanel).toBeTruthy();
 
     const variable = new Variable();
