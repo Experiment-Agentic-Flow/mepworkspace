@@ -1,19 +1,30 @@
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
-import { RelationshipResponse, Relationship, DistributorResponse, ContactResponse, ContractorResponse, ContactResponseItem, BatchResponse } from "@hcworkspace/sxui/manage-contractors/model";
-import { AddressResponse } from "libs/sxui/manage-contractors/model/src/lib/models/address-response.model";
-import { ContractorSummary } from "libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model";
-import { DistributorSummary } from "libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model";
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  BatchResponse,
+  ContactResponse,
+  ContactResponseItem,
+  ContractorResponse,
+  DistributorResponse,
+  Relationship,
+  RelationshipResponse,
+  RelationshipStatusEnum,
+  UpdateRelationshipDetailsRequest
+} from '@hcworkspace/sxui/manage-contractors/model';
+import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
+import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
+import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import { RelationshipManagerService } from '../services/relationship-manager.service';
 import { MockService } from 'ng-mocks';
-import { EMPTY, ReplaySubject, of, throwError } from "rxjs";
-import { ContractorService } from "../services/contractor.service";
-import { DistributorService } from "../services/distributor.service";
-import { TestBed } from "@angular/core/testing";
-import { ManageContractorsEffects } from "./manage-contractors.effects";
-import * as ManageContractorsActions  from "./manage-contractors.actions";
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { ContractorService } from '../services/contractor.service';
+import { DistributorService } from '../services/distributor.service';
+import { TestBed } from '@angular/core/testing';
+import { ManageContractorsEffects } from './manage-contractors.effects';
+import * as ManageContractorsActions from './manage-contractors.actions';
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 
-describe('ManageContractorsEffects',() =>{
+describe('ManageContractorsEffects', () => {
 
 
   let actions$: ReplaySubject<any>;
@@ -24,42 +35,49 @@ describe('ManageContractorsEffects',() =>{
   let mockRelationships: Paginated<Relationship>;
   let mockDistributors: Paginated<DistributorResponse>;
   let mockDistributorResponse: DistributorResponse;
-  let mockAddressResponse : AddressResponse;
+  let mockAddressResponse: AddressResponse;
   let mockContactResponse: ContactResponse;
   let mockContractorResponse: ContractorResponse;
   let mockContactResponseItem: ContactResponseItem;
-  let mockContractorDetails : BatchResponse<ContactResponseItem>;
+  let mockContractorDetails: BatchResponse<ContactResponseItem>;
 
-  beforeEach(()=>{
+  const testRelationshipId = 'test1';
+  const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
+    op: '/add',
+    path: '/status',
+    value: RelationshipStatusEnum.Approved
+  };
+
+  beforeEach(() => {
 
     mockDistributorSummary = {
-      id: "1",
-      name: "distributorTestName",
-      url: "distributorTestUrl"
+      id: '1',
+      name: 'distributorTestName',
+      url: 'distributorTestUrl'
     } as DistributorSummary;
     mockContractorSummary = {
-      id: "2",
-      name: "contractorTestName",
-      url: "contractorTestUrl"
+      id: '2',
+      name: 'contractorTestName',
+      url: 'contractorTestUrl'
     } as ContractorSummary;
 
     mockRelationshipResponse = {
-      id: "3",
+      id: '3',
       distributor: mockDistributorSummary,
       contractor: mockContractorSummary,
-      status: "pending",
-      statusUtc: "2020-10-10",
+      status: 'pending',
+      statusUtc: '2020-10-10',
       details: []
     } as RelationshipResponse;
 
     mockRelationship = {
       relationship: mockRelationshipResponse,
       pricingEnabled: true,
-      orderingEnabled : false,
-      accountNumber : 12314,
-      priceColumn: "100",
-      contractorPointOfContact: "12"
-    }as Relationship;
+      orderingEnabled: false,
+      accountNumber: 12314,
+      priceColumn: '100',
+      contractorPointOfContact: '12'
+    } as Relationship;
 
     mockRelationships = {
       items: [mockRelationship],
@@ -68,7 +86,7 @@ describe('ManageContractorsEffects',() =>{
       totalItems: 1,
       pageNumber: 1,
       pageSize: 100
-    }as Paginated<Relationship>;
+    } as Paginated<Relationship>;
 
     mockAddressResponse = {
       address1: 'address-1-test',
@@ -77,16 +95,16 @@ describe('ManageContractorsEffects',() =>{
       country: 'country-test',
       stateProvince: 'state-test',
       postalCode: 'postal-code-test'
-    }as AddressResponse;
+    } as AddressResponse;
 
     mockDistributorResponse = {
-      id: "4",
-      name: "distributorTestName",
-      branchName: "distributorBranchName",
-      phone: "834848309",
+      id: '4',
+      name: 'distributorTestName',
+      branchName: 'distributorBranchName',
+      phone: '834848309',
       address: mockAddressResponse
 
-    }as DistributorResponse;
+    } as DistributorResponse;
 
     mockDistributors = {
       items: [mockDistributorResponse],
@@ -95,33 +113,33 @@ describe('ManageContractorsEffects',() =>{
       totalItems: 1,
       pageNumber: 1,
       pageSize: 100
-    }as Paginated<DistributorResponse>;
+    } as Paginated<DistributorResponse>;
 
     mockContractorResponse = {
-      id: "10",
-      name: "contractorTestName",
-      phone: "2134232-322",
+      id: '10',
+      name: 'contractorTestName',
+      phone: '2134232-322',
       address: mockAddressResponse
-    }as ContractorResponse;
+    } as ContractorResponse;
 
     mockContactResponse = {
-      userId: "10",
-      name: "testUser",
+      userId: '10',
+      name: 'testUser',
       contractor: mockContractorResponse,
-      email : "something@gmail.com"
+      email: 'something@gmail.com'
     } as ContactResponse;
 
     mockContactResponseItem = {
-      identifier: "10",
+      identifier: '10',
       item: mockContactResponse
-    }as ContactResponseItem;
+    } as ContactResponseItem;
 
     mockContractorDetails = {
       requestCount: 1,
       missingCount: 0,
-      itemCount : 1,
+      itemCount: 1,
       items: [mockContactResponseItem]
-    }as BatchResponse<ContactResponseItem>;
+    } as BatchResponse<ContactResponseItem>;
 
     const relatinhipManagerServiceStub = MockService(RelationshipManagerService, {
       getRelationships: () => EMPTY
@@ -143,123 +161,169 @@ describe('ManageContractorsEffects',() =>{
         { provide: DistributorService, useFactory: () => distributorServiceStub },
         { provide: ContractorService, useFactory: () => contractorServiceStub },
 
-        provideMockActions(() => actions$),
-      ],
+        provideMockActions(() => actions$)
+      ]
     });
   });
 
 
-  describe('getAllRelationships$', () =>{
-    it('should return all relationships with success', ()=>{
-      const request = {pageNumber: 1, pageSize: 100, distributorIds: []}
+  describe('getAllRelationships$', () => {
+    it('should return all relationships with success', () => {
+      const request = { pageNumber: 1, pageSize: 100, distributorIds: [] };
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
       spyOn(relationshipManagerService, 'getRelationships').and.returnValue(of(mockRelationships));
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
-      effects.getAllRelationships$.subscribe((result)=>emits.push(result));
+      effects.getAllRelationships$.subscribe((result) => emits.push(result));
 
       actions$.next(
         ManageContractorsActions.loadAllRelationships(
-          request,
+          request
         )
       );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadAllRelationshipsSuccess({ relationships:  mockRelationships}));
+      expect(emits[0]).toEqual(ManageContractorsActions.loadAllRelationshipsSuccess({ relationships: mockRelationships }));
       expect(relationshipManagerService.getRelationships).toHaveBeenCalledWith(request.pageNumber, request.pageSize, request.distributorIds);
     });
 
-    it('should return a load relationships failure', ()=>{
-      const request = {pageNumber: 1, pageSize: 100, distributorIds: []}
+    it('should return a load relationships failure', () => {
+      const request = { pageNumber: 1, pageSize: 100, distributorIds: [] };
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
       spyOn(relationshipManagerService, 'getRelationships').and.returnValue(throwError('error'));
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
-      effects.getAllRelationships$.subscribe((result)=>emits.push(result));
+      effects.getAllRelationships$.subscribe((result) => emits.push(result));
 
       actions$.next(
         ManageContractorsActions.loadAllRelationships(
-          request,
+          request
         )
       );
       expect(emits[0]).toEqual(ManageContractorsActions.loadAllRelationshipsFailure());
 
-    })
+    });
   });
 
-  describe('getDistributorBranches$', () =>{
-    it('should return all distributor branches with success', ()=>{
-      const request = {pageNumber: 1, pageSize: 100}
+  describe('getDistributorBranches$', () => {
+    it('should return all distributor branches with success', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
       const distributorService = TestBed.inject(DistributorService);
       spyOn(distributorService, 'getBranches').and.returnValue(of(mockDistributors));
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
-      effects.getDistributorBranches$.subscribe((result)=>emits.push(result));
+      effects.getDistributorBranches$.subscribe((result) => emits.push(result));
 
       actions$.next(
         ManageContractorsActions.loadDistributorBranches(
-          request,
+          request
         )
       );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches:  mockDistributors}));
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches: mockDistributors }));
       expect(distributorService.getBranches).toHaveBeenCalledWith(request.pageNumber, request.pageSize);
     });
 
-    it('should get distributor branches, but fails', ()=>{
-      const request = {pageNumber: 1, pageSize: 100}
+    it('should get distributor branches, but fails', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
       const distributorService = TestBed.inject(DistributorService);
       spyOn(distributorService, 'getBranches').and.returnValue(throwError('error'));
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
-      effects.getDistributorBranches$.subscribe((result)=>emits.push(result));
+      effects.getDistributorBranches$.subscribe((result) => emits.push(result));
 
       actions$.next(
         ManageContractorsActions.loadDistributorBranches(
-          request,
+          request
         )
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorBranchesFailure());
-    })
+    });
   });
 
-  describe('getContractorDetails$', () =>{
-    it('should return contractors details with success', ()=>{
-      const request = {contractorIds: []}
+  describe('getContractorDetails$', () => {
+    it('should return contractors details with success', () => {
+      const request = { contractorIds: [] };
       const contractorService = TestBed.inject(ContractorService);
       spyOn(contractorService, 'getContractorDetails').and.returnValue(of(mockContractorDetails));
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
-      effects.getContractorDetails$.subscribe((result)=>emits.push(result));
+      effects.getContractorDetails$.subscribe((result) => emits.push(result));
 
       actions$.next(
         ManageContractorsActions.loadContractorDetails(
-          request,
+          request
         )
       );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails:  mockContractorDetails}));
+      expect(emits[0]).toEqual(ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails: mockContractorDetails }));
       expect(contractorService.getContractorDetails).toHaveBeenCalledWith(request.contractorIds);
     });
 
-    it('should return contractors details, but fails', ()=>{
-      const request = {contractorIds: []}
+    it('should return contractors details, but fails', () => {
+      const request = { contractorIds: [] };
       const contractorService = TestBed.inject(ContractorService);
       spyOn(contractorService, 'getContractorDetails').and.returnValue(throwError('error'));
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
-      effects.getContractorDetails$.subscribe((result)=>emits.push(result));
+      effects.getContractorDetails$.subscribe((result) => emits.push(result));
 
       actions$.next(
         ManageContractorsActions.loadContractorDetails(
-          request,
+          request
         )
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadContractorDetailsFailure());
     });
-  })
+  });
 
-})
+  describe('updateRelationShipDetails$', () => {
+    const request = { relationshipId: testRelationshipId, operations: [mockUpdateRelationshipOperation] };
+
+    it('should edit relationship details with  success', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      spyOn(relationshipManagerService, 'updateRelationShip').and.returnValue(of(response));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.updateRelationShipDetails$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.updatedRelationshipDetails(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.updatedRelationshipDetailsSuccess());
+      expect(relationshipManagerService.updateRelationShip).toHaveBeenCalledWith(request.relationshipId, request.operations);
+    });
+
+    it('should return a load relationships failure', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+
+      spyOn(relationshipManagerService, 'updateRelationShip').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.updateRelationShipDetails$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.updatedRelationshipDetails(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.updatedRelationshipDetailsFailure());
+      expect(relationshipManagerService.updateRelationShip).toHaveBeenCalledWith(request.relationshipId, request.operations);
+    });
+  });
+});
 
 
