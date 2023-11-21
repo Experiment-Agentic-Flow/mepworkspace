@@ -429,6 +429,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     //set up the grid's visible columns based on the data
     //after grid initialization, update directly on grid on item type change or on new item addition
     let gridItems = this.takeoffItems?.items();
+    console.log('gridItems', gridItems);
+
+    // Don't update the current columns if the item type is not a parent group or is ungrouped because the item key will be null at that point.
+    if (this.isGroupingApplied && !!gridItems.find(item => item.key === null)) {
+      console.log('DONT UPDATE EXISTING COLUMNS');
+      return;
+    }
     let uniqueItemTypes = this.getUniqueItemTypes(gridItems);
     let columnsToShow = this.loadColumnsByRowsItemType(uniqueItemTypes);
     if (this.mepGrid?.dxGrid) {
@@ -466,6 +473,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (gridItems) {
       if (this.isGroupingApplied) {
         //get ItemType based on the Key and filter for desired ItemType and map ID value
+
+        // CAN WE REFACTOR THIS TO OBTAIN UNIQUE ITEM TYPES WITH GRID ITEMS?
         let itemTypes = [...new Set(gridItems.map((row) => this.itemTypes[row.key]))];
         uniqueItemTypes = itemTypes?.map((itemType) => itemType.id);
       } else {
