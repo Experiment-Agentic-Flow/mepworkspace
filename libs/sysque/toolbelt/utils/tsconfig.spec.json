@@ -5,7 +5,6 @@
     "module": "commonjs",
     "target": "es2016",
     "types": ["jest", "node"],
-    "emitDecoratorMetadata": true
   },
   "files": ["src/test-setup.ts"],
   "include": ["**\\*.ts"]
