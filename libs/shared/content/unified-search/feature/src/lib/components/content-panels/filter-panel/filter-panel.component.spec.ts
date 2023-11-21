@@ -56,7 +56,7 @@ describe('FilterPanelComponent', () => {
 
   it('should load the filter panel component for the currently selected provider', () => {
     const searchProviderService = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-    searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
+    searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(filterComponentMock));
@@ -100,7 +100,10 @@ describe('FilterPanelComponent', () => {
   describe('Filter Panel Component Inputs', () => {
     it('should set the filters datasource', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: {},
+      });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
@@ -119,7 +122,10 @@ describe('FilterPanelComponent', () => {
 
     it('should set the currently selected filter ids', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: {},
+      });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
@@ -134,6 +140,50 @@ describe('FilterPanelComponent', () => {
 
       // Assert
       expect(filterComponentMock.selectedFilterIds).toEqual(<any>['1']);
+    });
+
+    it('should search items on each catagory', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { categorySearchLevel: 'all' },
+      });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(filterComponentMock);
+
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.filterCategories$ = of(<any>[{ id: '1' }]);
+      searchFilterFacade.selectedFilterCategories$ = of(<any>[{ id: '1' }]);
+
+      // Act
+      const fixture = TestBed.createComponent(FilterPanelComponent);
+      fixture.detectChanges();
+
+      // Assert
+      expect(filterComponentMock.categorySearchLevel).toEqual('all');
+    });
+
+    it('should search items on leaf catagory', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { categorySearchLevel: 'leaf' },
+      });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(filterComponentMock);
+
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.filterCategories$ = of(<any>[{ id: '1' }]);
+      searchFilterFacade.selectedFilterCategories$ = of(<any>[{ id: '1' }]);
+
+      // Act
+      const fixture = TestBed.createComponent(FilterPanelComponent);
+      fixture.detectChanges();
+
+      // Assert
+      expect(filterComponentMock.categorySearchLevel).toEqual('leaf');
     });
 
     it('should stop subscriptions after the panel is destroyed', () => {

@@ -1616,7 +1616,7 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(component.isFormSubmitted).toBe(true);
-        expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId);
+        expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel);
       });
     });
 

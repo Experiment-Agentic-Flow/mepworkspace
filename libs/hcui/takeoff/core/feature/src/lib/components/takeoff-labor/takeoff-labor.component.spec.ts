@@ -187,6 +187,14 @@ describe('TakeoffLaborComponent', () => {
         })
       );
     });
+
+    it('onEditorPreparing event handler should be set', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.onEditorPreparing).toBeDefined();
+    });
   });
 
   describe('ngOnDestroy', () => {
@@ -342,6 +350,45 @@ describe('TakeoffLaborComponent', () => {
       component.ngOnDestroy();
 
       expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('onEditorPreparing', () => {
+    it('should set the onFocusOut event handler when the editor parentType is a dataRow', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const event = {
+        parentType: 'dataRow',
+        editorOptions: { onFocusOut: undefined },
+      };
+
+      component.onEditorPreparing(event);
+      expect(event.editorOptions.onFocusOut).toBeDefined();
+    });
+
+    [true, false].forEach((testValue) => {
+      it(`should${testValue ? ' ' : ' not '}call saveEditData when component hasEditData`, () => {
+        const fixture = TestBed.createComponent(TakeoffLaborComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        const event = {
+          parentType: 'dataRow',
+          editorOptions: { onFocusOut: jasmine.createSpy('onFocusOut').and.callThrough() },
+          component: {
+            hasEditData: () => {
+              return testValue;
+            },
+            saveEditData: jasmine.createSpy('saveEditData'),
+          },
+        };
+
+        component.onEditorPreparing(event);
+        event.editorOptions.onFocusOut({});
+        testValue
+          ? expect(event.component.saveEditData).toHaveBeenCalled()
+          : expect(event.component.saveEditData).not.toHaveBeenCalled();
+      });
     });
   });
 });
