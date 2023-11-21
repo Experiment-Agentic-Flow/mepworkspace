@@ -4,6 +4,7 @@ import {
   DRAFT,
   EstimateWithCustomerId,
   LaborUnits,
+  EstimateInfo,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -51,6 +52,14 @@ describe('Estimates Selectors', () => {
       projectId: undefined,
     });
 
+    const createEstimatesInfo = (
+      id: string,
+      name: string,
+    ): EstimateInfo => ({
+      id,
+      name: name || `name-${id}`,
+    });
+
     storeState = {
       estimates: {
         loadedEstimates: [
@@ -86,6 +95,16 @@ describe('Estimates Selectors', () => {
             new Date()
           ),
         ],
+        allEstimatesInfo: [
+          createEstimatesInfo(
+          'PRODUCT-AAA',
+          'name',
+        ),
+        createEstimatesInfo(
+          'PRODUCT-BBB',
+          'name',
+        ),
+      ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true,
@@ -109,6 +128,14 @@ describe('Estimates Selectors', () => {
       const selId = getEstimatesId(results[1]);
 
       expect(results.length).toBe(3);
+      expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    it('getEstimatesInfo() should return the list of Estimates', () => {
+      const results = estimatesQuery.getEstimatesInfo(storeState);
+      const selId = getEstimatesId(results[1]);
+
+      expect(results.length).toBe(2);
       expect(selId).toBe('PRODUCT-BBB');
     });
 

@@ -48,7 +48,7 @@ describe('Estimates Reducer', () => {
       contentLanguage: 'en',
       isModelBased: isModelBased,
       projectId: undefined,
-    });   
+    });
   });
 
   describe('estimatesEffectsInit', () => {
@@ -71,6 +71,8 @@ describe('Estimates Reducer', () => {
           estimate
         ]
       };
+
+      delete oldState.allEstimatesInfo;
 
       const newState = reducer(oldState, action);
 
