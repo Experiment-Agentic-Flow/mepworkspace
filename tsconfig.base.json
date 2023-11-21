@@ -170,6 +170,8 @@
       "@hcworkspace/hcui/takeoff/core/util": ["libs/hcui/takeoff/core/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/custom-items/data-access": ["libs/hcui/takeoff/custom-items/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/custom-items/feature": ["libs/hcui/takeoff/custom-items/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/estimate-assemblies/data-access": ["libs/hcui/takeoff/estimate-assemblies/data-access/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/estimate-assemblies/feature": ["libs/hcui/takeoff/estimate-assemblies/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/favorites/feature": ["libs/hcui/takeoff/favorites/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/data-access": ["libs/hcui/takeoff/hvac/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/feature": ["libs/hcui/takeoff/hvac/feature/src/index.ts"],
