@@ -97,6 +97,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
         null,
         1200
       );
+      this.onEditPopUpClose();
     });
 
     this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
