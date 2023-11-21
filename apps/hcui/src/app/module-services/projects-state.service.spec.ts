@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { ProjectsFeatureStateService } from './projects-state.service';
 
 describe('ProjectsFeatureStateService', () => {
@@ -12,12 +12,15 @@ describe('ProjectsFeatureStateService', () => {
       sku: 'TEST_SKU',
       uuid: '111',
     }),
+    featureDuplicateEstimate$: EMPTY
   };
 
   const estimatesFacadeStub = <any>{
     estimatesForProjectStatus$: of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess),
     deleteAllEstimatesForProject() {},
     clearSelectedEstimate() {},
+    duplicateEstimateHubConnection() {},
+    disconnectDuplicateEstimateHub() {}
   };
 
   beforeEach(() => {
@@ -84,6 +87,41 @@ describe('ProjectsFeatureStateService', () => {
       const emits = [];
       subject.userId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual('111');
+    });
+  });
+
+  it('should call estimatesFacade.duplicateEstimateHubConnection', () => {
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
+    const duplicateEstimateHubConnectionSpy = spyOn(estimatesFacade, 'duplicateEstimateHubConnection');
+    const subject = TestBed.inject(ProjectsFeatureStateService);
+
+    const userId = '112';
+    subject.duplicateEstimateHubConnection(userId);
+
+    expect(duplicateEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  it('should call estimatesFacade.disconnectDuplicateEstimateHub', () => {
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
+    const disconnectDuplicateEstimateHubSpy = spyOn(estimatesFacade, 'disconnectDuplicateEstimateHub');
+    const subject = TestBed.inject(ProjectsFeatureStateService);
+
+    const userId = '112';
+    subject.disconnectDuplicateEstimateHub(userId);
+
+    expect(disconnectDuplicateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  [false, true, undefined].forEach((flagValue) => {
+    it('should set ', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDuplicateEstimate$ = of(flagValue);
+      const subject = TestBed.inject(ProjectsFeatureStateService);
+
+      const emits = [];
+      subject.featureDuplicateEstimate$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(flagValue);
     });
   });
 });
