@@ -27,6 +27,7 @@ import {
   DataInitializerService,
 } from '../../../../utils/src';
 import { from, of } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 @Injectable()
 export class ToolbeltEffects {
@@ -38,6 +39,7 @@ export class ToolbeltEffects {
     private curateSearchService: CurateSearchService,
     @Inject(forwardRef(() => BuildingDataApiService)) private buildingDataApiService: BuildingDataApiService
   ) {}
+    private store: Store
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -83,6 +85,17 @@ export class ToolbeltEffects {
     );
   });
 
+  CategoryListAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(getCategoryListAction),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeCategoryList(action.systemName)
+          .pipe(map((data) => data && getCategoryListActionSuccess({ categoryList: data })))
+      )
+    );
+  });
+
   SendClosePopupAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(sendClosePopupAction),
@@ -123,14 +136,7 @@ export class ToolbeltEffects {
       )
     );
   });
-  CategoryListAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(getCategoryListAction),
-      concatMap((action) =>
-        this.dataInitializerService
-          .InitializeCategoryList(action.systemName)
-          .pipe(map((data) => data && getCategoryListActionSuccess({ categoryList: data })))
-      )
-    );
-  });
+
 }
+
+

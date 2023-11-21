@@ -24,7 +24,9 @@
     "Source": "Trade Service",
     "TotalLabor": "5.000",
     "TotalPrice": "254.70",
-    "WorkBreakdown": "WBS"
+    "WorkBreakdown": "WBS",
+    "Supplier": "",
+    "QuoteRequest": ""
   },
   {
     // UKMech Luckins
@@ -202,7 +204,9 @@
     "Source": "Trade Service",
     "TotalPrice": "12.53",
     "Manufacturer": "Trimble Generic",
-    "WorkBreakdown": "WBS"
+    "WorkBreakdown": "WBS",
+    "Supplier": "",
+    "QuoteRequest": ""
   },
 
   // NA Elec count based Assembly with custom item
