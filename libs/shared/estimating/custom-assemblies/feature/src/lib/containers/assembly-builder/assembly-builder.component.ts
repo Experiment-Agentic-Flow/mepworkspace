@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   ASSEMBLIES_HIDDEN_ROOT_FOLDER,
@@ -50,7 +50,7 @@ import { featureScopeFactory } from '../../transloco.scope';
     }
   ]
 })
-export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
+export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
@@ -62,7 +62,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   assemblyName: string;
   assemblyItems: AssemblyItem[];
   isSpinnerVisible$: Observable<boolean>;
-  access3DViewer: boolean;
+  access3DViewer: boolean = true;
   private hasUnsavedChanges = false;
   leaveDialog: {
     afterClosed$: Observable<boolean>;
@@ -136,6 +136,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         this.assembliesFacade.updateAssemblyItems(assemblyItems);
       });
   }
+  
+  ngAfterViewInit(): void {
+    this.add3dViewer();
+  }
  
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     if (!this.hasUnsavedChanges) {
@@ -181,11 +185,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
-
-        if(this.access3DViewer) {
-          this.add3dViewer();
-        }
-
         this.assemblyItems = items;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
         this.assemblyName =

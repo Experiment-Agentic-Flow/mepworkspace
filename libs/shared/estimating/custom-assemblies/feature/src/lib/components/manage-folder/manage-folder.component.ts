@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
@@ -22,6 +22,8 @@ import { featureScopeFactory } from '../../transloco.scope';
     DxPopupModule,
     TranslocoModule,
     DxTooltipModule,
+    FormsModule,
+    ReactiveFormsModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
