@@ -1063,4 +1063,10 @@ describe('TakeoffItemGridComponent', () => {
     });
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
+
+  it('should have group panel on toolbar items', () => {
+    createComponent();
+
+    expect(component.gridOptions.toolbarOptions.items.find(x => x.name === 'groupPanel')).toBeDefined();
+  });
 });

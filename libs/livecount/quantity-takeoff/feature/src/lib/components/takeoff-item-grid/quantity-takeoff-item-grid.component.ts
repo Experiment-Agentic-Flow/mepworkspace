@@ -473,8 +473,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (gridItems) {
       if (this.isGroupingApplied) {
         //get ItemType based on the Key and filter for desired ItemType and map ID value
-
-        // CAN WE REFACTOR THIS TO OBTAIN UNIQUE ITEM TYPES WITH GRID ITEMS?
         let itemTypes = [...new Set(gridItems.map((row) => this.itemTypes[row.key]))];
         uniqueItemTypes = itemTypes?.map((itemType) => itemType.id);
       } else {
