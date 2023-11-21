@@ -10,7 +10,7 @@ import { MockService } from 'ng-mocks';
 describe('TakeoffItemGridConfig', () => {
   const stateServiceStub = MockService(StateService, {
     userId$: EMPTY,
-  })
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -28,6 +28,7 @@ describe('TakeoffItemGridConfig', () => {
     const dataFields = [
       'itemDescription',
       'itemType',
+      'documentName',
       'count',
       'length',
       'width',
@@ -68,13 +69,12 @@ describe('TakeoffItemGridConfig', () => {
     });
   });
 
-  it('should set grid state key with user id',()=>{
+  it('should set grid state key with user id', () => {
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.userId$ = of('1');
 
     const config = TestBed.inject(TakeoffItemGridConfig);
     expect(config.options).toBeDefined();
-    expect(config.options.stateStoring.storageKey).toEqual("takeoff-manager-grid-user-state-1")
-
+    expect(config.options.stateStoring.storageKey).toEqual('takeoff-manager-grid-user-state-1');
   });
 });
