@@ -62,8 +62,8 @@ describe('ElectricalToolbelComponent', () => {
 
   it('should emit ShiftAction', () => {
     const shiftAction: ShiftAction = { toLeftEnd: false, toLeft: true, toRight: false, toRightEnd: false };
-
     component.emitShiftValue(shiftAction);
+    
     expect(component.shiftAction).toBe(shiftAction);
   });
 
