@@ -99,10 +99,23 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
     this.gridOptions.onRowValidating = this.onRowValidating.bind(this);
     this.gridOptions.onKeyDown = this.onKeyDown.bind(this);
+    if (this.gridOptions.editing?.mode === 'cell') {
+      this.gridOptions.onEditorPreparing = this.onEditorPreparing.bind(this);
+    }
   }
 
   onEditingStart = (e) => {
     this.cellEditDataField = e.column.dataField;
+  };
+
+  onEditorPreparing = (evt) => {
+    if (evt.parentType === 'dataRow') {
+      evt.editorOptions.onFocusOut = function (e: any) {
+        if (evt.component.hasEditData()) {
+          evt.component.saveEditData();
+        }
+      };
+    }
   };
 
   onRowUpdating(e: any) {

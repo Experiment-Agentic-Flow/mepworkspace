@@ -1,17 +1,20 @@
-import { Component, Input, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityAnnotationType, QuantityTakeoffItemType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { DxNumberBoxComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ColumnNames } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
+import { FormlyFieldConfig} from '@ngx-formly/core';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
+import { TranslocoService } from '@ngneat/transloco';
+import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
+import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
 
 @Component({
   selector: 'mep-add-takeoff-item-quantities',
@@ -19,7 +22,6 @@ import { ColumnNames } from '../takeoff-item-grid/configuration/takeoff-item-gri
   styleUrls: ['./add-takeoff-item-quantities.component.scss'],
 })
 export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
-  @ViewChildren(DxNumberBoxComponent) dxNumberBoxComponents: QueryList<DxNumberBoxComponent>;
 
   @Input() takeoffItemForm: FormGroup;
   @Input() isOpen: boolean;
@@ -27,13 +29,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
 
   isWindowItemType: boolean;
   takeoffQuantitiesExpanded = true;
-  readonly takeoffQuantitiesForm = this.formBuilder.group({
-    count: new FormControl<number>(null),
-    width: new FormControl<number>(null),
-    height: new FormControl<number>(null),
-    perimeter: new FormControl<number>(null),
-    elementSurfaceArea: new FormControl<number>(null),
-  });
+  readonly takeoffQuantitiesForm = new FormGroup({});
   private withoutEmit = { emitEvent: false };
   readonly formControlName = 'takeoffItemQuantities';
   minCountValue = 0;
@@ -41,101 +37,55 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   currentQuantityTakeoffId: string = null;
   hasAnnotation = false;
   private unsubscribe$ = new Subject<void>();
+  fields: FormlyFieldConfig[] = [];
+  addQuantitiesFormModel: any = {};
 
   constructor(
     private canvasManager: CanvasManager,
-    private formBuilder: FormBuilder,
     private itemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
+    private quantitiesAnnotationTypeMapping: QuantitiesAnnotationTypeMapping
   ) { }
 
   ngOnInit(): void {
     this.takeoffItemForm.addControl(this.formControlName, this.takeoffQuantitiesForm, this.withoutEmit);
 
-    this.itemQuantitiesFacade.updateQuantityTakeoffCount$
+    this.itemQuantitiesFacade.updateTakeoffQuantity$
       .pipe(
-        filter(() => this.takeoffQuantitiesForm.controls.count.enabled),
-        map((count) => (count.quantity.value >= this.minCountValue ? count.quantity : undefined)),
+        map((quantityInfo) => (quantityInfo.quantity.value >= this.minCountValue ? quantityInfo : undefined)),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((count) => {
-        this.hasAnnotation = true;
-        this.currentQuantityTakeoffId = count.quantityTakeoffId;
-        this.takeoffQuantitiesForm.controls.count.setValue(count.value);
-        this.onQuantityValueChange(count, ColumnNames.count);
-      });
-
-    this.itemQuantitiesFacade.updateQuantityTakeoffWidth$
-      .pipe(
-        filter(() => this.takeoffQuantitiesForm.controls.width.enabled),
-        map((width) => (width.quantity.value >= this.minCountValue ? width.quantity : undefined)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((width) => {
-        this.hasAnnotation = true;
-        this.currentQuantityTakeoffId = width.quantityTakeoffId;
-        this.takeoffQuantitiesForm.controls.width.setValue(width.value);
-        this.onQuantityValueChange(width, ColumnNames.width);
-
-      });
-
-    this.itemQuantitiesFacade.updateQuantityTakeoffHeight$
-      .pipe(
-        filter(() => this.takeoffQuantitiesForm.controls.height.enabled),
-        map((height) => (height.quantity.value >= this.minCountValue ? height.quantity : undefined)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((height) => {
-        this.hasAnnotation = true;
-        this.currentQuantityTakeoffId = height.quantityTakeoffId;
-        this.takeoffQuantitiesForm.controls.height.setValue(height.value);
-        this.onQuantityValueChange(height, ColumnNames.height);
-      });
-
-    this.itemQuantitiesFacade.updateQuantityTakeoffPerimeter$
-      .pipe(
-        filter((perimeter) => perimeter && this.takeoffQuantitiesForm.controls.perimeter.enabled),
-        map((perimeter) => (perimeter.quantity.value >= this.minCountValue ? perimeter.quantity : undefined)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((perimeter) => {
-        this.hasAnnotation = true;
-        this.currentQuantityTakeoffId = perimeter.quantityTakeoffId;
-        this.takeoffQuantitiesForm.controls.perimeter.setValue(perimeter.value);
-        this.onQuantityValueChange(perimeter, ColumnNames.perimeter);
-      });
-
-    this.itemQuantitiesFacade.updateQuantityTakeoffElementSurfaceArea$
-      .pipe(
-        filter(
-          (elementSurfaceArea) => elementSurfaceArea && this.takeoffQuantitiesForm.controls.elementSurfaceArea.enabled
-        ),
-        map((elementSurfaceArea) => (elementSurfaceArea.quantity.value >= this.minCountValue ? elementSurfaceArea.quantity : undefined)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((elementSurfaceArea) => {
-        this.hasAnnotation = true;
-
-        this.currentQuantityTakeoffId = elementSurfaceArea.quantityTakeoffId;
-        this.takeoffQuantitiesForm.controls.elementSurfaceArea.setValue(elementSurfaceArea.value);
-        this.onQuantityValueChange(elementSurfaceArea, ColumnNames.elementSurfaceArea);
+      .subscribe((quantityInfo) => {
+        if (this.takeoffQuantitiesForm.controls[quantityInfo.quantityName].enabled) {
+          this.hasAnnotation = true;
+          this.currentQuantityTakeoffId = quantityInfo.quantity.quantityTakeoffId;
+          this.takeoffQuantitiesForm.controls[quantityInfo.quantityName].setValue(quantityInfo.quantity.value);
+          this.onQuantityValueChange(quantityInfo.quantity, quantityInfo.quantityName);
+        }
       });
 
     this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((itemType) => {
         if (itemType) {
-          this.isWindowItemType = QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window;
+          this.fields = [];
+          let applicableQuantities = this.itemTypesQuantitiesMapping[itemType];
+          this.setupItemTypeConfig(applicableQuantities);
           this.itemQuantitiesFacade.clearState();
           this.canvasManager.cancelRun(true);
         }
         this.takeoffQuantitiesForm.reset();
       });
 
-    this.itemQuantitiesFacade.quantitiesResolved$.pipe(takeUntil(this.unsubscribe$)).subscribe((resolved) => {
-      this.hasAnnotation = false;
-    });
+    this.itemQuantitiesFacade.quantitiesResolved$
+      .pipe(withLatestFrom(this.itemQuantitiesFacade.activeQuantityChanged$), takeUntil(this.unsubscribe$))
+      .subscribe(([resolved, activeQuantity]) => {
+        this.hasAnnotation = false;
+        this.setQuantityFieldAsReadOnly(activeQuantity.name, true);
+      });
 
     this.stateService.currentAnnotation$
       .pipe(
@@ -161,33 +111,14 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
     this.takeoffItemForm.removeControl(this.formControlName);
   }
 
-  public get count() {
-    return this.takeoffQuantitiesForm.get(ColumnNames.count).value || null;
-  }
-
-  public get width() {
-    return this.takeoffQuantitiesForm.get(ColumnNames.width).value || null;
-  }
-
-  public get height() {
-    return this.takeoffQuantitiesForm.get(ColumnNames.height).value || null;
-  }
-
-  public get perimeter() {
-    return this.takeoffQuantitiesForm.get(ColumnNames.perimeter).value || null;
-  }
-
-  public get elementSurfaceArea() {
-    return this.takeoffQuantitiesForm.get(ColumnNames.elementSurfaceArea).value || null;
-  }
-
   expandOrCollapseTakeoffQuantities() {
     this.takeoffQuantitiesExpanded = !this.takeoffQuantitiesExpanded;
   }
 
   onQuantityValueChange(quantity, quantityName) {
     let quantityValue: QuantityValue;
-    if (quantity.value === null) {
+
+    if (!quantity.value) {
       this.itemQuantitiesFacade.takeoffItemQuantitiesDetails$
         .pipe(take(1))
         .subscribe((takeoffQuantities) => {
@@ -195,76 +126,143 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
           this.currentAnnotationId = takeoffQuantities[quantityName]?.annotationId;
           quantityValue = {
             quantityTakeoffId: Guid.create().toString(),
-            value: quantity.value,
+            value: quantity.value ?? null,
           }
           this.setQuantityFieldAsReadOnly(quantityName, false);
         });
     }
-    if (!this.hasAnnotation && quantity.value !== null) {
+    if (!this.hasAnnotation && quantity.value) {
       quantityValue = {
         quantityTakeoffId: Guid.create().toString(),
         value: quantity.value,
       };
     }
 
-    if (this.hasAnnotation && quantity.value !== null) {
+    if (this.hasAnnotation && quantity.value) {
       quantityValue = {
         quantityTakeoffId: this.currentQuantityTakeoffId,
         value: quantity.value,
         annotationId: quantity.annotationId
       };
-      if (quantityName === ColumnNames.count || quantityName === ColumnNames.width || quantityName === ColumnNames.height) {
+      if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[quantityName]) || this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[quantityName])) {
         quantityValue.annotationId = this.hasAnnotation && quantity.value ? this.currentAnnotationId : null;
       }
 
-      this.setQuantityFieldAsReadOnly(quantityName, true);
     }
     this.itemQuantitiesFacade.quantityValueUpdated(quantityName, quantityValue);
   }
 
-  quantityFocusIn(event: any) {
-    if (!event.readOnly) {
+  quantityFocusIn(event: any, key: string) {
+    if (!event?.readOnly) {
       this.hasAnnotation = false;
 
-      const quantityName = event.element.nativeElement.id;
+      const quantityName = key;
       const annotationType = this.getAnnotationTypeByQuantity(quantityName);
       this.itemQuantitiesFacade.setActiveQuantity(quantityName, annotationType);
     }
   }
 
   private setQuantityFieldAsReadOnly(quantityName: string, isReadOnly: boolean) {
-    this.dxNumberBoxComponents?.forEach((comp) => {
-      if (comp['element'].nativeElement.id === quantityName) {
-        comp.readOnly = isReadOnly;
-      }
-    });
+    if(isReadOnly){
+      this.takeoffQuantitiesForm.controls[quantityName]?.disable();
+    }
+    else{
+      this.takeoffQuantitiesForm.controls[quantityName]?.enable();
+    }
+
   }
 
   getAnnotationTypeByQuantity(quantityName: string): QuantityAnnotationType {
-    switch (quantityName) {
-      case ColumnNames.count:
-        return QuantityAnnotationType.count;
-
-      case ColumnNames.width:
-      case ColumnNames.height:
-        return QuantityAnnotationType.length;
-
-      case ColumnNames.perimeter:
-      case ColumnNames.elementSurfaceArea:
-        return QuantityAnnotationType.area;
+    if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[quantityName])) {
+      return QuantityAnnotationType.count;
+    }
+    else if (this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[quantityName])) {
+      return QuantityAnnotationType.length;
+    }
+    else if (this.quantitiesAnnotationTypeMapping.areaTypeQuantities.includes(QuantityNames[quantityName]) || this.quantitiesAnnotationTypeMapping.perimeterTypesQuantities.includes(QuantityNames[quantityName])) {
+      return QuantityAnnotationType.area;
     }
   }
 
-  onValueCleared(quantity: any) {
-    let quantityName = quantity.element.nativeElement.id;
-    this.takeoffQuantitiesForm.controls[quantityName].reset();
+  onValueCleared(event: any, quantityName: any) {
+    this.takeoffQuantitiesForm.controls[quantityName]?.reset();
     if (this.currentQuantityTakeoffId && this.currentAnnotationId) {
       this.setQuantityFieldAsReadOnly(quantityName, false);
       this.itemQuantitiesFacade.quantityValueCleared(quantityName);
       this.itemQuantitiesFacade.clearCommittedAnnotationGroup(this.currentAnnotationId);
       this.canvasManager.hideAnnotationsByTakeoffIdsOnCanvas([this.currentQuantityTakeoffId]);
-      this.quantityFocusIn(quantity);
+      this.quantityFocusIn(event, quantityName);
     }
   }
 
+  setupItemTypeConfig(applicableQuantities: QuantityNames[]) {
+    let formGroup = [];
+    let subGroup = [];
+    applicableQuantities.forEach(quantity => {
+      if (
+        (applicableQuantities.includes(QuantityNames.width) &&
+          applicableQuantities.includes(QuantityNames.height) &&
+          (quantity === QuantityNames.width || quantity === QuantityNames.height)) ||
+        (applicableQuantities.includes(QuantityNames.netVolume) &&
+          applicableQuantities.includes(QuantityNames.grossVolume) &&
+          (quantity === QuantityNames.netVolume || quantity === QuantityNames.grossVolume)) ||
+        (applicableQuantities.includes(QuantityNames.bottomSurfaceArea) &&
+          applicableQuantities.includes(QuantityNames.topSurfaceArea) &&
+          (quantity === QuantityNames.bottomSurfaceArea || quantity === QuantityNames.topSurfaceArea)) ||
+        (applicableQuantities.includes(QuantityNames.perimeter) &&
+          applicableQuantities.includes(QuantityNames.edgePerimeter) &&
+          (quantity === QuantityNames.perimeter || quantity === QuantityNames.edgePerimeter)) ||
+        (applicableQuantities.includes(QuantityNames.netBottomSurfaceArea) &&
+          applicableQuantities.includes(QuantityNames.netTopSurfaceArea) &&
+          (quantity === QuantityNames.netBottomSurfaceArea || quantity === QuantityNames.netTopSurfaceArea)) ||
+        (applicableQuantities.includes(QuantityNames.holePerimeter) &&
+          applicableQuantities.includes(QuantityNames.holeSurfaceArea) &&
+          (quantity === QuantityNames.holePerimeter || quantity === QuantityNames.holeSurfaceArea))
+      ) {
+        subGroup.push(this.generateFormConfig(quantity));
+      } else {
+        formGroup.push(this.generateFormConfig(quantity));
+      }
+      if (subGroup && subGroup.length == 2) {
+        formGroup.push({
+          fieldGroupClassName: 'field-group',
+          fieldGroup: [...subGroup],
+        });
+        subGroup = [];
+      }
+    });
+    this.fields.push({
+      fieldGroup: [...formGroup]
+    });
+  }
+
+  generateFormConfig(quantity: string): FormlyFieldConfig{
+    return {
+          key: quantity,
+          type: 'customNumberInput',
+          props: {
+            id: quantity,
+            type: 'number',
+            label: this.translocoService.translate(`quantityTakeoffFeature.addTakeoff.addTakeoffPanel.takeoffQuantities.${quantity}`),
+            height: "32px",
+            min: 0,
+            max: 99999999999999,
+            required: false,
+            numberFormat: '#,##0.##',
+            alwaysShowClearButton: true,
+            change: (field: FormlyFieldConfig, key) => {
+              if (!(key instanceof CustomEvent)) {
+                this.onQuantityValueChange(field, key);
+              }
+            },
+            focus: (event, key) => {
+              this.quantityFocusIn(event, key);
+            },
+            onValueCleared:(event, key)=>{
+              this.onValueCleared(event, key);
+            },
+            
+          },
+    };
+  }
 }

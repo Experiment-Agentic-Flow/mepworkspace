@@ -43,6 +43,7 @@ import {
 } from '@hcworkspace/takeoff/estimate/feature';
 import { customItemsConfig } from './module-configs/custom-items.config';
 import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
+import { estimateAssembliesConfig } from './module-configs/estimate-assemblies.config';
 
 import {
   CtuiContentProvidersFeatureModule,
@@ -107,7 +108,12 @@ import {
   HcuiTakeoffCustomItemsDataAccessModule,
   StateService as TakeoffCustomItemsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import {
+  HcuiTakeoffEstimateAssembliesDataAccessModule,
+  StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface,
+} from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { TakeoffHvacFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
@@ -169,7 +175,6 @@ import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/
 import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
-import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
@@ -364,12 +369,13 @@ import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-se
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
-import { SharedQuickcountFeatureStateService } from './module-services/shared-quickcount-feature-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { TakeoffCustomItemsDataAccessStateService } from './module-services/takeoff-custom-items-data-access-state.service';
 import { TakeoffCustomItemsStateService } from './module-services/takeoff-custom-items-state.service';
+import { TakeoffEstimateAssembliesDataAccessStateService } from './module-services/takeoff-estimate-assemblies-data-access-state.service';
+import { TakeoffEstimateAssembliesStateService } from './module-services/takeoff-estimate-assemblies-state.service';
 import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
 import { TakeoffHvacFeatureStateService } from './module-services/takeoff-hvac-feature-state.service';
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
@@ -387,6 +393,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
+    { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
     { provide: ContentProviderItemLibraryFeatureStateService, useExisting: ContentProviderItemLibraryStateService },
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
@@ -477,10 +484,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
       useExisting: SharedAutocountFeatureStateService,
     },
     {
-      provide: SharedQuickcountFeatureStateServiceInterface,
-      useExisting: SharedQuickcountFeatureStateService,
-    },
-    {
       provide: layersStateServiceInterface,
       useExisting: LayersStateApiService,
     },
@@ -547,6 +550,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     {
       provide: TakeoffCustomItemsDataAccessStateServiceInterface,
       useExisting: TakeoffCustomItemsDataAccessStateService,
+    },
+    {
+      provide: TakeoffEstimateAssembliesDataAccessStateServiceInterface,
+      useExisting: TakeoffEstimateAssembliesDataAccessStateService,
     },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
@@ -665,6 +672,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiTakeoffCustomItemsDataAccessModule.forRoot(customItemsConfig),
+    HcuiTakeoffEstimateAssembliesDataAccessModule.forRoot(estimateAssembliesConfig),
     HcuiSharedUtilBreadcrumbsModule,
     HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig),
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,

@@ -35,13 +35,14 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   saveAnnotationGroups$ = new Subject<void>();
   addTakeoffInProgress: boolean;
+  selectedDrawing = null;
 
   constructor(
     formBuilder: FormBuilder,
     private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade,
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
-    private stateService: StateService,
+    private stateService: StateService
   ) {
     this.takeoffPanelForm = formBuilder.group({});
   }
@@ -62,6 +63,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
         this.onItemTypeChange(itemType);
       });
 
+    this.stateService.activeDrawing$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((drawing) => (this.selectedDrawing = drawing));
+
     this.saveAnnotationGroups$
       .pipe(withLatestFrom(this.quantityTakeoffItemQuantitiesFacade.annotationGroups$), takeUntil(this.unsubscribe$))
       .subscribe(([x, annotationGroups]) => {
@@ -74,6 +79,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
           this.addTakeoffInProgress = true;
           this.stateService.saveAnnotationGroups(saveObjects);
+          this.quantityTakeoffItemDetailsFacade.updateReferenceId(
+            this.selectedDrawing.connectFileId,
+            this.selectedDrawing.id
+          );
         } else {
           this.quantityTakeoffPanelFacade.quantityTakeoffPanelCommitted();
           this.takeoffCommitted.emit();
@@ -94,7 +103,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onItemTypeChange(itemType: string) {
-    if (QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window) {
+    if (QuantityTakeoffItemType[itemType]) {
       this.showTakeoffQuantitiesSection = true;
       return;
     }

@@ -6,13 +6,15 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { Store } from '@ngrx/store';
 import {
   InitializeSystemInfo,
+  searchForCurateSearchAction,
   sendClosePopupAction,
   setAddFittingModeAction,
   setManageModeAction,
   showAddFittingResultPanelAction,
 } from '../../+state/toolbelt.actions';
 import { Observable, Subscription } from 'rxjs';
-import { selectManageMode } from '../../+state/tool-belt.selector';
+import { selectCurateSearchLastIndex, selectLastCurateSearchQuery, selectManageMode, selectHideGetMoreCurateSearchResult } from '../../+state/tool-belt.selector';
+import { CurateSearchVm } from '../../models/curate-search-vm';
 
 @Component({
   selector: 'add-fitting-popup',
@@ -37,7 +39,6 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
   isManageMode = false;
   isApplyButtonDisabled: boolean = true;
   isManageModeSubscription: Subscription;
-
   constructor(private store: Store) {}
 
   ngOnInit(): void {

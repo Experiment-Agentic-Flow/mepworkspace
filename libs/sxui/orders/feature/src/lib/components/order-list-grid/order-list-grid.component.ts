@@ -1,4 +1,4 @@
-import { OnChanges, ViewChild } from '@angular/core';
+import { OnChanges, TemplateRef, ViewChild } from '@angular/core';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Input, OnDestroy } from '@angular/core';
@@ -8,7 +8,7 @@ import { Component, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCustomHtmlToolbarItem, defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Router } from '@angular/router';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { takeUntil } from 'rxjs/operators';
@@ -21,10 +21,16 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('dividerLine', { static: true }) dividerLine: TemplateRef<any>;
+  @ViewChild('counts', { static: true }) counts: TemplateRef<any>;
+
   @Input() defaultConfiguration = true;
   @Input() hiddenProjectColumn = true;
 
   private unsubscribe$ = new Subject<void>();
+  totalOrders: number = 0;
+  totalQuotes: number = 0;
+
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
   constructor(
@@ -68,6 +74,20 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
           visible: !this.defaultConfiguration
         },
         {
+          ...defaultCustomHtmlToolbarItem,
+          id: 'counts',
+          location: 'after',
+          htmlTemplateRef: this.counts,
+          visible: !this.defaultConfiguration,
+        },
+        {
+          ...defaultCustomHtmlToolbarItem,
+          id: 'dividerLine',
+          location: 'after',
+          htmlTemplateRef: this.dividerLine,
+          visible: !this.defaultConfiguration,
+        },
+        {
           ...defaultLinkWithImageToolbarItem,
           id: 'showAllQuotesAndOrders',
           location: 'after',
@@ -98,6 +118,8 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   setupDataSource(): void {
     this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.gridOptions.dataSource = response?.items;
+      this.totalOrders = response?.totalOrders ?? 0;
+      this.totalQuotes = response?.totalQuotes ?? 0;
     });
   }
 

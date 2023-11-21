@@ -102,7 +102,7 @@ export class CanvasCallbackHandler implements OnDestroy {
     switch (event?.action) {
       case 'save': {
         if (
-          event.data.options.isNew &&
+          (event.data.options.isNew || event.data.options.isAddition) &&
           event.data.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
           event.data.objects[1]?.isIsometric
         ) {
@@ -175,7 +175,7 @@ export class CanvasCallbackHandler implements OnDestroy {
       this.subJobId,
       existingGroup
     );
-    if (this.isLinked(annotationGroup)) {
+    if (this.isLinked(annotationGroup)) { /**/ 
       if (options.runEnded && options.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
 

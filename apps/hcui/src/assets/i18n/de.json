@@ -552,8 +552,10 @@
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
     "assembliesTakeoff": "Baugruppe",
+    "estimateAssembliesTakeoff": "[Estimate Assemblies]",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel",
+    "estimateItemText": "Benutzerdefinierte Artikel",
     "ductwork": "Rohrleitungen"
   },
   "sharedAnnotationsDataAccess": {
@@ -616,7 +618,8 @@
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Benutzerdefinierte Baugruppe",
     "AssemblyLibrary": "Baugruppenbibliothek",
-    "UPCCODE": "Supplier Priced"
+    "UPCCODE": "Supplier Priced",
+    "EstimateAssembly": "Estimate Assembly"
   },
   "takeoff": {
     "countBased": "Anzahl",
@@ -669,7 +672,6 @@
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
       "autoCount": "Automatische Zählung",
-      "automateTakeoff": "Automatisierte Stückliste",
       "activatePolarMode": "Polar-Modus aktivieren",
       "deactivatePolarMode": "Polar-Modus deaktivieren",
       "searchResults": "Suchergebnisse",

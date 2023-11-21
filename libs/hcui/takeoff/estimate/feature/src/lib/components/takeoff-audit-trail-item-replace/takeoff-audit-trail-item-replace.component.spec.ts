@@ -66,6 +66,7 @@ describe('TakeoffReplaceItemComponent', () => {
       selectedEstimateId$: of('testSelectedEstimateId'),
       selectedDrawing$: of(<Drawing>{}),
       featureTopazDiscoveryUK$: of(false),
+      featureSaveEditedAssembly$: of(false),
     });
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);

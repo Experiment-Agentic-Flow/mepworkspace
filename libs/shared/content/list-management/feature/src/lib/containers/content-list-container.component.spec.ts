@@ -3,7 +3,7 @@ import { ContentListContainerComponent } from './content-list-container.componen
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
-import { ContentListGridComponent } from '../components/content-list-grid/content-list-grid.component';
+import { ContentListItemsGridComponent } from '../components/content-list-items-grid/content-list-items-grid.component';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AddListItemComponent } from '../components/add-list-item/add-list-item.component';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
@@ -23,7 +23,7 @@ describe('ContentListContainerComponent', () => {
         MockComponent(AddListItemComponent),
         MockComponent(SplitComponent),
         MockComponent(ContentListTreeComponent),
-        MockComponent(ContentListGridComponent),
+        MockComponent(ContentListItemsGridComponent),
         MockDirective(SplitAreaDirective),
       ],
       providers: [{ provide: ScopeService, useFactory: () => scopeService }],
@@ -33,7 +33,7 @@ describe('ContentListContainerComponent', () => {
   function setupFixture() {
     fixture = TestBed.createComponent(ContentListContainerComponent);
     component = fixture.componentInstance;
-    component.options = { scope: '', categories: [], addListItemOptions: { searchConfigs: [] } };
+    component.options = { scope: '', categories: [], addListItemOptions: { searchConfigs: [] }, columnOptions: [] };
   }
 
   it('should create', () => {

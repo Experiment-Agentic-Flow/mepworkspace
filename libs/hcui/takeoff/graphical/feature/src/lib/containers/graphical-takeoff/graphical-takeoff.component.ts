@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
@@ -73,6 +73,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
+  showEstimateAssembliesTakeoff$: Observable<boolean>;  
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
@@ -90,7 +91,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   disableGraphicalTakeoff = false;
   //measure type used for AF code
   measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
+  isSaveEditedAssembliesEnabled: boolean;
   isCanvasVisible = true;
+  isAssemblyItemTakeoff$: Observable<boolean>;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -206,9 +209,22 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
 
+    this.showEstimateAssembliesTakeoff$ = combineLatest([
+      this.stateService.isAssembliesTakeoffEnabled$,
+      this.stateService.selectedEstimate$,
+      this.stateService.featureSaveEditedAssembly$,      
+    ]).pipe(
+      filter(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => Boolean(selectedEstimate)),
+      map(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => {
+        return isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
+      })
+    );
+    
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
       this.isAutomaticFittings = featureAutomaticFittings;
     });
+
+    this.stateService.featureSaveEditedAssembly$.pipe(take(1)).subscribe((feature) => this.isSaveEditedAssembliesEnabled = feature);
 
     this.stateService.annotationGroups$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
@@ -263,6 +279,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         )
       )
       .subscribe(() => {
+        this.customItemTakeoffFacade.loadCustomItems();
         this.onToggleSpinner(false);
       });
 
@@ -273,20 +290,26 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
+    
+    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(     
+      map((activeTakeoff) =>
+          activeTakeoff.catalog === Catalog.Assemblies || activeTakeoff.catalog === Catalog.AssemblyLibrary
+    ));
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
       this.measureTypeChanged$,
+      this.isAssemblyItemTakeoff$
     ])
       .pipe(
         filter(
-          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged]) =>
+          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged, isAssemblyItemTakeoff]) =>
             featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
-        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged]) => {
+        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged, isAssemblyItemTakeoff]) => {
           //enable/disable AF process when toggle or measure type changes
-          return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length;
+          return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff;
         }),
         takeUntil(this.unsubscribe$)
       )
@@ -390,22 +413,20 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        filter((qty) => Boolean(qty?.countedCount)),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffCount(qty.countedCount);
+        this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount|| null);
       });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        filter((qty) => Boolean(qty?.countedLength)),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffLength(qty.countedLength);
+        this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength  || null);
       });
   }
 
@@ -485,6 +506,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onTakeoffToolbarAssembliesTakeoff() {
     this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
+  }
+
+  onTakeoffToolbarEstimateAssembliesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.EstimateAssemblies);
   }
 
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
@@ -650,6 +675,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case TakeoffBottomPanelType.CustomItem:
         this.activeToolbarItem = ToolbarOptions.CustomItem;
+        break;
+      case TakeoffBottomPanelType.EstimateAssemblies:
+        this.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
         break;
       case TakeoffBottomPanelType.AuditTrail:
         this.activeToolbarItem = ToolbarOptions.AuditTrail;

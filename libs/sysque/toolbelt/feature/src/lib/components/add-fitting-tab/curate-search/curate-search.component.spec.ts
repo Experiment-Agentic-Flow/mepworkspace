@@ -8,6 +8,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { ToolBeltState } from '../../../+state/tool-belt.reducer';
 import { toolGroupsData } from '../../../../../../data-access/src/lib/domain/data/tool-items.data';
 import { showAddFittingResultPanelAction } from '../../../+state/toolbelt.actions';
+import { CurateSearchVm } from '../../../models/curate-search-vm';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -50,16 +51,16 @@ describe('CurateSearchComponent', () => {
     expect(component.curateSearchVm).toBeDefined();
   });
 
-  it('should update selectedItem onValueChanged', () => {
-    const selectionVm = new SelectionVm();
-    component.onValueChanged({ value: 'test' }, selectionVm);
-    expect(selectionVm.selectedItem).toBe('test');
+  it('should update curateSearchVm onValueChanged', () => {
+    component.curateSearchVm = new CurateSearchVm();
+    component.onValueChanged({ value: 'test' },[{name:'test',id:"id"}], 'manufacturerID');
+    expect(component.curateSearchVm.manufacturerID).toBe('id');
   });
 
 
   it('should update value onUpdateSearchValue', () => {
     component.onUpdateSearchValue('test');
-    expect(component.curateSearchVm.searchValue).toBe('test');
+    expect(component.curateSearchVm.searchWords).toBe('test');
   });
 
   it('should set value of search button visibility', () => {
@@ -70,8 +71,7 @@ describe('CurateSearchComponent', () => {
   it('should have value of vm', () => {
     component.onUpdateSearchValue('test');
     component.onSearchClick();
-    expect(component.curateSearchVm.searchValue).toBe('test');
-    expect(component.curateSearchVm.selectionsVm.filter(s=>s.selectedItem !== null).length).toBe(0);
+    expect(component.curateSearchVm.searchWords).toBe('test');
   });
 
   it('should dispatch showAddFittingResultPanelAction', () => {
