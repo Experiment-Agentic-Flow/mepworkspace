@@ -5,10 +5,11 @@ import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-templ
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 import { customItemTypeGroupingTemplateComponent } from '../templates/custom-group-template/custom-item-type-group-template.component';
+import { StateService } from '../../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService, private stateService: StateService) {}
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
@@ -50,6 +51,17 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
+  documentName = createColumnOptions({
+    dataField: 'instanceId',
+    name: 'documentName',
+    dataType: 'string',
+    filterOperations: ['contains'],
+    calculateDisplayValue: this.getDocumentName.bind(this),
+    calculateFilterExpression: this.documentNameFilterExpression.bind(this),
+    caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.documentName'),
+    allowFiltering: true,
+  });
+
   itemTypeDisplayValue(data) {
     return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${data.value}`);
   }
@@ -74,5 +86,24 @@ export class TakeoffItemGridColumnDefinition {
         component: CellValidationEditTemplateComponent,
       },
     });
+  }
+
+  getDocumentName(data) {
+    const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
+    return documentNames.find((details) => details.id === data.instanceId)?.name;
+  }
+
+  documentNameFilterExpression(value) {
+    const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
+    const matchingFileIds: string[] = documentNames
+      .filter((document) => document.name.includes(value))
+      .map((document) => document.id);
+    const query = [];
+    for (let index = 0; index < matchingFileIds.length - 1; index++) {
+      query.push(['instanceId', '=', matchingFileIds[index]]);
+      query.push('or');
+    }
+    query.push(['instanceId', '=', matchingFileIds[matchingFileIds.length - 1]]);
+    return query;
   }
 }

@@ -324,6 +324,22 @@ describe('TakeoffToolbarComponent', () => {
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Assemblies);
     });
 
+    it('should emit estimateAssembliesTakeoffClicked when assemblies tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showEstimateAssembliesTakeoff = true;
+
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.estimateAssembliesTakeoffClicked, 'emit');
+      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+
+      const estimateAssembliesTakeoff = fixture.debugElement.query(By.css('#estimateAssembliesTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+        estimateAssembliesTakeoff.click();
+
+      expect(fixture.componentInstance.estimateAssembliesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.EstimateAssemblies);
+      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.EstimateAssemblies);
+    });
+
     it('should emit hvacTakeoffClicked when Ductwork tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showHvacTakeoff = true;

@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { AddListItemFacade, ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { error } from 'jquery';
 
@@ -12,11 +12,10 @@ export class ContentListContainerComponent implements OnInit {
   @Input() options: ContentListOptions;
   isAddListItemOpened = false;
 
-  constructor(private scopeService: ScopeService) {
-  }
+  constructor(private scopeService: ScopeService) {}
 
   ngOnInit() {
-    if(!this.options) {
+    if (!this.options) {
       throw error('content list options have not been provided');
     }
     this.scopeService.setScope(this.options.scope);

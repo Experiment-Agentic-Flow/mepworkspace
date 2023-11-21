@@ -20,4 +20,17 @@ export const selectManageMode = createSelector(selectElectricalToolBeltState, (s
 
 export const selectShowAddFittingResultPanel = createSelector(selectElectricalToolBeltState, (state) => state.showAddFittingResultPanel);
 
+export const selectCreateSearchOptions= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchOptions);
+
+export const selectCurateSearchLastIndex= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchLastIndex);
+
+export const selectLastCurateSearchQuery= createSelector(selectElectricalToolBeltState, (state) => state.lastCurateSearchQuery);
+
+export const selectHideGetMoreCurateSearchResult= createSelector(selectElectricalToolBeltState, (state) => state.hideGetMoreCurateSearchResult);
+
+export const selectCurateSearchResult= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchResult);
+
+
+
+
 export const selectRootPath = createSelector(selectElectricalToolBeltState, (state) => state.rootPath);
