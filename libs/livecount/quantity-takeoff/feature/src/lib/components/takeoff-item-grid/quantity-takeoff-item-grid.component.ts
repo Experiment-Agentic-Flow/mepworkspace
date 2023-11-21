@@ -345,7 +345,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
 
-    this.gridOptions.columns.find((col) => col.dataField === 'origin').lookup = {
+    this.gridOptions.columns.find((col) => col.dataField === this.takeoffItemGridColumnDefinition.origin.dataField).lookup = {
       dataSource: (options) => {
         return {
           store: this.originValues,
