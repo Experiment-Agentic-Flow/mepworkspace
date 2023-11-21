@@ -147,7 +147,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
         const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
         changes.unit = addEstimateTakeoffItem.unit ?? "";
         this.addItemFromDialog = true;
-        this.onFormulaChanged(changes, addEstimateTakeoffItem.id);
+        this.onFormulaDefinitionChanged(changes, addEstimateTakeoffItem.id);
       }
       this.itemAdd.emit(addEstimateTakeoffItem);
     }
@@ -179,7 +179,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
 
   // the "changes" object passed in has an id and then any of its other propeties set or undefined.  The undefined
   // ones are not applied, but the set properties are applied.
-  onFormulaChanged(changes: FormulaDefinitionChanges, assemblyMemberItemId?: string) {
+  onFormulaDefinitionChanged(changes: FormulaDefinitionChanges, assemblyMemberItemId?: string) {
     if (this.assemblyMember && changes.id === this.assemblyMember.id) {
       if (changes.formulaDefinition !== undefined) {
         //this.assemblyMember.formulaDefinition = changes.formulaDefinition;

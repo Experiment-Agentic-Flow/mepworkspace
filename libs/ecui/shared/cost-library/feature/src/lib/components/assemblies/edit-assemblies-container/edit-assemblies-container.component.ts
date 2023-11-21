@@ -377,7 +377,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.selectVariable(this.assemblyVariable);
     this.scrollDown(this.assemblyVariableLabel);
     this.updateVariables();
-    this.onFormulaChanged(this.formulaDefinitionChanges, true);
+    this.onFormulaDefinitionChanged(this.formulaDefinitionChanges, true);
   }
 
   onMemberRowClick(event: { row: AssemblyMember}) {
@@ -451,11 +451,11 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     if (event.fieldName === FieldPath.nameof<AssemblyMember>("formulaDefinition")) {
       const formulaDefinitionChange = new FormulaDefinitionChanges(this.assemblyMember.id);
       formulaDefinitionChange.formulaDefinition = this.toStringSafe(event.value);
-      this.onFormulaChanged(formulaDefinitionChange);
+      this.onFormulaDefinitionChanged(formulaDefinitionChange);
     } else if (event.fieldName === FieldPath.nameof<AssemblyMember>("unit")) {
       const formulaDefinitionChange = new FormulaDefinitionChanges(this.assemblyMember.id);
       formulaDefinitionChange.unit = this.toStringSafe(event.value);
-      this.onFormulaChanged(formulaDefinitionChange, event.isAddItem);
+      this.onFormulaDefinitionChanged(formulaDefinitionChange, event.isAddItem);
     } else {
       //if (oldValue !== event.value) {
       this.assemblyMember[event.fieldName] = event.value;
@@ -635,7 +635,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
   // the "changes" object passed in has an id and then any of its other propeties set or undefined.  The undefined
   // ones are not applied, but the set properties are applied.
-  onFormulaChanged(changes: FormulaDefinitionChanges, isAddItem?: boolean) {
+  onFormulaDefinitionChanged(changes: FormulaDefinitionChanges, isAddItem?: boolean) {
     let formula: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string };
     let validate = false;    
     this.formulaDefinitionChanges = changes;
