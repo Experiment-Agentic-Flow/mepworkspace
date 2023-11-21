@@ -63,7 +63,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   showEditMemberPanel: boolean;
   showEditVariablePanel: boolean;
   showCalculatorPanel = false;
-  noAssembliesSelected = true;
+  noAssemblyMembersSelected = true;
 
   public memberTypeTextMap: ValueToText[];
   //public variableTypeTextMap: ValueToText[];
@@ -389,7 +389,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   formulaDefinitionSelected() {
     this.showCalculatorPanel = true;
     this.showEditMemberPanel = false;
-    this.noAssembliesSelected = false;
+    this.noAssemblyMembersSelected = false;
     this.showEditVariablePanel = false;
     this.assemblyMember = undefined;
     this.selectedMemberRow = undefined;
@@ -398,7 +398,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
   selectMember(member: AssemblyMember) {
     this.showEditMemberPanel = true;
-    this.noAssembliesSelected = false;
+    this.noAssemblyMembersSelected = false;
     this.showEditVariablePanel = false;
     this.showCalculatorPanel = false;
     this.assemblyMember = member;
@@ -414,7 +414,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   selectVariable(variable: Variable) {
     this.showEditVariablePanel = true;
     this.showCalculatorPanel = false;
-    this.noAssembliesSelected = false;
+    this.noAssemblyMembersSelected = false;
     this.showEditMemberPanel = false;
     this.assemblyVariable = variable;
     this.selectedVariableRow = this.assemblyVariable;
@@ -767,7 +767,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
           this.showEditMemberPanel = true;
         } else {
           this.showEditMemberPanel = false;
-          this.noAssembliesSelected = true;
+          this.noAssemblyMembersSelected = true;
         }
         this.assemblyMembers.remove(row);
         //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
@@ -782,7 +782,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       this.selectedMemberRow = undefined;
       this.assemblyMember = undefined;
       this.showEditMemberPanel = false;
-      this.noAssembliesSelected = true;
+      this.noAssemblyMembersSelected = true;
     } else {
       // set focus to the logical member
       if (index >= this.assemblyMembers.length) 
@@ -832,7 +832,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
     let index = this.assemblyVariables.indexOf(variable);
     this.assemblyVariables.splice(index, 1);
-    this.noAssembliesSelected = true;
+    this.noAssemblyMembersSelected = true;
     this.isVariableAddDisabled = false;
     //this.variablesColumnHeadersLogic.rows = this.assemblyVariables;
     this.assemblyVariables = [...this.assemblyVariables];
@@ -948,7 +948,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         this.selectedMemberRow = undefined;
         this.assemblyMember = undefined;
         this.showEditMemberPanel = false;
-        this.noAssembliesSelected = true;
+        this.noAssemblyMembersSelected = true;
       }
     }
 
@@ -957,7 +957,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         this.selectedVariableRow = undefined;
         this.assemblyVariable = undefined;
         this.showEditVariablePanel = false;
-        this.noAssembliesSelected = true;
+        this.noAssemblyMembersSelected = true;
       }
     }
     return this.assemblyToggleItem;
@@ -1093,7 +1093,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.showCalculatorPanel = false;
     this.showEditVariablePanel = false;
     this.showEditMemberPanel = false;
-    this.noAssembliesSelected = true;
+    this.noAssemblyMembersSelected = true;
     this.selectedVariableRow = undefined;
     this.selectedMemberRow = undefined;
   }
