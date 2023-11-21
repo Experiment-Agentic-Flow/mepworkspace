@@ -1,3 +1,5 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
 ::ng-deep #sysque-popup {
     .component-title {
      margin-top: 10px;
@@ -150,7 +152,7 @@ word-wrap: break-word
     padding: 18px !important;
 }
 .ds-font{
-    font-family: "Segoe UI Variable";
+    font-family: $primary-font !important;;
     font-weight: 400;
     line-height: 20px;
 }
