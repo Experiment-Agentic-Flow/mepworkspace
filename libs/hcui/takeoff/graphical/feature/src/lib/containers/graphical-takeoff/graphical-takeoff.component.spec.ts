@@ -2,7 +2,12 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AssemblyType, Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyType,
+  Catalog,
+  DiscriminatorIndustry,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
@@ -498,7 +503,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateLengthSpy).toHaveBeenCalledWith(null);
         expect(updateLengthSpy).toHaveBeenCalledWith(1);
         expect(updateLengthSpy).toHaveBeenCalledWith(null);
-
       });
 
       it('should update the takeoff length when a length annotation is drawn', () => {
@@ -1880,7 +1884,7 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
     spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
 
-    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems').and.callThrough();
+    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
 
     fixture.detectChanges();
 
@@ -1907,7 +1911,7 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
     spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(false));
 
-    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems').and.callThrough();
+    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
 
     fixture.detectChanges();
 
@@ -1936,7 +1940,7 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
     spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
 
-    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems').and.callThrough();
+    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
 
     fixture.detectChanges();
 
@@ -1978,7 +1982,7 @@ describe('GraphicalTakeoffComponent', () => {
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
       spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
 
-      const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems').and.callThrough();
+      const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
 
       fixture.detectChanges();
 
@@ -2112,7 +2116,7 @@ describe('GraphicalTakeoffComponent', () => {
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);    
+      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2156,8 +2160,8 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });    
-      
+      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });
+
       expect(component.automaticFittingsEnabled).toEqual(false);
       expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
     });
@@ -2178,13 +2182,13 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });    
+      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });
       measureTypeChangedSubject.next({ measureType: ItemMeasureType.Count });
 
       expect(component.automaticFittingsEnabled).toEqual(false);
       expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
     });
-    
+
     [Catalog.Assemblies, Catalog.AssemblyLibrary].forEach((assembly) => {
       it('should set automaticFittingsEnabled to false when the takeoff item is an assembly', () => {
         stateService.featureAutomaticFittings$ = of(true);
@@ -2206,7 +2210,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.automaticFittingsEnabled).toEqual(false);
         expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
       });
-    });   
+    });
 
     describe('drawing a line segment', () => {
       [
@@ -2339,7 +2343,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2407,7 +2411,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2467,7 +2471,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2519,7 +2523,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2539,11 +2543,11 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });      
+      component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });
       const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
       expect(component.automaticFittingsEnabled).toEqual(true);
 
       takeoffFinishedSubject.next();
