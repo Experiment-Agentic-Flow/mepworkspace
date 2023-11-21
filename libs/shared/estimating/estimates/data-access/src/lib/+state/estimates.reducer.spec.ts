@@ -6,7 +6,7 @@ import {
   SubJob,
   EstimateWithCustomerId,
   LaborUnits,
-} from '@hcworkspace/shared/estimating/estimates/model';
+  } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 import * as EstimateActions from './estimates.actions';
@@ -48,6 +48,34 @@ describe('Estimates Reducer', () => {
       contentLanguage: 'en',
       isModelBased: isModelBased,
       projectId: undefined,
+    });   
+  });
+
+  describe('estimatesEffectsInit', () => {
+    it('should set missing properties to initial state, but not ones that already have values', () => {
+      const action = EstimateActions.estimatesEffectsInit();
+
+      const estimate = createEstimates(
+        'PRODUCT-AAA',
+        'name',
+        false,
+        MeasurementSystem.UsScale,
+        'estimateid',
+        'estimatorname',
+        new Date()
+      );
+
+      const oldState = {
+         ...initialState,
+         loadedEstimates: [
+          estimate
+        ]
+      };
+
+      const newState = reducer(oldState, action);
+
+      expect(newState.allEstimatesInfo).toEqual([]);
+      expect(newState.loadedEstimates).toEqual([estimate]);
     });
   });
 

@@ -1,4 +1,3 @@
-import { name } from './../../../../../../../teklamep/shared/content-service/src/lib/services/content-service-attributes';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, EstimateInfo, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
