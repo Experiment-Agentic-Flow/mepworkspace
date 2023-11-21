@@ -31,6 +31,7 @@
     (close)="setManageProjectPopupVisible(false)"
     (showPreviousPopup)="openPreviousPopup()"
     [isPopUpVisible]="manageProjectPopupVisible"
+    *ngIf="manageProjectPopupVisible"
     [isNewProject]="true"
     [selectedBom]="selectedBom"
   ></mep-manage-project>
