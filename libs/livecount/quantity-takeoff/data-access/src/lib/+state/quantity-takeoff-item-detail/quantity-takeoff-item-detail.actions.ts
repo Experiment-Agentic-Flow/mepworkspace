@@ -12,7 +12,7 @@ export const quantityTakeoffItemTypeUpdated = createAction(
 
 export const clearItemDetails = createAction('[Quantity Takeoff Item] Clear Item Details');
 
-export const quantityTakeoffItemFileIdsUpdate = createAction(
+export const updateQuantityTakeoffItemFileIds = createAction(
   '[Quantity Takeoff Item] File Ids Update',
   props<{ referenceId: string; instanceId: string }>()
 );

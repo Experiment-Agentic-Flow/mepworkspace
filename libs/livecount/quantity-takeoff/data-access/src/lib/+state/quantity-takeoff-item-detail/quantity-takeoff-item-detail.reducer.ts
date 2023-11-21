@@ -28,7 +28,7 @@ export const quantityTakeoffItemDetailReducer = createReducer<QuantityTakeoffIte
   on(quantityTakeoffItemDetailAction.clearItemDetails, () => ({
     ...initialDetailState,
   })),
-  on(quantityTakeoffItemDetailAction.quantityTakeoffItemFileIdsUpdate, (state, action) => ({
+  on(quantityTakeoffItemDetailAction.updateQuantityTakeoffItemFileIds, (state, action) => ({
     ...state,
     referenceId: action.referenceId,
     instanceId: action.instanceId,

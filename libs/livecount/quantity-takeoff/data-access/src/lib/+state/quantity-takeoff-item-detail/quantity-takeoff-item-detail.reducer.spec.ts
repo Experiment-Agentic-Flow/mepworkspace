@@ -59,7 +59,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const instanceId = 'instanceId';
       const result = quantityTakeoffItemDetailReducer(
         state,
-        quantityTakeoffItemDetailAction.quantityTakeoffItemFileIdsUpdate({ referenceId, instanceId })
+        quantityTakeoffItemDetailAction.updateQuantityTakeoffItemFileIds({ referenceId, instanceId })
       );
 
       expect(result.referenceId).toEqual(referenceId);

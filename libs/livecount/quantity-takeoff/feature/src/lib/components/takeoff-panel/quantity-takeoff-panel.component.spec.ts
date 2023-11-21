@@ -58,7 +58,7 @@ describe('TakeoffPanelComponent', () => {
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of('test'),
       takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.other),
-      referenceIdUpdate() {},
+      updateReferenceId() {},
     });
 
     quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
@@ -196,7 +196,7 @@ describe('TakeoffPanelComponent', () => {
       const takeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
       spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted');
-      spyOn(takeoffItemDetailsFacade, 'referenceIdUpdate');
+      spyOn(takeoffItemDetailsFacade, 'updateReferenceId');
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       spyOn(component.takeoffCommitted, 'emit');
@@ -212,7 +212,7 @@ describe('TakeoffPanelComponent', () => {
       expect(component.takeoffCommitted.emit).toHaveBeenCalled();
       expect(takeoffPanelFacade.quantityTakeoffPanelCommitted).toHaveBeenCalled();
       expect(stateService.saveAnnotationGroups).not.toHaveBeenCalled();
-      expect(takeoffItemDetailsFacade.referenceIdUpdate).not.toHaveBeenCalled();
+      expect(takeoffItemDetailsFacade.updateReferenceId).not.toHaveBeenCalled();
     });
 
     it('should call saveAnnotationGroups if annotation group has drawn', () => {
@@ -220,7 +220,7 @@ describe('TakeoffPanelComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const takeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-      spyOn(takeoffItemDetailsFacade, 'referenceIdUpdate');
+      spyOn(takeoffItemDetailsFacade, 'updateReferenceId');
       const component = fixture.componentInstance;
       spyOn(component.takeoffCommitted, 'emit');
 
@@ -234,7 +234,7 @@ describe('TakeoffPanelComponent', () => {
 
       expect(component.addTakeoffInProgress).toBeTruthy();
       expect(stateService.saveAnnotationGroups).toHaveBeenCalled();
-      expect(takeoffItemDetailsFacade.referenceIdUpdate).toHaveBeenCalled();
+      expect(takeoffItemDetailsFacade.updateReferenceId).toHaveBeenCalled();
     });
   });
 
