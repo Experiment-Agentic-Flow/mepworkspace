@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemView, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createColumnOptions, createCustomRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
@@ -102,7 +102,7 @@ export class AssemblyDetailsGridColumnDefinition {
 
   validateQuantityForCountWith3D(eventArg): boolean {
     const data: AssemblyItemView = eventArg.data;
-    if (data.measureType === 'Count' && data.hasMateria3DImage) {
+    if (data.measureType === MeasureType.Count && data.hasMateria3DImage) {
       return eventArg.value >= data.quantity.oldValue;
     }
     return true;
@@ -110,7 +110,7 @@ export class AssemblyDetailsGridColumnDefinition {
 
   validateQuantityForCountItems(eventArg): boolean {
     const data: AssemblyItemView = eventArg.data;
-    if (data.measureType === 'Count' && !Number.isInteger(eventArg.value)) {
+    if (data.measureType === MeasureType.Count && !Number.isInteger(eventArg.value)) {
       return false;
     }
     return true;

@@ -37,7 +37,8 @@ export const failedProjectCreationFromManageEstimate = createAction(
 export const duplicateEstimate = createAction(
   '[Estimates] Duplicate Estimate',
   props<{
-    estimateId: string;
+    estimateIdToCopyFrom: string,
+    estimate: Estimate,
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
   }>()

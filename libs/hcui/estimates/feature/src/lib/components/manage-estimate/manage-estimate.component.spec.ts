@@ -3080,7 +3080,7 @@ describe('ManageEstimateComponent', () => {
       component.onSubmit();
 
       expect(component.isFormSubmitted).toBe(true);
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, false, <any>{ projectId: undefined });
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, <any>{ projectId: undefined });
     });
 
     it('should duplicate the estimate in an existing project', () => {
@@ -3119,7 +3119,7 @@ describe('ManageEstimateComponent', () => {
       component.onSubmit();
 
       expect(component.isFormSubmitted).toBe(true);
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, false, <any>{ projectId: selectedProject.id });
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, <any>{ projectId: selectedProject.id });
     });
 
     it('should duplicate the estimate in a new project', () => {
@@ -3160,7 +3160,7 @@ describe('ManageEstimateComponent', () => {
       component.onSubmit();
 
       expect(component.isFormSubmitted).toBe(true);
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, true, <any>{
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, true, <any>{
         projectId: undefined,
         projectName: estName,
         trimbleConnectLicenseId: trimbleConnectLicenseId,

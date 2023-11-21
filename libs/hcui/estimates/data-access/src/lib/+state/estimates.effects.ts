@@ -75,7 +75,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimate),
       switchMap((action) =>
-        this.estimateDataService.duplicateEstimate(action.estimateId, action.isNewProject, action.projectInfo).pipe(
+        this.estimateDataService.duplicateEstimate(action.estimateIdToCopyFrom, action.estimate, action.isNewProject, action.projectInfo).pipe(
           switchMap(() => {
             return EMPTY;
           }),
