@@ -5,8 +5,8 @@
   "grid": {
     "source": "Quelle",
     "itemDescription": "Baugruppenname",
-    "creationDate": "[Created Date]",
-    "modificationDate": "[Modified Date]",
+    "creationDate": "Datum der Erstellung",
+    "modificationDate": "Datum der Änderung",
     "noData": "Keine Daten",
     "noDataText": "Keine Artikel zum Anzeigen vorhanden."
   },

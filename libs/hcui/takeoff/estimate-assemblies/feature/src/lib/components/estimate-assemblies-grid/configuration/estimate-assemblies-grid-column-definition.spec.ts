@@ -5,6 +5,7 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngn
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EstimateAssembliesGridColumnDefinition } from './estimate-assemblies-grid-column-definition';
+import { Metadata } from '@hcworkspace/takeoff/estimate/model';
 
 describe('EstimateAssembliesGridColumnDefinition', () => {
   const estimateAssemblyValidationService = MockService(EstimateAssemblyValidationService);
@@ -36,7 +37,7 @@ describe('EstimateAssembliesGridColumnDefinition', () => {
             },
 
           ],
-          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value', '14']],
+          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value']],
         },
       },
     ];
@@ -93,7 +94,7 @@ describe('EstimateAssembliesGridColumnDefinition', () => {
     });
   });
 
-  describe('configure custom item', () => {
+  describe('configure estimate assembly', () => {
     const cases = [
       {
         propertyName: 'itemDescription',
@@ -108,7 +109,7 @@ describe('EstimateAssembliesGridColumnDefinition', () => {
               value: '',
             },
           ],
-          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value', '14']],
+          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value']],
         },
       },
     ];
@@ -142,8 +143,19 @@ describe('EstimateAssembliesGridColumnDefinition', () => {
       columnDefinition = TestBed.inject(EstimateAssembliesGridColumnDefinition);
     });
 
-    it('should display the price unit column', () => {
+    it('should display the description column', () => {
       expect(columnDefinition.itemDescription.visible).toBeTruthy();
+    });
+
+    it('should CalculateDisplayValue', () => {
+      const metadata = { createdDate: new Date(), lastUpdatedDate: new Date() } as Metadata;
+      const rowData = { metadata: metadata };
+
+      let resolve = (<(rowdata: any) => any>columnDefinition.createdDate.calculateDisplayValue)(rowData);
+      expect(resolve instanceof Date).toBeTruthy();
+      
+      resolve = (<(rowdata: any) => any>columnDefinition.lastUpdatedDate.calculateDisplayValue)(rowData);
+      expect(resolve instanceof Date).toBeTruthy();    
     });
   });
 });
