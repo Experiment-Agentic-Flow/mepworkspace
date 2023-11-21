@@ -112,6 +112,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffItemDetailColumns = [
       this.takeoffItemGridColumnDefinition.itemDescription.name,
       this.takeoffItemGridColumnDefinition.itemType.name,
+      this.takeoffItemGridColumnDefinition.origin.name,
       this.takeoffItemGridColumnDefinition.documentName.name,
       this.rowSelector,
     ];

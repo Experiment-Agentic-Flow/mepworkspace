@@ -13,7 +13,6 @@ import {
 import { EMPTY, Observable, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -24,7 +23,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
-import { QuantityNames } from '../../assets/default-data/quantity-names';
+
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
   let fixture: ComponentFixture<TakeoffItemGridComponent>;
@@ -70,7 +69,7 @@ describe('TakeoffItemGridComponent', () => {
   const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
     itemDescription: {},
     itemType: {},
-    origin: {}
+    origin: {},
     documentName: {},
   });
 
