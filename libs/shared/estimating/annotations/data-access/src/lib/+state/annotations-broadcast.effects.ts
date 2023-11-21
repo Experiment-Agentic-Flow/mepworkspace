@@ -20,7 +20,10 @@ export class AnnotationsBroadcastEffects {
 
   onMessage$ = createEffect(() =>
     this.broadcastService.onMessage$.pipe(
-      filter(({ type }) => type === AnnotationActions.deleteTakeoffSuccess.type),
+      filter(
+        ({ type }) =>
+          type === AnnotationActions.deleteTakeoffSuccess.type || type === AnnotationActions.deleteTakeoffFailure.type
+      ),
       map((action) => ({
         ...action,
         type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
@@ -31,7 +34,7 @@ export class AnnotationsBroadcastEffects {
   deleteTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationActions.deleteTakeoffSuccess, AnnotationActions.unlinkAnnotationSuccess),
+        ofType(AnnotationActions.deleteTakeoffSuccess),
         tap((action) => this.broadcastService.publish(action))
       ),
     { dispatch: false }
@@ -43,7 +46,29 @@ export class AnnotationsBroadcastEffects {
         ofType(AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess),
         tap(() => {
           this.toastService.success(
-            this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric') //TODO: change the string
+            this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  deleteTakeoffFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationActions.deleteTakeoffFailure),
+        tap((action) => this.broadcastService.publish(action))
+      ),
+    { dispatch: false }
+  );
+
+  broadcastedDeleteTakeoffFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationBroadcastedActions.broadcastedDeleteTakeoffFailure),
+        tap(() => {
+          this.toastService.error(
+            this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.failureDelete')
           );
         })
       ),
