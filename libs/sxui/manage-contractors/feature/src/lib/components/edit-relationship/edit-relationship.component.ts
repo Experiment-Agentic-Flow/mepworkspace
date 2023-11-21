@@ -60,15 +60,15 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   }
 
   get submitDisabled() {
-    return this.editRelationShipForm.invalid || this.editRelationShipForm.pristine || this.isFormEqual;
+    return this.editRelationShipForm?.invalid || this.editRelationShipForm?.pristine || this.isFormEqual;
   }
 
   get relationShipBranch(): DistributorResponse {
-    return this.branchesList?.find((branch) => branch.branchName === this.relationShipData.branch);
+    return this.branchesList?.find((branch) => branch.branchName === this.relationShipData?.branch);
   }
 
   get isFormEqual(): boolean {
-    return JSON.stringify(this.formOriginalValues) === JSON.stringify(this.editRelationShipForm.getRawValue());
+    return JSON.stringify(this.formOriginalValues) === JSON.stringify(this.editRelationShipForm?.getRawValue());
   }
 
   constructor(private manageContractorsFacade: ManageContractorsFacade,
@@ -83,16 +83,15 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([relationShipData, branchesData]) => {
         this.relationShipData = JSON.parse(JSON.stringify(relationShipData));
-        this.branchesList = branchesData?.items || [];
+        this.branchesList = branchesData?.items;
         this.setEditRelationShipForm();
+        this.handleFormChange();
       });
 
-    this.handleFormChange();
-
-    this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+    this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
       this.toastService.success(
-        this.translocoService.translateObject('manageContractors.editPopupDialog.updateRelationsDetailsSuccess'
+        this.translocoService.translate('manageContractors.editPopupDialog.updateRelationsDetailsSuccess'
         ),
         null,
         1200
@@ -100,7 +99,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       this.onEditPopUpClose();
     });
 
-    this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+    this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
       this.toastService.error(
         this.translocoService.translate('manageContractors.editPopupDialog.updateRelationsDetailsFailure'
@@ -115,21 +114,20 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  private setEditRelationShipForm() {
+  setEditRelationShipForm() {
     this.editRelationShipForm = this.formBuilder.group({
       status: new FormControl(this.relationShipData?.status),
       companyBranchName: new FormControl(this.relationShipBranch?.id, [Validators.required, Validators.maxLength(50)]),
       priceColumn: new FormControl({
-        value: mockData.priceColumnsListMockData[2].id || '',
-        disabled: this.relationShipData.pricingEnabled
+        value: mockData.priceColumnsListMockData[2].id,
+        disabled: this.relationShipData?.pricingEnabled
       }, [Validators.required]),
-      accountNumber: new FormControl({
-        value: this.relationShipData?.accountNumber || '',
-        disabled: !this.relationShipData.pricingEnabled || !this.relationShipData.orderingEnabled
-      }),
-      pricingEnabled: new FormControl(this.relationShipData.pricingEnabled),
-      orderingEnabled: new FormControl(this.relationShipData.orderingEnabled)
+      accountNumber: new FormControl(this.relationShipData?.accountNumber),
+      pricingEnabled: new FormControl(this.relationShipData?.pricingEnabled),
+      orderingEnabled: new FormControl(this.relationShipData?.orderingEnabled)
     });
+
+    this.getAccountNumberStatus();
   }
 
   handleFormChange(): void {
