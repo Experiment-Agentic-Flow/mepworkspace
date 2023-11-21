@@ -79,7 +79,6 @@ describe('ContentListContainerComponent', () => {
       const searchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
       const options = { addListItemOptions: { searchConfigs: searchConfigs } } as ContentListOptions;
       component.options = options;
-      component.isAddListItemOpened = true;
       fixture.detectChanges();
 
       const addListItemComponent = queryAddListItemView();
@@ -92,23 +91,23 @@ describe('ContentListContainerComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const addListItemComponent = fixture.debugElement.query(By.directive(AddListItemComponent));
-      expect(addListItemComponent).toBeNull();
+      const addListItemComponent = queryAddListItemView();
+      expect(addListItemComponent.isOpen).toBeFalse();
     });
 
     it('should be hidden when the view is closed', () => {
       setupFixture();
       component.isAddListItemOpened = true;
       fixture.detectChanges();
-      let addListItemComponentView = queryAddListItemView();
+      let addListItemComponent = queryAddListItemView();
 
       //Act
-      addListItemComponentView.isOpenChange.emit(false);
+      addListItemComponent.isOpenChange.emit(false);
       fixture.detectChanges();
 
       // Assert
-      const addListItemComponent = fixture.debugElement.query(By.directive(AddListItemComponent));
-      expect(addListItemComponent).toBeNull();
+      addListItemComponent = queryAddListItemView();
+      expect(addListItemComponent.isOpen).toBeFalse();
     });
 
     it('should be visible when the add item button was clicked', () => {
