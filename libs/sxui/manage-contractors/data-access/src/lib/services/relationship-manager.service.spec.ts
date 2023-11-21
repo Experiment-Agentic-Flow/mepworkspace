@@ -3,7 +3,12 @@ import { config } from 'rxjs';
 import { DistributorService } from './distributor.service';
 import { RelationshipManagerService } from './relationship-manager.service';
 import { TestBed } from '@angular/core/testing';
-import { RelationshipResponse, Relationship } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  Relationship,
+  RelationshipResponse,
+  RelationshipStatusEnum,
+  UpdateRelationshipDetailsRequest
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
@@ -28,22 +33,22 @@ describe('DistributorService', () => {
     httpTestingController = TestBed.inject(HttpTestingController);
 
     mockRelationshipResponse = {
-      id: "3",
+      id: '3',
       distributor: mockDistributorSummary,
       contractor: mockContractorSummary,
-      status: "pending",
-      statusUtc: "2020-10-10",
+      status: 'pending',
+      statusUtc: '2020-10-10',
       details: []
     } as RelationshipResponse;
 
     mockRelationship = {
       relationship: mockRelationshipResponse,
       pricingEnabled: true,
-      orderingEnabled : false,
-      accountNumber : 12314,
-      priceColumn: "100",
-      contractorPointOfContact: "12"
-    }as Relationship;
+      orderingEnabled: false,
+      accountNumber: 12314,
+      priceColumn: '100',
+      contractorPointOfContact: '12'
+    } as Relationship;
 
     mockRelationships = {
       items: [mockRelationship],
@@ -52,14 +57,14 @@ describe('DistributorService', () => {
       totalItems: 1,
       pageNumber: 1,
       pageSize: 100
-    }as Paginated<Relationship>;
+    } as Paginated<Relationship>;
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getContractorDetails', ()=>{
+  describe('getContractorDetails', () => {
     [
       { pageNumber: undefined, pageSize:  undefined},
       { pageNumber: 1, pageSize: 100 },
@@ -71,12 +76,12 @@ describe('DistributorService', () => {
 
         const results = [];
 
-        if(testData.pageNumber === undefined && testData.pageSize === undefined){
-          expectedUrl = `http://relationshipManagerServiceUrl/v1/distributors/relationships?PageNumber=1&PageSize=100`
+        if (testData.pageNumber === undefined && testData.pageSize === undefined) {
+          expectedUrl = `http://relationshipManagerServiceUrl/v1/distributors/relationships?PageNumber=1&PageSize=100`;
         }
 
 
-        service.getRelationships(testData.pageNumber, testData.pageSize, []).subscribe((result)=>results.push(result))
+        service.getRelationships(testData.pageNumber, testData.pageSize, []).subscribe((result) => results.push(result));
 
         const request = httpTestingController.expectOne(expectedUrl);
         request.flush(mockRelationships);
@@ -85,9 +90,37 @@ describe('DistributorService', () => {
 
         expect(request.request.method).toEqual('POST');
         expect(request.request.url).toEqual(expectedUrl);
-        expect(request.request.body).toEqual({distributorIds: []})
+        expect(request.request.body).toEqual({ distributorIds: [] });
 
-      })
-    })
+      });
+    });
+
+  });
+
+  describe('updateRelationShip', () => {
+    it('should update relationship details', () => {
+      const config = TestBed.inject(RelationshipManagerConfig);
+      const testRelationshipId = 'test1';
+      const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
+        op: '/add',
+        path: '/status',
+        value: RelationshipStatusEnum.Approved
+      };
+      config.relationshipManagerURI = 'http://relationshipManagerServiceUrl';
+      let expectedUrl = `http://relationshipManagerServiceUrl/v1/distributors/relationships/${testRelationshipId}`;
+
+      const results = [];
+
+      service.updateRelationShip(testRelationshipId, [mockUpdateRelationshipOperation]).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(expectedUrl);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.url).toEqual(expectedUrl);
+      expect(request.request.body).toEqual([mockUpdateRelationshipOperation]);
+    });
   });
 });
