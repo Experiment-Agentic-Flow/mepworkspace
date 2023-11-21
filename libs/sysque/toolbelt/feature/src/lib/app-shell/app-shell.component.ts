@@ -54,7 +54,7 @@ export class AppShellComponent implements OnInit {
     this.store.dispatch(InitializeSystemInfo());
     this.store.dispatch(InitializeHangerSpecifications());
     this.store.dispatch(InitializeRootPath());
-    this.rootPath$ = this.store.select(selectRootPath);
+     this.rootPath$ = this.store.select(selectRootPath);
     console.log(this.rootPath$);
     this.toolBeltItems$ = this.store.select(selectToolBeltItems);
     this.systemInfo$ = this.store.select(selectSystemInfo);

@@ -37,6 +37,6 @@ export class DataInitializerService {
 
   InitializeRootPath(): Observable<string> {
     const result = this.messageHandler.sendRequest('GetRootPath');
-    return of(result as string);
+    return of(result);
   }
 }
