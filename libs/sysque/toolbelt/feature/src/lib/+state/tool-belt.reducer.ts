@@ -85,7 +85,7 @@ export const toolbeltReducer = createReducer(
 
   on(InitializeRootPathSuccess, (state, action) => ({
     ...state,
-    rootPath: action.rootPath,
+    rootPath: action.filePath,
   }))
 
  

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, map } from 'rxjs/operators';
+import { concatMap, map,mergeMap } from 'rxjs/operators';
 import {
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
@@ -95,15 +95,14 @@ export class ToolbeltEffects {
     );
   });
 
+
  RootPath$ = createEffect(() => {
-  debugger;
     return this.actions$.pipe(
-    
-      ofType(InitializeRootPath),
+     ofType(InitializeRootPath),
       concatMap((action) =>
         this.dataInitializerService
           .InitializeRootPath()
-          .pipe(map((data) => data && InitializeRootPathSuccess({ rootPath: data })))
+          .pipe(map((data) => InitializeRootPathSuccess({ filePath: data })))
       )
     );
   });

@@ -79,5 +79,6 @@ export const InitializeRootPath = createAction(ToolbeltActionsNames.InitializeRo
 
 export const InitializeRootPathSuccess = createAction(
   ToolbeltActionsNames.InitializeRootPathSuccess(),
-  props<{ rootPath: string }>()
+  props<{ filePath: string }>()
 );
+

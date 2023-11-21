@@ -24,8 +24,12 @@ export class RootPathSelectorComponent implements OnInit {
   }
 
   getRootPath() {
-    const response = this.messageHandler.sendRequest('GetRootPathBtnClick');
+    console.log("response");
+    const response = this.messageHandler.sendRequest('BrowseFolderPath');
     if (response != null) {
+      this.rootPath$=response;
+      console.log(response);
+      console.log("response");
     }
   }
 }
