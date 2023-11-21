@@ -36,4 +36,29 @@ describe('BackendService', () => {
     service.sendClosePopupAction();
     expect(spy).toHaveBeenCalledWith('OnClosePopupAction');
   });
+
+  it('should send selection exists notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.selectionExists();
+    expect(spy).toHaveBeenCalledWith('SelectionExists');
+  });
+
+  it('should send change dialog dimensions notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.changeDialogDimensions(10, 10);
+    expect(spy).toHaveBeenCalledWith('ChangeDialogDimensions', [10, 10]);
+  });
+
+  it('should send validate selection notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.validateSelection();
+    expect(spy).toHaveBeenCalledWith('ValidateSelection');
+  });
+
+  it('should send apply button click notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.applyButtonClick('id');
+    expect(spy).toHaveBeenCalledWith('OnApplyButtonClick', ['id']);
+  });
+
 });

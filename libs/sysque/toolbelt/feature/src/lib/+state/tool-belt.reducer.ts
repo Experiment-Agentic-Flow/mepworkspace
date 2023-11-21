@@ -34,7 +34,7 @@ export const initialState: ToolBeltState = {
   sysquePopupConfig: undefined, 
   addFittingMode: false,
   manageMode: false,
-  showAddFittingResultPanel:false
+  showAddFittingResultPanel: false
 };
 
 export const toolbeltReducer = createReducer(
