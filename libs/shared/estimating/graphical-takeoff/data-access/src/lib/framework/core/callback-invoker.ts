@@ -5,7 +5,13 @@ import {
   CANVAS_CALLBACK_TYPE,
   CanvasCallback,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CancelRunCallBackData, DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback.data';
+import {
+  CancelRunCallBackData,
+  DeletePreventedCallbackData,
+  SaveAnnotationGroupsCallbackData,
+  SaveWorkspaceCallbackData,
+} from './callback.data';
+import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 
 export default class CallbackInvoker {
   static invoke = function (args: CanvasCallback) {
@@ -55,6 +61,26 @@ export default class CallbackInvoker {
 
   static invokeCancelRunCallback(data: CancelRunCallBackData) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.cancelRunCallBack, data);
+  }
+
+  static invokeSaveAnnotationGroupsCallback(data: SaveAnnotationGroupsCallbackData) {
+    this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', data);
+  }
+
+  static invokeDeleteLinkedViewsCallBack(groupId: string, partnerGroupId: string) {
+    const data = [
+      {
+        annotationGroup: { id: groupId, annotations: [] },
+        crudOperation: CrudOperation.delete,
+        actionType: ActionType.linkedViewDelete,
+      },
+      {
+        annotationGroup: { id: partnerGroupId, annotations: [] },
+        crudOperation: CrudOperation.delete,
+        actionType: ActionType.linkedViewDelete,
+      },
+    ] as AnnotationGroupSaveObject[];
+    this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'deleteLinkedViews', data);
   }
 
   static invokeCreateWorkspaceCallback(data: SaveWorkspaceCallbackData) {

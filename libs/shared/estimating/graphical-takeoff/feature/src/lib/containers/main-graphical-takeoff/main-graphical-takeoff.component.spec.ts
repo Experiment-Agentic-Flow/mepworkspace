@@ -114,6 +114,7 @@ import {
   CanvasCallbackHandler,
   DataHandlerOptions,
   NotifyHandlerOptions,
+  QuantityEventData,
 } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { ExportService } from '../../services/export.service';
@@ -3363,7 +3364,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         const takeoffId = null;
         const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-        const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } };
+        const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } } as QuantityEventData;
         const fakeEvent = {
           action: 'save',
           data,
@@ -3384,7 +3385,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    it(`should emit CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack`, () => {
+    it(`should emit CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack`, () => {
       const takeoffId = 'takeOff';
       const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
       const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
@@ -3412,10 +3413,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onDataChanged(fakeEvent);
       const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
         .args[1] as DataHandlerOptions;
-      options.saveAnnotationGroupsCallBack([annotationGroupSaveObject]);
+      options.saveLinkedAnnotationGroupsCallBack([annotationGroupSaveObject]);
 
       const event = {
-        name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
+        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
         data: [annotationGroupSaveObject],
       };
 
@@ -4498,7 +4499,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         mockObject,
         <any>{ countedLength: 6, countedCount: 0 },
         fakeEvent.data.options,
-        [],
         jasmine.any(Object),
         'a1'
       );

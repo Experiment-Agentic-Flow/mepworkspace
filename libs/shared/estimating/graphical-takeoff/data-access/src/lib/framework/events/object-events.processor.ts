@@ -4,6 +4,7 @@ import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations
 import {
   CANVAS_CALLBACK_NAME,
   FabricObject,
+  FabricObjectWith,
   FabricPolygonAnnotation,
   FabricPolygonCircle,
   FabricPolygonWorkspaceAnnotation,
@@ -64,16 +65,14 @@ export class ObjectEventsProcessor {
     Utilities.clearCanvasTextObjects();
 
     const objects = ObjectUtils.getObjectsOfObject(args.target);
-
-    const modifiedObjects = new Set();
-
-    objects.forEach((obj) => this.onObjectModified(obj, modifiedObjects));
+    const modifiedObjectsSet = new Set();
+    objects.forEach((obj) => this.onObjectModified(obj, modifiedObjectsSet));
 
     this.checkForLegendScale(args);
 
-    if (!args.skipSave && modifiedObjects.size > 0) {
-      const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects([...modifiedObjects]);
-
+    if (!args.skipSave && modifiedObjectsSet.size > 0) {
+      const modifiedObjects = [...modifiedObjectsSet] as FabricObjectWith<'groupId'>[];
+      const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects(modifiedObjects);
       this.dataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating });
     }
 

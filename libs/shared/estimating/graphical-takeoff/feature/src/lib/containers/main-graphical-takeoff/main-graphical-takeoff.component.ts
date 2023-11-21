@@ -77,7 +77,7 @@ import { CanvasNavigationToolbarComponent } from '../../components/canvas-naviga
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
-import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
+import { CanvasCallbackHandler, DataHandlerOptions, QuantityEventData } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
@@ -163,11 +163,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isIsoQuantityHandled = true;
   previousAnnotationQuantity = 0;
   isIsometric = false;
-  quantityEventData: {
-    options: CanvasDataSaveOptions;
-    objects: (UngroupedAnnotation & { rawShape: string })[];
-    groupCount: { countedLength: number; countedCount: number };
-  };
+  quantityEventData: QuantityEventData;
   canRotate = true;
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
@@ -1362,9 +1358,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
       this.toggleQuantityPopup(true);
     },
-    saveAnnotationGroupsCallBack: (data) => {
+    saveLinkedAnnotationGroupsCallBack: (data) => {
       this.canvasCallback.emit({
-        name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
+        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
         data,
       });
     },
@@ -1414,7 +1410,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.quantityEventData.objects,
         this.quantityEventData.groupCount,
         this.quantityEventData.options,
-        [],
         this.dataHandlerOptions,
         this.activeDrawing.id
       );

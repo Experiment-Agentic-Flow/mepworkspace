@@ -1,3 +1,7 @@
+import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities, SerializedAnnotationObject } from '@hcworkspace/shared/estimating/annotations/util';
+import { CanvasDataSaveOptions } from './data-serializer';
+
 export interface CancelRunCallBackData {
   isExternal?: boolean;
   groupId?: string;
@@ -10,6 +14,28 @@ export interface DeletePreventedCallbackData {
     | 'cannotDeleteMultiDrawingLink'
     | 'cannotDeleteLastLinkedPoint'
     | 'cannotDeleteAnyMoreIndividualPoints';
+}
+
+export interface SaveAnnotationGroupsCallbackData {
+  objects: {
+    command: SaveAnnotationGroupsCallbackDataCommand;
+    crudOperation: CrudOperation;
+  }[];
+  options: { actionType: ActionType };
+}
+
+export interface SaveAnnotationGroupsCallbackDataCommand {
+  objects: SerializedAnnotationObject[];
+  options: CanvasDataSaveOptions;
+  groupCount: Quantities;
+  /**
+   * Viewport is used when saving linked views.
+   */
+  viewport?: {
+    zoomValue: number;
+    absolutePanX: number;
+    absolutePanY: number;
+  };
 }
 
 export interface SaveWorkspaceCallbackData {
