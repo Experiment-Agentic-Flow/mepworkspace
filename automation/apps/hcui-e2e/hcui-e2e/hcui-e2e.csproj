@@ -13,10 +13,20 @@
 
   <ItemGroup>
     <Compile Remove="Common\**" />
+    <Compile Remove="Steps\FavoritesStageTestingSteps\**" />
+    <Compile Remove="Steps\ItemLibraryStageTestingSteps\**" />
     <EmbeddedResource Remove="Common\**" />
+    <EmbeddedResource Remove="Steps\FavoritesStageTestingSteps\**" />
+    <EmbeddedResource Remove="Steps\ItemLibraryStageTestingSteps\**" />
     <None Remove="Common\**" />
+    <None Remove="Steps\FavoritesStageTestingSteps\**" />
+    <None Remove="Steps\ItemLibraryStageTestingSteps\**" />
     <SpecFlowFeatureFiles Remove="Common\**" />
+    <SpecFlowFeatureFiles Remove="Steps\FavoritesStageTestingSteps\**" />
+    <SpecFlowFeatureFiles Remove="Steps\ItemLibraryStageTestingSteps\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Common\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Steps\FavoritesStageTestingSteps\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Steps\ItemLibraryStageTestingSteps\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -104,6 +114,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\ItemLibrary.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\NewFavoritesLists\FavoritesLists.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\SearchReplaceAssertion\SearchReplaceMultipleInstance.json">
@@ -203,8 +216,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Steps\FavoritesStageTestingSteps\" />
-    <Folder Include="Steps\ItemLibraryStageTestingSteps\" />
+    <Folder Include="Features\NewFavoritesLists\" />
   </ItemGroup>
 
 </Project>

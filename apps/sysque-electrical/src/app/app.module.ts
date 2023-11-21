@@ -6,10 +6,19 @@ import { appRoutes } from './app.routes';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer ,ApplyPanelDataReducer,ApplyPanelDataEffects, ApplyPanelDataKey} from '@hcworkspace/sysque/toolbelt/feature';
+import { 
+  ToolbeltEffects, 
+  toolBeltFeatureKey, 
+  toolbeltReducer,
+  ApplyPanelDataReducer,
+  ApplyPanelDataEffects, 
+  ApplyPanelDataKey,
+  ApplyIdKey, 
+  ApplyIdReducer,
+  ApplyIdEffects
+} from '@hcworkspace/sysque/toolbelt/feature';
 import { DxTemplateModule } from 'devextreme-angular';
-import {AuthGuard} from './auth-guard';
-
+import { AuthGuard } from './auth-guard';
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -26,8 +35,12 @@ import {AuthGuard} from './auth-guard';
       EffectsModule.forRoot([]),
       StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
       StoreModule.forFeature(ApplyPanelDataKey, ApplyPanelDataReducer),
+      StoreModule.forFeature(ApplyIdKey, ApplyIdReducer),
       
-      EffectsModule.forFeature([ToolbeltEffects,ApplyPanelDataEffects]),
+      EffectsModule.forFeature([
+        ToolbeltEffects, 
+        ApplyPanelDataEffects, 
+        ApplyIdEffects]),
       StoreDevtoolsModule.instrument({ maxAge: 25 }),
       
       ],
