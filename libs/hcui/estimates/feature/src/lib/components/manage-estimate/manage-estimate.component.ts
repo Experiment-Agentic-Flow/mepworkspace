@@ -552,7 +552,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
-    this.estimateFacade.duplicateEstimate(this.selectedEstimateForCopy.id, generateNewProject, projectInfo);
+    this.estimateFacade.duplicateEstimate(this.selectedEstimateForCopy.id, this.estimateViewModel, generateNewProject, projectInfo);
 
     this.storeSelectedIndustry();
     this.isFormSubmitted = true;

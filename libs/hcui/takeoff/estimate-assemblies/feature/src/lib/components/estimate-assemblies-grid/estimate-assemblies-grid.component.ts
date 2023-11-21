@@ -1,0 +1,132 @@
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { MEPGridComponent, createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  defaultCreateToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
+import { StateService } from '../../application-services/state.service';
+import { map, take, takeUntil } from 'rxjs/operators';
+import DataSource from 'devextreme/data/data_source';
+import { TranslocoService } from '@ngneat/transloco';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+
+@Component({
+  selector: 'mep-estimate-assemblies-takeoff-grid',
+  templateUrl: './estimate-assemblies-grid.component.html',
+  styleUrls: ['./estimate-assemblies-grid.component.scss'],
+  providers: [EstimateAssembliesGridFacade]
+})
+export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  gridOptions: MEPGridOptions;
+  private unsubscribe$ = new Subject();
+
+  dataSource: DataSource;
+  @Input() deselectRow: Observable<boolean>;
+  @Input() isGridEditingDisabled = false;
+  @Input() isToolbarVisible = true;
+  @Input() gridStoreKey = 'estimate-assemblies-grid';
+
+  @Output() createEstimateAssembly = new EventEmitter();
+  @Output() takeoffSelectedEstimateAssembly = new EventEmitter<EstimateLineItem>();
+  @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
+
+  private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
+
+  constructor(
+    private columnDefinitions: EstimateAssembliesGridColumnDefinition,
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+    private estimateAssembliesDataSourceBuilderService: EstimateAssembliesDataSourceBuilderService,
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private estimateAssembliesGridFacade: EstimateAssembliesGridFacade
+  ) {
+    this.gridOptions = createGridOptions({
+      columns: this.getGridColumns(),
+    });
+    this.setUpGridOptions();
+  }
+
+  ngOnInit() {
+    this.dataSource = this.estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration(this.dataSource);
+
+    this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
+     this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
+      this.gridOptions.columns.forEach((column) => {
+        column.allowEditing = !this.isGridEditingDisabled;
+      });
+    });
+    this.gridOptions.dataSource = this.dataSource;
+    this.gridOptions.toolbarOptions.visible = this.isToolbarVisible;
+    this.deselectRow?.pipe(takeUntil(this.unsubscribe$)).subscribe((deselectRow) => {
+      if (deselectRow) {
+        this.mepGrid.dxGrid?.instance.deselectAll();
+      }
+    });
+
+    this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.refreshGrid();
+    });
+
+    this.estimateAssembliesGridFacade.refreshEstimateAssemblies$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.refreshGrid();
+    })
+  }
+
+  setUpGridOptions() {
+    this.gridOptions.remoteOperations = true;
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.editing.selectTextOnEditStart = true;
+    this.gridOptions.editing.refreshMode = 'repaint';
+    this.gridOptions.repaintChangesOnly = true;
+    this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.keyboardNavigation.editOnKeyPress = true;
+    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
+      this.selectedRows.next(e.selectedRowsData);
+      this.selectionChanged.emit(e.selectedRowsData);
+    };
+    this.gridOptions.errorRowEnabled = false;
+    this.gridOptions.onDataErrorOccurred = (grid) => {
+      grid.component.cancelEditData();
+    };
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCreateToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        text: this.translocoService.translate('takeoffEstimateAssembliesFeature.estimateAssembly.takeoff'),
+        itemClicked: (_) => {
+          const selectedEstimateAssembly = this.selectedRows.value[0];
+          this.takeoffSelectedEstimateAssembly.emit(selectedEstimateAssembly);
+        },
+      },
+    ];
+    this.gridOptions.trimValues = true;
+  }
+
+  private getGridColumns() {
+    return [
+      this.columnDefinitions.itemDescription,
+      this.columnDefinitions.createdDate,
+      this.columnDefinitions.lastUpdatedDate,
+    ];
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  clearRowSelection() {
+    this.mepGrid.dxGrid?.instance.deselectAll();
+  }
+
+  refreshGrid() {
+    this.mepGrid.dxGrid?.instance.refresh();
+  }
+}

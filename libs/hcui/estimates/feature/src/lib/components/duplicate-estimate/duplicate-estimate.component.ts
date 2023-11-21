@@ -42,7 +42,6 @@ export class DuplicateEstimateComponent implements OnInit {
   }
 
   onSubmit() {
-    this.estimateFacade.duplicateEstimate(this.estimateId, false);
   }
 
   ngOnDestroy(): void {
