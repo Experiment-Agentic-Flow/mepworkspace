@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import {
   ContentSearchAdapter,
   SearchFilterCategory,
@@ -8,8 +8,8 @@ import {
   SearchResults,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Guid } from 'guid-typescript';
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ListManagementSearchAdapter implements ContentSearchAdapter {
@@ -19,21 +19,15 @@ export class ListManagementSearchAdapter implements ContentSearchAdapter {
   resultsFilteringSupported = false;
   categorySearchLevel: 'leaf' | 'all' = 'all';
 
-  constructor(
-    private contentListManagementService: ContentListManagementService,
-    private listCategories: string[]
-  ) {}
+  constructor(private contentListManagementService: ContentListManagementService, private listCategories: string[]) {}
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
     const leafCategoryFilter = searchParams.filters.pop();
     const listId = leafCategoryFilter.filterKey;
 
-    return this.contentListManagementService.loadListItems(listId).pipe(
-      map((items) => ({ data: [...items] } as SearchResults)),
-      catchError((error) => {
-        return throwError(error);
-      })
-    );
+    return this.contentListManagementService
+      .loadListItems(listId)
+      .pipe(map((items) => ({ data: [...items] } as SearchResults)));
   }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
