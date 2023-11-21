@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, map } from 'rxjs/operators';
+import { concatMap, map} from 'rxjs/operators';
 import {
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
@@ -17,14 +17,16 @@ import {
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
+import { Store } from '@ngrx/store';
 
 @Injectable()
 export class ToolbeltEffects {
   constructor(
     private readonly actions$: Actions,
     private dataInitializerService: DataInitializerService,
-    private backendService: BackendService
-  ) {}
+    private backendService: BackendService,
+    private store: Store
+  ) { }
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -64,11 +66,11 @@ export class ToolbeltEffects {
       ofType(sendPopupRoutingAction),
       concatMap((action) =>
         this.backendService
-        .sendPopupRouting(action.route, action.width, action.height)
-        .pipe(map((data) => data && sendPopupRoutingActionSuccess({response: data})))
-        )
-      );
-    });
+          .sendPopupRouting(action.route, action.width, action.height)
+          .pipe(map((data) => data && sendPopupRoutingActionSuccess({ response: data })))
+      )
+    );
+  });
 
   CategoryListAction$ = createEffect(() => {
     return this.actions$.pipe(
@@ -91,4 +93,5 @@ export class ToolbeltEffects {
       )
     );
   });
-}
+
+};
