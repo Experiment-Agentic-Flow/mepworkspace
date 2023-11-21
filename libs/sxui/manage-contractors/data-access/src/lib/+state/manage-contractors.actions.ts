@@ -83,4 +83,4 @@ export const updatedRelationshipDetails = createAction(
 
 export const updatedRelationshipDetailsSuccess = createAction('[ManageContractors/API] Edit Relationship Details Success');
 
-export const updatedRelationshipDetailsFailure = createAction('[ManageContractors/API] Edit Relationship Details Failed');
+export const updatedRelationshipDetailsFailure = createAction('[ManageContractors/API] Edit Relationship Details Failure');
