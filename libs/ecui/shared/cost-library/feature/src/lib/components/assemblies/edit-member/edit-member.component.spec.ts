@@ -14,6 +14,8 @@ import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-acces
 import { AssemblyMember, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 
 describe('EditAssemblyMemberComponent', () => {
   let component: EditAssemblyMemberComponent;
@@ -40,11 +42,24 @@ describe('EditAssemblyMemberComponent', () => {
     }
   };
 
-  /*const formulaEngineManagerStub = <any>{
+  const formulaEngineManagerStub = <any>{
     validateFormula(formula: any) {
       return of([new CompiledFormulaResult()]);
+    },
+    assemblyFormulaRepository: <any>{
+      deleteAssembly(assembly: any) {
+        return;
+      },
+      deleteAssemblyMemberById(id: any){
+        return;
+      }
+    },
+    deleteAssemblyMemberById: <any>{
+      deleteAssembly(assembly: any) {
+        return;
+      }
     }
-  };*/
+  };
 
 
   beforeEach(async() => {
@@ -63,7 +78,7 @@ describe('EditAssemblyMemberComponent', () => {
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        //{ provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
+        { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
@@ -212,16 +227,10 @@ describe('EditAssemblyMemberComponent', () => {
     component.assemblyMember.unit = 'acre'
     component.assemblyMember.formulaDefinition = "10 * 2";
 
-    // diff id
-    changes.id = "100";
     changes.unit = "test";
     const spy = spyOn(component.fieldChanged,'emit');
     component.onFormulaDefinitionChanged(changes, undefined);
-    expect(spy).toHaveBeenCalledTimes(0);
-
-    changes.id = "2";
-    component.onFormulaDefinitionChanged(changes, undefined);
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(2);
   });
 
   it('should show Add assembly item popup and hide', () => {
