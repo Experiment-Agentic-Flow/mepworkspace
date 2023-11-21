@@ -28,7 +28,7 @@ describe('EstimateAssemblyValidationService', () => {
 
       let emittedResult = null;
       subject
-        .estimateAssemblyExists('item-id', 'estimate-id', 'item-description', 'size-string')
+        .estimateAssemblyExists('item-id', 'estimate-id', 'item-description')
         .subscribe((result) => (emittedResult = result));
       // const expectedUrl =
       //   config.estimateLineItemURI +

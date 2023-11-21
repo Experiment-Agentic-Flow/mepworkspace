@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { map, take } from 'rxjs/operators';
 import { EstimateAssemblyValidationService } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
-import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import {
   createColumnOptions,
   MEPColumnOptions,
@@ -57,7 +56,7 @@ export class EstimateAssembliesGridColumnDefinition {
       width: '25%',
       cssClass: 'read-only-cell',
       dataType: 'date',
-      calculateDisplayValue: this.createdDateCalculateDisplayValue.bind(this),      
+      calculateDisplayValue: (rowData) => this.createdDateCalculateDisplayValue(rowData),      
       format: getDateFormatter(true, this.translocoService.getActiveLang()),
       });
   }
@@ -73,7 +72,7 @@ export class EstimateAssembliesGridColumnDefinition {
       width: '25%',
       cssClass: 'read-only-cell',
       dataType: 'date',
-      calculateDisplayValue: this.lastUpdatedDateCalculateDisplayValue.bind(this),      
+      calculateDisplayValue: (rowData) => this.lastUpdatedDateCalculateDisplayValue(rowData),      
       format: getDateFormatter(true, this.translocoService.getActiveLang()),
     });
   }
