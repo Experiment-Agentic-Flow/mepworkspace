@@ -1,4 +1,4 @@
-import { Route } from '@angular/router';
+import { Route, RouterModule } from '@angular/router';
 import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import { CableOldComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.old.component';
@@ -15,6 +15,8 @@ import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/f
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard'
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard'
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
 
 export const appRoutes: Route[] = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -98,3 +100,11 @@ export const appRoutes: Route[] = [
     canActivate : [DesktopAccessTokenGuard]
   }
 ];
+
+@NgModule({
+  providers: [RedirectGuard],
+  declarations: [RedirectGuard],
+  imports: [BrowserModule, RouterModule.forRoot(appRoutes, {})],
+  exports: [RouterModule],
+})
+export class AppRoutingModule {}
