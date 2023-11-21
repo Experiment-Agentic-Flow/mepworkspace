@@ -6,6 +6,7 @@ import {
   SubJob,
   EstimateWithCustomerId,
   LaborUnits,
+  EstimateInfo,
   } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
@@ -15,6 +16,7 @@ import { EstimatesState, initialState, reducer } from './estimates.reducer';
 describe('Estimates Reducer', () => {
   const getEstimatesId = (it) => it['id'];
   let createEstimates;
+  let createEstimatesInfo;
 
   beforeEach(() => {
     createEstimates = (
@@ -48,6 +50,14 @@ describe('Estimates Reducer', () => {
       contentLanguage: 'en',
       isModelBased: isModelBased,
       projectId: undefined,
+    });
+
+    createEstimatesInfo = (
+      id: string, //uniqueid
+      name: string
+    ): EstimateInfo => ({
+      id,
+      name: name || `name-${id}`
     });
   });
 
@@ -109,6 +119,27 @@ describe('Estimates Reducer', () => {
 
       expect(result.loaded).toBe(true);
       expect(result.loadedEstimates.length).toBe(2);
+      expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    it('should return set the list of known EstimatesInfo', () => {
+      const estimates = [
+        createEstimatesInfo(
+          'PRODUCT-AAA',
+          'name'
+        ),
+        createEstimatesInfo(
+          'PRODUCT-BBB',
+          'name'
+        ),
+      ];
+
+      const action = EstimateActions.loadEstimatesInfoSuccess({ estimates });
+      const result: EstimatesState = reducer(initialState, action);
+      const selId: string = getEstimatesId(result.allEstimatesInfo[1]);
+
+      expect(result.loaded).toBe(true);
+      expect(result.allEstimatesInfo.length).toBe(2);
       expect(selId).toBe('PRODUCT-BBB');
     });
 
@@ -617,6 +648,16 @@ describe('Estimates Reducer', () => {
     };
 
     const result = reducer(<any>state, EstimateActions.loadEstimates());
+
+    expect(result.estimateLaborChangeSaving).toBeFalsy();
+  });
+
+  it('should set estimateLaborChangeSaving to false on loadEstimatesInfo', () => {
+    const state = {
+      estimateLaborChangeSaving: true,
+    };
+
+    const result = reducer(<any>state, EstimateActions.loadEstimatesInfo());
 
     expect(result.estimateLaborChangeSaving).toBeFalsy();
   });
