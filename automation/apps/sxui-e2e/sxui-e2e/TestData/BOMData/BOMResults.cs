@@ -5,7 +5,7 @@ namespace sxui_e2e.TestData
     public string ExpectedCatalogNumber { get; set; }
     public string ExpectedDescription { get; set; }
     public string ExpectedManufacturer { get; set; }
-    public int ExpectedNumberOfItems { get; set; }
+    public string ExpectedNumberOfItems { get; set; }
     public string ExpectedOrderedQuantity { get; set; }
     public string ExpectedOutstandingQuantity { get; set; }
     public string ExpectedRequiredQuantity { get; set; }

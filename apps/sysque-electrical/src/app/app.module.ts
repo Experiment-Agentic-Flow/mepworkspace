@@ -6,13 +6,23 @@ import { appRoutes } from './app.routes';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { 
+  ToolbeltEffects, 
+  toolBeltFeatureKey, 
+  toolbeltReducer,
+  ApplyPanelDataReducer,
+  ApplyPanelDataEffects, 
+  ApplyPanelDataKey,
+  ApplyIdKey, 
+  ApplyIdReducer,
+  ApplyIdEffects
+} from '@hcworkspace/sysque/toolbelt/feature';
+
 import { DxTemplateModule } from 'devextreme-angular';
 import {AuthGuard} from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { BackendService, BuildingDataApiService, CurateSearchService, DataInitializerService } from '@hcworkspace/sysque/toolbelt/utils';
-import { ApplyPanelDataEffects, ApplyPanelDataKey, ApplyPanelDataReducer, ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer } from '@hcworkspace/sysque/toolbelt/feature';
-import { PanelDataService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-backend/panel-data.service';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService } from '@hcworkspace/sysque/toolbelt/utils';
 
 
 @NgModule({
@@ -32,8 +42,12 @@ import { PanelDataService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-back
       EffectsModule.forRoot([]),
       StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
       StoreModule.forFeature(ApplyPanelDataKey, ApplyPanelDataReducer),
+      StoreModule.forFeature(ApplyIdKey, ApplyIdReducer),
       
-      EffectsModule.forFeature([ToolbeltEffects,ApplyPanelDataEffects]),
+      EffectsModule.forFeature([
+        ToolbeltEffects, 
+        ApplyPanelDataEffects, 
+        ApplyIdEffects]),
       StoreDevtoolsModule.instrument({ maxAge: 25 }),
       ],
 

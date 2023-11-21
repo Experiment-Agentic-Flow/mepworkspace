@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { dialogMap } from '../../../../feature/src/lib/constants/global-constants';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Injectable({
@@ -56,4 +56,31 @@ export class BackendService {
       const result = this.messageHandler.sendRequest('GetMaterialTypes');
       return of(result)
       }  
+
+
+
+    
+      selectionExists(): Observable<boolean> {
+        const result = this.messageHandler.sendRequest('SelectionExists');
+        return of(result as boolean);
+      }
+    
+      //#region Apply ID
+    
+      changeDialogDimensions(width: number, height: number) {
+        this.messageHandler.sendRequest('ChangeDialogDimensions', [width, height]);
+        return of("OK");
+      }
+    
+      validateSelection(): Observable<any> {
+        const result = this.messageHandler.sendRequest('ValidateSelection');
+        return of(result as any);
+      }
+    
+      applyButtonClick(id: string): Observable<any>{
+        const result = this.messageHandler.sendRequest('OnApplyButtonClick', [id]);
+        return of(result as any);
+      }
+
+
 }

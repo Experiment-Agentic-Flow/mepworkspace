@@ -14,4 +14,5 @@ export interface ToolItem {
 export interface MenuItem {
     itemName: string,
     itemIcon: string,
+    disabled?: boolean
 }
