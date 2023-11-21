@@ -12,12 +12,11 @@ import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { FavoriteListsSearchConfigFactory } from './favorite-lists-search-config.factory';
-import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
-import {
-  FAVORITE_LISTS_PROVIDER_KEY,
-  FavoriteListsProvider,
-} from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
+import { ListManagementSearchAdapter, ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
+import { FAVORITE_LISTS_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
 import { StateService } from '../application-services/state.service';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentSearchAdapter } from '@hcworkspace/shared/content/unified-search/data-access';
 
 describe('FavoriteListsSearchConfigFactory', () => {
   beforeEach(() => {
@@ -45,139 +44,128 @@ describe('FavoriteListsSearchConfigFactory', () => {
   });
 
   describe('Provider Details', () => {
-    [FavoriteListsProvider.Electrical, FavoriteListsProvider.Mechanical, FavoriteListsProvider.HVAC].forEach(
-      (provider) => {
-        it(`should return configuration that includes a translated name for the provider`, () => {
-          const expectedProviderName = 'favorites';
-          const validTranslationKey = `providerName`;
-          const transloco = TestBed.inject(TranslocoService);
+    it(`should return configuration that includes a translated name for the provider`, () => {
+      const expectedProviderName = 'favorites';
+      const validTranslationKey = `providerName`;
+      const transloco = TestBed.inject(TranslocoService);
 
-          spyOn(transloco, 'selectTranslate')
-            .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-            .and.returnValue(of(''))
-            .withArgs(validTranslationKey, jasmine.anything(), jasmine.anything())
-            .and.returnValue(of(expectedProviderName));
+      spyOn(transloco, 'selectTranslate')
+        .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
+        .and.returnValue(of(''))
+        .withArgs(validTranslationKey, jasmine.anything(), jasmine.anything())
+        .and.returnValue(of(expectedProviderName));
 
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerName).toEqual(expectedProviderName);
+    });
+
+    it(`should return configuration with the provider key`, () => {
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      subject.getSearchConfig(DiscriminatorIndustry.Mechanical).subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerKey).toEqual(FAVORITE_LISTS_PROVIDER_KEY);
+    });
+
+    [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC].forEach(
+      (industry) => {
+        it(`should return configuration with the search adapter for ${industry} industry`, () => {
+          const searchAdapter = {} as ListManagementSearchAdapter;
+          const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+          spyOn(listManagementSearchAdapterFactory, 'createAdapter').withArgs(['Favorites', industry]).and.returnValue(searchAdapter);
           const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
           let searchConfig: ContentSearchProviderConfig;
-          subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
+          subject.getSearchConfig(industry).subscribe((result) => (searchConfig = result));
 
-          expect(searchConfig.providerName).toEqual(expectedProviderName);
+          expect(searchConfig.searchAdapter).toEqual(searchAdapter);
         });
       }
     );
   });
 
-  [FavoriteListsProvider.Electrical, FavoriteListsProvider.Mechanical, FavoriteListsProvider.HVAC].forEach(
-    (provider) => {
-      describe('Search Adapter', () => {
-        it(`should return configuration with the search adapter`, () => {
-          const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-          let searchConfig: ContentSearchProviderConfig;
-          subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
-
-          expect(searchConfig.providerKey).toEqual(FAVORITE_LISTS_PROVIDER_KEY);
-        });
-      });
-    }
-  );
-
   describe('Column Configuration', () => {
-    [FavoriteListsProvider.Electrical, FavoriteListsProvider.Mechanical, FavoriteListsProvider.HVAC].forEach(
-      (provider) => {
-        it('should return configuration with the supported columns', () => {
-          const expectedColumns = [{ dataField: 'column-a', caption: '' }];
-          const columnFactory = TestBed.inject(ColumnFactory);
-          spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+    it('should return configuration with the supported columns', () => {
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(ColumnFactory);
+      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
 
-          let searchConfig: ContentSearchProviderConfig;
-          const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-          subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      subject.getSearchConfig(DiscriminatorIndustry.HVAC).subscribe((result) => (searchConfig = result));
 
-          expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
-        });
-      }
-    );
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+    });
   });
 
   describe('Begin Your Search Configuration', () => {
-    [FavoriteListsProvider.Electrical, FavoriteListsProvider.Mechanical, FavoriteListsProvider.HVAC].forEach(
-      (provider) => {
-        it('should assign begin your search title configuration for result component', () => {
-          const beginYourSearchTextTitle = 'beginYourSearchTextTitle';
-          const expectedColumns = [{ dataField: 'column-a', caption: '' }];
-          const columnFactory = TestBed.inject(ColumnFactory);
-          spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
-          const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, 'selectTranslate')
-            .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-            .and.returnValue(of(''))
-            .withArgs('beginYourSearchTextTitle', jasmine.anything(), jasmine.anything())
-            .and.returnValue(of(beginYourSearchTextTitle));
+    it('should assign begin your search title configuration for result component', () => {
+      const beginYourSearchTextTitle = 'beginYourSearchTextTitle';
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(ColumnFactory);
+      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'selectTranslate')
+        .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
+        .and.returnValue(of(''))
+        .withArgs('beginYourSearchTextTitle', jasmine.anything(), jasmine.anything())
+        .and.returnValue(of(beginYourSearchTextTitle));
 
-          let searchConfig: ContentSearchProviderConfig;
-          const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-          subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe((result) => (searchConfig = result));
 
-          expect(searchConfig.components.resultsComponent.componentConfig.beginYourSearchTextTitle).toEqual(
-            beginYourSearchTextTitle
-          );
-        });
+      expect(searchConfig.components.resultsComponent.componentConfig.beginYourSearchTextTitle).toEqual(
+        beginYourSearchTextTitle
+      );
+    });
 
-        it('should assign begin your search message configuration for result component', () => {
-          const beginYourSearchTextMessage = 'beginYourSearchTextMessage';
-          const expectedColumns = [{ dataField: 'column-a', caption: '' }];
-          const columnFactory = TestBed.inject(ColumnFactory);
-          spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
-          const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, 'selectTranslate')
-            .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-            .and.returnValue(of(''))
-            .withArgs('beginYourSearchTextMessage', jasmine.anything(), jasmine.anything())
-            .and.returnValue(of(beginYourSearchTextMessage));
+    it('should assign begin your search message configuration for result component', () => {
+      const beginYourSearchTextMessage = 'beginYourSearchTextMessage';
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(ColumnFactory);
+      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'selectTranslate')
+        .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
+        .and.returnValue(of(''))
+        .withArgs('beginYourSearchTextMessage', jasmine.anything(), jasmine.anything())
+        .and.returnValue(of(beginYourSearchTextMessage));
 
-          let searchConfig: ContentSearchProviderConfig;
-          const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-          subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      subject.getSearchConfig(DiscriminatorIndustry.Mechanical).subscribe((result) => (searchConfig = result));
 
-          expect(searchConfig.components.resultsComponent.componentConfig.beginYourSearchTextMessage).toEqual(
-            beginYourSearchTextMessage
-          );
-        });
-      }
-    );
+      expect(searchConfig.components.resultsComponent.componentConfig.beginYourSearchTextMessage).toEqual(
+        beginYourSearchTextMessage
+      );
+    });
   });
 
-  [FavoriteListsProvider.Electrical, FavoriteListsProvider.Mechanical, FavoriteListsProvider.HVAC].forEach(
-    (provider) => {
-      it(`should not leave any active translation subscriptions`, () => {
-        const translateSubject = new BehaviorSubject('');
-        const transloco = TestBed.inject(TranslocoService);
-        spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+  it(`should not leave any active translation subscriptions`, () => {
+    const translateSubject = new BehaviorSubject('');
+    const transloco = TestBed.inject(TranslocoService);
+    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
-        const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-        subject.getSearchConfig(provider).subscribe();
+    const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+    subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe();
 
-        expect(translateSubject.observers.length).toBe(0);
-      });
-    }
-  );
+    expect(translateSubject.observers.length).toBe(0);
+  });
 
-  [FavoriteListsProvider.Electrical, FavoriteListsProvider.Mechanical, FavoriteListsProvider.HVAC].forEach(
-    (provider) => {
-      it(`should lazily load translations for the current feature scope`, () => {
-        const expectedScope = { scope: featureScopeName };
-        let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
-        translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
+  it(`should lazily load translations for the current feature scope`, () => {
+    const expectedScope = { scope: featureScopeName };
+    let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
-        const transloco = TestBed.inject(TranslocoService);
-        const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+    const transloco = TestBed.inject(TranslocoService);
+    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
-        const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-        subject.getSearchConfig(provider).subscribe();
+    const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+    subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe();
 
-        expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
-      });
-    }
-  );
+    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+  });
 });

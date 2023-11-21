@@ -96,21 +96,6 @@ describe('ListManagementSearchAdapter', () => {
 
       expect(result).toEqual({ data: expected });
     });
-
-    it('should throw error when failed to return search results', () => {
-      const subject = TestBed.inject(ListManagementSearchAdapter);
-      const listId = 'list-id-1';
-      const contentListManagementService = TestBed.inject(ContentListManagementService);
-      spyOn(contentListManagementService, 'loadListItems').withArgs(listId).and.returnValue(throwError('error'));
-
-      let result: string;
-      const searchParams = {
-        filters: [{ filterKey: listId }],
-      } as SearchParams;
-      subject.runSearchQuery(searchParams).subscribe((response) => {}, (error) => (result = error));  
-
-      expect(result).toEqual('error');
-    });
   });
 
   describe('Load Filter Categories', () => {

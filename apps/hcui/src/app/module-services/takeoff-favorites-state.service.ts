@@ -5,10 +5,9 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
-import { FavoriteListsProvider } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, combineLatest, forkJoin, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffFavoritesFeatureStateService extends TakeoffFavoritesFeatureStateServiceInterface {
@@ -29,26 +28,11 @@ export class TakeoffFavoritesFeatureStateService extends TakeoffFavoritesFeature
     ]).pipe(
       switchMap(([featureDevFavouritesNewUX, selectedEstimate]) =>
         featureDevFavouritesNewUX
-          ? forkJoin([
-              this.favoriteListsSearchConfigFactory.getSearchConfig(
-                this.mapToFavoriteListsProviders(selectedEstimate.industry)
-              ),
-            ])
+          ? this.favoriteListsSearchConfigFactory
+              .getSearchConfig(selectedEstimate.industry)
+              .pipe(map((config) => [config]))
           : of([this.favoritesProvider.contentSearchConfig])
       )
     );
-  }
-
-  private mapToFavoriteListsProviders(industry: string): FavoriteListsProvider {
-    switch (industry) {
-      case DiscriminatorIndustry.Electrical:
-        return FavoriteListsProvider.Electrical;
-      case DiscriminatorIndustry.Mechanical:
-        return FavoriteListsProvider.Mechanical;
-      case DiscriminatorIndustry.HVAC:
-        return FavoriteListsProvider.HVAC;
-      default:
-        throw new Error(`Unable to map to favorite lists provider for the specified industry: ${industry}`);
-    }
   }
 }

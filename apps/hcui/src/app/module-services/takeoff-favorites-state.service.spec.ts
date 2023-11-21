@@ -6,7 +6,6 @@ import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating
 import { EMPTY, of } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteListsProvider } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
@@ -51,10 +50,10 @@ describe('TakeoffFavoritesStateService', () => {
   });
 
   [
-    { industry: DiscriminatorIndustry.Electrical, provider: FavoriteListsProvider.Electrical },
-    { industry: DiscriminatorIndustry.Mechanical, provider: FavoriteListsProvider.Mechanical },
-    { industry: DiscriminatorIndustry.HVAC, provider: FavoriteListsProvider.HVAC },
-  ].forEach(({ industry, provider }) => {
+    DiscriminatorIndustry.Electrical,
+    DiscriminatorIndustry.Mechanical,
+    DiscriminatorIndustry.HVAC,
+  ].forEach((industry) => {
     it(`should provide new favorite search configuration for ${industry} estimate`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevFavouritesNewUX$ = of(true);
@@ -62,7 +61,7 @@ describe('TakeoffFavoritesStateService', () => {
       hcuiEstimatesFacade.selectedEstimate$ = of({ industry } as Estimate);
       const expectedConfig = { providerKey: 'favorites' } as any;
       const searchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
-      spyOn(searchConfigFactory, 'getSearchConfig').withArgs(provider).and.returnValue(of(expectedConfig));
+      spyOn(searchConfigFactory, 'getSearchConfig').withArgs(industry).and.returnValue(of(expectedConfig));
 
       let configs = [];
       const subject = TestBed.inject(TakeoffFavoritesFeatureStateService);
