@@ -13,19 +13,14 @@ describe('EstimatesResolverService', () => {
   let actions$: Observable<any> = <any>{};
 
   const stateServiceStub = {
-    // isUkLicense$: EMPTY,
-    // isCHLicense$: EMPTY,
-    // companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+    isUkLicense$: EMPTY,
+    isCHLicense$: EMPTY,
+    companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
     featureFlagData$: of({ TruEst_DEV_DuplicateEstimate: true }),
-    // estimateWbsReferenceTrees$: EMPTY,
-    // featureMCAALabor$: EMPTY,
-    // mcaaAuthDetails$: of({}),
-    // applicationId$: of(),
-    // resetUsedWorkBreakdowns() {},
-    // get allUserProjects$() {
-    //   return of(allUserProjects);
-    // },
-    //setProjectId(id: string) {},
+    estimateWbsReferenceTrees$: EMPTY,
+    featureMCAALabor$: EMPTY,
+    mcaaAuthDetails$: of({}),
+    applicationId$: of(),
   };
 
   beforeEach(() => {
@@ -63,7 +58,7 @@ describe('EstimatesResolverService', () => {
     expect(estimatesFacade.loadEstimatesInfo).toHaveBeenCalled();
   });
 
-  it('should emit an error if there is an error loading all estimates', () => {
+  it('should emit an error if there is an error loading all estimates info', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
 
     const loadEstimatesInfoError = EstimateActions.loadEstimatesInfoFailure({ error: Error('error') });
