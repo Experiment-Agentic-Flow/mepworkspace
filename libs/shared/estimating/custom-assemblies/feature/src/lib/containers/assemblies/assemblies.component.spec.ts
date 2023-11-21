@@ -36,7 +36,7 @@ describe('AssembliesComponent', () => {
         },
       ],
     };
-
+  
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
@@ -85,25 +85,97 @@ describe('AssembliesComponent', () => {
   });
 
   it('should set availableIndustries', () => {
-    const expectedIndustries = [
-      DiscriminatorIndustry.Electrical,
-      DiscriminatorIndustry.Mechanical,
-    ] as DiscriminatorIndustry[];
-    const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-    const spyRegionsIndustriesHelper = spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
-      expectedIndustries
-    );
-    stateService.applicationSettings$ = of({} as ApplicationSettings);
-
-    initComponent();
-
-    expect(component.availableIndustries).toEqual(expectedIndustries);
-    expect(spyRegionsIndustriesHelper).toHaveBeenCalled();
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+        stateService.applicationSettings$ = of({} as ApplicationSettings);
+        const rootFolders = [
+          { id: '1', folderName: 'Electrical' },
+          { id: '2', folderName: 'Mechanical' },
+          { id: '3', folderName: 'HVAC' },
+        ] as AssemblyFolder[];
+  
+        assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
+        assembliesFacade.selectedRootFolderId$ = cold('--a', { a: null });
+  
+        initComponent();
+  
+        const availableIndustries = [
+          DiscriminatorIndustry.Electrical,
+          DiscriminatorIndustry.Mechanical,
+        ] as DiscriminatorIndustry[];
+        
+        const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+        spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+          availableIndustries);
+  
+        // flush the observable
+        getTestScheduler().flush();
+        fixture.detectChanges();
+  
+        expect(component.availableIndustries).toEqual(availableIndustries);
   });
 
-  describe('ngOnInit', () => {
-    it('should update the selectedIndustry if the industry previously selected is still available in the industries selected by the user', () => {
+  it('should set rootFolders', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+        stateService.applicationSettings$ = of({} as ApplicationSettings);
+        const rootFolders = [
+          { id: '1', folderName: 'Electrical' },
+          { id: '2', folderName: 'Mechanical' },
+          { id: '3', folderName: 'HVAC' },
+        ] as AssemblyFolder[];
+  
+        assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
+        assembliesFacade.selectedRootFolderId$ = cold('--a', { a: null });
+  
+        initComponent();
+  
+        const availableIndustries = [
+          DiscriminatorIndustry.Electrical,
+          DiscriminatorIndustry.Mechanical,
+        ] as DiscriminatorIndustry[];
+        
+        const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+        spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+          availableIndustries);
+  
+        // flush the observable
+        getTestScheduler().flush();
+        fixture.detectChanges();
+  
+        expect(component.rootFolders).toEqual(rootFolders);
+  })
+
+  it('should set selectedIndustry to the first available industry if selectedRootFolderId is not set', () => { 
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+      stateService.applicationSettings$ = of({} as ApplicationSettings);
+      const rootFolders = [
+        { id: '1', folderName: 'Electrical' },
+        { id: '2', folderName: 'Mechanical' },
+        { id: '3', folderName: 'HVAC' },
+      ] as AssemblyFolder[];
+
+      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
+      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: null });
+
+      initComponent();
+
+      const availableIndustries = [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+      ] as DiscriminatorIndustry[];
+      
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+        availableIndustries);
+
+      // flush the observable
+      getTestScheduler().flush();
+      fixture.detectChanges();
+
+      expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Electrical);
+  });
+
+  it('should set selectedIndustry to the industry of the selectedRootFolderId if the selectedRootFolderId is available into available industries identifiers', () => { 
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
       stateService.applicationSettings$ = of({} as ApplicationSettings);
       const rootFolders = [
         { id: '1', folderName: 'Electrical' },
@@ -120,34 +192,112 @@ describe('AssembliesComponent', () => {
         DiscriminatorIndustry.Electrical,
         DiscriminatorIndustry.Mechanical,
       ] as DiscriminatorIndustry[];
-      component.availableIndustries = availableIndustries;
+      
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+        availableIndustries);
 
       // flush the observable
       getTestScheduler().flush();
       fixture.detectChanges();
 
       expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Mechanical);
-    });
   });
 
-  it('should  update the rootFolderId according with the selected industry', () => {
+  it('should set selectedIndustry to the first available industry if the selectedRootFolderId is not available into available industries identifier', () => { 
     const assembliesFacade = TestBed.inject(AssembliesFacade);
-    const rootFolders = [
-      { id: '1', folderName: 'Electrical' },
-      { id: '2', folderName: 'Mechanical' },
-    ] as AssemblyFolder[];
+      stateService.applicationSettings$ = of({} as ApplicationSettings);
+      const rootFolders = [
+        { id: '1', folderName: 'Electrical' },
+        { id: '2', folderName: 'Mechanical' },
+        { id: '3', folderName: 'HVAC' },
+      ] as AssemblyFolder[];
 
-    assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
-    assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
+      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '3' });
 
-    initComponent();
-    // flush the observable
-    getTestScheduler().flush();
-    fixture.detectChanges();
+      initComponent();
 
-    component.onIndustryTabClicked(DiscriminatorIndustry.Electrical);
+      const availableIndustries = [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+      ] as DiscriminatorIndustry[];
+      
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+        availableIndustries);
 
-    expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith('1');
+      // flush the observable
+      getTestScheduler().flush();
+      fixture.detectChanges();
+
+      expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Electrical);
+  });
+
+  it('should call assembliesFacade setRootFolderId with the id of the selected industry', () => {
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+      stateService.applicationSettings$ = of({} as ApplicationSettings);
+      const rootFolders = [
+        { id: '1', folderName: 'Electrical' },
+        { id: '2', folderName: 'Mechanical' },
+        { id: '3', folderName: 'HVAC' },
+      ] as AssemblyFolder[];
+
+      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
+      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+
+      initComponent();
+
+      const availableIndustries = [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+      ] as DiscriminatorIndustry[];
+      
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+        availableIndustries);
+
+      // flush the observable
+      getTestScheduler().flush();
+      fixture.detectChanges();
+
+      expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith('2');
+  });
+
+  describe('onIndustryTabClicked', () => { 
+    it('should call assembliesFacade setRootFolderId with the id of the selected industry', () => { 
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+      stateService.applicationSettings$ = of({} as ApplicationSettings);
+      const rootFolders = [
+        { id: '1', folderName: 'Electrical' },
+        { id: '2', folderName: 'Mechanical' },
+        { id: '3', folderName: 'HVAC' },
+      ] as AssemblyFolder[];
+
+      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
+      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+
+      initComponent();
+
+      const availableIndustries = [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+      ] as DiscriminatorIndustry[];
+      
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+        availableIndustries);
+
+      // flush the observable
+      getTestScheduler().flush();
+      fixture.detectChanges();
+
+      const selectedIndustry = DiscriminatorIndustry.Electrical;
+
+      component.onIndustryTabClicked(selectedIndustry);
+
+      expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith('1');
+    });
   });
 
   describe('onDragEnd', () => {
