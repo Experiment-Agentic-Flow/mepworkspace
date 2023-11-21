@@ -60,11 +60,11 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   }
 
   get submitDisabled() {
-    return this.editRelationShipForm.invalid || this.editRelationShipForm.pristine || this.isFormEqual;
+    return this.editRelationShipForm?.invalid || this.editRelationShipForm?.pristine || this.isFormEqual;
   }
 
   get relationShipBranch(): DistributorResponse {
-    return this.branchesList?.find((branch) => branch.branchName === this.relationShipData.branch);
+    return this.branchesList?.find((branch) => branch.branchName === this.relationShipData?.branch);
   }
 
   get isFormEqual(): boolean {
@@ -119,15 +119,12 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       status: new FormControl(this.relationShipData?.status),
       companyBranchName: new FormControl(this.relationShipBranch?.id, [Validators.required, Validators.maxLength(50)]),
       priceColumn: new FormControl({
-        value: mockData.priceColumnsListMockData[2].id || '',
-        disabled: this.relationShipData.pricingEnabled
+        value: mockData.priceColumnsListMockData[2].id,
+        disabled: this.relationShipData?.pricingEnabled
       }, [Validators.required]),
-      accountNumber: new FormControl({
-        value: this.relationShipData?.accountNumber || '',
-        disabled: !this.relationShipData.pricingEnabled || !this.relationShipData.orderingEnabled
-      }),
-      pricingEnabled: new FormControl(this.relationShipData.pricingEnabled),
-      orderingEnabled: new FormControl(this.relationShipData.orderingEnabled)
+      accountNumber: new FormControl(this.relationShipData?.accountNumber),
+      pricingEnabled: new FormControl(this.relationShipData?.pricingEnabled),
+      orderingEnabled: new FormControl(this.relationShipData?.orderingEnabled)
     });
 
     this.getAccountNumberStatus();
