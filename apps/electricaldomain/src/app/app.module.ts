@@ -26,7 +26,7 @@ import { ElectricaldomainLoadDataAccessModule } from '@hcworkspace/electricaldom
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
-import { LoginOrchestrationEffects } from 'libs/shared/application/login-orchestration/data-access/src/lib/+state/login-orchestration/login-orchestration.effects';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
 @NgModule({
