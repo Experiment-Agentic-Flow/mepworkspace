@@ -292,6 +292,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
     this.initializeEmptyStates();
+    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");    
   }
 
   initializeEmptyStates() {
@@ -387,6 +388,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   }
 
   formulaDefinitionSelected() {
+    const panelChanged = !this.showCalculatorPanel;    
     this.showCalculatorPanel = true;
     this.showEditMemberPanel = false;
     this.noAssemblyMembersSelected = false;
@@ -394,6 +396,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.assemblyMember = undefined;
     this.selectedMemberRow = undefined;
     this.selectedVariableRow = undefined;
+    if (panelChanged) {
+      this.formulaForCalculator = this.getFormulaForCalculator();
+    }
   }
 
   selectMember(member: AssemblyMember) {
@@ -647,25 +652,30 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       }
 
       if (formula) {
-        const formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
+        let formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
 
         if (changes.formulaDefinition !== undefined) {
-          validate = true;
+          validate = changes.id === this.assembly.id;
           formula.formulaDefinition = changes.formulaDefinition.trim();
         }
-        //if (changes.formulaMetaData != undefined)
-        //  formula.formulaMetaData = FormulaMetaData.forDto(changes.formulaMetaData);
+        
+        if (changes.formulaMetaData != undefined) {
+          formula.formulaMetaData = FormulaMetaData.forDto(changes.formulaMetaData);
+          formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
+          if ( ! formulaMetaData.hasDefinitionError) 
+            this.saveAssembly();
+        }
 
         if (changes.unit !== undefined) {
           if ( ! FormulaTools.unitTypesMatch(formula.unit, changes.unit.trim(), this.units)) 
-            validate = true;
+            validate = changes.id === this.assembly.id; // the members  validate themselves
 
           formula.unit = changes.unit.trim();
         }
 
         if (validate || formulaMetaData.hasDefinitionError) 
           this.doFormulaValidate(formula, true, isAddItem);
-        else if(!isAddItem)
+        else if (!isAddItem)
           this.saveAssembly();
       }
     }
@@ -987,6 +997,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       value.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
       if (andSave && !isAddItem) 
         this.saveAssembly();
+
+      this.formulaForCalculator = this.getFormulaForCalculator();    
     });
   }
 
@@ -1015,6 +1027,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
          value.formulaMetaData = FormulaMetaData.forDto(formulaMetaDataNew);
         if (!formulaMetaDataNew.isSame(formulaMetaDataOld)) {
           this.saveAssembly();
+          this.formulaForCalculator = this.getFormulaForCalculator();    
         }
       });
     });
