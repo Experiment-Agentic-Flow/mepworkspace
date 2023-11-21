@@ -1,0 +1,9 @@
+{
+  "name": "shared-utilities-broadcast-channel",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/utilities/broadcast-channel/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:shared", "type:util"],
+  "projectType": "library",
+  "targets": {}
+}
