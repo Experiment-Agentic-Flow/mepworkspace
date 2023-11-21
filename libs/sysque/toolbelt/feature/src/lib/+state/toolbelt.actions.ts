@@ -1,9 +1,10 @@
 import { createAction, props } from '@ngrx/store';
 import { ToolbeltActionsNames } from './toolbelt-actions-names';
-import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
 import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info' //'../../../data-access/src/lib/domain/system-info';
-import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
+import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { CurateSearchVm } from '../models/curate-search-vm';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -69,11 +70,37 @@ export const getCategoryListAction = createAction(
   ToolbeltActionsNames.getCategoryListAction(),
   props<{ systemName: string }>()
 );
+export const searchForCurateSearchAction = createAction(
+  ToolbeltActionsNames.searchForCurateSearchAction(),
+  props<{ query: CurateSearchVm , resetIndex:boolean}>()
+);
 
 export const getCategoryListActionSuccess = createAction(
   ToolbeltActionsNames.getCategoryListActionSuccess(),
   props<{ categoryList: TabDescription[] }>()
 );
+
+export const searchForCurateSearchActionSuccess = createAction(
+  ToolbeltActionsNames.searchForCurateSearchActionSuccess(),
+  props<{ response: ResultInformation[] , lastCurateSearchQuery: CurateSearchVm, resetIndex:boolean}>()
+);
+
+export const getCurateSearchOptionsAction = createAction(
+  ToolbeltActionsNames.getCurateSearchOptionsAction()
+);
+
+export const getCurateSearchOptionsActionSuccess = createAction(
+  ToolbeltActionsNames.getCurateSearchOptionsActionSuccess(),
+  props<{ response: any }>()
+);
+
+export const hideShowMoreBtnAction = createAction(
+  ToolbeltActionsNames.hideShowMoreBtnAction(),
+  props<{ mode: boolean }>()
+);
+
+
+
 
 export const InitializeRootPath = createAction(ToolbeltActionsNames.InitializeRootPath());
 

@@ -1,0 +1,16 @@
+<div style="display: flex; flex-direction: column;">
+<div class="result-container">
+  <div *ngFor="let item of resultInformation">
+    <modus-button button-style="borderless">
+      <img src="{{item.path}}" class="img-borderless" alt="logo" />
+    </modus-button>
+    <div class="image-label">{{item.ManufacturerResult}}</div>
+  </div>
+</div>
+<button id="showMoreBnt" [ngClass]="hideGetMoreCurateSearchResult?'show-more-button':'show-more-button-enable'"   [disabled]="hideGetMoreCurateSearchResult" (click)="getNext()">
+  <div [ngClass]="hideGetMoreCurateSearchResult?'show-more-label':'show-more-label-enable'">
+    ({{documentsCount}}) Show More..
+  </div>
+</button>
+
+</div>

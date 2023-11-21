@@ -7,7 +7,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListContainerComponent } from './containers/content-list-container.component';
-import { ContentListGridComponent } from './components/content-list-grid/content-list-grid.component';
+import { ContentListItemsGridComponent } from './components/content-list-items-grid/content-list-items-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AngularSplitModule } from 'angular-split';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -45,9 +45,15 @@ import { HttpClient } from '@angular/common/http';
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepSliderPanelModule,
     AngularSplitModule,
-    SharedContentUnifiedSearchFeatureModule
+    SharedContentUnifiedSearchFeatureModule,
   ],
-  declarations: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent, AddListItemComponent],
+  declarations: [
+    ContentListTreeComponent,
+    ContentListContainerComponent,
+    ContentListItemsGridComponent,
+    ManageContentListComponent,
+    AddListItemComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -55,6 +61,11 @@ import { HttpClient } from '@angular/common/http';
       multi: true,
     },
   ],
-  exports: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent],
+  exports: [
+    ContentListTreeComponent,
+    ContentListContainerComponent,
+    ContentListItemsGridComponent,
+    ManageContentListComponent,
+  ],
 })
 export class SharedContentListManagementFeatureModule {}

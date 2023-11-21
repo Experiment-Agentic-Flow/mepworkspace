@@ -411,8 +411,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.isDataGridEmpty$.next(dataSource.length === 0);
     }
     if (dataSource instanceof CustomStore) {
-      dataSource.on('loaded', () => {
-        this.isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
+      dataSource.on('loaded', (e: { data: any[]; totalCount: number }) => {
+        this.isDataGridEmpty$.next(e.data.length === 0);
       });
     }
   }

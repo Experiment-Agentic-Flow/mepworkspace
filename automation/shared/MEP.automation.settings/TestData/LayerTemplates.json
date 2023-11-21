@@ -1,0 +1,16 @@
+[
+  {
+    // Scenario : Properties for creation of a Layer Template
+    "industryElectrical": "Electrical",
+    "industryMechanical": "Mechanical",
+    "layer1": "LCN Layer 1",
+    "layer2": "LCN Layer 2",
+    "layerTemplateName": "Test Layer Template",
+    "style1": "Default",
+    "style2": "Default",
+    "templateDescription": "Template Description",
+    "updatedIndustry": "Electrical,Mechanical",
+    "updatedLayerTemplateName": "Updated Name",
+    "updatedTemplateDescription": "Updated Description"
+  }
+]

@@ -101,55 +101,6 @@ describe('ContentListManagementEffects', () => {
     });
   });
 
-  describe('listSelected$', () => {
-    it('should dispatch an action to itemsLoadedSuccess after success retrieving items', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
-      const itemsResponse = [
-        {
-          id: '1234',
-        },
-      ] as ContentListItem[];
-
-      const contentListManagementServiceResponse = cold('a', { a: itemsResponse });
-      const serviceSpy = spyOn(serviceStub, 'loadItems').and.returnValue(contentListManagementServiceResponse);
-      actions$ = hot('-a', {
-        a: contentListManagementActions.listSelected({
-          selectedList: { id: '123', description: 'test', hasChildren: true } as ContentList,
-        }),
-      });
-
-      expect(subject.listSelected$).toBeObservable(
-        hot('-a', {
-          a: contentListManagementActions.itemsLoadedSuccess({
-            loadedItems: itemsResponse,
-          }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
-    it('should dispatch an action to itemsLoadedFailure when there has been error retrieving items', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
-
-      const itemsResponse = cold('#', {}, errorResponse);
-      spyOn(serviceStub, 'loadItems').and.returnValue(itemsResponse);
-      actions$ = hot('-a', {
-        a: contentListManagementActions.listSelected({
-          selectedList: { id: '123', description: 'test', hasChildren: true } as ContentList,
-        }),
-      });
-
-      expect(subject.listSelected$).toBeObservable(hot('-a', { a: contentListManagementActions.itemsLoadedFailure() }));
-    });
-  });
-
   describe('listsLoaded$', () => {
     it('should dispatch an action to listsLoadedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);

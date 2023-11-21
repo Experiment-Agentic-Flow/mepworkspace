@@ -36,6 +36,6 @@ export const dialogMap = new Map<string, string>([
     ["place-coupling-dialog", GlobalConstants.PLACE_COUPLING_DIALOG],
     ["convert-system-dialog", GlobalConstants.CONVERT_SYSTEM_DIALOG],
     ["apply-conduit-id", GlobalConstants.APPLY_CONDUIT_ID_DIALOG],
-    ["apply-equipment-Device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
+    ["apply-equipment-device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
     ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
 ])
