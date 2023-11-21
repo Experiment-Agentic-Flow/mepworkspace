@@ -1,18 +1,20 @@
-import { Component, OnDestroy } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { Component } from '@angular/core';
+import { AngularSplitModule } from 'angular-split';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { cloneDeep } from 'lodash';
+import { combineLatest } from 'rxjs';
+import { take } from 'rxjs/operators';
+
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { cloneDeep } from 'lodash';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { combineLatest } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
-import { FolderTreeComponent } from '../../components/folder-tree/folder-tree.component';
+
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
-import { AngularSplitModule } from 'angular-split';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { FolderTreeComponent } from '../../components/folder-tree/folder-tree.component';
+import { StateService } from '../../application-services/state.service';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({

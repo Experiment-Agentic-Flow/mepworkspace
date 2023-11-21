@@ -1,26 +1,24 @@
 import { AfterViewInit, Component, Inject, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { combineLatest, Subject } from 'rxjs';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { TranslocoModule, TranslocoService, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
+
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
+import { DxPopupComponent, DxTemplateModule, DxTreeListComponent, DxTreeListModule } from 'devextreme-angular';
+
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import {
-  createToolbarItem,
-  defaultAddToolbarItem,
-  defaultDeleteToolbarItem,
-  defaultEditToolbarItem,
-  MEPToolbarItem,
-  SharedUserInterfaceMepToolbarModule,
+import {  createToolbarItem,  defaultAddToolbarItem,  defaultDeleteToolbarItem,
+  defaultEditToolbarItem,  MEPToolbarItem,  SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent, DxTemplateModule, DxTreeListComponent, DxTreeListModule } from 'devextreme-angular';
-import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
-import { combineLatest, Subject } from 'rxjs';
-import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { CommonModule } from '@angular/common';
+
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
+import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 
 export const ROOT_FOLDER = 'root';
 @Component({

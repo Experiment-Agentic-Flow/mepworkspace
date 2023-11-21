@@ -1,15 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Observable, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+
+import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
@@ -52,7 +54,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
 
-  constructor(private formBuilder: FormBuilder, private assembliesFacade: AssembliesFacade) {}
+  constructor(private formBuilder: FormBuilder, private assembliesFacade: AssembliesFacade) { }
 
   ngOnInit(): void {
     this.assembliesFacade.selectedFolder$
