@@ -2,6 +2,7 @@
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
+    "documentName": "Document Name",
     "count": "Count",
     "length": "Length",
     "width": "Width",
