@@ -49,6 +49,8 @@ import { ManageBtnComponent } from './components/manage-btn/manage-btn.component
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { NoAccessComponent } from './components/no-access/no-access.component';
+import { BuildingDataApiService, } from '@hcworkspace/sysque/toolbelt/utils';
+import { ResultContainerComponent } from './components/result-container/result-container.component';
 
 @NgModule({
   imports: [
@@ -102,6 +104,7 @@ import { NoAccessComponent } from './components/no-access/no-access.component';
     SelectCategoryComponent,
     ContextMenuComponent,
     NoAccessComponent,
+    ResultContainerComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -130,6 +133,7 @@ import { NoAccessComponent } from './components/no-access/no-access.component';
     ManageBtnComponent,
     SelectCategoryComponent,
     NoAccessComponent,
+    ResultContainerComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
