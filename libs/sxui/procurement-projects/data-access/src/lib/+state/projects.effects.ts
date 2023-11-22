@@ -215,7 +215,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       this.signalRService.signalRConnected$,
       this.getBomFileUploadData(action)
     ]).pipe(
-      filter(([signalRConnected, _]) => signalRConnected),
+      filter(([signalRConnected, _]) => { return signalRConnected }),
       switchMap(([_, uploadResponse]) =>
         this.uploadBomFileAndCreateBomDefinition(action, uploadResponse)
       ),
