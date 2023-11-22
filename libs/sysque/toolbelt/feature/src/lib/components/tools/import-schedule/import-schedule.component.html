@@ -9,7 +9,7 @@
 >
   <div class="content-container">
     <div class="browse-container" style="margin-top: 20px; margin-left: 10px">
-      <dx-button class="browse-button" (buttonClick)="onBrowseClick()">Browse</dx-button>
+      <dx-button class="browse-button" (onClick)="onBrowseClick()">Browse</dx-button>
       <label class="file-name-label">{{selectedFileName}}</label>
     </div>
     <div class="schedule-name-container">
@@ -25,7 +25,7 @@
       id="import-button"
       class="import-button" [ngClass]="{'disabled-import-button': isImportButtonDisabled}"
       text="{{data.buttonName}}"
-      (click)="importSchedule()"
+      (onClick)="importSchedule()"
       [disabled]="isImportButtonDisabled"
     >
     </dx-button>

@@ -3,6 +3,8 @@ import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
+import { ImportScheduleReceiveController } from './import-schedule-receive-controller';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -10,7 +12,7 @@ import { ImportScheduleReturnCodes } from '../../../models/import-schedule-retur
   styleUrls: ['./import-schedule.component.scss']
 })
 export class ImportScheduleComponent {
-  @Input() data: ImportScheduleInfo
+  @Input() data: ImportScheduleInfo;
   @Input() visible: boolean;
   @Input() applicationTitle: string;
   @Input() componentTitle: string;
@@ -28,7 +30,10 @@ export class ImportScheduleComponent {
   alertHeight = 338;
   nonAlertHeight = 282;
 
-  constructor(private cd: ChangeDetectorRef, private messageHandler: DotNetRequestMessageService) { }
+  constructor(private cd: ChangeDetectorRef, private messageHandler: DotNetRequestMessageService, private readonly receiveMessageService: ReceiveMessageHandler) 
+  { 
+    this.receiveMessageService.registerController(new ImportScheduleReceiveController());
+  }
 
   onBrowseClick() {
     const fileName = this.messageHandler.sendRequest('OnBrowseClick');
