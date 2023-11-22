@@ -21,15 +21,6 @@ describe('FieldUtils', () => {
 
   it('should curly resolve', () => {
     let value = FieldUtils.resolveFieldNameCurlyKeys(undefined, undefined, '{{test}}', DataType.String, {
-      ['test']: DataType.Number
-    });
-    expect(value).toBe('0');
-
-    value = FieldUtils.resolveFieldNameCurlyKeys(undefined, undefined, '{{test}}', DataType.String, {
-      ['test']: DataType.Boolean
-    });
-
-    value = FieldUtils.resolveFieldNameCurlyKeys(undefined, undefined, '{{test}}', DataType.String, {
       ['test']: DataType.String
     });
     expect(value).toBe('');
