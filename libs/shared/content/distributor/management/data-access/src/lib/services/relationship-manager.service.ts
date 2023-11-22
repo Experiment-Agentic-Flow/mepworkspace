@@ -1,0 +1,19 @@
+import { Inject, Injectable } from "@angular/core";
+import { RelationshipManagerConfig } from "../config/relationship-manager.config";
+import { HttpClient } from "@angular/common/http";
+import { UpdateRelationshipRequest } from "@hcworkspace/shared/content/distributor/management/model";
+
+@Injectable({
+  providedIn: 'root'
+})
+export class RelationshipManagerService{
+  private relationshipManagerURI: string;
+
+  constructor(@Inject(RelationshipManagerConfig) config, private httpClient: HttpClient) {
+    this.relationshipManagerURI = config.relationshipManagerURI;
+  }
+
+  updateRelationship(relationshipId: string, operations: UpdateRelationshipRequest[]) {
+    return this.httpClient.patch(`${this.relationshipManagerURI}/v1/contractors/relationships/${relationshipId}`, operations, { observe: 'response' });
+  }
+}

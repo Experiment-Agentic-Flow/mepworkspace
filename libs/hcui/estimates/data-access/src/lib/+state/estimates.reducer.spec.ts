@@ -149,12 +149,12 @@ describe('HcuiEstimatesReducer', () => {
 
   it('should set duplicateEstimateInformation with success on true and the estimate, set selectedId and stop the spinner on duplicateEstimateSuccess', () => {
     const initialState = {
-      estimateList: [{ id: 'test', projectId: 'project-id'}],
+      loadedEstimates: [{ id: 'test', projectId: 'project-id'}],
       selectedId:"",
       isSpinnerVisible: true,
       duplicateEstimateInformation: null,
     };
-    
+
     const estimate: Estimate = <any>{
       id: 'estimate-1'
     };
@@ -162,7 +162,7 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimateSuccess({ estimate: estimate }));
 
     expect(result.duplicateEstimateInformation).toEqual({ success: true, estimate: estimate });
-    expect(result.estimateList).toContain(estimate);
+    expect(result.loadedEstimates).toContain(estimate);
     expect(result.selectedId).toEqual(estimate.id);
     expect(result.isSpinnerVisible).toEqual(false);
   });
