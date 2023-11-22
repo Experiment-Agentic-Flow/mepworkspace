@@ -2,7 +2,12 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AssemblyType, Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyType,
+  Catalog,
+  DiscriminatorIndustry,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
@@ -16,6 +21,7 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupType,
+  DescriptionByTakeoffIds,
   SnackbarNames,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -51,6 +57,7 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/es
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
+
 import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/src/lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
@@ -125,6 +132,8 @@ describe('GraphicalTakeoffComponent', () => {
       },
       featureDevAutomaticFittingsPreview$: of(false),
       featureSaveEditedAssembly$: of(false),
+      isLineItemReplaced$: of(false),
+      updateDescriptionsByTakeoffIds: () => {},
     });
 
     const graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade, {
@@ -2046,7 +2055,7 @@ describe('GraphicalTakeoffComponent', () => {
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);    
+      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2090,8 +2099,8 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });    
-      
+      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });
+
       expect(component.automaticFittingsEnabled).toEqual(false);
       expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
     });
@@ -2112,13 +2121,13 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });    
+      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });
       measureTypeChangedSubject.next({ measureType: ItemMeasureType.Count });
 
       expect(component.automaticFittingsEnabled).toEqual(false);
       expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
     });
-    
+
     [Catalog.Assemblies, Catalog.AssemblyLibrary].forEach((assembly) => {
       it('should set automaticFittingsEnabled to false when the takeoff item is an assembly', () => {
         stateService.featureAutomaticFittings$ = of(true);
@@ -2140,7 +2149,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.automaticFittingsEnabled).toEqual(false);
         expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
       });
-    });   
+    });
 
     describe('drawing a line segment', () => {
       [
@@ -2273,7 +2282,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2341,7 +2350,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2401,7 +2410,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2453,7 +2462,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2473,11 +2482,11 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });      
+      component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });
       const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
       expect(component.automaticFittingsEnabled).toEqual(true);
 
       takeoffFinishedSubject.next();
@@ -2548,5 +2557,91 @@ describe('GraphicalTakeoffComponent', () => {
     const takeoffCanvasSplitArea = fixture.debugElement.query(By.css('#takeoffCanvasSplitArea'));
 
     expect(takeoffCanvasSplitArea).toBeDefined();
+  });
+
+  describe('updateDescriptionsByTakeoffIds', () => {
+    [
+      {
+        isLineItemReplacedStatus: false,
+        selectedLineItem: <EstimateLineItem>{
+          itemDescription: 'description',
+        },
+        selectItemFromAuditTrailEmit: <any>{
+          id: 'selectId',
+        },
+      },
+      {
+        isLineItemReplacedStatus: true,
+        selectedLineItem: null,
+        selectItemFromAuditTrailEmit: <any>{
+          id: 'selectId',
+        },
+      },
+      {
+        isLineItemReplacedStatus: true,
+        selectedLineItem: undefined,
+        selectItemFromAuditTrailEmit: <any>{
+          id: 'selectId',
+        },
+      },
+      {
+        isLineItemReplacedStatus: true,
+        selectedLineItem: <EstimateLineItem>{
+          itemDescription: 'description',
+        },
+        selectItemFromAuditTrailEmit: null,
+      },
+      {
+        isLineItemReplacedStatus: true,
+        selectedLineItem: <EstimateLineItem>{
+          itemDescription: 'description',
+        },
+        selectItemFromAuditTrailEmit: undefined,
+      },
+    ].forEach((testCase) => {
+      it('should not update the annotation description when not replacing line item', () => {
+        stateService.isLineItemReplaced$ = of(testCase.isLineItemReplacedStatus);
+        const selectedLineItem: EstimateLineItem = testCase.selectedLineItem;
+        stateService.selectedLineItem$ = of(selectedLineItem);
+
+        const updateDescriptionsByTakeoffIdsSpy = spyOn(stateService, 'updateDescriptionsByTakeoffIds');
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const selectItemFromAuditTrailMock = testCase.selectItemFromAuditTrailEmit;
+        component.onSelectItemIdFromAuditTrail(selectItemFromAuditTrailMock);
+        fixture.detectChanges();
+
+        expect(updateDescriptionsByTakeoffIdsSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should update the annotation description when replacing line item', () => {
+      const expectedPayload: DescriptionByTakeoffIds = {
+        takeoffIds: ['selectedAuditTrailItemId'],
+        description: 'description',
+      };
+      stateService.isLineItemReplaced$ = of(true);
+      const selectedLineItem: EstimateLineItem = <EstimateLineItem>{
+        itemDescription: 'description',
+      };
+      stateService.selectedLineItem$ = of(selectedLineItem);
+
+      const updateDescriptionsByTakeoffIdsSpy = spyOn(stateService, 'updateDescriptionsByTakeoffIds');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const selectItemFromAuditTrailMock = <any>{
+        id: 'selectedAuditTrailItemId',
+      };
+      component.onSelectItemIdFromAuditTrail(selectItemFromAuditTrailMock.id);
+      fixture.detectChanges();
+
+      expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledOnceWith(expectedPayload);
+    });
   });
 });

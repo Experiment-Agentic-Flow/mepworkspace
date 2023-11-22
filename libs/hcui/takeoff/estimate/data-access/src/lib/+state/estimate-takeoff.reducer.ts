@@ -34,7 +34,7 @@ export const initialState: EstimateTakeoffState = {
   isLineItemDescriptionUniqueError: false,
   isAuditTrailLoaded: false,
   isLineItemQuantitiesUpdated: false,
-  isEstimateItemReplaced: false
+  isEstimateItemReplaced: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -70,8 +70,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.saveLineItemsSuccess.type:
     case EstimateTakeoffActions.createAssemblySuccess.type:
     case EstimateTakeoffActions.editAssemblySuccess.type:
-    case EstimateTakeoffActions.createLineItemSuccess.type: 
-    {
+    case EstimateTakeoffActions.createLineItemSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: undefined,

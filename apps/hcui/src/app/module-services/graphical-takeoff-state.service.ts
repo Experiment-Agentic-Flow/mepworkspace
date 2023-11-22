@@ -1,24 +1,24 @@
 import { Injectable } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { combineLatest, Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { map, takeWhile } from 'rxjs/operators';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { combineLatest, Observable } from 'rxjs';
+import { map, takeWhile } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -91,7 +91,8 @@ export class GraphicalTakeoffStateService extends StateService {
         }
         return (
           (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
-          (isUkLicense && featureData.TruEst_DEV_Assemblies_UK &&
+          (isUkLicense &&
+            featureData.TruEst_DEV_Assemblies_UK &&
             (estimateIndustry === DiscriminatorIndustry.Electrical ||
               estimateIndustry === DiscriminatorIndustry.Mechanical))
         );

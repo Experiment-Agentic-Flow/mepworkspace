@@ -46,5 +46,5 @@ export abstract class StateService {
     length: number;
     itemDescription: string;
   });
-  abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds)
+  abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
 }
