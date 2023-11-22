@@ -30,7 +30,8 @@ import DataSource from 'devextreme/data/data_source';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { createGridOptions } from './options/grid-options';
-import { CellPreparedEvent } from 'devextreme/ui/data_grid';
+import { CellPreparedEvent, EditorPreparingEvent } from "devextreme/ui/data_grid";
+import { DxElement } from "devextreme/core/element";
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -580,7 +581,7 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  describe('should deal with column header tooltips via onCellPrepared', () => {
+  describe('should deal with column header tooltips and disabled cell editing via onCellPrepared', () => {
     it('should addEventListener when expected', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
@@ -634,6 +635,61 @@ describe('MEPGridComponent', () => {
       expect(cellElement.addEventListener).toHaveBeenCalled();
     });
 
+    it('should setCellElementDisabled when expected', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions = <any>{
+        columns: [] as MEPColumnOptions[],
+        editing: {},
+        toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
+      };
+
+      const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
+      const column2 = createColumnOptions({ caption: 'caption2', dataField: 'quantity' });
+
+      component.gridOptions.columns.push(column1);
+      component.gridOptions.columns.push(column2);
+
+      fixture.detectChanges();
+
+      const cellElement = document.createElement('div');
+
+      const cellPreparedEventDataBadColumn = { rowType: 'data', row: { rowIndex: 0 }, column: { dataField: 'a'}, cellElement: <any>cellElement } as CellPreparedEvent;
+      const cellPreparedEventDataNoDisableCellEditor = { rowType: 'data', row: { rowIndex: 0 }, column: { dataField: 'a'}, cellElement: <any>cellElement } as CellPreparedEvent;
+      const cellPreparedEvent = { rowType: 'data', row: { rowIndex: 0 }, column: { dataField: 'a'}, cellElement: <any>cellElement } as CellPreparedEvent;
+
+      spyOn(component, 'setCellElementDisabled');
+
+      component.onCellPrepared(cellPreparedEventDataBadColumn);
+      expect(component.setCellElementDisabled).not.toHaveBeenCalled();
+
+      component.onCellPrepared(cellPreparedEventDataNoDisableCellEditor);
+      expect(component.setCellElementDisabled).not.toHaveBeenCalled();
+
+      component.gridOptions.disableCellEditor = (a, b, c) => { return true; };
+       
+      component.onCellPrepared(cellPreparedEvent);
+      expect(component.setCellElementDisabled).toHaveBeenCalled();
+    });
+
+    it('should setCellElementDisabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      const cellElement = document.createElement('div');
+      const textElement = document.createElement('span');
+
+      cellElement.querySelector = () => { return undefined; };
+      
+      spyOn(cellElement, 'setAttribute');
+      cellElement.querySelector = () => { return textElement; };
+      
+      component.setCellElementDisabled(cellElement);
+      expect(cellElement.setAttribute).toHaveBeenCalled();
+
+    });    
+
     it('should mouseOverCellHandler', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
@@ -670,6 +726,49 @@ describe('MEPGridComponent', () => {
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBe('tooltip2');
     });
+  });
+
+
+  describe('should disabled cell editing via onEditorPreparing', () => {
+    it('should setEditorEventDisabled when expected', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions = <any>{
+        columns: [] as MEPColumnOptions[],
+        editing: {},
+        toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
+        disableCellEditor: undefined
+      };
+
+      fixture.detectChanges();
+
+      const epEventWrongType = { parentType: '' } as EditorPreparingEvent;
+      const epEvent = { parentType: 'dataRow', editorOptions: { disabled: false}, row: {} } as EditorPreparingEvent;
+
+      spyOn(component, 'setEditorEventDisabled');
+
+      component.onEditorPreparing(epEventWrongType);
+      expect(component.setEditorEventDisabled).not.toHaveBeenCalled();
+
+      component.onEditorPreparing(epEvent);
+      expect(component.setEditorEventDisabled).not.toHaveBeenCalled();
+
+      component.gridOptions.disableCellEditor = (a, b, c) => { return true; }
+
+      component.onEditorPreparing(epEvent);
+      expect(component.setEditorEventDisabled).toHaveBeenCalled();
+    });
+
+    it('should setEditorEventDisabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      const epEvent = { parentType: 'data', editorElement: {style: {} }, editorOptions: { disabled: false} } as EditorPreparingEvent;
+      component.setEditorEventDisabled(epEvent);
+      expect(epEvent.editorOptions.disabled).toBe(true);
+    });    
   });
 
   describe('Summary read only cell', () => {

@@ -7,7 +7,7 @@ import { mapTo, switchMap, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class EstimatesProjectsResolverService  {
+export class EstimatesWithoutProjectResolverService  {
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private actions$: Actions,

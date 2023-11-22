@@ -3,6 +3,14 @@ import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { WbsMetadata } from '@hcworkspace/hcui/wbs/model';
 
+export interface Metadata {
+  customerId?: Date;
+  createdDate: Date;
+  deletedDate: Date;
+  lastUpdatedDate: Date;
+  schemaVersion: number;
+}
+
 export interface EstimateLineItem {
   annotationGroupId?: string;
   //this property is used to determine whether the item is a main or sub item
@@ -41,6 +49,7 @@ export interface EstimateLineItem {
   sizes: string[]; // used to store size1, size2, size3
   supplier?: string;
   unitPrice: number;
+  metadata?: Metadata;
   wbsMetadata: Record<string, WbsMetadata>;
   workBreakdown1?: string;
   workBreakdown2?: string;
