@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.pricing.Pages;
 using MEP.automation.pricing.TestData;
@@ -29,9 +31,11 @@ namespace sxui_e2e.Steps
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
+    private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
     public PricingSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage,
-                        PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+                        PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext, WaitHelper waitHelper, WebDriverManager webDriverManager)
     {
       _bOMHelper = bOMHelper;
       _pricingHelper = pricingHelper;
@@ -46,13 +50,16 @@ namespace sxui_e2e.Steps
       _scenarioContext = scenarioContext;
       _projectHelper = projectHelper;
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
+      _waitHelper = waitHelper;
+      _webDriverManager = webDriverManager;
     }
 
     [Then(@"the BOM Detail page is valid")]
     public void ThenTheBOMDetailPageIsValid()
     {
+      _waitHelper.PowerNap("medium");
       Assert.Equal(_pricingFields.ManualSupplierName, _bomdetailPage.ReturnSupplierName());
-      Assert.Equal(_initalPricingResultsFields.PricingResultsAcceptedPriceWithDollarSign, _bomdetailPage.ReturnSupplierPrice());
+      Assert.Equal(_initalPricingResultsFields.PricingResultsAcceptedPriceWithoutDollarSign, _bomdetailPage.ReturnSupplierPrice());
 
       //_orderHelper.DeleteAllOrders();
     }
@@ -102,7 +109,9 @@ namespace sxui_e2e.Steps
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
       _bOMHelper.CreateBOMAndInitiatePricing();
       _pricingHelper.PickSuppliers();
+      _pickSuppliersPage.ClickAlternatesSwitch();
       _pricingHelper.SelectLowestPrice();
+      _webDriverManager.WebDriver.Manage().Window.Maximize();
     }
 
     [When(@"price selections are applied")]
