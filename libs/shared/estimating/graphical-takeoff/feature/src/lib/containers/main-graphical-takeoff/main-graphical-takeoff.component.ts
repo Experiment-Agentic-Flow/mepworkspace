@@ -51,10 +51,10 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   ActiveCanvasService,
-  CanvasDataSaveOptions,
   CanvasManager,
+  ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
-  SharedGraphicalTakeoffFacade,
+  SharedGraphicalTakeoffFacade
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -66,6 +66,7 @@ import {
   RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -83,6 +84,7 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -264,6 +266,25 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     height: 'inherit',
     overflow: 'visible',
   };
+
+  readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
+    this.annotationsFacade.selectedAnnotationGroups$.pipe(
+      map((selectedAnnotationGroups) => {
+        const count = selectedAnnotationGroups.length;
+        if (count < 2) {
+          return undefined;
+        }
+
+        return {
+          id: 'multipleAnnotationGroupsSelectedSnackbar',
+          content: `${count} ${this.translocoService.translate(
+            'sharedGraphicalTakeoffFeature.annotationGroupsSelected'
+          )}`,
+          type: 'snack-info',
+        };
+      })
+    );
+    
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
   component: { objects: any; options: { runEnded: boolean; isNew: boolean } };
@@ -1189,20 +1210,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       }
-      case CANVAS_CALLBACK_NAME.objectsSelectedCallBack:
-        let groupId = '';
-        if (event.data?.targetObject?.groupId) {
-          groupId = event.data.targetObject.groupId;
-        } else if (event.data?.group?.length > 0) {
-          groupId = event.data.group[0].groupId;
-        }
-
-        const selectedGroupObjects = event.data?.targetObject?.group?._objects;
-        const selectedAnnotationIds = (
-          selectedGroupObjects ? selectedGroupObjects.map((x) => x.id) : [event.data?.targetObject?.id]
-        ).filter((x) => x !== undefined);
-        this.annotationsFacade.setSelectedAnnotations(groupId, selectedAnnotationIds);
+      case CANVAS_CALLBACK_NAME.objectsSelectedCallBack: {
+        const data = event.data as ObjectsSelectedCallbackData;
+        this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds);
         break;
+      }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;

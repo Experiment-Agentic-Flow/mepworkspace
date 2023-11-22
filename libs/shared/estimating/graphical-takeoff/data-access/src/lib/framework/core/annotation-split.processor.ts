@@ -8,6 +8,7 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
+  FabricCountTakeoffAnnotation,
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -16,6 +17,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { ContextInfo } from '../events/context.processor';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
@@ -46,34 +48,35 @@ export class AnnotationSplitProcessor implements OnDestroy {
     private translocoService: TranslocoService
   ) {}
 
-  splitAnnotationGroup(event: any) {
-    if (!event) {
+  splitAnnotationGroup(contextInfo: ContextInfo) {
+    if (!contextInfo) {
       return;
     }
 
-    const selectedObject = event.selectedObject;
+    const selectedObject = contextInfo.selectedObject;
     if (!selectedObject) {
       return;
     }
 
-    const selectedAnnotationGroup = event.group;
+    const selectedAnnotationGroup = contextInfo.groups[0];
     if (!selectedAnnotationGroup || selectedAnnotationGroup.length < 1) {
       return;
     }
 
     if (
       selectedAnnotationGroup.length >= 3 &&
-      Boolean(selectedAnnotationGroup[0].takeoffId) &&
+      Boolean('takeoffId' in selectedAnnotationGroup[0] && selectedAnnotationGroup[0].takeoffId) &&
       selectedAnnotationGroup[0].groupType === AnnotationGroupType.lengthTakeoff
     ) {
       CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
+      const selectedLengthTakeoffGroup = selectedAnnotationGroup as FabricLengthTakeoffAnnotation[];
 
       if (selectedObject.type === AnnotationType.line) {
         // Add new potential split point to line
         const { group: newGroup, addedPoint: newPoint } = this.annotationAddPointProcessor.addPointToLine(
-          selectedAnnotationGroup,
+          selectedLengthTakeoffGroup,
           selectedObject,
-          event.canvasClickPoint
+          contextInfo.canvasClickPoint
         );
 
         // Re-select the annotation group. This is required for the temporary point to display.
@@ -86,19 +89,21 @@ export class AnnotationSplitProcessor implements OnDestroy {
       }
     } else {
       if (selectedObject.groupType === 'connectedLine') {
+        const selectedLengthTakeoffGroup = selectedAnnotationGroup as FabricLengthTakeoffAnnotation[];
         if (selectedObject.type === 'line') {
-          const clickLocation = event.canvasClickPoint;
-          this.splitConnectedLineAtPointOnLine(selectedObject, selectedAnnotationGroup, clickLocation);
+          const clickLocation = contextInfo.canvasClickPoint;
+          this.splitConnectedLineAtPointOnLine(selectedObject, selectedLengthTakeoffGroup, clickLocation);
         } else {
-          this.splitConnectedLineAtACirclePoint(selectedObject, selectedAnnotationGroup);
+          this.splitConnectedLineAtACirclePoint(selectedObject, selectedLengthTakeoffGroup);
         }
       } else {
-        const objectsToSplit = event.objects;
+        const selectedCountTakeoffGroup = selectedAnnotationGroup as FabricCountTakeoffAnnotation[];
+        const objectsToSplit = contextInfo.objects;
         if (!objectsToSplit || objectsToSplit.length < 1) {
           return;
         }
 
-        this.splitPointGroup(objectsToSplit, selectedAnnotationGroup);
+        this.splitPointGroup(objectsToSplit, selectedCountTakeoffGroup);
       }
     }
   }
