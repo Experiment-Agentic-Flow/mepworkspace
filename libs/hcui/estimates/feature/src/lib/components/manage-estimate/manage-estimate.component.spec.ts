@@ -20,7 +20,8 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from './manage-estimate.component';
 
 describe('ManageEstimateComponent', () => {
-  const allUserProjects = [
+  beforeEach(waitForAsync(() => {
+    const allUserProjects = [
     {
       name: 'Westminster Building',
       startDate: new Date(2021, 6, 4),
@@ -77,19 +78,18 @@ describe('ManageEstimateComponent', () => {
     isActionResultSuccessfull$: of(true),
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent) ],
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
-      providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-      ],
-    }).compileComponents();
+  TestBed.configureTestingModule({
+    declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent) ],
+    imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
+    providers: [
+      {
+        provide: TRANSLOCO_CONFIG,
+        useValue: { missingHandler: { logMissingKey: false } },
+      },
+      { provide: StateService, useFactory: () => stateServiceStub },
+      { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+    ],
+  }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
     spyOn(_localStorage, 'getItem');
@@ -2497,6 +2497,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should show Trimble Labor as an option in Labor Units if NA Electrical settings on create', () => {
       const expected = DiscriminatorIndustry.Electrical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2511,6 +2512,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should not show MCAA Labor as an option in Labor Units if NA Electrical settings on create', fakeAsync(async () => {
       const expected = DiscriminatorIndustry.Electrical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2579,6 +2581,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should show Trimble Labor as an option in Labor Units if editing a NA Electrical estimate on edit', () => {
       const expected = DiscriminatorIndustry.Electrical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2595,6 +2598,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should not show MCAA Labor as an option in Labor Units if editing a NA Electrical estimate on edit', fakeAsync(async () => {
       const expected = DiscriminatorIndustry.Electrical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -3064,7 +3068,6 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-      component.isCopyFromEstimateEnabled = true;
 
       fixture.detectChanges();
 
@@ -3097,7 +3100,6 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
       component.isProjectSelectionEnabled = true;
-      component.isCopyFromEstimateEnabled = true;
 
       fixture.detectChanges();
 
@@ -3137,7 +3139,6 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-      component.isCopyFromEstimateEnabled = true;
       component.isProjectSelectionEnabled = true;
 
       fixture.detectChanges();
