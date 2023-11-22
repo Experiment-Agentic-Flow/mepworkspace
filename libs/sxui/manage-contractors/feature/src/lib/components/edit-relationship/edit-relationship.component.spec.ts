@@ -411,9 +411,15 @@ describe('EditRelationshipComponent', () => {
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
       manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$ = isUpdatedRelationshipDetailsSuccess$.asObservable();
+
       spyOn(component, 'onEditPopUpClose');
+      const editFormEmitSpy = spyOn(component.editRelationshipFormStatus, 'emit');
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
+
+      component.updatedRowData = { status: RelationshipStatusEnum.Approved };
+      component.relationshipData = mockData;
+
       component.ngOnInit();
       isUpdatedRelationshipDetailsSuccess$.next();
       tick();
@@ -421,6 +427,10 @@ describe('EditRelationshipComponent', () => {
       expect(component.showSpinner).toBe(false);
       expect(toastService.success).toHaveBeenCalledWith('en.manageContractors.editPopupDialog.updateRelationsDetailsSuccess', null, 1200);
       expect(component.onEditPopUpClose).toHaveBeenCalled();
+      expect(editFormEmitSpy).toHaveBeenCalledWith({
+        updatedData: component.updatedRowData,
+        relationshipId: mockData.relationshipId
+      });
     }));
   });
 
