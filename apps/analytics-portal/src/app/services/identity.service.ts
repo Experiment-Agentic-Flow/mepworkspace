@@ -3,8 +3,6 @@ import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
 import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
-import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/components/data-sharing/data-sharing.component';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
@@ -28,6 +26,7 @@ import { CustomerViewModel } from '../models/customer-view-model';
 import { LicenseViewModel } from '../models/responses/license-view-model';
 import { LicenseRequestModel } from '../models/requests/license-request-model';
 import { AccountViewModel } from '../models/responses/account-view-model';
+import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
 
 @Injectable({
   providedIn: 'root'

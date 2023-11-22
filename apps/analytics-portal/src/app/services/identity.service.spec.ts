@@ -5,10 +5,6 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
 import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
-import { MockProfilesService } from 'libs/shared/data-sharing/util/src/lib/mocks/mock-profiles-service';
-import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/models/get-user-relations-response-model';
-import { Relation } from 'libs/shared/data-sharing/util/src/lib/models/relation-model';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, of } from 'rxjs';
 import { environment } from '../../../src/environments/environment';
@@ -22,6 +18,8 @@ import { IdentityService } from './identity.service';
 import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { UserService } from './user.service';
+import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
+import { MockProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service';
 
 const mockHttpClient = {
   post: () => of({}),
