@@ -70,6 +70,7 @@ describe('ManageEstimateComponent', () => {
     createEstimate() {},
     editEstimate() {},
     manageEstimateWithNewProject() {},
+    duplicateEstimate() {},
     isActionResultSuccessfull$: of(true),
   };
 
@@ -1506,6 +1507,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = true;
+        component.selectedEstimateForCopy = component.doNotCopyFromEstimateOption;
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -1585,6 +1587,36 @@ describe('ManageEstimateComponent', () => {
           'lastIndustrySelected',
           JSON.stringify(component.currentIndustry)
         );
+      });
+
+      it('should duplicate the estimate if is a new estimate, featureDuplicateEstimate is true and selectedEstimateForCopy is different from doNotCopyFromEstimateOption ', () => {
+        const selectedEstimateId = 'testId';
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+       
+        fixture.detectChanges();
+
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.setDefaultValues();
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+        component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.isNewEstimate = true;
+        component.featureDuplicateEstimate = true;
+        
+        component.onSubmit();
+
+        expect(component.isFormSubmitted).toBe(true);
+        expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel);
       });
     });
 
@@ -2968,7 +3000,6 @@ describe('ManageEstimateComponent', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    component.isCopyFromEstimateEnabled = true;
     component.featureDuplicateEstimate = true;
 
     component.setDefaultValues();
@@ -2976,14 +3007,11 @@ describe('ManageEstimateComponent', () => {
     expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
   });
 
-  using
-  .cases([true, false], [false, true])
-  .it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', (isCopyFromEstimateEnabled, featureDuplicateEstimate) => {
+  it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    component.isCopyFromEstimateEnabled = isCopyFromEstimateEnabled;
-    component.featureDuplicateEstimate = featureDuplicateEstimate;
+    component.featureDuplicateEstimate = false;
 
     component.setDefaultValues();
 

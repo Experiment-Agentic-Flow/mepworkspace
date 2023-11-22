@@ -2,7 +2,12 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AssemblyType, Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyType,
+  Catalog,
+  DiscriminatorIndustry,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
@@ -57,6 +62,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -498,7 +504,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateLengthSpy).toHaveBeenCalledWith(null);
         expect(updateLengthSpy).toHaveBeenCalledWith(1);
         expect(updateLengthSpy).toHaveBeenCalledWith(null);
-
       });
 
       it('should update the takeoff length when a length annotation is drawn', () => {
@@ -555,7 +560,63 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(true);
     });
   });
+  
+  describe('showEstimateAssembliesTakeoff$', () => {
+    [null, undefined].forEach((testCase) => {
+      it('should not emit when selectedEstimate is not set', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of(testCase);
+  
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+  
+        expect(emits.length).toEqual(0);
+      });
+    });
 
+    [
+      { isAssembliesTakeoffEnabled: false, featureDevEditAssemblyAfterTO: false },
+      { isAssembliesTakeoffEnabled: false, featureDevEditAssemblyAfterTO: true },
+      { isAssembliesTakeoffEnabled: true, featureDevEditAssemblyAfterTO: false },
+    ].forEach((testCase) => {
+      it('should emit false when the conditions for showing EstimateAssembliesTakeoff are not met', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of({} as Estimate);
+        stateService.isAssembliesTakeoffEnabled$ = of(testCase.isAssembliesTakeoffEnabled);
+        stateService.featureDevEditAssemblyAfterTO$ = of(testCase.featureDevEditAssemblyAfterTO);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBeFalsy();
+      });
+    });
+
+    it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
+      const testSelectedEstimate = { id: '1'} as Estimate
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of(testSelectedEstimate);
+      stateService.isAssembliesTakeoffEnabled$ = of(true);
+      stateService.featureSaveEditedAssembly$ = of(true);
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const emits = [];
+      component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBeTruthy();
+    });
+  });
+ 
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const updateLineItemAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateLineItemAnnotationGroup');
@@ -1012,6 +1073,21 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
+    });
+
+    it('should show edtimate assemblies on bottom panel when custom item tab option clicked', () => {
+      takeoffToolbarComponent.estimateAssembliesTakeoffClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.EstimateAssemblies);
       expect(splitComponent.unit).toBe('percent');
       expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
       expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
@@ -1874,6 +1950,19 @@ describe('GraphicalTakeoffComponent', () => {
     expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
   });
 
+  it('should load the custom items when isDeleteTakeoffSuccessfully$ is true', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+
+    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+
+    fixture.detectChanges();
+
+    expect(loadCustomItemsSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('should not stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
@@ -1886,6 +1975,19 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+  });
+
+  it('should not load the custom items when isDeleteTakeoffSuccessfully$ is false', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(false));
+
+    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+
+    fixture.detectChanges();
+
+    expect(loadCustomItemsSpy).not.toHaveBeenCalled();
   });
 
   it('should stop the spinner when deleteErrorInformation$ is defined', () => {
@@ -1902,6 +2004,19 @@ describe('GraphicalTakeoffComponent', () => {
     const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
     expect(spinner.mepSpinner).toEqual(false);
     expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+  });
+
+  it('should load the custom items when deleteErrorInformation$ is defined', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
+
+    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+
+    fixture.detectChanges();
+
+    expect(loadCustomItemsSpy).toHaveBeenCalled();
   });
 
   [
@@ -1923,6 +2038,27 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  [
+    { deleteErrorInformation: { errorMessage: null } },
+    { deleteErrorInformation: { errorMessage: undefined } },
+    { deleteErrorInformation: undefined },
+    { deleteErrorInformation: null },
+    { deleteErrorInformation: { errorMessage: undefined } },
+  ].forEach((item) => {
+    it(`should not load the custom items when deleteErrorInformation$ is undefined`, () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
+
+      const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+
+      fixture.detectChanges();
+
+      expect(loadCustomItemsSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -2052,7 +2188,7 @@ describe('GraphicalTakeoffComponent', () => {
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);    
+      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2096,8 +2232,8 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });    
-      
+      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });
+
       expect(component.automaticFittingsEnabled).toEqual(false);
       expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
     });
@@ -2118,13 +2254,13 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });    
+      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });
       measureTypeChangedSubject.next({ measureType: ItemMeasureType.Count });
 
       expect(component.automaticFittingsEnabled).toEqual(false);
       expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
     });
-    
+
     [Catalog.Assemblies, Catalog.AssemblyLibrary].forEach((assembly) => {
       it('should set automaticFittingsEnabled to false when the takeoff item is an assembly', () => {
         stateService.featureAutomaticFittings$ = of(true);
@@ -2146,7 +2282,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.automaticFittingsEnabled).toEqual(false);
         expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
       });
-    });   
+    });
 
     describe('drawing a line segment', () => {
       [
@@ -2279,7 +2415,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2347,7 +2483,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2407,7 +2543,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2459,7 +2595,7 @@ describe('GraphicalTakeoffComponent', () => {
           fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
 
           currentAnnotationSubject.next(testCase.previous);
           currentAnnotationSubject.next(testCase.current);
@@ -2479,11 +2615,11 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });      
+      component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });
       const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent  });
+      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
       expect(component.automaticFittingsEnabled).toEqual(true);
 
       takeoffFinishedSubject.next();

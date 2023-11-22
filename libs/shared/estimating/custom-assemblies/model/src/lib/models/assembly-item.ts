@@ -2,7 +2,7 @@ export interface AssemblyItem {
   id: string;
   topazId: string;
   quantity: number;
-  base: BaseType;
+  base: CalculationBaseType;
 }
 
-export type BaseType = 'Count' | 'Length';
+export enum CalculationBaseType { Count = 'Count', Length = 'Length' };

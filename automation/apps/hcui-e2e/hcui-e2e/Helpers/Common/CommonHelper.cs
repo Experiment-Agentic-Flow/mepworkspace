@@ -29,6 +29,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using hcui_e2e.Pages.ContentSearch;
 
 namespace hcui_e2e.Helpers.Common
 {
@@ -78,10 +79,10 @@ namespace hcui_e2e.Helpers.Common
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     private UserSettingsHelper _userSettingsHelper;
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
-
+    private ContentSearchPage _contentSearchPage;
     public CommonHelper(AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
-      CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
+      CanvasSetupHelper canvasSetupHelper, ContentSearchPage contentSearchPage, CustomItemHelper.CustomItemHelper customItemHelper,
       ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
       EstimateHelper estimateHelper, EstimatesPage estimatesPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
@@ -116,6 +117,7 @@ namespace hcui_e2e.Helpers.Common
       _takeoffOptionsPage = takeoffOptionsPage;
       _waitHelper = waitHelper;
       _userSettingsHelper = userSettingsHelper;
+      _contentSearchPage = contentSearchPage;
     }
 
     public void CommonStepsAfterTakeoffAssemblyLibrary()
@@ -232,7 +234,17 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen()
+    public void CommonStepsToTakeoffMultipleTradeserviceitemsInGraphical()
+    {
+      CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();
+      _contentSearchPage.EnterDataInContentSourceSearchTextbox(_lengthBasedTradeService.CatalogNumber);
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+      public void CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
