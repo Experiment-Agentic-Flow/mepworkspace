@@ -76,7 +76,7 @@ export class BaseApiService {
    * @param _payload
    * @returns
    */
-  public async post<TBody, TResult>(href: string, body: TBody): Promise<TResult> {
+  public async post<TBody, TResult>(href: string, body: TBody): Promise<TResult | undefined> {
     this.initHeaders();
     const url = href;
     const result = await this.httpClient.post<TResult>(url, body,{ headers: this.headers});
