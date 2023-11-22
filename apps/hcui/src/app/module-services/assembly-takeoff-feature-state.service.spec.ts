@@ -8,6 +8,7 @@ import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/asse
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('AssembliesDataAccessStateService', () => {
   let estimateFacade = MockService(HcuiEstimatesFacade);
@@ -15,6 +16,7 @@ describe('AssembliesDataAccessStateService', () => {
   let assembliesTakeoffSearchConfigFactory = MockService(AssembliesTakeoffSearchConfigFactory);
   let libraryTakeoffSearchConfigFactory = MockService(LibraryTakeoffSearchConfigFactory);
   let contentProviderFactory = MockService(ContentProviderFactory);
+  let wbsFacade = MockService(WbsFacade);
 
   beforeEach(() => {
     estimateFacade.currency$ = of(Currency.CHF);
@@ -29,6 +31,22 @@ describe('AssembliesDataAccessStateService', () => {
         {contentSearchConfig: {provideName: "topaz"}}
       ]);
 
+    wbsFacade.customerWbsNodes$ =
+      of(<any>[
+        {
+          id: '12',
+          nodeName: 'node12_test',
+          treeId: 'tr12',
+          treeName: 'WorkBreakdown2',
+        },
+        {
+          id: '11',
+          nodeName: 'office area test',
+          treeId: 'wbs_1',
+          treeName: 'Workbreakdown1',
+        }
+      ]);
+
     TestBed.configureTestingModule({
       providers: [
         TakeoffAssembliesFeatureStateService,
@@ -36,7 +54,8 @@ describe('AssembliesDataAccessStateService', () => {
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: AssembliesTakeoffSearchConfigFactory,useValue: assembliesTakeoffSearchConfigFactory },
         { provide: LibraryTakeoffSearchConfigFactory,useValue: libraryTakeoffSearchConfigFactory },
-        { provide: ContentProviderFactory,useValue: contentProviderFactory },
+        { provide: ContentProviderFactory, useValue: contentProviderFactory },
+        { provide: WbsFacade, useValue: wbsFacade },
       ],
     });
   });
@@ -94,6 +113,30 @@ describe('AssembliesDataAccessStateService', () => {
       expect(emits[0]).toEqual(<any>[
         {provideName: "library"},
         {provideName: "topaz"}
+      ]);
+    });
+  });
+
+  describe('customerWbsNodes$', () => {
+    it('should call customerWbsNodes of estimateFacade', () => {
+      const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
+      const emits = [];
+
+      subject.customerWbsNodes$.subscribe((x) => emits.push(x));
+
+      expect(emits[0]).toEqual(<any>[
+        {
+          id: '12',
+          nodeName: 'node12_test',
+          treeId: 'tr12',
+          treeName: 'WorkBreakdown2',
+        },
+        {
+          id: '11',
+          nodeName: 'office area test',
+          treeId: 'wbs_1',
+          treeName: 'Workbreakdown1',
+        },
       ]);
     });
   });
