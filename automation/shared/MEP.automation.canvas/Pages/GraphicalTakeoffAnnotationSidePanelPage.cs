@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace MEP.automation.graphicalTakeoff.Pages
@@ -16,6 +17,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _annotationPropertiesSidePanel = By.Id("style-title");
+    private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
     private By _byAdderValueField = By.Id("editAdderElevation");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
@@ -49,6 +51,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region Methods
 
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(_byIncludeInCheckBox);
+
+    public bool IsAnnotationDetailsSidePanelOpen() => ActionsHelper.IsElementVisible(_byAnnotationDetailsSidePanel, Times.FIVE_SECONDS);
 
     public void MoveAnnotationPropertiesScrollbarDown(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
