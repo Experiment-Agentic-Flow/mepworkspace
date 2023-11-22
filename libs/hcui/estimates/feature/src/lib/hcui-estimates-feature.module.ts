@@ -36,10 +36,10 @@ import { HcuiEstimateGridComponent } from './components/estimate-grid/estimate-g
 import { ManageEstimateComponent } from './components/manage-estimate/manage-estimate.component';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimatesProjectGuard } from './services/estimates-project.guard';
-import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
 import { SelectEstimateComponent } from './components/select-estimate/select-estimate.component';
+import { ProjectEstimatesResolverService } from './services/project-estimates-resolver.service';
 
 @NgModule({
   imports: [
@@ -82,7 +82,7 @@ import { SelectEstimateComponent } from './components/select-estimate/select-est
   ],
   exports: [EstimatesComponent, ManageEstimateComponent],
   providers: [
-    EstimatesResolverService,
+    ProjectEstimatesResolverService,
     UserResolverService,
     EstimatesProjectGuard,
     {
