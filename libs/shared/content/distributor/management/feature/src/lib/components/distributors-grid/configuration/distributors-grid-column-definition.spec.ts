@@ -6,6 +6,7 @@ import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/con
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { DistributorActionsCellTemplateComponent } from '../templates/distributor-actions-cell-template.component';
 
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -46,7 +47,6 @@ describe('DistributorsGridColumnDefinition', () => {
         propertyName: 'vendorCode',
         expected: {
           dataField: 'vendorCode',
-          allowEditing: true,
           visible: true
         },
       },
@@ -63,6 +63,16 @@ describe('DistributorsGridColumnDefinition', () => {
           customCellTemplate: {
             templateName: 'statusTemplate',
             component: DistributorStatusCellTemplateComponent,
+          },
+        },
+      },
+      {
+        propertyName: 'actions',
+        expected: {
+          dataField: 'actions',
+          customCellTemplate: {
+            templateName: 'actionsTemplate',
+            component: DistributorActionsCellTemplateComponent,
           },
         },
       },
