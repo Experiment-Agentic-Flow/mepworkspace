@@ -35,7 +35,6 @@ describe('TakeoffItemGridColumnDefinition', () => {
           alignment: 'left',
           allowEditing: true,
           allowFiltering: true,
-          allowGrouping: true,
           allowFixing: true,
           validationRules: [{ type: 'required', message: 'caption' }],
           asyncValidationFunctions: [''],

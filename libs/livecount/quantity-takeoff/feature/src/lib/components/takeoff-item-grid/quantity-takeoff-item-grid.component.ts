@@ -429,13 +429,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     //set up the grid's visible columns based on the data
     //after grid initialization, update directly on grid on item type change or on new item addition
     let gridItems = this.takeoffItems?.items();
-    console.log('gridItems', gridItems);
-
-    // Don't update the current columns if the item type is not a parent group or is ungrouped because the item key will be null at that point.
-    if (this.isGroupingApplied && !!gridItems.find(item => item.key === null)) {
-      console.log('DONT UPDATE EXISTING COLUMNS');
-      return;
-    }
     let uniqueItemTypes = this.getUniqueItemTypes(gridItems);
     let columnsToShow = this.loadColumnsByRowsItemType(uniqueItemTypes);
     if (this.mepGrid?.dxGrid) {
