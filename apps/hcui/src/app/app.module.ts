@@ -178,6 +178,7 @@ import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hc
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { SharedEstimatingContentProviderFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import {
   AssetManagerConfig,
   SharedAssembliesDataAccessModule,
@@ -388,6 +389,8 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
+import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature'
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -559,6 +562,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
     { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
+    { provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface, useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService },
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,
@@ -683,6 +687,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig),
     HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
     HcuiSplitPrimaryDrawingFeatureModule,
+    SharedEstimatingContentProviderFavoriteListsFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

@@ -81,9 +81,7 @@ describe('ContentListContainerComponent', () => {
       component.options = options;
       fixture.detectChanges();
 
-      const addListItemComponent = fixture.debugElement
-        .query(By.directive(AddListItemComponent))
-        .injector.get(AddListItemComponent);
+      const addListItemComponent = queryAddListItemView();
 
       expect(addListItemComponent.options).toEqual(options.addListItemOptions);
     });
