@@ -202,7 +202,7 @@ export class ObjectEventsProcessor {
     if (ActiveCanvas.activeSelectionGroupId && ActiveCanvas.activeSelectionGroupId !== groupId) {
       this.utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     } else if (ActiveCanvas.activeSelectionGroupId === groupId) {
-      this.invokeObjectsSelectedCallback(selectedObjects);
+      this.styleAndNotifySelection(selectedObjects);
       return;
     }
 
@@ -251,18 +251,28 @@ export class ObjectEventsProcessor {
           runEnded: false,
         });
       }
-      this.invokeObjectsSelectedCallback(selectedObjects);
+      this.styleAndNotifySelection(selectedObjects);
     }
   }
 
-  private invokeObjectsSelectedCallback(selectedObjects: FabricObject[]) {
+  private styleAndNotifySelection(selectedObjects: FabricObject[]) {
     const selectedAnnotationIds: string[] = [];
+    const selectedGroupIds = new Set<string>();
 
     selectedObjects.forEach((obj) => {
       if ('id' in obj && obj.id && typeof obj.id === 'string') {
         selectedAnnotationIds.push(obj.id);
       }
+      if ('groupId' in obj && obj.groupId) {
+        selectedGroupIds.add(obj.groupId);
+      }
     });
+
+    const groups = [...selectedGroupIds].map((groupId) => {
+      const group = this.utilities.selectObjectsByGroup(groupId);
+      return group;
+    });
+    this.annotationOutlineManager.create(groups);
 
     CallbackInvoker.invokeObjectsSelectedCallback({
       selectedAnnotationIds,
