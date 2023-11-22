@@ -7,7 +7,7 @@ import { primaryDrawingQuery } from './split-primary-drawing.selector';
 @Injectable({
   providedIn: 'root',
 })
-export class PrimaryDrawingFacade {
+export class SplitPrimaryDrawingFacade {
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
 
   constructor(private store: Store<PrimaryDrawingPartialState>) {}
@@ -18,5 +18,9 @@ export class PrimaryDrawingFacade {
 
   combinePrimaryDrawing() {
     this.store.dispatch(primaryDrawingActions.combinePrimaryDrawing());
+  }
+
+  setIsPrimaryDrawingDetached() {
+    this.store.dispatch(primaryDrawingActions.setIsPrimaryDrawingDetached());
   }
 }

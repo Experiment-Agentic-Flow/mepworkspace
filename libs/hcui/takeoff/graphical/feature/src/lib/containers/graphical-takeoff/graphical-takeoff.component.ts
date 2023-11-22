@@ -1,7 +1,12 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { AssemblyType, Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import {
+  AssemblyType,
+  Catalog,
+  DiscriminatorIndustry,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -111,7 +116,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade,
-    private primaryDrawingFacade: PrimaryDrawingFacade
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -274,27 +279,44 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
-    
-    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(     
-      map((activeTakeoff) =>
+
+    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(
+      map(
+        (activeTakeoff) =>
           activeTakeoff.catalog === Catalog.Assemblies || activeTakeoff.catalog === Catalog.AssemblyLibrary
-    ));
+      )
+    );
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
       this.measureTypeChanged$,
-      this.isAssemblyItemTakeoff$
+      this.isAssemblyItemTakeoff$,
     ])
       .pipe(
         filter(
-          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged, isAssemblyItemTakeoff]) =>
-            featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
+          ([
+            featureDevAutomaticFittingsPreview,
+            isFittingGenerationEnabled,
+            measureTypeChanged,
+            isAssemblyItemTakeoff,
+          ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
-        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged, isAssemblyItemTakeoff]) => {
-          //enable/disable AF process when toggle or measure type changes
-          return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff;
-        }),
+        map(
+          ([
+            featureDevAutomaticFittingsPreview,
+            isFittingGenerationEnabled,
+            measureTypeChanged,
+            isAssemblyItemTakeoff,
+          ]) => {
+            //enable/disable AF process when toggle or measure type changes
+            return (
+              isFittingGenerationEnabled &&
+              measureTypeChanged?.measureType === ItemMeasureType.Length &&
+              !isAssemblyItemTakeoff
+            );
+          }
+        ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((enableAutomaticFittings) => {
@@ -322,7 +344,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
 
-    this.primaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntil(this.unsubscribe$)).subscribe((isDetached) => {
+    this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntil(this.unsubscribe$)).subscribe((isDetached) => {
       if (isDetached) {
         this.hideCanvas();
       } else {

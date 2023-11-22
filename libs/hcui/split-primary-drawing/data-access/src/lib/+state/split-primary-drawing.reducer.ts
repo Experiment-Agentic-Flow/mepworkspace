@@ -1,10 +1,11 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import * as primaryDrawingActions from './split-primary-drawing.actions';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import * as BroadcastedSplitPrimaryDrawingActions from './split-primary-drawing-broadcasted.actions';
 
-export const SPLIT_PRIMARY_DRAWING_FEATURE_KEY = 'primaryDrawing';
+export const SPLIT_PRIMARY_DRAWING_FEATURE_KEY = 'splitPrimaryDrawing';
 
 export interface PrimaryDrawingState {
-  isDetached: boolean;
+  isPrimaryDrawingDetached: boolean;
 }
 
 export interface PrimaryDrawingPartialState {
@@ -12,19 +13,27 @@ export interface PrimaryDrawingPartialState {
 }
 
 export const initialState: PrimaryDrawingState = {
-  isDetached: false,
+  isPrimaryDrawingDetached: false,
 };
 
 const reducer = createReducer(
   initialState,
-  on(primaryDrawingActions.splitPrimaryDrawing, (state) => ({
-    ...state,
-    isDetached: true,
-  })),
-  on(primaryDrawingActions.combinePrimaryDrawing, (state) => ({
-    ...state,
-    isDetached: false,
-  }))
+  on(
+    SplitPrimaryDrawingActions.splitPrimaryDrawing,
+    SplitPrimaryDrawingActions.setIsPrimaryDrawingDetached,
+    (state) => ({
+      ...state,
+      isPrimaryDrawingDetached: true,
+    })
+  ),
+  on(
+    SplitPrimaryDrawingActions.combinePrimaryDrawing,
+    BroadcastedSplitPrimaryDrawingActions.broadcastedCombinePrimaryDrawing,
+    (state) => ({
+      ...state,
+      isPrimaryDrawingDetached: false,
+    })
+  )
 );
 
 export function primaryDrawingReducer(state: PrimaryDrawingState | undefined, action: Action) {
