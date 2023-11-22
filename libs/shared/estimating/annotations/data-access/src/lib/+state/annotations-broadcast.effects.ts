@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
 import { filter, map, tap } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import * as AnnotationBroadcastedActions from './annotations-broadcasted.actions';
@@ -12,7 +11,6 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 export class AnnotationsBroadcastEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
-    private store: Store<any>,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private broadcastService: BroadcastService
