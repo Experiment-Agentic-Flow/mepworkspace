@@ -21,7 +21,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { StateService } from '../../../../src/app/services/state.service';
 import { IdentityService } from '../../../../src/app/services/identity.service';
 import { Subscription } from 'rxjs';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
+import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
 import { StorageService } from 'apps/analytics-portal/src/app/services/storage.service';
 import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 import { CustomerRole } from '../../models/customer-role';

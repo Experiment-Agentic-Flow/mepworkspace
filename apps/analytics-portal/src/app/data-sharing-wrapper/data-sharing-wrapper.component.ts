@@ -4,7 +4,7 @@ import { UserViewModel } from 'apps/analytics-portal/src/app/models/user-view-mo
 import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
 import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
+import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
 
 @Component({
   selector: 'app-data-sharing-wrapper',

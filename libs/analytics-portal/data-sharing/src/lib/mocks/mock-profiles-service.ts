@@ -2,13 +2,13 @@ import { Injectable } from '@angular/core';
 import { of } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MockProfilesService {
   public getUserRelations() {
-    console.log('in the mock')
+    console.log('in the mock');
     return of({
-      data: []
+      data: [],
     });
   }
 
@@ -21,7 +21,7 @@ export class MockProfilesService {
   }
 
   public accepted() {
-    return null
+    return null;
   }
 
   public getConsentRelationUuid() {

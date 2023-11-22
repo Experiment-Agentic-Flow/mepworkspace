@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ModalService } from 'apps/analytics-portal/src/app/services/modal.service';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { AuthExchangeResponseModel } from '../../../models/responses/auth-exchange-response-model.model';
@@ -9,6 +8,7 @@ import { UserViewModel } from '../../../../../src/app/models/user-view-model';
 import { ErrorService } from '../../../../../src/app/services/error.service';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
 import { StateService } from '../../../../../src/app/services/state.service';
+import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
 
 @Component({
   selector: 'app-login',
