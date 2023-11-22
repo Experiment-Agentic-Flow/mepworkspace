@@ -26,14 +26,14 @@ import { RelationshipManagerConfig } from './config/relationship-manager.config'
 export class SharedContentDistributorManagementDataAccessModule {
   static forRoot(
     distributorConfig: DistributorManagementConfig,
-    relationshiConfig: RelationshipManagerConfig,
+    relationshipConfig: RelationshipManagerConfig,
     contractorConfig: ContractorIntegrationConfig,
   ): ModuleWithProviders<SharedContentDistributorManagementDataAccessModule> {
     return {
       ngModule: SharedContentDistributorManagementDataAccessModule,
       providers: [
         { provide: DistributorManagementConfig, useValue: distributorConfig },
-        { provide: RelationshipManagerConfig, useValue: relationshiConfig },
+        { provide: RelationshipManagerConfig, useValue: relationshipConfig },
         { provide: ContractorIntegrationConfig, useValue: contractorConfig }
       ],
     };
