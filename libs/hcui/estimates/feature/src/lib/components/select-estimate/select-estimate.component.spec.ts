@@ -13,7 +13,7 @@ describe('SelectEstimateComponent', () => {
 
   beforeEach(async () => {
     const estimateFacade = MockService(HcuiEstimatesFacade);
-    estimateFacade.allEstimates$ = of([
+    estimateFacade.allEstimatesInfo$ = of([
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);

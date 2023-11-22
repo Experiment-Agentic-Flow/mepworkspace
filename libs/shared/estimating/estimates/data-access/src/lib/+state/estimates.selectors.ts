@@ -10,7 +10,11 @@ const getLoaded = createSelector(getEstimatesState, (state: EstimatesState) => s
 const getError = createSelector(getEstimatesState, (state: EstimatesState) => state.error);
 
 const getAllEstimates = createSelector(getEstimatesState, getLoaded, (state: EstimatesState, isLoaded) => {
-  return isLoaded ? state.estimateList : [];
+  return isLoaded ? state.loadedEstimates : [];
+});
+
+const getEstimatesInfo = createSelector(getEstimatesState, getLoaded, (state: EstimatesState, isLoaded) => {
+  return isLoaded ? state.allEstimatesInfo : [];
 });
 
 const getSelectedId = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedId);
@@ -109,6 +113,7 @@ export const estimatesQuery = {
   getLoaded,
   getError,
   getAllEstimates,
+  getEstimatesInfo,
   getSelectedEstimateLoaded,
   getSelectedId,
   getSelectedEstimate,
