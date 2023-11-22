@@ -12,6 +12,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import {
   AnnotationGroup,
   AnnotationGroupType,
+  DescriptionByTakeoffIds,
   DrawingCompareConfig,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
@@ -36,7 +37,6 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -76,7 +76,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   showAssembliesTakeoff$: Observable<boolean>;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
-  resetAnnotationDescriptionSubject$: Subject<string> = new Subject();
   annotationGroups: AnnotationGroup[];
   isAnnotationDetailsPanelOpen = true;
   isCanvasToolbarDisabled = false;
@@ -144,9 +143,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit;
       });
 
-    this.stateService.selectedLineItem$.pipe(filter(item => !!item)).subscribe((selectedLineItem) => {
-      this.itemDescription = selectedLineItem.itemDescription;
-    });
 
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
@@ -178,6 +174,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+      });
+
+    combineLatest([this.stateService.isLineItemReplaced$, this.stateService.selectedLineItem$, this.selectedItemIdFromAuditTrail$])
+      .pipe(
+        filter(
+          ([isLineItemReplaced, selectedLineItem, selectedItemFromAuditTrail]) =>
+            isLineItemReplaced &&
+            (selectedLineItem !== null && selectedLineItem !== undefined) &&
+            (selectedItemFromAuditTrail !== null && selectedItemFromAuditTrail !== undefined)
+        ),
+        takeUntil(this.unsubscribe$),
+      )
+      .subscribe(([isLineItemReplaced, selectedLineItem, selectedItemFromAuditTrail]) => {
+        const payload: DescriptionByTakeoffIds = {
+          takeoffIds: [selectedItemFromAuditTrail],
+          description: selectedLineItem.itemDescription
+        };
+        this.stateService.updateDescriptionsByTakeoffIds(payload);
       });
 
     this.stateService.isAnnotationGroupDeleted$
@@ -283,8 +297,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
-    
-    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(     
+
+    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(
       map((activeTakeoff) =>
           activeTakeoff.catalog === Catalog.Assemblies || activeTakeoff.catalog === Catalog.AssemblyLibrary
     ));
@@ -650,8 +664,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onReplacementSuccess() {
     this.customItemTakeoffFacade.loadCustomItems();
-    this.resetAnnotationDescriptionSubject$.next(this.itemDescription);
-    this.itemDescription = '';
   }
 
   openAndEnableBottomPanel() {

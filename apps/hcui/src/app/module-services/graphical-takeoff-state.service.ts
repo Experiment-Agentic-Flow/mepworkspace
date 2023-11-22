@@ -18,6 +18,7 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -46,6 +47,7 @@ export class GraphicalTakeoffStateService extends StateService {
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   featureDevAutomaticFittingsPreview$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
+  isLineItemReplaced$ = this.estimateTakeoffFacade.isLineItemReplaced$;
 
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
 
@@ -134,6 +136,10 @@ export class GraphicalTakeoffStateService extends StateService {
     itemDescription: string;
   }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
+  }
+
+  updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds) {
+    return this.annotationsFacade.updateDescriptionsByTakeoffIds([actionPayload]);
   }
 
   ngOnDestroy() {

@@ -227,7 +227,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
-  @Input() resetAnnotationDescriptionSubject: Subject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() isCanvasToolbarDisabled: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
@@ -375,17 +374,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectAnnotationsByTakeoffId(takeoffId);
       });
 
-    this.resetAnnotationDescriptionSubject?.pipe(
-      takeUntil(this.unsubscribe),
-      filter((description) => !!description)
-    )
-    .subscribe((description) => {
-      const payload: DescriptionByTakeoffIds = {
-        takeoffIds: [this.selectedTakeoffId],
-        description,
-      };
-      this.annotationsFacade.updateDescriptionsByTakeoffIds([payload]);
-    });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
     this.prepareAutoRenameCancelled();
