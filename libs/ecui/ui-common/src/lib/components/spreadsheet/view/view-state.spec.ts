@@ -31,7 +31,7 @@ class SimpleGroupRec implements ViewGroupRec {
 
   static factory(params: any, template: object): SimpleGroupRec {
     // TODO: this is temp code
-    const rand = Math.random();
+    const rand = Guid.create().toString();
     const dataItem = new SimpleGroupRec('@' + rand, '', 0);
 
     return dataItem;
