@@ -4,6 +4,7 @@ import {
   DRAFT,
   EstimateWithCustomerId,
   LaborUnits,
+  EstimateInfo,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -51,9 +52,17 @@ describe('Estimates Selectors', () => {
       projectId: undefined,
     });
 
+    const createEstimatesInfo = (
+      id: string,
+      name: string,
+    ): EstimateInfo => ({
+      id,
+      name: name || `name-${id}`,
+    });
+
     storeState = {
       estimates: {
-        estimateList: [
+        loadedEstimates: [
           createEstimates(
             'PRODUCT-AAA',
             'name',
@@ -86,6 +95,16 @@ describe('Estimates Selectors', () => {
             new Date()
           ),
         ],
+        allEstimatesInfo: [
+          createEstimatesInfo(
+          'PRODUCT-AAA',
+          'name',
+        ),
+        createEstimatesInfo(
+          'PRODUCT-BBB',
+          'name',
+        ),
+      ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true,
@@ -109,6 +128,14 @@ describe('Estimates Selectors', () => {
       const selId = getEstimatesId(results[1]);
 
       expect(results.length).toBe(3);
+      expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    it('getEstimatesInfo() should return the list of Estimates', () => {
+      const results = estimatesQuery.getEstimatesInfo(storeState);
+      const selId = getEstimatesId(results[1]);
+
+      expect(results.length).toBe(2);
       expect(selId).toBe('PRODUCT-BBB');
     });
 
@@ -139,7 +166,7 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
-      storeState.estimates.estimateList[1].physicalDrawings = [
+      storeState.estimates.loadedEstimates[1].physicalDrawings = [
         { id: 'drawing1', name: 'name-drawing1' },
         { id: 'drawing2', name: 'name-drawing2' },
       ];
@@ -152,7 +179,7 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSelectedEstimatePhysicalDrawings should return empty array if no physical drawings', () => {
-      storeState.estimates.estimateList[1].physicalDrawings = null;
+      storeState.estimates.loadedEstimates[1].physicalDrawings = null;
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
 
       expect(result).toEqual([]);
@@ -314,7 +341,7 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSubJobs should return the sub jobs of the selected estimate', () => {
-      storeState.estimates.estimateList[1].subJobs = [
+      storeState.estimates.loadedEstimates[1].subJobs = [
         { id: 'subjobId 1', name: 'sub job 1' },
         { id: 'subjobId 2', name: 'sub job 2' },
       ];
@@ -327,7 +354,7 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSubJobs should return empty array if no sub jobs', () => {
-      storeState.estimates.estimateList[1].subJobs = null;
+      storeState.estimates.loadedEstimates[1].subJobs = null;
       const result = estimatesQuery.getSubJobs(storeState);
 
       expect(result).toEqual([]);
