@@ -7,7 +7,19 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { SplitPrimaryDrawingButtonComponent } from './components/split-primary-drawing-button/split-primary-drawing-button.component';
 import { SplitPrimaryDrawingComponent } from './containers/split-primary-drawing/split-primary-drawing.component';
 
-export const splitRoutes: Route[] = [{ path: '', component: SplitPrimaryDrawingComponent }];
+export const splitRoutes: Route[] = [
+  {
+    path: '',
+    children: [
+      {
+        path: '',
+        component: SplitPrimaryDrawingButtonComponent,
+        outlet: 'mep-split-primary-drawing',
+      },
+    ],
+    component: SplitPrimaryDrawingComponent,
+  },
+];
 
 @NgModule({
   imports: [
