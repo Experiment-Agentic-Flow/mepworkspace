@@ -24,7 +24,7 @@ import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/mod
         }"
         [attr.data-test-field]="'relationshipStatus'"
       >
-        <ng-option id='selectedRelationShipStatus' *ngFor='let status of statusList | keyvalue'
+        <ng-option id='selectedRelationshipStatus' *ngFor='let status of statusList | keyvalue'
                    [value]='status.value'>{{ status.key }}</ng-option>
       </ng-select>
     </div>

@@ -24,7 +24,7 @@ export class ManageContractorsFacade {
   getContractorDetails$ = this.store.select(ManageContractorsSelectors.getContractorDetails);
   getDistributorBranches$ = this.store.select(ManageContractorsSelectors.getDistributorBranches);
   isEditPopupVisible$ = this.store.select(ManageContractorsSelectors.isEditPopupVisible);
-  editRelationShipData$ = this.store.select(ManageContractorsSelectors.getRelationShipData);
+  editRelationshipData$ = this.store.select(ManageContractorsSelectors.getRelationshipData);
   uploadPriceData$ = this.store.select(ManageContractorsSelectors.getUploadPriceData);
 
   isUpdatedRelationshipDetailsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsSuccess));
@@ -57,10 +57,10 @@ export class ManageContractorsFacade {
     this.store.dispatch(ManageContractorsActions.loadContractorDetails({ contractorIds }));
   }
 
-  updateRelationshipDetails(relationshipId: string, relationShipDetails: UpdateRelationshipDetailsRequest[]) {
+  updateRelationshipDetails(relationshipId: string, relationshipDetails: UpdateRelationshipDetailsRequest[]) {
     this.store.dispatch(ManageContractorsActions.updatedRelationshipDetails({
       relationshipId,
-      operations: relationShipDetails
+      operations: relationshipDetails
     }));
   }
 }

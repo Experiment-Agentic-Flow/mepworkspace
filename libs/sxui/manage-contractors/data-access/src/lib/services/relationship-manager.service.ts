@@ -14,10 +14,11 @@ const defaultVersion = 'v1';
 })
 
 export class RelationshipManagerService {
-  constructor(private httpClient: HttpClient, private config: RelationshipManagerConfig) {}
+  constructor(private httpClient: HttpClient, private config: RelationshipManagerConfig) {
+  }
 
   getRelationships(pageNumber = 1, pageSize = 100, distributorIds: string[]): Observable<Paginated<Relationship>> {
-    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString()};
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
 
     const searchParams = new URLSearchParams(paramsObj);
 
@@ -27,7 +28,7 @@ export class RelationshipManagerService {
     return this.httpClient.post<Paginated<Relationship>>(url, body);
   }
 
-  updateRelationShip(relationshipId: string, operations: UpdateRelationshipDetailsRequest[]) {
+  updateRelationship(relationshipId: string, operations: UpdateRelationshipDetailsRequest[]) {
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributors/relationships/${relationshipId}`;
 
     return this.httpClient.patch(url,

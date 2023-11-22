@@ -74,12 +74,6 @@ describe('EditRelationshipComponent', () => {
       }
     ]
   };
-  const branchesListMockData = [
-    {
-      id: 1,
-      name: 'Branch Name'
-    }
-  ];
 
   const mockAddressResponse = {
     address1: 'address-1-test',
@@ -134,7 +128,7 @@ describe('EditRelationshipComponent', () => {
       },
       closeEditPopUp: () => {
       },
-      editRelationShipData$: EMPTY,
+      editRelationshipData$: EMPTY,
       getDistributorBranches$: EMPTY
     };
     const toastServiceStub = MockService(MepToastService, {
@@ -170,7 +164,7 @@ describe('EditRelationshipComponent', () => {
   describe('isUpdatedRelationshipDetailsSuccess$', () => {
     it('should update showSpinner to true on FormSubmit', () => {
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-      manageContractorsFacade.editRelationShipData$ = of(mockData);
+      manageContractorsFacade.editRelationshipData$ = of(mockData);
       manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
 
       component.updatedFormData = [mockUpdateRelationshipOperation];
@@ -184,7 +178,7 @@ describe('EditRelationshipComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(EditRelationshipComponent);
     const component = fixture.componentInstance;
-    component.editRelationShipForm = new FormBuilder().group({});
+    component.editRelationshipForm = new FormBuilder().group({});
     fixture.detectChanges();
     expect(component).toBeTruthy();
   });
@@ -194,10 +188,10 @@ describe('EditRelationshipComponent', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-      manageContractorsFacade.editRelationShipData$ = of(mockData);
+      manageContractorsFacade.editRelationshipData$ = of(mockData);
       manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
 
-      component.editRelationShipForm = undefined;
+      component.editRelationshipForm = undefined;
 
       expect(component.statusControl).toEqual(undefined);
       expect(component.accountNumber).toEqual(undefined);
@@ -211,11 +205,11 @@ describe('EditRelationshipComponent', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-      manageContractorsFacade.editRelationShipData$ = of(mockData);
+      manageContractorsFacade.editRelationshipData$ = of(mockData);
       manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
-      component.relationShipData = mockData;
+      component.relationshipData = mockData;
 
-      component.editRelationShipForm = new FormBuilder().group({
+      component.editRelationshipForm = new FormBuilder().group({
         status: new FormControl(mockData.status),
         companyBranchName: new FormControl(mockData.branch),
         priceColumn: new FormControl(mockData.priceColumn),
@@ -238,7 +232,7 @@ describe('EditRelationshipComponent', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
 
-      component.editRelationShipForm = new FormBuilder().group({
+      component.editRelationshipForm = new FormBuilder().group({
         status: new FormControl(),
         companyBranchName: new FormControl(null),
         priceColumn: new FormControl(null),
@@ -254,12 +248,12 @@ describe('EditRelationshipComponent', () => {
   describe('initial dialog data', () => {
     it('load edit relationship data', () => {
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-      manageContractorsFacade.editRelationShipData$ = of(mockData);
+      manageContractorsFacade.editRelationshipData$ = of(mockData);
       manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
 
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       fixture.detectChanges();
-      manageContractorsFacade.editRelationShipData$.subscribe((res: any) => {
+      manageContractorsFacade.editRelationshipData$.subscribe((res: any) => {
         expect(res).toEqual(mockData);
       });
     });
@@ -302,7 +296,7 @@ describe('EditRelationshipComponent', () => {
         const fixture = TestBed.createComponent(EditRelationshipComponent);
         const component = fixture.componentInstance;
 
-        component.editRelationShipForm = new FormBuilder().group({
+        component.editRelationshipForm = new FormBuilder().group({
           pricingEnabled: new FormControl(testData),
           orderingEnabled: new FormControl(false)
         });
@@ -319,7 +313,7 @@ describe('EditRelationshipComponent', () => {
         const fixture = TestBed.createComponent(EditRelationshipComponent);
         const component = fixture.componentInstance;
 
-        component.editRelationShipForm = new FormBuilder().group({
+        component.editRelationshipForm = new FormBuilder().group({
           pricingEnabled: new FormControl(false),
           orderingEnabled: new FormControl(testData)
         });
@@ -355,14 +349,14 @@ describe('EditRelationshipComponent', () => {
   describe('isControlStatusDirty', () => {
     beforeEach(() => {
 
-      component.editRelationShipForm = new FormBuilder().group({
+      component.editRelationshipForm = new FormBuilder().group({
         pricingEnabled: new FormControl(false)
       });
 
     });
 
     it('should return true if control status is dirty', () => {
-      component.editRelationShipForm.get('pricingEnabled')!.markAsDirty();
+      component.editRelationshipForm.get('pricingEnabled')!.markAsDirty();
 
       fixture.detectChanges();
 
@@ -380,11 +374,11 @@ describe('EditRelationshipComponent', () => {
     let form: FormGroup;
 
     beforeEach(() => {
-      spyOn(component, 'setEditRelationShipForm').and.callThrough();
+      spyOn(component, 'setEditRelationshipForm').and.callThrough();
 
-      component.setEditRelationShipForm();
+      component.setEditRelationshipForm();
 
-      form = component['editRelationShipForm'];
+      form = component['editRelationshipForm'];
     });
 
     it('should update formData when control status is dirty', () => {

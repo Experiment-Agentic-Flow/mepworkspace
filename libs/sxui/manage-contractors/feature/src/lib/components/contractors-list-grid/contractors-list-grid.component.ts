@@ -109,7 +109,10 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     }
   }
 
-  async loadRelationshipsByPage(pageNumber = 1): Promise<{ relationships: Relationship[]; totalPages: number }> {
+  async loadRelationshipsByPage(pageNumber = 1): Promise<{
+    relationships: Relationship[];
+    totalPages: number
+  }> {
     return new Promise((resolve) => {
       var distributorIds = [];
       this.distributorsBranches.forEach((distributor) => {
@@ -131,7 +134,10 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
 
   async loadDistributorBranchesByPage(
     pageNumber = 1
-  ): Promise<{ distributors: DistributorResponse[]; totalPages: number }> {
+  ): Promise<{
+    distributors: DistributorResponse[];
+    totalPages: number
+  }> {
     return new Promise((resolve) => {
       this.manageContractorsFacade.loadDistributorBranches(pageNumber);
       this.manageContractorsFacade.getDistributorBranches$
@@ -144,7 +150,9 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     });
   }
 
-  async loadContractorDetails(): Promise<{ contractorDetails: ContactResponseItem[] }> {
+  async loadContractorDetails(): Promise<{
+    contractorDetails: ContactResponseItem[]
+  }> {
     return new Promise((resolve) => {
       var contractorUserIds = [];
       this.relationships.forEach((element) => {

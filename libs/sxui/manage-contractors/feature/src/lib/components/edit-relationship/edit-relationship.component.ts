@@ -22,9 +22,9 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   styleUrls: ['./edit-relationship.component.scss']
 })
 export class EditRelationshipComponent implements OnInit, OnDestroy {
-  relationShipData: Contractor;
+  relationshipData: Contractor;
   statusList = RelationshipStatusEnum;
-  editRelationShipForm: FormGroup;
+  editRelationshipForm: FormGroup;
   branchesList: DistributorResponse[];
   priceColumnsList: Price[] = mockData.priceColumnsListMockData;
   formOriginalValues: any;
@@ -33,42 +33,42 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
   isEditPopupVisible$: Observable<boolean>;
-  @Output() editRelationShipFormStatus = new EventEmitter();
+  @Output() editRelationshipFormStatus = new EventEmitter();
 
   get statusControl() {
-    return this.editRelationShipForm?.get('status');
+    return this.editRelationshipForm?.get('status');
   }
 
   get companyBranchName() {
-    return this.editRelationShipForm?.get('companyBranchName');
+    return this.editRelationshipForm?.get('companyBranchName');
   }
 
   get priceColumn() {
-    return this.editRelationShipForm?.get('priceColumn');
+    return this.editRelationshipForm?.get('priceColumn');
   }
 
   get accountNumber() {
-    return this.editRelationShipForm?.get('accountNumber');
+    return this.editRelationshipForm?.get('accountNumber');
   }
 
   get directPricing() {
-    return this.editRelationShipForm?.get('pricingEnabled');
+    return this.editRelationshipForm?.get('pricingEnabled');
   }
 
   get ordering() {
-    return this.editRelationShipForm?.get('orderingEnabled');
+    return this.editRelationshipForm?.get('orderingEnabled');
   }
 
   get submitDisabled() {
-    return this.editRelationShipForm?.invalid || this.editRelationShipForm?.pristine || this.isFormEqual;
+    return this.editRelationshipForm?.invalid || this.editRelationshipForm?.pristine || this.isFormEqual;
   }
 
-  get relationShipBranch(): DistributorResponse {
-    return this.branchesList?.find((branch) => branch.branchName === this.relationShipData?.branch);
+  get relationshipBranch(): DistributorResponse {
+    return this.branchesList?.find((branch) => branch.branchName === this.relationshipData?.branch);
   }
 
   get isFormEqual(): boolean {
-    return JSON.stringify(this.formOriginalValues) === JSON.stringify(this.editRelationShipForm?.getRawValue());
+    return JSON.stringify(this.formOriginalValues) === JSON.stringify(this.editRelationshipForm?.getRawValue());
   }
 
   constructor(private manageContractorsFacade: ManageContractorsFacade,
@@ -79,12 +79,12 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    combineLatest([this.manageContractorsFacade.editRelationShipData$, this.manageContractorsFacade.getDistributorBranches$])
+    combineLatest([this.manageContractorsFacade.editRelationshipData$, this.manageContractorsFacade.getDistributorBranches$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([relationShipData, branchesData]) => {
-        this.relationShipData = JSON.parse(JSON.stringify(relationShipData));
+      .subscribe(([relationshipData, branchesData]) => {
+        this.relationshipData = JSON.parse(JSON.stringify(relationshipData));
         this.branchesList = branchesData?.items;
-        this.setEditRelationShipForm();
+        this.setEditRelationshipForm();
         this.handleFormChange();
       });
 
@@ -114,24 +114,24 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  setEditRelationShipForm() {
-    this.editRelationShipForm = this.formBuilder.group({
-      status: new FormControl(this.relationShipData?.status),
-      companyBranchName: new FormControl(this.relationShipBranch?.id, [Validators.required, Validators.maxLength(50)]),
+  setEditRelationshipForm() {
+    this.editRelationshipForm = this.formBuilder.group({
+      status: new FormControl(this.relationshipData?.status),
+      companyBranchName: new FormControl(this.relationshipBranch?.id, [Validators.required, Validators.maxLength(50)]),
       priceColumn: new FormControl({
         value: mockData.priceColumnsListMockData[2].id,
-        disabled: this.relationShipData?.pricingEnabled
+        disabled: this.relationshipData?.pricingEnabled
       }, [Validators.required]),
-      accountNumber: new FormControl(this.relationShipData?.accountNumber),
-      pricingEnabled: new FormControl(this.relationShipData?.pricingEnabled),
-      orderingEnabled: new FormControl(this.relationShipData?.orderingEnabled)
+      accountNumber: new FormControl(this.relationshipData?.accountNumber),
+      pricingEnabled: new FormControl(this.relationshipData?.pricingEnabled),
+      orderingEnabled: new FormControl(this.relationshipData?.orderingEnabled)
     });
 
     this.getAccountNumberStatus();
   }
 
   handleFormChange(): void {
-    this.editRelationShipForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((formChanges) => {
+    this.editRelationshipForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((formChanges) => {
       this.updatedFormData = [];
 
       for (const key in formChanges) {
@@ -185,11 +185,11 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   onDirectPricingCheck(value: boolean) {
     if (value) {
-      this.editRelationShipForm.get('priceColumn')?.disable();
-      this.editRelationShipForm.get('priceColumn')?.clearValidators();
+      this.editRelationshipForm.get('priceColumn')?.disable();
+      this.editRelationshipForm.get('priceColumn')?.clearValidators();
     } else {
-      this.editRelationShipForm.get('priceColumn')?.enable();
-      this.editRelationShipForm.get('priceColumn')?.addValidators([Validators.required]);
+      this.editRelationshipForm.get('priceColumn')?.enable();
+      this.editRelationshipForm.get('priceColumn')?.addValidators([Validators.required]);
     }
     this.getAccountNumberStatus();
   }
@@ -201,11 +201,11 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   getAccountNumberStatus() {
     if (this.directPricing.value || this.ordering.value) {
-      this.editRelationShipForm.get('accountNumber')?.addValidators([Validators.required]);
-      this.editRelationShipForm.get('accountNumber')?.enable();
+      this.editRelationshipForm.get('accountNumber')?.addValidators([Validators.required]);
+      this.editRelationshipForm.get('accountNumber')?.enable();
     } else {
-      this.editRelationShipForm.get('accountNumber')?.clearValidators();
-      this.editRelationShipForm.get('accountNumber')?.disable();
+      this.editRelationshipForm.get('accountNumber')?.clearValidators();
+      this.editRelationshipForm.get('accountNumber')?.disable();
     }
   }
 
@@ -216,10 +216,10 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   onFormSubmit(): void {
     this.showSpinner = true;
 
-    this.manageContractorsFacade.updateRelationshipDetails(this.relationShipData.relationShipId, this.updatedFormData);
+    this.manageContractorsFacade.updateRelationshipDetails(this.relationshipData.relationshipId, this.updatedFormData);
   }
 
   isControlStatusDirty(controlName: string): boolean {
-    return this.editRelationShipForm.get(controlName).dirty;
+    return this.editRelationshipForm.get(controlName).dirty;
   }
 }
