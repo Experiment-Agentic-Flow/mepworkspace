@@ -46,6 +46,7 @@ export class GraphicalTakeoffStateService extends StateService {
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   featureDevAutomaticFittingsPreview$: Observable<boolean>;
+  featureDevEditAssemblyAfterTO$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
   isLineItemReplaced$ = this.estimateTakeoffFacade.isLineItemReplaced$;
 
@@ -109,6 +110,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.isAutoRenameSnapshotPanelOpen$ = this.autoRenameFacade.isAutoRenameSnapshotPanelOpen$;
     this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
+    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;
     this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
   }
 

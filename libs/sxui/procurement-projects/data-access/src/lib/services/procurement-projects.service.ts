@@ -58,4 +58,12 @@ export class ProcurementProjectsService {
   getUsersConnectLicenses() {
     return this.httpClient.get<any>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
   }
+
+  assignProject(bomId: string, projectId: string) {
+    // todo: replace with appropriate api call
+    return this.httpClient.put<ProjectResponse>(
+      `${this.projectConfig.extendedProjectsURI}/procurementprojects`,
+      { bomId, projectId }
+    );
+  }
 }

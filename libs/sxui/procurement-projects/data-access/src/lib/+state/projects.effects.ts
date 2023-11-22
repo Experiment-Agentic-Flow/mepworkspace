@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { forkJoin, Observable, of } from 'rxjs';
-import {catchError, concatMap, map, mergeMap, switchMap, tap} from 'rxjs/operators';
+import { catchError, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
@@ -14,6 +14,7 @@ import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-
 import { ProfilesService } from 'libs/shared/platform/projects/data-access/src/lib/services/profiles.service';
 import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ProcurementProjectsService } from "../services/procurement-projects.service";
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -244,11 +245,28 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
+  assignProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.assignProject),
+      switchMap((action) => {
+        return this.procurementProjectsService.assignProject(action.bomId, action.projectId).pipe(
+          map(() => {
+            return SxuiProjectsActions.assignProjectSuccess();
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.assignProjectFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected projectsService: ProjectsService,
+    protected procurementProjectsService: ProcurementProjectsService,
     protected profilesService: ProfilesService,
     protected projectsFacade: SxuiProjectsFacade,
     private bomService: BomService,

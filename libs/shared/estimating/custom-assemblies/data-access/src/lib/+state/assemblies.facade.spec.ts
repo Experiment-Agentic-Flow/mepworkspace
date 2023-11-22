@@ -4,6 +4,7 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  CalculationBaseType,
   FolderStatusMode,
   MeasureType,
   SplitterConfig,
@@ -151,7 +152,7 @@ describe('AssembliesFacade', () => {
       priceUnit: 1,
       laborUnit: 10,
       id: '11',
-      measureType: 'Count',
+      measureType: MeasureType.Count,
       hasMateria3DImage: false,
     };
 
@@ -294,7 +295,7 @@ describe('AssembliesFacade', () => {
         labor: 1,
         priceUnit: 1,
         laborUnit: 10,
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
       subject.addTopazItem([topazItem]);
@@ -311,7 +312,7 @@ describe('AssembliesFacade', () => {
         id: '1',
         topazId: '12',
         quantity: 1,
-        base: 'Count',
+        base: CalculationBaseType.Count,
       };
       subject.addAssemblyItem(assemblyItem);
 
@@ -331,14 +332,16 @@ describe('AssembliesFacade', () => {
   });
 
   describe('updateAssemblyItemIn3D', () => {
-    ['Count', 'Length'].forEach((value) => {
+    [MeasureType.Count, MeasureType.Length].forEach((value) => {
       it(`should dispatch an action to update item quantity in 3D for measure type ${value}`, () => {
         const subject = TestBed.inject(AssembliesFacade);
 
-        subject.updateAssemblyItemIn3D('1', value as MeasureType, 10);
+        subject.updateAssemblyItemIn3D('1', value , 10);
 
         expect(store.dispatch).toHaveBeenCalledWith(
-          AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: value as MeasureType, quantity: 10 })
+
+
+          AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: value, quantity: 10 })
         );
       });
     });
@@ -374,13 +377,13 @@ describe('AssembliesFacade', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },

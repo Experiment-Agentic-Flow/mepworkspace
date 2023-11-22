@@ -19,6 +19,7 @@ export class MEPGridOptionsDirective implements AfterViewInit {
       this.options.stateStoring.customSave = this.customSave;
     }
     (this.options.stateStoring as any).ignoreColumnOptionNames = [];
+
     this.host.instance.option(this.options);
   }
 

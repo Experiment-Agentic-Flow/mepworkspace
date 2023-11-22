@@ -10,6 +10,7 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { HubAction, signalrDisconnected, signalrHubUnstarted, startSignalRHub, switchMapHubToAction } from 'ngrx-signalr-core';
 import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -74,7 +75,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimate),
       switchMap((action) =>
-        this.estimateDataService.duplicateEstimate(action.estimateId).pipe(
+        this.estimateDataService.duplicateEstimate(action.estimateIdToCopyFrom, action.estimate).pipe(
           switchMap(() => {
             return EMPTY;
           }),
@@ -92,11 +93,10 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       filter(action => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDuplicateEstimateSuccess$ = hub
-          .on<{ success: boolean; estimateId: string }>('DuplicateEstimateCompleted')
+          .on<{ success: boolean; estimate: Estimate }>('DuplicateEstimateCompleted')
           .pipe(
             map((duplicateResult) => {
-              this.toastService.success(this.translocoService.translate('mepEstimates.estimates.duplicateSuccess'));
-            return HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: duplicateResult.estimateId });
+            return HcuiEstimateActions.duplicateEstimateSuccess({ estimate: duplicateResult.estimate });
             })
           );
 
