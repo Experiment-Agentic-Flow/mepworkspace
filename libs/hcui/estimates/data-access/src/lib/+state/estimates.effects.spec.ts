@@ -22,7 +22,7 @@ describe('HcuiEstimatesEffects', () => {
   beforeEach(() => {
     const initialState = {
       estimates: {
-        estimateList: [<any>{ id: 'id112', status: 'Pending' }],
+        loadedEstimates: [<any>{ id: 'id112', status: 'Pending' }],
       },
     };
 
@@ -189,8 +189,12 @@ describe('HcuiEstimatesEffects', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimateId = '112';
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }) });
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateId, estimate: estimate }) });
 
       expect(subject.duplicateEstimate$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -201,7 +205,12 @@ describe('HcuiEstimatesEffects', () => {
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const errorMessage = <any>{ message: 'Server error' };
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(throwError(errorMessage));
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: '112' }) });
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
+
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: '112', estimate: estimate }) });
 
       expect(subject.duplicateEstimate$).toBeObservable(
         hot('a', { a: HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: errorMessage }) })

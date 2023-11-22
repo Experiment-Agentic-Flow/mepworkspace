@@ -98,6 +98,9 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     });
 
     this.gridOptions.selection.mode = 'none';
+    if (this.gridOptions.editing?.mode === 'cell') {
+      this.gridOptions.onEditorPreparing = this.onEditorPreparing.bind(this);
+    }
 
     this.takeoffPricingFacade.takeoffPricing$.pipe(takeUntil(this.unsubscribe$)).subscribe((pricing) => {
       this.gridOptions.dataSource = [
@@ -110,6 +113,16 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
 
   onEditingStart = (e) => {
     this.cellEditDataField = e.column.dataField;
+  };
+
+  onEditorPreparing = (evt) => {
+    if (evt.parentType === 'dataRow') {
+      evt.editorOptions.onFocusOut = function (e: any) {
+        if (evt.component.hasEditData()) {
+          evt.component.saveEditData();
+        }
+      };
+    }
   };
 
   onRowUpdating(e: any): void {

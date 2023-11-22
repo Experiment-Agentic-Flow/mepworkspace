@@ -9,7 +9,7 @@ import { ResultInformation } from '../../../../feature/src/lib/models/result-inf
 import { Discipline } from '../../../../feature/src/lib/models/result-information';
 import { Observable, forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
-import query from 'devextreme/data/query';
+
 @Injectable({ providedIn: 'root' })
 export class CurateSearchService {
   constructor(
