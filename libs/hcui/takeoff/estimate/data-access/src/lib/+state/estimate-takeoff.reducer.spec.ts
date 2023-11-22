@@ -1,9 +1,6 @@
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
-import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { EstimateTakeoffState, estimatesTakeoffReducer, initialState } from './estimate-takeoff.reducer';
 
 describe('EstimateTakeoff Reducer', () => {
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
@@ -346,7 +343,6 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.availableLineItemSizes).toEqual([]);
     });
   });
-
 
   describe('duplicateAssembly & duplicateAssemblySuccess', () => {
     it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateAssembly()', () => {

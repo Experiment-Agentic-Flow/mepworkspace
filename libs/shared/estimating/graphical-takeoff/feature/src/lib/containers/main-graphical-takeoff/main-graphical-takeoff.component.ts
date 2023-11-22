@@ -24,7 +24,6 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
-  DescriptionByTakeoffIds,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
@@ -233,7 +232,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() disableGraphicalTakeoff = false;
 
   public isDeleteTakeoffDialogVisible = false;
-  public selectedTakeoffId: string;
   public takeoffIdToDelete: string = null;
   public takeoffIdsToDelete: string[] = [];
   public annotationGroupIdToDelete: string = null;
@@ -370,10 +368,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((takeoffId) => takeoffId != null)
       )
       .subscribe((takeoffId) => {
-        this.selectedTakeoffId = takeoffId;
         this.selectAnnotationsByTakeoffId(takeoffId);
       });
-
 
     this.defaultUserSettings = this.getDefaultUserSettings();
     this.prepareAutoRenameCancelled();
