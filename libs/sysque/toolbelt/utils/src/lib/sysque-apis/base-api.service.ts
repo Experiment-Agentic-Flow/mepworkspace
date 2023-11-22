@@ -5,7 +5,10 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-Injectable({ providedIn: 'root' });
+
+@Injectable({
+  providedIn: 'root',
+})
 export class BaseApiService {
   accessToken!: string;
   apiKey!: string;
