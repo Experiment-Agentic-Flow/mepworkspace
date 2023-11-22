@@ -58,11 +58,6 @@ export const listAddedSuccess = createAction(
 
 export const listAddedFailure = createAction('[Content List Management] List Added Failure');
 
-export const itemsLoadedSuccess = createAction(
-  '[Content List Management] Items Loaded Success',
-  props<{ loadedItems: ContentListItem[] }>()
-);
-
 export const listDeleted = createAction('[Content List Management] List Deleted', props<{ listId: string }>());
 
 export const listDeletedSuccess = createAction('[Content List Management] List Deleted Success');
@@ -88,7 +83,5 @@ export const listMovedDuplicateNameFailure = createAction(
 );
 
 export const listsReloadedFailure = createAction('[Content List Management] Lists Reloaded Failure');
-
-export const itemsLoadedFailure = createAction('[Content List Management] Items Loaded Failure');
 
 export const clearState = createAction('[Content List Management] Clear state');

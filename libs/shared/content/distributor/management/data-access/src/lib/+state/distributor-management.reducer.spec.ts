@@ -27,7 +27,8 @@ describe('DistributorManagement Reducer', () => {
     initialState = {
       distributors: [],
       myDistributors: undefined,
-      erpVendors: undefined
+      erpVendors: undefined,
+      selectedRelationshipId: undefined
     };
   });
 
@@ -143,6 +144,33 @@ describe('DistributorManagement Reducer', () => {
 
       expect(result.erpVendors).toEqual(mockErpVendorsResponse);
       expect(result.erpVendors.items).toEqual(mockErpVendorsResponse.items);
+    });
+  });
+
+  describe('selectedRelationshipId', () => {
+    it('should get selectedRelationshipId from state', () => {
+      const selectedRelationshipId: string = 'id-1';
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          selectedRelationshipId: selectedRelationshipId
+        },
+        DistributorManagementActions.selectedRelationshipId({ selectedRelationshipId: 'id-1' })
+      );
+
+      expect(newState.selectedRelationshipId).toEqual('id-1');
+    });
+
+    it('should set selectedRelationshipId to undefined when relationship was updated', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          selectedRelationshipId: 'id-1'
+        },
+        DistributorManagementActions.updateRelationshipSuccess()
+      );
+
+      expect(newState.selectedRelationshipId).toEqual(undefined);
     });
   });
 });

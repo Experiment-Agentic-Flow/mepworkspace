@@ -8,17 +8,22 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Observable, of } from 'rxjs';
 import { ToolbeltEffects } from './toolbelt-effects';
-import { DataInitializerService } from '../../../../utils/src/lib/data-initializer.service';
-import { BackendService } from '../../../../utils/src/lib/backend.service';
+import { DataInitializerService } from '../../../../utils/src/lib/sysque-backend/data-initializer.service';
+import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend.service';
+import { CurateSearchService } from '../../../../utils/src/lib/sysque-backend/curate-search.service';
 import { initialState } from './tool-belt.reducer';
-import { InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, getCategoryListAction, getCategoryListActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess } from './toolbelt.actions';
+import { getCategoryListAction, getCategoryListActionSuccess,InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, getCurateSearchOptionsAction, getCurateSearchOptionsActionSuccess, searchForCurateSearchAction, searchForCurateSearchActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
+import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
   let effects: ToolbeltEffects;
   const dataInitializerService = <DataInitializerService>{};
   const backendService = <BackendService>{};
+  const curateSearchService = <CurateSearchService>{};
+  const buildingDataApiService = <BuildingDataApiService>{};
+  
   dataInitializerService.InitializeToolbeltAccordionGroupsFromJson = jest.fn(() => of([ {
     key: "test",
     keyIcon: "test",
@@ -63,6 +68,16 @@ dataInitializerService.InitializeCategoryList = jest.fn(() => of([{
 backendService.sendPopupRouting = jest.fn(() => of("ok") );
 backendService.sendClosePopupAction = jest.fn(() => of("ok") );
 
+curateSearchService.getCurateSearchOption = jest.fn(() => of({
+  groups:[],
+  installTypes: [],
+  manufacturers: [],
+  productTypes: [],
+  subProductTypes:[],
+}
+) );
+curateSearchService.getFittingDataByQuery = jest.fn(async() => [] );
+
 
 
   beforeEach(() => {
@@ -76,6 +91,8 @@ backendService.sendClosePopupAction = jest.fn(() => of("ok") );
         provideMockActions(() => actions$),
         { provide: DataInitializerService, use: dataInitializerService },
         { provide: BackendService, use: backendService },
+        { provide: CurateSearchService, use: curateSearchService },
+        { provide: BuildingDataApiService, use: buildingDataApiService },
 
         provideMockStore({ initialState }),
       ],
@@ -142,4 +159,24 @@ backendService.sendClosePopupAction = jest.fn(() => of("ok") );
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
+
+
+  it('should get CurateSearchOption', () => {
+    actions$ = of(getCurateSearchOptionsAction);
+    const spy = jest.spyOn(curateSearchService, 'getCurateSearchOption');
+    effects.getCurateSearchOptionsAction$.subscribe((res) => {
+      expect(res).toEqual(getCurateSearchOptionsActionSuccess({ response: res.response }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should get CurateSearchOption', () => {
+    actions$ = of(searchForCurateSearchAction);
+    const spy = jest.spyOn(curateSearchService, 'getFittingDataByQuery');
+    effects.searchForCurateSearchAction$.subscribe((res) => {
+      expect(res).toEqual(searchForCurateSearchActionSuccess({ response: res.response, lastCurateSearchQuery: res.lastCurateSearchQuery, resetIndex: res.resetIndex}));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
 });

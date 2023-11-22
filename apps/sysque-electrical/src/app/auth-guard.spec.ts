@@ -1,11 +1,11 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { AuthGuard } from './auth-guard';
-
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 describe('AuthGuard', () => {
   var authGuard: AuthGuard;
+  const localStorage: Storage = window.localStorage;
   const messageHandlerService = {
     sendRequest: jest.fn().mockReturnValue(true),
   };
@@ -18,6 +18,7 @@ describe('AuthGuard', () => {
   });
 
   beforeEach(() => {
+    localStorage.clear();
     authGuard = TestBed.inject(AuthGuard);
   });
 
@@ -47,6 +48,19 @@ describe('AuthGuard', () => {
     expect(result).toBe(true);
   });
 
+
+   it('should be false because token is valide until 2009', () => {
+    const next = {
+      queryParams: {
+        accesstoken:
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjEyMzQ1Njc4OTB9.Ev7tjNe1-zHZvSeoeEplJ1_xxfWLawVbp_EJXAsdzJU',
+      },
+    };
+
+    const result = authGuard.canActivate(next as unknown as ActivatedRouteSnapshot);
+    expect(result).toBe(false);
+  });
+
   it('should be true because token is valide until 2040', () => {
     var spy = jest.spyOn(messageHandlerService, 'sendRequest');
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjIyMzQ1Njc4OTB9.GmNihM39hoDVCcbHZnYzKjgE9eBIh_nSOz0PgclAhJg";
@@ -61,16 +75,25 @@ describe('AuthGuard', () => {
     expect(result).toBe(true);
   });
 
-  it('should be false because token is valide until 2009', () => {
+
+  it('should keep the access if we have already a valid one on the local storage', () => {
+    const exceptedToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjIyMzQ1Njc4OTB9.GmNihM39hoDVCcbHZnYzKjgE9eBIh_nSOz0PgclAhJg";
+
+    localStorage.setItem('token', exceptedToken);
+    var spy = jest.spyOn(messageHandlerService, 'sendRequest');
+    const token = "invalid token";
+    
     const next = {
       queryParams: {
-        accesstoken:
-          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjEyMzQ1Njc4OTB9.Ev7tjNe1-zHZvSeoeEplJ1_xxfWLawVbp_EJXAsdzJU',
+        accesstoken:token,
       },
     };
 
     const result = authGuard.canActivate(next as unknown as ActivatedRouteSnapshot);
-    expect(result).toBe(false);
+    expect(spy).toHaveBeenCalledWith('ValidateAccesstoken', [exceptedToken])
+    expect(result).toBe(true);
   });
+
+
 
 });

@@ -6,7 +6,7 @@ import {
   AssetManagerService,
   ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItem, BaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItem, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -96,7 +96,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
             id: item.id,
             topazId: item.assemblyItemData.sourceId,
             quantity: item.assemblyItemData.quantity,
-            base: item.assemblyItemData.base as BaseType,
+            base: item.assemblyItemData.base as CalculationBaseType,
           };
           assemblyItems.push(assemblyItem);
         }

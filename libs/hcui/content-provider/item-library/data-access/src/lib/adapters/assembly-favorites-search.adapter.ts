@@ -7,18 +7,14 @@ import { StateService } from '../application-services/state.service';
 import { FavoritesSearchAdapter } from './favorites-search.adapter';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteItemViewModel } from '@hcworkspace/hcui/item-manager/model';
-import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class AssemblyFavoritesSearchAdapter extends FavoritesSearchAdapter {
   constructor(
-    contentListManagementService: ContentListManagementService,
     favoritesSearchService: FavoritesSearchService,
-    stateService: StateService,
-    licenseFacade: LicenseFacade
+    stateService: StateService
   ) {
-    super(contentListManagementService, favoritesSearchService, stateService, licenseFacade);
+    super(favoritesSearchService, stateService);
   }
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {

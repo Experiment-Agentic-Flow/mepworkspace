@@ -4,6 +4,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using System.Collections.Generic;
+using TechTalk.SpecFlow;
 using Xunit;
 
 namespace hcui_e2e.Helpers.Summary
@@ -192,6 +193,34 @@ namespace hcui_e2e.Helpers.Summary
         int laborIndex = totalPriceIndex + 1;
         Assert.Equal(summaryGridDataList[index].TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
         Assert.Equal(summaryGridDataList[index].TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+      }
+    }
+    public void VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        Assert.Equal(summaryGridDataList[index].Supplier, _summaryPage.ReturnTextForSupplierFilter(index));
+        int totalPriceIndex = index + index;
+        int laborIndex = totalPriceIndex + 1;
+        Assert.Equal(summaryGridDataList[index].TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+        Assert.Equal(summaryGridDataList[index].TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+      }
+    }
+    public void EntersSupplierName(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _waitHelper.PowerNap("large");
+        _summaryPage.ClickSupplierTextBox(index);
+        _waitHelper.PowerNap("large");
+        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index,16);
+        _waitHelper.PowerNap("large");
+        _waitHelper.PowerNap("large");
       }
     }
     public void groupItemsBy(string groupBy)
