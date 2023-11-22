@@ -8,6 +8,7 @@ import { filter } from 'rxjs/operators';
 export class CreateBomSignalRReceiverService {
   private hubConnection: HubConnection;
   private subscriptionId: string;
+  private signalRConnectedSubject = new Subject<boolean>();
 
   public createBomSuccessSubject = new Subject<string>();
   public createBomFailedSubject = new Subject<string>();
@@ -16,6 +17,7 @@ export class CreateBomSignalRReceiverService {
   public createBomSuccess$ = this.createBomSuccessSubject.asObservable();
   public createBomFailed$ = this.createBomFailedSubject.asObservable();
   public createBomRequest$ = this.createBomRequest.asObservable();
+  public signalRConnected$ = this.signalRConnectedSubject.asObservable();
 
   constructor(
     private createBomSignalRService: CreateBomSignalrBuilderService
@@ -46,9 +48,11 @@ export class CreateBomSignalRReceiverService {
         this.hubConnection.on('BomDefinitionFailed', reason => {
           this.createBomFailedSubject.next(reason);
         });
+        this.signalRConnectedSubject.next(true);
       })
       .catch((e) => {
         console.log(e);
+        this.signalRConnectedSubject.next(false);
         this.createBomSuccessSubject.next(undefined);
         this.createBomFailedSubject.next(undefined);
     });
@@ -58,6 +62,7 @@ export class CreateBomSignalRReceiverService {
     if (this.hubConnection) {
       this.hubConnection.off(mySubscriptionId);
       this.hubConnection.stop();
+      this.signalRConnectedSubject.next(false);
     }
   }
 }

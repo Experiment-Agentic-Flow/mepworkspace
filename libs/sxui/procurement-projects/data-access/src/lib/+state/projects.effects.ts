@@ -3,8 +3,8 @@ import { ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { forkJoin, Observable, of } from 'rxjs';
-import {catchError, concatMap, map, mergeMap, switchMap, tap} from 'rxjs/operators';
+import { combineLatest, forkJoin, of } from 'rxjs';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, tap} from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
@@ -106,40 +106,50 @@ export class SxuiProjectsEffects extends ProjectsEffects {
   );
 
   createBomDefinition$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(SxuiProjectsActions.createBomDefinition),
-    switchMap((action) =>
-      this.bomService.getBomFileUploadUri(action.createBomDefinitionRequest.applicationName, action.source).pipe(
-        switchMap((uploadResponse) => {
-          this.signalRService.createBomRequest.next(uploadResponse.metadata.sourceId);
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.createBomDefinition),
+      switchMap((action) =>
+        combineLatest(
+          this.signalRService.signalRConnected$,
+          this.bomService.getBomFileUploadUri(action.createBomDefinitionRequest.applicationName, action.source).pipe(
+            tap((uploadResponse) => {
+              this.signalRService.createBomRequest.next(uploadResponse.metadata.sourceId);
+            })
+          )
+        ).pipe(
+          filter(([signalRConnected, _]) => {
+            return signalRConnected;
+          }),
+          switchMap(([_, uploadResponse]) => {
+            const createBomDefinitionRequest: CreateBomDefinitionRequest = {
+              ...action.createBomDefinitionRequest,
+              sourceId: uploadResponse.metadata.sourceId,
+            };
 
-          const createBomDefinitionRequest: CreateBomDefinitionRequest = {
-            ...action.createBomDefinitionRequest,
-            sourceId: uploadResponse.metadata.sourceId
-          };
-
-          return this.bomService.createBomDefinition(createBomDefinitionRequest).pipe(
-            switchMap((bomDefinitionId) =>
-              this.bomService.uploadBomFile(uploadResponse.sharedUploadUrl, uploadResponse.metadata, action.file).pipe(
-                map(() => bomDefinitionId),
-                catchError((error) => of(error))
+            return this.bomService.createBomDefinition(createBomDefinitionRequest).pipe(
+              switchMap((bomDefinitionId) =>
+                this.bomService
+                  .uploadBomFile(uploadResponse.sharedUploadUrl, uploadResponse.metadata, action.file)
+                  .pipe(
+                    map(() => bomDefinitionId),
+                    catchError((error) => of(error))
+                  )
               )
-            )
-          );
-        })
-      )
-    ),
-    mergeMap((result) => {
-      if (result instanceof HttpErrorResponse) {
-        const errorMessage = result.statusText || result.message;
-        return of(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage }));
-      } else {
-        const bomDefinitionId = result as string;
-        return of(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId }));
-      }
-    })
-  )
-);
+            );
+          })
+        )
+      ),
+      mergeMap((result) => {
+        if (result instanceof HttpErrorResponse) {
+          const errorMessage = result.statusText || result.message;
+          return of(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage }));
+        } else {
+          const bomDefinitionId = result as string;
+          return of(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId }));
+        }
+      })
+    )
+  );
 
   loadBomLines$ = createEffect(() =>
     this.actions$.pipe(
