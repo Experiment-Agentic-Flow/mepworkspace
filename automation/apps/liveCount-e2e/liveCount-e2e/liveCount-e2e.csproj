@@ -12,6 +12,10 @@
 
     <StartupObject />
   </PropertyGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="features\annotations\unlinkedlength\annotationproperties\CreateNewStyleFromCanvas.feature" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="DotNetSeleniumExtras.WaitHelpers" Version="3.11.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="7.0.0" />
@@ -648,7 +652,6 @@
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
     <Folder Include="Features\CanvasDrawingsList\" />
-    <Folder Include="Features\Settings\" />
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />

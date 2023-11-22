@@ -62,7 +62,7 @@
             />
           </div>
 
-          <div class="form-group" *ngIf="featureDuplicateEstimate && isCopyFromEstimateEnabled">
+          <div class="form-group" *ngIf="featureDuplicateEstimate">
             <label class="theme-input-label">{{t('mepEstimates.estimates.createFromEstimate')}}</label>
             <mep-select-estimate
               [selectedEstimateForCopy]="selectedEstimateForCopy"

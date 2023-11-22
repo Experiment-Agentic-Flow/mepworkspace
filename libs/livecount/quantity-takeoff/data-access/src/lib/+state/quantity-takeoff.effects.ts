@@ -5,7 +5,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { QuantityTakeoffService } from "../services/quantity-takeoff.service";
 import { Store } from "@ngrx/store";
 import * as quantityTakeoffQuery from './quantity-takeoff.selectors';
-import { QuantityTakeoffItem } from "@hcworkspace/livecount/quantity-takeoff/model";
+import { OriginType, QuantityTakeoffItem } from "@hcworkspace/livecount/quantity-takeoff/model";
 import { of } from 'rxjs';
 import { StateService } from "../application-services/state.service";
 
@@ -26,6 +26,7 @@ export class QuantityTakeoffEffects {
       switchMap(([_, state, estimateId]) => {
             const takeoffItem = state as QuantityTakeoffItem;
             takeoffItem.estimateId = estimateId;
+            takeoffItem.origin = OriginType.manual;
             return this.quantityTakeoffService.addTakeoffItem(takeoffItem).pipe(
               map((data) => {
                 return QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: data });
