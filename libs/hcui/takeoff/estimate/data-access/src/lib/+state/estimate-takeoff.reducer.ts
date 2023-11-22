@@ -54,6 +54,7 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: undefined,
         availableLineItemSizes: [],
+        isEstimateItemReplaced: false,
       };
       break;
     }

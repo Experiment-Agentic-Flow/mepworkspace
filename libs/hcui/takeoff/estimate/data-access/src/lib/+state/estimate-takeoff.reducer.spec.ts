@@ -44,7 +44,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should clear the selected line item available sizes', () => {
-      const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
+      const action = EstimateTakeoffActions.clearSelectedLineItem();
       const currentState: EstimateTakeoffState = {
         ...initialState,
         availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
@@ -53,6 +53,18 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.availableLineItemSizes).toEqual([]);
+    });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.clearSelectedLineItem();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemReplaced: true,
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.isEstimateItemReplaced).toEqual(false);
     });
   });
 
