@@ -12,10 +12,10 @@ import { MockProfilesService } from './mocks/mock-profiles-service';
   exports: [DataSharingComponent],
   providers: [ProfilesService, MockProfilesService],
 })
-export class SharedDataSharingUtilModule {
-  static forRoot(config: DataSharingConfig): ModuleWithProviders<SharedDataSharingUtilModule> {
+export class DataSharingModule {
+  static forRoot(config: DataSharingConfig): ModuleWithProviders<DataSharingModule> {
     return {
-      ngModule: SharedDataSharingUtilModule,
+      ngModule: DataSharingModule,
       providers: [{ provide: DataSharingConfig, useValue: config }],
     };
   }
