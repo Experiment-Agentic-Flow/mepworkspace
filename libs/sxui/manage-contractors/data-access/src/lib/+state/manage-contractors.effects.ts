@@ -64,7 +64,11 @@ export class ManageContractorsEffects {
       ofType(ManageContractorsActions.updatedRelationshipDetails),
       mergeMap((action) => {
           return this.relationshipMangerService.updateRelationShip(action.relationshipId, action.operations).pipe(
-            map(() => ManageContractorsActions.updatedRelationshipDetailsSuccess()),
+            map((response) => {
+              if (response.status === 204) {
+                return ManageContractorsActions.updatedRelationshipDetailsSuccess();
+              }
+            }),
             catchError(() => {
               return of(ManageContractorsActions.updatedRelationshipDetailsFailure());
             })
