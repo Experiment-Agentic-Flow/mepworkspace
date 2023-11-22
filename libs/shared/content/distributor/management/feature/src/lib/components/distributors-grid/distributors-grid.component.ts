@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { map, takeUntil, catchError } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import {
@@ -29,6 +29,8 @@ export class DistributorsGridComponent implements OnInit {
   private unsubscribe = new Subject();
   showBusy = false;
   erpVendors: ErpVendorResponse[] = [];
+  displayEditDialog: boolean = false;
+  isErpVendorVisible: boolean = false;
 
   constructor(
     private router: Router,
@@ -52,6 +54,7 @@ export class DistributorsGridComponent implements OnInit {
       this.selectedRows.next(e.selectedRowsData);
     };
     options.toolbarOptions.visible = true;
+    options.editing.allowUpdating = false;
     options.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -92,14 +95,15 @@ export class DistributorsGridComponent implements OnInit {
     combineLatest([this.stateService.isVendorCodeVisible$, this.stateService.isSendToERPEnabled$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([isVisible, isSendEnabled]) => {
-        options.editing.allowUpdating = isVisible && isSendEnabled;
-
+        this.isErpVendorVisible = isVisible && isSendEnabled;
         if(isVisible && isSendEnabled) {
           this.loadAllErpVendors().then((erpVendors) => {
             this.erpVendors = erpVendors;
           });
         } else {
-          options.columns = options.columns.filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
+          options.columns = options.columns.filter(column =>
+            column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField &&
+            column.dataField !== this.gridConfig.columnDefinitions.actions.dataField);
         }
     });
     options.scrolling.showScrollbar = 'onHover';
@@ -114,47 +118,8 @@ export class DistributorsGridComponent implements OnInit {
     options.scrolling.rowRenderingMode = 'virtual';
     options.scrolling.mode = 'virtual';
     options.paging.pageSize = 100;
-    options.onEditorPreparing = this.onEditorPreparing.bind(this);
+
     return options;
-  }
-
-  onEditorPreparing = (e) => {
-    if (e.dataField === "vendorCode") {
-      const editorConfig = {
-        dataSource: this.erpVendors,
-        valueExpr: 'name',
-        displayExpr: 'erpVendorCode',
-        placeholder: this.translocoService.translateObject('distributorManagement.erpVendrCodePlaceholder'),
-        searchEnabled: true,
-        acceptCustomValue: true,
-        onCustomItemCreating: function(data) {
-          data.customItem = { erpVendorCode: data.text } as ErpVendorResponse;
-        },
-        itemTemplate: (itemData, _, itemElement) => {
-          const template = this.renderTemplate(itemData);
-          itemElement.appendChild(template);
-      }
-      };
-
-      e.editorName = 'dxSelectBox';
-      e.editorOptions = editorConfig;
-    }
-  }
-
-  renderTemplate(itemData) {
-    const container = document.createElement('div');
-
-    const boldElement = document.createElement('b');
-    boldElement.innerText = itemData.erpVendorCode;
-    container.appendChild(boldElement);
-
-    const divElement = document.createElement('div');
-    divElement.className = "erp-vendor-name";
-    divElement.title = itemData.name;
-    divElement.innerText = itemData.name;
-    container.appendChild(divElement);
-
-    return container;
   }
 
   async loadAllErpVendors(): Promise<ErpVendorResponse[]> {
@@ -230,6 +195,10 @@ export class DistributorsGridComponent implements OnInit {
         );
       },
     );
+  }
+
+  onCloseEditDialog() {
+    this.displayEditDialog = false;
   }
 
   ngOnDestroy(): void {
