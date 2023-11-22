@@ -75,7 +75,7 @@ export class EstimateDataService {
       createNewProject: isNewProject,
       correlationId: Guid.create().toString(),
       estimateId: estimateIdToCopyFrom,
-      newEstimate: estimate
+      newEstimate: estimate,
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
