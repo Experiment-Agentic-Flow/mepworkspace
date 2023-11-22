@@ -10,10 +10,11 @@
     id="{{ action.id ? action.id : 'deleteButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="theme-input-icon ticons ticons-trash_outline action-icon icon-small"
+    class="theme-input-icon action-icon icon-small"
     (click)="onItemClicked('delete', action)"
     [disabled]="action.disableItem$ | async"
-  ></button>
+  ><i class="modus-icons">delete</i>
+</button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: deleteContainer }"
   ></ng-container>
