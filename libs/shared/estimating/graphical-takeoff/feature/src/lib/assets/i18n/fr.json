@@ -1,4 +1,5 @@
 {
+  "annotationGroupsSelected": "groupes d'annotations sélectionnés.",
   "annotationLinkToast": {
     "toastContent": "Sélectionner une annotation à associer à votre article de la liste",
     "linkButton": "Associer",

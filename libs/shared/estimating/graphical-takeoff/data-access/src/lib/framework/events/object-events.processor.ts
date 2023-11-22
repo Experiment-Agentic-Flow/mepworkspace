@@ -3,12 +3,14 @@ import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimat
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
+  FabricAreaTakeoffAnnotation,
   FabricObject,
   FabricObjectWith,
   FabricPolygonAnnotation,
   FabricPolygonCircle,
   FabricPolygonWorkspaceAnnotation,
   FabricPolygonWorkspaceCircle,
+  FabricTakeoffAnnotation,
   MiscFabricGroupType,
   MiscFabricType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -157,43 +159,50 @@ export class ObjectEventsProcessor {
     }
   }
 
-  onObjectSelected(e: any) {
-    const selObject = e.selected[0];
-    if (!selObject?.type) {
-      //nothing selected or group selection created
-      return;
-    }
+  onObjectSelected(e: {
+    e?: any;
+    /**
+     * If the selection was updated by adding one or more objects to the selection or selecting different objects this
+     * array includes those objects.
+     *
+     * It is empty if selection was updated by removing an object from the selection.
+     */
+    selected: FabricObject[];
+    /**
+     * If the selection was updated by removing an object from the selection, this array includes that object.
+     *
+     * It is undefined if selection was updated by adding objects or selecting different objects.
+     *
+     * If all objects are de-selected, a selection cleared event is fired instead.
+     */
+    deselected?: FabricObject[];
+  }) {
+    const canvas = e.selected[0]?.canvas || e.deselected[0].canvas;
+    const selectedObjects = canvas.getActiveObjects() as FabricObject[];
+    const firstSelectedObject = selectedObjects[0];
 
-    //this is used for teh second item to confirm that it was a valid selectiopn after merge was clicked
+    // this is used for the second item to confirm that it was a valid selection after merge was clicked
     if (this.pendingSelectionManager.anyPendingSelection()) {
-      if (!this.pendingSelectionManager.verifySelection(selObject)) {
+      if (!this.pendingSelectionManager.verifySelection(firstSelectedObject)) {
         // discard unwanted selection to prevent unexpected move or delete
-        selObject.canvas.discardActiveObject();
+        firstSelectedObject.canvas.discardActiveObject();
       } else {
-        this.pendingSelectionManager.completeSelection(selObject);
+        this.pendingSelectionManager.completeSelection(firstSelectedObject);
       }
       return;
     }
 
-    if (this.isCircleOfPolygon(selObject)) {
+    if (this.isCircleOfPolygon(firstSelectedObject)) {
       return;
     }
 
     this.clearObjectsToRemove();
 
-    let clickPoint: fabric.Point;
-    if (selObject.oCoords) {
-      const x = (selObject.oCoords.tl.x + selObject.oCoords.tr.x) / 2;
-      const y = selObject.oCoords.tl.y;
-      clickPoint = new fabric.Point(x, y);
-    } else {
-      clickPoint = new fabric.Point(e.e.offsetX, e.e.offsetY);
-    }
-
-    if (ActiveCanvas.activeSelectionGroupId && ActiveCanvas.activeSelectionGroupId !== selObject.groupId) {
+    const groupId = 'groupId' in firstSelectedObject ? firstSelectedObject.groupId : undefined;
+    if (ActiveCanvas.activeSelectionGroupId && ActiveCanvas.activeSelectionGroupId !== groupId) {
       this.utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
-    } else if (ActiveCanvas.activeSelectionGroupId === selObject.groupId) {
-      this.selObjectNotify(selObject, clickPoint, Boolean(e.e?.isExternal));
+    } else if (ActiveCanvas.activeSelectionGroupId === groupId) {
+      this.invokeObjectsSelectedCallback(selectedObjects);
       return;
     }
 
@@ -208,30 +217,33 @@ export class ObjectEventsProcessor {
       }
     }
 
-    if (selObject.type === 'text') {
+    if (firstSelectedObject.type === 'text') {
       return;
     }
 
-    Utilities.displayAreaAndPerimeter(selObject);
+    Utilities.displayAreaAndPerimeter(firstSelectedObject);
 
     if (
-      selObject.type === 'polygonWorkspace' ||
-      selObject.groupType === GROUP_TYPE.areaAnnotation ||
-      selObject.groupType === GROUP_TYPE.connectedPolygon
+      firstSelectedObject.type === AnnotationType.polygon ||
+      firstSelectedObject.type === AnnotationType.polygonWorkspace
     ) {
-      this.buildPolygonCircles(selObject);
+      this.buildPolygonCircles(firstSelectedObject);
 
-      if (selObject.groupType === GROUP_TYPE.areaAnnotation || selObject.groupType === GROUP_TYPE.connectedPolygon) {
-        Calculate.setAndRenderPolygonArea(selObject);
-        Calculate.setAndRenderPolygonPerimeter(selObject);
+      if (
+        firstSelectedObject.groupType === GROUP_TYPE.areaAnnotation ||
+        firstSelectedObject.groupType === GROUP_TYPE.connectedPolygon
+      ) {
+        Calculate.setAndRenderPolygonArea(firstSelectedObject);
+        Calculate.setAndRenderPolygonPerimeter(firstSelectedObject);
       }
     }
 
     if (ActiveTool.tool.name === '') {
       if (toggleCount) {
-        selObject.counted = !selObject.counted;
-        this.utilities.setObjectSpecialStyle(selObject);
-        this.dataSerializer.saveGroupByObject(selObject, {
+        const obj = firstSelectedObject as FabricTakeoffAnnotation;
+        obj.counted = !obj.counted;
+        this.utilities.setObjectSpecialStyle(obj);
+        this.dataSerializer.saveGroupByObject(obj, {
           isNew: false,
           unCount: false,
           notify: true,
@@ -239,34 +251,21 @@ export class ObjectEventsProcessor {
           runEnded: false,
         });
       }
-      this.selObjectNotify(selObject, clickPoint, Boolean(e.e?.isExternal));
+      this.invokeObjectsSelectedCallback(selectedObjects);
     }
   }
 
-  private selObjectNotify(selObject: any, clickPoint, isExternal: boolean) {
-    let group = null;
-    if (!(selObject.groupType === AnnotationGroupType.lineHighlighter && selObject.type === AnnotationType.circle)) {
-      let groupId = '';
-      if (selObject.groupId === undefined) {
-        if (selObject._objects && selObject._objects.length > 0) {
-          groupId = selObject._objects[0].groupId;
-        }
-      } else {
-        groupId = selObject.groupId;
+  private invokeObjectsSelectedCallback(selectedObjects: FabricObject[]) {
+    const selectedAnnotationIds: string[] = [];
+
+    selectedObjects.forEach((obj) => {
+      if ('id' in obj && obj.id && typeof obj.id === 'string') {
+        selectedAnnotationIds.push(obj.id);
       }
+    });
 
-      group = this.utilities.selectObjectsByGroup(groupId);
-    }
-
-    if (group) {
-      this.annotationOutlineManager.create([group]);
-    }
-
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.objectsSelectedCallBack, {
-      group: group || [selObject],
-      targetObject: selObject,
-      isExternal: isExternal,
-      clickPoint,
+    CallbackInvoker.invokeObjectsSelectedCallback({
+      selectedAnnotationIds,
     });
   }
 
@@ -480,7 +479,9 @@ export class ObjectEventsProcessor {
     return newObject;
   }
 
-  private buildPolygonCircles(polygon: FabricPolygonAnnotation | FabricPolygonWorkspaceAnnotation) {
+  private buildPolygonCircles(
+    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+  ) {
     this.clearObjectsToRemove();
 
     if (polygon.locked || !polygon.selectable) {

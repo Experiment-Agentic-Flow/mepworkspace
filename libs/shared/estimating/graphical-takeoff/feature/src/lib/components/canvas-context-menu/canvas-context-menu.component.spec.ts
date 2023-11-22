@@ -686,7 +686,7 @@ describe('CanvasContextMenuComponent', () => {
               const point = { x: 1, y: 1 };
               const group = [{ id: 'test' }] as FabricLengthTakeoffAnnotation[];
               contextInfo.canvasClickPoint = point;
-              contextInfo.group = group;
+              contextInfo.groups = [group];
               (contextProcessor.canAddPointToLine as any).and.returnValue(true);
 
               createComponent().onShowing(e);

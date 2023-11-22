@@ -67,6 +67,7 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import {
   ActiveCanvasService,
   CanvasManager,
+  ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -2942,82 +2943,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('objectsSelectedCallBack', () => {
-      it('should set the selectedAnnotationGroup to the target objects groupId if exists', () => {
-        const event = {
+      it('should set selected annotations', () => {
+        const data: ObjectsSelectedCallbackData = {
+          selectedAnnotationIds: ['id-1', 'id-2'],
+        };
+        const callback = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: {
-              groupId: 'id-123',
-              id: 'id_5678',
-              group: { _objects: [{ id: '1245' }, { id: 'id_5678' }] },
-            },
-            takeoffId: '123456',
-            group: [
-              {
-                groupId: '12345',
-              },
-            ],
-          },
-        } as CanvasCallback;
-        createComponent().onNotifyUser(event);
-
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('id-123', ['1245', 'id_5678']);
-      });
-
-      it('should set the selectedAnnotationGroup to the group objects first annotations groupId if targetObject is falsy and group has an annotation ', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: {},
-            takeoffId: '123456',
-            group: [
-              {
-                groupId: 'group1',
-              },
-              {
-                groupId: 'group2',
-              },
-            ],
-          },
-        } as CanvasCallback;
-        createComponent().onNotifyUser(event);
-
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('group1', []);
-      });
-
-      it('should set the selectedAnnotationGroup to empty if the group has no objects and target object is falsy', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: {},
-            takeoffId: '123456',
-            group: [],
-          },
+          data,
         } as CanvasCallback;
 
-        createComponent().onNotifyUser(event);
+        createComponent().onNotifyUser(callback);
 
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
-      });
-
-      it('should set the selectedAnnotationGroup to empty if data is null', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: { targetObject: {} },
-        } as CanvasCallback;
-
-        createComponent().onNotifyUser(event);
-
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
-      });
-
-      it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: { targetObject: { group: { _objects: [{ id: '1' }] } } },
-        } as CanvasCallback;
-        createComponent().onNotifyUser(event);
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', ['1']);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2']);
       });
     });
 

@@ -1,3 +1,4 @@
+import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
@@ -8,10 +9,10 @@ import {
 import {
   CancelRunCallBackData,
   DeletePreventedCallbackData,
+  ObjectsSelectedCallbackData,
   SaveAnnotationGroupsCallbackData,
   SaveWorkspaceCallbackData,
 } from './callback.data';
-import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 
 export default class CallbackInvoker {
   static invoke = function (args: CanvasCallback) {
@@ -57,6 +58,10 @@ export default class CallbackInvoker {
       name,
       data,
     });
+  }
+
+  static invokeObjectsSelectedCallback(data: ObjectsSelectedCallbackData) {
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.objectsSelectedCallBack, data);
   }
 
   static invokeCancelRunCallback(data: CancelRunCallBackData) {

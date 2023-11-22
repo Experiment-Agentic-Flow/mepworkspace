@@ -2,6 +2,10 @@ import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annota
 import { Quantities, SerializedAnnotationObject } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasDataSaveOptions } from './data-serializer';
 
+export interface ObjectsSelectedCallbackData {
+  selectedAnnotationIds: string[];
+}
+
 export interface CancelRunCallBackData {
   isExternal?: boolean;
   groupId?: string;
