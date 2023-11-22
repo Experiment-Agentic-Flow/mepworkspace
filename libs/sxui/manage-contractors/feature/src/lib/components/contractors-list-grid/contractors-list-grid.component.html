@@ -55,6 +55,7 @@
           <dx-data-grid
             id='contractorsDataGrid'
             [dataSource]='contractors'
+            [repaintChangesOnly]='true'
             [hoverStateEnabled]='true'
             [remoteOperations]='false'
             [allowColumnReordering]='false'
@@ -209,5 +210,6 @@
   </dx-popup>
 
   <mep-sxui-upload-price-file *ngIf='isUploadPopupVisible$ | async'></mep-sxui-upload-price-file>
-  <mep-sxui-edit-relationship *ngIf='isEditPopupVisible$ | async'></mep-sxui-edit-relationship>
+  <mep-sxui-edit-relationship *ngIf='isEditPopupVisible$ | async'
+                              (editRelationshipFormStatus)='onUpdate($event)'></mep-sxui-edit-relationship>
 </div>

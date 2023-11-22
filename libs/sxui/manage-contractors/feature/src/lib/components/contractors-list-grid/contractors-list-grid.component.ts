@@ -1,4 +1,4 @@
-import { ContractorService } from './../../../../../data-access/src/lib/services/contractor.service';
+import { ContractorService, ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -8,7 +8,6 @@ import {
   DistributorResponse,
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
-import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Observable, Subject } from 'rxjs';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { takeUntil } from 'rxjs/operators';
@@ -55,12 +54,23 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
           this.relationships
         )
       ];
-
     });
   }
 
   ngAfterContentChecked() {
     this.cdref.detectChanges();
+  }
+
+  onUpdate(data): void {
+    const { updatedData, relationshipId } = data;
+
+    this.contractors = this.contractors.map((contractor: Contractor) => {
+      if (contractor.relationshipId === relationshipId) {
+        contractor = { ...contractor, ...updatedData };
+      }
+
+      return contractor;
+    });
   }
 
   onCellClick = (e: CellClickEvent) => {

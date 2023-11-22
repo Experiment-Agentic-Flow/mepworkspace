@@ -30,6 +30,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   formOriginalValues: any;
   updatedFormData: UpdateRelationshipDetailsRequest[] = [];
   showSpinner = false;
+  updatedRowData = {};
 
   private readonly unsubscribe$ = new Subject<void>();
   isEditPopupVisible$: Observable<boolean>;
@@ -97,6 +98,11 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
         1200
       );
       this.onEditPopUpClose();
+
+      this.editRelationshipFormStatus.emit({
+        updatedData: this.updatedRowData,
+        relationshipId: this.relationshipData?.relationshipId
+      });
     });
 
     this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -122,7 +128,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
         value: mockData.priceColumnsListMockData[2].id,
         disabled: this.relationshipData?.pricingEnabled
       }, [Validators.required]),
-      accountNumber: new FormControl(this.relationshipData?.accountNumber),
+      accountNumber: new FormControl(this.relationshipData?.accountNumber, [Validators.maxLength(128)]),
       pricingEnabled: new FormControl(this.relationshipData?.pricingEnabled),
       orderingEnabled: new FormControl(this.relationshipData?.orderingEnabled)
     });
@@ -133,6 +139,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   handleFormChange(): void {
     this.editRelationshipForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((formChanges) => {
       this.updatedFormData = [];
+      this.updatedRowData = {};
 
       for (const key in formChanges) {
         if (formChanges.hasOwnProperty(key) && this.isControlStatusDirty(key)) {
@@ -143,6 +150,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
           };
 
           this.updatedFormData.push(updateRequest);
+          this.updatedRowData = { ...this.updatedRowData, [key]: formChanges[key] };
         }
       }
     });
