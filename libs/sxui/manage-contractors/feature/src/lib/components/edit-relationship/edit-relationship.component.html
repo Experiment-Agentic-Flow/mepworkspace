@@ -17,14 +17,14 @@
          mepSpinnerSize='medium'>
       <div id='edit-relationship-container'>
         <div class='fx-layout-column'>
-          <form autocomplete='off' (ngSubmit)='onFormSubmit()' [formGroup]='editRelationShipForm'>
+          <form autocomplete='off' (ngSubmit)='onFormSubmit()' [formGroup]='editRelationshipForm'>
             <div class='fx-layout-row'>
               <div class='fx-flex fx-layout-align-start'>
                 <div class='edit-relationship-details-wrapper'>
                   <label id='editRelationshipContractorNameTitle'
                          class='edit-relationship-label'>{{ t('contractor') }}</label>
                   <div id='editRelationshipContractorNameValue'
-                       class='edit-relationship-value'>{{ relationShipData?.contractorName }}</div>
+                       class='edit-relationship-value'>{{ relationshipBranch?.contractorName }}</div>
                 </div>
               </div>
               <div class='fx-flex fx-layout-align-start'>
@@ -32,7 +32,7 @@
                   <label id='editRelationshipRequestedDateTitle'
                          class='edit-relationship-label'>{{ t('requestedDate') }}</label>
                   <div id='editRelationshipRequestedDateValue'
-                       class='edit-relationship-value'>{{ relationShipData?.requestedDate | translocoDate }}</div>
+                       class='edit-relationship-value'>{{ relationshipData?.requestedDate | translocoDate }}</div>
                 </div>
               </div>
             </div>
@@ -60,7 +60,7 @@
                   <label id='editRelationshipStatusDateTitle'
                          class='edit-relationship-label'>{{ t('statusDate') }}</label>
                   <div id='editRelationshipStatusDateValue'
-                       class='edit-relationship-value'>{{ relationShipData?.statusDate | translocoDate }}</div>
+                       class='edit-relationship-value'>{{ relationshipData?.statusDate | translocoDate }}</div>
                 </div>
               </div>
             </div>
