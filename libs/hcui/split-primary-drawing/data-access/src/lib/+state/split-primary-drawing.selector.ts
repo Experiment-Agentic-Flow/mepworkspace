@@ -3,6 +3,6 @@ import { SPLIT_PRIMARY_DRAWING_FEATURE_KEY, PrimaryDrawingState } from './split-
 
 const getPrimaryDrawingState = createFeatureSelector<PrimaryDrawingState>(SPLIT_PRIMARY_DRAWING_FEATURE_KEY);
 
-const getIsPrimaryDrawingDetached = createSelector(getPrimaryDrawingState, (state) => state.isDetached);
+const getIsPrimaryDrawingDetached = createSelector(getPrimaryDrawingState, (state) => state.isPrimaryDrawingDetached);
 
 export const primaryDrawingQuery = { getIsPrimaryDrawingDetached };
