@@ -278,7 +278,7 @@ describe('ManageContractorsEffects', () => {
     });
   });
 
-  describe('updateRelationShipDetails$', () => {
+  describe('updateRelationshipDetails$', () => {
     const request = { relationshipId: testRelationshipId, operations: [mockUpdateRelationshipOperation] };
 
     it('should edit relationship details with  success', () => {
@@ -291,10 +291,10 @@ describe('ManageContractorsEffects', () => {
         type: HttpEventType.Response
       } as HttpResponse<Object>;
 
-      spyOn(relationshipManagerService, 'updateRelationShip').and.returnValue(of(response));
+      spyOn(relationshipManagerService, 'updateRelationship').and.returnValue(of(response));
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
-      effects.updateRelationShipDetails$.subscribe((result) => emits.push(result));
+      effects.updateRelationshipDetails$.subscribe((result) => emits.push(result));
 
       actions$.next(
         ManageContractorsActions.updatedRelationshipDetails(
@@ -303,16 +303,16 @@ describe('ManageContractorsEffects', () => {
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.updatedRelationshipDetailsSuccess());
-      expect(relationshipManagerService.updateRelationShip).toHaveBeenCalledWith(request.relationshipId, request.operations);
+      expect(relationshipManagerService.updateRelationship).toHaveBeenCalledWith(request.relationshipId, request.operations);
     });
 
     it('should return a load relationships failure', () => {
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
 
-      spyOn(relationshipManagerService, 'updateRelationShip').and.returnValue(throwError('error'));
+      spyOn(relationshipManagerService, 'updateRelationship').and.returnValue(throwError('error'));
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
-      effects.updateRelationShipDetails$.subscribe((result) => emits.push(result));
+      effects.updateRelationshipDetails$.subscribe((result) => emits.push(result));
 
       actions$.next(
         ManageContractorsActions.updatedRelationshipDetails(
@@ -321,7 +321,31 @@ describe('ManageContractorsEffects', () => {
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.updatedRelationshipDetailsFailure());
-      expect(relationshipManagerService.updateRelationShip).toHaveBeenCalledWith(request.relationshipId, request.operations);
+      expect(relationshipManagerService.updateRelationship).toHaveBeenCalledWith(request.relationshipId, request.operations);
+    });
+
+    it('should edit relationship details with  success', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      spyOn(relationshipManagerService, 'updateRelationship').and.returnValue(of(response));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.updateRelationshipDetails$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.updatedRelationshipDetails(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.updatedRelationshipDetailsFailure());
     });
   });
 });

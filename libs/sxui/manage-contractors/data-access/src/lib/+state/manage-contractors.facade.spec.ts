@@ -179,11 +179,11 @@ describe('ManageContractorsFacade', () => {
     });
   });
 
-  describe('editRelationShipData$', () => {
-    it('should return relatioShip data', () => {
+  describe('editRelationshipData$', () => {
+    it('should return relationship data', () => {
       const store = TestBed.inject(Store);
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === ManageContractorsSelectors.getRelationShipData) {
+        if (selector === ManageContractorsSelectors.getRelationshipData) {
           return of(contractorsMockData);
         }
 
@@ -192,7 +192,7 @@ describe('ManageContractorsFacade', () => {
 
       const subject = TestBed.inject(ManageContractorsFacade);
       const emits = [];
-      subject.editRelationShipData$.subscribe((data) => emits.push(data));
+      subject.editRelationshipData$.subscribe((data) => emits.push(data));
 
       expect(emits[0]).toEqual(contractorsMockData);
     });

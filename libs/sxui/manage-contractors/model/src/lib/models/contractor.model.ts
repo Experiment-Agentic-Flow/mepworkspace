@@ -19,7 +19,7 @@ export class Contractor {
   contactPerson?: string;
   supplierCompanyName?: string;
   users?: UserName[];
-  relationShipId?: string;
+  relationshipId?: string;
   pricingEnabled?: boolean;
   orderingEnabled?: boolean;
 }

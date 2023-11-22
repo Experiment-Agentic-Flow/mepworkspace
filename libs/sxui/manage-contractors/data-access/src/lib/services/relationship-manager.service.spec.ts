@@ -27,7 +27,7 @@ describe('DistributorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorService, { provide: RelationshipManagerConfig, useFactory: () => config }],
+      providers: [DistributorService, { provide: RelationshipManagerConfig, useFactory: () => config }]
     });
     service = TestBed.inject(RelationshipManagerService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -66,13 +66,13 @@ describe('DistributorService', () => {
 
   describe('getContractorDetails', () => {
     [
-      { pageNumber: undefined, pageSize:  undefined},
-      { pageNumber: 1, pageSize: 100 },
-    ].forEach(testData=>{
-      it('should get contractor details', ()=>{
+      { pageNumber: undefined, pageSize: undefined },
+      { pageNumber: 1, pageSize: 100 }
+    ].forEach(testData => {
+      it('should get contractor details', () => {
         const config = TestBed.inject(RelationshipManagerConfig);
         config.relationshipManagerURI = 'http://relationshipManagerServiceUrl';
-        let expectedUrl = `http://relationshipManagerServiceUrl/v1/distributors/relationships?PageNumber=${testData.pageNumber}&PageSize=${testData.pageSize}`
+        let expectedUrl = `http://relationshipManagerServiceUrl/v1/distributors/relationships?PageNumber=${testData.pageNumber}&PageSize=${testData.pageSize}`;
 
         const results = [];
 
@@ -97,7 +97,7 @@ describe('DistributorService', () => {
 
   });
 
-  describe('updateRelationShip', () => {
+  describe('updateRelationship', () => {
     it('should update relationship details', () => {
       const config = TestBed.inject(RelationshipManagerConfig);
       const testRelationshipId = 'test1';
@@ -111,7 +111,7 @@ describe('DistributorService', () => {
 
       const results = [];
 
-      service.updateRelationShip(testRelationshipId, [mockUpdateRelationshipOperation]).subscribe((result) => results.push(result));
+      service.updateRelationship(testRelationshipId, [mockUpdateRelationshipOperation]).subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(expectedUrl);
       request.flush(true);

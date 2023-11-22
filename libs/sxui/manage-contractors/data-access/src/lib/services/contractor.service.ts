@@ -60,7 +60,7 @@ export class ContractorService {
         contractor.companyName = contractorDetail.item.contractor.name;
         contractor.contactPerson = contractorDetail.item.name;
         contractor.contractorPhone = contractorDetail.item.contractor.phone;
-        contractor.relationShipId = relationship?.relationship?.id;
+        contractor.relationshipId = relationship?.relationship?.id;
         contractor.pricingEnabled = relationship?.pricingEnabled;
         contractor.orderingEnabled = relationship?.orderingEnabled;
 
