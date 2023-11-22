@@ -42,7 +42,7 @@ import { ProfileComponent } from './shared/profile/profile.component';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { RatingModule } from 'ngx-bootstrap/rating';
 import { TabbedReportsComponent } from './reports/tabbed-reports.component';
-import { SharedDataSharingUtilModule } from '@hcworkspace/analytics-portal/data-sharing';
+import { DataSharingModule } from '@hcworkspace/analytics-portal/data-sharing';
 import { SortableModule } from 'ngx-bootstrap/sortable';
 import { SpinnerComponent } from './shared/spinner/spinner.component';
 import { SuccessMessageComponent } from './shared/success-message/success-message.component';
@@ -137,7 +137,7 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     CarouselModule.forRoot(),
     CollapseModule.forRoot(),
     CommonModule,
-    SharedDataSharingUtilModule.forRoot(dataSharingConfig),
+    DataSharingModule.forRoot(dataSharingConfig),
     BsDatepickerModule.forRoot(),
     FormsModule,
     NgSelectModule,
