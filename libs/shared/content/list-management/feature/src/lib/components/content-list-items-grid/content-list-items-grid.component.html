@@ -1,0 +1,22 @@
+<div id="contentListGridContainer" class="mep-grid mep-grid-list">
+  <ng-container *ngIf="hasNoLists; else selectedContentList"> </ng-container>
+
+  <ng-template #selectedContentList>
+    <ng-container *ngIf="selectedListId; else noSelectedContentList">
+      <mep-grid id="itemsGrid" [gridOptions]="gridOptions"></mep-grid>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #noSelectedContentList>
+    <div id="noSelectedContentListContainer">
+      <div id="noSelectedContentListCard" *transloco="let t; read: 'listManagement.contentListsGrid'">
+        <div id="noSelectedContentListMessage">
+          {{ t('selectContentList') }}
+        </div>
+        <div id="noSelectedContentListDescription">
+          {{ t('selectContentListDescription') }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>
