@@ -127,6 +127,6 @@ libs/shared/application/navigation                                  @@Beethoven
 libs/shared/platform/projects/                                      @@Beethoven @@Phoenix
 libs/spdui/                                                         @@Atom
 libs/shared/legacy/	                                                @@EstimationGroup
-libs/shared/data-sharing/                                           @@Analytics
+libs/analytics-portal/data-sharing/                                           @@Analytics
 libs/shared/estimating/custom-assemblies/	                          @@Beethoven
 libs/shared/platform/project-files/                                 @@PinkPanther @@BlackPanthers
