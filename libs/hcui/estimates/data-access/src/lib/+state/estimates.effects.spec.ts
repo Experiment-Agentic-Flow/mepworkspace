@@ -14,6 +14,7 @@ import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -21,7 +22,7 @@ describe('HcuiEstimatesEffects', () => {
   beforeEach(() => {
     const initialState = {
       estimates: {
-        estimateList: [<any>{ id: 'id112', status: 'Pending' }],
+        loadedEstimates: [<any>{ id: 'id112', status: 'Pending' }],
       },
     };
 
@@ -188,8 +189,12 @@ describe('HcuiEstimatesEffects', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimateId = '112';
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }) });
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateId, estimate: estimate }) });
 
       expect(subject.duplicateEstimate$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -200,7 +205,12 @@ describe('HcuiEstimatesEffects', () => {
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const errorMessage = <any>{ message: 'Server error' };
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(throwError(errorMessage));
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: '112' }) });
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
+
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: '112', estimate: estimate }) });
 
       expect(subject.duplicateEstimate$).toBeObservable(
         hot('a', { a: HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: errorMessage }) })
@@ -209,10 +219,8 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  it('should start hub, handle "DuplicateEstimateCompleted" event and show a success toast message', () => {
+  it('should start hub and handle "DuplicateEstimateCompleted" event', () => {
     const message = 'Estimate successfully duplicated';
-    const toastService: ToastService = TestBed.inject(ToastService);
-    toastService.success = jasmine.createSpy('success');
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate')
       .withArgs('mepEstimates.estimates.duplicateSuccess')
@@ -224,7 +232,11 @@ describe('HcuiEstimatesEffects', () => {
       url: 'http://copyJobOrchestrator.service'
     }
 
-    const duplicateResult = { success: true, estimateId: 'estimateId' };
+    const estimate: Estimate = <any>{
+      id: 'estimate-1'
+    };
+
+    const duplicateResult = { success: true, estimate: estimate};
     const hub = {
       on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
         if (eventName === 'DuplicateEstimateCompleted') {
@@ -254,13 +266,11 @@ describe('HcuiEstimatesEffects', () => {
     expect(hcuiEstimatesEffect.listenToDuplicateEvents$).toBeObservable(
       hot('(ab|)', {
         a: HcuiEstimateActions.duplicateEstimateSuccess({
-          estimateId: duplicateResult.estimateId,
+          estimate: duplicateResult.estimate,
         }),
         b: { type: 'fake-startSignalRHub', hub },
       })
     );
-    expect(toastService.success).toHaveBeenCalledTimes(1);
-    expect(toastService.success).toHaveBeenCalledWith(message);
   });
 
   it('should filter the hub', () => {

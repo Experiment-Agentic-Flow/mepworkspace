@@ -95,5 +95,12 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     model3DTakeoffItemsAdded: false,
     model3DTakeoffItemsAdding: false,
-  }))
+  })),
+  on(ModelsActions.updateModelSuccess, (state, action) => {
+    const updatedModelsList = state.modelsList.filter((model) => model.id !== action.model.id);
+    return {
+      ...state,
+      modelsList: [...updatedModelsList, action.model],
+    };
+  })
 );

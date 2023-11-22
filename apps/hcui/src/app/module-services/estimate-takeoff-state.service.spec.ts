@@ -423,14 +423,14 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureEditAssemblyAfterTO$', () => {
+    it('should set featureDevEditAssemblyAfterTO$', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: testcase } as FeatureToggleData);
 
       const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
       const emit = [];
-      subject.featureEditAssemblyAfterTO$.subscribe((result) => emit.push(result));
+      subject.featureDevEditAssemblyAfterTO$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });
