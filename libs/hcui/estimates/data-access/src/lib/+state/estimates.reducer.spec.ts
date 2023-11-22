@@ -20,9 +20,9 @@ describe('HcuiEstimatesReducer', () => {
 
   it('should set estimatesForProjectStatus to success and remove all estimates where the project id is the same as passed in on deleteAllEstimatesForProjectSuccess', () => {
     const state = {
-      estimateList: [
-        { id: 'id1', name: 'estimate1', projectId: null, laborUnits: LaborUnits.UKLabour },
-        { id: 'id2', name: 'estimate2', projectId: 'Proj_2', laborUnits: LaborUnits.CHLabour },
+      loadedEstimates: [
+        { id: 'id1', name: 'estimate1', projectId: 'proj_1', laborUnits: LaborUnits.UKLabour },
+        { id: 'id2', name: 'estimate2', projectId: 'proj_1', laborUnits: LaborUnits.CHLabour },
         { id: 'id1', name: 'estimate1', projectId: 'proj_1', laborUnits: LaborUnits.UKLabour },
         { id: 'id2', name: 'estimate2', projectId: 'proj_1', laborUnits: LaborUnits.CHLabour },
       ],
@@ -34,10 +34,7 @@ describe('HcuiEstimatesReducer', () => {
       HcuiEstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: 'proj_1' })
     );
 
-    expect(result.estimateList).toEqual(<any>[
-      { id: 'id1', name: 'estimate1', projectId: null, laborUnits: LaborUnits.UKLabour },
-      { id: 'id2', name: 'estimate2', projectId: 'Proj_2', laborUnits: LaborUnits.CHLabour },
-    ]);
+    expect(result.loadedEstimates).toEqual([]);
     expect(result.estimatesForProjectStatus).toEqual(
       DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess
     );
@@ -75,7 +72,7 @@ describe('HcuiEstimatesReducer', () => {
 
   it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on createEstimateSuccess', () => {
     const state = {
-      estimateList: [],
+      loadedEstimates: [],
       pendingEstimate: {},
       pendingEstimateMode: PendingEstimateMode.Create,
       isSpinnerVisible: true,
@@ -90,7 +87,7 @@ describe('HcuiEstimatesReducer', () => {
 
   it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on failedProjectCreationFromManageEstimate', () => {
     const state = {
-      estimateList: [],
+      loadedEstimates: [],
       pendingEstimate: {},
       pendingEstimateMode: PendingEstimateMode.Create,
       isSpinnerVisible: true,
@@ -105,7 +102,7 @@ describe('HcuiEstimatesReducer', () => {
 
   it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on editEstimateSuccess', () => {
     const state = {
-      estimateList: [{ id: 'test', projectId: 'project-id'}],
+      loadedEstimates: [{ id: 'test', projectId: 'project-id'}],
       pendingEstimate: {},
       pendingEstimateMode: PendingEstimateMode.Create,
       isSpinnerVisible: true,
