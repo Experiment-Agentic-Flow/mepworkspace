@@ -29,7 +29,7 @@ apps/contentbrowser/		         @@TeklaMEP
 apps/contentbrowser-e2e/	         @@TeklaMEP
 apps/construction-content-portal/    @@Clams
 apps/csui/		                     @@Atom
-apps/ctui/                           @@@Atom
+apps/ctui/                           @@Atom
 apps/ecui/                           @@Twine
 apps/electricaldomain/               @@Rocket
 apps/electricaldomain-e2e/           @@Rocket
@@ -54,7 +54,7 @@ automation/                          @@EstimationQAGroup
 
 assets/estimation/                                                  @@EstimationGroup
 
-libs/ctui/                                                          @@@Atom
+libs/ctui/                                                          @@Atom
 libs/hangers/        		                                        @@Pulsar
 libs/data-models/                                                   @@EstimationGroup
 libs/ecui/                                                          @@Twine
@@ -136,5 +136,5 @@ libs/shared/platform/projects/                                      @@Beethoven 
 libs/spdui/                                                         @@Atom
 libs/shared/legacy/	                                                @@EstimationGroup
 libs/shared/data-sharing/                                           @@Analytics
-libs/shared/estimating/custom-assemblies/	                        @@@Atom
+libs/shared/estimating/custom-assemblies/	                        @@Atom
 libs/shared/platform/project-files/                                 @@PinkPanther @@BlackPanthers
