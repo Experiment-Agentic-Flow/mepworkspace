@@ -1,6 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { config } from 'rxjs';
-import { ContractorsManagerDataAccessConfig } from '../config/contractors-manager-data-access.config';
 import { DistributorService } from './distributor.service';
 import { RelationshipManagerService } from './relationship-manager.service';
 import { TestBed } from '@angular/core/testing';
@@ -8,6 +7,7 @@ import { RelationshipResponse, Relationship } from '@hcworkspace/sxui/manage-con
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
+import { RelationshipManagerConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 
 describe('DistributorService', () => {
@@ -22,7 +22,7 @@ describe('DistributorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorService, { provide: ContractorsManagerDataAccessConfig, useFactory: () => config }],
+      providers: [DistributorService, { provide: RelationshipManagerConfig, useFactory: () => config }],
     });
     service = TestBed.inject(RelationshipManagerService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -65,8 +65,8 @@ describe('DistributorService', () => {
       { pageNumber: 1, pageSize: 100 },
     ].forEach(testData=>{
       it('should get contractor details', ()=>{
-        const config = TestBed.inject(ContractorsManagerDataAccessConfig);
-        config.relationshipsManagerUrl = 'http://relationshipManagerServiceUrl';
+        const config = TestBed.inject(RelationshipManagerConfig);
+        config.relationshipManagerURI = 'http://relationshipManagerServiceUrl';
         let expectedUrl = `http://relationshipManagerServiceUrl/v1/distributors/relationships?PageNumber=${testData.pageNumber}&PageSize=${testData.pageSize}`
 
         const results = [];
@@ -89,6 +89,5 @@ describe('DistributorService', () => {
 
       })
     })
-
-  })
+  });
 });
