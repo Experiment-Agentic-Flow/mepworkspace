@@ -22,7 +22,7 @@ describe('HcuiEstimatesEffects', () => {
   beforeEach(() => {
     const initialState = {
       estimates: {
-        estimateList: [<any>{ id: 'id112', status: 'Pending' }],
+        loadedEstimates: [<any>{ id: 'id112', status: 'Pending' }],
       },
     };
 

@@ -3003,7 +3003,6 @@ describe('ManageEstimateComponent', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    component.isCopyFromEstimateEnabled = true;
     component.featureDuplicateEstimate = true;
 
     component.setDefaultValues();
@@ -3011,14 +3010,11 @@ describe('ManageEstimateComponent', () => {
     expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
   });
 
-  using
-  .cases([true, false], [false, true])
-  .it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', (isCopyFromEstimateEnabled, featureDuplicateEstimate) => {
+  it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    component.isCopyFromEstimateEnabled = isCopyFromEstimateEnabled;
-    component.featureDuplicateEstimate = featureDuplicateEstimate;
+    component.featureDuplicateEstimate = false;
 
     component.setDefaultValues();
 

@@ -22,7 +22,7 @@ describe('HcuiEstimatesFacade', () => {
 
   beforeEach(() => {
     const initialState: HcuiEstimatesState = {
-      estimateList: [
+      loadedEstimates: [
         <HcuiEstimate>{
           id: 'estimateId',
           name: 'estname',
@@ -45,6 +45,7 @@ describe('HcuiEstimatesFacade', () => {
           contentLanguage: 'en',
         },
       ],
+      allEstimatesInfo: [],
       loaded: false,
       selectedId: null,
       selectedEstimateLoaded: false,

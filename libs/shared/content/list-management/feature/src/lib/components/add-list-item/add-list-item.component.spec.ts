@@ -1,10 +1,16 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AddListItemComponent } from './add-list-item.component';
 import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import {
+  ContentSearchComponent,
+  ContentSearchProviderConfig,
+} from '@hcworkspace/shared/content/unified-search/feature';
+import { By } from '@angular/platform-browser';
+import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('AddListItemComponent', () => {
   let component: AddListItemComponent;
@@ -14,7 +20,7 @@ describe('AddListItemComponent', () => {
     const addListItemFacade = MockService(AddListItemFacade, { addItemSuccess$: EMPTY, addItemFailure$: EMPTY });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [AddListItemComponent],
+      declarations: [AddListItemComponent, SliderPanelTestDoubleComponent, MockComponent(ContentSearchComponent)],
       providers: [
         AddListItemFacade,
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
@@ -38,6 +44,25 @@ describe('AddListItemComponent', () => {
   it('should create', () => {
     setupFixture().detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnChanges', () => {
+    it('should set the contentSearchOptions providers to the options searchConfigs', () => {
+      setupFixture();
+      const searchConfigs = [{ providerKey: 'provider' }] as ContentSearchProviderConfig[];
+      component.options = { searchConfigs };
+      component.isOpen = true;
+
+      // Act
+      component.ngOnChanges();
+      fixture.detectChanges();
+
+      // Assert
+      const searchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      expect(searchComponent.options.providers).toEqual(searchConfigs);
+    });
   });
 
   describe('onSliderPanelClose', () => {
