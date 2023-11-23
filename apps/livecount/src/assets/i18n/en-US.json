@@ -15,6 +15,7 @@
   "deleteButton": "Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
+  "allText": "All",
   "currentUser": {
     "signOut": "Sign Out"
   },

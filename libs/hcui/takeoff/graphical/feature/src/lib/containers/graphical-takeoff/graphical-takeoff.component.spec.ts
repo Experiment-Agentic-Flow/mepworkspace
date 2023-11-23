@@ -62,6 +62,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -559,7 +560,63 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(true);
     });
   });
+  
+  describe('showEstimateAssembliesTakeoff$', () => {
+    [null, undefined].forEach((testCase) => {
+      it('should not emit when selectedEstimate is not set', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of(testCase);
+  
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+  
+        expect(emits.length).toEqual(0);
+      });
+    });
 
+    [
+      { isAssembliesTakeoffEnabled: false, featureDevEditAssemblyAfterTO: false },
+      { isAssembliesTakeoffEnabled: false, featureDevEditAssemblyAfterTO: true },
+      { isAssembliesTakeoffEnabled: true, featureDevEditAssemblyAfterTO: false },
+    ].forEach((testCase) => {
+      it('should emit false when the conditions for showing EstimateAssembliesTakeoff are not met', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of({} as Estimate);
+        stateService.isAssembliesTakeoffEnabled$ = of(testCase.isAssembliesTakeoffEnabled);
+        stateService.featureDevEditAssemblyAfterTO$ = of(testCase.featureDevEditAssemblyAfterTO);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBeFalsy();
+      });
+    });
+
+    it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
+      const testSelectedEstimate = { id: '1'} as Estimate
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of(testSelectedEstimate);
+      stateService.isAssembliesTakeoffEnabled$ = of(true);
+      stateService.featureSaveEditedAssembly$ = of(true);
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const emits = [];
+      component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBeTruthy();
+    });
+  });
+ 
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const updateLineItemAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateLineItemAnnotationGroup');
@@ -1016,6 +1073,21 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
+    });
+
+    it('should show edtimate assemblies on bottom panel when custom item tab option clicked', () => {
+      takeoffToolbarComponent.estimateAssembliesTakeoffClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.EstimateAssemblies);
       expect(splitComponent.unit).toBe('percent');
       expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
       expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);

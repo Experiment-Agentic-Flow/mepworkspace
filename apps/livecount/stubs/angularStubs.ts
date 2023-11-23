@@ -7,9 +7,9 @@ export const routerStub: Router = <any>{
 };
 
 export const storeStub: Store<any> = <any>{
-  select: () => of(),
+  select: () => of({}),
   dispatch: jasmine.createSpy('Store.dispatch'),
-  pipe: () => of(),
+  pipe: () => of({}),
 };
 
 export const navigatorStub = <any>{

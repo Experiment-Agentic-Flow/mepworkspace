@@ -34,7 +34,7 @@ import { StateService } from '../../application-services/state.service';
 export class AddDistributorComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   private selectedRows$ = new BehaviorSubject<SearchedDistributor[]>([]);
   gridOptions: MEPGridOptions;
   showBusy = false;

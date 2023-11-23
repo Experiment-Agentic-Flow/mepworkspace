@@ -15,7 +15,7 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
   viewGroups: ViewGroup[] = [];
   selectedView: View;
   isGridEdited$: Observable<boolean>;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private mepGridViewsFacade: MepGridViewsFacade,
