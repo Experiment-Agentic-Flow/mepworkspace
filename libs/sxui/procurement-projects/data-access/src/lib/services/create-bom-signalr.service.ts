@@ -16,7 +16,7 @@ export class CreateBomSignalrBuilderService {
   createHubConnection(groupId: string): HubConnection {
     const hubConnection = this.hubConnectionBuilder
       .withUrl(`${this.env.contentProcurementManagerURI}/bomdefinitionsignalrhub?groupId=${groupId}`)
-      .configureLogging(LogLevel.Debug)
+      .configureLogging(LogLevel.Information)
       .build();
     hubConnection.serverTimeoutInMilliseconds = this.serverTimeoutInMilliseconds;
     hubConnection.keepAliveIntervalInMilliseconds = this.keepAliveIntervalInMilliseconds;

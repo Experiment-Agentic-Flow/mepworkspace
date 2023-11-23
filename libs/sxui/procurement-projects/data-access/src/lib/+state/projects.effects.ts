@@ -219,7 +219,8 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       switchMap(([_, uploadResponse]) =>
         this.uploadBomFileAndCreateBomDefinition(action, uploadResponse)
       ),
-      mergeMap((result) => this.handleCreateBomDefinitionResult(result))
+      mergeMap((result) => this.handleCreateBomDefinitionResult(result)),
+      catchError((error) => this.handleCreateBomDefinitionResult(error))
     );
   }
 
