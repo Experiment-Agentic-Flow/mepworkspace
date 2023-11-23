@@ -1,10 +1,11 @@
 import { createAction, props } from '@ngrx/store';
 import { ToolbeltActionsNames } from './toolbelt-actions-names';
-import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info' //'../../../data-access/src/lib/domain/system-info';
+import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
+import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
 import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { CurateSearchVm } from '../models/curate-search-vm';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -99,5 +100,12 @@ export const hideShowMoreBtnAction = createAction(
   props<{ mode: boolean }>()
 );
 
+export const getFittingsListAction = createAction(
+  ToolbeltActionsNames.getFittingsListAction(),
+  props<{ systemName: string, category: string }>()
+);
 
-
+export const getFittingsListActionSuccess = createAction(
+  ToolbeltActionsNames.getFittingsListActionSuccess(),
+  props<{ fittingsList: Item[] }>()
+);
