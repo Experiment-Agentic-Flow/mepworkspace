@@ -29,7 +29,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   ]
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<boolean>();
   isSpinnerVisible = true;
   measurementUnit: string | undefined;
 

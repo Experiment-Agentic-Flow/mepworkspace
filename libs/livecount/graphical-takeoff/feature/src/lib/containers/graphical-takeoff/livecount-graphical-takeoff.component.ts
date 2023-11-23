@@ -15,7 +15,7 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./livecount-graphical-takeoff.component.scss'],
 })
 export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
-  readonly unsubscribe = new Subject();
+  readonly unsubscribe = new Subject<void>();
   drawingCompareConfig: DrawingCompareConfig;
   isDrawingCompareMode = false;
   isSpinnerVisible: boolean;

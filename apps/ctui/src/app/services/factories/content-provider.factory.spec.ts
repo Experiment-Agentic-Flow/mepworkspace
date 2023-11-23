@@ -33,7 +33,7 @@ describe('ContentProviderFactory', () => {
     } as ApplicationSettingsFacade;
 
     assembliesFacade = {
-      selectedRootFolderName$: of(),
+      selectedRootFolderName$: of({}),
     } as AssembliesFacade;
 
     TestBed.configureTestingModule({

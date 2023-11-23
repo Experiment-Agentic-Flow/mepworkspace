@@ -27,7 +27,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() defaultConfiguration = true;
   @Input() hiddenProjectColumn = true;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   totalOrders: number = 0;
   totalQuotes: number = 0;
 

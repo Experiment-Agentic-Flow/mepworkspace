@@ -18,7 +18,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;
 
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
-  destroyed$ = new Subject();
+  destroyed$ = new Subject<void>();
   showLibraryItemPanel = false;
   showAssemblyPanel = false;
 
