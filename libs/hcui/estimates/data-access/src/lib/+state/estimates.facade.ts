@@ -42,8 +42,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
   }
 
-  duplicateEstimate(estimateIdToCopyFrom: string, estimate: Estimate) {
-    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateIdToCopyFrom, estimate: estimate }));
+  duplicateEstimate(estimateIdToCopyFrom: string, estimate: Estimate, isNewProject: boolean, projectInfo?: { projectId?: string; projectName: string, trimbleConnectLicenseId: string }) {
+    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateIdToCopyFrom, estimate: estimate, isNewProject: isNewProject, projectInfo: projectInfo }));
   }
 
   duplicateEstimateHubConnection(userId: string) {
