@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -8,9 +9,9 @@ export class BatchService {
     array: T[],
     batchSize: number = 10,
     processBatchCallback: (batch: T[], totalBatches: number) => void
-  ) {
+  ): Observable<any>[]{
     const batches = this.splitIntoBatches(array, batchSize);
-    batches.map((batch) => processBatchCallback(batch, batches.length));
+    return batches.map((batch) => of(processBatchCallback(batch, batches.length)));
   }
 
   private splitIntoBatches<T>(array: T[], batchSize: number): T[][] {

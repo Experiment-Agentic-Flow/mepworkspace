@@ -103,7 +103,12 @@ const reducer = createReducer(
     ...state,
     isImageTextExtractionInProgress: true,
     renameDrawings: [],
-    isDrawingsSelectionPopupOpen: true
+    extractedDrawings: [],
+    selectedRenameDrawings: [],
+    batchProgressIndicator: 0,
+    completedBatches: 0,
+    isDrawingsSelectionPopupOpen: false,
+    isDrawingsRenameReviewPopupOpen: true
   })),
   on(AutoRenameActions.imageTextExtraction, (state, action) => ({
     ...state,
@@ -120,10 +125,16 @@ const reducer = createReducer(
       extractedDrawings: [...state.extractedDrawings, ...action.imageTextExtractionResult],
     };
   }),
-  on(AutoRenameActions.imageTextExtractionFailure, (state) => ({
-    ...state,
-    completedBatches: state.completedBatches + 1,
-  })),
+  on(AutoRenameActions.imageTextExtractionFailure, (state) => {
+    const completedBatches = state.completedBatches + 1;
+    const batchProgress = (completedBatches / state.totalBatches) * 100;
+
+    return {
+      ...state,
+      batchProgressIndicator: batchProgress,
+      completedBatches: completedBatches,
+    };
+  }),
   on(AutoRenameActions.imageTextExtractionFinished, (state, action) => {
     const renameDrawings = action.autoRenameResult
       .map((autoRenameResult) => {
@@ -151,8 +162,6 @@ const reducer = createReducer(
 
     return {
       ...state,
-      isDrawingsRenameReviewPopupOpen: true,
-      isDrawingsSelectionPopupOpen: false,
       isImageTextExtractionInProgress: false,
       renameDrawings: [...state.renameDrawings, ...renameDrawings],
       selectedRenameDrawings: [...state.selectedRenameDrawings, ...renameDrawings.filter((renameDrawing) => !!renameDrawing.extractedDrawingName)],

@@ -12,7 +12,6 @@ import { switchMap, take } from 'rxjs/operators';
 @Injectable()
 export class AutoRenameDrawingsSelectionFacade {
   activeDrawingImage$ = this.store.select(AutoRenameSelectors.getActiveDrawingImage);
-  isImageTextExtractionInProgress$ = this.store.select(AutoRenameSelectors.getIsImageTextExtractionInProgress);
   selectedDrawingImages$ = this.store.select(AutoRenameSelectors.getSelectedDrawingImages);
   progressIndicator$ = this.store.select(AutoRenameSelectors.getProgressIndicator);
 
