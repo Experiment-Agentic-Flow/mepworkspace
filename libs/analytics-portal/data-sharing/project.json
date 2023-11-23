@@ -23,8 +23,8 @@
         "tsConfig": "libs/analytics-portal/data-sharing/tsconfig.spec.json",
         "karmaConfig": "libs/analytics-portal/data-sharing/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/data-sharing"]
+      "outputs": ["{workspaceRoot}/testreports/analytics-portal/data-sharing"]
     }
   },
-  "tags": ["scope:shared", "type:util"]
+  "tags": ["scope:analytics-portal", "type:util"]
 }
