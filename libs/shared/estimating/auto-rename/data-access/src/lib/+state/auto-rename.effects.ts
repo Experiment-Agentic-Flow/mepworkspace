@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { createEffect, Actions, ofType, act } from '@ngrx/effects';
 import { from, of, race } from 'rxjs';
 import { catchError, delay, filter, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
@@ -61,9 +61,15 @@ export class AutoRenameEffects {
     )
   );
 
-  imageTextExtraction$ = createEffect(() =>
+  drawingsSelectionContinueClicked$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutoRenameActions.drawingsSelectionContinueClicked),
+      mapTo(AutoRenameActions.imageTextExtractionStarted()))
+  );
+
+  imageTextExtraction$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutoRenameActions.imageTextExtraction),
       withLatestFrom(
         this.store.select(AutoRenameSelectors.getDrawingNameSnapshotCoordinates),
         this.store.select(AutoRenameSelectors.getSheetNumberSnapshotCoordinates)
