@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { take, takeUntil } from 'rxjs/operators';
@@ -14,9 +14,9 @@ import { BomLineInterface } from '@hcworkspace/sxui/search/model';
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
 })
-export class SearchComponent implements OnInit {
+export class SearchComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   isAddBomLinesPopupVisible = false;
   isAddBomPopupVisible = false;
   selectedBomLines: BomLineInterface[] = [];
@@ -60,6 +60,10 @@ export class SearchComponent implements OnInit {
     });
 
     this.setupAddSearchItemTooltip()
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 
   setupAddSearchItemTooltip(): void {

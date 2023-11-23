@@ -20,7 +20,7 @@ import cloneDeep from 'lodash/cloneDeep';
 })
 export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     private columnDefinitions: TakeoffAutoFittingsGridColumnDefinition,

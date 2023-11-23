@@ -60,7 +60,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   ];
   private applicationName = this.stateService.applicationName;
   private selectedProject: ProjectResponse;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   isBusy = false;
   isGridLoadPanelDisabled = true;
   displayEditDialog = false;

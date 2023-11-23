@@ -12,7 +12,7 @@ import { filter, map, takeUntil } from 'rxjs/operators';
 })
 export class DistributorManagementComponent implements OnInit, OnDestroy {
   private urlChange = new BehaviorSubject<string>('');
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   breadcrumbList$ = this.urlChange.pipe(map((url) => this.setupBreadCrumb(url)));
 
