@@ -1,18 +1,19 @@
 import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { switchMap } from 'rxjs/operators';
-import { DataSharingConfig } from 'libs/shared/data-sharing/util/src/lib/config/data-sharing-config';
 import { Subscription, lastValueFrom } from 'rxjs';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
-
+import { DataSharingConfig } from '../../config/data-sharing-config';
+import { ProfilesService } from '../../services/profiles.service';
 
 @Component({
   selector: 'mep-data-sharing',
   templateUrl: './data-sharing.component.html',
-  styleUrls: ['./data-sharing.component.scss']
+  styleUrls: ['./data-sharing.component.scss'],
 })
 export class DataSharingComponent implements OnInit, OnDestroy {
-
-  constructor(@Inject(DataSharingConfig) public dataSharingConfig: DataSharingConfig, public profilesService: ProfilesService) {}
+  constructor(
+    @Inject(DataSharingConfig) public dataSharingConfig: DataSharingConfig,
+    public profilesService: ProfilesService
+  ) {}
 
   @Input() imagePath = '';
   @Input() logoPath = '';
@@ -22,7 +23,7 @@ export class DataSharingComponent implements OnInit, OnDestroy {
   @Input() userUuid = '';
   @Input() closeButton = false;
   @Input() consentRelationUuid: string | null = null;
-  @Input() originalAccepted:boolean | null = null
+  @Input() originalAccepted: boolean | null = null;
   @Input() accepted: boolean | null = null;
   @Input() getUserRelations = false;
   @Output() acceptSubmitted = new EventEmitter();
@@ -34,13 +35,12 @@ export class DataSharingComponent implements OnInit, OnDestroy {
   public subscriptions: Subscription[] = [];
 
   async ngOnInit(): Promise<void> {
-    if(this.getUserRelations) {
+    if (this.getUserRelations) {
       try {
         const userRelationsList = (await lastValueFrom(this.profilesService.getUserRelations(this.userUuid))).data;
         this.originalAccepted = this.profilesService.accepted(userRelationsList);
         this.consentRelationUuid = this.profilesService.getConsentRelationUuid(userRelationsList);
-      }
-      catch {
+      } catch {
         this.errorResponse.emit();
       }
     }
@@ -48,35 +48,39 @@ export class DataSharingComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach((s) => s.unsubscribe())
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
 
   public submitNewUserRelation() {
     if (this.originalAccepted === this.accepted) {
-      this.close()
+      this.close();
       return;
     }
-    if(this.consentRelationUuid !== null) {
-      this.profilesService.deleteUserRelation(this.consentRelationUuid)
-      .pipe(switchMap(() => {
-        return this.profilesService.postUserRelation(this.userUuid, this.accepted);
-      }))
-      .subscribe(() => {
-          this.accepted? this.acceptSubmitted.emit() : this.rejectSubmitted.emit();
+    if (this.consentRelationUuid !== null) {
+      this.profilesService
+        .deleteUserRelation(this.consentRelationUuid)
+        .pipe(
+          switchMap(() => {
+            return this.profilesService.postUserRelation(this.userUuid, this.accepted);
+          })
+        )
+        .subscribe(
+          () => {
+            this.accepted ? this.acceptSubmitted.emit() : this.rejectSubmitted.emit();
+          },
+          () => {
+            this.errorResponse.emit();
+          }
+        );
+    } else {
+      this.profilesService.postUserRelation(this.userUuid, this.accepted).subscribe(
+        () => {
+          this.accepted ? this.acceptSubmitted.emit() : this.rejectSubmitted.emit();
         },
         () => {
           this.errorResponse.emit();
         }
-      )
-    } else {
-      this.profilesService.postUserRelation(this.userUuid, this.accepted)
-      .subscribe(() => {
-        this.accepted? this.acceptSubmitted.emit() : this.rejectSubmitted.emit();
-      },
-      () => {
-        this.errorResponse.emit();
-      }
-    )
+      );
     }
   }
 
