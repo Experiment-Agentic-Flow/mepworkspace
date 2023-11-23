@@ -93,4 +93,16 @@ describe('DistributorManagement Selectors', () => {
 
     expect(result).toEqual(mockErpVendorsResponse);
   });
+
+  it('getSelectedRelationshipId() should return the selectedRelationshipId', () => {
+    const result = distributorManagementQuery.getSelectedRelationshipId({
+      ...storeState,
+      distributorManagement: {
+        ...storeState.distributorManagement,
+        selectedRelationshipId: 'id-1',
+      },
+    });
+
+    expect(result).toEqual('id-1');
+  });
 });

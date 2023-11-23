@@ -3,7 +3,6 @@
  */
 
 import { MockStore } from '@ngrx/store/testing';
-import { ToolBeltState, toolbeltReducer, initialState } from './tool-belt.reducer';
 import {
   InitializeHangerSpecificationsSuccess,
   InitializeSystemInfoSuccess,
@@ -13,11 +12,15 @@ import {
   setManageModeAction,
   showAddFittingResultPanelAction,
   getCategoryListActionSuccess,
+  getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, getFittingsListActionSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
-import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { CurateSearchVm } from '../models/curate-search-vm';
+import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
+import { TabDescription } from '../../../../data-access/src/lib/domain/tab-description';
+import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reducer';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 describe('ToolBelt Reducer', () => {
   let store: MockStore<ToolBeltState>;
@@ -141,4 +144,48 @@ describe('ToolBelt Reducer', () => {
 
     expect(result.categoryList).toEqual(categoryList);
   });
+
+  it('should show fittings list', () => {
+    const fittingsList: Item[] = [
+      {
+        description: '',
+        id: '',
+        isDefault: false,
+        displayPosition: '',
+        image: '',
+        isEnabled: false,
+        connectors: '',
+        shape: '',
+        lengthTooltip: '',
+        manufacturer: '',
+        sizeRange: '',
+        serviceType: '',
+        serviceColor: '',
+        bendRadius: '',
+        leadLength:'',
+        angle: '',
+      }
+    ];
+    const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
+    const result = toolbeltReducer(state, action);
+
+    expect(result.fittingsList).toEqual(fittingsList);
+  });
+
+  it('should get last index and be equal to 1000', () => {
+    const action = searchForCurateSearchActionSuccess({  response:[],
+      lastCurateSearchQuery: new CurateSearchVm(),
+      resetIndex: false});
+
+    const state = toolbeltReducer(initialState, action);
+    expect(state.curateSearchLastIndex).toEqual(1000);
+  });
+
+  it('should get curate SearchOptions', () => {
+    const action = getCurateSearchOptionsActionSuccess({  response:[]});
+
+    const state = toolbeltReducer(initialState, action);
+    expect(state.curateSearchOptions).toEqual([] );
+  });
+
 });

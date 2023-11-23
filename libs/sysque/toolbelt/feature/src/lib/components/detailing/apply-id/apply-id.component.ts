@@ -10,7 +10,8 @@ import { Store } from '@ngrx/store';
 import { ApplyIdClick, ChangeDialogDimensions, ValidateSelection } from '../../../+state/apply-id-actions';
 import { Observable, Subscription } from 'rxjs';
 import { selectApplyClickResponse, selectValidSelection } from '../../../+state/apply-id-selector';
-
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { ApplyConduitIdReceiveController } from '../../../receive-controllers/apply-conduit-id-receive-controller';
 @Component({
   selector: 'apply-id',
   templateUrl: './apply-id.component.html',
@@ -43,7 +44,8 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   alertWidth = 416;
   nonAlertWidth = 320;
 
-  constructor(public store: Store) {
+  constructor(public store: Store, private readonly receiveMessageHandler: ReceiveMessageHandler) {
+    this.receiveMessageHandler.registerController(new ApplyConduitIdReceiveController());
     this.verifySelection();
   }
 

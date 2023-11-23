@@ -4,7 +4,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -14,7 +14,12 @@ import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
 
 @Injectable()
-export class EstimatesEffects {
+export class EstimatesEffects implements OnInitEffects {
+
+  ngrxOnInitEffects(): Action {
+    return { type: EstimateActions.estimatesEffectsInit.type };
+  }
+
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimates),
@@ -27,6 +32,24 @@ export class EstimatesEffects {
             console.error('Estimates Load Error', error);
             this.apiErrorRaise(error, 'loadEstimates');
             return of(EstimateActions.loadEstimatesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  loadEstimatesInfo$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.loadEstimatesInfo),
+      switchMap(() => {
+        return this.estimateDataService.getEstimates().pipe(
+          map((estimatesList) => {
+            return EstimateActions.loadEstimatesInfoSuccess({ estimates: estimatesList });
+          }),
+          catchError((error) => {
+            console.error('Estimates Load Error', error);
+            this.apiErrorRaise(error, 'loadEstimatesInfo');
+            return of(EstimateActions.loadEstimatesInfoFailure({ error }));
           })
         );
       })
