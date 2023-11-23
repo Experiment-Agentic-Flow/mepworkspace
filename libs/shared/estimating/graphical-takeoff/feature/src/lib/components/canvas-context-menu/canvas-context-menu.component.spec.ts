@@ -746,7 +746,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({
                 objects: [{ id: 'test' }],
                 selectedObject: selectedObject,
-              });
+              } as ContextInfo);
             });
           });
 
