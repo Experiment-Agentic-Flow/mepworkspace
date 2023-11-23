@@ -51,4 +51,11 @@ it('should send request and return category list', (done) => {
   });
 });
 
+it('should send request and return fittings list', (done) => {
+  service.InitializeFittingsList("", "").subscribe((data) => {
+    expect(data).toEqual(null);
+    done();
+  });
+});
+
 })

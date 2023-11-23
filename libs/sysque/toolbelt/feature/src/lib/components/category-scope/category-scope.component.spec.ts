@@ -23,4 +23,14 @@ describe('CategoryScopeComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit category changes', () => {
+    const spy = jest.spyOn(component.categoryChanged, 'emit');
+
+    const event = { value: 'test' };
+
+    component.onCategoryChanged(event);
+
+    expect(spy).toHaveBeenCalledWith(event);
+  });
 });
