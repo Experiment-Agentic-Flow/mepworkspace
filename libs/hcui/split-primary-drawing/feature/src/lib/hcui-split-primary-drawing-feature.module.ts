@@ -6,6 +6,7 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { DxTooltipModule } from 'devextreme-angular';
 import { SplitPrimaryDrawingButtonComponent } from './components/split-primary-drawing-button/split-primary-drawing-button.component';
 import { SplitPrimaryDrawingComponent } from './containers/split-primary-drawing/split-primary-drawing.component';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 
 export const splitRoutes: Route[] = [
   {
@@ -27,6 +28,7 @@ export const splitRoutes: Route[] = [
     DxTooltipModule,
     HcuiSplitPrimaryDrawingDataAccessModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedUserInterfaceMepSnackbarModule,
     RouterModule.forChild(splitRoutes),
   ],
   declarations: [SplitPrimaryDrawingButtonComponent, SplitPrimaryDrawingComponent],

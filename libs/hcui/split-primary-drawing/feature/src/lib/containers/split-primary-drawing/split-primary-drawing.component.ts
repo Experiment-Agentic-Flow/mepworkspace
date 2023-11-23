@@ -1,6 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -10,7 +11,10 @@ import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawi
 export class SplitPrimaryDrawingComponent implements OnInit {
   private shouldSendCombineMessage = true;
 
-  constructor(private primaryDrawingFacade: SplitPrimaryDrawingFacade) {
+  constructor(
+    private primaryDrawingFacade: SplitPrimaryDrawingFacade,
+    private drawingSnackbarService: DrawingCanvasSnackbarService
+  ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
     this.primaryDrawingFacade.isPrimaryDrawingDetached$
@@ -21,6 +25,10 @@ export class SplitPrimaryDrawingComponent implements OnInit {
           window.self.close();
         }
       });
+
+    this.primaryDrawingFacade.isLinkingInProgress$.pipe(takeUntilDestroyed()).subscribe((isLinkingInProgress) => {
+      this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
+    });
   }
 
   ngOnInit() {}
