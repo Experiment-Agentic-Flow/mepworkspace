@@ -4,22 +4,21 @@ import {
   AnnotationGroupType,
   AnnotationType,
   CrudOperation,
-  LengthTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { Subject, Subscription } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import { ContextInfo } from '../events/context.processor';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
@@ -111,7 +110,7 @@ describe('AnnotationSplitProcessor', () => {
     it('should not save the objects if selectedObject is null ', () => {
       const event = {
         selectedObject: null,
-      };
+      } as ContextInfo;
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
@@ -122,19 +121,8 @@ describe('AnnotationSplitProcessor', () => {
       const event = {
         selectedObject: { id: '123' },
         objects: null,
-      };
-      annotationSplitProcessor.splitAnnotationGroup(event);
-
-      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
-    });
-
-    it('should not save the objects if the annotation group is null ', () => {
-      const event = {
-        objects: [{ id: '1234' }],
-        selectedObject: { id: '123' },
-        group: null,
-      };
-
+        groups: [],
+      } as ContextInfo;
       annotationSplitProcessor.splitAnnotationGroup(event);
 
       expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
@@ -144,8 +132,8 @@ describe('AnnotationSplitProcessor', () => {
       const event = {
         objects: [{ id: '1234' }],
         selectedObject: { id: '123' },
-        group: [],
-      };
+        groups: [],
+      } as ContextInfo;
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
@@ -156,8 +144,8 @@ describe('AnnotationSplitProcessor', () => {
       const event = {
         selectedObject: { id: '123' },
         objects: [],
-        group: [{ id: '1234' }],
-      };
+        groups: [[{ id: '1234' }]],
+      } as ContextInfo;
       annotationSplitProcessor.splitAnnotationGroup(event);
 
       expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
@@ -168,8 +156,8 @@ describe('AnnotationSplitProcessor', () => {
       const event = {
         objects: [annotation],
         selectedObject: { id: '123' },
-        group: [annotation],
-      };
+        groups: [[annotation]],
+      } as ContextInfo;
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
@@ -182,8 +170,8 @@ describe('AnnotationSplitProcessor', () => {
         const event = {
           objects: [annotation],
           selectedObject: { id: '123' },
-          group: [annotation],
-        };
+          groups: [[annotation]],
+        } as ContextInfo;
 
         spyOn(annotationSplitProcessor, 'activateSplitMode');
 
@@ -193,16 +181,16 @@ describe('AnnotationSplitProcessor', () => {
       });
 
       it('should not initiate split operation if group contains 3 annotation objects but selected object type is circle', () => {
-        const annotation = [
-          { id: '1', groupId: '1234', takeoffId: '1', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-          { id: '2', groupId: '1234', takeoffId: '2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-          { id: '3', groupId: '1234', takeoffId: '3', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-        ];
+        const group = [
+          { id: '1', groupId: '1234', takeoffId: '1', groupType: AnnotationGroupType.lengthTakeoff },
+          { id: '2', groupId: '1234', takeoffId: '2', groupType: AnnotationGroupType.lengthTakeoff },
+          { id: '3', groupId: '1234', takeoffId: '3', groupType: AnnotationGroupType.lengthTakeoff },
+        ] as FabricLengthTakeoffAnnotation[];
         const event = {
-          objects: [annotation[0]],
+          objects: [group[0]],
           selectedObject: { id: '123', type: 'circle' },
-          group: annotation,
-        };
+          groups: [group],
+        } as ContextInfo;
 
         spyOn(annotationSplitProcessor, 'activateSplitMode');
 
@@ -212,41 +200,41 @@ describe('AnnotationSplitProcessor', () => {
       });
 
       it('should initiate split operation if group contains 5 or more annotations objects and selected object is of type circle', () => {
-        const annotation = [
-          { id: '1', groupId: '1234', takeoffId: '1', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-          { id: '2', groupId: '12345', takeoffId: '2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-          { id: '3', groupId: '123456', takeoffId: '3', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-          { id: '4', groupId: '123457', takeoffId: '4', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-          { id: '5', groupId: '1234568', takeoffId: '5', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
+        const group = [
+          { id: '1', groupId: '1234', takeoffId: '1', groupType: AnnotationGroupType.lengthTakeoff },
+          { id: '2', groupId: '12345', takeoffId: '2', groupType: AnnotationGroupType.lengthTakeoff },
+          { id: '3', groupId: '123456', takeoffId: '3', groupType: AnnotationGroupType.lengthTakeoff },
+          { id: '4', groupId: '123457', takeoffId: '4', groupType: AnnotationGroupType.lengthTakeoff },
+          { id: '5', groupId: '1234568', takeoffId: '5', groupType: AnnotationGroupType.lengthTakeoff },
         ];
         const event = {
-          objects: [annotation[0]],
+          objects: [group[0]],
           selectedObject: { id: '123', type: 'circle' },
-          group: annotation,
-        };
+          groups: [group],
+        } as ContextInfo;
 
         spyOn(CallbackInvoker, 'invokeNotify');
         spyOn(annotationSplitProcessor, 'activateSplitMode');
 
         annotationSplitProcessor.splitAnnotationGroup(event);
 
-        expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(event.selectedObject, event.group);
+        expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(event.selectedObject, group);
         expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
       });
 
       it('should initiate split operation if group contains 3 or more annotations objects and selected object is of type line', () => {
-        const annotation = [
+        const group = [
           { id: '1', groupId: '1234', takeoffId: '1', groupType: AnnotationGroupType.lengthTakeoff },
           { id: '2', groupId: '1234', takeoffId: '2', groupType: AnnotationGroupType.lengthTakeoff },
           { id: '3', groupId: '1234', takeoffId: '3', groupType: AnnotationGroupType.lengthTakeoff },
         ] as FabricLengthTakeoffAnnotation[];
         const addedPoint = { id: '4', type: 'circle' } as FabricLengthTakeoffCircleAnnotation;
         const event = {
-          objects: [annotation[0]],
+          objects: [group[0]],
           selectedObject: { id: '123', type: 'line', groupId: '1234' },
-          group: annotation,
-        };
-        const newGroup = [...annotation, addedPoint];
+          groups: [group],
+        } as ContextInfo;
+        const newGroup = [...group, addedPoint];
 
         annotationSplitProcessor.temporaryPoint = null;
 
@@ -396,11 +384,12 @@ describe('AnnotationSplitProcessor', () => {
         spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID');
 
         const annotation = { id: '456', groupId: '1234', takeoffId: '123' };
+        const group = [{ id: '1234', groupId: '1234', takeoffId: '123' }, annotation];
         const event = {
           objects: [annotation],
-          group: [{ id: '1234', groupId: '1234', takeoffId: '123' }, annotation],
+          groups: [group],
           selectedObject: {},
-        };
+        } as ContextInfo;
 
         annotationSplitProcessor.splitAnnotationGroup(event);
 
@@ -449,18 +438,19 @@ describe('AnnotationSplitProcessor', () => {
           type: 'circle',
           groupType: 'connectedLine',
         } as FabricLengthTakeoffCircleAnnotation;
+        const group = [annotationCircle1, annotationLine, annotationCircle2];
 
         const event = {
           objects: [annotationCircle2],
-          group: [annotationCircle1, annotationLine, annotationCircle2],
+          groups: [group],
           selectedObject: annotationCircle2,
-        };
+        } as ContextInfo;
 
         annotationSplitProcessor.splitAnnotationGroup(event);
 
         expect(annotationSplitProcessor.splitConnectedLineAtACirclePoint).toHaveBeenCalledWith(
           annotationCircle2,
-          event.group
+          group
         );
       });
     });
@@ -628,19 +618,20 @@ describe('AnnotationSplitProcessor', () => {
         type: 'circle',
         groupType: 'connectedLine',
       } as FabricLengthTakeoffCircleAnnotation;
+      const group = [annotationCircle1, annotationLine, annotationCircle2];
 
       const event = {
         objects: [annotationCircle2],
-        group: [annotationCircle1, annotationLine, annotationCircle2],
+        groups: [group],
         selectedObject: annotationLine,
         canvasClickPoint: { x: 400, y: 400 },
-      };
+      } as ContextInfo;
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
       expect(annotationSplitProcessor.splitConnectedLineAtPointOnLine).toHaveBeenCalledWith(
         annotationLine,
-        event.group,
+        group,
         event.canvasClickPoint
       );
     });

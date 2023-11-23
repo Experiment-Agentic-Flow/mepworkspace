@@ -7,11 +7,14 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper.s
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Connection from '../core/connection';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 
 describe('FabricExtensionsActiveSelection', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
   let toastService: ToastService;
   let connection: Connection;
+  let stateService: StateService;
 
   beforeEach(() => {
     toastService = MockService(ToastService);
@@ -20,11 +23,17 @@ describe('FabricExtensionsActiveSelection', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
+    stateService = MockService(StateService, {
+      canSelectMultipleAnnotationGroups$: of(false),
+    });
+    spyOnAllFunctions(stateService);
+
     fabricExtensionsActiveSelection = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Connection, useValue: connection },
+        { provide: StateService, useValue: stateService },
         { provide: ToastService, useValue: toastService },
       ],
     }).inject(FabricExtensionsActiveSelection);
