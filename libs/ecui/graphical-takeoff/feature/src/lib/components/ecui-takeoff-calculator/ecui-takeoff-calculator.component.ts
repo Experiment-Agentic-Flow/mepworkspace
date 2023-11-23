@@ -38,7 +38,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
 
   selectedEstimateItem: EstimateItem;
     
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
 
   showInputConsoleMessages = true;
 

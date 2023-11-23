@@ -15,7 +15,7 @@ export class OrderSelectionComponent implements OnInit, OnDestroy {
 
   ids: string[];
   selectedIndex: number;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   isQuote = false;
 
   constructor(private ordersFacade: OrdersFacade) {}

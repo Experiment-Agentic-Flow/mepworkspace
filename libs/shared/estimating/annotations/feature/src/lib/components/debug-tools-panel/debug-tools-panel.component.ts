@@ -11,7 +11,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./debug-tools-panel.component.scss'],
 })
 export class DebugToolsPanelComponent implements OnDestroy {
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   drawingId = 'debug-drawingId';
   takeoffId = 'debug-takeoffId';

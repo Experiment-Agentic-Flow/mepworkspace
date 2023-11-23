@@ -18,7 +18,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   @Input() displayEditDialog: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   editRelationshipForm: FormGroup;
   showSpinner = false;
 

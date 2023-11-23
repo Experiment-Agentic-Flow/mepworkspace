@@ -34,8 +34,8 @@ describe('AutomaticFittingsEffects', () => {
 
     const automaticFittingsFacadeStub = {
       setNodeSolverResults(nodeSolverResults: any[]) {},
-      connectorToSolve$: of(),
-      lineSegments$: of()
+      connectorToSolve$: of({}),
+      lineSegments$: of({})
     } as AutomaticFittingsFacade;
 
     const nodeSolverServiceStub = <any>{

@@ -17,7 +17,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   isBusy = false;
   selectedDistributors: Distributor[] = [];
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   private rootRoutes: Breadcrumb[] = [];
   isAlternatesEnable = false;
   isAlternatesVisible = false;

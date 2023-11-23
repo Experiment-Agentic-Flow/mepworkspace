@@ -54,7 +54,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   loadAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
 
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   readonly projectForm = this.manageProjectService.createProjectForm();
   isFormSubmitted = false;
   showSpinner = false;
