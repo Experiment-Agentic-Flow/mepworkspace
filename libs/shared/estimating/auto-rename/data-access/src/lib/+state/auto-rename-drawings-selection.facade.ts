@@ -23,13 +23,15 @@ export class AutoRenameDrawingsSelectionFacade {
   }
 
   continueClicked() {
+    this.store.dispatch(AutoRenameActions.drawingsSelectionContinueClicked());
+
     this.selectedDrawingImages$.pipe(
       take(1),
       switchMap((selectedDrawingImages) =>
         forkJoin(
           this.batchService.splitAndDispatchRequests(selectedDrawingImages, undefined, (batch, totalBatches) => {
             return this.store.dispatch(
-              AutoRenameActions.drawingsSelectionContinueClicked({ drawings: batch, totalBatches })
+              AutoRenameActions.imageTextExtraction({ drawings: batch, totalBatches })
             );
           })
         )
