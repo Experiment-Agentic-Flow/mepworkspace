@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HangerSpecification } from '../../../data-access/src/lib/domain/hanger-specification';
 import { SystemInfo } from '../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../data-access/src/lib/domain/tab-description';
+import { Item } from '../../../data-access/src/lib/domain/item';
 import { systemSpecification } from '../../../data-access/src/lib/domain/data/system-spec';
 import { toolGroupsData } from '../../../data-access/src/lib/domain/data/tool-items.data';
 import { Observable, of } from 'rxjs';
@@ -33,5 +34,10 @@ export class DataInitializerService {
   InitializeCategoryList(systemName: string): Observable<TabDescription[]> {
     const result = this.messageHandler.sendRequest('GetCategories', [systemName]);
     return of(result as TabDescription[]);
+  }
+
+  InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {
+    const result = this.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, category]);
+    return of(result as Item[]);
   }
 }

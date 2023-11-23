@@ -5,6 +5,7 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
   getCategoryListActionSuccess,
+  getFittingsListActionSuccess,
   setAddFittingModeAction,
   setManageModeAction,
   showAddFittingResultPanelAction} from './toolbelt.actions';
@@ -12,6 +13,7 @@ import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
 import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 export const toolBeltFeatureKey = 'ToolBelt';
 
@@ -19,6 +21,7 @@ export interface ToolBeltState {
   accordionGroups: ToolGroup[];
   systemInfo: SystemInfo[];
   categoryList: TabDescription[];
+  fittingsList: Item[];
   hangerSpecifications: HangerSpecification[];
   sysquePopupConfig?: SysquePopupConfig;
   addFittingMode: boolean;
@@ -30,6 +33,7 @@ export const initialState: ToolBeltState = {
   accordionGroups: [],
   systemInfo: [],
   categoryList: [],
+  fittingsList: [],
   hangerSpecifications: [],
   sysquePopupConfig: undefined, 
   addFittingMode: false,
@@ -78,6 +82,11 @@ export const toolbeltReducer = createReducer(
   on(getCategoryListActionSuccess, (state, action) => ({
     ...state,
     categoryList: action.categoryList,
+  })),
+  
+  on(getFittingsListActionSuccess, (state, action) => ({
+    ...state,
+    fittingsList: action.fittingsList,
   }))
   
 );

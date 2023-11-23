@@ -10,6 +10,8 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   getCategoryListAction,
   getCategoryListActionSuccess,
+  getFittingsListAction,
+  getFittingsListActionSuccess,
   sendClosePopupAction,
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
@@ -88,6 +90,17 @@ export class ToolbeltEffects {
         this.backendService
           .sendClosePopupAction()
           .pipe(map((data) => data && sendClosePopupActionSuccess({ response: data })))
+      )
+    );
+  });
+
+  FittingsListAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(getFittingsListAction),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeFittingsList(action.systemName, action.category)
+          .pipe(map((data) => data && getFittingsListActionSuccess({ fittingsList: data })))
       )
     );
   });
