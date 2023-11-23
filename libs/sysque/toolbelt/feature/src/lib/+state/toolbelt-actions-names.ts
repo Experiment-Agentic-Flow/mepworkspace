@@ -33,4 +33,8 @@ export class ToolbeltActionsNames {
 
   static sendClosePopupActionSuccess = (): string => '[Add Fittings] Send close popup action success';
 
+  static getFittingsListAction = (): string => '[Toolbelt] Get fittings list action';
+
+  static getFittingsListActionSuccess = (): string => '[Toolbelt] Get fittings list action success';
+
 }
