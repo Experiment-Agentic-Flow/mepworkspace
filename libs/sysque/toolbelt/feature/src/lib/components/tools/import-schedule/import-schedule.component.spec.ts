@@ -45,7 +45,7 @@ describe('ImportScheduleComponent', () => {
   it('should disable the import button if the selected file has an invalid extension', () => {
     mockMessageService.sendRequest.mockImplementationOnce(() => 'test.ext');
     component.onBrowseClick();
-    expect(component.selectedFileName).toBe('');
+    expect(component.validFileName).toBe('');
     expect(component.isImportButtonDisabled).toBe(true);
   });
 
@@ -53,7 +53,7 @@ describe('ImportScheduleComponent', () => {
     mockMessageService.sendRequest.mockImplementationOnce(() => 'test.txt');
     component.onBrowseClick();
     component.scheduleName = '0Test Schedule';
-    expect(component.selectedFileName).toBe('');
+    expect(component.validFileName).toBe('');
     expect(component.isImportButtonDisabled).toBe(true);
   });
 
@@ -61,7 +61,7 @@ describe('ImportScheduleComponent', () => {
     component.scheduleName = 'Test Schedule';
     mockMessageService.sendRequest.mockImplementationOnce(() => 'test.xlsx');
     component.onBrowseClick();
-    expect(component.selectedFileName).toBe('test.xlsx');
+    expect(component.validFileName).toBe('test.xlsx');
     expect(component.isImportButtonDisabled).toBe(false);
   });
 

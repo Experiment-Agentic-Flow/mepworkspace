@@ -82,5 +82,19 @@ export class BackendService {
         return of(result as any);
       }
 
+      // Import schedule
+      changeDialogHeight(height: number) {
+        this.messageHandler.sendRequest('ChangeHeight', [height]);
+        return of("OK");
+      }
+    
+      browseClick(): Observable<any> {
+        const result = this.messageHandler.sendRequest('OnBrowseClick');
+        return of(result as string);
+      }
 
+      importScheduleClick(scheduleName: string): Observable<any> {
+        this.messageHandler.sendRequest('OnImportClick', [scheduleName]);
+        return of("OK");
+      }
 }

@@ -1,10 +1,8 @@
-import { ReceiveController } from "@hcworkspace/teklamep/shared/utils/user-config";
 import { ImportScheduleReturnCodes } from "../../../models/import-schedule-return-codes";
 
-export class ImportScheduleReceiveController extends ReceiveController{
-    public initialize(): void {}
-
+export class ImportScheduleReceiveController{
+    
     public ImportScheduleResult(resultCode: ImportScheduleReturnCodes): void {
-        console.log(resultCode);
+        localStorage.setItem('importScheduleResult', JSON.stringify(resultCode));
     }
 }
