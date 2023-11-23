@@ -64,6 +64,8 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public void ClickTitleName() => ActionsHelper.Click(_byDescription);
 
+    public void DoubleClickTitleName() => ActionsHelper.DoubleClick(_byDescription);
+
     public int CountNameDisplayed() => ActionsHelper.ReturnCount(_byDescription, Times.FIVE_SECONDS);
 
     public string ElectricalIndustryDisplayed() => ActionsHelper.ReturnText(_byElectricalFavoritesTab, index: 0, Times.FIVE_SECONDS);
@@ -93,6 +95,10 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     public void WaitForFavoritesNameInputToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byListName);
 
     public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
+
+    public void WaitForFavoriteListDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byDescription);
+
+    public string ReturnTextForFavoriteListName() => ActionsHelper.ReturnText(_byDescription, index: 0, Times.FIVE_SECONDS);
 
     #endregion Methods
   }
