@@ -43,7 +43,7 @@
     "noErrors": "Aucune erreur",
     "error": "1 erreur",
     "errors": "{{ count }} erreurs",
-    "progressIndicator": "Détection des noms de dessin - {{progressIndicator}}%"
+    "progressIndicator": "Détection des noms de dessin - {{ count }}%"
   },
   "selectSnapshot": {
     "toast": {
