@@ -33,8 +33,11 @@
     [isPopUpVisible]="manageProjectPopupVisible"
     *ngIf="manageProjectPopupVisible"
     [isNewProject]="true"
-    [selectedBom]="selectedBom"
-  ></mep-manage-project>
+  >
+    <mep-manage-procurement-project
+      manageProjectSecondColumnAdditionalFields>
+    </mep-manage-procurement-project>
+  </mep-manage-project>
 </div>
 <ng-template #showItemsSelected>
     <span

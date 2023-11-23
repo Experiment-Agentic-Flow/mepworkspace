@@ -21,7 +21,6 @@ import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 import { ManageProjectComponent } from './manage-project.component';
-import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -490,36 +489,6 @@ describe('ManageProjectComponent', () => {
       });
     });
 
-    it('should combine the project form data with the trimble connect license id and and then call createProject. isNewProject=true', () => {
-      const mockProject = {
-        id: 'id',
-        name: 'new project',
-        description: 'test description',
-        endDate: '12/02/2021',
-        startDate: '1/02/2021',
-        licenseId: 'LIC_123456',
-        currentUserRole: '',
-        selectedBom: { name: 'BomName', id: 'BomId' } as BomModel
-      };
-      const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
-
-      createComponent();
-      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
-
-      spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
-      spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
-      projectsFacade.connectLicenseId$ = of('LIC_123456');
-      fixture.detectChanges();
-
-      component.onCreateEvent();
-
-      expect(projectsFacade.createProject).toHaveBeenCalledWith({
-        project: mockProject,
-        usersToAdd: mockUsersToAdd,
-        selectedBom: { name: 'BomName', id: 'BomId' } as BomModel
-      });
-    });
-
     it('should get the data from the project form then call editProject. isNewProject=false', () => {
       const mockProject = {
         id: 'testId',
@@ -898,7 +867,6 @@ describe('ManageProjectComponent', () => {
 
     it('emitPreviousPopupVisibility() should emit showPreviousPopup', () => {
       createComponent();
-      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       spyOn(component.showPreviousPopup, 'emit');
 
