@@ -1,7 +1,7 @@
 export class Relation {
   constructor(uuid: string, targetProfileTrn: string) {
     this.uuid = uuid;
-    this.targetProfileTrn = targetProfileTrn
+    this.targetProfileTrn = targetProfileTrn;
   }
   uuid: string = '';
   sourceProfileUuid: string = '';
