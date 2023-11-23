@@ -1,9 +1,35 @@
+
+
 {
   "name": "shared-utilities-broadcast-channel",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/shared/utilities/broadcast-channel/src",
-  "prefix": "hcworkspace",
-  "tags": ["scope:shared", "type:util"],
   "projectType": "library",
-  "targets": {}
+  "sourceRoot": "libs/shared/utilities/broadcast-channel//src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/utilities/broadcast-channel//**/*.ts",
+          "libs/shared/utilities/broadcast-channel//**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/utilities/broadcast-channel//src/test.ts",
+        "tsConfig": "libs/shared/utilities/broadcast-channel//tsconfig.spec.json",
+        "karmaConfig": "libs/shared/utilities/broadcast-channel//karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-broadcast-channel"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
 }
