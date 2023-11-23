@@ -82,7 +82,7 @@ describe('AssemblyBuilderComponent', () => {
       access3DViewer$: EMPTY,
     });
 
-    const translocoServiceStub: TranslocoService = {
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -95,7 +95,7 @@ describe('AssemblyBuilderComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    } as TranslocoService;
+    };
 
     assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
     spyOnAllFunctions(assemblyItemsUpdateMonitor);
