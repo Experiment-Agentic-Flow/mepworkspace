@@ -5,7 +5,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -26,6 +26,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       itemDescription: 'desc',
       itemType: QuantityTakeoffItemType.other,
       estimateId: '1',
+      origin: OriginType.manual,
     };
 
     const takeoffFacade = MockService(QuantityTakeoffFacade, {

@@ -164,4 +164,16 @@ describe('Projects Actions', () => {
   it('should return refreshBoms action', () => {
     expect(fromProjects.refreshBoms.type).toBe('[Procurement Projects] Refresh Boms');
   });
+
+  it('should return assignProject action', () => {
+    expect(fromProjects.assignProject('bomId', 'projectId').type).toBe('[Projects] Assign Project');
+  });
+
+  it('should return assignProjectSuccess action', () => {
+    expect(fromProjects.assignProjectSuccess().type).toBe('[Projects] Assign Project Success');
+  });
+
+  it('should return assignProjectFailure action', () => {
+    expect(fromProjects.assignProjectFailure({ errorMessage: 'failed' }).type).toBe('[Projects] Assign Project Error');
+  });
 });

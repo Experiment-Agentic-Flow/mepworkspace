@@ -2,7 +2,6 @@ import { ContractorsManagerDataAccessConfig } from '@hcworkspace/sxui/manage-con
 import { environment } from '../../environments/environment';
 
 export const contractorsManagerDataAccessConfig: ContractorsManagerDataAccessConfig = {
-  relationshipsManagerUrl: environment.relationshipsManagerUrl,
   distributorUrl: environment.distributorServiceUrl,
   contractorUrl: environment.contractorServiceUrl
 };

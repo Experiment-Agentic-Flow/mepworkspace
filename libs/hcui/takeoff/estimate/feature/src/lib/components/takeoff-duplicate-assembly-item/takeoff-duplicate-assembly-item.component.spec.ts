@@ -634,7 +634,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       const component = fixture.componentInstance;
       component.duplicateItem = <any>{ assemblyType: AssemblyType.Count };
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const countControl = {
         value: 2,
         invalid: true,
@@ -658,7 +658,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       const component = fixture.componentInstance;
       component.duplicateItem = <any>{ assemblyType: AssemblyType.Length };
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const lengthControl = {
         value: 2,
         invalid: true,
@@ -682,7 +682,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       const component = fixture.componentInstance;
       component.duplicateItem = <any>{ assemblyType: AssemblyType.LengthAndCount };
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const lengthControl = {
         value: 2,
         invalid: true,
@@ -712,7 +712,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       const component = fixture.componentInstance;
       component.duplicateItem = <any>{ assemblyType: AssemblyType.LengthAndCount };
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const countControl = {
         value: 2,
         invalid: false,
@@ -782,7 +782,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       };
       component.isFormDisabled = false;
 
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const countControl = {
         value: 2,
         invalid: false,
@@ -851,7 +851,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         children: [undefined],
       };
 
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const countControl = {
         value: 2,
         invalid: false,
@@ -993,7 +993,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       component.duplicateAuditTrailForm = new FormBuilder().group({
         workBreakdowns: component.duplicateItem.wbsMetadata,
       });
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const countControl = {
         value: 2,
         invalid: false,
@@ -1040,7 +1040,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         children: [{}, {}],
         wbsMetadata: {},
       };
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const countControl = {
         value: 2,
         invalid: false,
@@ -1565,7 +1565,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         },
       };
 
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const countControl = {
         value: 2,
         invalid: false,
@@ -1686,7 +1686,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
           },
         },
       };
-      const valueSubject = new Subject();
+      const valueSubject = new Subject<any>();
       const countControl = {
         value: 2,
         invalid: false,

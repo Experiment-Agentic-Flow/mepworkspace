@@ -18,7 +18,7 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @Output() editCompleted: EventEmitter<boolean> = new EventEmitter();
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   COST_CODE_MAX_LENGTH = 128;
   editBomLineForm: FormGroup;
   showSpinner = false;

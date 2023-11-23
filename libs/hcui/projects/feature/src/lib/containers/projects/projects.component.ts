@@ -23,7 +23,7 @@ import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/share
 export class ProjectsComponent implements OnInit, OnDestroy {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
 
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   toolbarItems = [];
   hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
   isDataLoaded = true;

@@ -1,5 +1,5 @@
 export interface AssemblyFolderResponse {
-  id: String;
-  path: String;
+  id: string;
+  path: string;
   name: string;
 }

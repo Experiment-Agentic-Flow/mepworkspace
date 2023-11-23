@@ -5,14 +5,19 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
   getCategoryListActionSuccess,
+  getCurateSearchOptionsActionSuccess,
+  hideShowMoreBtnAction,
+  searchForCurateSearchActionSuccess,
   getFittingsListActionSuccess,
   setAddFittingModeAction,
   setManageModeAction,
   showAddFittingResultPanelAction} from './toolbelt.actions';
-import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
-import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
+import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { CurateSearchVm } from '../models/curate-search-vm';
+;
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 export const toolBeltFeatureKey = 'ToolBelt';
@@ -27,6 +32,13 @@ export interface ToolBeltState {
   addFittingMode: boolean;
   manageMode: boolean;
   showAddFittingResultPanel:boolean;
+  curateSearchResult:ResultInformation[];
+  curateSearchOptions:any;
+  lastCurateSearchResult:any;
+  curateSearchLastIndex: number;
+  hideGetMoreCurateSearchResult: boolean;
+  lastCurateSearchQuery?:CurateSearchVm;
+
 }
 
 export const initialState: ToolBeltState = {
@@ -38,7 +50,19 @@ export const initialState: ToolBeltState = {
   sysquePopupConfig: undefined, 
   addFittingMode: false,
   manageMode: false,
-  showAddFittingResultPanel:false
+  showAddFittingResultPanel:false,
+  curateSearchResult:[],
+  lastCurateSearchResult:{},
+  curateSearchLastIndex: 0,
+  hideGetMoreCurateSearchResult: true,
+  lastCurateSearchQuery:new CurateSearchVm(),
+  curateSearchOptions:{
+    groups:[],
+    installTypes: [],
+    manufacturers: [],
+    productTypes: [],
+    subProductTypes:[],
+  }
 };
 
 export const toolbeltReducer = createReducer(
@@ -78,7 +102,15 @@ export const toolbeltReducer = createReducer(
     ...state,
     showAddFittingResultPanel: action.mode,
   })),
-  
+
+  on(searchForCurateSearchActionSuccess, (state, action) => ({
+    ...state,
+    curateSearchResult: addCurateSearchResult(state, action.response, action.resetIndex),
+    lastCurateSearchQuery: action.lastCurateSearchQuery,
+    curateSearchLastIndex: action.resetIndex?1000: state.curateSearchLastIndex + 1000,
+
+  })),
+
   on(getCategoryListActionSuccess, (state, action) => ({
     ...state,
     categoryList: action.categoryList,
@@ -87,6 +119,30 @@ export const toolbeltReducer = createReducer(
   on(getFittingsListActionSuccess, (state, action) => ({
     ...state,
     fittingsList: action.fittingsList,
-  }))
+  })),
   
+  on(getCurateSearchOptionsActionSuccess, (state, action) => ({
+    ...state,
+    curateSearchOptions: action.response,
+
+  })),
+
+  on(hideShowMoreBtnAction, (state, action) => ({
+    ...state,
+    hideGetMoreCurateSearchResult:action.mode,
+
+  })),
+  
+
 );
+
+
+function addCurateSearchResult(state: ToolBeltState, response: ResultInformation[], resetIndex:boolean): ResultInformation[] {
+   var oldResult = state.curateSearchResult;
+    if(resetIndex){
+      oldResult = [];
+    }
+    oldResult?.forEach(element => {response.push(element) });
+    return response;
+}
+
