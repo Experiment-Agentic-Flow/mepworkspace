@@ -90,13 +90,6 @@ const reducer = createReducer(
     ...state,
     isRenameDrawingsInProgress: true,
   })),
-  on(AutoRenameActions.drawingsSelectionContinueClicked, (state, action) => ({
-    ...state,
-    isImageTextExtractionInProgress: true,
-    renameDrawings: [],
-    isDrawingsSelectionPopupOpen: true,
-    totalBatches: action.totalBatches,
-  })),
   on(AutoRenameActions.drawingsSelectionCancelClicked, (state) => ({
     ...state,
     isDrawingsSelectionPopupOpen: false,
@@ -105,6 +98,16 @@ const reducer = createReducer(
   on(AutoRenameActions.drawingImagesSelected, (state, action) => ({
     ...state,
     selectedDrawingImages: action.selectedDrawingImages,
+  })),
+  on(AutoRenameActions.imageTextExtractionStarted, (state) => ({
+    ...state,
+    isImageTextExtractionInProgress: true,
+    renameDrawings: [],
+    isDrawingsSelectionPopupOpen: true
+  })),
+  on(AutoRenameActions.imageTextExtraction, (state, action) => ({
+    ...state,
+    totalBatches: action.totalBatches,
   })),
   on(AutoRenameActions.imageTextExtractionSuccess, (state, action) => {
     const completedBatches = state.completedBatches + 1;
