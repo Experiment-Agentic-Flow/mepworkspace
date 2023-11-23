@@ -42,12 +42,16 @@ export const drawingsRenameReviewContinueClicked = createAction('[AutoRename] Dr
 
 export const drawingsSelectionCancelClicked = createAction('[AutoRename] Drawings Selection Cancel Clicked');
 
-export const drawingsSelectionContinueClicked = createAction(
-  '[AutoRename] Drawings Selection Continue Clicked',
-  props<{ drawings: DrawingImage[]; totalBatches: number }>()
-);
+export const drawingsSelectionContinueClicked = createAction('[AutoRename] Drawings Selection Continue Clicked');
 
 export const drawingsSelectionContinueFinished = createAction('[AutoRename] Drawings Selection Continue Finished');
+
+export const imageTextExtractionStarted = createAction('[AutoRename] Image Text Extraction Started');
+
+export const imageTextExtraction = createAction(
+  '[AutoRename] Image Text Extraction',
+  props<{ drawings: DrawingImage[]; totalBatches: number }>()
+);
 
 export const imageTextExtractionFinished = createAction(
   '[AutoRename] Image Text Extraction Finished',
