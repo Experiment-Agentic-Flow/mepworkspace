@@ -644,16 +644,6 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  it('should update the group applied flag on onGroupingSelectionChanged', () => {
-    createComponent();
-    component.isGroupingApplied = false;
-    let spy = spyOn(component.onGroupingApplied, 'emit');
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
-    expect(component.isGroupingApplied).toBeTruthy();
-    expect(spy).toHaveBeenCalledWith(['itemType']);
-  });
-
   it('should delete annotation group when deleted takeoff item has annotation', () => {
     createComponent();
     stateService.selectedEstimateId$ = of(null);

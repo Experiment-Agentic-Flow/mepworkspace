@@ -362,7 +362,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
-    this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
     this.gridOptions.groupPanel.visible = true;
     this.setUpToolbarOptions();
   }
@@ -564,12 +563,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       }
       setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
-  }
-
-  private onGroupingSelectionChanged(groupKeys: string[]) {
-    this.groupKeys = groupKeys;
-    this.isGroupingApplied = groupKeys.length > 0;
-    this.onGroupingApplied.emit(this.isGroupingApplied ? groupKeys : undefined);
   }
 
   deleteSelectedRow() {
