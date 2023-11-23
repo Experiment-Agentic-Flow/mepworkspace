@@ -3,18 +3,20 @@ import { CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-tak
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import { StateService } from '../../application-services/state.service';
 import Connection from '../core/connection';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
-import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
 
 describe('FabricExtensionsActiveSelection', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
   let toastService: ToastService;
   let connection: Connection;
   let stateService: StateService;
+
+  let canSelectMultipleAnnotationGroups$: BehaviorSubject<boolean>;
 
   beforeEach(() => {
     toastService = MockService(ToastService);
@@ -23,8 +25,9 @@ describe('FabricExtensionsActiveSelection', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
+    canSelectMultipleAnnotationGroups$ = new BehaviorSubject(false);
     stateService = MockService(StateService, {
-      canSelectMultipleAnnotationGroups$: of(false),
+      canSelectMultipleAnnotationGroups$,
     });
     spyOnAllFunctions(stateService);
 
@@ -103,7 +106,9 @@ describe('FabricExtensionsActiveSelection', () => {
       expect(activeSelection._objects).toEqual([]);
     });
 
-    it('should only select front most group', () => {
+    it('should only select front most group, if cannot select multiple groups', () => {
+      canSelectMultipleAnnotationGroups$.next(false);
+
       const annotations = AnnotationsHelper.generateAnnotationObjects
         .connectedLine(3, 'group-id-back')
         .concat(AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front'));
@@ -113,6 +118,19 @@ describe('FabricExtensionsActiveSelection', () => {
       expect(toastService.warning).toHaveBeenCalledWith('en.canvas.selection.onlyPointsFromSameGroup');
       expect(activeSelection._objects.length).toBe(4);
       expect(activeSelection._objects.every((x: any) => x.groupId === 'group-id-front')).toBe(true);
+    });
+
+    it('should select all given groups, if can select multiple groups', () => {
+      canSelectMultipleAnnotationGroups$.next(true);
+
+      const annotations = AnnotationsHelper.generateAnnotationObjects
+        .connectedLine(3, 'group-id-back')
+        .concat(AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front'));
+
+      const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
+
+      expect(toastService.warning).not.toHaveBeenCalled();
+      expect(activeSelection._objects.length).toBe(7);
     });
 
     it('should lock movement if any objects are locked', () => {
@@ -217,7 +235,9 @@ describe('FabricExtensionsActiveSelection', () => {
       expect(activeSelection._objects[1]).toBe(annotations[2]);
     });
 
-    it('should not add from the different group', () => {
+    it('should not add from the different group, if it cannot do so', () => {
+      canSelectMultipleAnnotationGroups$.next(false);
+
       const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
 
@@ -225,6 +245,20 @@ describe('FabricExtensionsActiveSelection', () => {
       activeSelection.addWithUpdate(annotationToAdd);
 
       expect(toastService.warning).toHaveBeenCalledWith('en.canvas.selection.onlyPointsFromSameGroup');
+      expect(activeSelection._objects.length).toBe(3);
+    });
+
+    it('should add from the different group, if it can do so', () => {
+      canSelectMultipleAnnotationGroups$.next(true);
+
+      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
+      const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
+
+      const annotationToAdd = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front')[0];
+      activeSelection.addWithUpdate(annotationToAdd);
+
+      expect(toastService.warning).not.toHaveBeenCalled();
+      expect(activeSelection._objects.length).toBe(4);
     });
 
     it('should add from the same group', () => {
