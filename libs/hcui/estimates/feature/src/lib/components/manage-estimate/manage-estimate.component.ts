@@ -551,6 +551,5 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.storeSelectedIndustry();
     this.isFormSubmitted = true;
-    this.estimateStateService.resetUsedWorkBreakdowns();
   }
 }
