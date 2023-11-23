@@ -18,9 +18,11 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
+  isPrimaryDrawingDetached$: Observable<boolean>;
   alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
@@ -60,7 +62,8 @@ export class GraphicalTakeoffStateService extends StateService {
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService,
     private assembliesFacade: AssembliesFacade,
-    private autoRenameFacade: AutoRenameFacade
+    private autoRenameFacade: AutoRenameFacade,
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -105,6 +108,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.isAutoRenameSnapshotPanelOpen$ = this.autoRenameFacade.isAutoRenameSnapshotPanelOpen$;
     this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
+    this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$; 
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {

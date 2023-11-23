@@ -10,7 +10,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
 
   onMessage$ = createEffect(() =>
     this.broadcastService.onMessage$.pipe(
-      filter(({ type }) => type === SplitPrimaryDrawingActions.combinePrimaryDrawing.type),
+      filter(({ type }) => broadcastActions.includes(type)),
       map((action) => ({
         ...action,
         type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
@@ -21,9 +21,15 @@ export class SplitPrimaryDrawingBroadcastEffects {
   broadcastActions$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitPrimaryDrawingActions.combinePrimaryDrawing),
+        ofType(...broadcastActions),
         tap((action) => this.broadcastService.publish(action))
       ),
     { dispatch: false }
   );
 }
+
+const broadcastActions: string[] = [
+  SplitPrimaryDrawingActions.combinePrimaryDrawing.type,
+  SplitPrimaryDrawingActions.showSnackbarForLinkAnnotation.type,
+  // add more action types here as needed
+];

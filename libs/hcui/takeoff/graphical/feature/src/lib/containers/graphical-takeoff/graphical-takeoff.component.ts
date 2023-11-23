@@ -6,7 +6,6 @@ import {
   DiscriminatorIndustry,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -115,8 +114,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
-    private takeoffPanelFacade: TakeoffPanelFacade,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
+    private takeoffPanelFacade: TakeoffPanelFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -344,7 +342,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
 
-    this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+    this.stateService.isPrimaryDrawingDetached$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isPrimaryDrawingDetached) => {
         this.setCanvasVisibility(!isPrimaryDrawingDetached);
@@ -793,7 +791,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         this.isCanvasToolbarDisabled = isTakeoffInProgress;
         this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
-        this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
+        if (this.isCanvasVisible) {
+          this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
+        } else {
+          // this.splitPrimaryDrawingFacade.showDrawingSnackbar(isLinkingInProgress);
+        }
       });
   }
 

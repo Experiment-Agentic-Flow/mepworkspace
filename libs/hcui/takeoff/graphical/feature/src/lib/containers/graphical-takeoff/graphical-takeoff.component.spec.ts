@@ -3,7 +3,6 @@ import { By } from '@angular/platform-browser';
 import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AssemblyType, Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -68,8 +67,7 @@ describe('GraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let router: Router;
   let stateService: StateService;
-  let toolsProvider: ToolsProvider;
-  let primaryDrawingFacade: PrimaryDrawingFacade;
+  let toolsProvider: ToolsProvider;  
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -88,9 +86,6 @@ describe('GraphicalTakeoffComponent', () => {
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
-    });
-    primaryDrawingFacade = MockService(PrimaryDrawingFacade, {
-      isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
     });
 
     stateService = MockService(StateService, {
@@ -124,6 +119,7 @@ describe('GraphicalTakeoffComponent', () => {
         return EMPTY;
       },
       featureDevAutomaticFittingsPreview$: of(false),
+      isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable()
     });
 
     const graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade, {
@@ -245,8 +241,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
-        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
-        { provide: PrimaryDrawingFacade, useValue: primaryDrawingFacade },
+        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },        
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
