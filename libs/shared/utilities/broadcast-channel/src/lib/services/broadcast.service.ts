@@ -12,7 +12,9 @@ export class BroadcastService implements OnDestroy {
 
   constructor(private readonly ngZone: NgZone) {
     this.broadcastChannel = new BroadcastChannel('broadcastChannel');
-    this.broadcastChannel.onmessage = (message) => this.ngZone.run(() => this.onMessageSubject.next(message.data));
+    this.broadcastChannel.onmessage = (message) => {
+      this.ngZone.run(() => this.onMessageSubject.next(message.data));
+    };
   }
 
   ngOnDestroy(): void {
