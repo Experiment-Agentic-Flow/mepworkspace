@@ -92,7 +92,7 @@ export class SpinnerDirective implements OnChanges {
 
   private setSpinnerPosition(position: 'centre' | 'top') {
     let positionY: string;
-    const positionX = '50%';
+    const positionX = '35%';
 
     switch (position) {
       case 'centre':
@@ -142,10 +142,10 @@ export class SpinnerDirective implements OnChanges {
     this.renderer.setStyle(this.spinnerText, 'font-size', fontSize);
 
     let positionY: string;
-    const positionX = '50%';
+    const positionX = '40%';
     switch (this.mepSpinnerPosition) {
       case 'centre':
-        positionY = '50%';
+        positionY = '48%';
         break;
       case 'top':
         positionY = '0px';
@@ -155,6 +155,5 @@ export class SpinnerDirective implements OnChanges {
     this.renderer.setStyle(this.spinnerText, 'position', 'absolute');
     this.renderer.setStyle(this.spinnerText, 'top', positionY);
     this.renderer.setStyle(this.spinnerText, 'left', positionX);
-    //this.renderer.setStyle(this.spinnerText, 'transform', `translate(${positionX}, ${positionY})`);
   }
 }
