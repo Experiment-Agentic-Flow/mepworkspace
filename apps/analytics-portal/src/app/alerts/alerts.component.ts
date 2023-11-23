@@ -140,7 +140,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<GetAlertViewModel[]>) => {
       const alerts: AlertViewModel[] = [];
       const responseAlerts = response ? response.data : [];
-      if(response !== null) {
+      if(response !== null && response.data !== undefined) {
         for(let i = 0; i < responseAlerts.length; i++) {
           const alert = response.data[i];
           alerts.push({

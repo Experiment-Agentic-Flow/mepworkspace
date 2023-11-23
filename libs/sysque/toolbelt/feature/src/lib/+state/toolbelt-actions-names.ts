@@ -33,6 +33,16 @@ export class ToolbeltActionsNames {
 
   static sendClosePopupActionSuccess = (): string => '[Add Fittings] Send close popup action success';
 
+  static searchForCurateSearchAction = (): string => '[Curate Search] Curate search action';
+
+  static searchForCurateSearchActionSuccess = (): string => '[Curate Search] Curate search action Success';
+  
+  static getCurateSearchOptionsAction = (): string => '[Curate Search] get curate Search options action ';
+  
+  static getCurateSearchOptionsActionSuccess = (): string => '[Curate Search] get curate Search options action success';
+  
+  static  hideShowMoreBtnAction = (): string => '[Curate Search] hide show more btn action';
+
   static getFittingsListAction = (): string => '[Toolbelt] Get fittings list action';
 
   static getFittingsListActionSuccess = (): string => '[Toolbelt] Get fittings list action success';

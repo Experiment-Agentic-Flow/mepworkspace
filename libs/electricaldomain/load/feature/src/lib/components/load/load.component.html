@@ -12,7 +12,10 @@
         <mat-nav-list>
           <mat-list-item routerLink="Details" class="common-nav-list-item" [routerLinkActive]="['is-active']">
             Details
-          </mat-list-item>          
+          </mat-list-item>
+          <mat-list-item routerLink="Connection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+            Connection
+          </mat-list-item>
         </mat-nav-list>
       </mat-sidenav>
 
@@ -29,13 +32,13 @@
   <div class="common-nav-button-area">
     <div class="common-apply-button-container">
       <button class="apply-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" [disabled]="!loaded">
-          <span *ngIf="!loaded">
-            <modus-spinner color="white" size=".5rem"></modus-spinner>
-            &nbsp;Applying...
-          </span>
-  
-          <span *ngIf="loaded">Apply</span>
-        </button>
+        <span *ngIf="!loaded">
+          <modus-spinner color="white" size=".5rem"></modus-spinner>
+          &nbsp;Applying...
+        </span>
+
+        <span *ngIf="loaded">Apply</span>
+      </button>
     </div>
 
   </div>

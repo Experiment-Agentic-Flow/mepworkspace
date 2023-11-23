@@ -11,7 +11,7 @@ import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/es
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { DRAFT, Estimate, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { DRAFT, EstimateInfo, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -33,7 +33,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() projectId: string;
   @Input() estimateViewModel: HcuiEstimateViewModel;
   @Input() isProjectSelectionEnabled = false;
-  @Input() isCopyFromEstimateEnabled = false;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
@@ -69,8 +68,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   createNewProjectOption: ProjectResponse;
   isFormSubmitted = false;
   private selectedIndustries = [];
-  selectedEstimateForCopy: Estimate;
-  doNotCopyFromEstimateOption: Estimate;
+  selectedEstimateForCopy: EstimateInfo;
+  doNotCopyFromEstimateOption: EstimateInfo;
   featureDuplicateEstimate: boolean;
 
 
@@ -259,7 +258,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-    if(this.featureDuplicateEstimate && this.isCopyFromEstimateEnabled) {
+    if(this.featureDuplicateEstimate) {
       this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
     }
   }
@@ -427,11 +426,21 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     if (this.isNewEstimate) {
-      this.storeSelectedIndustry();
-      this.isFormSubmitted = true;
-      this.estimateStateService.setProjectId(this.selectedProjectId);
-      this.estimateFacade.createEstimate(this.estimateViewModel);
-      this.estimateStateService.resetUsedWorkBreakdowns();
+      if(this.featureDuplicateEstimate && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
+        this.storeSelectedIndustry();
+        this.isFormSubmitted = true;
+
+        this.estimateFacade.duplicateEstimate(this.selectedEstimateForCopy.id, this.estimateViewModel);
+      }
+      else
+      {
+        this.storeSelectedIndustry();
+        this.isFormSubmitted = true;
+        this.estimateStateService.setProjectId(this.selectedProjectId);
+        this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.estimateStateService.resetUsedWorkBreakdowns();
+      }
+      
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
     }

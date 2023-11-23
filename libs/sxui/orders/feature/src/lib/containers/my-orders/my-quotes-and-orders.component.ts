@@ -10,7 +10,7 @@ import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 })
 export class MyQuotesAndOrdersComponent implements OnInit, OnDestroy {
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(private ordersFacade: OrdersFacade) { }
 

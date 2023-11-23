@@ -1,0 +1,24 @@
+{
+  "columns": {
+    "catalogNumber": "Numéro de catalogue",
+    "description": "Description de l'article",
+    "size": "Taille",
+    "itemType": "Type d'élément",
+    "manufacturer": "Fabricant",
+    "itemSource": "Source de l'article"
+  },
+  "source": {
+    "ItemLibrary": "Bibliothèque d'articles",
+    "Assemblies": "Assemblages Trimble",
+    "BuildingData": "Trade Service",
+    "Custom": "Personnaliser",
+    "Luckins": "Luckins",
+    "LuckinsIGH": "IGH",
+    "TopazComponent": "Trade Service",
+    "TopazNaElectrical": "Trade Service",
+    "CustomAssembly": "Assemblage personnalisé",
+    "AssemblyLibrary": "Bibliothèque des assemblages",
+    "UPCCODE": "Prix du fournisseur",
+    "EstimateAssembly": "Assemblage de devis"
+  }
+}

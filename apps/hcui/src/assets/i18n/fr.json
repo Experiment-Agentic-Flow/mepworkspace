@@ -552,8 +552,10 @@
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
     "assembliesTakeoff": "Assemblages",
+    "estimateAssembliesTakeoff": "Assemblages de devis",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés",
+    "estimateItemText": "Articles d’estimation",
     "ductwork": "Conduits"
   },
   "sharedAnnotationsDataAccess": {
