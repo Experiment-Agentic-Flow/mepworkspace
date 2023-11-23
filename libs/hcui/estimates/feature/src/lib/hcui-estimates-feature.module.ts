@@ -31,7 +31,6 @@ import {
   DxValidationSummaryModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { HcuiEstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
 import { ManageEstimateComponent } from './components/manage-estimate/manage-estimate.component';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
@@ -77,7 +76,6 @@ import { ProjectEstimatesResolverService } from './services/project-estimates-re
     EstimatesComponent,
     ManageEstimateComponent,
     HcuiEstimateGridComponent,
-    DuplicateEstimateComponent,
     SelectEstimateComponent,
   ],
   exports: [EstimatesComponent, ManageEstimateComponent],
