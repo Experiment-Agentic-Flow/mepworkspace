@@ -8,16 +8,13 @@ import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawi
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
 export class SplitPrimaryDrawingComponent implements OnInit {
-  private shouldSendCombineMessage = true;
-
   constructor(private primaryDrawingFacade: SplitPrimaryDrawingFacade) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
     this.primaryDrawingFacade.isPrimaryDrawingDetached$
       .pipe(takeUntilDestroyed())
       .subscribe((isPrimaryDrawingDetached) => {
-        if (!isPrimaryDrawingDetached && this.isSplitWindow()) {
-          this.shouldSendCombineMessage = false;
+        if (!isPrimaryDrawingDetached) {
           window.self.close();
         }
       });
@@ -25,14 +22,9 @@ export class SplitPrimaryDrawingComponent implements OnInit {
 
   ngOnInit() {}
 
-  private isSplitWindow() {
-    return window.opener && window.opener !== window;
-  }
-
   @HostListener('window:beforeunload', ['$event'])
   beforeUnloadHandler() {
-    if (this.isSplitWindow() && this.shouldSendCombineMessage) {
-      this.primaryDrawingFacade.combinePrimaryDrawing();
-    }
+    window.parent.focus();
+    this.primaryDrawingFacade.combinePrimaryDrawing();
   }
 }
