@@ -92,7 +92,7 @@ export class SpinnerDirective implements OnChanges {
 
   private setSpinnerPosition(position: 'centre' | 'top') {
     let positionY: string;
-    const positionX = '35%';
+    const positionX = this.mepSpinnerText === '' ? '50%' : '35%';
 
     switch (position) {
       case 'centre':
