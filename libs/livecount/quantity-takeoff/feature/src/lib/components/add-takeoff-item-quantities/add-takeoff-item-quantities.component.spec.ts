@@ -8,7 +8,7 @@ import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/qu
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxNumberBoxModule } from 'devextreme-angular';
-import { MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
@@ -16,6 +16,7 @@ import { AddTakeoffItemQuantitiesComponent } from './add-takeoff-item-quantities
 import { Guid } from 'guid-typescript';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { By } from '@angular/platform-browser';
+import { MepDynamicFormComponent } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
 
 describe('AddTakeoffItemQuantitiesComponent', () => {
   let component: AddTakeoffItemQuantitiesComponent;
@@ -55,7 +56,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, DxNumberBoxModule],
-      declarations: [AddTakeoffItemQuantitiesComponent, MockDirective(ClearButtonDirective)],
+      declarations: [AddTakeoffItemQuantitiesComponent, MockDirective(ClearButtonDirective), MockComponent(MepDynamicFormComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },

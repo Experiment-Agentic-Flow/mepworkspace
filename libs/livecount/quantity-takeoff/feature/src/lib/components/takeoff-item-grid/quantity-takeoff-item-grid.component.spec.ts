@@ -489,7 +489,7 @@ describe('TakeoffItemGridComponent', () => {
       let spy = spyOn(component.addTakeoff, 'emit');
       let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
 
-      component.gridOptions.toolbarOptions.items[2].itemClicked({});
+      component.gridOptions.toolbarOptions.items[3].itemClicked({});
       expect(spy).toHaveBeenCalled();
       expect(selectedTakeoffIdSpy).toHaveBeenCalled();
     });
@@ -995,38 +995,62 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.isGridEdited).toBeTruthy();
     });
 
-    it('should show edited tag on group index change', () => {
+    it('should show edited tag and update groupKeys on group index change', () => {
       createComponent();
       fixture.detectChanges();
 
       expect(component.isGridLoaded).toBeTruthy();
       expect(component.isGridEdited).toBeFalsy();
+
+      const columnName = 'itemType'; 
+      const onGroupingAppliedEmitSpy = spyOn(component.onGroupingApplied, 'emit');
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       let optionChangedArgs = <any>{
         fullName: 'columns[0].groupIndex',
         value: 100,
         previousValue: 10,
+        component: {
+          getController: jasmine.createSpy('getController').and.returnValue({
+            getColumnByPath: jasmine.createSpy('getColumnByPath').and.returnValue({
+              name: columnName,
+            }),
+          }),
+        },
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
+      expect(component.groupKeys).toEqual([columnName]);
+      expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith([columnName]);
     });
 
-    it("should show not edited tag if there isn't any change", () => {
+    it("should show not edited tag and update groupKeys if there isn't any change", () => {
       createComponent();
       fixture.detectChanges();
 
       expect(component.isGridLoaded).toBeTruthy();
       expect(component.isGridEdited).toBeFalsy();
 
+      const columnName = 'itemType'; 
+      const onGroupingAppliedEmitSpy = spyOn(component.onGroupingApplied, 'emit');
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       let optionChangedArgs = <any>{
         fullName: 'columns[0].groupIndex',
         value: null,
         previousValue: null,
+        component: {
+          getController: jasmine.createSpy('getController').and.returnValue({
+            getColumnByPath: jasmine.createSpy('getColumnByPath').and.returnValue({
+              name: columnName,
+            }),
+          }),
+        },
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeFalsy();
+      expect(component.groupKeys).toEqual([columnName]);
+      expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith([columnName]);
     });
   });
 
@@ -1058,5 +1082,31 @@ describe('TakeoffItemGridComponent', () => {
     createComponent();
 
     expect(component.gridOptions.toolbarOptions.items.find(x => x.name === 'groupPanel')).toBeDefined();
+  });
+
+  it('should update groupKeys if group has been removed from the group panel', () => {
+    createComponent();
+
+    const columnName = 'itemType';
+    component.groupKeys = [columnName];
+    const onGroupingAppliedEmitSpy = spyOn(component.onGroupingApplied, 'emit');
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    let optionChangedArgs = <any>{
+      fullName: 'columns[0].groupIndex',
+      value: undefined,
+      previousValue: null,
+      component: {
+        getController: jasmine.createSpy('getController').and.returnValue({
+          getColumnByPath: jasmine.createSpy('getColumnByPath').and.returnValue({
+            name: 'itemType',
+          }),
+        }),
+      },
+    };
+    mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+
+    expect(component.groupKeys).toEqual([]);
+    expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith(undefined);
   });
 });
