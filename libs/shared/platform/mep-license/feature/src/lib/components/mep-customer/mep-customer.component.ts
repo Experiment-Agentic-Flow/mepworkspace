@@ -19,7 +19,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   previousCustomer: Customer;
   showBusy = false;
   mousedownEvent = new Event('mousedown');
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     this.onValueChanged = this.onValueChanged.bind(this);

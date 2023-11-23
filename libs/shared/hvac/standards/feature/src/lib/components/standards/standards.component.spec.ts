@@ -59,7 +59,7 @@ describe('StandardsComponent', () => {
       getAllShopStandards() { }
     };
 
-    const translocoServiceStub: TranslocoService = {
+    const translocoServiceStub = MockService(TranslocoService, <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -72,7 +72,7 @@ describe('StandardsComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    } as TranslocoService;
+    });
 
     TestBed.configureTestingModule({
       providers: [

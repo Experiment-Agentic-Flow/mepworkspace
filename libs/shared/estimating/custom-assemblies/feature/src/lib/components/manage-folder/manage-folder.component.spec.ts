@@ -18,15 +18,15 @@ describe('ManageFolderComponent', () => {
   let fixture: ComponentFixture<ManageFolderComponent>;
 
   beforeEach(async () => {
-    const assembliesFacadeStub = {
+    const assembliesFacadeStub = <AssembliesFacade> {
       selectedFolder$: of({} as AssemblyFolder),
       saveFolderStatus$: of(FolderStatusMode.Done),
       error$: of({}),
       resetError() {},
       get isSpinnerVisible$() {
-        return of();
+        return of(false);
       },
-    } as AssembliesFacade;
+    };
 
     await TestBed.configureTestingModule({
       imports: [ManageFolderComponent,

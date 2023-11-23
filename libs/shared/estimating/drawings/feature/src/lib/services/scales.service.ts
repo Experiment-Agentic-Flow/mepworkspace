@@ -13,7 +13,7 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class ScalesService implements OnDestroy {
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   private sortByPropertyName1 = 'name';
   private sortByPropertyName2: string = undefined;
