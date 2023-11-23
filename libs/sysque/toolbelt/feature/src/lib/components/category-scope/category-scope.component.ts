@@ -13,7 +13,6 @@ export class CategoryScopeComponent {
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
   @Input() manageMode: boolean;
-  @Input() system: string;
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
 
   onCategoryChanged(e: any) {
