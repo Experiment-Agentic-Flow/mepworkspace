@@ -139,7 +139,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     let previousRoute = { route: this.router.url };
     sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
 
-    this.projectsFacade.isCreatedBomDefinitionFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.projectsFacade.isCreatedBomDefinitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       const bomName = this.bomNameControl.value;
 
       this.showSpinner = false;
