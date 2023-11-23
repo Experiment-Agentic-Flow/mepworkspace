@@ -39,7 +39,11 @@
                             <span class="unit-text" matsuffix>m</span>
                         </div>
                     </div>
-                    <label *ngIf="!isLengthtoFirstFitting" class="sub-text error" style="width: 180px;">Length to First Fitting must be a number with a maximum of {{loadTypeOptions!.lengthToFirstFitting.decimalPlaces}} decimal places, such that {{loadTypeOptions!.lengthToFirstFitting.minValue| number: '1.2-2'}} m &le;; Length to First Fitting &ge; {{loadTypeOptions!.lengthToFirstFitting.maxValue| number: '1.2-2'}} m.</label>
+                    <label *ngIf="!isLengthtoFirstFitting" class="sub-text error" style="width: 180px;">Length to First
+                        Fitting must be a number with a maximum of
+                        {{loadTypeOptions!.lengthToFirstFitting.decimalPlaces}} decimal places, such that
+                        {{loadTypeOptions!.lengthToFirstFitting.minValue| number: '1.2-2'}} m &le;; Length to First
+                        Fitting &ge; {{loadTypeOptions!.lengthToFirstFitting.maxValue| number: '1.2-2'}} m.</label>
                 </div>
             </div>&nbsp;
         </mat-card>
