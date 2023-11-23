@@ -1,6 +1,8 @@
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.FavoritesLists;
 using hcui_e2e.Helpers.NewFavoritesLists;
 using hcui_e2e.Pages.NewFavoritesLists;
+using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -21,12 +23,15 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     private static NewFavoritesDataModel favoritesName = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"))[0];
     private string _scenarioRegionIndustry;
     private string favoriteListName = favoritesName.FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private List<EstimateLineItemData> itemList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
+    private CommonHelper _commonHelper;
 
     public NewFavoritesListsSteps(
       NewFavoritesListsHelper newFavoritesListsHelper,
-      ScenarioContext scenarioContext
+      ScenarioContext scenarioContext, CommonHelper commonHelper
       )
     {
+      _commonHelper = commonHelper;
       _newFavoritesListsHelper = newFavoritesListsHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
@@ -54,6 +59,26 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     public void WhenTheEstimatorDeletesAllNewFavoritesLists()
     {
       _newFavoritesListsHelper.DeleteAllFavoritesLists(_scenarioRegionIndustry, toastMessageDataList[4]);
+    }
+
+    [When(@"the estimator adds a count based item to the new Favorites List")]
+    public void WhenTheEstimatorAddsItemsToTheNewFavoritesList()
+    {
+      _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
+      _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, itemList[6]);
+    }
+
+    [When(@"the estimator take off a new favorite item")]
+    public void WhenTheEstimatorTakeOffANewFavoriteItem()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
+    }
+
+    [When(@"the estimator adds a length based item to the new Favorites List")]
+    public void WhenTheEstimatorAddsALengthBasedItemToTheNewFavoritesList()
+    {
+      _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
+      _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, itemList[10]);
     }
   }
 }
