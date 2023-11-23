@@ -43,7 +43,7 @@ export abstract class StateService {
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string; }>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
-  abstract featureEditAssemblyAfterTO$: Observable<boolean>;
+  abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;

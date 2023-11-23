@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { take } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
@@ -14,14 +14,14 @@ export class SelectEstimateComponent implements OnInit {
 
   @ViewChild('estimateSelector') estimateSelector: NgSelectComponent;
 
-  @Input() selectedEstimateForCopy: Estimate;
+  @Input() selectedEstimateForCopy: EstimateInfo;
   @Output() notCopyFromEstimateOptionClicked: EventEmitter<boolean> = new EventEmitter();
-  @Output() estimateSelectionChanged: EventEmitter<Estimate> = new EventEmitter();
-  allEstimates: Estimate[];
+  @Output() estimateSelectionChanged: EventEmitter<EstimateInfo> = new EventEmitter();
+  allEstimates: EstimateInfo[];
 
   constructor(private estimateFacade: HcuiEstimatesFacade) { }
   ngOnInit(): void {
-    this.estimateFacade.allEstimates$
+    this.estimateFacade.allEstimatesInfo$
       .pipe(take(1))
       .subscribe((allEstimates) => {
         const estimatesCopy = cloneDeep(allEstimates);

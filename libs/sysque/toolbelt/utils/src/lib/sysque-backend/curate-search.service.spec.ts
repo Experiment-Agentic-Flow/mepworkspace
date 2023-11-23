@@ -1,0 +1,242 @@
+import { TestBed } from '@angular/core/testing';
+import { CurateSearchService } from './curate-search.service';
+import { BackendService } from './backend.service';
+import { BuildingDataApiService } from '../sysque-apis/building-data-api.service';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+
+import { hideShowMoreBtnAction } from '../../../../feature/src/lib/+state/toolbelt.actions';
+import { ToolBeltState } from '../../../../feature/src/lib/+state/tool-belt.reducer';
+import { Discipline, ResultInformation } from '../../../../feature/src/lib/models/result-information';
+
+import { provideMockStore } from '@ngrx/store/testing';
+import { CurateSearchVm } from '../../../..//feature/src/lib/models/curate-search-vm';
+import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
+
+const backendService = <BackendService>{};
+const buildDataApiService = <BuildingDataApiService>{};
+const initialState = {};
+backendService.getCurateGroups = jest.fn(() => of(['group1', 'group2']));
+backendService.getInstallTypes = jest.fn(() => of(['installType1', 'installType2']));
+backendService.getManufacturers = jest.fn(() => of(['manufacturer1', 'manufacturer2']));
+backendService.getProductTypes = jest.fn(() => of(['productType1', 'productType2']));
+backendService.getSubProductTypes = jest.fn(() => of(['subProductType1', 'subProductType2']));
+backendService.getMaterialTypes = jest.fn(() => of(['materialType1', 'materialType2']));
+buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([]));
+
+describe('CurateSearchService', () => {
+  let service: CurateSearchService;
+
+  let store: Store<ToolBeltState>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        CurateSearchService,
+        { provide: BackendService, useValue: backendService },
+        { provide: BuildingDataApiService, useValue: buildDataApiService },
+        provideMockStore({
+          initialState,
+        }),
+      ],
+    });
+    store = TestBed.inject(Store);
+    service = TestBed.inject(CurateSearchService);
+  });
+
+  /**
+   * constructor
+   */
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  /**
+   * getCurateSearchOption
+   */
+  describe('getCurateSearchOption', () => {
+    it('should return the correct result', (done) => {
+      service.getCurateSearchOption().subscribe((result) => {
+        expect(result).toEqual({
+          groups: ['group1', 'group2'],
+          installTypes: ['installType1', 'installType2'],
+          manufacturers: ['manufacturer1', 'manufacturer2'],
+          productTypes: ['productType1', 'productType2'],
+          subProductTypes: ['subProductType1', 'subProductType2'],
+          materialTypes: ['materialType1', 'materialType2'],
+        });
+
+        done();
+      });
+    });
+  });
+
+  /**
+   * getFittingDataByQuery with empty result
+   */
+  it('should return the correct result when there are no results', async () => {
+    const mockQuery = new CurateSearchVm();
+    const spy = jest.spyOn(store, 'dispatch');
+
+    const result = await service.getFittingDataByQuery(mockQuery, true);
+
+    expect(result).toEqual([]);
+    expect(spy).toHaveBeenCalledWith(hideShowMoreBtnAction({ mode: true }));
+  });
+
+  /**
+   * getFittingDataByQuery with result
+   */
+  it('should return the correct result when there are results with base64Image', async () => {
+    const document: DocumentResult = {
+      _id: 'mockId',
+      base64Image: 'mockBase64Image',
+      catalogLocation: 'mockCatalogLocation',
+      catalogName: 'mockCatalogName',
+      componentGroup: 'mockComponentGroup',
+      componentGroupID: 2,
+      discontinued: false,
+      installType: 'mockInstallType',
+      installTypeID: 2,
+      manufacturerID: 2,
+      materialID: 2,
+      fittingEntryID: 2,
+      fittingIDNumber: 'string',
+      fittingTypeID: 2,
+      fittingUnitsName: 'string',
+      isFittingDataDocument: true,
+      longDescription: '',
+      manufProductLineID: 2,
+      manufacturerAbbreviation: 'string',
+      manufacturerName: 'string;',
+      materialName: 'string',
+      materialSchedule: 'string',
+      numberOfConnections: 5,
+      product: '',
+      productDiscipline: 'string',
+      productDisciplineID: 4,
+      productLine: 'string',
+      productURL: 'string',
+      schedule: 'string',
+      scheduleID: 3,
+      shortDescription: '',
+      subProductID: 3,
+      subProductName: 'string',
+      sysQueLongDescription: 'string',
+      textMatchScore: 'string',
+      unitsName: 'string',
+      unitsOriginID: 3,
+      valveClass: 'string',
+      valveClassID: 4,
+    };
+    buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([document]));
+
+    const spy = jest.spyOn(store, 'dispatch');
+    const base64Image = 'data:image/png;base64,mockBase64Image';
+    const mockQuery = new CurateSearchVm();
+    const mockResultInfo = new ResultInformation();
+
+    mockResultInfo.Path = base64Image;
+    mockResultInfo.Discipline = 2;
+    mockResultInfo.FittingId = 2;
+    mockResultInfo.FittingIdNumber = 'string';
+    mockResultInfo.ManufacturerResult = 'string';
+    mockResultInfo.NameResult = 'string';
+
+    service.getFittingDataByQuery(mockQuery, false).then((result) => {
+      expect(result).toEqual([mockResultInfo]);
+      expect(spy).toHaveBeenCalledWith(hideShowMoreBtnAction({ mode: true }));
+    });
+  });
+
+  /**
+   * getResultInformation
+   */
+  it('should return the correct result when there are results with base64Image', async () => {
+    const document: DocumentResult = {
+      _id: 'mockId',
+      base64Image: 'mockBase64Image',
+      catalogLocation: 'mockCatalogLocation',
+      catalogName: 'mockCatalogName',
+      componentGroup: 'mockComponentGroup',
+      componentGroupID: 2,
+      discontinued: false,
+      installType: 'mockInstallType',
+      installTypeID: 2,
+      manufacturerID: 2,
+      materialID: 2,
+      fittingEntryID: 2,
+      fittingIDNumber: 'string',
+      fittingTypeID: 2,
+      fittingUnitsName: 'string',
+      isFittingDataDocument: true,
+      longDescription: '',
+      manufProductLineID: 2,
+      manufacturerAbbreviation: 'string',
+      manufacturerName: 'string',
+      materialName: 'string',
+      materialSchedule: 'string',
+      numberOfConnections: 5,
+      product: '',
+      productDiscipline: 'string',
+      productDisciplineID: 4,
+      productLine: 'string',
+      productURL: 'string',
+      schedule: 'string',
+      scheduleID: 3,
+      shortDescription: '',
+      subProductID: 3,
+      subProductName: 'string',
+      sysQueLongDescription: 'string',
+      textMatchScore: 'string',
+      unitsName: 'string',
+      unitsOriginID: 3,
+      valveClass: 'string',
+      valveClassID: 4,
+    };
+    buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([document]));
+
+    const base64Image = 'data:image/png;base64,mockBase64Image';
+    const mockResultInfo = new ResultInformation();
+
+    mockResultInfo.Path = base64Image;
+    mockResultInfo.Discipline = 2;
+    mockResultInfo.FittingId = 2;
+    mockResultInfo.FittingIdNumber = 'string';
+    mockResultInfo.ManufacturerResult = 'string';
+    mockResultInfo.NameResult = 'string';
+    const result = service.getResultInformation(document);
+    expect(result).toEqual(mockResultInfo);
+  }),
+    /**
+     * get discipline
+     */
+    it.each([
+      { installType: '', componentGroup: '', productDisciplineId: 2, excepted: Discipline.PlumbingPiping },
+      { installType: '', componentGroup: '', productDisciplineId: 4, excepted: Discipline.Electrical },
+      { installType: '', componentGroup: '', productDisciplineId: 5, excepted: Discipline.SheetMetal },
+      { installType: '', componentGroup: '', productDisciplineId: 6, excepted: Discipline.Mep },
+      { installType: '', componentGroup: '', productDisciplineId: 8, excepted: Discipline.Discontinued },
+      { installType: '', componentGroup: '', productDisciplineId: 9, excepted: Discipline.CableTray },
+      { installType: 'Hanger', componentGroup: 'Hanger', productDisciplineId: 8, excepted: Discipline.Hangers },
+    ])(
+      'should return the correct discipline',
+      async ({ installType, componentGroup, productDisciplineId, excepted }) => {
+        const result = await service.getDiscipline(installType, componentGroup, productDisciplineId);
+
+        expect(result).toEqual(excepted);
+      }
+    );
+
+
+    it('should return the correct result for productDisciplineID', async () => {
+      const mockQuery = new CurateSearchVm();
+      mockQuery.productDisciplineID =[0,1]
+      const spy = jest.spyOn(store, 'dispatch');
+  
+      const result = await service.getFittingDataByQuery(mockQuery, true);
+  
+      expect(result.length).toEqual(2);
+      expect(spy).toHaveBeenCalledWith(hideShowMoreBtnAction({ mode: true }));
+    });
+});

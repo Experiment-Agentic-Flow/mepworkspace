@@ -13,10 +13,10 @@ describe('SummaryNotificationsComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const notificationServiceStub = {
-        notifications$: new Subject().asObservable(),
-        priceUpdateNotification$: new Subject().asObservable(),
-        missingPriceNotification$: new Subject().asObservable(),
-        missingLaborNotification$: new Subject().asObservable(),
+        notifications$: new Subject<any>().asObservable(),
+        priceUpdateNotification$: new Subject<any>().asObservable(),
+        missingPriceNotification$: new Subject<any>().asObservable(),
+        missingLaborNotification$: new Subject<any>().asObservable(),
       };
 
       const summaryFacadeStub = {

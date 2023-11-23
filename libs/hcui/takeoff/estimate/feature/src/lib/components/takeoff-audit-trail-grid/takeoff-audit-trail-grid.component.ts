@@ -71,7 +71,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isLineItemAttachmentsEnabled: boolean;
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   isEditAssemblyAfterTOEnabled = false;
 
   @Input() dataSource: DataSource;
@@ -348,7 +348,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.isLineItemAttachmentsEnabled = enabled;
     });
 
-    this.stateService.featureEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+    this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
       this.isEditAssemblyAfterTOEnabled = enabled;
     });
 

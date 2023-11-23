@@ -5,7 +5,7 @@ import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-
 import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, lastValueFrom } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { LogoutReasons } from '../home/models/logout-reasons';
@@ -354,6 +354,7 @@ export class IdentityService {
   }
 
   async getUserRelationsList() {
-    return (await this.profilesService.getUserRelations(this.stateService.currentUser.userId).toPromise()).data;
+    let result =  await lastValueFrom(this.profilesService.getUserRelations(this.stateService.currentUser.userId));
+    return result.data;
   }
 }
