@@ -52,7 +52,7 @@ export class OrderDetailsComponent implements OnInit {
   suppliers: MyDistributor[] = [];
   billingPanelExpanded = true;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   emailToSupplierCheck: EventEmitter<boolean> = new EventEmitter<boolean>();

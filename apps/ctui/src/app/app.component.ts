@@ -22,7 +22,7 @@ import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/ap
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'CraftTable';
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,

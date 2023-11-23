@@ -16,7 +16,7 @@ import { StateService } from '../../application-services/state.service';
 export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
   layersTemplates: LayerTemplate[];
   selectedLayerTemplate: LayerTemplate = null;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   constructor(private layersFacade: LayersFacade, private stateService: StateService) {
     this.layersFacade.layerTemplates$

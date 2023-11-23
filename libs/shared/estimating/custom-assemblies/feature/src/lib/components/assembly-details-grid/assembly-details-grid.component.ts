@@ -30,7 +30,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
   private assemblyItemViews: AssemblyItemView[] = [];
   //Initially the Data source needs to be updated to receive the items from Creator NPM

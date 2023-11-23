@@ -5,12 +5,11 @@ import { Subject } from 'rxjs';
   providedIn: 'root',
 })
 export class SavedOverlaysService {
-  notifyOverlayClosed$ = new Subject();
+  notifyOverlayClosed$ = new Subject<void>();
 
   constructor() {}
 
   closeOverlayClicked() {
     this.notifyOverlayClosed$.next();
   }
-
 }

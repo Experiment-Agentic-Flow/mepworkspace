@@ -21,8 +21,8 @@ import { StateService } from '../../application-services/state.service';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('TakeoffPanelComponent', () => {
-  const commitTakeoffSubject = new Subject<any>();
-  const cancelTakeoffSubject = new Subject<any>();
+  const commitTakeoffSubject = new Subject<void>();
+  const cancelTakeoffSubject = new Subject<void>();
   const initialState = {};
   let stateService: StateService;
   let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
@@ -201,7 +201,7 @@ describe('TakeoffPanelComponent', () => {
       const component = fixture.componentInstance;
       spyOn(component.takeoffCommitted, 'emit');
 
-      const saveAnnotationGroupsSubject = new Subject();
+      const saveAnnotationGroupsSubject = new Subject<void>();
       component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
 
       saveAnnotationGroupsSubject.next();
@@ -224,7 +224,7 @@ describe('TakeoffPanelComponent', () => {
       const component = fixture.componentInstance;
       spyOn(component.takeoffCommitted, 'emit');
 
-      const saveAnnotationGroupsSubject = new Subject();
+      const saveAnnotationGroupsSubject = new Subject<void>();
       component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
 
       saveAnnotationGroupsSubject.next();

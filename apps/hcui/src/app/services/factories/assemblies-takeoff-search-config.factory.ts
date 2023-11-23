@@ -16,7 +16,7 @@ import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
 
   assembliesContentSearchProvidersConfigs$: Observable<ContentSearchProviderConfig[]>;
 
