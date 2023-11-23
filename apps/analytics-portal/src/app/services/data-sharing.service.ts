@@ -1,9 +1,9 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { DataSharingComponent } from '@hcworkspace/analytics-portal/data-sharing';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
 import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
 import { ToastService } from 'apps/analytics-portal/src/app/services/toast.service';
-import { DataSharingComponent } from 'libs/analytics-portal/data-sharing/src/lib/components/data-sharing/data-sharing.component';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 

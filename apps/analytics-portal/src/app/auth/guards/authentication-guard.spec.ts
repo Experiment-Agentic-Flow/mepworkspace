@@ -16,9 +16,7 @@ import { StorageService } from 'apps/analytics-portal/src/app/services/storage.s
 import { MockStorageService } from 'apps/analytics-portal/src/testing/mocks/mock-storage.service';
 import { MockCustomerService } from '../../../testing/mocks/mock-customer.service';
 import { CustomerService } from '../../services/customer.service';
-import { GetUserRelationsResponseModel } from 'libs/analytics-portal/data-sharing/src/lib/models/get-user-relations-response-model';
-import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
-import { MockProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service';
+import { GetUserRelationsResponseModel, MockProfilesService, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 
 describe('AuthGuard', () => {
     let authenticationGuard: AuthenticationGuard;

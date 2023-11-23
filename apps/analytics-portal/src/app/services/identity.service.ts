@@ -26,7 +26,7 @@ import { CustomerViewModel } from '../models/customer-view-model';
 import { LicenseViewModel } from '../models/responses/license-view-model';
 import { LicenseRequestModel } from '../models/requests/license-request-model';
 import { AccountViewModel } from '../models/responses/account-view-model';
-import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
+import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 
 @Injectable({
   providedIn: 'root'

@@ -13,13 +13,12 @@ import { MockFactory } from '../../testing/mock-factory';
 import { LogoutReasons } from '../home/models/logout-reasons';
 import { AuthExchangeResponseModel } from '../models/responses/auth-exchange-response-model.model';
 import { UserViewModel } from '../models/user-view-model';
-
 import { IdentityService } from './identity.service';
 import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { UserService } from './user.service';
-import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
-import { MockProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service';
+import { MockProfilesService, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
+
 
 const mockHttpClient = {
   post: () => of({}),
