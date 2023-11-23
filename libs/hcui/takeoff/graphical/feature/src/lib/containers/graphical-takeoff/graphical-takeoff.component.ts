@@ -344,13 +344,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
 
-    this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntil(this.unsubscribe$)).subscribe((isDetached) => {
-      if (isDetached) {
-        this.hideCanvas();
-      } else {
-        this.restoreCanvas();
-      }
-    });
+    this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isPrimaryDrawingDetached) => {
+        this.setCanvasVisibility(!isPrimaryDrawingDetached);
+      });
+  }
+
+  private setCanvasVisibility(isCanvasVisible: boolean) {
+    if (this.splitArea && this.splitComponent) {
+      this.isCanvasVisible = isCanvasVisible;
+    }
   }
 
   private setupSaveAnnotations() {
@@ -706,18 +710,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.splitComponent.unit = 'percent';
       this.applyLatestSplitSize();
       this.isSplitDisabled = false;
-    }
-  }
-
-  private hideCanvas() {
-    if (this.splitArea && this.splitComponent) {
-      this.isCanvasVisible = false;
-    }
-  }
-
-  private restoreCanvas() {
-    if (this.splitArea && this.splitComponent) {
-      this.isCanvasVisible = true;
     }
   }
 
