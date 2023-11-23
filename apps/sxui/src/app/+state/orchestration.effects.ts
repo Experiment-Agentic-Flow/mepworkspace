@@ -4,7 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
 import { switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { forkJoin, Observable, of } from "rxjs";
-import {ProcurementProjectsService, SxuiProjectsFacade} from "@hcworkspace/sxui/procurement-projects/data-access";
+import { ProcurementProjectsService, SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 
 @Injectable()
 export class OrchestrationEffects {

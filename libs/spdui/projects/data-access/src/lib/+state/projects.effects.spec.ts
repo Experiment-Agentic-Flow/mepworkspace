@@ -110,7 +110,7 @@ describe('ProjectsEffects', () => {
 
       //Assert
       expect(service.createProject).toHaveBeenCalledTimes(1);
-      expect(result.projectResponse.currentUserRole).toEqual('ADMIN');
+      expect(result.payload.currentUserRole).toEqual('ADMIN');
     });
 
     it('should call addUsersToProject on the service if the project has users and dispatch createProjectSuccess action with the created project when service responds', () => {
