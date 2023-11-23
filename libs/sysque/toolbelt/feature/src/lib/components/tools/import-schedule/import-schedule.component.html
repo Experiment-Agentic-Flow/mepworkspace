@@ -10,7 +10,7 @@
   <div class="content-container">
     <div class="browse-container" style="margin-top: 20px; margin-left: 10px">
       <dx-button class="browse-button" (onClick)="onBrowseClick()">Browse</dx-button>
-      <label class="file-name-label">{{selectedFileName}}</label>
+      <label class="file-name-label">{{validFileName}}</label>
     </div>
     <div class="schedule-name-container">
       <input type="text" [(ngModel)]="scheduleName" placeholder="{{data.scheduleName}}" class="schedule-name-input" pattern="[a-zA-Z].*" (input)="onUserInputChanged()"/>
