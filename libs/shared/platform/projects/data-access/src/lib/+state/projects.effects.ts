@@ -118,7 +118,7 @@ export class ProjectsEffects implements OnInitEffects {
           concatMap((project: ProjectResponse) => {
             project.currentUserRole = 'ADMIN';
             if (!action.payload.usersToAdd || action.payload.usersToAdd.length < 1) {
-              return of(ProjectsActions.createProjectSuccess(project, action.payload.selectedBom));
+              return of(ProjectsActions.createProjectSuccess(project));
             } else {
               const users$: Observable<any>[] = [];
               action.payload.usersToAdd.forEach((user) => {
@@ -141,7 +141,7 @@ export class ProjectsEffects implements OnInitEffects {
                       filteredUsers.join(', ');
                     this.toastService.error(errorMessage, '', 5000);
                   }
-                  return ProjectsActions.createProjectSuccess(project, action.payload.selectedBom);
+                  return ProjectsActions.createProjectSuccess(project);
                 })
               );
             }

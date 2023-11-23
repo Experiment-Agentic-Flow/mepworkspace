@@ -37,6 +37,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   onOpenManageProjectPopup() {
+    this.projectsFacade.bomSelected(undefined);
     this.loadErpProjectsEvent.emit();
   }
 
