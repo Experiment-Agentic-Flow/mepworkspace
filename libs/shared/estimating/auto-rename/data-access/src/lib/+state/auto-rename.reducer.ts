@@ -1,7 +1,7 @@
 import { createReducer, on, Action, ActionReducer, INIT } from '@ngrx/store';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingImage, DrawingRename, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { DrawingImage, DrawingRename, ExtractedImageText, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
 
@@ -22,6 +22,10 @@ export interface AutoRenameState {
   selectedRenameDrawings: Array<DrawingRename>;
   sheetNumberSnapshotCoordinates: PatternSearchArea;
   sheetNumberSnapshotImageUrl: string;
+  extractedDrawings: Array<ExtractedImageText>;
+  batchProgressIndicator: number;
+  totalBatches: number;
+  completedBatches: number;
 }
 
 export interface AutoRenamePartialState {
@@ -43,6 +47,10 @@ export const initialAutoRenameState: AutoRenameState = {
   selectedRenameDrawings: [],
   sheetNumberSnapshotCoordinates: undefined,
   sheetNumberSnapshotImageUrl: undefined,
+  extractedDrawings: [],
+  batchProgressIndicator: 0,
+  totalBatches: 0,
+  completedBatches: 0,
 };
 
 const reducer = createReducer(
@@ -82,10 +90,12 @@ const reducer = createReducer(
     ...state,
     isRenameDrawingsInProgress: true,
   })),
-  on(AutoRenameActions.drawingsSelectionContinueClicked, (state) => ({
+  on(AutoRenameActions.drawingsSelectionContinueClicked, (state, action) => ({
     ...state,
     isImageTextExtractionInProgress: true,
     renameDrawings: [],
+    isDrawingsSelectionPopupOpen: true,
+    totalBatches: action.totalBatches,
   })),
   on(AutoRenameActions.drawingsSelectionCancelClicked, (state) => ({
     ...state,
@@ -97,6 +107,21 @@ const reducer = createReducer(
     selectedDrawingImages: action.selectedDrawingImages,
   })),
   on(AutoRenameActions.imageTextExtractionSuccess, (state, action) => {
+    const completedBatches = state.completedBatches + 1;
+    const batchProgress = (completedBatches / state.totalBatches) * 100;
+
+    return {
+      ...state,
+      batchProgressIndicator: batchProgress,
+      completedBatches: completedBatches,
+      extractedDrawings: [...state.extractedDrawings, ...action.imageTextExtractionResult],
+    };
+  }),
+  on(AutoRenameActions.imageTextExtractionFailure, (state) => ({
+    ...state,
+    completedBatches: state.completedBatches + 1,
+  })),
+  on(AutoRenameActions.imageTextExtractionFinished, (state, action) => {
     const renameDrawings = action.autoRenameResult
       .map((autoRenameResult) => {
         const drawingImage = state.selectedDrawingImages.find(
@@ -126,14 +151,10 @@ const reducer = createReducer(
       isDrawingsRenameReviewPopupOpen: true,
       isDrawingsSelectionPopupOpen: false,
       isImageTextExtractionInProgress: false,
-      renameDrawings,
-      selectedRenameDrawings: renameDrawings.filter((renameDrawing) => !!renameDrawing.extractedDrawingName),
+      renameDrawings: [...state.renameDrawings, ...renameDrawings],
+      selectedRenameDrawings: [...state.selectedRenameDrawings, ...renameDrawings.filter((renameDrawing) => !!renameDrawing.extractedDrawingName)],
     };
   }),
-  on(AutoRenameActions.imageTextExtractionFailure, (state) => ({
-    ...state,
-    isImageTextExtractionInProgress: false,
-  })),
   on(AutoRenameActions.renameDrawingsFailure, (state, action) => ({
     ...state,
     isRenameDrawingsInProgress: false,
