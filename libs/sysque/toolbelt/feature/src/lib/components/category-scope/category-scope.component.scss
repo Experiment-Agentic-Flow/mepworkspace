@@ -2,7 +2,7 @@
     display: flex;
     flex-direction: column;
     height: 500px;
-    width: 372px;
+
     word-wrap: break-word;
     margin-top: 0px;
     padding: 18px;
@@ -35,9 +35,12 @@
         justify-content: flex-start;
         margin-top: 15px;
         overflow-y: auto;
+        overflow-x: hidden;
         max-height: 500px;
         height: 500px;
-        width: 372px;
+        width: 355px;
+        max-width: 355px;
+        min-width: 260px;
         scrollbar-width: thin;
     }
 
