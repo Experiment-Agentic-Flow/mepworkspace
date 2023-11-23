@@ -113,7 +113,7 @@ describe('ProjectsFeatureStateService', () => {
   });
 
   [false, true, undefined].forEach((flagValue) => {
-    it('should set ', () => {
+    it('should set featureDuplicateEstimate$ flag', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDuplicateEstimate$ = of(flagValue);
       const subject = TestBed.inject(ProjectsFeatureStateService);
