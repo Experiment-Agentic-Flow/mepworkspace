@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -101,7 +100,7 @@ import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -125,32 +124,28 @@ import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
-  let component: MainGraphicalTakeoffComponent;
-  let fixture: ComponentFixture<MainGraphicalTakeoffComponent>;
-  let annotationSerializer: AnnotationSerializer;
-  let annotationObjectInfo: AnnotationObjectInfo;
-  let stateService: StateService;
-  let canvasStateService: CanvasStateService;
-  let annotationsFacade: AnnotationsFacade;
-  let canvasCommandBuilder: CanvasCommandBuilder;
-  let exportService: ExportService;
-  let drawingsFacade: DrawingsFacade;
-  let scalesService: ScalesService;
-  let toolsProvider: ToolsProvider;
   let activeCanvasService: ActiveCanvasService;
-  let canvasCallbackHandler: CanvasCallbackHandler;
-  let canvasManager: CanvasManager;
-  let estimatesFacade: EstimatesFacade;
-  let toastService: MepToastService;
-  let stylesFacade: StylesFacade;
-  let linkedViewService: LinkedViewService;
   let annotationFiltersService: AnnotationFiltersService;
-  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
-  let multiWindowService: MultiWindowService;
-  let annotationsService: AnnotationsService;
-  let savedOverlaysService: SavedOverlaysService;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationSerializer: AnnotationSerializer;
+  let annotationsFacade: AnnotationsFacade;
   let autoRenameFacade: AutoRenameFacade;
+  let canvasCallbackHandler: CanvasCallbackHandler;
+  let canvasCommandBuilder: CanvasCommandBuilder;
+  let canvasManager: CanvasManager;
+  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
+  let drawingsFacade: DrawingsFacade;
+  let estimatesFacade: EstimatesFacade;
+  let exportService: ExportService;
+  let linkedViewService: LinkedViewService;
+  let multiWindowService: MultiWindowService;
+  let savedOverlaysService: SavedOverlaysService;
+  let scalesService: ScalesService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let stateService: StateService;
+  let stylesFacade: StylesFacade;
+  let toastService: MepToastService;
+  let toolsProvider: ToolsProvider;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -256,11 +251,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       getDrawingOverlays() {},
     });
 
-    canvasStateService = <any>{
-      selectNextDrawing() {},
-      selectPreviousDrawing() {},
-    };
-
     scalesService = <any>{
       scales$: of([]),
       selectedScale$: of({
@@ -311,15 +301,17 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(canvasManager);
     activeCanvasService.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
 
-    annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade = MockService(AnnotationsFacade, {
+      activeCanvasCommand$: EMPTY,
+      annotationGroups$: of([]),
+      currentAnnotation$: EMPTY,
+      isAnnotationScaleUpdated$: EMPTY,
+      selectedAnnotationGroup$: EMPTY,
+      selectedAnnotationGroups$: of([]),
+      selectedAnnotationsAdderElevation$: EMPTY,
+      selectedCircleAnnotations$: of([]),
+    });
     spyOnAllFunctions(annotationsFacade);
-    annotationsFacade.selectedCircleAnnotations$ = of([]);
-    annotationsFacade.selectedAnnotationsAdderElevation$ = EMPTY;
-    annotationsFacade.annotationGroups$ = of([]);
-    annotationsFacade.currentAnnotation$ = EMPTY;
-    annotationsFacade.activeCanvasCommand$ = EMPTY;
-    annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
-    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of([
@@ -355,8 +347,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
-
-    annotationsService = MockService(AnnotationsService);
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
@@ -407,35 +397,36 @@ describe('MainGraphicalTakeoffComponent', () => {
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule, RouterTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
-        { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
-        { provide: ExportService, useValue: exportService },
-        { provide: Store, useFactory: () => ({ select: () => EMPTY, dispatch: () => {}, pipe: () => {} }) },
-        { provide: StateService, useFactory: () => stateService },
-        { provide: CanvasCallbackHandler, useFactory: () => canvasCallbackHandler },
-        { provide: CanvasStateService, useFactory: () => canvasStateService },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        { provide: ScalesService, useFactory: () => scalesService },
-        { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
-        { provide: CanvasManager, useValue: canvasManager },
-        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: MepToastService, useFactory: () => toastService },
-        { provide: StylesFacade, useFactory: () => stylesFacade },
-        { provide: LinkedViewService, useFactory: () => linkedViewService },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
-        { provide: DrawingCanvasSnackbarService, useFactory: () => drawingCanvasSnackbarService },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationSerializer, useValue: annotationSerializer },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AutoRenameFacade, useValue: autoRenameFacade },
+        { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
+        { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: ExportService, useValue: exportService },
+        { provide: LinkedViewService, useValue: linkedViewService },
+        { provide: MepToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
-        { provide: AnnotationsService, useFactory: () => annotationsService },
-        { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
-        { provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade },
-        { provide: AutoRenameFacade, useFactory: () => autoRenameFacade },
+        { provide: SavedOverlaysService, useValue: savedOverlaysService },
+        { provide: ScalesService, useValue: scalesService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
+        { provide: StylesFacade, useValue: stylesFacade },
       ],
     }).compileComponents();
 
     toolsProvider = TestBed.inject(ToolsProvider);
   });
+
+  let component: MainGraphicalTakeoffComponent;
+  let fixture: ComponentFixture<MainGraphicalTakeoffComponent>;
 
   beforeEach(() => {
     fixture = undefined;
@@ -705,6 +696,42 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(disabled).toBe(true);
         done();
       });
+    });
+  });
+
+  describe('multipleAnnotationGroupsSelectedConfig$', () => {
+    it('should only emit snackbar config if there are 2 or more annotation groups selected', async () => {
+      const selectedAnnotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      annotationsFacade.selectedAnnotationGroups$ = selectedAnnotationGroups$;
+
+      createComponent();
+
+      // nothing selected, should NOT show snackbar
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // single group selected, should NOT show snackbar
+      selectedAnnotationGroups$.next([{}] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // 2 groups selected, should show snackbar with "2"
+      selectedAnnotationGroups$.next([{}, {}] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result.content).toEqual('2 en.sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+      }
+
+      // 3 groups selected, should show snackbar with "3"
+      selectedAnnotationGroups$.next([{}, {}, {}] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result.content).toEqual('3 en.sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+      }
     });
   });
 

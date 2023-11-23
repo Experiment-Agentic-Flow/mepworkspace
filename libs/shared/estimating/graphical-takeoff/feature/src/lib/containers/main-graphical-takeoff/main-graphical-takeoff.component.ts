@@ -54,7 +54,7 @@ import {
   CanvasManager,
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
-  SharedGraphicalTakeoffFacade
+  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -267,10 +267,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
 
+  private readonly selectedAnnotationGroupsCount$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
+    map((selectedAnnotationGroups) => selectedAnnotationGroups.length),
+    distinctUntilChanged()
+  );
+
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
-    this.annotationsFacade.selectedAnnotationGroups$.pipe(
-      map((selectedAnnotationGroups) => {
-        const count = selectedAnnotationGroups.length;
+    this.selectedAnnotationGroupsCount$.pipe(
+      map((count) => {
         if (count < 2) {
           return undefined;
         }
@@ -284,7 +288,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         };
       })
     );
-    
+
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
   component: { objects: any; options: { runEnded: boolean; isNew: boolean } };
@@ -304,6 +308,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationFiltersService: AnnotationFiltersService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSerializer: AnnotationSerializer,
+    private autoRenameFacade: AutoRenameFacade,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasCommandBuilder: CanvasCommandBuilder,
     private canvasManager: CanvasManager,
@@ -317,12 +322,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stylesFacade: StylesFacade,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
-    private autoRenameFacade: AutoRenameFacade,
     private toolsProvider: ToolsProvider,
+    private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService
+    public stateService: StateService,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
     this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
