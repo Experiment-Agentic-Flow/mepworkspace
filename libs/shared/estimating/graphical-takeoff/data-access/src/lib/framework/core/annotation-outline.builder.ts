@@ -4,10 +4,6 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export default class AnnotationOutlineBuilder {
-  /**
-   * @param {{x:number,y:number,width:number}[]} objects
-   * @param {fabric.Canvas} canvas
-   */
   build(objects: [{ x: number; y: number; width: number }], canvas: fabric.Canvas): fabric.AnnotationOutline {
     if (!Array.isArray(objects) || objects.length < 2 || !canvas) {
       return null;
@@ -44,10 +40,7 @@ export default class AnnotationOutlineBuilder {
     return outline;
   }
 
-  /**
-   * @param {{x:number,y:number,width:number}[]} objects
-   */
-  buildOutlinePoints(objects: Array<{ x: number; y: number; width: number }>) {
+  buildOutlinePoints(objects: { x: number; y: number; width: number }[]) {
     const pointsRight = [];
     const pointsLeft = [];
     const parseInputPoints = (previousPoint, centerPoint, nextPoint?, flip?) => {
@@ -78,10 +71,9 @@ export default class AnnotationOutlineBuilder {
   }
 
   /**
-   * @param {{x:number, y:number}} a previous point
-   * @param {{x:number, y:number}} b center point
-   * @param {{x:number, y:number}} c next point
-   * @param {number} distanceFromB
+   * @param a previous point
+   * @param b center point
+   * @param c next point
    * @returns 2 points on the bisector of angle ABC, on opposite sides of BC, at equal given
    * distance from B
    */
@@ -112,9 +104,9 @@ export default class AnnotationOutlineBuilder {
   }
 
   /**
-   * @param {{x:number, y:number}} a
-   * @param {{x:number, y:number}} b center point
-   * @param {number} distanceFromB the resulted points' distance from b
+   * @param a
+   * @param b center point
+   * @param distanceFromB the resulted points' distance from b
    * @returns 2 points on the corners of B, on the side opposite of A
    */
   findOppositeCornerPoints(
@@ -143,8 +135,8 @@ export default class AnnotationOutlineBuilder {
   }
 
   /**
-   * @param {{x:number, y:number}} a vector
-   * @param {{x:number, y:number}} b vector
+   * @param a vector
+   * @param b vector
    */
   getAngleBetween(a: { x: number; y: number }, b: { x: number; y: number }) {
     const angle = Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y);
@@ -153,8 +145,7 @@ export default class AnnotationOutlineBuilder {
   }
 
   /**
-   * @param {{x:number, y:number}} v vector to rotate
-   * @param {number} angleInRad
+   * @param v vector to rotate
    */
   rotate(v: { x: number; y: number }, angleInRad: number) {
     const sin = Math.sin(angleInRad);
@@ -166,7 +157,7 @@ export default class AnnotationOutlineBuilder {
   }
 
   /**
-   * @param {{x:number, y:number}} v vector to scale
+   * @param v vector to scale
    */
   moveToCornerOfSquareInPlace(v: { x: number; y: number }) {
     const absX = Math.abs(v.x);
