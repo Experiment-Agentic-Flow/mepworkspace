@@ -1,0 +1,16 @@
+{
+  "itemDescriptionMustBeUnique": "Baugruppenname muss eindeutig sein. Bitte geben Sie eine andere Artikel Bezeichnung",
+  "itemDescriptionMustBeUniqueShort": "Baugruppenname muss eindeutig sein",
+  "itemDescriptionRequired": "Die Baugruppenname ist erforderlich",
+  "grid": {
+    "source": "Quelle",
+    "itemDescription": "Baugruppenname",
+    "creationDate": "Datum der Erstellung",
+    "modificationDate": "Datum der Änderung",
+    "noData": "Keine Daten",
+    "noDataText": "Keine Artikel zum Anzeigen vorhanden."
+  },
+  "estimateAssembly": {
+    "takeoff": "Hinzufügen"
+  }
+}

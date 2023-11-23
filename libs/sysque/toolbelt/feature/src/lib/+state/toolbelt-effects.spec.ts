@@ -8,66 +8,136 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Observable, of } from 'rxjs';
 import { ToolbeltEffects } from './toolbelt-effects';
-import { DataInitializerService } from '../../../../utils/src/lib/data-initializer.service';
-import { BackendService } from '../../../../utils/src/lib/backend.service';
+import { DataInitializerService } from '../../../../utils/src/lib/sysque-backend/data-initializer.service';
+import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend.service';
+import { CurateSearchService } from '../../../../utils/src/lib/sysque-backend/curate-search.service';
 import { initialState } from './tool-belt.reducer';
-import { InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, getCategoryListAction, getCategoryListActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess } from './toolbelt.actions';
+import {
+  getCategoryListAction,
+  getCategoryListActionSuccess,
+  InitializeSystemInfo,
+  InitializeSystemInfoSuccess,
+  InitializeHangerSpecifications,
+  InitializeHangerSpecificationsSuccess,
+  InitializeToolbeltAccordionGroups,
+  InitializeToolbeltAccordionGroupsSuccess,
+  getCurateSearchOptionsAction,
+  getCurateSearchOptionsActionSuccess,
+  searchForCurateSearchAction,
+  searchForCurateSearchActionSuccess,
+  sendClosePopupAction,
+  sendClosePopupActionSuccess,
+  sendPopupRoutingAction,
+  sendPopupRoutingActionSuccess,
+  getFittingsListAction,
+  getFittingsListActionSuccess,
+} from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
+import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
   let effects: ToolbeltEffects;
   const dataInitializerService = <DataInitializerService>{};
   const backendService = <BackendService>{};
-  dataInitializerService.InitializeToolbeltAccordionGroupsFromJson = jest.fn(() => of([ {
-    key: "test",
-    keyIcon: "test",
-    apps: [],
-    items: []
-} ] as ToolGroup[]));
+  const curateSearchService = <CurateSearchService>{};
+  const buildingDataApiService = <BuildingDataApiService>{};
 
-dataInitializerService.InitializeSystemInfo = jest.fn(() => of([{
-    name: "test",
-    type: "test",
-    id: "test",
-    inVisibility: "test",
-} ] ));
+  dataInitializerService.InitializeToolbeltAccordionGroupsFromJson = jest.fn(() =>
+    of([
+      {
+        key: 'test',
+        keyIcon: 'test',
+        apps: [],
+        items: [],
+      },
+    ] as ToolGroup[])
+  );
 
-dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() => of([{
-    specId:           "test",
-    id:               "test",
-    type:             "test",
-    unit:             "test",
-    path:             "test",
-    name:             "test",
-    systemName:       "test",
-    diameter:         "test",
-    depth:            "test",
-    width:            "test",
-    spacing:          "test",
-    distFromFittings: "test",
-    distFromCoupling: "test",
-    distFromBeam:     "test",
-    errHangRodLen:    "test",
-    errHangColor:     "test",
-    rodDia:           "test",
-    noOverride:       "test",
-}]));
+  dataInitializerService.InitializeSystemInfo = jest.fn(() =>
+    of([
+      {
+        name: 'test',
+        type: 'test',
+        id: 'test',
+        inVisibility: 'test',
+      },
+    ])
+  );
 
-dataInitializerService.InitializeCategoryList = jest.fn(() => of([{
-    tabName: "test",
-    tabType: "test",
-    isCustomContent: "test"
-}]));
+  dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() =>
+    of([
+      {
+        specId: 'test',
+        id: 'test',
+        type: 'test',
+        unit: 'test',
+        path: 'test',
+        name: 'test',
+        systemName: 'test',
+        diameter: 'test',
+        depth: 'test',
+        width: 'test',
+        spacing: 'test',
+        distFromFittings: 'test',
+        distFromCoupling: 'test',
+        distFromBeam: 'test',
+        errHangRodLen: 'test',
+        errHangColor: 'test',
+        rodDia: 'test',
+        noOverride: 'test',
+      },
+    ])
+  );
 
-backendService.sendPopupRouting = jest.fn(() => of("ok") );
-backendService.sendClosePopupAction = jest.fn(() => of("ok") );
+  dataInitializerService.InitializeCategoryList = jest.fn(() =>
+    of([
+      {
+        tabName: 'test',
+        tabType: 'test',
+        isCustomContent: 'test',
+      },
+    ])
+  );
 
+  dataInitializerService.InitializeFittingsList = jest.fn(() =>
+    of([
+      {
+        description: 'test',
+        id: 'test',
+        isDefault: false,
+        displayPosition: 'test',
+        image: 'test',
+        isEnabled: false,
+        connectors: 'test',
+        shape: 'test',
+        lengthTooltip: 'test',
+        manufacturer: 'test',
+        sizeRange: 'test',
+        serviceType: 'test',
+        serviceColor: 'test',
+        bendRadius: 'test',
+        leadLength:'test',
+        angle: 'test',
+      },
+    ])
+  );
 
+  backendService.sendPopupRouting = jest.fn(() => of('ok'));
+  backendService.sendClosePopupAction = jest.fn(() => of('ok'));
+
+  curateSearchService.getCurateSearchOption = jest.fn(() =>
+    of({
+      groups: [],
+      installTypes: [],
+      manufacturers: [],
+      productTypes: [],
+      subProductTypes: [],
+    })
+  );
+  curateSearchService.getFittingDataByQuery = jest.fn(async () => []);
 
   beforeEach(() => {
-
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
 
@@ -76,6 +146,8 @@ backendService.sendClosePopupAction = jest.fn(() => of("ok") );
         provideMockActions(() => actions$),
         { provide: DataInitializerService, use: dataInitializerService },
         { provide: BackendService, use: backendService },
+        { provide: CurateSearchService, use: curateSearchService },
+        { provide: BuildingDataApiService, use: buildingDataApiService },
 
         provideMockStore({ initialState }),
       ],
@@ -97,7 +169,7 @@ backendService.sendClosePopupAction = jest.fn(() => of("ok") );
     });
   });
 
-  it('should populate systemdef', () => {
+  it('should populate system info', () => {
     actions$ = of(InitializeSystemInfo);
     const spy = jest.spyOn(dataInitializerService, 'InitializeSystemInfo');
     effects.InitializeSystemInfo$.subscribe((res) => {
@@ -105,7 +177,6 @@ backendService.sendClosePopupAction = jest.fn(() => of("ok") );
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
-
 
   it('should populate Hanger Specifications', () => {
     actions$ = of(InitializeHangerSpecifications);
@@ -139,6 +210,39 @@ backendService.sendClosePopupAction = jest.fn(() => of("ok") );
     const spy = jest.spyOn(dataInitializerService, 'InitializeCategoryList');
     effects.CategoryListAction$.subscribe((res) => {
       expect(res).toEqual(getCategoryListActionSuccess({ categoryList: res.categoryList }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should populate fittings', () => {
+    actions$ = of(getFittingsListAction);
+    const spy = jest.spyOn(dataInitializerService, 'InitializeFittingsList');
+    effects.FittingsListAction$.subscribe((res) => {
+      expect(res).toEqual(getFittingsListActionSuccess({ fittingsList: res.fittingsList }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should get CurateSearchOption', () => {
+    actions$ = of(getCurateSearchOptionsAction);
+    const spy = jest.spyOn(curateSearchService, 'getCurateSearchOption');
+    effects.getCurateSearchOptionsAction$.subscribe((res) => {
+      expect(res).toEqual(getCurateSearchOptionsActionSuccess({ response: res.response }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should get CurateSearchOption', () => {
+    actions$ = of(searchForCurateSearchAction);
+    const spy = jest.spyOn(curateSearchService, 'getFittingDataByQuery');
+    effects.searchForCurateSearchAction$.subscribe((res) => {
+      expect(res).toEqual(
+        searchForCurateSearchActionSuccess({
+          response: res.response,
+          lastCurateSearchQuery: res.lastCurateSearchQuery,
+          resetIndex: res.resetIndex,
+        })
+      );
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

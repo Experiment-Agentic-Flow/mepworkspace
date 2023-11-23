@@ -22,7 +22,7 @@ describe('HcuiEstimatesEffects', () => {
   beforeEach(() => {
     const initialState = {
       estimates: {
-        estimateList: [<any>{ id: 'id112', status: 'Pending' }],
+        loadedEstimates: [<any>{ id: 'id112', status: 'Pending' }],
       },
     };
 
@@ -185,15 +185,51 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('duplicateEstimate$', () => {
-    it('should call estimate data service and return EMPTY if the duplicate is successfully', () => {
+    [
+      {
+        isNewProject: false,
+        projectInfo: { projectId: '11' },
+      },
+      { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' } },
+    ].forEach((data) => {
+      it('should call estimate data service and return EMPTY if the duplicate is successfully', () => {
+        const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+        const subject = TestBed.inject(HcuiEstimatesEffects);
+        const estimateId = '112';
+        const estimate: Estimate = <any>{
+          id: 'estimateId',
+          name: 'estimateName',
+        };
+        const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
+        actions$ = hot('a', {
+          a: HcuiEstimateActions.duplicateEstimate({
+            estimateIdToCopyFrom: estimateId,
+            estimate: estimate,
+            isNewProject: data.isNewProject,
+            projectInfo: data.projectInfo,
+          }),
+        });
+
+        expect(subject.duplicateEstimate$).toBeObservable(cold(''));
+        expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, data.isNewProject, data.projectInfo);
+      });
+    });
+
+    it('should call estimate data service with no projectInfo and return EMPTY if the duplicate is successfully', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimateId = '112';
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }) });
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateId, estimate: estimate, isNewProject: false }),
+      });
 
       expect(subject.duplicateEstimate$).toBeObservable(cold(''));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, false, undefined);
     });
 
     it('should call estimate data service and return duplicateEstimateFailed in case of an error', () => {
@@ -201,7 +237,12 @@ describe('HcuiEstimatesEffects', () => {
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const errorMessage = <any>{ message: 'Server error' };
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(throwError(errorMessage));
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: '112' }) });
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
+
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: '112', estimate: estimate, isNewProject: false }) });
 
       expect(subject.duplicateEstimate$).toBeObservable(
         hot('a', { a: HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: errorMessage }) })

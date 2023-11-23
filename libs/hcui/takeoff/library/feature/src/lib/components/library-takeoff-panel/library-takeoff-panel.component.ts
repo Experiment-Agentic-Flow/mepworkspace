@@ -12,7 +12,7 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
 export class LibraryTakeoffPanelComponent implements OnDestroy {
   @Input() isAutoFittingsEnabled = false;
 
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   currency$: Observable<string>;
 
   constructor(

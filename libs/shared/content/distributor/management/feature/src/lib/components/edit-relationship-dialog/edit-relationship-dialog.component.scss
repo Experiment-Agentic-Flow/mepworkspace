@@ -1,0 +1,37 @@
+#editRelationshipPopupContent {
+  .row {
+    margin: 8px 12px 7px 12px;
+  }
+  .col {
+    width: 350px;
+    padding: 1px 15px 7px 15px;
+  }
+}
+
+.erp-vendor-code {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+::ng-deep .edit-relationship-dialog {
+  & .dx-overlay-content {
+    padding: 0;
+  }
+  & .dx-popup-title.dx-toolbar {
+    padding: 10px 16px 0px 16px;
+    border-bottom: 0;
+  }
+  & .dx-popup-content {
+    padding: 0;
+  }
+  & .dx-popup-bottom.dx-toolbar {
+    padding: 16px;
+  }
+  & .dx-toolbar-label {
+    font-size: 16px !important;
+  }
+  & .dx-closebutton {
+    left: 0px !important;
+  }
+}

@@ -20,7 +20,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   selectedCustomItems: EstimateLineItem[] = [];
   isAlive = true;
   isSpinnerVisible = false;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   isSaveEditedAssembliesEnabled: boolean;
 
   @Output() closeAssemblyItemSearch = new EventEmitter();

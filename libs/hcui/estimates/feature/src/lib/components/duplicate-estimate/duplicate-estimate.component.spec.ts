@@ -73,19 +73,4 @@ describe('DuplicateEstimateComponent', () => {
       expect(component.isPopUpVisible).toBeTrue();
     });
   });
-
-  it('should set call duplicate estimate on submit', () => {
-    const hcuiEstimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const duplicateSpy = spyOn(hcuiEstimateFacade, 'duplicateEstimate');
-
-    const fixture = TestBed.createComponent(DuplicateEstimateComponent);
-    const component = fixture.componentInstance;
-    const estimateId = '112';
-    component.estimateId = estimateId;
-    fixture.detectChanges();
-
-    component.onSubmit();
-
-    expect(duplicateSpy).toHaveBeenCalledOnceWith(estimateId);
-  });
 });

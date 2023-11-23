@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
@@ -17,8 +17,14 @@ import {
   ApplyIdReducer,
   ApplyIdEffects
 } from '@hcworkspace/sysque/toolbelt/feature';
+
 import { DxTemplateModule } from 'devextreme-angular';
-import { AuthGuard } from './auth-guard';
+import {AuthGuard} from './auth-guard';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService } from '@hcworkspace/sysque/toolbelt/utils';
+
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -26,6 +32,7 @@ import { AuthGuard } from './auth-guard';
       BrowserModule, 
       RouterModule.forRoot(appRoutes), 
       DxTemplateModule,
+      HttpClientModule,
       StoreModule.forRoot( {},
         { runtimeChecks:{
           strictActionImmutability: false,
@@ -42,11 +49,17 @@ import { AuthGuard } from './auth-guard';
         ApplyPanelDataEffects, 
         ApplyIdEffects]),
       StoreDevtoolsModule.instrument({ maxAge: 25 }),
-      
       ],
 
   providers: [
-    AuthGuard
+    AuthGuard,
+    DataInitializerService,
+    BackendService,
+    PanelDataService,
+    HttpClient,
+    DotNetRequestMessageService,
+    BuildingDataApiService,
+    CurateSearchService
   ],
   bootstrap: [AppComponent],
 })

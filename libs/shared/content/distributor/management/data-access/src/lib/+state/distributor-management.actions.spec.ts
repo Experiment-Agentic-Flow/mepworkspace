@@ -28,4 +28,20 @@ describe('Distributor Management Actions', () => {
   it('should return delete distributor action', () => {
     expect(DistributorManagementActions.distributorDeleted.type).toEqual('[DistributorManagement] Distributor Deleted');
   });
+
+  it('should return update relationship action', () => {
+    expect(DistributorManagementActions.updateRelationship.type).toEqual('[Relationship Manager] Update Relationship');
+  });
+
+  it('should return update relationship success action', () => {
+    expect(DistributorManagementActions.updateRelationshipSuccess.type).toEqual('[Relationship Manager] Update Relationship Success');
+  });
+
+  it('should return update relationship failure action', () => {
+    expect(DistributorManagementActions.updateRelationshipFailure.type).toEqual('[Relationship Manager] Update Relationship Failure');
+  });
+
+  it('should return selected relationshipId action', () => {
+    expect(DistributorManagementActions.selectedRelationshipId.type).toEqual('[Relationship Manager] Selected RelationshipId');
+  });
 });

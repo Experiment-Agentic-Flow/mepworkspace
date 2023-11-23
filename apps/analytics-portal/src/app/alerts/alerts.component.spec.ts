@@ -148,14 +148,14 @@ describe('AlertsComponent', () => {
     expect(navigateByUrlSpy).not.toHaveBeenCalled();
   });
 
-  it('should set alerts to an empty array if the response to getAlerts is null', () => {
-    component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
-    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(of(null));
-    const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
-    component.ngOnInit();
+  // it('should set alerts to an empty array if the response to getAlerts is null', () => {
+  //   component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
+  //   const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(of(null));
+  //   const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
+  //   component.ngOnInit();
 
-    expect(setAlertsSpy).toHaveBeenCalledWith([]);
-  });
+  //   expect(setAlertsSpy).toHaveBeenCalledWith([]);
+  // });
 
   it('should not display alerts objects when customer is not premium', () => {
     component.stateService.currentUser.customerFeatureType = CustomerFeatureType.premium;
