@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -38,8 +38,8 @@ export interface DataHandlerOptions {
 @Injectable({
   providedIn: 'root',
 })
-export class CanvasCallbackHandler {
-  readonly unsubscribe = new Subject();
+export class CanvasCallbackHandler implements OnDestroy {
+  readonly unsubscribe = new Subject<void>();
   private subJobId: string;
   private selectedEstimateId: string;
   private annotationGroups: AnnotationGroup[];
@@ -63,6 +63,10 @@ export class CanvasCallbackHandler {
           ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.subJobId)
           : annotationGroups;
       });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 
   handleNotifyCallback(event: CanvasCallback, notifyHandlerOptions: NotifyHandlerOptions) {
