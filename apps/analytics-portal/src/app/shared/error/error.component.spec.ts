@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { DataSharingConfig } from '@hcworkspace/analytics-portal/data-sharing';
+import { DataSharingConfig, MockProfilesService, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
 import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
@@ -10,8 +10,6 @@ import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/moc
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { ErrorComponent } from './error.component';
-import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
-import { MockProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service';
 
 describe('ErrorComponent', () => {
   let component: ErrorComponent;

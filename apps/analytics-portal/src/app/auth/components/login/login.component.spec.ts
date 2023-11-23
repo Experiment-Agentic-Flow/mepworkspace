@@ -12,8 +12,7 @@ import { MockIdentityService } from '../../../../../src/testing/mocks/mock-ident
 import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
 
 import { LoginComponent } from './login.component';
-import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
-import { MockProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service';
+import { ProfilesService, MockProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;

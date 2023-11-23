@@ -4,8 +4,7 @@ import { AuthExchangeResponseModel } from '../../app/models/responses/auth-excha
 import { UserViewModel } from '../../../src/app/models/user-view-model';
 import { MockFactory } from '../mock-factory';
 import { AccountViewModel } from '../../app/models/responses/account-view-model';
-import { GetUserRelationsResponseModel } from 'libs/analytics-portal/data-sharing/src/lib/models/get-user-relations-response-model';
-
+import { GetUserRelationsResponseModel } from '@hcworkspace/analytics-portal/data-sharing';
 
 @Injectable({
   providedIn: 'root'

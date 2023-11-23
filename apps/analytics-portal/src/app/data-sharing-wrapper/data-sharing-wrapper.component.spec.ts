@@ -9,9 +9,7 @@ import { MockComponent } from 'ng-mocks';
 
 import { DataSharingWrapperComponent } from './data-sharing-wrapper.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DataSharingComponent } from 'libs/analytics-portal/data-sharing/src/lib/components/data-sharing/data-sharing.component';
-import { ProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/services/profiles.service';
-import { MockProfilesService } from 'libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service';
+import { DataSharingComponent, MockProfilesService, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 
 describe('DataSharingWrapperComponent', () => {
   let component: DataSharingWrapperComponent;
