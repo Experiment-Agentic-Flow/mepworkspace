@@ -15,7 +15,7 @@ describe('AssemblyDetailsComponent', () => {
   beforeEach(waitForAsync(() => {
     const formBuilder: FormBuilder = new FormBuilder();
 
-    const translocoServiceStub: TranslocoService = {
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -28,7 +28,7 @@ describe('AssemblyDetailsComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    } as TranslocoService;
+    };
 
     TestBed.configureTestingModule({
       providers: [

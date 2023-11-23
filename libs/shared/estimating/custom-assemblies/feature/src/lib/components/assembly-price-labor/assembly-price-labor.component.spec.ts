@@ -12,7 +12,7 @@ describe('AssemblyPriceLaborComponent', () => {
 
   beforeEach(async () => {
 
-    const translocoServiceStub: TranslocoService = {
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -25,7 +25,7 @@ describe('AssemblyPriceLaborComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    } as TranslocoService;
+    };
 
     await TestBed.configureTestingModule({
       imports: [AssemblyPriceLaborComponent, TranslocoTestingModule],

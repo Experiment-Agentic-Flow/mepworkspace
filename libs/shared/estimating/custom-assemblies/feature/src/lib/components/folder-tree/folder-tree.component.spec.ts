@@ -49,7 +49,7 @@ describe('FolderTreeComponent', () => {
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
 
-    const translocoServiceStub: TranslocoService = {
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key: string, params: any, scope: ProviderScope) {
         return of(key);
       },
@@ -63,7 +63,7 @@ describe('FolderTreeComponent', () => {
       },
 
       langChanges$: of(),
-    } as TranslocoService;
+    };
 
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),

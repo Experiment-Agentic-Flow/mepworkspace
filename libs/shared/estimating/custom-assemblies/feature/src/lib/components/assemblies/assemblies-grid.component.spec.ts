@@ -62,7 +62,7 @@ describe('AssembliesGridComponent', () => {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
 
-    const translocoServiceStub: TranslocoService = {
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -75,7 +75,7 @@ describe('AssembliesGridComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    } as TranslocoService;
+    };
 
     await TestBed.configureTestingModule({
       imports: [
