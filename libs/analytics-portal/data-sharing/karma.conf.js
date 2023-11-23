@@ -4,7 +4,7 @@
 const getBaseKarmaConfig = require('../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('shared/data-sharing/util');
+  const baseConfig = getBaseKarmaConfig('analytics-portal/data-sharing');
   config.set({
     ...baseConfig,
     coverageReporter: {
