@@ -9,15 +9,20 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authentic
 import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import {
   DxButtonModule,
   DxCheckBoxModule,
@@ -35,21 +40,20 @@ import {
   DxTooltipModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { AddDrawingsWithoutConnectComponent } from './components/add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
+import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
-import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
-import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SetProjectComponent } from './components/set-project/set-project.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -86,6 +90,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepInfographicModule,
+    SharedPlatformProjectsFeatureModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,
@@ -104,6 +109,9 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    AddDrawingsWithoutConnectComponent,
+    DrawingFileUploaderComponent,
+    SetProjectComponent,
     ConnectDrawingsDropdownFoldersComponent,
     DrawingFolderOptionsComponent,
   ],
@@ -115,6 +123,9 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    AddDrawingsWithoutConnectComponent,
+    DrawingFileUploaderComponent,
+    SetProjectComponent,
     ConnectDrawingsDropdownFoldersComponent,
   ],
   providers: [

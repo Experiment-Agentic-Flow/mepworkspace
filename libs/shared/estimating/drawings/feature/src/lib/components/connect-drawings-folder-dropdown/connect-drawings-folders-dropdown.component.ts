@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ConnectFileOrFolderItem, DrawingsSelection } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxDropDownBoxComponent } from 'devextreme-angular';

@@ -1,0 +1,23 @@
+<div
+  id="dropzone-external"
+  class="drawing-upload-flex-box drawing-upload-area"
+  [ngClass]="isDropZoneActive ? ['dx-theme-accent-as-border-color', 'dropzone-active'] : ['dx-theme-border-color']"
+>
+  <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
+  <div id="dropzone-text" class="drawing-upload-flex-box">
+    <ng-content></ng-content>
+  </div>
+</div>
+<dx-file-uploader
+  #fileUploader
+  dialogTrigger="#dropzone-external"
+  dropZone="#dropzone-external"
+  multiple="true"
+  [allowedFileExtensions]="['.pdf', '.png', '.tif', '.tiff', '.jpeg', '.jpg']"
+  [visible]="false"
+  [uploadChunk]="uploadDrawings"
+  chunkSize="524288000"
+  maxFileSize="524288000"
+  (onDropZoneEnter)="onDropZoneEnter($event)"
+  (onDropZoneLeave)="onDropZoneLeave($event)"
+></dx-file-uploader>
