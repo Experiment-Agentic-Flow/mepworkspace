@@ -29,44 +29,43 @@ export class ContractorService {
     return this.httpClient.post<BatchResponse<ContactResponseItem>>(url, body);
   }
 
-
   mapToContractor(contractorDetails: ContactResponseItem[], distributorsBranches: DistributorResponse[], relationships: Relationship[]) {
+    const contractors: Contractor[] = [];
 
-    var contractors: Contractor[] = [];
-    for (var i = 0; i < distributorsBranches.length; i++) {
+    distributorsBranches.forEach(distributorBranch => {
+      const distributorId = distributorBranch.id;
+      const distributorRelationships = relationships.filter(x => x.relationship.distributor.id === distributorId);
 
-      var contractor = new Contractor();
-      var contractorDetail: ContactResponseItem = undefined;
-      var relationship = relationships.find(x => x.relationship.distributor.id === distributorsBranches[i].id);
+      distributorRelationships.forEach(relationship => {
+        const contractorDetail = contractorDetails.find(x => x.item.contractor.id === relationship.relationship.contractor.id);
 
-      if (relationship !== undefined) {
-        contractorDetail = contractorDetails.find(x => x.item.contractor.id === relationship.relationship.contractor.id);
-      }
+        if (contractorDetail !== undefined) {
+          const contractor = new Contractor();
 
-      if (contractorDetail !== undefined) {
-        contractor.users = [];
-        contractor.branch = distributorsBranches[i].branchName;
-        contractor.address = distributorsBranches[i].address.address1;
-        contractor.status = relationship.relationship.status;
-        contractor.statusDate = relationship.relationship.statusUtc;
-        contractor.companyAddress = contractorDetail.item.contractor.address.address1;
-        contractor.contractorEmail = contractorDetail.item.email;
-        contractor.priceColumn = relationship.priceColumn;
-        contractor.accountNumber = relationship.accountNumber;
-        contractor.supplierCompanyName = distributorsBranches[i].branchName;
-        contractor.user = contractorDetail.item.name;
-        contractor.phone = distributorsBranches[i].phone;
-        contractor.contractorName = contractorDetail.item.contractor.name;
-        contractor.companyName = contractorDetail.item.contractor.name;
-        contractor.contactPerson = contractorDetail.item.name;
-        contractor.contractorPhone = contractorDetail.item.contractor.phone;
-        contractor.relationshipId = relationship?.relationship?.id;
-        contractor.pricingEnabled = relationship?.pricingEnabled;
-        contractor.orderingEnabled = relationship?.orderingEnabled;
+          contractor.users = [];
+          contractor.branch = distributorBranch.branchName;
+          contractor.address = distributorBranch.address.address1;
+          contractor.status = relationship.relationship.status;
+          contractor.statusDate = relationship.relationship.statusUtc;
+          contractor.companyAddress = contractorDetail.item.contractor.address.address1;
+          contractor.contractorEmail = contractorDetail.item.email;
+          contractor.priceColumn = relationship.priceColumn;
+          contractor.accountNumber = relationship.accountNumber;
+          contractor.supplierCompanyName = distributorBranch.branchName;
+          contractor.user = contractorDetail.item.name;
+          contractor.phone = distributorBranch.phone;
+          contractor.contractorName = contractorDetail.item.contractor.name;
+          contractor.companyName = contractorDetail.item.contractor.name;
+          contractor.contactPerson = contractorDetail.item.name;
+          contractor.contractorPhone = contractorDetail.item.contractor.phone;
+          contractor.relationshipId = relationship.relationship.id;
+          contractor.pricingEnabled = relationship.pricingEnabled;
+          contractor.orderingEnabled = relationship.orderingEnabled;
 
-        contractors.push(contractor);
-      }
-    }
+          contractors.push(contractor);
+        }
+      });
+    });
 
     return contractors;
   }
