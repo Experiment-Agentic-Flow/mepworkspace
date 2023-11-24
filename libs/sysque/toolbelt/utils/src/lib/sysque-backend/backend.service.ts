@@ -9,7 +9,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 export class BackendService {
   popupRoutingValue = '';
 
-  constructor(private messageHandler: DotNetRequestMessageService) {}
+  constructor(private messageHandler: DotNetRequestMessageService) { }
   sendPopupRouting(route: string, width: number, height: number) {
     const values = Array.from(dialogMap.values());
     const keys = Array.from(dialogMap.keys());
@@ -49,36 +49,35 @@ export class BackendService {
 
   getSubProductTypes() {
     const result = this.messageHandler.sendRequest('GetSubProductTypes');
-    return of(result)
-    }
+    return of(result);
+  }
 
-    getMaterialTypes() {
-      const result = this.messageHandler.sendRequest('GetMaterialTypes');
-      return of(result)
-      }  
+  getMaterialTypes() {
+    const result = this.messageHandler.sendRequest('GetMaterialTypes');
+    return of(result);
+  }
 
-      selectionExists(): Observable<boolean> {
-        const result = this.messageHandler.sendRequest('SelectionExists');
-        return of(result as boolean);
-      }
-    
-      //#region Apply ID
-    
-      changeDialogDimensions(width: number, height: number) {
-        this.messageHandler.sendRequest('ChangeDialogDimensions', [width, height]);
-        return of("OK");
-      }
-    
-      validateSelection(): Observable<any> {
-        const result = this.messageHandler.sendRequest('ValidateSelection');
-        return of(result as any);
-      }
-    
-      applyButtonClick(id: string): Observable<any>{
-        const result = this.messageHandler.sendRequest('OnApplyButtonClick', [id]);
-        return of("OK");
-      }
+  selectionExists(): Observable<boolean> {
+    const result = this.messageHandler.sendRequest('SelectionExists');
+    return of(result as boolean);
+  }
 
-      //#endregion Apply ID
+  //#region Apply ID
+
+  changeDialogDimensions(width: number, height: number) {
+    this.messageHandler.sendRequest('ChangeDialogDimensions', [width, height]);
+    return of("OK");
+  }
+
+  validateSelection(): Observable<any> {
+    const result = this.messageHandler.sendRequest('ValidateSelection');
+    return of(result as any);
+  }
+
+  applyButtonClick(id: string): Observable<any> {
+    const result = this.messageHandler.sendRequest('OnApplyButtonClick', [id]);
+    return of(result as any);
+  }
+
 
 }

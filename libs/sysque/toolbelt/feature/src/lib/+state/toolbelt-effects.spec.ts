@@ -31,9 +31,13 @@ import {
   sendPopupRoutingActionSuccess,
   getFittingsListAction,
   getFittingsListActionSuccess,
+  GetFolderPath,
+  GetFolderPathSuccess,
+  UpdateSystemInfo,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
+import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -99,6 +103,35 @@ describe('ToolbeltEffects', () => {
       },
     ])
   );
+  dataInitializerService.UpdateSystemInfo = jest.fn(() => of([{
+    name: "test",
+    type: "test",
+    id: "test",
+    inVisibility: "test",
+  }]));
+
+  dataInitializerService.GetFolderPath = jest.fn(() => of(["test", ConfigurationLocationReturnCodes.Success]));
+
+  dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() => of([{
+    specId: "test",
+    id: "test",
+    type: "test",
+    unit: "test",
+    path: "test",
+    name: "test",
+    systemName: "test",
+    diameter: "test",
+    depth: "test",
+    width: "test",
+    spacing: "test",
+    distFromFittings: "test",
+    distFromCoupling: "test",
+    distFromBeam: "test",
+    errHangRodLen: "test",
+    errHangColor: "test",
+    rodDia: "test",
+    noOverride: "test",
+  }]));
 
   dataInitializerService.InitializeFittingsList = jest.fn(() =>
     of([
@@ -117,7 +150,7 @@ describe('ToolbeltEffects', () => {
         serviceType: 'test',
         serviceColor: 'test',
         bendRadius: 'test',
-        leadLength:'test',
+        leadLength: 'test',
         angle: 'test',
       },
     ])
@@ -174,6 +207,24 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'InitializeSystemInfo');
     effects.InitializeSystemInfo$.subscribe((res) => {
       expect(res).toEqual(InitializeSystemInfoSuccess({ systemInfo: res.systemInfo }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should update the systems', () => {
+    actions$ = of(UpdateSystemInfo);
+    const spy = jest.spyOn(dataInitializerService, 'UpdateSystemInfo');
+    effects.UpdateSystemInfo$.subscribe((result) => {
+      expect(result).toEqual(InitializeSystemInfoSuccess({ systemInfo: result.systemInfo }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should get the folder path', () => {
+    actions$ = of(GetFolderPath);
+    const spy = jest.spyOn(dataInitializerService, 'GetFolderPath');
+    effects.GetFolderPath$.subscribe((result) => {
+      expect(result).toEqual(GetFolderPathSuccess({ folderPath: result.folderPath, statusCode: result.statusCode }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
