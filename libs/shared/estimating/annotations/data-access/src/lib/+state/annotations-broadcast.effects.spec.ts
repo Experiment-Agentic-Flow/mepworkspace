@@ -13,15 +13,19 @@ import { hot } from 'jasmine-marbles';
 import { Action } from '@ngrx/store';
 
 describe('AnnotationsBroadcastEffects', () => {
-  let actions$: Observable<Action> = <any>{};
+  let actions$: Observable<Action>;
   let effects: AnnotationsBroadcastEffects;
-  const mepToastServiceStub = MockService(MepToastService);
-  const broadcastServiceStub = MockService(BroadcastService, {
-    publish() {},
-    onMessage$: new BehaviorSubject<Action>(null),
-  });
+  let mepToastServiceStub: MepToastService;
+  let broadcastServiceStub: BroadcastService;
 
   beforeEach(() => {
+    broadcastServiceStub = MockService(BroadcastService, {
+      onMessage$: new BehaviorSubject<Action>(null),
+    });
+    spyOnAllFunctions(broadcastServiceStub);
+
+    mepToastServiceStub = MockService(MepToastService);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -67,18 +71,17 @@ describe('AnnotationsBroadcastEffects', () => {
   describe('Broadcast actions', () => {
     [AnnotationActions.deleteTakeoffSuccess, AnnotationActions.deleteTakeoffFailure].forEach((testCase) => {
       it('should publish delete takeoff failure action via broadcastService on deleteTakeoffFailure action', () => {
-        const serviceSpy = spyOn(broadcastServiceStub, 'publish');
         actions$ = hot('a', {
           a: testCase,
         });
-  
+
         expect(effects.broadcastActions$).toBeObservable(
           hot('a', {
             a: testCase,
           })
         );
-        expect(serviceSpy).toHaveBeenCalledWith(testCase);
-      });  
+        expect(broadcastServiceStub.publish).toHaveBeenCalledWith(testCase);
+      });
     });
   });
 
