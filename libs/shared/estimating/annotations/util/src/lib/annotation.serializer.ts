@@ -129,6 +129,9 @@ export class AnnotationSerializer {
         delete annotation[key];
       });
 
+      if (!group.user) {
+        group.user = { name: annotation.userName, id: annotation.userId };
+      }
       // trim falsy
       Object.keys(annotation).forEach((key) => {
         if (!annotation[key] && annotation[key] !== 0) {
@@ -185,6 +188,9 @@ export class AnnotationSerializer {
     existingGroup?: AnnotationGroup
   ): AnnotationGroup<TAnnotation> {
     const partialGroup = this.groupObjects(objects);
+    partialGroup.totalIsoLength = partialGroup?.annotations[1]?.isIsometric
+      ? this.tryParseRawShape(objects[1].rawShape)?.totalIsoLength
+      : null;
     let annotationGroup: AnnotationGroup<TAnnotation>;
 
     if (existingGroup) {
@@ -202,9 +208,6 @@ export class AnnotationSerializer {
         estimateLineItemId: (objects[0] as TakeoffAnnotation).takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId,
-        totalIsoLength: partialGroup?.annotations[1]?.isIsometric
-          ? this.tryParseRawShape(objects[1].rawShape)?.totalIsoLength
-          : null,
       } as AnnotationGroup<TAnnotation>;
     }
     return annotationGroup;

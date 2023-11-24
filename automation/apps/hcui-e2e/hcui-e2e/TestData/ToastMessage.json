@@ -10,5 +10,13 @@
   //Green Toast Message after sending quote request
   {
     "Message": "Quote request sent"
+  },
+  //Green Toast Message after creating a Favorite list
+  {
+    "Message": "New list was successfully created"
+  },
+  //Green Toast Message after deleting a Favorite list
+  {
+    "Message": "The list was successfully deleted"
   }
 ]

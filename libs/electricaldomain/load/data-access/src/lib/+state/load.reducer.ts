@@ -39,7 +39,12 @@ const reducer = createReducer(
   })),
   on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(LoadActions.updateLoadOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.updateLoadOptions, (state) => {  
+    return ({      
+      ...state, loaded: false, error: null
+    });
+  }),
+
   on(LoadActions.updateLoadOptionsSuccess, (state, { load }) => ({
     ...state,
     loaded: true,
@@ -64,6 +69,40 @@ const reducer = createReducer(
       currentState:
       {
         ...state.loadEntity?.currentState, loadType: loadType
+      }
+    }
+  })),
+
+  on(LoadActions.setLoading, (state, { loading }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, loading: loading
+      }
+    }
+  })),
+  on(LoadActions.setLoadName, (state, { loadName }) =>
+  ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        name: loadName,
+      }
+    }
+  })),
+  on(LoadActions.setLoadPhase, (state, { phase }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, phase: phase
       }
     }
   })),

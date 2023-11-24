@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffItemQuantitiesFacade,
@@ -11,10 +11,11 @@ import { DxNumberBoxModule } from 'devextreme-angular';
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ColumnNames } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { AddTakeoffItemQuantitiesComponent } from './add-takeoff-item-quantities.component';
 import { Guid } from 'guid-typescript';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
+import { By } from '@angular/platform-browser';
 
 describe('AddTakeoffItemQuantitiesComponent', () => {
   let component: AddTakeoffItemQuantitiesComponent;
@@ -31,13 +32,10 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
       takeoffItemQuantitiesDetails$: of(undefined),
-      updateQuantityTakeoffCount$: of(undefined),
-      updateQuantityTakeoffWidth$: of(undefined),
-      updateQuantityTakeoffHeight$: of(undefined),
-      updateQuantityTakeoffPerimeter$: of(undefined),
-      updateQuantityTakeoffElementSurfaceArea$: of(undefined),
+      updateTakeoffQuantity$: of(undefined),
       quantitiesResolved$: EMPTY,
       getInActiveQuantityName$: EMPTY,
+      activeQuantityChanged$: of(undefined)
     });
     spyOnAllFunctions(quantityTakeoffItemQuantitiesFacade);
 
@@ -51,7 +49,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     stateService = MockService(StateService, {
       currentAnnotation$: EMPTY,
     });
-    
+
     let guidIndex = 0;
     spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` } as Guid));
 
@@ -76,10 +74,10 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
   });
 
   function createComponent() {
+    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of('other');
     fixture = TestBed.createComponent(AddTakeoffItemQuantitiesComponent);
     component = fixture.componentInstance;
     component.takeoffItemForm = new FormGroup({});
-    component.takeoffQuantitiesForm.setValue({ count: 1, width: 2, height: 3, perimeter: 4, elementSurfaceArea: 5 });
   }
 
   it('should create', () => {
@@ -87,199 +85,114 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should show the dynamic forms fields', () => {
+    createComponent();
+    fixture.componentInstance.takeoffItemForm = new FormGroup({});
+    fixture.detectChanges();
+
+    const dynamicForm = fixture.debugElement.query(By.css('#takeoffQuantitesDynamicForm'));
+
+    expect(dynamicForm).toBeTruthy();
+  });
+
   it('should update the count value and annotation id on count change', () => {
     createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
 
     component.hasAnnotation = true;
     component.currentAnnotationId = '1';
     component.currentQuantityTakeoffId = '1';
 
-    component.onQuantityValueChange({ value: 2 }, ColumnNames.count);
-    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(ColumnNames.count, { quantityTakeoffId: '1', value: 2, annotationId: '1' });
-    expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.count, true);
+    component.onQuantityValueChange({ value: 2 }, QuantityNames.count);
+    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(QuantityNames.count, {
+      quantityTakeoffId: '1',
+      value: 2,
+      annotationId: '1',
+    });
   });
 
   it('should update the count annotation id as null if do not have annotation', () => {
     createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
 
     component.hasAnnotation = false;
 
-    component.onQuantityValueChange({ value: 2 }, ColumnNames.count);
+    component.onQuantityValueChange({ value: 2 }, QuantityNames.count);
     expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalled();
-    expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
   });
 
   it('should update the width value and annotation id on width change', () => {
     createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
 
     component.hasAnnotation = true;
     component.currentAnnotationId = '1';
     component.currentQuantityTakeoffId = '1';
 
-    component.onQuantityValueChange({ value: 3 }, ColumnNames.width);
-    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(ColumnNames.width, { quantityTakeoffId: '1', value: 3, annotationId: '1' });
-    expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.width, true);
+    component.onQuantityValueChange({ value: 3 }, QuantityNames.width);
+    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(QuantityNames.width, {
+      quantityTakeoffId: '1',
+      value: 3,
+      annotationId: '1',
+    });
   });
 
   it('should update the width annotation id as null if do not have annotation', () => {
     createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
 
     component.hasAnnotation = false;
 
-    component.onQuantityValueChange({ value: 3 }, ColumnNames.width);
+    component.onQuantityValueChange({ value: 3 }, QuantityNames.width);
     expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalled();
-    expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
-  });
-
-  it('should update the height value and annotation id on height change', () => {
-    createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
-
-    component.hasAnnotation = true;
-    component.currentAnnotationId = '1';
-    component.currentQuantityTakeoffId = '1';
-
-    component.onQuantityValueChange({ value: 1 }, ColumnNames.height);
-    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(ColumnNames.height, { quantityTakeoffId: '1', value: 1, annotationId: '1' });
-    expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.height, true);
-  });
-
-  it('should update the height annotation id as null if do not have annotation', () => {
-    createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
-
-    component.hasAnnotation = false;
-
-    component.onQuantityValueChange({ value: 3 }, ColumnNames.height);
-    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalled();
-    expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
   });
 
   it('should update the perimeter value and annotation id on perimeter change', () => {
     createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
 
     component.hasAnnotation = true;
     component.currentAnnotationId = '1';
 
-    component.onQuantityValueChange({ value: 8 }, ColumnNames.perimeter);
-    expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.perimeter, true);
+    component.onQuantityValueChange({ value: 8 }, QuantityNames.perimeter);
+    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalled();
   });
 
   it('should update the perimeter annotation id as null if do not have annotation', () => {
     createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
 
     component.hasAnnotation = false;
 
-    component.onQuantityValueChange({ value: 3 }, ColumnNames.perimeter);
+    component.onQuantityValueChange({ value: 3 }, QuantityNames.perimeter);
     expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalled();
-    expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
   });
 
-  it('should update the element surface area value and annotation id on element surface area change', () => {
-    createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
-
-    component.hasAnnotation = true;
-    component.currentAnnotationId = '1';
-
-    component.onQuantityValueChange({ value: 1 }, ColumnNames.elementSurfaceArea);
-    expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.elementSurfaceArea, true);
-  });
-
-  it('should update the element surface area annotation id as null if do not have annotation', () => {
-    createComponent();
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
-
-    component.hasAnnotation = false;
-
-    component.onQuantityValueChange({ value: 3 }, ColumnNames.elementSurfaceArea);
-    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalled();
-    expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
-  });
-
-  it('should set updated value to the count control', () => {
+  it('should set updated value to the quantities control', () => {
     const quantity: QuantityValue = { quantityTakeoffId: '1', value: 1, annotationId: '1' };
     const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.updateQuantityTakeoffCount$ = of({ quantity });
+    quantityTakeoffItemQuantitiesFacade.updateTakeoffQuantity$ = of({ quantityName: 'count', quantity });
 
     const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = EMPTY;
+    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of('other');
 
     createComponent();
     fixture.detectChanges();
+    expect(component.fields.length).toBeGreaterThan(0);
 
-    expect(component.count).toBe(quantity.value);
-  });
+    component.takeoffQuantitiesForm.addControl("width", new FormControl<number>(null));
+    component.takeoffQuantitiesForm.controls["width"].enable();
 
-  it('should set updated value to the width control', () => {
-    const quantity: QuantityValue = { quantityTakeoffId: '1', value: 2, annotationId: '2' };
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.updateQuantityTakeoffWidth$ = of({ quantity });
+    quantityTakeoffItemQuantitiesFacade.updateTakeoffQuantity$ = of({ quantityName: "width", quantity });
+    component.currentAnnotationId = '1';
+    component.ngOnInit();
 
-    const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = EMPTY;
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.width).toBe(quantity.value);
-  });
-
-  it('should set updated value to the height control', () => {
-    const quantity: QuantityValue = { quantityTakeoffId: '1', value: 3, annotationId: '3' };
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.updateQuantityTakeoffHeight$ = of({ quantity });
-
-    const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = EMPTY;
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.height).toBe(quantity.value);
-  });
-
-  it('should set updated value to the perimeter control', () => {
-    const quantity: QuantityValue = { quantityTakeoffId: '1', value: 4, annotationId: '4' };
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.updateQuantityTakeoffPerimeter$ = of({quantity});
-
-    const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = EMPTY;
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.perimeter).toBe(quantity.value);
-  });
-
-  it('should set updated value to the element surface area control', () => {
-    const quantity: QuantityValue = { quantityTakeoffId: '1', value: 5, annotationId: '5' };
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.updateQuantityTakeoffElementSurfaceArea$ = of({quantity});
-
-    const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = EMPTY;
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.elementSurfaceArea).toBe(quantity.value);
+    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(QuantityNames.width, {
+      quantityTakeoffId: '1',
+      value: 1,
+      annotationId: '1',
+    });
   });
 
   it('should clear state if the takeoff item type is updated', () => {
-    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of('window');
-
     createComponent();
     fixture.detectChanges();
 
-    expect(component.isWindowItemType).toBeTruthy();
+    expect(component.isWindowItemType).toBeFalsy();
     expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
     expect(quantityTakeoffItemQuantitiesFacade.clearState).toHaveBeenCalled();
   });
@@ -312,6 +225,10 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     const quantityName = 'count';
     const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
     quantityTakeoffItemQuantitiesFacade.quantitiesResolved$ = of({ quantityName });
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: 'count',
+      annotationType: QuantityAnnotationType.count,
+    });
 
     createComponent();
     fixture.detectChanges();
@@ -323,11 +240,11 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    const event = { element: { nativeElement: { id: ColumnNames.count } } };
-    component.quantityFocusIn(event);
+    const event = { element: { nativeElement: { id: QuantityNames.count } } };
+    component.quantityFocusIn(event, 'count');
     fixture.detectChanges();
     expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
-      ColumnNames.count,
+      QuantityNames.count,
       QuantityAnnotationType.count
     );
   });
@@ -336,28 +253,15 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    expect(component.getAnnotationTypeByQuantity(ColumnNames.width)).toBe('length');
-  });
-
-  it('should get length annotation type if quantity name is height', () => {
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.getAnnotationTypeByQuantity(ColumnNames.height)).toBe('length');
+    expect(component.getAnnotationTypeByQuantity(QuantityNames.width)).toBe('length');
   });
 
   it('should get area annotation type if quantity name is perimeter', () => {
+    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of('other');
     createComponent();
     fixture.detectChanges();
 
-    expect(component.getAnnotationTypeByQuantity(ColumnNames.perimeter)).toBe('area');
-  });
-
-  it('should get area annotation type if quantity name is elementSurfaceArea', () => {
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.getAnnotationTypeByQuantity(ColumnNames.elementSurfaceArea)).toBe('area');
+    expect(component.getAnnotationTypeByQuantity(QuantityNames.perimeter)).toBe('area');
   });
 
   it('should collapase the takeoff quantities accordion if it is expanded', () => {
@@ -373,13 +277,15 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.hasAnnotation = true;
     component.currentAnnotationId = '1';
     component.currentQuantityTakeoffId = '1';
-    const event = { element: { nativeElement: { id: ColumnNames.height } }, readOnly: false };
-    component.dxNumberBoxComponents = <any>[event];
+    const event = { element: { nativeElement: { id: QuantityNames.height } }, readOnly: false };
 
-    component.onQuantityValueChange({ value: 1 }, ColumnNames.height);
+    component.onQuantityValueChange({ value: 1 }, QuantityNames.height);
 
-    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith( ColumnNames.height, { quantityTakeoffId: '1', value: 1, annotationId: '1' });
-    expect(component.dxNumberBoxComponents[0].readOnly).toBeTruthy();
+    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(QuantityNames.height, {
+      quantityTakeoffId: '1',
+      value: 1,
+      annotationId: '1',
+    });
   });
 
   it('should reset quantity field as readOnly ', () => {
@@ -387,32 +293,106 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.hasAnnotation = false;
     component.currentAnnotationId = '1';
     component.currentQuantityTakeoffId = '123';
-    const event = { element: { nativeElement: { id: ColumnNames.height } }, readOnly: false };
-    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({count: undefined, height: {quantityTakeoffId: '1', value: 12, annotationId: '121'}, elementSurfaceArea: undefined, perimeter: undefined, width: undefined})
-    component.dxNumberBoxComponents = <any>[event];
+    const event = { element: { nativeElement: { id: QuantityNames.height } }, readOnly: false };
+    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({
+      count: undefined,
+      height: { quantityTakeoffId: '1', value: 12, annotationId: '121' },
+      perimeter: undefined,
+      width: undefined,
+      bottomSurfaceArea: undefined,
+      edgePerimeter: undefined,
+      edgeSurfaceArea: undefined,
+      endsSurfaceArea: undefined,
+      floorSurfaceArea: undefined,
+      grossVolume: undefined,
+      holeCount: undefined,
+      holePerimeter: undefined,
+      holeSurfaceArea: undefined,
+      horizontalMullions: undefined,
+      length: undefined,
+      netBottomSurfaceArea: undefined,
+      netOppositeReferenceSideSurfaceArea: undefined,
+      netReferenceSideSurfaceArea: undefined,
+      netTopSurfaceArea: undefined,
+      netVolume: undefined,
+      oppositeReferenceSideOpeningSurfaceArea: undefined,
+      oppositeReferenceSideSurfaceArea: undefined,
+      referenceSideOpeningSurfaceArea: undefined,
+      referenceSideSurfaceArea: undefined,
+      sideSurfaceArea: undefined,
+      surfaceArea: undefined,
+      topSurfaceArea: undefined,
+      treadSurfaceArea: undefined,
+      verticalMullions: undefined,
+      verticalSurfaceArea: undefined,
+      elementSurfaceArea: undefined
+    });
 
-    component.onQuantityValueChange({ value: null }, ColumnNames.height);
+    component.onQuantityValueChange({ value: null }, QuantityNames.height);
 
-    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(ColumnNames.height, { quantityTakeoffId: "new-guid-1", value: null });
-    expect(component.dxNumberBoxComponents[0].readOnly).toBeFalsy();
+    expect(quantityTakeoffItemQuantitiesFacade.quantityValueUpdated).toHaveBeenCalledWith(QuantityNames.height, {
+      quantityTakeoffId: 'new-guid-1',
+      value: null,
+    });
     expect(component.currentQuantityTakeoffId).toEqual('1');
     expect(component.currentAnnotationId).toEqual('121');
   });
 
-  it("should delete annotation on clearing quantity value",()=>{
+  it('should delete annotation on clearing quantity value', () => {
     createComponent();
     component.currentQuantityTakeoffId = '1';
     component.currentAnnotationId = '1';
 
     const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
     const quantityFocusInSpy = spyOn<any>(component, 'quantityFocusIn');
-    const quantity = { element: { nativeElement: { id: ColumnNames.count } }, readOnly: true };
+    const quantity = { element: { nativeElement: { id: QuantityNames.count } }, readOnly: true };
 
-    component.onValueCleared(quantity);
+    component.onValueCleared(quantity, "count");
 
     expect(quantityTakeoffItemQuantitiesFacade.clearCommittedAnnotationGroup).toHaveBeenCalledWith('1');
-    expect(canvasManager.hideAnnotationsByTakeoffIdsOnCanvas).toHaveBeenCalledWith([component.currentQuantityTakeoffId]);
-    expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.count, false);
-    expect(quantityFocusInSpy).toHaveBeenCalledWith(quantity);
+    expect(canvasManager.hideAnnotationsByTakeoffIdsOnCanvas).toHaveBeenCalledWith([
+      component.currentQuantityTakeoffId,
+    ]);
+    expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(QuantityNames.count, false);
+    expect(quantityFocusInSpy).toHaveBeenCalledWith(quantity, 'count');
+  });
+
+  it('should call quantity vallue change function on control change event', () => {
+    const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of('other');
+    createComponent();
+    fixture.detectChanges();
+
+    expect(component.fields.length).toBeGreaterThan(0);
+
+    let changeSpy = spyOn(component, "onQuantityValueChange");
+    component.fields[0].fieldGroup[0].props.change({value: 1} as any, "count");
+    expect(changeSpy).toHaveBeenCalledOnceWith({value: 1} as any, "count");
+  });
+
+  it('should trigger quantityFocusIn function on control focus event', () => {
+    const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of('other');
+    createComponent();
+    fixture.detectChanges();
+
+    expect(component.fields.length).toBeGreaterThan(0);
+
+    let focusSpy = spyOn(component, "quantityFocusIn");
+    component.fields[0].fieldGroup[0].props.focus({value: 1} as any, "count");
+    expect(focusSpy).toHaveBeenCalledOnceWith({value: 1} as any, "count");
+  });
+
+  it('should trigger onValueCleared function on control onValueCleared event', () => {
+    const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of('other');
+    createComponent();
+    fixture.detectChanges();
+
+    expect(component.fields.length).toBeGreaterThan(0);
+
+    let valueClearedSpy = spyOn(component, "onValueCleared");
+    component.fields[0].fieldGroup[0].props.onValueCleared({value: 1} as any, "count");
+    expect(valueClearedSpy).toHaveBeenCalledOnceWith({value: 1} as any, "count");
   });
 });

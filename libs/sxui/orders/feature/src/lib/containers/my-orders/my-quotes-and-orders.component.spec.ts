@@ -1,4 +1,4 @@
-import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -12,7 +12,7 @@ import { OrderListGridComponent } from '../../components/order-list-grid/order-l
 describe('MyQuotesAndOrdersComponent', () => {
   let component: MyQuotesAndOrdersComponent;
   let fixture: ComponentFixture<MyQuotesAndOrdersComponent>;
-  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
+  let mockOrderSummaries: ProcurementPage<OrderSummaryResponse>;
 
   beforeEach(waitForAsync(() => {
     const ordersFacadeStub = MockService(OrdersFacade, {
@@ -69,7 +69,7 @@ describe('MyQuotesAndOrdersComponent', () => {
       totalItems: 2,
       pageNumber: 1,
       pageSize: 2
-    } as Paginated<OrderSummaryResponse>
+    } as ProcurementPage<OrderSummaryResponse>
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],

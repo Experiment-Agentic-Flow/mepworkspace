@@ -2,31 +2,38 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { MockDirective } from 'ng-mocks';
+import { MockDirective, MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageFolderComponent } from './manage-folder.component';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ManageFolderComponent', () => {
   let component: ManageFolderComponent;
   let fixture: ComponentFixture<ManageFolderComponent>;
 
   beforeEach(async () => {
-    const assembliesFacadeStub = {
+    const assembliesFacadeStub = <AssembliesFacade> {
       selectedFolder$: of({} as AssemblyFolder),
       saveFolderStatus$: of(FolderStatusMode.Done),
       error$: of({}),
       resetError() {},
       get isSpinnerVisible$() {
-        return of();
+        return of(false);
       },
-    } as AssembliesFacade;
+    };
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      imports: [ManageFolderComponent,
+        MockModule(SharedUserInterfaceMepDialogModule),
+        MockModule(SharedUserInterfaceMepSpinnerModule),
+        MockModule(SharedEstimatingUserInterfaceIndustryToolbarModule),
+        DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
@@ -34,8 +41,14 @@ describe('ManageFolderComponent', () => {
         },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
       ],
-      declarations: [ManageFolderComponent, MockDirective(SpinnerDirective)],
     }).compileComponents();
+    
+    TestBed.overrideComponent(ManageFolderComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initializeComponent() {

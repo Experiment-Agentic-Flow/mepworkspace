@@ -18,7 +18,7 @@ export class CreateViewComponent implements OnInit {
   createViewForm: FormGroup;
   views: View[] = [];
   viewSettingsGroupKey: string;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     public formBuilder: FormBuilder,

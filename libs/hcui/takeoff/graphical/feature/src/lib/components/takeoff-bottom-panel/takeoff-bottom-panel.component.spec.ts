@@ -16,6 +16,8 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
+import { EstimateAssembliesGridComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
+import { EstimateAssembliesTakeoffContainerComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 
 describe('GraphicalPanelBottomComponent', () => {
   let component: TakeoffBottomPanelComponent;
@@ -36,6 +38,8 @@ describe('GraphicalPanelBottomComponent', () => {
         MockComponent(HvacTakeoffComponent),
         MockComponent(LibraryTakeoffSearchComponent),
         MockComponent(CustomItemsTakeoffSearchComponent),
+        MockComponent(EstimateAssembliesGridComponent),
+        MockComponent(EstimateAssembliesTakeoffContainerComponent),
         MockComponent(FavoriteTakeoffSearchComponent),
         MockComponent(AssemblyTakeoffSearchComponent),
       ],
@@ -222,6 +226,21 @@ describe('GraphicalPanelBottomComponent', () => {
 
       const customItems = fixture.debugElement.query(By.directive(CustomItemsTakeoffSearchComponent));
       expect(customItems).not.toBeNull();
+    });
+  });
+
+  describe('Estimate Assemblies', () => {
+    const setupFixture = () => {
+      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      component = fixture.componentInstance;
+      component.activePanel = TakeoffBottomPanelType.EstimateAssemblies;
+      fixture.detectChanges();
+    };
+    it('should show estimate assemblies takeoff when the active tab is estimateAssemblies', () => {
+      setupFixture();
+
+      const estimateAssemblies = fixture.debugElement.query(By.directive(EstimateAssembliesTakeoffContainerComponent));
+      expect(estimateAssemblies).not.toBeNull();
     });
   });
 

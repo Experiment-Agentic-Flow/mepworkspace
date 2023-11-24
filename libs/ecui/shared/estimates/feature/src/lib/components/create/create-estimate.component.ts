@@ -84,7 +84,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
   unitEscapeKeyReverts = true;
   creating = false;
-  ngUnSubscribe = new Subject();
+  ngUnSubscribe = new Subject<void>();
   projectId: string;
   private translationLanguageChanged: TranslationLanguageChanged;
   projectSizeMaxLength = this.consts.projectSize.maxLength;

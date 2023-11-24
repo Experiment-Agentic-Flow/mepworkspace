@@ -1,0 +1,92 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
+.result-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    height: 600px;
+    overflow-y: auto;
+    gap: 55px;
+    padding: 20px;
+}
+
+.show-more-button {
+    margin-left: auto;
+    margin-top: 10px;
+    width: 30%;
+    height: 100%;
+    padding-top: 4px;
+    padding-bottom: 6px;
+    padding-left: 11px;
+    padding-right: 11px;
+    background: rgba(249, 249, 249, 0.30);
+    border-radius: 3px;
+    border: 1px rgba(0, 0, 0, 0.06) solid;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex
+}
+
+.show-more-button-enable {
+    margin-left: auto;
+    margin-top: 30px;
+    width: 30%;
+    height: 100%;
+    padding-top: 4px;
+    padding-bottom: 6px;
+    padding-left: 11px;
+    padding-right: 11px;
+    background: #005FB8;
+    color: white;
+    border-radius: 3px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex;
+    border-width: 0px !important;
+    outline: 0 !important;
+    border-color: #005FB8 !important;
+}
+
+.show-more-label {
+    text-align: center;
+    color: rgba(0, 0, 0, 0.36);
+    font-size: 14px;
+    font-family: $primary-font ;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word
+}
+
+.show-more-label-enable {
+    text-align: center;
+    color: white;
+    font-size: 14px;
+    font-family: $primary-font ;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word;
+    border: unset;
+}
+
+
+    /* width */
+    ::-webkit-scrollbar {
+        width: 2px;
+    }
+
+    /* Track */
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    /* Handle */
+    ::-webkit-scrollbar-thumb {
+        background: #bec4c4;
+    }
+
+    /* Handle on hover */
+    ::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }

@@ -1,59 +1,85 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MatchStatusCellTemplateComponent } from './match-status-cell-template.component';
 import { Directive, Input } from '@angular/core';
 
 describe('MatchStatusCellTemplateComponent', () => {
   let component: MatchStatusCellTemplateComponent;
   let fixture: ComponentFixture<MatchStatusCellTemplateComponent>;
-
   @Directive({
     selector: '[dxTemplate]',
   })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [MatchStatusCellTemplateComponent, DxTemplateStubDirective],
+      }).compileComponents();
+      fixture = TestBed.createComponent(MatchStatusCellTemplateComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    })
+  );
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [MatchStatusCellTemplateComponent, DxTemplateStubDirective],
-    }).compileComponents();
+  describe('getBackgroundColor', () => {
+    const cases = [
+      {
+        status: "Main Price",
+        expectedBackgroundColor: '#006638',
+      },
+      {
+        status: "Alt Only Price",
+        expectedBackgroundColor: '#FBAD26',
+      },
+      {
+        status: "No Dist Price",
+        expectedBackgroundColor: '#DA212C',
+      },
+      {
+        status: "No Match",
+        expectedBackgroundColor: '#DA212C',
+      },
+      {
+        status: "statusTest",
+        expectedBackgroundColor: ''
+      }
+    ];
 
-    fixture = TestBed.createComponent(MatchStatusCellTemplateComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    cases.forEach((testData) => {
+      it(`should display the correct background color for status ${testData.status}`, () => {
+        const result = component.getBackgroundColor(testData.status);
+
+        expect(result).toEqual(testData.expectedBackgroundColor);
+      });
+    });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  describe('getTextColor', () => {
+    const cases = [
+      {
+        status: "Main Price",
+        expectedColor: '#FFFFFF',
+      },
+      {
+        status: "Alt Only Price",
+        expectedColor: '#252A2E',
+      },
+      {
+        status: "No Dist Price",
+        expectedColor: '#FFFFFF',
+      },
+      {
+        status: "No Match",
+        expectedColor: '#FFFFFF',
+      },
+    ];
 
-  const columnMockData = [
-    {
-      value: 'Alt Only Price',
-      expectedClass: 'altonlyprice',
-    },
-    {
-      value: 'Main Price',
-      expectedClass: 'mainprice',
-    },
-    {
-      value: 'No Dist Price',
-      expectedClass: 'nodistprice',
-    },
-    {
-      value: 'No Match',
-      expectedClass: 'nomatch',
-    }
-  ];
+    cases.forEach((testData) => {
+      it(`should display the correct color for status ${testData.status}`, () => {
+        const result = component.getTextColor(testData.status);
 
-  describe('getStatusColorClass', () => {
-    columnMockData.forEach((testData) => {
-      it(`should get the class for value : ${testData.value}`, () => {
-        const fixture = TestBed.createComponent(MatchStatusCellTemplateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'getStatusColorClass').and.callThrough();
-        const result = component.getStatusColorClass(testData.value);
-        expect(result).toEqual(testData.expectedClass);
+        expect(result).toEqual(testData.expectedColor);
       });
     });
   });

@@ -1,28 +1,52 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  ASSEMBLIES_HIDDEN_ROOT_FOLDER,
-  AssembliesFacade,
-  AssetManagerService,
-  ROUTE_PATHS,
-} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItem, BaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { TranslocoService } from '@ngneat/transloco';
-import { Web3DViewer } from '@technology/web3d';
+import { CommonModule } from '@angular/common';
+import { AngularSplitModule } from 'angular-split';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+
+import { Web3DViewer } from '@technology/web3d';
+import {  ASSEMBLIES_HIDDEN_ROOT_FOLDER, AssembliesFacade, AssetManagerService, ROUTE_PATHS,
+} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyItem, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+
 import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
+import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
+import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-assembly-builder',
   templateUrl: './assembly-builder.component.html',
   styleUrls: ['./assembly-builder.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SharedUserInterfaceMepSpinnerModule,
+    AssemblyDetailsComponent,
+    AssemblyContentSearchComponent,
+    AngularSplitModule,
+    DxTemplateModule,
+    DxTooltipModule
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
@@ -36,7 +60,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   assemblyName: string;
   assemblyItems: AssemblyItem[];
   isSpinnerVisible$: Observable<boolean>;
-  access3DViewer: boolean;
+  access3DViewer: boolean = false;
   private hasUnsavedChanges = false;
   leaveDialog: {
     afterClosed$: Observable<boolean>;
@@ -74,7 +98,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .subscribe((customerId) => (this.currentCustomerId = customerId));
     this.stateService.access3DViewer$
       .pipe(take(1))
-      .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
+      .subscribe((access3DViewer) => {
+        this.access3DViewer = access3DViewer
+      });
 
     this.breadCrumbs = this.setupBreadCrumb();
 
@@ -96,7 +122,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
             id: item.id,
             topazId: item.assemblyItemData.sourceId,
             quantity: item.assemblyItemData.quantity,
-            base: item.assemblyItemData.base as BaseType,
+            base: item.assemblyItemData.base as CalculationBaseType,
           };
           assemblyItems.push(assemblyItem);
         }
@@ -107,6 +133,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
         this.assembliesFacade.updateAssemblyItems(assemblyItems);
       });
+  }
+
+  ngAfterViewInit(): void {
+    this.add3dViewer();
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -132,10 +162,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     });
 
     return navigateAway$;
-  }
-
-  ngAfterViewInit(): void {
-    this.add3dViewer();
   }
 
   add3dViewer() {
@@ -217,7 +243,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
     let breadcrumbFolders = [];
     foldersList.forEach((folder) => {
-      breadcrumbFolders.push({ name: folder.replace(new RegExp('␞', 'g'), '/'), path: null });
+      breadcrumbFolders.push({ name: folder.replace(/␞/g, '/'), path: null });
     });
 
     return breadcrumbFolders;

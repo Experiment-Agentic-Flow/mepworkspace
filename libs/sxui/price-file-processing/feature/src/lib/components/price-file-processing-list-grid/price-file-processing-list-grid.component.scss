@@ -110,6 +110,14 @@
       font-family: $sans-serif !important;
     }
   }
+
+  .colored-chip {
+    border-radius: 2px;
+  }
+
+  .chip-text {
+    font-weight: 700;
+  }
 }
 
 .dx-datagrid-column-chooser-button {

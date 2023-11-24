@@ -1,6 +1,6 @@
 using MEP.automation.assemblyLibrary.Helpers;
 using MEP.automation.assemblyLibrary.Helpers.Assemblies;
-using MEP.automation.assemblyLibrary.TestData.AssembliesData;
+using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 
@@ -12,7 +12,7 @@ namespace ctui_e2e
     private WebDriverManager _webDriverManager;
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
 
     public AddFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
     {
@@ -24,67 +24,67 @@ namespace ctui_e2e
     [When(@"the estimator adds a folder")]
     public void WhenTheEstimatorAddsAFolder()
     {
-      _assembliesHelper.AddFolder(_assembliesData.folderName);
+      _assembliesHelper.AddFolder(_assemblyLibraryData.folderName);
     }
 
     [When(@"the estimator adds a subfolder")]
     public void WhenTheEstimatorAddsASubFolder()
     {
-      _assembliesHelper.AddSubFolder(_assembliesData.folderName);
+      _assembliesHelper.AddSubFolder(_assemblyLibraryData.folderName);
     }
 
     [Then(@"the folder is present in the folders structure")]
     public void ThenTheFolderIsPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_FolderPresent(_assembliesData.folderName, 0);
+      _assertHelper.AssertHelper_FolderPresent(_assemblyLibraryData.folderName, 0);
     }
 
     [When(@"the estimator cancel adding a folder")]
     public void WhenTheEstimatorCancelAddingAFolder()
     {
-      _assembliesHelper.CancelAddFolder(_assembliesData.folderName);
+      _assembliesHelper.CancelAddFolder(_assemblyLibraryData.folderName);
     }
 
     [Then(@"the folder is not present in the folders structure")]
     public void ThenTheFolderIsNotPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_NoDataPresent(_assembliesData.noData);
+      _assertHelper.AssertHelper_NoDataPresent(_assemblyLibraryData.noData);
     }
 
     [When(@"the estimator adds a top folder")]
     public void WhenTheEstimatorAddsATopFolder()
     {
-      _assembliesHelper.AddTopFolder(_assembliesData.folderNameTop);
+      _assembliesHelper.AddTopFolder(_assemblyLibraryData.folderNameTop);
     }
 
     [Then(@"the top folder is present in the folders structure")]
     public void ThenTheTopFolderIsPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_FolderPresent(_assembliesData.folderNameTop, 0);
+      _assertHelper.AssertHelper_FolderPresent(_assemblyLibraryData.folderNameTop, 0);
     }
 
     [Then(@"the subfolder is present in the structure")]
     public void ThenTheSubfolderIsPresentInTheStructure()
     {
-      _assertHelper.AssertHelper_MovedFolderPresent(_assembliesData.folderName, 1);
+      _assertHelper.AssertHelper_MovedFolderPresent(_assemblyLibraryData.folderName, 1);
     }
 
     [When(@"the estimator adds a folder not unique")]
     public void WhenTheEstimatorAddsAFolderNotUnique()
     {
-      _assembliesHelper.AddFolder(_assembliesData.folderNameNotUnique);
+      _assembliesHelper.AddFolder(_assemblyLibraryData.folderNameNotUnique);
     }
 
     [Given(@"the estimator adds a folder not unique")]
     public void GivenTheEstimatorAddsAFolderNotUnique()
     {
-      _assembliesHelper.AddFolder(_assembliesData.folderNameNotUnique);
+      _assembliesHelper.AddFolder(_assemblyLibraryData.folderNameNotUnique);
     }
 
     [Then(@"the folder is not added")]
     public void ThenTheFolderIsNotAdded()
     {
-      _assertHelper.AssertHelper_FolderNotAdded(_assembliesData.warningUniqueFolderName);
+      _assertHelper.AssertHelper_FolderNotAdded(_assemblyLibraryData.warningUniqueFolderName);
     }
   }
 }

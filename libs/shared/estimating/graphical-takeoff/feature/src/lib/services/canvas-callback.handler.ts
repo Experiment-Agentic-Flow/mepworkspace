@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -38,8 +38,8 @@ export interface DataHandlerOptions {
 @Injectable({
   providedIn: 'root',
 })
-export class CanvasCallbackHandler {
-  readonly unsubscribe = new Subject();
+export class CanvasCallbackHandler implements OnDestroy {
+  readonly unsubscribe = new Subject<void>();
   private subJobId: string;
   private selectedEstimateId: string;
   private annotationGroups: AnnotationGroup[];
@@ -63,6 +63,10 @@ export class CanvasCallbackHandler {
           ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.subJobId)
           : annotationGroups;
       });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 
   handleNotifyCallback(event: CanvasCallback, notifyHandlerOptions: NotifyHandlerOptions) {
@@ -98,7 +102,7 @@ export class CanvasCallbackHandler {
     switch (event?.action) {
       case 'save': {
         if (
-          event.data.options.isNew &&
+          (event.data.options.isNew || event.data.options.isAddition) &&
           event.data.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
           event.data.objects[1]?.isIsometric
         ) {
@@ -171,7 +175,7 @@ export class CanvasCallbackHandler {
       this.subJobId,
       existingGroup
     );
-    if (this.isLinked(annotationGroup)) {
+    if (this.isLinked(annotationGroup)) { /**/ 
       if (options.runEnded && options.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
 

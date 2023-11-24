@@ -2,10 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { getCategoryListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { GlobalConstants } from '../../constants/global-constants';
-import { selectCategories } from '../../+state/tool-belt.selector';
-import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { selectCategories, selectFittings } from '../../+state/tool-belt.selector';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -36,20 +35,33 @@ describe('SystemPanelFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should toggle isPanelSystem and showAddFittingBtn on onValueChanged', () => {
-    const categoryList: TabDescription[] = [{
-      tabName: '',
-      tabType: '',
-      isCustomContent: ''
-    }];
+  it('should handle value changes', () => {
     component.isPanelSystem = true;
     component.showAddFittingBtn = false;
+    component.menuItems = [
+      { disabled: false },
+      { disabled: true },
+      { disabled: true },
+    ];
     component.onValueChanged({ value: 'test' });
     expect(component.isPanelSystem).toBe(false);
     expect(component.showAddFittingBtn).toBe(true);
     expect(component.system).toBe('test');
+    expect(component.menuItems[1].disabled).toBe(false);
+    expect(component.menuItems[2].disabled).toBe(false);
     expect(store.dispatch).toHaveBeenCalledWith(getCategoryListAction({ systemName: "test" }));
     expect(store.select).toHaveBeenCalledWith(selectCategories);
+  });
+
+  it('should handle category changes', () => {
+    const event = { value: 'test' };
+    component.system = 'system';
+
+    component.onCategoryChanged(event);
+
+    expect(store.dispatch).toHaveBeenCalledWith(getFittingsListAction({ systemName: 'system', category: 'test' }));
+
+    expect(store.select).toHaveBeenCalledWith(selectFittings);
   });
 
   it('should dispatch create system action when Create System is selected', () => {

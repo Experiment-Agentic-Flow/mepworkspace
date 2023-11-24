@@ -1,7 +1,10 @@
 import { Component } from '@angular/core';
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxDataGridTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPGridOptionsDirective } from './mep-grid-options.directive';
 
 @Component({
@@ -11,14 +14,12 @@ class WrapperComponent {
   gridOptions;
 }
 describe('MEPGridOptionsDirective', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DevextremeTestDoublesModule],
-        declarations: [WrapperComponent, MEPGridOptionsDirective],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule],
+      declarations: [WrapperComponent, MEPGridOptionsDirective],
+    }).compileComponents();
+  }));
 
   it('should set the grid option for the dx data grid', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

@@ -1,0 +1,212 @@
+@import "../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss";
+
+::ng-deep .dx-popup-content {
+    padding: 0px;
+    overflow: hidden !important;
+    height: 100%;
+    font-family: $primary-font;
+}
+
+::ng-deep #sysque-popup {
+    .component-title {
+     font-size: 20px;
+     line-height: 28px;
+     padding: 0px;
+     margin-top: 10px;
+     margin-left: 20px;
+     margin-bottom: 10px;
+   }
+}
+
+.checkbox-icon {
+    position: relative;
+    width: 20px;
+    height: 20px;
+}
+
+.custom-select-system-icon {
+    color: rgba(0, 0, 0, 0.61);
+    height: 12px;
+    width: 100%;
+    font-size: 12px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 12px;
+    word-wrap: break-word
+}
+
+.content {
+    width: 100%;
+    position: relative;
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 8px 28px;
+    box-sizing: border-box;
+    gap: 28px;
+    text-align: left;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.9);
+    font-family: $primary-font;
+}
+
+.content-inner {
+    align-self: stretch;
+    height: 147px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 0px 0px;
+    box-sizing: border-box;
+}
+
+.header-container-parent {
+    align-self: stretch;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 0px 0px 0px 30px;
+    gap: 14px;
+    height: 147px;
+}
+
+.header-text {
+    position: relative;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    font-family: $primary-font;
+    line-height: 20px;
+    color: rgba(0, 0, 0, 0.9);
+    text-align: left;
+}
+
+.header-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 1px 0px 0px 3px;
+}
+
+.items-parent {
+    align-self: stretch;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+
+}
+
+.items {
+
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 8px;
+}
+
+.checkbox-checkbox {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 0px 8px 8px 4px;
+    gap: 12px;
+}
+
+.text-wrapper2 {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 5px 0px 7px;
+}
+
+.text {
+    position: relative;
+    line-height: 20px;
+    font-family: $primary-font;
+}
+
+.minwidth {
+    align-self: stretch;
+    position: relative;
+    border-top: 1px solid rgba(0, 0, 0, 0);
+    box-sizing: border-box;
+    height: 1px;
+}
+
+.btnbutton-grid {
+    width: 100%;
+    height: 80px;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    align-self: stretch;
+    justify-content: flex-start;
+    padding: 24px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 14px;
+    font-family: $primary-font;
+    background: #F6F6F6;
+    border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
+}
+
+.apply-button {
+    background: #005FB8;
+    border-radius: 4px;
+    border: 1px white solid;
+    flex-direction: column;
+    text-align: center;
+    color: white;
+    font-size: 14px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+    width: 120px;
+    height: 32px;
+  
+}
+
+.btnbutton-button {
+    flex: 1;
+    border-radius: 4px;
+    background-color: #005fb8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px 7px;
+}
+
+.btnmin-width {
+    position: relative;
+    width: 96px;
+}
+
+.chevrondownmed1 {
+    position: relative;
+    height: 30px;
+    line-height: 12px;
+    width: 100%;
+}
+
+::ng-deep modus-toast.danger {
+    border-radius: 0px;
+}
+
+::ng-deep modus-toast {
+    border-radius: 0px;
+    box-shadow: none;
+}

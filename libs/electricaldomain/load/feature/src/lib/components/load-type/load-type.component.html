@@ -3,8 +3,8 @@
 
     &nbsp;
     <mat-form-field style="width:700px;">
-        <mat-select [(ngModel)]="loadType!.id" (selectionChange)="onUpdateLoadType()">
-            <mat-option *ngFor="let item of loadTypeOptions!.id.availableOptions" [value]="item.value"
+        <mat-select class="mat-select-type" [(ngModel)]="loadType!.id" (selectionChange)="onUpdateLoadType()">
+            <mat-option class="mat-option-type" *ngFor="let item of loadTypeOptions!.id.availableOptions" [value]="item.value"
                 [disabled]="!item.available">
                 {{item.description}}
             </mat-option>
