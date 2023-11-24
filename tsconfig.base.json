@@ -15,6 +15,7 @@
     "baseUrl": "./",
     "module": "esnext",
     "paths": {
+      "@hcworkspace/analytics-portal/data-sharing": ["libs/analytics-portal/data-sharing/src/index.ts"],
       "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
         "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
       ],
@@ -282,7 +283,6 @@
       ],
       "@hcworkspace/shared/content/unified-search/feature": ["libs/shared/content/unified-search/feature/src/index.ts"],
       "@hcworkspace/shared/content/unified-search/ui": ["libs/shared/content/unified-search/ui/src/index.ts"],
-      "@hcworkspace/shared/data-sharing/util": ["libs/shared/data-sharing/util/src/index.ts"],
       "@hcworkspace/shared/estimating/annotation-layers/data-access": [
         "libs/shared/estimating/annotation-layers/data-access/src/index.ts"
       ],
