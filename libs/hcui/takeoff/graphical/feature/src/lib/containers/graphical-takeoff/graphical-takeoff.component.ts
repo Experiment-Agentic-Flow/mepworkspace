@@ -794,7 +794,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (this.isCanvasVisible) {
           this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
         } else {
-          // this.splitPrimaryDrawingFacade.showDrawingSnackbar(isLinkingInProgress);
+          this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow();          
         }
       });
   }

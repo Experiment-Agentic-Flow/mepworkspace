@@ -25,7 +25,18 @@ export class SplitPrimaryDrawingFacade {
     this.store.dispatch(primaryDrawingActions.setIsPrimaryDrawingDetached());
   }
 
-  showDrawingSnackbar() {
+  showSnackbarForLinkAnnotation() {
     this.store.dispatch(primaryDrawingActions.showSnackbarForLinkAnnotation());
+  }
+
+  linkLineItemAnnotation(linkItem: {
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    estimateId: string;
+    count: number;
+    length: number;
+    itemDescription: string;
+  }) {
+    this.store.dispatch(primaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   }
 }

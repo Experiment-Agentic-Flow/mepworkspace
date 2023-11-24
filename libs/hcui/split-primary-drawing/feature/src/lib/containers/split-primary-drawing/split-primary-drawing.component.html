@@ -3,10 +3,11 @@
   <mep-snackbar
   *ngIf="drawingSnackbarService.annotationLinkConfig"
   [config]="drawingSnackbarService.annotationLinkConfig"
+  (snackbarOk)="onAnnotationLinkBtnClicked()"
   
 ></mep-snackbar>
 <!-- [isOkBtnDisabled]="(stateService.selectedAnnotationGroup$ | async) == null" -->
-<!-- (snackbarOk)="onAnnotationLinkBtnClicked()"
+<!-- 
 (snackbarCancel)="onAnnotationLinkCancelled()" -->
 
 </div>
