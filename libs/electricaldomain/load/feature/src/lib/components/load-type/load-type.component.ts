@@ -91,7 +91,7 @@ export class LoadTypeComponent implements OnInit {
     return this.loadType !== undefined && this.loadTypeOptions !== undefined && this.loadTypeOptions.isDomesticLighting !== undefined && this.loadTypeOptions.isDomesticLighting.available !== undefined && this.loadTypeOptions.isDomesticLighting.available;
   }
 
-  showLoadTypeLengthToFirstFittingForm(): boolean {
+  showLoadTypeLengthToFirstFitting(): boolean {
     return this.loadType !== undefined && this.loadTypeOptions !== undefined && this.loadTypeOptions.lengthToFirstFitting !== undefined && this.loadTypeOptions.lengthToFirstFitting.available !== undefined && this.loadTypeOptions.lengthToFirstFitting.available;
   }
 
