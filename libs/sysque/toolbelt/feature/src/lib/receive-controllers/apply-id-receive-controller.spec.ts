@@ -1,5 +1,6 @@
 import { ApplyIdReceiveController } from './apply-id-receive-controller';
-import { ApplyConduitIdReturnCodes } from '../models/apply-id-return-codes';
+import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../models/apply-id-return-codes';
+import { BaseReceiveController } from './base-receive-controller';
 
 describe('ApplyConduitIdReceiveController', () => {
   let controller: ApplyIdReceiveController;
@@ -8,10 +9,16 @@ describe('ApplyConduitIdReceiveController', () => {
     controller = new ApplyIdReceiveController();
   });
 
-  it('should log ApplyConduitIdReturnCodes.Success when ApplyConduitIdResult is called with ApplyConduitIdReturnCodes.Success', () => {
-    const consoleSpy = jest.spyOn(console, 'log');
+  it('should call updateLocalStorage with the correct arguments for ApplyConduitIdReturnCodes', () => {
+    jest.spyOn(BaseReceiveController, 'updateLocalStorage');
     controller.ApplyConduitIdResult(ApplyConduitIdReturnCodes.Success);
-    expect(consoleSpy).toHaveBeenCalledWith(ApplyConduitIdReturnCodes.Success);
+    expect(BaseReceiveController.updateLocalStorage).toHaveBeenCalledWith('applyIdResponse', JSON.stringify(ApplyConduitIdReturnCodes.Success));
+  });
+
+  it('should call updateLocalStorage with the correct arguments for ApplyEquipmentDeviceIdReturnCodes', () => {
+    jest.spyOn(BaseReceiveController, 'updateLocalStorage');
+    controller.ApplyEquipmentDeviceIdResult(ApplyEquipmentDeviceIdReturnCodes.Success);
+    expect(BaseReceiveController.updateLocalStorage).toHaveBeenCalledWith('applyIdResponse', JSON.stringify(ApplyEquipmentDeviceIdReturnCodes.Success));
   });
   
 });

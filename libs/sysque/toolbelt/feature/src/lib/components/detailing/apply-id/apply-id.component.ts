@@ -36,7 +36,6 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   validSelection$: Observable<any>;
   validSelectionSubscription: Subscription;
   applyIdClickResponse$: Observable<any>;
-  applyIdClickResponseSubscription: Subscription;
   alertType: string;
   warningMessage: string;
   alertHeight = 264;
@@ -63,8 +62,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
     this.validateApplyButton();
   }
 
-  // @HostListener('window:storage', ['$event'])
-  private handleStorageEvent(event: StorageEvent): void {
+  public  handleStorageEvent(event: StorageEvent): void {
     console.log('event', event);
     if (event.key === 'applyIdResponse') {
       if (event.newValue === '') {
@@ -132,9 +130,6 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
     if (this.validSelectionSubscription) {
       this.validSelectionSubscription.unsubscribe();
-    }
-    if (this.applyIdClickResponseSubscription) {
-      this.applyIdClickResponseSubscription.unsubscribe();
     }
   }
 }
