@@ -76,7 +76,7 @@ export class BackendService {
 
   applyButtonClick(id: string): Observable<any> {
     const result = this.messageHandler.sendRequest('OnApplyButtonClick', [id]);
-    return of(result as any);
+    return of("OK");
   }
 
 
