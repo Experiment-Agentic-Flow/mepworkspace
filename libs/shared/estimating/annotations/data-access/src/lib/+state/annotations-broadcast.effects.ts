@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
 import { filter, map, tap } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import * as AnnotationBroadcastedActions from './annotations-broadcasted.actions';
@@ -12,7 +11,6 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 export class AnnotationsBroadcastEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
-    private store: Store<any>,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private broadcastService: BroadcastService
@@ -20,10 +18,7 @@ export class AnnotationsBroadcastEffects {
 
   onMessage$ = createEffect(() =>
     this.broadcastService.onMessage$.pipe(
-      filter(
-        ({ type }) =>
-          type === AnnotationActions.deleteTakeoffSuccess.type || type === AnnotationActions.deleteTakeoffFailure.type
-      ),
+      filter(({ type }) => broadcastActions.includes(type)),
       map((action) => ({
         ...action,
         type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
@@ -31,10 +26,10 @@ export class AnnotationsBroadcastEffects {
     )
   );
 
-  deleteTakeoffSuccess$ = createEffect(
+  broadcastActions$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationActions.deleteTakeoffSuccess),
+        ofType(...broadcastActions),
         tap((action) => this.broadcastService.publish(action))
       ),
     { dispatch: false }
@@ -53,15 +48,6 @@ export class AnnotationsBroadcastEffects {
     { dispatch: false }
   );
 
-  deleteTakeoffFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationActions.deleteTakeoffFailure),
-        tap((action) => this.broadcastService.publish(action))
-      ),
-    { dispatch: false }
-  );
-
   broadcastedDeleteTakeoffFailure$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -75,3 +61,9 @@ export class AnnotationsBroadcastEffects {
     { dispatch: false }
   );
 }
+
+const broadcastActions: string[] = [
+  AnnotationActions.deleteTakeoffSuccess.type,
+  AnnotationActions.deleteTakeoffFailure.type,
+  // add more action types here as needed
+];

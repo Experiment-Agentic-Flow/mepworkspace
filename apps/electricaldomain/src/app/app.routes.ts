@@ -3,14 +3,15 @@ import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldo
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import { CableOldComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.old.component';
 import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
-import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
-import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
 import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
 import { CableOverviewComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-overview/cable-overview.component';
 import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
 import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
+import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
+import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
+import { LoadConnectionComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
 
 export const appRoutes: Route[] = [
   {
@@ -77,7 +78,8 @@ export const appRoutes: Route[] = [
     //loadComponent: () => import('libs/electricaldomain/load/feature/src/lib/components/load/load.component').then(mod => mod.LoadComponent),
     component: LoadComponent,
     children: [
-      { path: "Details", component: LoadDetailsComponent }
+      { path: "Details", component: LoadDetailsComponent },
+      { path: "Connection", component: LoadConnectionComponent }
     ]
   }
 ];

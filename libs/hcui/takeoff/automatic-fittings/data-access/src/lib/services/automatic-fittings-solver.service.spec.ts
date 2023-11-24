@@ -22,7 +22,7 @@ describe('AutomaticFittingsSolverService', () => {
       defaultLang: 'en-US',
       reRenderOnLangChange: false,
     },
-    langChanges$: of(),
+    langChanges$: of({}),
   } as TranslocoService;
 
   beforeEach(() => {

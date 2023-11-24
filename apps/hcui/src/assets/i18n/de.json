@@ -552,8 +552,10 @@
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
     "assembliesTakeoff": "Baugruppe",
+    "estimateAssembliesTakeoff": "[Estimate Assemblies]",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel",
+    "estimateItemText": "Benutzerdefinierte Artikel",
     "ductwork": "Rohrleitungen"
   },
   "sharedAnnotationsDataAccess": {

@@ -14,7 +14,7 @@ import { PropertiesConfigurationService } from '../../../services/properties-con
 @Injectable()
 export class GaugesGridColumnDefinition implements OnDestroy {
   private currency: string;
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<boolean>();
   gridComponent: MEPGridComponent;
 
   constructor(
@@ -137,10 +137,9 @@ export class GaugesGridColumnDefinition implements OnDestroy {
 
   // Will return the currency based on the region specified
   private getCurrencySymbolBasedOnRegion(region: Region): string {
-    switch (region) {
-      case "UK":
+    if (region === 'UK') {
         return "£";
-      default:
+    } else {
         return "$";
     }
   }

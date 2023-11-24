@@ -60,13 +60,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   ];
   private applicationName = this.stateService.applicationName;
   private selectedProject: ProjectResponse;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   isBusy = false;
   isGridLoadPanelDisabled = true;
   displayEditDialog = false;
   selectedBomLinesCount : number;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   private canDeleteBomLines: BomItemDeleteModalEnum = BomItemDeleteModalEnum.Forbidden;
+  assignProjectPopupVisible: boolean = false;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -116,6 +117,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
 
     this.setCanDeleteBomLines();
+    if (!this.selectedBom.projectId) {
+      this.assignProjectPopupVisible = true;
+    }
+  }
+
+  closeAssignProjectPopup() {
+    this.assignProjectPopupVisible = false;
   }
 
   async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {

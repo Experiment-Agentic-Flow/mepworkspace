@@ -22,6 +22,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import * as annotationsActions from './annotations.actions';
+import * as annotationsBroadcastedActions from './annotations-broadcasted.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 
 describe('Annotations Reducer', () => {
@@ -2505,6 +2506,46 @@ describe('Annotations Reducer', () => {
       } as AnnotationsState;
 
       const action = annotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+        },
+      ]);
+      expect(result.selectedAnnotationGroupId).toEqual(null);
+    });
+  });
+
+  describe('broadcastedDeleteTakeoffSuccess', () => {
+    it('should remove the deleted annotation group with the passed in id and set selectedAnnotationGroupId to null', () => {
+      const deletedAnnotationGroupId = '156';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+          },
+          {
+            id: deletedAnnotationGroupId,
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+          },
+        ],
+        selectedAnnotationGroupId: deletedAnnotationGroupId,
+      } as AnnotationsState;
+
+      const action = annotationsBroadcastedActions.broadcastedDeleteTakeoffSuccess(deletedAnnotationGroupId);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([

@@ -16,7 +16,7 @@ export class DuplicateEstimateComponent implements OnInit {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
 
   duplicateEstimateForm: FormGroup;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   constructor(private formBuilder: FormBuilder, private estimateFacade: HcuiEstimatesFacade) {}
 
@@ -42,7 +42,6 @@ export class DuplicateEstimateComponent implements OnInit {
   }
 
   onSubmit() {
-    this.estimateFacade.duplicateEstimate(this.estimateId);
   }
 
   ngOnDestroy(): void {

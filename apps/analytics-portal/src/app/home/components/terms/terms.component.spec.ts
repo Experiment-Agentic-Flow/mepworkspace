@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { DataSharingConfig } from '@hcworkspace/shared/data-sharing/util';
+import { DataSharingConfig } from '@hcworkspace/analytics-portal/data-sharing';
 import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
 import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
@@ -19,24 +19,18 @@ describe('TermsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [
-        TermsComponent,
-        TermsOfServiceComponent,
-        CustomScrollDirective
-      ],
+      declarations: [TermsComponent, TermsOfServiceComponent, CustomScrollDirective],
       providers: [
-        {provides: IdentityService, useClass: MockIdentityService},
+        { provides: IdentityService, useClass: MockIdentityService },
         { provide: DataSharingConfig, useFactory: () => config },
-        { provide: StateService, useClass: MockStateService }
+        { provide: StateService, useClass: MockStateService },
       ],
       imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
     });
     fixture = TestBed.createComponent(TermsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
   });
-
 
   it('should create', () => {
     expect(component).toBeTruthy();

@@ -16,6 +16,7 @@ namespace MEP.automation.settings.Pages
 
     #region By Locators
 
+    private By __byHighlighterWidth = By.CssSelector("[data-test-field=\"highlighterWidth\"]");
     private By _byAddStylesButton = By.CssSelector("[class=\"theme-button-primary\"]");
     private By _byCloseButtonCreateStyle = By.CssSelector("[class=\"dx-icon dx-icon-close\"]");
     private By _byCompanyJobStylesLink = By.CssSelector("[class=\"nav-item\"]");
@@ -30,6 +31,7 @@ namespace MEP.automation.settings.Pages
     private By _byImportStylesButton = By.CssSelector("[class=\"btn btn-secondary action-button\"]");
     private By _byIndustryComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byIndustryDropdown = By.Id("industry-selector");
+    private By _byLinePattern = By.CssSelector("[data-test-field=\"linePattern\"]");
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byPickFillColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(4) div:nth-of-type(18)");
@@ -41,6 +43,7 @@ namespace MEP.automation.settings.Pages
     private By _byPickPointColorOrange = By.CssSelector(".custom-style-content div:nth-of-type(3) div:nth-of-type(13)");
     private By _byPickPointColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(3) > .colorPicker");
     private By _byPointSizeField = By.CssSelector("[formcontrolname='pointSize']");
+    private By _byPointSizeText = By.CssSelector("[data-test-field=\"pointSize\"]");
     private By _byPointStyleComboBox = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-list-item-content\"]");
     private By _byPointStyleDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byPointTextField = By.CssSelector("[placeholder=\"Enter Point Text\"]");
@@ -48,8 +51,10 @@ namespace MEP.automation.settings.Pages
     private By _bySettingsOverlayDisabled = By.CssSelector("[class=\"dx-overlay-wrapper dx-popup-wrapper style-dialog dx-overlay-shader\"]");
     private By _bySettingsStyleTab = By.CssSelector("[class=\"navigation-link\"]");
     private By _byStrokeWidthField = By.CssSelector("[placeholder='Enter Stroke Width']");
+    private By _byStrokeWidthText = By.CssSelector("[data-test-field=\"strokeWidth\"]");
     private By _byStyleCreationDialog = By.ClassName("custom-style-container");
     private By _byStyleNameField = By.CssSelector("[placeholder=\"Enter Name\"]");
+    private By _byStyleNameText = By.CssSelector("[data-test-field=\"name\"]");
     private By _byStylesListRow = By.CssSelector("[data-test-field=\"name\"]");
     private By _byStylesListSearchField = By.CssSelector("[aria-label='Search in the data grid']");
     private By _byTransparencySlider = By.CssSelector(".custom-style-container [formcontrolname='transparency']");
@@ -135,7 +140,17 @@ namespace MEP.automation.settings.Pages
       actions.MoveToElement(TransparencySlider, transparencySliderValue, 16).Click().Perform();
     }
 
+    public string ReturnStyleHighlighterWidth(int index) => ActionsHelper.ReturnText(__byHighlighterWidth, index);
+
     public string ReturnTextFirstRowInStylesList() => ActionsHelper.ReturnText(_byStylesListRow, index: 0);
+
+    public string ReturnTextLineStyle(int index) => ActionsHelper.ReturnText(_byLinePattern, index);
+
+    public string ReturnTextPointSize(int index) => ActionsHelper.ReturnText(_byPointSizeText, index);
+
+    public string ReturnTextStrokeWidth(int index) => ActionsHelper.ReturnText(_byStrokeWidthText, index);
+
+    public string ReturnTextStyleName(int index) => ActionsHelper.ReturnText(_byStyleNameText, index);
 
     public void SendKeysHighlighterWidth(string highlighterWidth)
     {

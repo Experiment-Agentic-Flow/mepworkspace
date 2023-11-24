@@ -53,7 +53,7 @@ describe('CanvasContextMenuComponent', () => {
       enableMergeSplitAnnotations$: of(true),
       enableMultiPageRuns$: of(true),
       linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
-      selectedDrawing$: of(),
+      selectedDrawing$: of(undefined),
     } as StateService;
 
     activeCanvasService = MockService(ActiveCanvasService);

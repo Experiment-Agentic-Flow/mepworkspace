@@ -202,6 +202,12 @@ describe('TakeoffPricingComponent', () => {
 
       expect(validatorSpy).toHaveBeenCalled();
     });
+
+    it('onEditorPreparing event handler should be set', () => {
+      initComponent();
+
+      expect(component.gridOptions.onEditorPreparing).toBeDefined();
+    });
   });
 
   describe('validate', () => {
@@ -337,6 +343,41 @@ describe('TakeoffPricingComponent', () => {
       component.ngOnDestroy();
 
       expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('onEditorPreparing', () => {
+    it('should set the onFocusOut event handler when the editor parentType is a dataRow', () => {
+      initComponent();
+      const event = {
+        parentType: 'dataRow',
+        editorOptions: { onFocusOut: undefined },
+      };
+
+      component.onEditorPreparing(event);
+      expect(event.editorOptions.onFocusOut).toBeDefined();
+    });
+
+    [true, false].forEach((testValue) => {
+      it(`should${testValue ? ' ' : ' not '}call saveEditData when component hasEditData`, () => {
+        initComponent();
+        const event = {
+          parentType: 'dataRow',
+          editorOptions: { onFocusOut: jasmine.createSpy('onFocusOut').and.callThrough() },
+          component: {
+            hasEditData: () => {
+              return testValue;
+            },
+            saveEditData: jasmine.createSpy('saveEditData'),
+          },
+        };
+
+        component.onEditorPreparing(event);
+        event.editorOptions.onFocusOut({});
+        testValue
+          ? expect(event.component.saveEditData).toHaveBeenCalled()
+          : expect(event.component.saveEditData).not.toHaveBeenCalled();
+      });
     });
   });
 });
