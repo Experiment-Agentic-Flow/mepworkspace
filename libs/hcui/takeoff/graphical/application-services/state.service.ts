@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -29,6 +29,7 @@ export abstract class StateService {
   abstract featureDevAutomaticFittingsPreview$: Observable<boolean>;
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
+  abstract isLineItemReplaced$: Observable<boolean>;
 
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {
@@ -46,4 +47,5 @@ export abstract class StateService {
     length: number;
     itemDescription: string;
   });
+  abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
 }
