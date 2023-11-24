@@ -50,7 +50,7 @@ describe('RegionSelectionComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    } as TranslocoService;
+    } as unknown as TranslocoService;
 
     const routerStub: Router = <any>{
       navigate: () => {},

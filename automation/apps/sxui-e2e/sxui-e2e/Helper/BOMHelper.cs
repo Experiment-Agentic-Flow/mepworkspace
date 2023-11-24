@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -10,20 +12,19 @@ namespace sxui_e2e.Helper
 {
   public class BOMHelper
   {
-    public BOMCreation _bOMCreation;
+    private BOMCreation _bOMCreation;
     private BOMDetailPage _bOMDetailPage;
     private BOMListPage _bOMListPage;
     private ProjectDetailPage _projectDetailPage;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
-
     public BOMHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext, Spinners spinner)
     {
       _bOMDetailPage = bOMDetailPage;
       _bOMListPage = bOMListPage;
       _projectDetailPage = projectDetailPage;
       _spinner = spinner;
-      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOM Data/BOMCreation.json"))[0];
+      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
       _scenarioContext = scenarioContext;
     }
 
@@ -37,7 +38,7 @@ namespace sxui_e2e.Helper
       _bOMListPage.EnterBOMDescription(bOMFields.Description);
       _bOMListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
       _bOMListPage.ClickCreateBOMButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible(120000);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }

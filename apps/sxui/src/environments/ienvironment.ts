@@ -18,6 +18,7 @@ export interface IEnvironment {
   readonly contentPricingSignalrURI: string;
   readonly contentProcurementManagerURI: string;
   readonly distributorManagementURI: string;
+  readonly relationshipManagerURI: string;
   readonly distributorIntegrationURI: string;
   readonly distributorPricingURI: string;
   readonly extendedProjectsURI: string;
@@ -30,7 +31,6 @@ export interface IEnvironment {
   readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly logRocketKey: string;
-  readonly relationshipsManagerUrl: string;
   readonly distributorServiceUrl: string;
   readonly contractorServiceUrl: string;
   readonly procurementOrderURI: string;
@@ -71,6 +71,7 @@ export class IEnvironmentTest implements IEnvironment {
   contentProcurementManagerURI = null;
   contentPricingSignalrURI = null;
   distributorManagementURI = null;
+  relationshipManagerURI = null;
   distributorIntegrationURI = null;
   distributorPricingURI = null;
   extendedProjectsURI = null;
@@ -87,7 +88,6 @@ export class IEnvironmentTest implements IEnvironment {
   contractorIntegrationURI = null;
   productId = null;
   production = null;
-  relationshipsManagerUrl = null;
   distributorServiceUrl = null;
   contractorServiceUrl = null;
   redirectUrl = null;

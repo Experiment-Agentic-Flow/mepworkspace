@@ -17,7 +17,7 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
 
   isSendToERPEnabled$: Observable<boolean>;
 
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   projectForm: FormGroup;
   erpProjects: ErpProjectResponse[] = [];

@@ -104,5 +104,13 @@
     "failed": "Failed",
     "unknown": "Inconnu"
   },
-  "erpVendrCodePlaceholder": "Select ERP Vendor Code"
+  "editRelationshipDialog": {
+    "title": "Edit Supplier Details",
+    "erpVendorCodeLabel": "ERP Vendor Code",
+    "erpVendorCodePlaceholder": "Select ERP Vendor Code",
+    "cancel": "Cancel",
+    "save": "Save Changes"
+  },
+  "updateRelationshipSuccess": "The relationship was successfully updated",
+  "updateRelationshipFailure": "Failed to update the relationship"
 }

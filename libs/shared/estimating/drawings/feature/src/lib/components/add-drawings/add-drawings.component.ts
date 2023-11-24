@@ -29,7 +29,7 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
   readonly uploadTabId = 'uploadDrawingId';
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
   selectedEstimateName: string;
   selectedEstimateId: string;
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);

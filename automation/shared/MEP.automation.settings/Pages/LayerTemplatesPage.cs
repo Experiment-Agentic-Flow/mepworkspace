@@ -1,0 +1,88 @@
+using MEP.automation.core;
+using OpenQA.Selenium;
+
+namespace MEP.automation.settings.Pages
+{
+  public class LayerTemplatesPage : BasePageModel
+  {
+    private WebDriverManager _webDriverManager;
+
+    public LayerTemplatesPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
+    {
+      _webDriverManager = WebDriverManager;
+    }
+
+    #region By Locators
+
+    private By _byAddLayerButton = By.CssSelector("[class=\"btn btn-primary\"]");
+    private By _byConfirmDeleteLayerTemplateButton = By.Id("modalSubmit");
+    private By _byCreateNewLayerTemplateButton = By.Id("add-layer-template-button");
+    private By _byDeleteLayerTemplateButton = By.Id("layer-templates-list-delete-button");
+    private By _byDescriptionTextField = By.CssSelector("[placeholder=\"Enter Description\"]");
+    private By _byEditLayerTemplateTemplateButton = By.Id("layer-templates-list-edit-button");
+    private By _byIndustryComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byIndustryDropdown = By.Id("industry-selector");
+    private By _byLayerTemplateListRow = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byLayerTemplateListRowProperty = By.CssSelector("[class=\"text-truncate dx-template-wrapper\"]");
+    private By _byLayerTemplateNameField = By.CssSelector("[placeholder=\"Enter Name\"]");
+    private By _byLayerTemplatesLink = By.CssSelector("[class=\"navigation-link\"]");
+    private By _byLayerTextField = By.CssSelector("[formcontrolname=\"layerName\"]");
+    private By _bySaveTemplateButton = By.CssSelector("[class=\"btn btn-primary\"]");
+    private By _byStyleComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byStyleDropdownIcon = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
+
+    #endregion By Locators
+
+    #region Methods
+
+    public void ClickAddLayerButton() => ActionsHelper.Click(_byAddLayerButton);
+
+    public void ClickConfirmDeleteLayerTemplateButton() => ActionsHelper.Click(_byConfirmDeleteLayerTemplateButton);
+
+    public void ClickCreateNewLayerTemplateButton() => ActionsHelper.Click(_byCreateNewLayerTemplateButton);
+
+    public void ClickDeleteLayerTemplateButton() => ActionsHelper.Click(_byDeleteLayerTemplateButton);
+
+    public void ClickEditLayerTemplateTemplateButton() => ActionsHelper.Click(_byEditLayerTemplateTemplateButton);
+
+    public void ClickIndustryDropdown() => ActionsHelper.Click(_byIndustryDropdown);
+
+    public void ClickLayerTemplateListRow(string layerTemplate) => ActionsHelper.ClickOnEqualText(_byLayerTemplateListRow, layerTemplate);
+
+    public void ClickLayerTemplatesLink() => ActionsHelper.Click(_byLayerTemplatesLink, index: 5);
+
+    public void ClickSaveTemplateButton() => ActionsHelper.Click(_bySaveTemplateButton, index: 1);
+
+    public void ClickSpecificRecordIndustryDropdown(string industry) => ActionsHelper.ClickOnEqualText(_byIndustryComboBox, industry);
+
+    public void ClickSpecificRecordStyleDropdown(string style) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, style);
+
+    public void ClickStyleDropdownIcon(int index) => ActionsHelper.Click(_byStyleDropdownIcon, index: index);
+
+    public int ReturnCountOfAllLayerTemplatesDisplayed() => ActionsHelper.ReturnCount(_byLayerTemplateListRow, 5000);
+
+    public string ReturnTextLayerTemplateListRowDescription() => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: 2);
+
+    public string ReturnTextLayerTemplateListRowIndustry() => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: 1);
+
+    public string ReturnTextLayerTemplateListRowName() => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: 0);
+
+    public void SendKeysDescriptionTextField(string description)
+    {
+      ActionsHelper.Clear(_byDescriptionTextField);
+      ActionsHelper.SendKeys(_byDescriptionTextField, description);
+    }
+
+    public void SendKeysLayerTemplateNameField(string layerTemplateName)
+    {
+      ActionsHelper.Clear(_byLayerTemplateNameField);
+      ActionsHelper.SendKeys(_byLayerTemplateNameField, layerTemplateName);
+    }
+
+    public void SendKeysLayerTextField(string layer, int index) => ActionsHelper.SendKeys(_byLayerTextField, layer, index: index);
+
+    public bool WaitUntilLayerTemplateListRowVisible(string layerTemplate) => ActionsHelper.IsElementTextPresent(_byLayerTemplateListRow, layerTemplate, 1000);
+
+    #endregion Methods
+  }
+}

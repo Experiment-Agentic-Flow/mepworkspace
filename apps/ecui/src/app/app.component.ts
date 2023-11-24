@@ -19,7 +19,6 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { Subject } from 'rxjs';
-import { watch } from 'rxjs-watcher';
 import { filter, skip, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
@@ -257,7 +256,6 @@ export class AppComponent implements OnInit {
         takeWhile(() => this.alive),
         filter((token) => token != null && token.accessToken != null && token.accessToken.trim() != ''),
         withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
-        watch('LR setup')
       )
       .subscribe(([x, lr]) => {
         this.userName = x.name;

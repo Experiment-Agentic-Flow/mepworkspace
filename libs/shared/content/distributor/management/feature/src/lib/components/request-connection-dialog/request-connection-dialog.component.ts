@@ -13,7 +13,7 @@ import { SearchedDistributor } from '@hcworkspace/shared/content/distributor/man
   styleUrls: ['./request-connection-dialog.component.scss'],
 })
 export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   distributor: SearchedDistributor;
   requestDistributorConnectionForm: FormGroup;
   activeAccountOptions: { key: string; value: any }[];

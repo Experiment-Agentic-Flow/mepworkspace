@@ -4,14 +4,20 @@ import { Store } from '@ngrx/store';
 import { DistributorManagementPartialState } from './distributor-management.reducer';
 import { distributorManagementQuery } from './distributor-management.selectors';
 import * as DistributorManagementActions from './distributor-management.actions';
+import { Actions, ofType } from '@ngrx/effects';
+import { UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class DistributorManagementFacade {
   myDistributors$ = this.store.select(distributorManagementQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(distributorManagementQuery.getApprovedDistributors);
   erpVendors$ = this.store.select(distributorManagementQuery.getErpVendors);
+  selectedRelationshipId$ = this.store.select(distributorManagementQuery.getSelectedRelationshipId);
 
-  constructor(private store: Store<DistributorManagementPartialState>) {}
+  isUpdatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipSuccess));
+  isUpdatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipFailure));
+
+  constructor(private store: Store<DistributorManagementPartialState>, protected actions$: Actions) {}
 
   loadMyDistributors(pageNumber = 1, pageSize= 100) {
     this.store.dispatch(DistributorManagementActions.loadMyDistributors({ pageNumber, pageSize }));
@@ -19,6 +25,14 @@ export class DistributorManagementFacade {
 
   loadErpVendors(pageNumber = 1, pageSize = 100) {
     this.store.dispatch(DistributorManagementActions.loadErpVendors({ pageNumber, pageSize }));
+  }
+
+  updateRelationship(relationshipId: string, operations: UpdateRelationshipRequest[]) {
+    this.store.dispatch(DistributorManagementActions.updateRelationship({ relationshipId, operations }));
+  }
+
+  selectedRelationshipId(selectedRelationshipId: string) {
+    this.store.dispatch(DistributorManagementActions.selectedRelationshipId({ selectedRelationshipId }));
   }
 
   distributorDeleted(relationshipId: string) {

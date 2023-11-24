@@ -12,12 +12,14 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
+    public By _bOMDeleteItem = By.Id("bom-delete-item");
     private By _byBOMName = By.Id("bomName");
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
-    private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
+    public By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byColumnGrouping = By.Id("columnGrouping");
     private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
+    private By _byItemsSelected = By.Id("showItemsSelected");
     private By _byItemDescription = By.CssSelector("[data-test-field='description']");
     private By _byManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
@@ -47,7 +49,7 @@ namespace sxui_e2e.Pages
 
     public string ReturnCatalogNumber() => ActionsHelper.ReturnText(_byCatalogNumber);
 
-    public int ReturnItemCount() => ActionsHelper.ReturnCount(_byCatalogNumber, Times.FIVE_SECONDS);
+    public string ReturnItemCount() => ActionsHelper.ReturnText(_byItemsSelected);
 
     public string ReturnItemDescription() => ActionsHelper.ReturnText(_byItemDescription);
 

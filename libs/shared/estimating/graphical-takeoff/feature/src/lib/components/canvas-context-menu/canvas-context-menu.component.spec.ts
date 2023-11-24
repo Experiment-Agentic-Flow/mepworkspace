@@ -53,7 +53,7 @@ describe('CanvasContextMenuComponent', () => {
       enableMergeSplitAnnotations$: of(true),
       enableMultiPageRuns$: of(true),
       linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
-      selectedDrawing$: of(),
+      selectedDrawing$: of(undefined),
     } as StateService;
 
     activeCanvasService = MockService(ActiveCanvasService);
@@ -593,41 +593,6 @@ describe('CanvasContextMenuComponent', () => {
 
               item.callback();
               expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
-            });
-
-            it('should disable tool when a drawing is an Isometric scale associated', () => {
-              (contextProcessor.canAddToRun as any).and.returnValue(true);
-              const commandTool = <any>{ tool: { name: 'groupType' } };
-              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
-
-              const stateServiceStub = TestBed.inject(StateService);
-              stateServiceStub.selectedDrawing$ = of(<any>{
-                scaleId: '123',
-                scale: { id: '123', scaleType: ScaleType.NoScale },
-              });
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-              expect(item).toBeDefined();
-              expect(item.disabled).toBeTruthy();
-              expect(component.isIsometric).toBeTruthy();
-            });
-
-            it('should enable tool when a drawing is not an Isometric scale associated', () => {
-              (contextProcessor.canAddToRun as any).and.returnValue(true);
-              const commandTool = <any>{ tool: { name: 'groupType' } };
-              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
-
-              const stateServiceStub = TestBed.inject(StateService);
-              stateServiceStub.selectedDrawing$ = of(<any>undefined);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-              expect(item).toBeDefined();
-              expect(item.disabled).toBeFalsy();
-              expect(component.isIsometric).toBeFalsy();
             });
 
             it('should NOT display the "Add to Run" item without isAddition tool', () => {

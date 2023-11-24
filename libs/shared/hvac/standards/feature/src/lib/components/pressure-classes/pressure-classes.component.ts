@@ -36,8 +36,6 @@ export class PressureClassesComponent {
   isSelectShapeDisabled = false;
   selectedShape: Shape = Shape.Rectangular;
 
-  constructor() { }
-
   onPanelOpened(): void {
     this.isSelectShapeDisabled = true;
   }

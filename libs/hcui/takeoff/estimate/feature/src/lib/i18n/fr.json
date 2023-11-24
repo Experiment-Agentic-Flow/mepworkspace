@@ -100,9 +100,13 @@
     "automaticFittingsSuccess": "{{itemDescription}} et {{numberOfFittings}} raccord(s) ajoutés avec succès à la liste d'articles"
   },
   "updateItem": {
-    "successUpdate": "Successfully updated the Audit Trail",
-    "failedUpdate": "Failed to update the Audit Trail"
+    "successUpdate": "[Successfully updated the Audit Trail]",
+    "failedUpdate": "[Failed to update the Audit Trail]"
   },
+  "updateEditedAssembly": {
+    "successUpdate": "Vos modifications ont été enregistrées avec succès",
+    "failedUpdate": "Vos modifications n'ont pas été enregistrées avec succès"
+  },    
   "replaceItem": {
     "title": "Remplacer l'article",
     "searchForReplacementTitle": "Rechercher un remplacement",
