@@ -13,9 +13,9 @@ import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
 })
 export class SetProjectComponent implements OnDestroy {
   @Input() projectMode: 'create' | 'select';
-  @Output() onClose = new EventEmitter();
+  @Output() onClose = new EventEmitter<void>();
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   private existingProjects: ProjectResponse[];
   private selectedEstimate: Estimate;
 
