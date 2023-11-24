@@ -51,7 +51,7 @@ describe('AssembliesComponent', () => {
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [AssembliesComponent],
+      imports: [AssembliesComponent],
       providers: [
         {
           provide: StateService,
@@ -64,6 +64,13 @@ describe('AssembliesComponent', () => {
         },
       ],
     }).compileComponents();
+
+    TestBed.overrideComponent(AssembliesComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initComponent() {
