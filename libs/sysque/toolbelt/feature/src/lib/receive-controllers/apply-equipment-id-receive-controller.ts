@@ -3,6 +3,7 @@ import { ApplyEquipmentDeviceIdReturnCodes } from "../models/apply-id-return-cod
 export class ApplyEquipmentIdReceiveController{
      
     public ApplyEquipmentDeviceIdResult(response: ApplyEquipmentDeviceIdReturnCodes): void {
-        console.log(response);
+        console.log('ApplyEquipmentDeviceIdReturnCodes response', response);
+        localStorage.setItem('applyEquipmentIdResponse', JSON.stringify(response));
     }
 }

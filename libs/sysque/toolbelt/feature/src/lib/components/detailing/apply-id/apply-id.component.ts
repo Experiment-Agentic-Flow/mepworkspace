@@ -9,7 +9,7 @@ import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '..
 import { Store } from '@ngrx/store';
 import { ApplyIdClick, ChangeDialogDimensions, ValidateSelection } from '../../../+state/apply-id-actions';
 import { Observable, Subscription } from 'rxjs';
-import { selectApplyClickResponse, selectValidSelection } from '../../../+state/apply-id-selector';
+import { selectValidSelection } from '../../../+state/apply-id-selector';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ApplyConduitIdReceiveController } from '../../../receive-controllers/apply-conduit-id-receive-controller';
 @Component({
@@ -45,12 +45,13 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   nonAlertWidth = 320;
 
   constructor(public store: Store, private readonly receiveMessageHandler: ReceiveMessageHandler) {
+
     this.receiveMessageHandler.registerController(new ApplyConduitIdReceiveController());
     this.verifySelection();
   }
 
   ngOnInit(): void {
-
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   closeWindow() {
@@ -60,6 +61,28 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
 
   onUserInputChanged() {
     this.validateApplyButton();
+  }
+
+  // @HostListener('window:storage', ['$event'])
+  private handleStorageEvent(event: StorageEvent): void {
+    console.log('event', event);
+    if (event.key === 'applyIdResponse') {
+      if(event.newValue === ''){
+        return;
+      }
+      const response = JSON.parse(event.newValue);
+      if (response == ApplyConduitIdReturnCodes.Success) {
+        this.showAlert('<b>Success</b>&nbsp Conduit ID successfully applied.', AlertType.Success);
+      }
+    } else if (event.key === 'applyEquipmentIdResponse') {
+      if(event.newValue === ''){
+        return;
+      }
+      const response = JSON.parse(event.newValue);
+      if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
+        this.showAlert('<b>Success</b>&nbsp Equipment/Device ID successfully applied.', AlertType.Success);
+      }
+    }
   }
 
   validateApplyButton() {
@@ -107,18 +130,13 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   }
 
   applyId() {
+    localStorage.setItem('applyIdResponse', '');
+    localStorage.setItem('applyEquipmentIdResponse', '');
     this.store.dispatch(ApplyIdClick({ id: this.id }));
-    this.applyIdClickResponse$ = this.store.select(selectApplyClickResponse);
-    this.applyIdClickResponseSubscription = this.applyIdClickResponse$.subscribe((response) => {
-      if (response == ApplyConduitIdReturnCodes.Success) {
-        this.showAlert('<b>Success</b>&nbsp Conduit ID successfully applied.', AlertType.Success);
-      } else if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
-        this.showAlert('<b>Success</b>&nbsp Equipment/Device ID successfully applied.', AlertType.Success);
-      }
-    });
   }
 
   ngOnDestroy(): void {
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
     if (this.validSelectionSubscription) {
       this.validSelectionSubscription.unsubscribe();
     }
