@@ -7,12 +7,12 @@ import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool
 import { Observable, of } from 'rxjs';
 import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DataInitializerService {
-
   constructor(private messageHandler: DotNetRequestMessageService) {}
 
   InitializeToolbeltAccordionGroupsFromJson(): Observable<ToolGroup[]> {
@@ -33,5 +33,10 @@ export class DataInitializerService {
   InitializeCategoryList(systemName: string): Observable<TabDescription[]> {
     const result = this.messageHandler.sendRequest('GetCategories', [systemName]);
     return of(result as TabDescription[]);
+  }
+
+  InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {
+    const result = this.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, category]);
+    return of(result as Item[]);
   }
 }

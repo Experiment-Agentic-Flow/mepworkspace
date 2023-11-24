@@ -10,6 +10,8 @@ export const selectSystemInfo = createSelector(selectElectricalToolBeltState, (s
 
 export const selectCategories = createSelector(selectElectricalToolBeltState, (state) => state.categoryList);
 
+export const selectFittings = createSelector(selectElectricalToolBeltState, (state) => state.fittingsList);
+
 export const selectHangerSpecifications = createSelector(selectElectricalToolBeltState, (state) => state.hangerSpecifications);
 
 export const selectSysquePopup = createSelector(selectElectricalToolBeltState, (state) => state.sysquePopupConfig);

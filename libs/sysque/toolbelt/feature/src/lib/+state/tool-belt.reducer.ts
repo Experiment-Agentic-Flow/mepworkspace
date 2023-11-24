@@ -8,15 +8,17 @@ import {
   getCurateSearchOptionsActionSuccess,
   hideShowMoreBtnAction,
   searchForCurateSearchActionSuccess,
+  getFittingsListActionSuccess,
   setAddFittingModeAction,
   setManageModeAction,
   showAddFittingResultPanelAction} from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { DocumentResult, HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
+import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
 import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { CurateSearchVm } from '../models/curate-search-vm';
 ;
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 export const toolBeltFeatureKey = 'ToolBelt';
 
@@ -24,6 +26,7 @@ export interface ToolBeltState {
   accordionGroups: ToolGroup[];
   systemInfo: SystemInfo[];
   categoryList: TabDescription[];
+  fittingsList: Item[];
   hangerSpecifications: HangerSpecification[];
   sysquePopupConfig?: SysquePopupConfig;
   addFittingMode: boolean;
@@ -42,6 +45,7 @@ export const initialState: ToolBeltState = {
   accordionGroups: [],
   systemInfo: [],
   categoryList: [],
+  fittingsList: [],
   hangerSpecifications: [],
   sysquePopupConfig: undefined, 
   addFittingMode: false,
@@ -106,9 +110,15 @@ export const toolbeltReducer = createReducer(
     curateSearchLastIndex: action.resetIndex?1000: state.curateSearchLastIndex + 1000,
 
   })),
+
   on(getCategoryListActionSuccess, (state, action) => ({
     ...state,
     categoryList: action.categoryList,
+  })),
+  
+  on(getFittingsListActionSuccess, (state, action) => ({
+    ...state,
+    fittingsList: action.fittingsList,
   })),
   
   on(getCurateSearchOptionsActionSuccess, (state, action) => ({

@@ -10,7 +10,6 @@ import { OrdersFacade } from './orders.facade';
 import { initialState } from './orders.reducer';
 
 import {
-  CivicAddress,
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineResponse,
@@ -19,6 +18,7 @@ import {
   ProjectInfo,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrdersFacade', () => {
   let actions$: ReplaySubject<any>;

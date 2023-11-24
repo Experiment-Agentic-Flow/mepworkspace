@@ -6,7 +6,6 @@ export * from './lib/models/enum/order-status-enum';
 export * from './lib/models/send-order-request.model';
 export * from './lib/sxui-orders-model.module';
 export * from './lib/models/sync-order/billing.model';
-export * from './lib/models/common/civic-address.model';
 export * from './lib/models/sync-order/cost.model';
 export * from './lib/models/sync-order/created-by.model';
 export * from './lib/models/sync-order/cross-reference.model';

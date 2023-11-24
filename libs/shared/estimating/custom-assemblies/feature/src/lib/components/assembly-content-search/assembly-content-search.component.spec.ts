@@ -1,19 +1,16 @@
 /* tslint:disable:no-unused-variable */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { DxToolbarModule } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
-import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -30,22 +27,43 @@ describe('AssemblyContentSearchComponent', () => {
   };
 
   beforeEach(async () => {
+    const translocoServiceStub: TranslocoService = <any> {
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
     await TestBed.configureTestingModule({
-      declarations: [
+      imports: [ 
         AssemblyContentSearchComponent,
-        MockComponent(ContentSearchComponent),
-        MockComponent(AssemblyDetailsGridComponent),
-      ],
-      imports: [DxToolbarModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule, TranslocoTestingModule],
+        AngularSvgIconModule.forRoot(),
+        HttpClientTestingModule,
+        TranslocoTestingModule],
       providers: [
         {
           provide: StateService,
           useFactory: () => stateServiceStub,
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
       ],
     }).compileComponents();
+
+    TestBed.overrideComponent(AssemblyContentSearchComponent, {
+      set: {
+        imports: [TranslocoTestingModule],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   it('should create', () => {
@@ -66,11 +84,7 @@ describe('AssemblyContentSearchComponent', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     fixture.detectChanges();
 
-    const contentSearchComponent = fixture.debugElement
-      .query(By.directive(ContentSearchComponent))
-      .injector.get(ContentSearchComponent);
-
-    expect(contentSearchComponent.options.providers).toEqual(<any>[
+    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(<any>[
       { providerKey: 'first' },
       { providerKey: 'second' },
     ]);
