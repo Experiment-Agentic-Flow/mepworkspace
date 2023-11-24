@@ -1305,7 +1305,8 @@
     "myDistributors": "My Suppliers",
     "contacts": "Contacts",
     "attachments": "Document Manager",
-    "projects": "Projects"
+    "projects": "Projects",
+    "allEstimates": "All Estimates"
   },
   "linkedView": {
     "nextStepToast": {
