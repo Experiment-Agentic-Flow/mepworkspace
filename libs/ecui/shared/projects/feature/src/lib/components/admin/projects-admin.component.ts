@@ -18,7 +18,7 @@ import { ProjectEstimateService } from '@hcworkspace/ecui/shared/estimates/data-
     styleUrls: ['./projects-admin.component.css']
 })
 export class ProjectsAdminComponent {
-    private ngUnSubscribe = new Subject();
+    private ngUnSubscribe = new Subject<void>();
     private allProjects: ProjectDto[] = [];
     get projects() { return this.allProjects.filter(pr => !pr.isDeleted); }
     get deletedProjects() { return this.allProjects.filter(pr => pr.isDeleted); }

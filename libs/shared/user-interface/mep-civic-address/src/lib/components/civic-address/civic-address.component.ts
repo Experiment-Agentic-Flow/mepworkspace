@@ -41,7 +41,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   isSubmitted = false;
   translationBaseSelector = "mepCivicAddress";
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   get countryControl() {
     return this.civicAddressForm?.get('country');

@@ -1,6 +1,6 @@
 import { Inject, Injectable, forwardRef } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, map, mergeMap } from 'rxjs/operators';
+import { concatMap, map } from 'rxjs/operators';
 import {
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
@@ -14,6 +14,8 @@ import {
   getCurateSearchOptionsActionSuccess,
   searchForCurateSearchAction,
   searchForCurateSearchActionSuccess,
+  getFittingsListAction,
+  getFittingsListActionSuccess,
   sendClosePopupAction,
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
@@ -137,6 +139,15 @@ export class ToolbeltEffects {
     );
   });
 
+  FittingsListAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(getFittingsListAction),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeFittingsList(action.systemName, action.category)
+          .pipe(map((data) => data && getFittingsListActionSuccess({ fittingsList: data })))
+      )
+    );
+  });
+
 }
-
-

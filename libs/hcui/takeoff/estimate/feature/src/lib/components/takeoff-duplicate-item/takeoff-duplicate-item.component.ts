@@ -32,7 +32,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   showBusy = false;
   itemChange$ = new ReplaySubject<EstimateLineItem>(1);
   itemBasicDetails$: Observable<TakeoffItemBasicDetail>;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   isFormDisabled = false;
   selectedItems: WbsNode[];
 

@@ -249,19 +249,35 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id', () => {
-    const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-    const estimateIdToCopyFrom = '112';
-    const estimate: Estimate = <any>{
-      id: 'estimateId',
-      name: 'estimateName',
-    };
+  [
+    {
+      isNewProject: false,
+      projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+    },
+    { isNewProject: false, projectInfo: undefined },
+    { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' } },
+  ].forEach((data) => {
+    it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject and projectInfo', () => {
+      const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      const estimateIdToCopyFrom = '112';
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
 
-    subject.duplicateEstimate(estimateIdToCopyFrom, estimate);
+      subject.duplicateEstimate(estimateIdToCopyFrom, estimate, data.isNewProject, data.projectInfo);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateIdToCopyFrom, estimate: estimate }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        HcuiEstimateActions.duplicateEstimate({
+          estimateIdToCopyFrom: estimateIdToCopyFrom,
+          estimate: estimate,
+          isNewProject: data.isNewProject,
+          projectInfo: data.projectInfo,
+        })
+      );
+    });
   });
 
   it('should provide the duplicateEstimateInformation from state', () => {

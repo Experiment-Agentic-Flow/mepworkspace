@@ -19,7 +19,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   @Input() isIsometric = false;
   @Input() customPanel: TemplateRef<any>;
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   pinState = false;
   isOpen$: Observable<boolean>;
   showNoSelectedAnnotationMessage: boolean;
