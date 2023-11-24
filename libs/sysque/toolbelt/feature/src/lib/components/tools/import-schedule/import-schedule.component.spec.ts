@@ -7,20 +7,31 @@ import { FormsModule } from '@angular/forms';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
+import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { ImportScheduleState } from '../../../+state/import-schedule/import-schedule-reducer';
 
 const mockMessageService = {
   sendRequest: jest.fn()
 };
 
+const initialState = {
+  fileName: 'test.xlsx',
+};
+
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
   let fixture: ComponentFixture<ImportScheduleComponent>;
-
+  let store: Store<ImportScheduleState>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
       imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule],
-      providers: [{ provide: DotNetRequestMessageService, useValue: mockMessageService }],
+      providers: [
+        { provide: DotNetRequestMessageService, useValue: mockMessageService },
+        provideMockStore({
+          initialState,
+        })],
     }).compileComponents();
   });
 
