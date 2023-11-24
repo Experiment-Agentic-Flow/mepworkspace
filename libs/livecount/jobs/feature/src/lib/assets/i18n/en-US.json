@@ -5,6 +5,8 @@
     "filterEstimates": "Filter jobs",
     "duplicate": "Duplicate",
     "duplicateEstimate": "Duplicate job",
+    "copyButtonTooltip": "Duplicate",
+    "disabledCopyButtonTooltip": "To duplicate an item, select a row first",
     "delete": "Delete",
     "edit": "Edit",
     "nameUsed": "This is in use. Enter a unique Job name.",

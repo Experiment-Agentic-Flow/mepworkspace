@@ -89,6 +89,10 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
       this.hideCreateEstimateButton$.next(Boolean(changes.hideCreateEstimateButton.currentValue));
     }
 
+    if (changes.hideCopyEstimateButton) {
+      this.hideCopyEstimateButton$.next(Boolean(changes.hideCopyEstimateButton.currentValue));
+    }
+
     if (changes.hideEditEstimateButton) {
       this.hideEditEstimateButton$.next(Boolean(changes.hideEditEstimateButton.currentValue));
     }
@@ -107,6 +111,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         hideItem$: this.hideCopyEstimateButton$,
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimate',
+        tooltipText$: this.copyTooltip(),
         templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
@@ -185,6 +190,17 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
     });
   }
 
+  private copyTooltip() {
+    return this.selectedRowsBehavior.pipe(
+      takeUntil(this.unsubscribe$),
+      map((rows) =>
+        rows.length > 0
+          ? this.translocoService.translate('mepEstimates.estimates.copyButtonTooltip')
+          : this.translocoService.translate('mepEstimates.estimates.disabledCopyButtonTooltip')
+      )
+    );
+  }
+  
   private setToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({
