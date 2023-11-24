@@ -3,29 +3,29 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
 import * as primaryDrawingActions from './split-primary-drawing.actions';
-import { PrimaryDrawingFacade } from './split-primary-drawing.facade';
+import { SplitPrimaryDrawingFacade } from './split-primary-drawing.facade';
 import { PrimaryDrawingPartialState, initialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
 
 describe('PrimaryDrawingFacade', () => {
-  let facade: PrimaryDrawingFacade;
+  let facade: SplitPrimaryDrawingFacade;
   let store: MockStore<PrimaryDrawingPartialState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [PrimaryDrawingFacade, provideMockStore({ initialState })],
+      providers: [SplitPrimaryDrawingFacade, provideMockStore({ initialState })],
     });
 
     store = TestBed.inject(Store) as MockStore<PrimaryDrawingPartialState>;
   });
 
   it('should be created', () => {
-    facade = TestBed.inject(PrimaryDrawingFacade);
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
     expect(facade).toBeTruthy();
   });
 
   it('should dispatch primaryDrawingDetached action', () => {
-    facade = TestBed.inject(PrimaryDrawingFacade);
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const spy = spyOn(store, 'dispatch');
 
     facade.splitPrimaryDrawing();
@@ -34,7 +34,7 @@ describe('PrimaryDrawingFacade', () => {
   });
 
   it('should dispatch primaryDrawingCombined action', () => {
-    facade = TestBed.inject(PrimaryDrawingFacade);
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const spy = spyOn(store, 'dispatch');
 
     facade.combinePrimaryDrawing();
@@ -49,7 +49,7 @@ describe('PrimaryDrawingFacade', () => {
       }
       return EMPTY;
     });
-    const facadeStub = TestBed.inject(PrimaryDrawingFacade);
+    const facadeStub = TestBed.inject(SplitPrimaryDrawingFacade);
 
     const emits = [];
     facadeStub.isPrimaryDrawingDetached$.subscribe((isDetached) => {
@@ -57,5 +57,14 @@ describe('PrimaryDrawingFacade', () => {
     });
 
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should dispatch setIsPrimaryDrawingDetached action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.setIsPrimaryDrawingDetached();
+
+    expect(spy).toHaveBeenCalledWith(primaryDrawingActions.setIsPrimaryDrawingDetached());
   });
 });
