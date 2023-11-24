@@ -65,13 +65,12 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
         // Clear the selected file name
         this.validFileName = '';
         // Disable the Import button
-        this.validateImportButton();
+        this.isImportButtonDisabled = true;
         // Show a toast notification with an error message
         this.showAlert('<b>Alert</b>&nbsp Please select a valid Excel file', AlertType.Warning);
       } else {
         this.validFileName = this.selectedFileName;
         this.validateImportButton();
-        this.hideAlert();
       }
     });
   }
@@ -110,12 +109,15 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   }
 
   importSchedule() {
-    localStorage.setItem('importScheduleResult', ImportScheduleReturnCodes.GeneralError.toString());
+    localStorage.setItem('importScheduleResult', '');
     this.store.dispatch(ImportScheduleClick({scheduleName: this.scheduleName}));    
   }
 
-  private handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'importScheduleResult') {
+  private handleStorageEvent(event: StorageEvent): void {    
+    if (event.key === 'importScheduleResult') {      
+      if(event.newValue === ''){
+        return;
+      }
       const result = JSON.parse(event.newValue);
       if (result == ImportScheduleReturnCodes.Success) {
         this.showAlert('<b>Success</b>&nbsp <b>"' + this.scheduleName + '"</b> was imported successfully', AlertType.Success);
