@@ -260,8 +260,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
 
   private handleCreateBomDefinitionResult(result) {
     if (result instanceof HttpErrorResponse) {
-      const errorMessage = result.statusText || result.message;
-      return of(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage }));
+      return of(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: result.statusText }));
     } else {
       const bomDefinitionId = result as string;
       return of(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId }));
