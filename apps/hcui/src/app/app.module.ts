@@ -392,10 +392,18 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
-import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature'
+import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { QuantityTakeoffComponent } from './libs/livecount/quantity-takeoff/quantity-takeoff.component';
+import { ColumnOptionsComponentTsComponent } from './column-options-component.ts/column-options-component.ts.component';
 
 @NgModule({
-  declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
+  declarations: [
+    ApierrorComponent,
+    McaaUserSettingComponent,
+    AppComponent,
+    QuantityTakeoffComponent,
+    ColumnOptionsComponentTsComponent,
+  ],
   providers: [
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
@@ -568,7 +576,10 @@ import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStat
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
     { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
-    { provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface, useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService },
+    {
+      provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
+      useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
+    },
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,
