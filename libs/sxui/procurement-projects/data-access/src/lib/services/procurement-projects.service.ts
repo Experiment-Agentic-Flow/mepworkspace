@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { of } from "rxjs";
 
 @Injectable({
   providedIn: 'root',
@@ -61,9 +62,6 @@ export class ProcurementProjectsService {
 
   assignProject(bomId: string, projectId: string) {
     // todo: replace with appropriate api call
-    return this.httpClient.put<ProjectResponse>(
-      `${this.projectConfig.extendedProjectsURI}/procurementprojects`,
-      { bomId, projectId }
-    );
+    return of(true);
   }
 }
