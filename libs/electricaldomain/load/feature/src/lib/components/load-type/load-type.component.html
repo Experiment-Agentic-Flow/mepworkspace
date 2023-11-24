@@ -21,10 +21,7 @@
         <div class="typeContainer" *ngIf="showLoadTypeDomesticLighting()">
             <input type="checkbox" [(ngModel)]="this.loadType!.isDomesticLighting"
                 (change)="onUpdateDomesticLighting()">
-            <label>{{getStringDomesticLightingCircuit()}}</label>
-            <!-- <modus-checkbox checked="this.loadType!.isDomesticLighting"  label="{{getStringDomesticLightingCircuit()}}"
-                (checkboxClick)="onUpdateDomesticLighting()">
-            </modus-checkbox>&nbsp; -->
+            <label>{{getStringDomesticLightingCircuit()}}</label>           
         </div><br />
 
         <!--Length to first fitting-->
