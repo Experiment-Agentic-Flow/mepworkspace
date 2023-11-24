@@ -25,6 +25,7 @@ describe('AnnotationsBroadcastEffects', () => {
     spyOnAllFunctions(broadcastServiceStub);
 
     mepToastServiceStub = MockService(MepToastService);
+    spyOnAllFunctions(mepToastServiceStub);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -91,8 +92,7 @@ describe('AnnotationsBroadcastEffects', () => {
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate').withArgs(args).and.returnValue(successMessage);
-      const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+          
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
         a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(deletedAnnotationGroupId),
@@ -103,7 +103,7 @@ describe('AnnotationsBroadcastEffects', () => {
           a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(deletedAnnotationGroupId),
         })
       );
-      expect(toastService.success).toHaveBeenCalledOnceWith(successMessage);
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
   });
@@ -114,8 +114,6 @@ describe('AnnotationsBroadcastEffects', () => {
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.failureDelete';
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate').withArgs(args).and.returnValue(errorMessage);
-      const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
       actions$ = hot('a', {
         a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffFailure(),
       });
@@ -125,7 +123,7 @@ describe('AnnotationsBroadcastEffects', () => {
           a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffFailure(),
         })
       );
-      expect(toastService.error).toHaveBeenCalledOnceWith(errorMessage);
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(errorMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
   });
