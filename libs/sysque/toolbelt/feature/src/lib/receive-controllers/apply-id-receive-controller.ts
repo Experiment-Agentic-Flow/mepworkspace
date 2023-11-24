@@ -12,4 +12,5 @@ export class ApplyIdReceiveController {
         console.log('ApplyIdReceiveController response', response);
         BaseReceiveController.updateLocalStorage('applyIdResponse', JSON.stringify(response));
     }
+    
 }
