@@ -3,6 +3,7 @@ import { ImportScheduleReturnCodes } from "../../../models/import-schedule-retur
 export class ImportScheduleReceiveController{
     
     public ImportScheduleResult(resultCode: ImportScheduleReturnCodes): void {
-        localStorage.setItem('importScheduleResult', JSON.stringify(resultCode));
+        localStorage.setItem('importScheduleResult', '');       
+        localStorage.setItem('importScheduleResult', JSON.stringify(resultCode));       
     }
 }
