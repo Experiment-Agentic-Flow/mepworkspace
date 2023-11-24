@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
     "target": "es2022",
-    "types": ["jasmine"],
     "useDefineForClassFields": false,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
@@ -15,6 +14,9 @@
   "references": [
     {
       "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
     }
   ],
   "extends": "../../../../tsconfig.base.json",
