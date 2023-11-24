@@ -1,7 +1,6 @@
 import { Component, DebugElement } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { using } from 'jasmine-test-cases';
 import { SpinnerDirective } from './spinner.directive';
 @Component({
   template: `
@@ -105,31 +104,30 @@ describe('SpinnerDirective', () => {
   });
 
   describe('size functionality', () => {
-    using
-      .cases(['small', '24px'], ['medium', '48px'], ['large', '96px'])
-      .it(
-        'should set the spinner and children div size property properly for different spinner sizes',
-        (spinnerSize: string, divSize: string) => {
-          const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
-          const spinnerChildren: DebugElement[] = [];
+    [
+      { spinnerSize: 'small', divSize: '24px' },
+      { spinnerSize: 'medium', divSize: '48px' },
+      { spinnerSize: 'large', divSize: '96px' },
+    ].forEach((testData) =>
+      it('should set the spinner and children div size property properly for different spinner sizes', () => {
+        const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
+        const spinnerChildren: DebugElement[] = [];
 
-          Array.from(Array(3).keys()).forEach((index) =>
-            spinnerChildren.push(
-              fixture.debugElement.query(By.css(`[data-test='mep-spinner div:nth-child(${index})']`))
-            )
-          );
-          component.size = spinnerSize;
-          fixture.detectChanges();
+        Array.from(Array(3).keys()).forEach((index) =>
+          spinnerChildren.push(fixture.debugElement.query(By.css(`[data-test='mep-spinner div:nth-child(${index})']`)))
+        );
+        component.size = testData.spinnerSize;
+        fixture.detectChanges();
 
-          expect(spinner.styles['height']).toBe(divSize);
-          expect(spinner.styles['width']).toBe(divSize);
+        expect(spinner.styles['height']).toBe(testData.divSize);
+        expect(spinner.styles['width']).toBe(testData.divSize);
 
-          spinnerChildren.forEach((child) => {
-            expect(child.styles['height']).toBe(divSize);
-            expect(child.styles['width']).toBe(divSize);
-          });
-        }
-      );
+        spinnerChildren.forEach((child) => {
+          expect(child.styles['height']).toBe(testData.divSize);
+          expect(child.styles['width']).toBe(testData.divSize);
+        });
+      })
+    );
   });
 
   describe('text functionality', () => {
@@ -159,6 +157,6 @@ describe('SpinnerDirective', () => {
       expect(spinnerText.styles['font-size']).toBe('12px');
       expect(spinnerText.styles['top']).toBe('0px');
       expect(spinnerText.styles['left']).toBe('40%');
-    })
+    });
   });
 });
