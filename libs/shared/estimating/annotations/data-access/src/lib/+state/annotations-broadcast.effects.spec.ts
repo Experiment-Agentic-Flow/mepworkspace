@@ -46,7 +46,7 @@ describe('AnnotationsBroadcastEffects', () => {
       { action: AnnotationActions.deleteTakeoffSuccess('test-id'), type: AnnotationActions.deleteTakeoffSuccess.type },
       { action: AnnotationActions.deleteTakeoffFailure(), type: AnnotationActions.deleteTakeoffFailure.type },
     ].forEach((testCase) =>
-      it('should map deleteTakeoffSuccess and deleteTakeoffFailure actions to broadcasted actions', () => {
+      it(`should map ${testCase.type} to broadcasted actions`, () => {
         (broadcastServiceStub.onMessage$ as BehaviorSubject<Action>).next({
           ...testCase.action,
           type: testCase.type,
@@ -64,22 +64,25 @@ describe('AnnotationsBroadcastEffects', () => {
     );
   });
 
-  describe('Delete Takeoff Success', () => {
-    it('should publish delete takeoff success action via broadcastService on deleteTakeoffSuccess action', () => {
-      const serviceSpy = spyOn(broadcastServiceStub, 'publish');
-      const deletedAnnotationGroupId = 'test-id';
-      actions$ = hot('a', {
-        a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
-      });
-
-      expect(effects.deleteTakeoffSuccess$).toBeObservable(
-        hot('a', {
-          a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalledWith(AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId));
+  describe('Broadcast actions', () => {
+    [AnnotationActions.deleteTakeoffSuccess, AnnotationActions.deleteTakeoffFailure].forEach((testCase) => {
+      it('should publish delete takeoff failure action via broadcastService on deleteTakeoffFailure action', () => {
+        const serviceSpy = spyOn(broadcastServiceStub, 'publish');
+        actions$ = hot('a', {
+          a: testCase,
+        });
+  
+        expect(effects.broadcastActions$).toBeObservable(
+          hot('a', {
+            a: testCase,
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalledWith(testCase);
+      });  
     });
+  });
 
+  describe('Delete Takeoff Success', () => {
     it('should show delete success toast message on broadcastedDeleteTakeoffSuccess action', () => {
       const successMessage = 'delete success message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
@@ -103,20 +106,6 @@ describe('AnnotationsBroadcastEffects', () => {
   });
 
   describe('Delete Takeoff Failure', () => {
-    it('should publish delete takeoff failure action via broadcastService on deleteTakeoffFailure action', () => {
-      const serviceSpy = spyOn(broadcastServiceStub, 'publish');
-      actions$ = hot('a', {
-        a: AnnotationActions.deleteTakeoffFailure(),
-      });
-
-      expect(effects.deleteTakeoffFailure$).toBeObservable(
-        hot('a', {
-          a: AnnotationActions.deleteTakeoffFailure(),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalledWith(AnnotationActions.deleteTakeoffFailure());
-    });
-
     it('should show delete failure toast message on broadcastedDeleteTakeoffFailure action', () => {
       const errorMessage = 'delete error message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.failureDelete';
