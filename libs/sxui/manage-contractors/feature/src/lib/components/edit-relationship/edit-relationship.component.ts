@@ -40,8 +40,8 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     return this.editRelationshipForm?.get('status');
   }
 
-  get companyBranchName() {
-    return this.editRelationshipForm?.get('companyBranchName');
+  get companyBranch() {
+    return this.editRelationshipForm?.get('branch');
   }
 
   get priceColumn() {
@@ -123,7 +123,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   setEditRelationshipForm() {
     this.editRelationshipForm = this.formBuilder.group({
       status: new FormControl(this.relationshipData?.status),
-      companyBranchName: new FormControl(this.relationshipBranch?.id, [Validators.required, Validators.maxLength(50)]),
+      branch: new FormControl(this.relationshipBranch?.id, [Validators.required, Validators.maxLength(50)]),
       priceColumn: new FormControl({
         value: mockData.priceColumnsListMockData[2].id,
         disabled: this.relationshipData?.pricingEnabled
@@ -150,7 +150,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
           };
 
           this.updatedFormData.push(updateRequest);
-          this.updatedRowData = { ...this.updatedRowData, [key]: formChanges[key] };
+          this.updatedRowData = { ...this.updatedRowData, [key]: formChanges[key]};
         }
       }
     });
@@ -158,7 +158,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   getPathName(controlName: string): string {
     switch (controlName) {
-      case 'companyBranchName':
+      case 'branch':
         return `/distributor/id`;
       case 'priceColumn':
       case 'accountNumber':
