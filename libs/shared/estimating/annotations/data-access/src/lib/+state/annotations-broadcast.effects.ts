@@ -18,10 +18,7 @@ export class AnnotationsBroadcastEffects {
 
   onMessage$ = createEffect(() =>
     this.broadcastService.onMessage$.pipe(
-      filter(
-        ({ type }) =>
-          type === AnnotationActions.deleteTakeoffSuccess.type || type === AnnotationActions.deleteTakeoffFailure.type
-      ),
+      filter(({ type }) => broadcastActions.includes(type)),
       map((action) => ({
         ...action,
         type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
@@ -29,10 +26,10 @@ export class AnnotationsBroadcastEffects {
     )
   );
 
-  deleteTakeoffSuccess$ = createEffect(
+  broadcastActions$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationActions.deleteTakeoffSuccess),
+        ofType(...broadcastActions),
         tap((action) => this.broadcastService.publish(action))
       ),
     { dispatch: false }
@@ -51,15 +48,6 @@ export class AnnotationsBroadcastEffects {
     { dispatch: false }
   );
 
-  deleteTakeoffFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationActions.deleteTakeoffFailure),
-        tap((action) => this.broadcastService.publish(action))
-      ),
-    { dispatch: false }
-  );
-
   broadcastedDeleteTakeoffFailure$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -73,3 +61,9 @@ export class AnnotationsBroadcastEffects {
     { dispatch: false }
   );
 }
+
+const broadcastActions: string[] = [
+  AnnotationActions.deleteTakeoffSuccess.type,
+  AnnotationActions.deleteTakeoffFailure.type,
+  // add more action types here as needed
+];
