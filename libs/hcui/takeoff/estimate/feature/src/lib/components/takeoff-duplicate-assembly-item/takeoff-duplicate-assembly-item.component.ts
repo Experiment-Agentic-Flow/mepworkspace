@@ -171,7 +171,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
 
   calculateAssemblyTotals(assembly: EstimateLineItem, isDuplicate: boolean) {
     const assemblyPriceLabor$ = this.estimateLineItemService
-      .calculateLengthCountAssemblyPriceLabor(assembly, isDuplicate)
+      .calculateLengthCountAssemblyPriceLabor(assembly)
       .pipe(
         map((totals) => {
           assembly.labor = totals.unitLabor;
