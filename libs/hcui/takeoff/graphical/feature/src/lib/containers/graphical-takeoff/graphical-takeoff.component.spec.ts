@@ -21,6 +21,7 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupType,
+  DescriptionByTakeoffIds,
   SnackbarNames,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -56,13 +57,14 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/es
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
+
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/src/lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -131,6 +133,8 @@ describe('GraphicalTakeoffComponent', () => {
       },
       featureDevAutomaticFittingsPreview$: of(false),
       featureSaveEditedAssembly$: of(false),
+      isLineItemReplaced$: of(false),
+      updateDescriptionsByTakeoffIds: () => {},
     });
 
     const graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade, {
@@ -560,19 +564,19 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(true);
     });
   });
-  
+
   describe('showEstimateAssembliesTakeoff$', () => {
     [null, undefined].forEach((testCase) => {
       it('should not emit when selectedEstimate is not set', () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedEstimate$ = of(testCase);
-  
+
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
         const emits = [];
         component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
-  
+
         expect(emits.length).toEqual(0);
       });
     });
@@ -600,7 +604,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
-      const testSelectedEstimate = { id: '1'} as Estimate
+      const testSelectedEstimate = { id: '1' } as Estimate;
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimate$ = of(testSelectedEstimate);
       stateService.isAssembliesTakeoffEnabled$ = of(true);
@@ -616,7 +620,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(emits[0]).toBeTruthy();
     });
   });
- 
+
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const updateLineItemAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateLineItemAnnotationGroup');
@@ -2690,5 +2694,85 @@ describe('GraphicalTakeoffComponent', () => {
     const takeoffCanvasSplitArea = fixture.debugElement.query(By.css('#takeoffCanvasSplitArea'));
 
     expect(takeoffCanvasSplitArea).toBeDefined();
+  });
+
+  describe('updateDescriptionsByTakeoffIds', () => {
+    [
+      {
+        isLineItemReplacedStatus: false,
+        selectedLineItem: <EstimateLineItem>{
+          itemDescription: 'description',
+        },
+        selectItemFromAuditTrailEmit: <any>{
+          id: 'selectId',
+        },
+      },
+      {
+        isLineItemReplacedStatus: true,
+        selectedLineItem: null,
+        selectItemFromAuditTrailEmit: 'selectId',
+      },
+      {
+        isLineItemReplacedStatus: true,
+        selectedLineItem: undefined,
+        selectItemFromAuditTrailEmit: 'selectId',
+      },
+      {
+        isLineItemReplacedStatus: true,
+        selectedLineItem: <EstimateLineItem>{
+          itemDescription: 'description',
+        },
+        selectItemFromAuditTrailEmit: null,
+      },
+      {
+        isLineItemReplacedStatus: true,
+        selectedLineItem: <EstimateLineItem>{
+          itemDescription: 'description',
+        },
+        selectItemFromAuditTrailEmit: undefined,
+      },
+    ].forEach((testCase) => {
+      it('should not update the annotation description when not replacing line item', () => {
+        stateService.isLineItemReplaced$ = of(testCase.isLineItemReplacedStatus);
+        const selectedLineItem: EstimateLineItem = testCase.selectedLineItem;
+        stateService.selectedLineItem$ = of(selectedLineItem);
+
+        const updateDescriptionsByTakeoffIdsSpy = spyOn(stateService, 'updateDescriptionsByTakeoffIds');
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const selectItemFromAuditTrailMock = testCase.selectItemFromAuditTrailEmit;
+        component.onSelectItemIdFromAuditTrail(selectItemFromAuditTrailMock);
+        fixture.detectChanges();
+
+        expect(updateDescriptionsByTakeoffIdsSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should update the annotation description when replacing line item', () => {
+      const expectedPayload: DescriptionByTakeoffIds = {
+        takeoffIds: ['selectedAuditTrailItemId'],
+        description: 'description',
+      };
+      stateService.isLineItemReplaced$ = of(true);
+      const selectedLineItem: EstimateLineItem = <EstimateLineItem>{
+        itemDescription: 'description',
+      };
+      stateService.selectedLineItem$ = of(selectedLineItem);
+
+      const updateDescriptionsByTakeoffIdsSpy = spyOn(stateService, 'updateDescriptionsByTakeoffIds');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const selectItemFromAuditTrailMock = 'selectedAuditTrailItemId';
+      component.onSelectItemIdFromAuditTrail(selectItemFromAuditTrailMock);
+      fixture.detectChanges();
+
+      expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledOnceWith(expectedPayload);
+    });
   });
 });
