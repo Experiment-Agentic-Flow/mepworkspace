@@ -2,16 +2,24 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
+import { Store } from '@ngrx/store';
+import { GetFolderPath, UpdateSystemInfo } from '../../../+state/toolbelt.actions';
+import { FolderService } from '../../../../../../utils/src/lib/sysque-folder-location/folder.service';
+import { selectFolderPath } from '../../../+state/tool-belt.selector';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { CallsService } from '../../../../../../utils/src/lib/backend-calls/calls-backend-service';
 
 @Component({
   selector: 'sysque-configuration-location',
   templateUrl: './configuration-location.component.html',
   styleUrls: ['./configuration-location.component.scss'],
 })
-export class ConfigurationLocationComponent implements AfterViewInit{
+export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   @Input() data: ConfigurationLocationInfo
   @Input() visible: boolean;
   @Input() applicationTitle: string;
@@ -22,70 +30,86 @@ export class ConfigurationLocationComponent implements AfterViewInit{
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
-  @ViewChild('input') public input;
-  isDisabledButton: boolean = false;
+  isDisabledButton: boolean = true;
   isDisabledPath: boolean = true;
+  responseCode: number;
   warningMessage: string;
   defaultLocation: string = "C:\\ProgramData\\BuildingData\\Support";
   alertType: string;
-  showOrNotShow = false;
-  showClose = false;
+  alertHeight = 350;
+  nonAlertHeight = 282;
+  showOrNotShow: boolean = false;
+  folderChange: string = "";
+  private unsubscribe$ = new Subject<void>();
 
-  ngAfterViewInit() {
-    this.input.nativeElement.focus();
-    this.input.nativeElement.value = this.defaultLocation;
+  constructor(private store: Store, private folderService: FolderService, private backendCallsService: CallsService) {
   }
 
-  onKey(event: any) {
-    this.input += event.target.value + ' | ';
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  ngOnInit(): void {
+    this.folderChange = this.folderService.getFolderChange();
+  }
+
+  get folderName(): string {
+    return this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
   }
 
   closeWindow() {
-    this.visible = false;
-    this.close.emit();    
+    const response = this.backendCallsService.OnCloseWindow('OnCloseWindow');
+    if (response) {
+      this.visible = false;
+      this.close.emit();
+    }
   }
 
-  onFileSelected(event: any) {
-    this.isDisabledPath = false;
-    let isFolderOk = false;
-    for(let i=0;i<event.target.files.length ;i++){  
-      if(event.target.files[i].name.endsWith('xml') && event.target.files[i].name.includes('ElectricalSpecification')){
-        isFolderOk = true;
-        this.input.nativeElement.value = event.target.files[i].webkitRelativePath;
-        this.input.nativeElement.focus();
-        break;
+  onFileSelected() {
+    this.store.dispatch(GetFolderPath());
+    const response = this.store.select(selectFolderPath);
+    response.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      this.responseCode = response.statusCode;
+      if (this.responseCode == ConfigurationLocationReturnCodes.XmlFileNotFound) {
+        this.showAlert("<b>Failure</b>&nbsp Specified path doesn't contain configuration files. Please select another path.", AlertType.WarningNextLine);
       }
-   }
-    if(!isFolderOk){
-      this.showAlert();
-      this.isDisabledButton = true;
-    }
+      else if (this.responseCode == ConfigurationLocationReturnCodes.DirectoryNotFound) {
+        this.showAlert("<b>Failure</b>&nbsp Directory does not exist.", AlertType.Warning);
+      }
+      else if (this.responseCode == ConfigurationLocationReturnCodes.DirrectoryNoPermission) {
+        this.showAlert("<b>Failure</b>&nbsp Directory requires administrative privileges", AlertType.Warning);
+      }
+      else if (this.responseCode == ConfigurationLocationReturnCodes.Success) {
+        this.folderChange = response.folderPath;
+        this.folderService.setFolderChange(this.folderChange);
+        this.defaultLocation = this.folderService.getFolderChange();
+        this.isDisabledPath = false;
+        this.isDisabledButton = false;
+      }
+    });
   }
 
-  onDismissClick(event: any){
-    if(event)
-    {
-      this.height = 298;
-    }
-  }
-
-  onRevertClick(){
-    this.input.nativeElement.value = this.defaultLocation;
-    this.input.nativeElement.focus();
-  }
-
-  hideAlert() {
+  onDismissClick() {
+    this.backendCallsService.OnWindowResize('ChangeDimensions', this.nonAlertHeight);
+    this.height = this.nonAlertHeight;
+    this.showOrNotShow = false;
     this.warningMessage = '';
-    this.width = 493;
-    this.height = 298;
   }
 
-  showAlert(){
-    this.warningMessage = "<div><strong>Failure</strong><br/><div><Span>Specified path doesn't contain Configuration files. Please select another path.</Span>";
-    this.alertType = AlertType.WarningNextLine;
+  onRevertClick() {
+    this.folderService.setFolderChange("");
+  }
+
+  onApplyClick() {
+    this.store.dispatch(UpdateSystemInfo());
+    this.closeWindow();
+  }
+
+  showAlert(messageAlert: string, alertType: string) {
+    this.backendCallsService.OnWindowResize('ChangeDimensions', this.alertHeight);
     this.showOrNotShow = true;
-    this.showClose = true;  
-    this.width = 539;
-    this.height = 350;
+    this.height = this.alertHeight;
+    this.warningMessage = messageAlert
+    this.alertType = alertType;
   }
 }
