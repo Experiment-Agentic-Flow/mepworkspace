@@ -57,9 +57,6 @@ export class BackendService {
       return of(result)
       }  
 
-
-
-    
       selectionExists(): Observable<boolean> {
         const result = this.messageHandler.sendRequest('SelectionExists');
         return of(result as boolean);
@@ -79,8 +76,9 @@ export class BackendService {
     
       applyButtonClick(id: string): Observable<any>{
         const result = this.messageHandler.sendRequest('OnApplyButtonClick', [id]);
-        return of(result as any);
+        return of("OK");
       }
 
+      //#endregion Apply ID
 
 }
