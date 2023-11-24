@@ -40,6 +40,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { PhaseTypeEnum, Pricing as OrderPricing } from '@hcworkspace/sxui/orders/model';
 import { EditBomLineDialogComponent } from '../edit-bom-line-dialog/edit-bom-line-dialog.component';
 import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
+import { AssignProjectPopupComponent } from '../assign-project-dialog/assign-project-popup.component';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -199,7 +200,8 @@ describe('BomGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockDirective(SpinnerDirective),
         MockComponent(PricingStatusComponent),
-        MockComponent(EditBomLineDialogComponent)
+        MockComponent(EditBomLineDialogComponent),
+        MockComponent(AssignProjectPopupComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

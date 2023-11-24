@@ -12,7 +12,6 @@ import {
   OrderStatusEnum,
   OrderSummaryResponse,
   OrderResponse,
-  CivicAddress,
   OrderLineResponse,
   BatchResponse,
   ResolutionEnum,
@@ -25,6 +24,7 @@ import { OrderService } from '../services/order.service';
 import { StateService } from '../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
