@@ -139,7 +139,17 @@
       },
       "grouping": {
         "noSupplier": "Kein Lieferant"
-      }
+      },
+      "selectedItem": "item selected",
+      "selectedItems": "items selected"
+    },
+    "assignProjectPopup": {
+      "title": "Assign to Project",
+      "message": "Select an existing project, or create a new one to assign this BOM to.",
+      "selectProject": "Select a Project",
+      "cancel": "Cancel",
+      "save": "Save Changes",
+      "create": "Create New"
     }
   },
   "projects": "Projekte",

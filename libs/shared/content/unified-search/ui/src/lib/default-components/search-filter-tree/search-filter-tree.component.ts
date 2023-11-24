@@ -24,6 +24,8 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
     this.removeLeafNode(value);
   }
 
+  @Input() categorySearchLevel : 'all' | 'leaf';
+
   @Output() selectionChanged = new EventEmitter<string[]>();
   @Output() itemExpanded = new EventEmitter<string>();
   @Output() itemCollapsed = new EventEmitter<string>();
@@ -44,10 +46,12 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
     const lastSelectedKey = e.key;
     this.expandedNodeKeys.push(lastSelectedKey);
     let currentNode = this.treeList.instance.getNodeByKey(lastSelectedKey);
-    while (currentNode.hasChildren && currentNode.children?.length === 1) {
+    
+    while (this.categorySearchLevel !== 'all' && currentNode.hasChildren && currentNode.children?.length === 1) {
       currentNode = currentNode.children[0];
       this.expandedNodeKeys.push(currentNode.key);
     }
+
     this.selectionChanged.emit([...this.expandedNodeKeys]);
 
     setTimeout(() => {

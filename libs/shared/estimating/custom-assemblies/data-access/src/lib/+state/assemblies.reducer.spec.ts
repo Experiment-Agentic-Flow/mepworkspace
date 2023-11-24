@@ -2,7 +2,9 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  CalculationBaseType,
   FolderStatusMode,
+  MeasureType,
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -261,7 +263,7 @@ describe('Assemblies Reducer', () => {
         {
           id: '1',
           topazId: '1topazId',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
         },
       ];
@@ -380,7 +382,7 @@ describe('Assemblies Reducer', () => {
         {
           id: '1',
           topazId: '1topazId',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
         },
       ];
@@ -405,13 +407,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -426,7 +428,7 @@ describe('Assemblies Reducer', () => {
         assemblyItems: [
           {
             id: '1',
-            base: 'Count',
+            base: CalculationBaseType.Count,
             quantity: 4,
             topazId: '1topazId',
           },
@@ -438,13 +440,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -492,7 +494,7 @@ describe('Assemblies Reducer', () => {
         priceUnit: 1,
         laborUnit: 10,
         size: '2',
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: false,
       };
       initialState.topazItems = [
@@ -504,7 +506,7 @@ describe('Assemblies Reducer', () => {
           priceUnit: 1,
           laborUnit: 10,
           size: '2',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
       ];
@@ -522,7 +524,7 @@ describe('Assemblies Reducer', () => {
             priceUnit: 1,
             laborUnit: 10,
             size: '2',
-            measureType: 'Count',
+            measureType: MeasureType.Count,
             hasMateria3DImage: false,
           },
           {
@@ -533,7 +535,7 @@ describe('Assemblies Reducer', () => {
             priceUnit: 1,
             laborUnit: 10,
             size: '2',
-            measureType: 'Count',
+            measureType: MeasureType.Count,
             hasMateria3DImage: true,
           },
         ],
@@ -549,7 +551,7 @@ describe('Assemblies Reducer', () => {
         priceUnit: 1,
         laborUnit: 10,
         size: '2',
-        measureType: 'Count',
+        measureType: MeasureType.Count,
         hasMateria3DImage: true,
       };
       initialState.topazItems = [
@@ -561,7 +563,7 @@ describe('Assemblies Reducer', () => {
           priceUnit: 1,
           laborUnit: 10,
           size: '2',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
       ];
@@ -579,7 +581,7 @@ describe('Assemblies Reducer', () => {
             priceUnit: 1,
             laborUnit: 10,
             size: '2',
-            measureType: 'Count',
+            measureType: MeasureType.Count,
             hasMateria3DImage: true,
           },
         ],
@@ -591,7 +593,7 @@ describe('Assemblies Reducer', () => {
     it('should a new AssemblyItem to state', () => {
       const newAssemblyItem: AssemblyItem = {
         id: '1',
-        base: 'Count',
+        base: CalculationBaseType.Count,
         quantity: 1,
         topazId: '2',
       };
@@ -603,7 +605,7 @@ describe('Assemblies Reducer', () => {
         assemblyItems: [
           {
             id: '1',
-            base: 'Count',
+            base: CalculationBaseType.Count,
             quantity: 1,
             topazId: '2',
           },
@@ -719,13 +721,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -734,13 +736,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 20,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -762,13 +764,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -777,13 +779,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },
@@ -806,13 +808,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -821,13 +823,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },
@@ -851,13 +853,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -866,13 +868,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItem[] = [
         {
           id: '1',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },

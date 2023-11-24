@@ -19,7 +19,6 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
@@ -79,7 +78,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DxTemplateModule,
     DxTextBoxModule,
     DxTooltipModule,
-    NgbTooltipModule,
     NgSelectModule,
     SharedDrawingsUiModule,
     SharedLegacyUiModule,

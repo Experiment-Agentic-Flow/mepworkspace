@@ -21,7 +21,6 @@ import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/mod
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService {

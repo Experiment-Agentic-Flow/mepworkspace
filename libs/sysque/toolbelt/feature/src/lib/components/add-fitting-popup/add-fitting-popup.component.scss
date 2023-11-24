@@ -1,3 +1,12 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
+::ng-deep #sysque-popup {
+    .component-title {
+     margin-top: 10px;
+     margin-left: 30px;
+   }
+}
+
 .add-fittings-container-p {
     display: flex;
     flex-direction: column;
@@ -76,7 +85,7 @@ word-wrap: break-word
     width: 100%;
     height: 100px;
     padding: 24px;
-    padding-bottom: 20px;
+    padding-bottom: 58px;
     justify-content: space-between;
     align-items: center;
     display: inline-flex;
@@ -141,4 +150,9 @@ word-wrap: break-word
     height: 863px !important;
     width: 372px !important;
     padding: 18px !important;
+}
+.ds-font{
+    font-family: $primary-font !important;;
+    font-weight: 400;
+    line-height: 20px;
 }

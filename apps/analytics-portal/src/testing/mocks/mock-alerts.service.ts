@@ -31,7 +31,7 @@ export class MockAlertsService {
   public getAlerts() {
     const body = new ResponseModel<GetAlertViewModel[]>();
     body.data = [];
-    return of();
+    return of({});
   }
 
   public createAlert(): Observable<string> {
