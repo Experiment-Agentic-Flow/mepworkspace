@@ -195,7 +195,7 @@ describe('EditRelationshipComponent', () => {
 
       expect(component.statusControl).toEqual(undefined);
       expect(component.accountNumber).toEqual(undefined);
-      expect(component.companyBranchName).toEqual(undefined);
+      expect(component.companyBranch).toEqual(undefined);
       expect(component.priceColumn).toEqual(undefined);
       expect(component.directPricing).toEqual(undefined);
       expect(component.ordering).toEqual(undefined);
@@ -211,7 +211,7 @@ describe('EditRelationshipComponent', () => {
 
       component.editRelationshipForm = new FormBuilder().group({
         status: new FormControl(mockData.status),
-        companyBranchName: new FormControl(mockData.branch),
+        branch: new FormControl(mockData.branch),
         priceColumn: new FormControl(mockData.priceColumn),
         accountNumber: new FormControl(mockData.accountNumber),
         pricingEnabled: new FormControl(mockData.pricingEnabled),
@@ -220,7 +220,7 @@ describe('EditRelationshipComponent', () => {
 
       expect(component.statusControl.value).toEqual(mockData.status);
       expect(component.accountNumber.value).toEqual(mockData.accountNumber);
-      expect(component.companyBranchName.value).toEqual(mockData.branch);
+      expect(component.companyBranch.value).toEqual(mockData.branch);
       expect(component.priceColumn.value).toEqual(mockData.priceColumn);
       expect(component.directPricing.value).toEqual(mockData.pricingEnabled);
       expect(component.ordering.value).toEqual(mockData.orderingEnabled);
@@ -234,7 +234,7 @@ describe('EditRelationshipComponent', () => {
 
       component.editRelationshipForm = new FormBuilder().group({
         status: new FormControl(),
-        companyBranchName: new FormControl(null),
+        branch: new FormControl(null),
         priceColumn: new FormControl(null),
         accountNumber: new FormControl(null),
         pricingEnabled: new FormControl(false),
@@ -326,7 +326,7 @@ describe('EditRelationshipComponent', () => {
 
   describe('getPathName', () => {
     it('should return correct path for different control names', () => {
-      let result = component.getPathName('companyBranchName');
+      let result = component.getPathName('branch');
       expect(result).toBe('/distributor/id');
 
       result = component.getPathName('priceColumn');

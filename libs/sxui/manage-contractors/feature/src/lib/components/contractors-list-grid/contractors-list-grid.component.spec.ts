@@ -372,11 +372,13 @@ describe('ContractorsListGridComponent', () => {
   describe('onUpdate', () => {
     it('should update contractors array when called with an existing relationshipId', () => {
       const data = {
-        updatedData: { status: RelationshipStatusEnum.Approved },
+        updatedData: { status: RelationshipStatusEnum.Approved, branch: mockDistributorResponse.branchName },
         relationshipId: mockRelationshipResponse.id,
       };
 
       component.relationships = mockRelationships.items
+      component.distributorsBranches = [mockDistributorResponse];
+
       component.onUpdate(data);
 
       const updatedContractors = component['contractors'];

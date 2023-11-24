@@ -65,7 +65,12 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     const { updatedData, relationshipId } = data;
 
     this.contractors = this.contractors.map((contractor: Contractor) => {
+
       if (contractor.relationshipId === relationshipId) {
+        if (updatedData?.branch) {
+          updatedData.branch = this.distributorsBranches.find((branch) => branch?.id === updatedData?.branch)?.branchName;
+        }
+
         contractor = { ...contractor, ...updatedData };
       }
 
