@@ -36,7 +36,7 @@ import { ObjectUtils } from './utilities.object';
   providedIn: 'root',
 })
 export default class Utilities implements OnDestroy {
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
   private static borderOverride: { color: string; scaleFactor: number };
 
   constructor(

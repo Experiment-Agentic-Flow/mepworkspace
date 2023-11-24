@@ -41,7 +41,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   updateNoteTextValue$ = this.updateNoteTextValue.asObservable();
   private updateCustomDescriptionTextValue: Subject<string> = new Subject();
   private updateCustomDescriptionTextValue$ = this.updateCustomDescriptionTextValue.asObservable();
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   selectedAnnotationSegment: Annotation;
   includeInLength: boolean;
   groupId: string;

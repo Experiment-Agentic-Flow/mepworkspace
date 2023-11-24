@@ -300,7 +300,7 @@ describe('SearchComponent', () => {
 
   describe('isAddNewBomLinesSuccess$ subscription', () => {
     it('should show success toaster', fakeAsync(() => {
-      let isAddNewBomLinesSuccess$: Subject<any> = new Subject<any>;
+      let isAddNewBomLinesSuccess$ = new Subject<any>();
       const stateService: StateService = TestBed.inject(StateService);
 
       stateService.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
@@ -309,7 +309,7 @@ describe('SearchComponent', () => {
       component.ngOnInit();
 
       component.addNewBomLines('1', []);
-      isAddNewBomLinesSuccess$.next()
+      isAddNewBomLinesSuccess$.next({});
       tick()
       expect(toastServiceStub.success).toHaveBeenCalledWith(`en.${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
     }));

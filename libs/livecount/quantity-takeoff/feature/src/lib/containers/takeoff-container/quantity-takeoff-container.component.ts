@@ -34,7 +34,7 @@ export class TakeoffContainerComponent implements OnInit {
   isSplitDisabled = false;
   isBottomPanelOpen = false;
   isNewTakeoffInProgress = false;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   selectedEstimateId = null;
   selectedDrawingId = null;
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };

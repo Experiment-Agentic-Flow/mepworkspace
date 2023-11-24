@@ -82,17 +82,10 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
-  selectedOrDefaultStyle$ = combineLatest([of(<Style>{}), of()]).pipe(
-    map(([style, layerId]) => {
-      layerId = 'default';
-      style = this.mockService.loadStyle();
-      const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-      return {
-        ...canvasStyle,
-        layerId,
-      };
-    })
-  );
+  selectedOrDefaultStyle$ = of({
+    ...this.canvasStyleMapper.mapToCanvasProperties(this.mockService.loadStyle()),
+    layerId: 'default',
+  });
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = () => {};
   downloadDrawingOverlay = (overlay: DrawingOverlay) => {};

@@ -7,7 +7,9 @@ import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { DistributorManagementService } from '../services/distributor-management.service';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
-import { ErpVendorResponse, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, Paginated, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipManagerService } from '../services/relationship-manager.service';
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -64,12 +66,17 @@ describe('DistributorManagementEffects', () => {
       getErpVendors: () => EMPTY,
     });
 
+    const relationshipManagerService = MockService(RelationshipManagerService, {
+      updateRelationship: () => EMPTY
+    });
+
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
         DistributorManagementEffects,
         { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
         { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationService },
+        { provide: RelationshipManagerService, useFactory:() => relationshipManagerService },
         provideMockActions(() => actions$),
       ],
     });
@@ -235,6 +242,76 @@ describe('DistributorManagementEffects', () => {
 
       expect(service.getErpVendors).toHaveBeenCalledTimes(1);
       expect(result).toEqual(DistributorManagementActions.loadErpVendorsFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('updateRelationship', () => {
+    it('should return an action when update relationship got success', () => {
+      const service = TestBed.inject(RelationshipManagerService);
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      service.updateRelationship = jasmine.createSpy('updateRelationship').and.returnValue(of(response));
+
+      let result;
+      effects.updateRelationship$.subscribe((action) => (result = action));
+
+      actions$.next(DistributorManagementActions.updateRelationship(
+        {
+          relationshipId: 'id',
+          operations: [{op: 'add', path: '/erpVendorCode', value: '123' }] as UpdateRelationshipRequest[]
+        }));
+
+      expect(service.updateRelationship).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DistributorManagementActions.updateRelationshipSuccess());
+    });
+
+    it('should return an action when update relationship got failed', () => {
+      const service = TestBed.inject(RelationshipManagerService);
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response,
+        body: 'Error' as any
+      } as HttpResponse<Object>;
+
+      service.updateRelationship = jasmine.createSpy('updateRelationship').and.returnValue(of(response));
+
+      let result;
+      effects.updateRelationship$.subscribe((action) => (result = action));
+
+      actions$.next(DistributorManagementActions.updateRelationship(
+        {
+          relationshipId: 'id',  operations: [{op: 'add', path: '/erpVendorCode', value: '123' }] as UpdateRelationshipRequest[]
+        }));
+
+      expect(service.updateRelationship).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'Error' }));
+    });
+
+    it('should dispatch updateRelationshipFailure action when error is thrown from updateRelationship() on the service ', () => {
+      const service = TestBed.inject(RelationshipManagerService);
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      service.updateRelationship = jasmine.createSpy('updateRelationship').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.updateRelationship$.subscribe((action) => (result = action));
+      actions$.next(DistributorManagementActions.updateRelationship(
+        {
+          relationshipId: 'id',  operations: [{op: 'add', path: '/erpVendorCode', value: '123' }] as UpdateRelationshipRequest[]
+        }));
+
+      expect(service.updateRelationship).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'error' }));
     });
   });
 });

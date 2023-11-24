@@ -12,8 +12,8 @@ export class TranslocoHelper {
         defaultLang: 'ro-ro',
         reRenderOnLangChange: false
       },
-      langChanges$: of(),
-      events$: of()
+      langChanges$: of({}),
+      events$: of({})
     };
   
     static provide() {

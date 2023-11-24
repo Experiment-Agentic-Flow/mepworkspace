@@ -30,7 +30,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   private checkBoxUpdating = false;
   private estimateId: string;
   private currentEditedCell: DrawingRename;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private gridConfig: DrawingsRenameReviewGridConfig,

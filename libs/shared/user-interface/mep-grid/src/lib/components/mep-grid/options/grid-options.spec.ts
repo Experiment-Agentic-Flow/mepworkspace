@@ -2,6 +2,7 @@ import { defaultEditingOptions } from './editing-options';
 import { defaultFilterOptions } from './filter-options';
 import { createGridOptions } from './grid-options';
 import { defaultGroupingOptions } from './grouping-options';
+import { defaultGroupPanelOptions } from './group-panel-options';
 import { defaultKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { defaultPagingOptions } from './paging-options';
 import { defaultScrollOptions } from './scroll-options';
@@ -42,6 +43,7 @@ describe('createGridOptions', () => {
     expect(options.onContentReady).toBeUndefined();
     expect(options.onEditorPreparing).toBeUndefined();
     expect(options.grouping).toEqual(defaultGroupingOptions);
+    expect(options.groupPanel).toEqual(defaultGroupPanelOptions);
     expect(options.wordWrapEnabled).toEqual(true);
     expect(options.columnResizingMode).toEqual('widget');
     expect(options.toolbarOptions).toEqual(defaultToolbarOptions);

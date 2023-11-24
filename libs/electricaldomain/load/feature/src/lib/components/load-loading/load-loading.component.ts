@@ -19,7 +19,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
     FormsModule,
     MatInputModule,
     MatFormFieldModule,
-    MatInputModule,
     ReactiveFormsModule
   ],
 })
@@ -99,6 +98,9 @@ export class LoadLoadingComponent implements OnInit {
       if (ld !== null && ld !== undefined) {
         this.loading = ld.loading;
       }
+      else {
+        console.log("Loading failed to initialize");
+      }
     });
 
     this.loadFacade.fetchedLoadingOptions$.pipe().subscribe(loadSettingOption => {
@@ -108,6 +110,9 @@ export class LoadLoadingComponent implements OnInit {
         this.isValidDesignCurrent = isNumberValid(this.designCurrent, this.loadingOptions!.current);
         this.isValidPowerFactor = isNumberValid(this.powerFactor, this.loadingOptions!.powerFactor);
         this.isValidThirdHarmonic = isNumberValid(this.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
+      }
+      else {
+        console.log("Loading options are failed to initialize");
       }
     });
   }
