@@ -41,7 +41,7 @@ import { featureScopeFactory } from '../../transloco.scope';
     ]
 })
 export class StandardPropertiesComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   isPropertiesViewVisible$ = new BehaviorSubject(false);
   activeToolbarItem: ToolbarOptions = ToolbarOptions.GeneralProperties;
   standard: UiStandard;

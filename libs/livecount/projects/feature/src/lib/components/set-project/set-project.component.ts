@@ -15,7 +15,7 @@ import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
 export class SetProjectComponent implements OnDestroy {
   private existingProjects: ProjectResponse[];
   private selectedEstimate: Estimate;
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
   filteredProjects: ProjectResponse[];
   selectedExistingProjectId = '';
   filterProjectsText: string;

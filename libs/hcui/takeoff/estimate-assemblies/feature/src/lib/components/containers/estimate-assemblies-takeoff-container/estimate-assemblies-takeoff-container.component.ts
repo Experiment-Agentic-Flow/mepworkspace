@@ -1,7 +1,7 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { EstimateAssembliesTakeoffContainerFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { Observable, Subject } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-estimate-assemblies-takeoff-container',
@@ -9,8 +9,7 @@ import { Observable, Subject } from 'rxjs';
   styleUrls: ['./estimate-assemblies-takeoff-container.component.scss'],
   providers: [EstimateAssembliesTakeoffContainerFacade]
 })
-export class EstimateAssembliesTakeoffContainerComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject();
+export class EstimateAssembliesTakeoffContainerComponent implements OnInit {
   @Input() gridStoreKey = 'estimate-assemblies-grid';
 
   isDisplayTakeoffEstimateAssemblyPanel$: Observable<boolean>;
@@ -23,9 +22,5 @@ export class EstimateAssembliesTakeoffContainerComponent implements OnInit, OnDe
 
   onTakeoffContentSelected(item: EstimateLineItem) {
     this.estimateAssembliesTakeoffContainerFacade.takeoffContentSelected(item);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }

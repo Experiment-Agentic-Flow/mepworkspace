@@ -103,7 +103,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
   @ContentChild('actionBarTemplate') public actionBarTemplate: TemplateRef<any>;
 
-  readonly unsubscribe = new Subject();
+  readonly unsubscribe = new Subject<void>();
   allDrawings: Drawing[];
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;

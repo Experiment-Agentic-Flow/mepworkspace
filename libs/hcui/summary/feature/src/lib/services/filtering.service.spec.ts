@@ -5,7 +5,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { FilteringService } from './filtering.service';
 
 describe('Filtering Service', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateService = MockService(StateService, {
       selectedEstimateId$: of(''),
     });
@@ -25,7 +25,7 @@ describe('Filtering Service', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacade },
       ],
     });
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.inject(FilteringService);
