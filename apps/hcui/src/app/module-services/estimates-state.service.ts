@@ -41,6 +41,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   allUserProjects$: Observable<any>;
   selectedProject$: Observable<ProjectResponse>;
   userId$: Observable<string>;
+  trimbleConnectLicenseId$: Observable<string>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -83,6 +84,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
       })
     );
     this.userId$ = mepAuthenticateFacade.userId$;
+    this.trimbleConnectLicenseId$ = projectsFacade.connectLicenseId$;
   }
 
   setProjectId(projectId: string) {

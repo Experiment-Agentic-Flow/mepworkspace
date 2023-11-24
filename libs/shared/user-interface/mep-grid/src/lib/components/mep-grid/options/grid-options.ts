@@ -13,6 +13,7 @@ import { dxDataGridOptions } from 'devextreme/ui/data_grid';
 import { MEPSummaryOptions } from './summary-options';
 import cloneDeep from 'lodash/cloneDeep';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
+import { createGroupPanelOptions } from './group-panel-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection' | 'grouping'> {
@@ -52,6 +53,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   visible: true,
   width: undefined,
   grouping: createGroupingOptions(),
+  groupPanel: createGroupPanelOptions(),
   summary: {},
   toolbarOptions: createToolbarOptions(),
   wordWrapEnabled: true,

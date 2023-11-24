@@ -242,7 +242,7 @@ describe('EstimatesComponent', () => {
     expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
   });
 
-  it('should call duplicateEstimateHubConnection when TruEst_DEV_DuplicateEstimate is false', () => {
+  it('should not call duplicateEstimateHubConnection when TruEst_DEV_DuplicateEstimate is false', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureFlagData$ = of({
       TruEst_DEV_DuplicateEstimate: false,
@@ -278,7 +278,7 @@ describe('EstimatesComponent', () => {
     expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
   });
 
-  it('should not call disconnectDuplicateEstimateHub when TruEst_DEV_DuplicateEstimate is true', () => {
+  it('should not call disconnectDuplicateEstimateHub when TruEst_DEV_DuplicateEstimate is false', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureFlagData$ = of({
       TruEst_DEV_DuplicateEstimate: true,

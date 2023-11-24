@@ -69,4 +69,10 @@ export class ContentListManagementService {
       `${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}/items`
     ).pipe(map((response) => response.data));
   }
+
+  deleteItem(listId: string, itemId: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(
+      `${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}/items/${itemId}`
+    );
+  }
 }

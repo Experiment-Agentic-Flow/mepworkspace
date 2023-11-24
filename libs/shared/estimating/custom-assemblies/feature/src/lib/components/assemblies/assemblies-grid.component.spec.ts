@@ -1,21 +1,29 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { featureScopeName } from '../../transloco.scope';
+
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('AssembliesGridComponent', () => {
   let assembliesFacade: AssembliesFacade;
@@ -36,6 +44,7 @@ describe('AssembliesGridComponent', () => {
       } as any,
       stateStoring: { enabled: true },
     } as MEPGridOptions;
+
     const gridConfigStub = MockService(AssembliesGridConfig, {
       getGridOptions: () => mockGridOptions,
     });
@@ -53,24 +62,49 @@ describe('AssembliesGridComponent', () => {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
 
+    const translocoServiceStub: TranslocoService = <any>{
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return 'en.'+ key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [
+      imports: [
         AssembliesGridComponent,
-        MockComponent(MEPGridComponent),
-        MockComponent(MepToolbarComponent),
-        MockDirective(SpinnerDirective),
+        TranslocoTestingModule         
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
         { provide: MepDialogService, useValue: mepDialogService },
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
         },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: featureScopeName,
+          },
+          multi: true,
+        },
       ],
     }).compileComponents();
+    TestBed.overrideComponent(AssembliesGridComponent, {
+      set: {
+        imports: [MepSpinnerDirectiveStub],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initializeComponent() {
@@ -407,19 +441,18 @@ describe('AssembliesGridComponent', () => {
       component.hasNoFolders = false;
       fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
-      expect(mepGrid.gridOptions.toolbarOptions.visible).toEqual(true);
-      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-      expect(mepGrid.gridOptions.scrolling.columnRenderingMode).toEqual('virtual');
-      expect(mepGrid.gridOptions.columnAutoWidth).toEqual(false);
-      expect(mepGrid.gridOptions.stateStoring.enabled).toEqual(false);
-      expect(mepGrid.gridOptions.rowDragging.group).toEqual('none');
-      expect(mepGrid.gridOptions.rowDragging.allowDropInsideItem).toBeFalse();
-      expect(mepGrid.gridOptions.rowDragging.allowReordering).toBeFalse();
-      expect(mepGrid.gridOptions.rowDragging.showDragIcons).toBeFalse();
-      expect(mepGrid.gridOptions.rowDragging.container).toEqual('#assembliesGrid');
-      expect(typeof mepGrid.gridOptions.rowDragging.onDragStart).toEqual('function');
+      expect(component.gridOptions.editing.mode).toEqual('cell');
+      expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+      expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(component.gridOptions.scrolling.columnRenderingMode).toEqual('virtual');
+      expect(component.gridOptions.columnAutoWidth).toEqual(false);
+      expect(component.gridOptions.stateStoring.enabled).toEqual(false);
+      expect(component.gridOptions.rowDragging.group).toEqual('none');
+      expect(component.gridOptions.rowDragging.allowDropInsideItem).toBeFalse();
+      expect(component.gridOptions.rowDragging.allowReordering).toBeFalse();
+      expect(component.gridOptions.rowDragging.showDragIcons).toBeFalse();
+      expect(component.gridOptions.rowDragging.container).toEqual('#assembliesGrid');
+      expect(typeof component.gridOptions.rowDragging.onDragStart).toEqual('function');
     });
 
     it('should configure the grid toolBar', () => {
