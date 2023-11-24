@@ -39,7 +39,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   @Output() openPanelEvent = new EventEmitter();
   @Output() closePanelEvent = new EventEmitter();
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   toolbarItemDisabled$ = new BehaviorSubject(true);
   gridOptions: MEPGridOptions;
   selectedPressureClassId: string;

@@ -82,7 +82,7 @@ describe('AssemblyContentSearchComponent', () => {
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
       const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
       const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
-      const addItemSubject = new Subject();
+      const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
           events: {
@@ -125,7 +125,7 @@ describe('AssemblyContentSearchComponent', () => {
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
       const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
       const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
-      const addItemSubject = new Subject();
+      const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
           events: {
@@ -168,7 +168,7 @@ describe('AssemblyContentSearchComponent', () => {
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
       const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
       const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
-      const addItemSubject = new Subject();
+      const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
           events: {
@@ -211,7 +211,7 @@ describe('AssemblyContentSearchComponent', () => {
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
       const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
       const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
-      const addItemSubject = new Subject();
+      const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
           events: {

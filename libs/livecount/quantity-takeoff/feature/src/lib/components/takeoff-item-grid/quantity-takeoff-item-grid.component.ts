@@ -61,7 +61,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   itemTypes: ItemType[];
   selectedRow: QuantityTakeoffItem;
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   private isColumnFilterActive = false;
   filter: FilterOptions;
   takeoffItems: DataSource;

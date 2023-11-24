@@ -39,7 +39,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   private url: string;
   private area: PatternSearchArea;
   imgDataURL: string;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   drawingRotation = 0;
   searchInWorkspace = false;
   showSearchInWorkspace = false;

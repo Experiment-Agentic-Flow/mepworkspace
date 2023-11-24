@@ -14,7 +14,7 @@ export class SubJobSelectorComponent implements OnInit, OnDestroy {
   subJobSelected = false;
   subJobs: SubJob[] = [];
   selectedSubJob: SubJob;
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   constructor(private estimateFacade: EstimatesFacade, private router: Router) {}
 
