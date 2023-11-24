@@ -169,17 +169,6 @@ describe('SharedDrawingsStateService', () => {
     expect(emits[0]).toEqual('Estimate Id 1');
   });
 
-  describe('shouldResolveProject', () => {
-    [true, false].forEach((value) => {
-      it(`should return ${value} if ${value ? 'it should' : 'it should not'} resolve the project`, () => {
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        subject.shouldResolveProject = value;
-
-        expect(subject.shouldResolveProject).toEqual(value);
-      });
-    });
-  });
-
   it('should saveEstimate', () => {
     const subject = TestBed.inject(SharedDrawingsStateService);
 
