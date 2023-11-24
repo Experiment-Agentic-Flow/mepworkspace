@@ -143,6 +143,16 @@ describe('EstimateGridComponent', () => {
       expect(component.hideCreateEstimateButton$.getValue()).toBeFalse();
     });
 
+    it('should set hideCopyEstimateButton$', () => {
+      const simpleChanges: SimpleChanges = {
+        hideCopyEstimateButton: new SimpleChange([], false, true),
+      };
+
+      createComponent().ngOnChanges(simpleChanges);
+
+      expect(component.hideCopyEstimateButton$.getValue()).toBeFalse();
+    });
+
     it('should set hideEditEstimateButton$', () => {
       const simpleChanges: SimpleChanges = {
         hideEditEstimateButton: new SimpleChange([], false, true),
@@ -337,6 +347,45 @@ describe('EstimateGridComponent', () => {
 
       expect(rowDoubleClickEventSpy).toHaveBeenCalledWith(estimate);
       expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
+    });
+  });
+
+  describe('copyTooltip', () => {
+    it('should set tooltipText for the copy button if there is a selection', () => {
+      createComponent();
+
+      component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
+      const simpleChanges: SimpleChanges = {
+        gridOptions: new SimpleChange([], {}, false),
+      };
+      // set selection and delete actions on grid
+      component.ngOnChanges(simpleChanges);
+
+      const estimate: Estimate = { id: '1' } as Estimate;
+      //select an estimate
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [estimate] } as any);
+
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltip) => {
+        expect(tooltip).toEqual('en.mepEstimates.estimates.copyButtonTooltip');
+      });
+    });
+
+    it('should set disabledCopyButtonTooltip for the copy button if there is no selection', () => {
+      createComponent();
+
+      component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
+      const simpleChanges: SimpleChanges = {
+        gridOptions: new SimpleChange([], {}, false),
+      };
+      // set selection and delete actions on grid
+      component.ngOnChanges(simpleChanges);
+
+      //select an estimate
+      component.gridOptions.onSelectionChanged({} as any);
+
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltip) => {
+        expect(tooltip).toEqual('en.mepEstimates.estimates.disabledCopyButtonTooltip');
+      });
     });
   });
 
