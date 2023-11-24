@@ -63,6 +63,7 @@ export interface IFeatureToggle {
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
+  TruEst_DEV_EstimatesLandingPage: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -143,6 +144,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_SaveEditedAssembly: boolean;
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
+  TruEst_DEV_EstimatesLandingPage: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -223,4 +225,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_SaveEditedAssembly: false,
   CX_Distributor_Management_NAMech: false,
   TruEst_CX_Supplier_Pricing_NAMech: false,
+  TruEst_DEV_EstimatesLandingPage: false,
 };
