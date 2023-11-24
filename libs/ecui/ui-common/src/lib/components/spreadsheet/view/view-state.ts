@@ -67,7 +67,7 @@ export class ViewState {//extends SpreadsheetViewState {
     public selectionChangedSubject = new Subject<ViewSelection>();
     public selectionChanged$ = this.selectionChangedSubject.asObservable();
 
-    public selectedItemChangedSubject = new Subject();
+    public selectedItemChangedSubject = new Subject<void>();
     public selectedItemChanged$ = this.selectedItemChangedSubject.asObservable();
 
     public itemFieldChangedSubject = new Subject<{id: string; fieldName: string; method: ChangeMethod}>();

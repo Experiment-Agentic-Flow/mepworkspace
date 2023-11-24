@@ -8,20 +8,45 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffPanelComponent } from './quantity-takeoff-panel.component';
-import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffItemDetailsFacade,
+  QuantityTakeoffItemQuantitiesFacade,
+  QuantityTakeoffPanelFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AddTakeoffItemDetailsComponent } from '../add-takeoff-item-details/add-takeoff-item-details.component';
 import { AddTakeoffItemQuantitiesComponent } from '../add-takeoff-item-quantities/add-takeoff-item-quantities.component';
 import { StateService } from '../../application-services/state.service';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('TakeoffPanelComponent', () => {
-  const commitTakeoffSubject = new Subject<any>();
-  const cancelTakeoffSubject = new Subject<any>();
-  const initialState = {  };
+  const commitTakeoffSubject = new Subject<void>();
+  const cancelTakeoffSubject = new Subject<void>();
+  const initialState = {};
   let stateService: StateService;
   let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
-
+  let drawing: Drawing = {
+    id: '1',
+    name: 'drawing 1',
+    connectFileId: '',
+    userId: '',
+    originalFileName: '',
+    thumbnailPath: '',
+    estimateId: '',
+    scaleId: '',
+    rotation: 0,
+    drawingStatus: '',
+    pageNumber: 0,
+    order: 0,
+    isConverting: false,
+    createdDate: '',
+    scale: undefined,
+    isDigitalDrawing: false,
+    isNoDrawing: false,
+    status: StatusType.None,
+    hasAnnotations: false,
+  };
   beforeEach(waitForAsync(() => {
     const takeoffPanelFacade = MockService(QuantityTakeoffPanelFacade, {
       isQuantityTakeoffPanelOpen$: of(true),
@@ -31,8 +56,9 @@ describe('TakeoffPanelComponent', () => {
 
     const takeoffItemDetailFacade = MockService(QuantityTakeoffItemDetailsFacade, {
       quantityTakeoffItemDetails$: of(null),
-      takeoffItemDescription$: of("test"),
+      takeoffItemDescription$: of('test'),
       takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.other),
+      updateReferenceId() {},
     });
 
     quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
@@ -41,7 +67,8 @@ describe('TakeoffPanelComponent', () => {
 
     stateService = MockService(StateService, {
       annotationsSaved$: EMPTY,
-      saveAnnotationGroups:() => {},
+      activeDrawing$: of(drawing),
+      saveAnnotationGroups: () => {},
     });
     spyOnAllFunctions(stateService);
 
@@ -76,7 +103,6 @@ describe('TakeoffPanelComponent', () => {
 
     expect(component).toBeTruthy();
   });
-
 
   describe('ngOnDestroy', () => {
     it('should publish an action that the panel has been destroyed', () => {
@@ -167,15 +193,15 @@ describe('TakeoffPanelComponent', () => {
   describe('onFormSubmit', () => {
     it('should not call saveAnnotationGroups if no annotation group has drawn and emit an event that the panel has been committed', () => {
       quantityTakeoffItemQuantitiesFacade.annotationGroups$ = of([]);
-
+      const takeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
       spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted');
-
+      spyOn(takeoffItemDetailsFacade, 'updateReferenceId');
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       spyOn(component.takeoffCommitted, 'emit');
 
-      const saveAnnotationGroupsSubject = new Subject();
+      const saveAnnotationGroupsSubject = new Subject<void>();
       component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
 
       saveAnnotationGroupsSubject.next();
@@ -186,16 +212,19 @@ describe('TakeoffPanelComponent', () => {
       expect(component.takeoffCommitted.emit).toHaveBeenCalled();
       expect(takeoffPanelFacade.quantityTakeoffPanelCommitted).toHaveBeenCalled();
       expect(stateService.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(takeoffItemDetailsFacade.updateReferenceId).not.toHaveBeenCalled();
     });
 
     it('should call saveAnnotationGroups if annotation group has drawn', () => {
       quantityTakeoffItemQuantitiesFacade.annotationGroups$ = of([<any>{ id: '1', name: 'group 1', annotations: [] }]);
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const takeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+      spyOn(takeoffItemDetailsFacade, 'updateReferenceId');
       const component = fixture.componentInstance;
       spyOn(component.takeoffCommitted, 'emit');
 
-      const saveAnnotationGroupsSubject = new Subject();
+      const saveAnnotationGroupsSubject = new Subject<void>();
       component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
 
       saveAnnotationGroupsSubject.next();
@@ -205,6 +234,7 @@ describe('TakeoffPanelComponent', () => {
 
       expect(component.addTakeoffInProgress).toBeTruthy();
       expect(stateService.saveAnnotationGroups).toHaveBeenCalled();
+      expect(takeoffItemDetailsFacade.updateReferenceId).toHaveBeenCalled();
     });
   });
 
@@ -242,8 +272,8 @@ describe('TakeoffPanelComponent', () => {
     });
   });
 
-  describe('onItemTypeChange',()=>{
-    it('should show Quantities section on clicking any Item Type',()=>{
+  describe('onItemTypeChange', () => {
+    it('should show Quantities section on clicking any Item Type', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -255,6 +285,6 @@ describe('TakeoffPanelComponent', () => {
 
       component.onItemTypeChange('other');
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
-    })
-  })
+    });
+  });
 });

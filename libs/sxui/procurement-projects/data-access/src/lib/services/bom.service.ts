@@ -9,12 +9,12 @@ import {
   JobContentsSource,
   UpdateBomLineRequest,
   UploadBomFileResponse,
-  BomLineInterface
+  BomLineInterface,
+  Paginated
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { Observable } from 'rxjs';
-import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Injectable({
   providedIn: 'root',

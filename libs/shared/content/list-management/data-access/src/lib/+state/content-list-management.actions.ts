@@ -3,7 +3,7 @@ import { createAction, props } from '@ngrx/store';
 
 export const itemSelectedToAdd = createAction(
   '[Content List Management] Item Selected To Add',
-  props<{ itemProvider: string, itemId: string }>()
+  props<{ itemProvider: string; itemId: string }>()
 );
 
 export const itemAddedToListSuccess = createAction(
@@ -11,18 +11,23 @@ export const itemAddedToListSuccess = createAction(
   props<{ item: ContentListItem }>()
 );
 
-export const itemAddedToListFailure = createAction(
-  '[Content List Management] Add List Item Failure'
-);
+export const itemAddedToListFailure = createAction('[Content List Management] Add List Item Failure');
 
 export const itemResolveSuccess = createAction(
   '[Content List Management] Item Resolve Success',
   props<{ item: ResolvedListItem }>()
 );
 
-export const itemResolveFailure = createAction(
-  '[Content List Management] Item Resolve Failure'
+export const itemResolveFailure = createAction('[Content List Management] Item Resolve Failure');
+
+export const itemDeleted = createAction(
+  '[Content List Management] Item Deleted',
+  props<{ listId: string; itemId: string }>()
 );
+
+export const itemDeletedSuccess = createAction('[Content List Management] Item Deleted Success');
+
+export const itemDeletedFailure = createAction('[Content List Management] Item Deleted Failure');
 
 export const categoriesUpdated = createAction(
   '[Content List Management] Categories Updated',
@@ -58,11 +63,6 @@ export const listAddedSuccess = createAction(
 
 export const listAddedFailure = createAction('[Content List Management] List Added Failure');
 
-export const itemsLoadedSuccess = createAction(
-  '[Content List Management] Items Loaded Success',
-  props<{ loadedItems: ContentListItem[] }>()
-);
-
 export const listDeleted = createAction('[Content List Management] List Deleted', props<{ listId: string }>());
 
 export const listDeletedSuccess = createAction('[Content List Management] List Deleted Success');
@@ -88,7 +88,5 @@ export const listMovedDuplicateNameFailure = createAction(
 );
 
 export const listsReloadedFailure = createAction('[Content List Management] Lists Reloaded Failure');
-
-export const itemsLoadedFailure = createAction('[Content List Management] Items Loaded Failure');
 
 export const clearState = createAction('[Content List Management] Clear state');

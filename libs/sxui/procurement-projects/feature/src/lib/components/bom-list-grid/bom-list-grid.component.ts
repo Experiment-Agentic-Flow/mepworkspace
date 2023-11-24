@@ -1,20 +1,18 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import {
   defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultLabelToolbarItem,
   defaultLinkWithImageToolbarItem,
   MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import {
-  CreateBomSignalRReceiverService,
-  SxuiProjectsFacade
-} from '@hcworkspace/sxui/procurement-projects/data-access';
+import { Component, ComponentRef, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { map, take, takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
@@ -33,11 +31,13 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('dividerLine', { static: true }) dividerLine: TemplateRef<any>;
+  @ViewChild('count', { static: true }) count: TemplateRef<any>;
+
   @Input() defaultConfiguration = true;
   @Input() isMyBomsPage: boolean = false;
   tableBuffering: boolean;
   gridOptions: MEPGridOptions;
-  public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
   deleteTooltipText$ = new BehaviorSubject('');
   isLoading: boolean;
@@ -45,7 +45,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
   selectedProjectId: string;
   private unsubscribe$: Subject<void>;
-  private isCreateBomEnabled: boolean;
+  totalBoms: number = 0;
 
   constructor(
     private gridConfig: BomListGridConfig,
@@ -54,7 +54,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private dialog: DialogService,
     private dialogService: MepDialogService,
     private stateService: StateService,
-    private signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
     private router: Router
@@ -64,37 +63,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.unsubscribe$ = new Subject<void>();
     this.setupGridOptions();
     this.setupDatasource();
-    this.stateService.isCreateBomEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
-      this.isCreateBomEnabled = enabled;
-      this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
-        if (val) {
-          this.signalRService.createBomRequest.next(undefined);
-
-          if (this.dialogRef?.ref?.instance?.showSpinner) {
-            this.dialogRef.ref.instance.showSpinner = false;
-          }
-
-          this.closeDialog();
-          this.toastService.success(
-            `${this.translocoService.translate('procurementProjects.createBomDialog.uploadComplete')}`
-          );
-          this.navigateToBOM(val);
-        }
-      });
-
-      this.signalRService.createBomFailed$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-        if (value !== undefined) {
-          if (this.dialogRef?.ref?.instance?.showSpinner) {
-            this.dialogRef.ref.instance.showSpinner = false;
-          }
-
-          this.toastService.error(
-            `${this.translocoService.translate('procurementProjects.createBomDialog.processError')}`
-          );
-        }
-      });
-    });
-
     this.setupToolbarOptions();
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
@@ -139,6 +107,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   setupDatasource(): void {
     this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.gridOptions.dataSource = response?.items;
+      this.totalBoms = response?.totalItems ?? 0;
     });
   }
 
@@ -161,7 +130,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         id: 'createNewBom',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translate(`${this.bomListGridTranslationKey}.createNewBom`),
-        visible: this.isCreateBomEnabled,
+        hideItem$: this.stateService.isCreateBomEnabled$.pipe(map(isEnabled => !isEnabled)),
         itemClicked: () => {
           this.onCreateNewBomClicked();
         },
@@ -172,6 +141,27 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate('procurementProjects.boms'),
         location: 'before',
         visible: !this.defaultConfiguration
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'dividerLine',
+        location: 'after',
+        htmlTemplateRef: this.dividerLine,
+        visible: !this.defaultConfiguration,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'count',
+        location: 'after',
+        htmlTemplateRef: this.count,
+        visible: !this.defaultConfiguration,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'dividerLine',
+        location: 'after',
+        htmlTemplateRef: this.dividerLine,
+        visible: !this.defaultConfiguration,
       },
       {
         ...defaultLinkWithImageToolbarItem,
@@ -261,20 +251,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  navigateToBOM(id: string) {
-    this.router.navigate([`/bom/${id}`]);
-  }
-
   onCreateNewBomClicked(): void {
-    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<
-      any,
-      any,
-      ComponentRef<CreateBomComponent>
-    >;
-  }
-
-  public closeDialog() {
-    this.dialogRef?.close();
+    this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any,any,ComponentRef<CreateBomComponent>>;
   }
 
   displayDialog(title: string, message: string, primaryButtonText: string, secondaryButtonText: string) {

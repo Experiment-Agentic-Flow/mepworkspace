@@ -27,7 +27,7 @@ const { GROUP_TYPE, TYPE } = AnnotationsConstants;
   styleUrls: ['./annotation-style-inputs.component.scss'],
 })
 export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterViewInit {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   private selectedAnnotationGroup: AnnotationGroup;
 
   updateAnnotationStyleForm: FormGroup;

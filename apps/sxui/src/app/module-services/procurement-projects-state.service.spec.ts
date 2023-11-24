@@ -7,7 +7,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, Paginated, PhaseTypeEnum, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, PhaseTypeEnum, ProcurementPage, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
@@ -52,7 +52,7 @@ describe('Service: ProjectsSharedStateService', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummaryResponse>
+  } as ProcurementPage<OrderSummaryResponse>
 
   const mockProjectInfo = {
     id: 'id-test',

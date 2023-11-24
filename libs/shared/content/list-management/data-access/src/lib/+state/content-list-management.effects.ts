@@ -61,6 +61,22 @@ export class ContentListManagementEffects {
     )
   );
 
+  itemDeleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.itemDeleted),
+      switchMap((action) =>
+        this.contentListManagementService.deleteItem(action.listId, action.itemId).pipe(
+          map(() => {
+            return ContentListManagementActions.itemDeletedSuccess();
+          }),
+          catchError(() => {
+            return of(ContentListManagementActions.itemDeletedFailure());
+          })
+        )
+      )
+    )
+  );
+
   categoriesUpdated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.categoriesUpdated),
@@ -109,24 +125,6 @@ export class ContentListManagementEffects {
           }),
           catchError(() => {
             return of(ContentListManagementActions.listAddedFailure());
-          })
-        )
-      )
-    )
-  );
-
-  listSelected$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementActions.listSelected),
-      switchMap((action) =>
-        this.contentListManagementService.loadItems(action.selectedList.id).pipe(
-          map((items) => {
-            return ContentListManagementActions.itemsLoadedSuccess({
-              loadedItems: items,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.itemsLoadedFailure());
           })
         )
       )

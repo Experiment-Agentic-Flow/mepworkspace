@@ -35,7 +35,7 @@ import { SelectSystemComponent } from './components/select-system/select-system.
 import { PanelSystemComponent } from './components/system-options/panel-system/panel-system.component';
 import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
-import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
+import { ApplyPanelDataComponent } from './components/detailing/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
 import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
 import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
@@ -49,6 +49,8 @@ import { ManageBtnComponent } from './components/manage-btn/manage-btn.component
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { NoAccessComponent } from './components/no-access/no-access.component';
+import { BuildingDataApiService, } from '@hcworkspace/sysque/toolbelt/utils';
+import { ResultContainerComponent } from './components/result-container/result-container.component';
 
 @NgModule({
   imports: [
@@ -102,6 +104,7 @@ import { NoAccessComponent } from './components/no-access/no-access.component';
     SelectCategoryComponent,
     ContextMenuComponent,
     NoAccessComponent,
+    ResultContainerComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -130,6 +133,7 @@ import { NoAccessComponent } from './components/no-access/no-access.component';
     ManageBtnComponent,
     SelectCategoryComponent,
     NoAccessComponent,
+    ResultContainerComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

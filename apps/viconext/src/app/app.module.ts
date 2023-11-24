@@ -1,7 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import {
+  LivecountMepGridViewsFeatureModule,
+  StateService as LivecountMepGridViewsFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/mep-grid-views/feature';
 import {
   QuantityTakeoffDataAccessModule,
   StateService as QuantityTakeoffDataAccessStateServiceInterface,
@@ -25,23 +30,23 @@ import {
   StateService as SharedCanvasFrameworkFeatureStateServiceInterface,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  LayersStateService as layersStateServiceInterface,
   SharedLayersDataAccessModule,
+  LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
-  SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
+  SharedAnnotationsDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   SharedAnnotationsFeatureModule,
   StateService as SharedAnnotationsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/feature';
+import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
-import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -49,13 +54,13 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import {
-  SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
+  SharedDrawingsDataAccessModule,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
-  SharedDrawingsFeatureModule,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
+  SharedDrawingsFeatureModule,
   StateService as SharedDrawingsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -66,6 +71,8 @@ import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -80,6 +87,7 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { annotationsConfig } from './module-configs/annotations.config';
+import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -87,6 +95,7 @@ import { layersConfig } from './module-configs/layers.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
@@ -95,8 +104,10 @@ import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
+import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
+import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
 import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
@@ -108,22 +119,12 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
-import { SharedQuickcountFeatureStateService } from './module-services/shared-quickcount-feature-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { TranslocoRootModule } from './transloco-root.module';
-import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
-import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { LivecountMepGridViewsFeatureModule, StateService as LivecountMepGridViewsFeatureStateServiceInterface } from '@hcworkspace/livecount/mep-grid-views/feature';
-import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
-import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
-import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -230,7 +231,6 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
     },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
     ApplicationSettingsFacade,
-    { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },

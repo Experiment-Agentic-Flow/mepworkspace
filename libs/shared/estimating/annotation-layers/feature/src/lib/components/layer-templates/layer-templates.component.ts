@@ -28,7 +28,7 @@ export class LayerTemplatesComponent implements OnDestroy {
   createEditPopupTitle: string;
   createEditLayerTemplateDialogOpenState$ = this.layersFacade.isSaveTemplateDialogOpen$;
   selectedLayerTemplate: LayerTemplate;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   private selectedRowsBehaviorSubject = new BehaviorSubject<LayerTemplate>(null);
 
   constructor(

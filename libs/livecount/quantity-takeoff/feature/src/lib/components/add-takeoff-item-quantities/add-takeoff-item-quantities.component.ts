@@ -36,7 +36,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   currentAnnotationId: string = null;
   currentQuantityTakeoffId: string = null;
   hasAnnotation = false;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   fields: FormlyFieldConfig[] = [];
   addQuantitiesFormModel: any = {};
 

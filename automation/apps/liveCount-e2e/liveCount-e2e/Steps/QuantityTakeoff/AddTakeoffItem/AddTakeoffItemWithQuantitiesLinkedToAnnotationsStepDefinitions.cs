@@ -6,7 +6,6 @@ using MEP.automation.quantityTakeoff.Helper;
 using MEP.automation.quantityTakeoff.Models;
 using MEP.automation.quantityTakeoff.Pages;
 using MEP.automation.quantityTakeoff.TestData.Mappings;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -59,9 +58,9 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
 
     public void LinkQuantityToAnnotationHelper(Quantity quantityFieldName)
     {
-      if (quantitySpecificCanvasCoordinates.Quantities.ContainsKey(quantityFieldName.ToString()))
+      if (quantitySpecificCanvasCoordinates.Quantities.ContainsKey(quantityFieldName))
       {
-        int[] canvasCoordinates = quantitySpecificCanvasCoordinates.Quantities[quantityFieldName.ToString()];
+        int[] canvasCoordinates = quantitySpecificCanvasCoordinates.Quantities[quantityFieldName];
         _addTakeoffItemSidePanelHelper.LinkQuantityToAnnotation(quantityFieldName, canvasCoordinates);
       }
       else
@@ -149,9 +148,9 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
       // Adds a Window based Takeoff Item with the Count quantity field linked to an annotation on the drawing
       Quantity quantityFieldToBeLinked = Quantity.count;
 
-      if (quantitySpecificCanvasCoordinates.Quantities.ContainsKey(quantityFieldToBeLinked.ToString()))
+      if (quantitySpecificCanvasCoordinates.Quantities.ContainsKey(quantityFieldToBeLinked))
       {
-        int[] canvasCoordinates = quantitySpecificCanvasCoordinates.Quantities[quantityFieldToBeLinked.ToString()];
+        int[] canvasCoordinates = quantitySpecificCanvasCoordinates.Quantities[quantityFieldToBeLinked];
         _quantityTakeoffHelper.AddTakeoffItemWithLinkedQuantity(ItemType.Window, quantityFieldToBeLinked, canvasCoordinates);
       }
       else
