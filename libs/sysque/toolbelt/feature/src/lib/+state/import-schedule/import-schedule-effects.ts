@@ -15,7 +15,7 @@ import {
 export class ImportScheduleEffects {
   constructor(private readonly actions$: Actions, private backendService: BackendService) {}
 
-  changeDialogDimensions$ = createEffect(() => {
+  changeDialogHeight$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ChangeDialogHeight),
       concatMap((action) =>
