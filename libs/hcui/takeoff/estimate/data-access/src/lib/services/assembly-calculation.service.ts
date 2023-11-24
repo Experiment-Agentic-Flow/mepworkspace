@@ -13,6 +13,16 @@ export class AssemblyCalculationService {
     assemblyLength: number,
     assemblyCount: number
   ) {
+
+    if (!estimateLineItem.assemblyItemFrequency){
+      //unsure if this existing code is the correct calculation buut left in for now for older assemblies
+      if (estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
+        return estimateLineItem.quantity * assemblyLength;
+      } else {
+        return estimateLineItem.quantity * assemblyCount;
+      }
+    }
+
     if (estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
       return ((assemblyLength || 0) * estimateLineItem.assemblyItemQuantity) / estimateLineItem.assemblyItemFrequency;
     }
