@@ -31,5 +31,6 @@ export class SplitPrimaryDrawingBroadcastEffects {
 const broadcastActions: string[] = [
   SplitPrimaryDrawingActions.combinePrimaryDrawing.type,
   SplitPrimaryDrawingActions.showSnackbarForLinkAnnotation.type,
+  SplitPrimaryDrawingActions.linkLineItemAnnotation.type,
   // add more action types here as needed
 ];

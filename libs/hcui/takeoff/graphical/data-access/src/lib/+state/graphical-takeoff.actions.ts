@@ -73,3 +73,5 @@ export const deleteLineItemsByAnnotations = createAction(
 export const saveTakeoffCompleted = createAction('[GraphicalTakeoff] Save Takeoff Completed');
 
 export const initializeStateForCreateLineItemsAnnotation = createAction('[GraphicalTakeoff] Initialize State For Create Line Items Annotation');
+
+export const showDrawingSnackbarInSplitWindow = createAction('[GraphicalTakeoff] Show Drawing Snackbar In Split Window');

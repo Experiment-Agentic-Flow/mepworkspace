@@ -43,4 +43,8 @@ export class SplitPrimaryDrawingComponent implements OnInit {
       this.primaryDrawingFacade.combinePrimaryDrawing();
     }
   }
+
+  onAnnotationLinkBtnClicked() {
+    
+  }
 }

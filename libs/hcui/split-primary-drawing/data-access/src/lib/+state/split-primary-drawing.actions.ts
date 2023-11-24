@@ -7,3 +7,17 @@ export const combinePrimaryDrawing = createAction('[Split Primary Drawing] Combi
 export const setIsPrimaryDrawingDetached = createAction('[Split Primary Drawing] Set Is Primary Drawing Detached');
 
 export const showSnackbarForLinkAnnotation = createAction('[Split Primary Drawing] Show Snackbar For Link Annotation');
+
+export const linkLineItemAnnotation = createAction(
+  '[Split Primary Drawing] Link LineItem Annotation',
+  (payload: {
+    linkItem: {
+      annotationGroupId: string;
+      count: number;
+      estimateId: string;
+      estimateLineItemId: string;
+      length: number;
+      itemDescription: string;
+    };
+  }) => ({ payload })
+);
