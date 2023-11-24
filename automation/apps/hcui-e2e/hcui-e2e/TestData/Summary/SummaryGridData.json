@@ -614,5 +614,69 @@
     "TotalLabor": "59.980",
     "TotalPriceInFooter": "$647.80",
     "TotalLaborInFooter": "1,133.980"
+  },
+  // Summary Group by Supplier - No Supplier
+  {
+    "Supplier": "",
+    "TotalPrice": "133.80",
+    "TotalLabor": "74.100",
+    "TotalPriceInFooter": "$267.23",
+    "TotalLaborInFooter": "5.112"
+  },
+  // Summary Group by Supplier - Value as Supplier
+  {
+    "Supplier": "Supplier0",
+    "TotalPrice": "12.53",
+    "TotalLabor": "0.112",
+    "TotalPriceInFooter": "$267.23",
+    "TotalLaborInFooter": "5.112"
+  },
+  // Summary Group by Supplier - Value as Supplier
+  {
+    "Supplier": "Supplier1",
+    "TotalPrice": "254.70",
+    "TotalLabor": "5.000",
+    "TotalPriceInFooter": "$267.23",
+    "TotalLaborInFooter": "5.112"
+  },
+    // Summary Group by Supplier Graphical - Value as Supplier0
+  {
+    "Supplier": "Supplier0",
+    "TotalPrice": "18.89",
+    "TotalLabor": "0.169",
+    "TotalPriceInFooter": "$69.83",
+    "TotalLaborInFooter": "1.169"
+  },
+  // Summary Group by Supplier Graphical - Value as Supplier1
+  {
+    "Supplier": "Supplier1",
+    "TotalPrice": "50.94",
+    "TotalLabor": "1.000",
+    "TotalPriceInFooter": "$69.85",
+    "TotalLaborInFooter": "1.169"
+  },
+    // Summary Group by Supplier Assembly- Value as No Supplier
+  {
+    "Supplier": "No supplier",
+    "TotalPrice": "4,646.40",
+    "TotalLabor": "11.000",
+    "TotalPriceInFooter": "$5,199.10",
+    "TotalLaborInFooter": "15.400"
+  },
+    // Summary Group by Supplier Assembly - Value as Supplier0
+  {
+    "Supplier": "Supplier0",
+    "TotalPrice": "13.00",
+    "TotalLabor": "3.200",
+    "TotalPriceInFooter": "$5,199.10",
+    "TotalLaborInFooter": "15.400"
+  },
+  // Summary Group by Supplier Assembly - Value as Supplier1
+  {
+    "Supplier": "Supplier1",
+    "TotalPrice": "539.70",
+    "TotalLabor": "1.200",
+    "TotalPriceInFooter": "$5,199.10",
+    "TotalLaborInFooter": "15.400"
   }
 ]

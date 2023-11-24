@@ -20,7 +20,16 @@
     "noItemsDescription": "Sélectionnez un autre dossier pour voir vos éléments",
     "selectContentList": "Sélectionner un dossier",
     "selectContentListDescription": "Sélectionnez un dossier sur la gauche pour voir vos éléments",
-    "addItem": "Ajouter un item"
+    "toolbar": {
+      "addItem": "Ajouter un item",
+      "deleteItemTooltip": "Retirer l'objet",
+      "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer"
+    },
+    "deleteItemDialogTitle": "Retirer l'objet?",
+    "deleteItemDialogDescription": "Cela supprimera définitivement cet élément de la liste",
+    "deleteItemDialogConfirmButton": "Oui, supprimer",
+    "itemDeletedSuccess": "L'élément a été supprimé avec succès de la liste",
+    "itemDeletedFailure": "Échec de la suppression de l'élément de la liste"
   },
   "contentListManagement": {
     "createNewList": "Créer une nouvelle liste",

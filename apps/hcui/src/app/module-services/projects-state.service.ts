@@ -14,6 +14,7 @@ export class ProjectsFeatureStateService extends HcuiStateService {
   hasEstimatesWithoutAProject$: Observable<boolean>;
   userId$: Observable<string>;
   isProjectAddressVisible$: Observable<boolean>;
+  featureDuplicateEstimate$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade, private hcuiEstimatesFacade: HcuiEstimatesFacade) {
     super();
@@ -23,9 +24,17 @@ export class ProjectsFeatureStateService extends HcuiStateService {
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
     this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
+    this.featureDuplicateEstimate$ = this.licenseFacade.featureDuplicateEstimate$;
   }
 
   clearSelectedEstimate() {
     this.hcuiEstimatesFacade.clearSelectedEstimate();
+  }
+
+  duplicateEstimateHubConnection(userId: string) {
+    this.hcuiEstimatesFacade.duplicateEstimateHubConnection(userId);
+  }
+  disconnectDuplicateEstimateHub(userId: string) {
+    this.hcuiEstimatesFacade.disconnectDuplicateEstimateHub(userId);
   }
 }
