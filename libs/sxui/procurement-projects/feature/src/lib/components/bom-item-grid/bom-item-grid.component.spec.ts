@@ -3143,5 +3143,20 @@ describe('BomGridComponent', () => {
 
       expect(component.assignProjectPopupVisible).toBe(false);
     });
+
+    it('should set manageProjectPopupVisible to specified value', () => {
+      component.setManageProjectPopupVisible(false);
+      fixture.detectChanges();
+
+      expect(component.manageProjectPopupVisible).toBe(false);
+    });
+
+    it('should openPreviousPopup', () => {
+      component.openPreviousPopup();
+      fixture.detectChanges();
+
+      expect(component.assignProjectPopupVisible).toBe(true);
+      expect(component.manageProjectPopupVisible).toBe(false);
+    });
   });
 });
