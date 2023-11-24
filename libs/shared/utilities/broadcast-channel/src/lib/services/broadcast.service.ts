@@ -8,7 +8,7 @@ import { Action } from '@ngrx/store';
 export class BroadcastService implements OnDestroy {
   private broadcastChannel: BroadcastChannel;
   private onMessageSubject = new Subject<Action>();
-  onMessage$ = this.onMessageSubject.asObservable();
+  readonly onMessage$ = this.onMessageSubject.asObservable();
 
   constructor(private readonly ngZone: NgZone) {
     this.broadcastChannel = new BroadcastChannel('broadcastChannel');

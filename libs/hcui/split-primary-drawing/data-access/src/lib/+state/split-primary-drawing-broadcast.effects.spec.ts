@@ -4,32 +4,33 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
 import * as BroadcastedSplitPrimaryDrawingActions from './split-primary-drawing-broadcasted.actions';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import { Action } from '@ngrx/store';
 
 describe('SplitPrimaryDrawingBroadcastEffects', () => {
   let actions$: Observable<any>;
-  let broadcastService: BroadcastService;
+  let effects: SplitPrimaryDrawingBroadcastEffects;
+  const broadcastServiceStub = MockService(BroadcastService, {
+    publish() {},
+    onMessage$: new BehaviorSubject<Action>(null),
+  });
 
   beforeEach(() => {
-    broadcastService = MockService(BroadcastService);
-    spyOnAllFunctions(broadcastService);
-    broadcastService.onMessage$ = of({ type: 'test' });
-
     TestBed.configureTestingModule({
       providers: [
         SplitPrimaryDrawingBroadcastEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: BroadcastService, useValue: broadcastService },
+        { provide: BroadcastService, useValue: broadcastServiceStub },
       ],
     });
+    effects = TestBed.inject(SplitPrimaryDrawingBroadcastEffects);
   });
 
   it('should be created', () => {
-    let effects = TestBed.inject(SplitPrimaryDrawingBroadcastEffects);
     expect(effects).toBeTruthy();
   });
 
@@ -38,8 +39,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       const action = SplitPrimaryDrawingActions.combinePrimaryDrawing();
       const expectedAction = BroadcastedSplitPrimaryDrawingActions.broadcastedCombinePrimaryDrawing();
 
-      broadcastService.onMessage$ = of(action);
-      let effects = TestBed.inject(SplitPrimaryDrawingBroadcastEffects);
+      (broadcastServiceStub.onMessage$ as BehaviorSubject<Action>).next(action);
 
       let result;
       effects.onMessage$.subscribe((res) => (result = res));
@@ -48,8 +48,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
 
     it('should not map the action if filter does not pass', () => {
-      broadcastService.onMessage$ = of({ type: 'test' });
-      let effects = TestBed.inject(SplitPrimaryDrawingBroadcastEffects);
+      (broadcastServiceStub.onMessage$ as BehaviorSubject<Action>).next({ type: 'test' });
 
       let result;
       effects.onMessage$.subscribe((res) => (result = res));
@@ -60,13 +59,13 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
 
   describe('broadcastActions$', () => {
     it('should publish the action', () => {
-      let effects = TestBed.inject(SplitPrimaryDrawingBroadcastEffects);
+      const broadcastServiceSpy = spyOn(broadcastServiceStub, 'publish');
 
       const action = SplitPrimaryDrawingActions.combinePrimaryDrawing();
       actions$ = hot('-a-|', { a: action });
 
       expect(effects.broadcastActions$).toBeObservable(hot('-a-|', { a: action }));
-      expect(broadcastService.publish).toHaveBeenCalledWith(action);
+      expect(broadcastServiceSpy).toHaveBeenCalledWith(action);
     });
   });
 });
