@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxContextMenuDoubleComponent,
@@ -15,15 +15,17 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
+import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
+import { SetProjectComponent } from '../set-project/set-project.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { DrawingGridComponent } from './drawing-grid.component';
 
@@ -44,6 +46,7 @@ describe('DrawingGridComponent', () => {
   let component: DrawingGridComponent;
   let fixture: ComponentFixture<DrawingGridComponent>;
   let drawingsFacade: DrawingsFacade;
+  let estimatesFacade: EstimatesFacade;
 
   const router: Router = <any>{
     navigate() {},
@@ -132,6 +135,10 @@ describe('DrawingGridComponent', () => {
       currentDrawings$: EMPTY,
     });
 
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimate$: EMPTY,
+    });
+
     stateService = MockService(StateService, {
       userId$: EMPTY,
       selectedEstimate$: EMPTY,
@@ -158,6 +165,8 @@ describe('DrawingGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockComponent(AddDrawingsComponent),
         MockComponent(ConnectDrawingsDropdownFoldersComponent),
+        MockComponent(AddDrawingsWithoutConnectComponent),
+        MockComponent(SetProjectComponent),
         DxPopupTestDoubleComponent,
         DevExtremeFileUploaderStubComponent,
         DxContextMenuDoubleComponent,
@@ -167,6 +176,7 @@ describe('DrawingGridComponent', () => {
 
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: TranslocoService },
@@ -1603,6 +1613,44 @@ describe('DrawingGridComponent', () => {
       component.toggleAddDrawingModal();
 
       expect(component.isAddDrawingsModalVisible).toEqual(false);
+    });
+  });
+
+  describe('createNewProject', () => {
+    it('should call createNewProject when createNewProject is called', () => {
+      createComponent();
+      component.isAddDrawingsModalVisible = true;
+      spyOn(component, 'toggleAddDrawingModal').and.callThrough();
+
+      component.createNewProject();
+
+      expect(component.setProjectMode).toEqual('create');
+      expect(component.toggleAddDrawingModal).toHaveBeenCalled();
+      expect(component.isAddDrawingsModalVisible).toBeFalse();
+    });
+  });
+
+  describe('selectExistingProject', () => {
+    it('should call selectExistingProject when selectExistingProject is called', () => {
+      createComponent();
+      component.isAddDrawingsModalVisible = true;
+      spyOn(component, 'toggleAddDrawingModal').and.callThrough();
+
+      component.selectExistingProject();
+
+      expect(component.setProjectMode).toEqual('select');
+      expect(component.toggleAddDrawingModal).toHaveBeenCalled();
+      expect(component.isAddDrawingsModalVisible).toBeFalse();
+    });
+  });
+
+  describe('onCloseSetProject', () => {
+    it('should call onCloseSetProject when onCloseSetProject is called', () => {
+      createComponent();
+
+      component.onCloseSetProject();
+
+      expect(component.setProjectMode).toBeUndefined();
     });
   });
 });
