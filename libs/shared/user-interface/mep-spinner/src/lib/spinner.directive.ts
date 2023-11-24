@@ -56,14 +56,17 @@ export class SpinnerDirective implements OnChanges {
 
     if (changes['mepSpinnerSize']) {
       this.setSpinnerSize(changes['mepSpinnerSize'].currentValue);
+      this.setSpinnerText(this.mepSpinnerText);
     }
 
     if (changes['mepSpinnerPosition']) {
       this.setSpinnerPosition(changes['mepSpinnerPosition'].currentValue);
+      this.setSpinnerText(this.mepSpinnerText);
     }
 
     if (changes['mepSpinnerText']) {
       this.setSpinnerText(changes['mepSpinnerText'].currentValue);
+      this.setSpinnerPosition(this.mepSpinnerPosition);
     }
   }
 
