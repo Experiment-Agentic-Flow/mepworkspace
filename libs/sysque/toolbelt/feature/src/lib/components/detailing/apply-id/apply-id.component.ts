@@ -11,7 +11,7 @@ import { ApplyIdClick, ChangeDialogDimensions, ValidateSelection } from '../../.
 import { Observable, Subscription } from 'rxjs';
 import { selectValidSelection } from '../../../+state/apply-id-selector';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { ApplyConduitIdReceiveController } from '../../../receive-controllers/apply-conduit-id-receive-controller';
+import { ApplyIdReceiveController } from '../../../receive-controllers/apply-id-receive-controller';
 @Component({
   selector: 'apply-id',
   templateUrl: './apply-id.component.html',
@@ -46,7 +46,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
 
   constructor(public store: Store, private readonly receiveMessageHandler: ReceiveMessageHandler) {
 
-    this.receiveMessageHandler.registerController(new ApplyConduitIdReceiveController());
+    this.receiveMessageHandler.registerController(new ApplyIdReceiveController());
     this.verifySelection();
   }
 
@@ -67,19 +67,13 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   private handleStorageEvent(event: StorageEvent): void {
     console.log('event', event);
     if (event.key === 'applyIdResponse') {
-      if(event.newValue === ''){
+      if (event.newValue === '') {
         return;
       }
       const response = JSON.parse(event.newValue);
       if (response == ApplyConduitIdReturnCodes.Success) {
         this.showAlert('<b>Success</b>&nbsp Conduit ID successfully applied.', AlertType.Success);
-      }
-    } else if (event.key === 'applyEquipmentIdResponse') {
-      if(event.newValue === ''){
-        return;
-      }
-      const response = JSON.parse(event.newValue);
-      if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
+      } else if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
         this.showAlert('<b>Success</b>&nbsp Equipment/Device ID successfully applied.', AlertType.Success);
       }
     }
@@ -131,7 +125,6 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
 
   applyId() {
     localStorage.setItem('applyIdResponse', '');
-    localStorage.setItem('applyEquipmentIdResponse', '');
     this.store.dispatch(ApplyIdClick({ id: this.id }));
   }
 
