@@ -413,6 +413,22 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     );
   });
 
+  it('should return AnnotationsActions.deleteTakeoffFailure on TakeoffOrchestratorActions.deleteTakeoffFailed', () => {
+    actions$ = hot('a', {
+      a: TakeoffOrchestratorActions.deleteTakeoffFailed({
+        deleteErrorInformation: { errorMessage: 'error', annotationGroupId: null },
+      }),
+    });
+
+    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
+
+    expect(effect.deleteTakeoffFailed$).toBeObservable(
+      hot('a', {
+        a: AnnotationsActions.deleteTakeoffFailure(),
+      })
+    );
+  });
+
   it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess', () => {
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({

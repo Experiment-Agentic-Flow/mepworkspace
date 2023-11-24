@@ -33,6 +33,9 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       { provideName: 'library' },
     ]);
 
+    takeoffAssembliesFeatureStateServiceInterfaceStub.featureSaveEditedAssembly$ = of(true);
+
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -93,16 +96,22 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       expect(component.libraryContentSearchOptions.providers).toEqual(<any>[{ provideName: 'library' }]);
     });
 
-    it('should set the providers for favoritesContentSearchOptions', () => {
+    it('should set the state of isSaveEditedAssembliesEnabled', () => {
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
-      expect(component.favoritesContentSearchOptions.providers).toEqual(<any>[
-        { provideName: 'library' },
-        { provideName: 'topaz' },
-      ]);
+      expect(component.isSaveEditedAssembliesEnabled).toEqual(true);
+    });
+
+    it('should set the providers for libraryContentSearchOptions', () => {
+      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.libraryContentSearchOptions.providers).toEqual(<any>[{ provideName: 'library' }]);
     });
   });
 

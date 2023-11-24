@@ -12,3 +12,4 @@ export const selectCircuitList = (projectName: string, panelName: string) =>
   createSelector(selectApplyPanelDataState, (state) =>
     state.circuitList.filter((p) => p.project === projectName && p.panel === panelName)
   );
+

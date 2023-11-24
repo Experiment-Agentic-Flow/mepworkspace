@@ -9,7 +9,7 @@ import { DetachedMessage } from '@hcworkspace/shared/estimating/annotations/mode
   providedIn: 'root',
 })
 export class NotifyDetachedWindowService implements OnDestroy {
-  readonly unsubscribe = new Subject();
+  readonly unsubscribe = new Subject<void>();
   activeDrawing: Drawing;
 
   constructor(private multiWindowService: MultiWindowService, private stateService: StateService) {

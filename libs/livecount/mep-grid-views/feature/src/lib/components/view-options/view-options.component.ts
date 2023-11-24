@@ -18,7 +18,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   disableSaveAndDiscard: boolean = true;
   disableMenuItem: boolean = true;
   menuItemsShown = false;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   currentView: View;
   viewSettingsGroupKey: string;
 

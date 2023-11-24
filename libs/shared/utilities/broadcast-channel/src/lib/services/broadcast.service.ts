@@ -1,6 +1,6 @@
 import { Injectable, NgZone, OnDestroy } from '@angular/core';
-import { Subject } from 'rxjs';
 import { Action } from '@ngrx/store';
+import { Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',

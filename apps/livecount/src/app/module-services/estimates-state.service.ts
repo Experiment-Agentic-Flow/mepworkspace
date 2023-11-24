@@ -11,8 +11,6 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
@@ -33,6 +31,7 @@ export class EstimatesStateService extends StateService {
   selectedProjectId$ = this.projectsFacade.selectedProjectId$;
   allUserProjects$ = this.projectsFacade.allUserProjects$;
   userId$: Observable<string>;
+  trimbleConnectLicenseId$: Observable<string>;
 
   constructor(
     licenseFacade: LicenseFacade,

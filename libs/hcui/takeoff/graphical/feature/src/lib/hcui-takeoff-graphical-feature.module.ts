@@ -4,6 +4,7 @@ import { Route, RouterModule } from '@angular/router';
 import { SplitPrimaryDrawingButtonComponent } from '@hcworkspace/hcui/split-primary-drawing/feature';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
@@ -55,6 +56,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffAssembliesFeatureModule,
     HcuiTakeoffFavoritesFeatureModule,
     HcuiTakeoffCustomItemsFeatureModule,
+    HcuiTakeoffEstimateAssembliesFeatureModule,
     HcuiTakeoffGraphicalDataAccessModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepSpinnerModule,

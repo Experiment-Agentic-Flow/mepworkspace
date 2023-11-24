@@ -49,7 +49,7 @@ describe('CustomItemGridComponent', () => {
     
     customItemGridFacade = MockService(CustomItemGridFacade);
     spyOnAllFunctions(customItemGridFacade);
-    customItemGridFacade.refreshCustomItems$ = new Subject();
+    customItemGridFacade.refreshCustomItems$ = new Subject<void>();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],

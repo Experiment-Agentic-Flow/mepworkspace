@@ -181,7 +181,7 @@ export class ProjectMemberComponent {
     }
 
     private _projectId: string;
-    private ngUnSubscribe = new Subject();
+    private ngUnSubscribe = new Subject<void>();
     private get adminCount(): number { return this.members.filter(m => m.isAdmin).length; }
     private userIdToRemove: string;
 }

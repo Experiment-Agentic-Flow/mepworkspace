@@ -2,8 +2,9 @@ import { SyncOrderService } from './sync-order.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { OrdersDataAccessConfig } from "../config/orders-data-access.config";
-import { CivicAddress, OrderResponse, OrderStatusEnum, OrderLineResponse, ErpSync } from '@hcworkspace/sxui/orders/model';
+import { OrderResponse, OrderStatusEnum, OrderLineResponse, ErpSync } from '@hcworkspace/sxui/orders/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('SyncOrderService', () => {
   let mockAddress: CivicAddress;

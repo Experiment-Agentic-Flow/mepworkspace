@@ -1,7 +1,10 @@
+@import "../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss";
+
 ::ng-deep .dx-popup-content {
     padding: 0px;
     overflow: hidden !important;
     height: 100%;
+    font-family: $primary-font;
 }
 
 ::ng-deep #sysque-popup {
@@ -26,7 +29,7 @@
     height: 12px;
     width: 100%;
     font-size: 12px;
-    font-family: "Segoe Fluent Icons", system-ui, sans-serif;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 12px;
     word-wrap: break-word
@@ -46,7 +49,7 @@
     text-align: left;
     font-size: 14px;
     color: rgba(0, 0, 0, 0.9);
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .content-inner {
@@ -78,7 +81,7 @@
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     line-height: 20px;
     color: rgba(0, 0, 0, 0.9);
     text-align: left;
@@ -117,12 +120,11 @@
     flex-direction: row;
     align-items: flex-start;
     justify-content: flex-start;
-    padding: 0px 8px 0px 4px;
+    padding: 0px 8px 8px 4px;
     gap: 12px;
 }
 
 .text-wrapper2 {
-    display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
@@ -132,7 +134,7 @@
 .text {
     position: relative;
     line-height: 20px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .minwidth {
@@ -156,9 +158,9 @@
     box-sizing: border-box;
     text-align: center;
     font-size: 14px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     background: #F6F6F6;
-    border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06)); 
+    border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
 }
 
 .apply-button {
@@ -169,12 +171,12 @@
     text-align: center;
     color: white;
     font-size: 14px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     width: 120px;
     height: 32px;
-    margin-bottom: 15px;
+  
 }
 
 .btnbutton-button {

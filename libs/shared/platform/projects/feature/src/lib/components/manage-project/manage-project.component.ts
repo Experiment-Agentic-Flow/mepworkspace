@@ -28,10 +28,9 @@ import { take, takeUntil } from 'rxjs/operators';
 
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
-import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { CivicAddress } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-manage-project',
@@ -54,7 +53,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   loadAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
 
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   readonly projectForm = this.manageProjectService.createProjectForm();
   isFormSubmitted = false;
   showSpinner = false;
