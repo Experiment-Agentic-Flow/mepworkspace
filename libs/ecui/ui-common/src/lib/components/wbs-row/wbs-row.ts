@@ -50,7 +50,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   wbsTypeId: string;
 
   private itemUpdateSub: Subscription;
-  private ngUnSubscribe = new Subject();
+  private ngUnSubscribe = new Subject<void>();
 
   constructor(
     private itemService: CostLibraryItemService,
@@ -721,6 +721,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (this.itemUpdateSub) this.itemUpdateSub.unsubscribe();
+    this.ngUnSubscribe.next();
   }
 
   wbsHasCompletePath(wbs: WbsItem): boolean {

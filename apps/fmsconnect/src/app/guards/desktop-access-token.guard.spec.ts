@@ -1,15 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { DesktopAccessTokenGuard } from './desktop-access-token.guard';
-import { FmsconnectFacade } from '@hcworkspace/fmsconnect/data-access';
 
 describe('DesktopAccessTokenGuard', () => {
   let guard: DesktopAccessTokenGuard;
   const mepAuthenticateFacade = {
     setToken: (token: string) => {},
-    sessionToken$: of(),
+    sessionToken$: of(EMPTY),
   };
 
   beforeEach(() => {

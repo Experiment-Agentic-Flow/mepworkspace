@@ -10,7 +10,7 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class AccessDeniedComponent implements OnInit, OnDestroy {
   translocoScopeName = 'sharedError.accessDenied';
-  private readonly unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(private activatedRoute: ActivatedRoute) {}
 
@@ -25,6 +25,5 @@ export class AccessDeniedComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe.next();
-
   }
 }

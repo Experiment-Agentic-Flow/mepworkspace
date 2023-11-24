@@ -17,7 +17,7 @@ export class FabricExtensionsMepCanvas implements OnDestroy {
     cacheDuration: 500,
   };
 
-  private readonly unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(stateService: StateService) {
     stateService.renderSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((renderSettings) => {
