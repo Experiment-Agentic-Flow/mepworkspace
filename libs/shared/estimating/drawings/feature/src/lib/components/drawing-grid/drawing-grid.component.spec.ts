@@ -7,7 +7,9 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -1651,6 +1653,30 @@ describe('DrawingGridComponent', () => {
       component.onCloseSetProject();
 
       expect(component.setProjectMode).toBeUndefined();
+    });
+  });
+
+  describe('estimateHasProjectId', () => {
+    it('should be true when estimate has projectId', () => {
+      const estimate = { projectId: '123' } as Estimate;
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      createComponent();
+
+      component.ngOnInit();
+
+      expect(component.estimateHasProjectId).toBe(true);
+    });
+
+    it('should be false when estimate does not have projectId', () => {
+      const estimate = { projectId: NO_PROJECT } as Estimate;
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      createComponent();
+
+      component.ngOnInit();
+
+      expect(component.estimateHasProjectId).toBe(false);
     });
   });
 });
