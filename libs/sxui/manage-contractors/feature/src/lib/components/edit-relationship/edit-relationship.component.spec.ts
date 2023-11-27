@@ -195,7 +195,7 @@ describe('EditRelationshipComponent', () => {
 
       expect(component.statusControl).toEqual(undefined);
       expect(component.accountNumber).toEqual(undefined);
-      expect(component.companyBranch).toEqual(undefined);
+      expect(component.branchControl).toEqual(undefined);
       expect(component.priceColumn).toEqual(undefined);
       expect(component.directPricing).toEqual(undefined);
       expect(component.ordering).toEqual(undefined);
@@ -220,7 +220,7 @@ describe('EditRelationshipComponent', () => {
 
       expect(component.statusControl.value).toEqual(mockData.status);
       expect(component.accountNumber.value).toEqual(mockData.accountNumber);
-      expect(component.companyBranch.value).toEqual(mockData.branch);
+      expect(component.branchControl.value).toEqual(mockData.branch);
       expect(component.priceColumn.value).toEqual(mockData.priceColumn);
       expect(component.directPricing.value).toEqual(mockData.pricingEnabled);
       expect(component.ordering.value).toEqual(mockData.orderingEnabled);

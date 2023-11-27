@@ -40,7 +40,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     return this.editRelationshipForm?.get('status');
   }
 
-  get companyBranch() {
+  get branchControl() {
     return this.editRelationshipForm?.get('branch');
   }
 
