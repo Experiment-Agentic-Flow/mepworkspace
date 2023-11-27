@@ -1,7 +1,10 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import {
+  PRIMARY_APPLICATION_WINDOW_NAME,
+  SplitPrimaryDrawingFacade,
+} from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
@@ -112,6 +115,7 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
         isPrimaryDrawingDetached: true,
       });
       expect(primaryDrawingFacade.splitPrimaryDrawing).toHaveBeenCalledTimes(1);
+      expect(window.name).toEqual(PRIMARY_APPLICATION_WINDOW_NAME);
     });
   });
 
