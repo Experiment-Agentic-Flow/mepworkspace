@@ -34,14 +34,22 @@ export const failedProjectCreationFromManageEstimate = createAction(
   '[Estimates] Failed Project Creation From Manage Estimate'
 )
 
-export const duplicateEstimate = createAction('[Estimates] Duplicate Estimate', props<{ estimateIdToCopyFrom: string, estimate: Estimate }>());
+export const duplicateEstimate = createAction(
+  '[Estimates] Duplicate Estimate',
+  props<{
+    estimateIdToCopyFrom: string,
+    estimate: Estimate,
+    isNewProject: boolean;
+    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+  }>()
+);
 export const duplicateEstimateSuccess = createAction(
   '[Estimates] Duplicate Estimate Success',
-  props<{ estimate: Estimate }>()
+  props<{ duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 export const duplicateEstimateFailed = createAction(
   '[Estimates] Duplicate Estimate Failed',
-  props<{ errorMessage: string }>()
+  props<{ duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 
 export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');

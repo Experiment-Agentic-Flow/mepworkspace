@@ -1,0 +1,30 @@
+{
+  "name": "analytics-portal-data-sharing",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/analytics-portal/data-sharing/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/analytics-portal/data-sharing/**/*.ts",
+          "libs/analytics-portal/data-sharing/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "codeCoverage": true,
+        "codeCoverageExclude": ["libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service.ts"],
+        "main": "libs/analytics-portal/data-sharing/src/test.ts",
+        "tsConfig": "libs/analytics-portal/data-sharing/tsconfig.spec.json",
+        "karmaConfig": "libs/analytics-portal/data-sharing/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/analytics-portal/data-sharing"]
+    }
+  },
+  "tags": ["scope:analytics-portal", "type:util"]
+}

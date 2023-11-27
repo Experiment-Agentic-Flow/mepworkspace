@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { AboutComponent } from './home/components/about/about.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -42,7 +42,7 @@ import { ProfileComponent } from './shared/profile/profile.component';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { RatingModule } from 'ngx-bootstrap/rating';
 import { TabbedReportsComponent } from './reports/tabbed-reports.component';
-import { SharedDataSharingUtilModule } from '@hcworkspace/shared/data-sharing/util';
+import { DataSharingModule, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 import { SortableModule } from 'ngx-bootstrap/sortable';
 import { SpinnerComponent } from './shared/spinner/spinner.component';
 import { SuccessMessageComponent } from './shared/success-message/success-message.component';
@@ -74,7 +74,6 @@ import { HotToastModule } from '@ngneat/hot-toast';
 import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
 import { dataSharingConfig } from 'apps/analytics-portal/src/app/module-configs/data-sharing.config';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import { DataSharingWrapperComponent } from './data-sharing-wrapper/data-sharing-wrapper.component';
 import { AlertsComponent } from './alerts/alerts.component';
 import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe';
@@ -124,7 +123,7 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     AlertsReportComponent,
     ForecastComponent,
     ForecastSelectionComponent,
-    ForecastReportComponent
+    ForecastReportComponent,
   ],
   imports: [
     AccordionModule.forRoot(),
@@ -137,7 +136,7 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     CarouselModule.forRoot(),
     CollapseModule.forRoot(),
     CommonModule,
-    SharedDataSharingUtilModule.forRoot(dataSharingConfig),
+    DataSharingModule.forRoot(dataSharingConfig),
     BsDatepickerModule.forRoot(),
     FormsModule,
     NgSelectModule,
@@ -158,20 +157,20 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     HotToastModule.forRoot({
       dismissible: true,
       style: {
-        bottom: '0'
-      }
+        bottom: '0',
+      },
     }),
-    BsDatepickerModule.forRoot()
+    BsDatepickerModule.forRoot(),
   ],
   providers: [
     BsModalService,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptorService,
-      multi: true
+      multi: true,
     },
-    ProfilesService
+    ProfilesService,
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

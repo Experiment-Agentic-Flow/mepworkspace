@@ -23,6 +23,7 @@ export class AboutDialogComponent {
     this.getInitialData();
   }
   closeWindow() {
+    this.messageHandler.sendRequest('OnCloseWindow');
     this.visible = false;
     this.close.emit();
   }
