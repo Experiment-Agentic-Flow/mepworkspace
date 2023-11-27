@@ -12,7 +12,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 })
 export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,

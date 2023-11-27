@@ -9,6 +9,7 @@ export interface MyDistributorsState {
   distributors: MyDistributor[];
   myDistributors: Paginated<MyDistributor>;
   erpVendors: Paginated<ErpVendorResponse>;
+  selectedRelationshipId: string;
 }
 
 export interface DistributorManagementPartialState {
@@ -18,7 +19,8 @@ export interface DistributorManagementPartialState {
 export const initialState: MyDistributorsState = {
   distributors: [],
   myDistributors: undefined,
-  erpVendors: undefined
+  erpVendors: undefined,
+  selectedRelationshipId: undefined
 };
 
 const reducer = createReducer(
@@ -39,6 +41,14 @@ const reducer = createReducer(
     ...state,
     distributors: state.myDistributors.items.filter((distributor) => distributor.relationshipId !== action.relationshipId),
   })),
+  on(DistributorManagementActions.updateRelationshipSuccess, (state) => ({
+    ...state,
+    selectedRelationshipId: undefined
+  })),
+  on(DistributorManagementActions.selectedRelationshipId, (state, action) => ({
+    ...state,
+    selectedRelationshipId: action.selectedRelationshipId
+  }))
 );
 
 export function distributorManagementReducer(state: MyDistributorsState | undefined, action: Action) {

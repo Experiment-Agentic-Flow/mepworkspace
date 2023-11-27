@@ -27,7 +27,7 @@ export class SysqueSystemOptionsComponent {
   alertMessage: string;
   alertType: string;
   alertHeight = 355;
-  nonAlertHeight = 290;
+  nonAlertHeight = 295;
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;

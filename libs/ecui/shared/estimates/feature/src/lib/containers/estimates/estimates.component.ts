@@ -83,7 +83,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   //arrowIcon: string;
   estimatesLoaded = false;
   loadingProjects = false;
-  private ngUnSubscribe = new Subject();
+  private ngUnSubscribe = new Subject<void>();
   allEstimateWbsTypes: WbsTypeDto[];
   isEstimateRestore = false;
 

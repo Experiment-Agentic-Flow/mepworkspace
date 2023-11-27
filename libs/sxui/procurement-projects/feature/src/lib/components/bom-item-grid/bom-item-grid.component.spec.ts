@@ -40,6 +40,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { PhaseTypeEnum, Pricing as OrderPricing } from '@hcworkspace/sxui/orders/model';
 import { EditBomLineDialogComponent } from '../edit-bom-line-dialog/edit-bom-line-dialog.component';
 import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
+import { AssignProjectPopupComponent } from '../assign-project-dialog/assign-project-popup.component';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -199,7 +200,8 @@ describe('BomGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockDirective(SpinnerDirective),
         MockComponent(PricingStatusComponent),
-        MockComponent(EditBomLineDialogComponent)
+        MockComponent(EditBomLineDialogComponent),
+        MockComponent(AssignProjectPopupComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -3116,6 +3118,47 @@ describe('BomGridComponent', () => {
 
       expect(projectsFacade.loadBomLines).toHaveBeenCalled();
       expect(mepGrid.gridOptions.dataSource).not.toBeNull();
+    });
+  });
+
+  describe('assignProjectPopupVisible', () => {
+
+    beforeEach(() => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: '1', projectId: null } as BomModel;
+    });
+
+    it('should set assignProjectPopupVisible to true', () => {
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.assignProjectPopupVisible).toBe(true);
+    });
+
+    it('should set assignProjectPopupVisible to false', () => {
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      component.setAssignProjectPopupVisible(false);
+      fixture.detectChanges();
+
+      expect(component.assignProjectPopupVisible).toBe(false);
+    });
+
+    it('should set manageProjectPopupVisible to specified value', () => {
+      component.setManageProjectPopupVisible(false);
+      fixture.detectChanges();
+
+      expect(component.manageProjectPopupVisible).toBe(false);
+    });
+
+    it('should openPreviousPopup', () => {
+      component.openPreviousPopup();
+      fixture.detectChanges();
+
+      expect(component.assignProjectPopupVisible).toBe(true);
+      expect(component.manageProjectPopupVisible).toBe(false);
     });
   });
 });

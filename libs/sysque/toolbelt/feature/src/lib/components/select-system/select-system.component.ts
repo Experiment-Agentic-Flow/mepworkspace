@@ -1,14 +1,14 @@
-import { Component,  EventEmitter,  Input,  OnDestroy,  OnInit, Output} from '@angular/core';
+import { Component,  EventEmitter,  OnDestroy,  OnInit, Output} from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
 import { selectManageMode, selectSystemInfo } from '../../+state/tool-belt.selector';
+import { UpdateSystemInfoSuccess } from '../../+state/toolbelt.actions';
 
 @Component({
   selector: 'hcworkspace-select-system',
   templateUrl: './select-system.component.html'
 })
 export class SelectSystemComponent implements OnInit, OnDestroy {
-  
   systemInfo$: Observable<any[]>;
   disabled= false;
   key= "name";
@@ -31,8 +31,14 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     });
     this.systemInfo$ = this.store.select(selectSystemInfo);    
   };
-  
+
   onValueChanged(e:any){
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'systemInfo') {
+        const data = JSON.parse(event.newValue);
+        this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: data }));
+      }
+    });
     this.valueChanged.emit(e);
   }
 
@@ -41,5 +47,4 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
       this.isManageModeSubscription.unsubscribe();
     }
   }
-
 }

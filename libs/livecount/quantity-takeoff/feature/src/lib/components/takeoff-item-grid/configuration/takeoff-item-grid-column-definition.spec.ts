@@ -3,14 +3,23 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { customItemTypeGroupingTemplateComponent } from '../templates/custom-group-template/custom-item-type-group-template.component';
+import { StateService } from '../../../application-services/state.service';
+import { MockService } from 'ng-mocks';
 
 describe('TakeoffItemGridColumnDefinition', () => {
+  let stateService: StateService;
+
   beforeEach(() => {
+    stateService = MockService(StateService, {
+      getAllDocumentNames: () => {},
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         TakeoffItemGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateService },
       ],
     });
   });
@@ -22,7 +31,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
         expected: {
           dataField: 'itemDescription',
           name: 'itemDescription',
-          dataType: "string",
+          dataType: 'string',
           alignment: 'left',
           allowEditing: true,
           allowFiltering: true,
@@ -43,7 +52,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
         expected: {
           dataField: 'itemType',
           name: 'itemType',
-          dataType: "string",
+          dataType: 'string',
           allowFiltering: true,
           allowFixing: true,
           allowEditing: true,
@@ -56,6 +65,16 @@ describe('TakeoffItemGridColumnDefinition', () => {
             templateName: 'customItemTypeGroupCellTemplate',
             component: customItemTypeGroupingTemplateComponent,
           },
+        },
+      },
+      {
+        propertyName: 'documentName',
+        expected: {
+          dataField: 'instanceId',
+          name: 'documentName',
+          dataType: 'string',
+          filterOperations: ['contains'],
+          allowFiltering: true,
         },
       },
     ];
@@ -113,7 +132,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnDefinition.itemType.visible).toBeTruthy();
     });
 
-    it('should return the translated value for the item type',() => {
+    it('should display the document name column', () => {
+      expect(columnDefinition.documentName.visible).toBeTruthy();
+    });
+
+    it('should return the translated value for the item type', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'Curtain Wall';
@@ -121,6 +144,27 @@ describe('TakeoffItemGridColumnDefinition', () => {
       const result = columnDefinition.itemTypeDisplayValue('curtainWall');
 
       expect(result).toEqual('Curtain Wall');
-    })
+    });
+
+    it('should return the document name', () => {
+      stateService.getAllDocumentNames = () => {
+        return [{ id: '1-1', name: 'Document 1' }];
+      };
+      const result = columnDefinition.getDocumentName({
+        instanceId: '1-1',
+      });
+      expect(result).toEqual('Document 1');
+    });
+
+    it('should return the document name filter expression with multiple file id', () => {
+      stateService.getAllDocumentNames = () => {
+        return [
+          { id: '1-1', name: 'Document 1' },
+          { id: '1-2', name: 'Document 1 2' },
+        ];
+      };
+      const result = columnDefinition.documentNameFilterExpression('Document 1');
+      expect(result).toEqual([['instanceId', '=', '1-1'], 'or', ['instanceId', '=', '1-2']]);
+    });
   });
 });

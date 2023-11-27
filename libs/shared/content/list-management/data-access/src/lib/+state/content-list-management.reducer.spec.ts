@@ -12,8 +12,6 @@ describe('ContentListManagement Reducer', () => {
       selectedList: undefined,
       listsLoaded: false,
       categories: [],
-      items: [],
-      itemsLoaded: false,
       isSpinnerVisible: false,
     };
   });
@@ -28,6 +26,7 @@ describe('ContentListManagement Reducer', () => {
         ...state,
         categories: ['Mechanical'],
         listsLoaded: false,
+        isSpinnerVisible: true,
       });
     });
   });
@@ -42,7 +41,21 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         selectedList: expectedList,
-        itemsLoaded: false,
+      });
+    });
+  });
+
+  describe('listsLoaded', () => {
+    it('should set isSpinnerVisible to true', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.listsLoaded({ categories: ['Electrical'], parentId: '1234' })
+      );
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
       });
     });
   });
@@ -71,6 +84,7 @@ describe('ContentListManagement Reducer', () => {
         ...state,
         lists: listsResponse,
         listsLoaded: true,
+        isSpinnerVisible: false,
       });
     });
 
@@ -100,6 +114,31 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         lists: [...state.lists, ...listsResponse],
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('listsLoadedFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listsLoadedFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('listDeleted', () => {
+    it('should set isSpinnerVisible to true', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listDeleted({ listId: '1234' }));
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
       });
     });
   });
@@ -119,6 +158,19 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         selectedList: undefined,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('listDeletedFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listDeletedFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
       });
     });
   });
@@ -202,25 +254,17 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
-  describe('itemsLoadedSuccess', () => {
-    it('should set items with received value from action', () => {
-      const itemsResponse = [
-        {
-          id: '1234',
-        },
-      ] as ContentListItem[];
+  describe('listAdded', () => {
+    it('should set isSpinnerVisible to true', () => {
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(
         state,
-        ContentListManagementActions.itemsLoadedSuccess({
-          loadedItems: itemsResponse,
-        })
+        ContentListManagementActions.listAdded({ categories: ['Electrical'], list: {} as ContentList })
       );
       expect(newState).toEqual({
         ...state,
-        items: itemsResponse,
-        itemsLoaded: true,
+        isSpinnerVisible: true,
       });
     });
   });
@@ -242,6 +286,7 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         lists: [list],
+        isSpinnerVisible: false,
       });
     });
 
@@ -267,6 +312,19 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         lists: [{ ...parentList, hasChildren: true }, list],
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('listAddedFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listAddedFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
       });
     });
   });
