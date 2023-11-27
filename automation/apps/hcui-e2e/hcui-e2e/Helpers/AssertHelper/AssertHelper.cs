@@ -86,5 +86,16 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
       Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
     }
+
+    public void AssertSummaryGridWithManufacturerGrouping(EstimateLineItemData summaryGridData, int index)
+    {
+      Assert.Equal(summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturerFilter(index));
+
+      int totalPriceIndex = index + index;
+      int laborIndex = totalPriceIndex + 1;
+
+      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+    }
   }
 }
