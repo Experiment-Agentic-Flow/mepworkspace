@@ -44,7 +44,7 @@ export class MenuProjectsConfig {
     this.menuOptions$ = combineLatest([
       estimatesLink$,
       attachmentsLink$,
-      this.allEstimatesService.allEstimatesManagment$,
+      this.allEstimatesService.allEstimatesManagement$,
       this.myDistributorsMenuService.distributorManagement$,
       this.myContentMenuService.myContentManagement$,
     ]).pipe(
