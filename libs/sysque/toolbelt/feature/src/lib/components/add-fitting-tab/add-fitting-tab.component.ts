@@ -1,3 +1,6 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { InitializeRootPath } from '../../+state/toolbelt.actions';
