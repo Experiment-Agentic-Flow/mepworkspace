@@ -49,19 +49,11 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
   styleUrls: ['./item-form-item-row.component.css']
 })
 export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
-  //@Input() set itemRow(value: ItemRow) { this.setItemRow(value); }
-  //get itemRow() { return this.getItemRow(); }
-  static dataEntryPlaceHolders: { [key: string]: string };
-
   @Input() itemRow: ItemRow;
-  //@Input() systemCostTypes: CostType[];
-  @Input() itemColumnInfos: any[];
   @Input() testItemUniqueItemCode: { isUnique: (item: Item, value: string) => boolean };
   @Input() updated$: Observable<ItemUpdate<Item>>;
-  @Input() isExpanded: boolean; // in case someone needs this someday
   @Input() isEstimateItem = false; //to format estimate dialog styles
   @Output() fieldChanged = new EventEmitter<{ itemRow: ItemRow, item: Item, trackableChangeUpdate: TrackableChangeUpdate }>();
-  @Output() textFieldChanged = new EventEmitter<{ newValue: string, fieldName: string}>();
   @Output() itemRowFieldChanged = new EventEmitter<boolean>()
   //@Output() costItemAdded = new EventEmitter<CostType>();
   //@Output() costItemRemoved = new EventEmitter<CostType>();
@@ -69,7 +61,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   //@Output() wbsChanged = new EventEmitter<object>();
 
   //public formulas: {id: string, name: string}[];
-  public columnInfos: any[]; //ColumnInfo[];
+  public columnInfos: ColumnInfo[] = [];
   //public includeJcc = true;
   public dataEntryLogics: DataEntryLogic[] = [];
   public dataEntryLogicBlocks: DataEntryLogic[][];
@@ -81,21 +73,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   private unsubscribe = new Subject<void>();
   private translationLanguageChanged: TranslationLanguageChanged;
   private booleanComboBoxEntries = [{ id: false.toString(), name: "" }, { id: true.toString(), name: "" }];
-
-  /*
-      // this seems to be subsumed under isExpanded
-      get showDetails(): boolean {
-          return this.itemRow.showDetails;
-      }
-      set showDetails(value: boolean) {
-          this.itemRow.showDetails = value;
-      }
-
-      onExpandCollapseClick() {
-          this.showDetails = !this.showDetails;
-          this.itemRow.isSelected = true;
-      }
-      */
 
   // this is handy also for unit testing
   // Made this static so the container of the list of items can set focus to the right textInput when it needs to
@@ -134,20 +111,17 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     //, private readonly itemRowService: ItemRowService) {
     this.label = '';
     this.iconName = '';
-    // this.itemKeyFieldName = nameof<Item>("code") as string;
     this.columnInfos = [];
-    //this.formulas = [];
     //this.irsSub = itemRowService.rowCollapsed.subscribe((data: ItemRow) => this.onRowCollapsed(data));
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-  }
+    }
 
   // We are doing our initialization on ngOnChanges rather than ngOnInit because
   // the input to this component can change (the virtual scrolling caches and reuses components)
   ngOnChanges(changes: SimpleChanges) {
     const keys = Object.keys(changes);
-    //console.log("ItemFormItemRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-    if (keys.any(key => key === nameof<ItemFormItemRowComponent>('itemColumnInfos')))
-      this.columnInfos = this.getColumnInfosForItem();
+
+    this.columnInfos = ItemFormRowColumns.getColumnInfo(this.itemRow);
 
     if (keys.any(key => key === nameof<ItemFormItemRowComponent>('itemRow'))) 
       this.initFromInputs();
@@ -220,13 +194,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                   value = formula.name;
                 }
               } else if (logic.dataEntryInfo.dataType === DataType.Boolean) {
-                if (!this.isEstimateItem && logic.dataEntryInfo.dataEntryMode === DataEntryMode.CustomCheckBox) {
-                  if (value) {
-                    logic.isCustomCheckBoxChecked = true;
-                  } else {
-                    logic.isCustomCheckBoxChecked = false;
-                  }
-                } else if (this.isEstimateItem && logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
+                if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
                   if (value) {
                     logic.comboBoxSelectedId = true.toString();
                   } else {
@@ -256,13 +224,14 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     return this.itemRow ? this.itemRow.item : undefined;
   }
 
-    // for rows of data
-    nextDataLogicBlock(fieldName: string): boolean {
-      if (fieldName === EstimateItem.nameof("takeoffQuantity"))
-        return true;
+  nextDataLogicBlock(fieldName: string): boolean {
+    const breakAtFieldName = this.isEstimateItem ? EstimateItem.nameof("takeoffQuantity") : FieldPath.nameof<Item>("takeoffUnit");
 
-      return false;
-    }
+    if (fieldName === breakAtFieldName)
+      return true;
+
+    return false;
+  }
 
 
   // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
@@ -297,6 +266,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           column.rules
         );
         entry.required = column.required;
+
         entries.push(entry);
       });
 
@@ -390,13 +360,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           logic.errorStateChanged = this.errorStateChanged;
 
           if (entry.dataType == DataType.Boolean) {
-            if (!this.isEstimateItem && entry.dataEntryMode === DataEntryMode.CustomCheckBox) {
-              if (value === true) {
-                logic.isCustomCheckBoxChecked = true;
-              } else {
-                logic.isCustomCheckBoxChecked = false;
-              }
-            } else if (this.isEstimateItem && entry.dataEntryMode === DataEntryMode.ComboBox) {
+            if (entry.dataEntryMode === DataEntryMode.ComboBox) {
               if (value === true) {
                 logic.comboBoxSelectedId = true.toString();
               } else {
@@ -420,7 +384,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             logic.setUpUnits(this.itemRow.collections.units);
           } else if (entry.fieldName === nameof<Item>('keyQuantityType')) {
             logic.setUpKeyQuantityTypes(this.itemRow.collections.keyQuantityTypes);
-          } else if (this.isEstimateItem && entry.dataType == DataType.Boolean) {
+          } else if (entry.dataType == DataType.Boolean) {
             logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);
           }
           //  else if (entry.fieldName.toLowerCase() === nameof<Item>("wbs").toLowerCase()) {
@@ -433,43 +397,15 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         }
 
         if (logic) {
+          logic.showPlaceHolders = false;
+
           if (logic.textInputLogic && logic.textInputLogic.logicMode === TextInputLogicMode.FloatingPoint)
             logic.textInputLogic.completeEditAfterMillisecondDelay = 750;
 
-          if (this.isEstimateItem) {
-            logic.showPlaceHolders = false;
-            // we don't have the special header
-
-            // but we still need to do a label fixup, it would appear
-            if (entry.fieldDisplayName === 'Code') {
-              entry.fieldDisplayName = 'Item Code';
-            } else if (entry.fieldDisplayName === 'Cost Types') {
-              entry.fieldDisplayName = 'Cost Type';
-            }
-          } else {
-            // there will be a header row that has the labels for these fields
-            logic.includeMagicLabel = false;
-            logic.alwaysShowLabel = false;
-            logic.noBorder = true;
-            logic.showPlaceHolders = true;
+          if ( ! this.isEstimateItem) {
             logic.isNewItemFunc = () => this.itemRow.isNewRow;
             logic.required = entry.required;
-            if (entry.fieldDisplayName) {
-              if (entry.fieldDisplayName === 'Code') {
-                logic.header = 'Item Code';
-              } else if (entry.fieldDisplayName === 'Cost Types') {
-                logic.header = 'Cost Type';
-              } else {
-                logic.header = entry.fieldDisplayName;
-              }
-            }
           }
-          if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
-            logic.placeHolder = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
-          }
-          if (entry.fieldName === nameof<Item>('description')) {
-            logic.showPlaceHolders = false;
-         }
 
           this.dataEntryLogics.push(logic);
 
@@ -479,7 +415,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           }
 
           this.dataEntryLogicBlocks[blockIndex].push(logic);
-
         }
       });
     }
@@ -564,7 +499,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             this.addItem(this.itemKeyFieldName, newValue);
           } else {
             this.updateItem(fieldName, newValue);
-            this.textFieldChanged.emit({newValue: newValue,fieldName: fieldName});
           }
         } else {
           this.item[fieldName] = newValue;
@@ -774,35 +708,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     // }
 
     this.fieldChanged.emit({ itemRow: this.itemRow, item: this.item, trackableChangeUpdate: trackableChangeUpdate });
-  }
-
-  private getColumnInfosForItem(): any[] {
-    //ColumnInfo[] {
-    // tslint:disable-next-line: no-use-before-declare
-    return ItemFormRowColumns.getColumnInfo(this.itemRow);
-
-    // TODO: get these from somewhere else
-    /*
-            if ( ! this.itemColumnInfos)
-                return columnInfosDefaults;
-
-            const columnInfosSubSet = [];
-            this.itemColumnInfos.forEach(ici => {
-                const match = columnInfosDefaults.firstOrDefault(ci => ci.fieldName === ici.fieldName);
-                if (match) {
-                    const copy = {fieldDisplayName: match.fieldDisplayName, width: match.width};
-                    Object.assign(copy, match);
-                    if (ici.fieldDisplayName != undefined)
-                        copy.fieldDisplayName = ici.fieldDisplayName;
-                    if (ici.width != undefined && typeof ici.width === "number")
-                        copy.width = ici.width;
-
-                    columnInfosSubSet.push(copy);
-                }
-            })
-
-            return columnInfosSubSet;
-            */
   }
 
   onFocus() {
@@ -1289,10 +1194,28 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: 350,
+      width: 600,
       dataEntryMode: DataEntryMode.TextInput,
       rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength)
     }, //500
+    {
+      fieldDisplayName: 'Part Number',
+      fieldName: FieldPath.nameof<Item>('partNumber'),
+      dataType: DataType.String,
+      format: '',
+      align: 'left',
+      width: 150,
+      dataEntryMode: DataEntryMode.TextInput
+    },       
+    {
+      fieldDisplayName: 'Cost Types',
+      fieldName: ItemFieldNames.costTypes,
+      dataType: DataType.Object,
+      format: '',
+      align: 'left',
+      width: 250,
+      dataEntryMode: DataEntryMode.CheckboxComboBox
+    },    
     {
       fieldDisplayName: 'Unit',
       fieldName: FieldPath.nameof<Item>('takeoffUnit'),
@@ -1319,7 +1242,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: 150,
+      width: 300,
       dataEntryMode: DataEntryMode.AutoComplete
     }, //250
     {
@@ -1328,19 +1251,9 @@ class ItemFormRowColumns {
       dataType: DataType.Boolean,
       format: '',
       align: 'center',
-      width: 150,
-      dataEntryMode: DataEntryMode.CustomCheckBox
+      width: 100,
+      dataEntryMode: DataEntryMode.ComboBox
     },
-    /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
-    {
-      fieldDisplayName: 'Cost Types',
-      fieldName: ItemFieldNames.costTypes,
-      dataType: DataType.Object,
-      format: '',
-      align: 'left',
-      width: 350,
-      dataEntryMode: DataEntryMode.CheckboxComboBox
-    }
   ];
 
   static columnInfosEstimateDefaults: ColumnInfo[] = [
@@ -1365,6 +1278,7 @@ class ItemFormRowColumns {
       dataEntryMode: DataEntryMode.TextInput,
       rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength)
     }, //500
+    /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
     {
       fieldDisplayName: 'Part Number',
       fieldName: FieldPath.nameof<EstimateItem>('partNumber'),
@@ -1374,14 +1288,13 @@ class ItemFormRowColumns {
       width: 150,
       dataEntryMode: DataEntryMode.TextInput
     },    
-    /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
     {
       fieldDisplayName: 'Cost Types',
       fieldName: ItemFieldNames.costTypes,
       dataType: DataType.Object,
       format: '',
       align: 'left',
-      width: 300,
+      width: 250,
       dataEntryMode: DataEntryMode.CheckboxComboBox
     },
     {
@@ -1437,7 +1350,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: 250,
+      width: 300,
       dataEntryMode: DataEntryMode.AutoComplete
     }, //250
     {
@@ -1465,7 +1378,6 @@ class ItemFormRowColumns {
   static getColumnInfo(itemRow: ItemRow): ColumnInfo[] {
     let columnInfo: ColumnInfo[] = []; 
 
-    //if ( ! this.itemColumnInfos)
     if (itemRow.item instanceof CLItem) {
       columnInfo = ItemFormRowColumns.columnInfosDefaults;
     } else {

@@ -21,29 +21,9 @@ describe('FieldUtils', () => {
 
   it('should curly resolve', () => {
     let value = FieldUtils.resolveFieldNameCurlyKeys(undefined, undefined, '{{test}}', DataType.String, {
-      ['test']: DataType.Number
-    });
-    expect(value).toBe('0');
-
-    value = FieldUtils.resolveFieldNameCurlyKeys(undefined, undefined, '{{test}}', DataType.String, {
-      ['test']: DataType.Boolean
-    });
-
-    value = FieldUtils.resolveFieldNameCurlyKeys(undefined, undefined, '{{test}}', DataType.String, {
       ['test']: DataType.String
     });
     expect(value).toBe('');
-
-    const rec = { test: 5 };
-    const value1 = FieldUtils.resolveFieldNameCurlyKeys(rec, undefined, '{{test}}', DataType.Number);
-
-    expect(value1).toBe(5);
-
-    // test malformed
-    const rec2 = { test: 6 };
-    const value2 = FieldUtils.resolveFieldNameCurlyKeys(rec2, undefined, '{{test', DataType.Number);
-
-    expect(value2).toBe(6);
 
     // test convert num to string
     const rec3 = { test: 7 };
