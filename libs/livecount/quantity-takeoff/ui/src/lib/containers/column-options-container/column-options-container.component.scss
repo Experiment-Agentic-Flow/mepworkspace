@@ -1,0 +1,34 @@
+.decsription {
+  font-family: Open Sans;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 21px; /* 150% */
+  letter-spacing: 0.021px;
+}
+
+.hidden-visible-sections {
+  width: 300px;
+  padding: 16px 16px 0px 16px;
+  border-radius: 8px 8px 0px 0px;
+  background: var(--neutral-gray-light, #f1f1f6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  height: 792px;
+  width: calc(100%);
+}
+
+// .hidden-visible-section-container {
+// }
+
+.footer {
+  display: flex;
+  padding: 20px 20px 0px 20px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  align-self: stretch;
+  border-top: 1px solid var(--neutral-gray-0, #e0e1e9);
+}

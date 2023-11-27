@@ -3,18 +3,17 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from './transloco.scope';
-import { ColumnOptionsComponent } from './components/column-options/column-options.component';
+import { ColumnOptionsContainerComponent } from './containers/column-options-container/column-options-container.component';
 
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
-    TranslocoModule,
-    ColumnOptionsComponent
+    TranslocoModule
   ],
-  declarations: [],
+  declarations: [ColumnOptionsContainerComponent],
   exports: [
-    ColumnOptionsComponent
+    ColumnOptionsContainerComponent
   ],
   providers: [
     {

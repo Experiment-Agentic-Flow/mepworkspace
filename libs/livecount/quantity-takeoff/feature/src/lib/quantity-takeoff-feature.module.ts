@@ -41,7 +41,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-grid-views/feature';
 import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
-//import { QuantityTakeoffUiModule } from '@hcworkspace/livecount/quantity-takeoff/ui';
+import { QuantityTakeoffUiModule } from '@hcworkspace/livecount/quantity-takeoff/ui';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -86,7 +86,7 @@ export const takeoffRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     LivecountMepGridViewsFeatureModule,
     SharedUserInterfaceMepDynamicFormModule,
-    //QuantityTakeoffUiModule
+    QuantityTakeoffUiModule
   ],
   declarations: [
     TakeoffManagerOverviewComponent,

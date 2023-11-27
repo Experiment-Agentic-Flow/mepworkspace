@@ -46,3 +46,16 @@
     width: 100px;
   }
 }
+
+::ng-deep .column-options-dialog {
+  .dx-overlay-content{
+    padding: 0px 20px 10px 20px;
+  }
+  .dx-popup-content {
+    padding: 0px 20px 10px 20px;
+
+    &.dx-popup-content-scrollable {
+      overflow: hidden;
+    }
+  }
+}
