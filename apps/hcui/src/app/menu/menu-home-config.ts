@@ -25,7 +25,7 @@ export class MenuHomeConfig {
     const projectsLink = [this.menuDefinition.projects()];
     this.menuOptions$ = combineLatest([
       projectsLink,
-      this.allEstimatesService.allEstimatesManagment$,
+      this.allEstimatesService.allEstimatesManagement$,
       this.myDistributorsMenuService.distributorManagement$,
       this.myContentMenuService.myContentManagement$,
     ]).pipe(

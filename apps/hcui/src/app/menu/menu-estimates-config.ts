@@ -82,7 +82,7 @@ export class MenuEstimatesConfig {
       takeOffLink$,
       closeoutLink$,
       attachmentsLink$,
-      this.allEstimatesService.allEstimatesManagment$,
+      this.allEstimatesService.allEstimatesManagement$,
       this.myDistributorsMenuService.distributorManagement$,
       this.myContentMenuService.myContentManagement$,
     ]).pipe(
