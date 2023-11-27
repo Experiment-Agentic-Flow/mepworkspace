@@ -22,14 +22,14 @@
 
 .widget-container {
   span {
-    font-size: 22px;
+    font-size: $font-size-22;
     font-weight: bold;
-    margin-bottom: 16px;
+    margin-bottom: $spacing-03;
   }
 }
 
 .uploadIcon {
-  height: 40px;
+  height: $spacing-06;
   opacity: 0.6;
 }
 
@@ -50,7 +50,7 @@
 .upload-status {
   max-height: 100%;
   overflow-y: auto;
-  font-size: 14px;
+  font-size: $font-size-14;
 
   .file-to-upload {
     display: flex;

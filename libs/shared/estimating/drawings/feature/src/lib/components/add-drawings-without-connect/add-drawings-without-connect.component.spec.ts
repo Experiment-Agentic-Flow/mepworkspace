@@ -119,7 +119,6 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       createComponent();
 
       const file = new File([''], 'filename');
-      // const uploadDrawingsSpy = spyOn(drawingsFacade, 'uploadDrawings').and.returnValue(Promise.reject('Error'));
 
       (drawingsFacade.uploadDrawings as jasmine.Spy).and.returnValue(Promise.reject('Error'));
 
