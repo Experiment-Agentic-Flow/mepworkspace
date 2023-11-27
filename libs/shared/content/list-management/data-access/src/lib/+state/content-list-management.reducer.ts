@@ -33,15 +33,29 @@ const contentListManagementReducer = createReducer(
     lists: [],
     listsLoaded: false,
     selectedList: undefined,
+    isSpinnerVisible: true,
   })),
   on(ContentListManagementActions.listSelected, (state, action) => ({
     ...state,
     selectedList: action.selectedList,
   })),
+  on(ContentListManagementActions.listsLoaded, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
   on(ContentListManagementActions.listsLoadedSuccess, (state, action) => ({
     ...state,
     lists: [...state.lists, ...action.loadedLists],
     listsLoaded: true,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listsLoadedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listAdded, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(ContentListManagementActions.listAddedSuccess, (state, action) => {
     const updatedLists = cloneDeep(state.lists) as ContentList[];
@@ -55,11 +69,25 @@ const contentListManagementReducer = createReducer(
     return {
       ...state,
       lists: updatedLists,
+      isSpinnerVisible: false,
     };
   }),
+  on(ContentListManagementActions.listAddedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listDeleted, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
   on(ContentListManagementActions.listDeletedSuccess, (state) => ({
     ...state,
     selectedList: undefined,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listDeletedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
   on(ContentListManagementActions.listMoved, (state) => ({
     ...state,

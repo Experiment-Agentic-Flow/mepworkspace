@@ -1,3 +1,6 @@
+using liveCount_e2e.TestData.QuantityTakeoff;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.quantityTakeoff.Pages;
 using MEP.automation.quantityTakeoff.TestData.Toast;
 using Newtonsoft.Json;
@@ -11,12 +14,26 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.DeleteTakeoffItem
   public class DeleteTakeoffItemStepDefinitions
   {
     private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"TestData/Toast/ToastMessages.json"));
+    private AnnotationSelectionCoordinates annotationSelectionCoordinates = JsonConvert.DeserializeObject<AnnotationSelectionCoordinates>(File.ReadAllText(@"../../../TestData/QuantityTakeoff/AnnotationSelectionCoordinates.json"));
 
     public DeleteTakeoffItemStepDefinitions(
-      TakeoffManagerTablePage takeoffManagerTablePage)
+      TakeoffManagerTablePage takeoffManagerTablePage,
+      CanvasAnnotationHelper canvasAnnotationHelper,
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+    }
+
+    [Then(@"the annotation linked to the Count quantity field of the selected item should be deleted")]
+    public void ThenTheAnnotationLinkedToTheCountQuantityFieldOfTheSelectedItemShouldBeDeleted()
+    {
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(annotationSelectionCoordinates.MouseDragCoordinates);
+      Assert.False(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
     }
 
     [Then(@"the delete confirmation toast should be displayed")]

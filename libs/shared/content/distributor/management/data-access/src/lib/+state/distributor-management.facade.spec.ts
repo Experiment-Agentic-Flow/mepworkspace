@@ -1,15 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, ReplaySubject, of } from 'rxjs';
 import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
 import { distributorManagementQuery } from './distributor-management.selectors';
-import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, MyDistributor, Paginated, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('DistributorManagementFacade', () => {
   let store: MockStore<DistributorManagementPartialState>;
+  let actions$: ReplaySubject<any>;
 
   const mockErpVendorsResponse = {
     itemCount: 2,
@@ -30,9 +32,11 @@ describe('DistributorManagementFacade', () => {
   } as Paginated<ErpVendorResponse>;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+
     TestBed.configureTestingModule({
       imports: [],
-      providers: [DistributorManagementFacade, provideMockStore({ initialState })],
+      providers: [DistributorManagementFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
     store = TestBed.inject(Store) as MockStore<DistributorManagementPartialState>;
   });
@@ -59,7 +63,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store);
+      const facade = new DistributorManagementFacade(store, actions$);
       let myDistributors = [];
       facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors.items));
 
@@ -142,6 +146,76 @@ describe('DistributorManagementFacade', () => {
       facade.erpVendors$.subscribe((erpVendors) => (expectedErpVendors = erpVendors));
 
       expect(expectedErpVendors).toEqual(mockErpVendorsResponse);
+    });
+  });
+
+  describe('updateRelationship', () => {
+    it('should dispatch an action to updateRelationship', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const operations =  [{op: 'add', path: '/erpVendorCode', value: '123' }] as UpdateRelationshipRequest[];
+      subject.updateRelationship('relationshipId', operations);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.updateRelationship(
+      {
+        relationshipId: 'relationshipId',
+        operations: [{op: 'add', path: '/erpVendorCode', value: '123' }] as UpdateRelationshipRequest[]
+      }));
+    });
+  });
+
+  describe('selectedRelationshipId', () => {
+    it('should dispatch an action to selectedRelationship', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.selectedRelationshipId('relationshipId');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.selectedRelationshipId({ selectedRelationshipId: 'relationshipId' }));
+    });
+  });
+
+  describe('selectedRelationshipId$', () => {
+    it('should return selectedRelationshipId', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === distributorManagementQuery.getSelectedRelationshipId) {
+          return of('id-1');
+        }
+        return EMPTY;
+      });
+      const facade = TestBed.inject(DistributorManagementFacade);
+      let expectedRelationshipId: string = undefined;
+
+      facade.selectedRelationshipId$.subscribe((relationshipId) => (expectedRelationshipId = relationshipId));
+
+      expect(expectedRelationshipId).toEqual('id-1');
+    });
+  });
+
+  describe('isUpdatedRelationshipSuccess$', () => {
+    it('should capture update relationship success action', () => {
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const emits = [];
+      subject.isUpdatedRelationshipSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(DistributorManagementActions.updateRelationshipSuccess());
+
+      expect(emits[0]).toEqual(DistributorManagementActions.updateRelationshipSuccess());
+    });
+  });
+
+  describe('isUpdatedRelationshipFailure$', () => {
+    it('should capture update relationship failure action', () => {
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const emits = [];
+      subject.isUpdatedRelationshipFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'error' }));
     });
   });
 });

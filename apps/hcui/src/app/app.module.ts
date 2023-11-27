@@ -143,6 +143,7 @@ import {
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ContractorIntegrationConfig,
+  RelationshipManagerConfig,
   SharedContentDistributorManagementDataAccessModule,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
@@ -184,10 +185,7 @@ import {
   SharedAssembliesDataAccessModule,
   StateService as SharedAssembliesDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import {
-  SharedAssembliesFeatureModule,
-  StateService as SharedAssembliesStateServiceInterface,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { AssembliesComponent, AssembliesGuard, AssemblyBuilderComponent, StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -282,6 +280,7 @@ import { contactsConfig } from './module-configs/contacts.config';
 import { contentDataConfig } from './module-configs/content-data.config';
 import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
+import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
@@ -523,6 +522,10 @@ import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStat
       useValue: contractorIntegrationConfig,
     },
     {
+      provide: RelationshipManagerConfig,
+      useValue: relationshipManagerConfig,
+    },
+    {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
@@ -563,6 +566,7 @@ import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStat
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
     { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
     { provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface, useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService },
+    AssembliesGuard,
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,
@@ -649,6 +653,7 @@ import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStat
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(
       distributorManagementConfig,
+      relationshipManagerConfig,
       contractorIntegrationConfig
     ),
     SharedLegacyUiModule,
@@ -671,7 +676,8 @@ import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStat
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    SharedAssembliesFeatureModule,
+    AssembliesComponent,
+    AssemblyBuilderComponent,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,

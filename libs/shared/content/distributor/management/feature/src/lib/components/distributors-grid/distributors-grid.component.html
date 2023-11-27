@@ -6,4 +6,10 @@
   *transloco="let t; read: 'distributorManagement'"
 >
   <mep-grid #distributorsGrid id="distributorsGrid" [gridOptions]="gridOptions"></mep-grid>
+  <mep-edit-relationship-dialog
+    [displayEditDialog]="displayEditDialog"
+    [isErpVendorVisible]="isErpVendorVisible"
+    [erpVendors]="erpVendors"
+    (close)="onCloseEditDialog()">
+  </mep-edit-relationship-dialog>
 </div>

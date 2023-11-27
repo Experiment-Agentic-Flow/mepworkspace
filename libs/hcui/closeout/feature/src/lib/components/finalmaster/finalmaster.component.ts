@@ -11,7 +11,6 @@ import {
   GeneralExpensePricingModel,
   SubContractorsPricingModel,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { watch } from 'rxjs-watcher';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
@@ -52,8 +51,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.closeoutFacade.finalPricing$
       .pipe(
-        takeWhile(() => this.alive),
-        watch('final pricing', 500)
+        takeWhile(() => this.alive)
       )
       .subscribe((x) => {
         //making copy so component values are immutable and redux takes care of state change

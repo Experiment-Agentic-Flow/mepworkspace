@@ -3,11 +3,9 @@ import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
 import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
-import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/components/data-sharing/data-sharing.component';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, lastValueFrom } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { LogoutReasons } from '../home/models/logout-reasons';
@@ -28,6 +26,7 @@ import { CustomerViewModel } from '../models/customer-view-model';
 import { LicenseViewModel } from '../models/responses/license-view-model';
 import { LicenseRequestModel } from '../models/requests/license-request-model';
 import { AccountViewModel } from '../models/responses/account-view-model';
+import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 
 @Injectable({
   providedIn: 'root'
@@ -355,6 +354,7 @@ export class IdentityService {
   }
 
   async getUserRelationsList() {
-    return (await this.profilesService.getUserRelations(this.stateService.currentUser.userId).toPromise()).data;
+    let result =  await lastValueFrom(this.profilesService.getUserRelations(this.stateService.currentUser.userId));
+    return result.data;
   }
 }
