@@ -20,7 +20,8 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from './manage-estimate.component';
 
 describe('ManageEstimateComponent', () => {
-  const allUserProjects = [
+  beforeEach(waitForAsync(() => {
+    const allUserProjects = [
     {
       name: 'Westminster Building',
       startDate: new Date(2021, 6, 4),
@@ -52,9 +53,11 @@ describe('ManageEstimateComponent', () => {
 
   const stateServiceStub = {
     isUkLicense$: EMPTY,
-    isCHLicense$: EMPTY,
+    isCHLicense$: of(false),
     companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-    featureFlagData$: of({}),
+    featureFlagData$: of({
+      TruEst_DEV_DuplicateEstimate: false
+    }),
     estimateWbsReferenceTrees$: EMPTY,
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
@@ -64,6 +67,7 @@ describe('ManageEstimateComponent', () => {
       return of(allUserProjects);
     },
     setProjectId(id: string) {},
+    trimbleConnectLicenseId$: EMPTY
   };
 
   const estimatesFacadeStub = {
@@ -74,19 +78,18 @@ describe('ManageEstimateComponent', () => {
     isActionResultSuccessfull$: of(true),
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent) ],
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
-      providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-      ],
-    }).compileComponents();
+  TestBed.configureTestingModule({
+    declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent) ],
+    imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
+    providers: [
+      {
+        provide: TRANSLOCO_CONFIG,
+        useValue: { missingHandler: { logMissingKey: false } },
+      },
+      { provide: StateService, useFactory: () => stateServiceStub },
+      { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+    ],
+  }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
     spyOn(_localStorage, 'getItem');
@@ -1379,6 +1382,14 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set isFormSubmitted to true if it is a new estimate', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical]
+        });
+
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -1414,6 +1425,21 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical]
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_DuplicateEstimate: false
+        });
+
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
+        const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
+
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
@@ -1423,17 +1449,12 @@ describe('ManageEstimateComponent', () => {
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
         ];
-        component.setDefaultValues();
-
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.estimateViewModel.name = 'EstimatorName';
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = false;
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
-        const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
         component.onSubmit();
 
@@ -1442,6 +1463,16 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should call mapFormFieldsToViewModel() for isNewEstimate', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical]
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_DuplicateEstimate: false
+        });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -1450,7 +1481,6 @@ describe('ManageEstimateComponent', () => {
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
         ];
-        component.setDefaultValues();
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
         spyOn(component, 'mapFormFieldsToViewModel');
@@ -1492,26 +1522,29 @@ describe('ManageEstimateComponent', () => {
 
       it('should call resetUsedWorkBreakdowns if the form is valid', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical]
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_DuplicateEstimate: false
+        });
         stateServiceStub.isCHLicense$ = of(false);
         const resetWorkBreakdownsSpy = spyOn(stateServiceStub, 'resetUsedWorkBreakdowns');
 
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
+
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-        fixture.detectChanges();
-        component.statuses = [
-          { type: 'draft', name: 'Draft' },
-          { type: 'submited', name: 'Submited' },
-        ];
-        component.setDefaultValues();
-        
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = true;
-        component.selectedEstimateForCopy = component.doNotCopyFromEstimateOption;
+        fixture.detectChanges();
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
 
         component.onSubmit();
 
@@ -1587,36 +1620,6 @@ describe('ManageEstimateComponent', () => {
           'lastIndustrySelected',
           JSON.stringify(component.currentIndustry)
         );
-      });
-
-      it('should duplicate the estimate if is a new estimate, featureDuplicateEstimate is true and selectedEstimateForCopy is different from doNotCopyFromEstimateOption ', () => {
-        const selectedEstimateId = 'testId';
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-       
-        fixture.detectChanges();
-
-        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
-
-        component.statuses = [
-          { type: 'draft', name: 'Draft' },
-          { type: 'submited', name: 'Submited' },
-        ];
-        component.setDefaultValues();
-        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
-        component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = true;
-        component.featureDuplicateEstimate = true;
-        
-        component.onSubmit();
-
-        expect(component.isFormSubmitted).toBe(true);
-        expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel);
       });
     });
 
@@ -2494,6 +2497,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should show Trimble Labor as an option in Labor Units if NA Electrical settings on create', () => {
       const expected = DiscriminatorIndustry.Electrical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2508,6 +2512,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should not show MCAA Labor as an option in Labor Units if NA Electrical settings on create', fakeAsync(async () => {
       const expected = DiscriminatorIndustry.Electrical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2576,6 +2581,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should show Trimble Labor as an option in Labor Units if editing a NA Electrical estimate on edit', () => {
       const expected = DiscriminatorIndustry.Electrical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2592,6 +2598,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should not show MCAA Labor as an option in Labor Units if editing a NA Electrical estimate on edit', fakeAsync(async () => {
       const expected = DiscriminatorIndustry.Electrical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -3041,5 +3048,120 @@ describe('ManageEstimateComponent', () => {
     component.onDoNotCopyFromEstimateOptionClicked();
 
     expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
+  });
+
+  describe('Create estimate from a template when isCopyFromEstimateEnabled and featureDuplicateEstimate are true and selectedEstimateForCopy is different from doNotCopyFromEstimateOption', () => {
+    it('should duplicate the estimate in the same project ', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        tenant: '121',
+        selectedIndustries: [DiscriminatorIndustry.Electrical]
+      });
+      stateServiceStub.featureFlagData$ = of(<any>{
+        TruEst_DEV_DuplicateEstimate: true
+      });
+
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+
+      fixture.detectChanges();
+
+      component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+      const selectedEstimateId = 'testId';
+      component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
+      component.currentStatus = { type: 'draft', name: 'Draft' };
+
+      component.onSubmit();
+
+      expect(component.isFormSubmitted).toBe(true);
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, <any>{ projectId: undefined });
+    });
+
+    it('should duplicate the estimate in an existing project', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        tenant: '121',
+        selectedIndustries: [DiscriminatorIndustry.Electrical]
+      });
+      stateServiceStub.featureFlagData$ = of(<any>{
+        TruEst_DEV_DuplicateEstimate: true
+      });
+
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+      component.isProjectSelectionEnabled = true;
+
+      fixture.detectChanges();
+
+      component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+      const selectedEstimateId = 'testId';
+      component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
+      component.currentStatus = { type: 'draft', name: 'Draft' };
+      var selectedProject = {
+        id: '112',
+        name: 'project1'
+      };
+      component.selectedProject = selectedProject;
+      component.selectedProjectId = selectedProject.id;
+
+      component.onSubmit();
+
+      expect(component.isFormSubmitted).toBe(true);
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, <any>{ projectId: selectedProject.id });
+    });
+
+    it('should duplicate the estimate in a new project', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        tenant: '121',
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
+      });
+      stateServiceStub.featureFlagData$ = of(<any>{
+        TruEst_DEV_DuplicateEstimate: true,
+      });
+      const trimbleConnectLicenseId = 'connectlicenseid1';
+      stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
+
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+      component.isProjectSelectionEnabled = true;
+
+      fixture.detectChanges();
+
+      component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+      const estName = 'est1';
+      component.estimateForm.get('estimateName').setValue(estName);
+      const selectedEstimateId = 'testId';
+      component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
+      component.currentStatus = { type: 'draft', name: 'Draft' };
+      component.selectedProject = {
+        isCreateNewProjectOption: true,
+      };
+      component.selectedProjectId = undefined;
+
+      component.onSubmit();
+
+      expect(component.isFormSubmitted).toBe(true);
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, true, <any>{
+        projectId: undefined,
+        projectName: estName,
+        trimbleConnectLicenseId: trimbleConnectLicenseId,
+      });
+    });
   });
 });

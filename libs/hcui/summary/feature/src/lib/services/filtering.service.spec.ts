@@ -1,11 +1,11 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { FilteringService } from './filtering.service';
 
 describe('Filtering Service', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateService = MockService(StateService, {
       selectedEstimateId$: of(''),
     });
@@ -17,7 +17,7 @@ describe('Filtering Service', () => {
       priceUpdateEstimateLineItems$: of([]),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [],
       declarations: [],
       providers: [
@@ -25,7 +25,7 @@ describe('Filtering Service', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacade },
       ],
     });
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.inject(FilteringService);

@@ -1,13 +1,15 @@
 import { Component, Input } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
-import { getCategoryListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { Store } from '@ngrx/store';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable } from 'rxjs';
-import { selectCategories } from '../../+state/tool-belt.selector';
+import { Observable, of } from 'rxjs';
+import { selectCategories, selectFittings } from '../../+state/tool-belt.selector';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Component({
   selector: 'hcworkspace-system-panel-frame',
@@ -25,7 +27,8 @@ export class SystemPanelFrameComponent {
   ];
   system: string = '';
   @Input() addFittingMode: boolean ;
-  @Input() categoryList$: Observable<any[]>;
+  @Input() categoryList$: Observable<TabDescription[]>;
+  @Input() fittingsList$: Observable<Item[]>;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
   
@@ -61,6 +64,8 @@ export class SystemPanelFrameComponent {
   constructor(private store: Store<ToolBeltState>) {}
 
   onValueChanged(e: any) {
+    this.fittingsList$ = of([]);
+    this.categoryList$ = of([]);
     this.isPanelSystem = !this.isPanelSystem;
     this.showAddFittingBtn = true;
     this.system = e.value;
@@ -68,6 +73,11 @@ export class SystemPanelFrameComponent {
     this.menuItems[2].disabled = false;
     this.store.dispatch(getCategoryListAction({ systemName: e.value }));
     this.categoryList$ = this.store.select(selectCategories);
+  }
+
+  onCategoryChanged(e: any){
+    this.store.dispatch(getFittingsListAction({ systemName: this.system, category: e.value }));
+    this.fittingsList$ = this.store.select(selectFittings);
   }
 
   handleContextMenuItem(item: string) {
