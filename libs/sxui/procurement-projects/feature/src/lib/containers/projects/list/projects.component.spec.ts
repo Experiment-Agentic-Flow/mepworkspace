@@ -82,6 +82,22 @@ describe('ProjectsComponent', () => {
     });
   });
 
+  describe('onOpenManageProjectPopup', () => {
+    it('should call bomSelected and loadErpProjectsEvent.emit', () => {
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'bomSelected');
+
+
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.loadErpProjectsEvent, 'emit');
+      component.onOpenManageProjectPopup();
+
+      expect(projectsFacade.bomSelected).toHaveBeenCalled();
+      expect(component.loadErpProjectsEvent.emit).toHaveBeenCalled();
+    });
+  });
+
   describe('onEditClick', () => {
     it('should dispatch an action from the facade to get the project', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);

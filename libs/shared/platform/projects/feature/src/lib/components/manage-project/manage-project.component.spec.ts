@@ -865,6 +865,16 @@ describe('ManageProjectComponent', () => {
       expect(component.selectedProjectUsers).toEqual([]);
     });
 
+    it('emitPreviousPopupVisibility() should emit showPreviousPopup', () => {
+      createComponent();
+
+      spyOn(component.showPreviousPopup, 'emit');
+
+      component.emitPreviousPopupVisibility();
+
+      expect(component.showPreviousPopup.emit).toHaveBeenCalled();
+    });
+
     it('should be called when the popup is hidden', () => {
       createComponent();
       component.emailInput = <any>{ reset() {} };

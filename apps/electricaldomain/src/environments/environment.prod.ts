@@ -5,5 +5,13 @@ export const environment: IEnvironment = {
   viewProject_URI: '',
   createEvent_URI: '',
   cableLogic_URI: '',
-  loadLogic_URI: ''
+  loadLogic_URI: '',
+  
+  authenticationURI: '',
+  authorizationURI: '',
+  clientIdQ: '',
+  consumerKey: '',
+  productId: '',
+  redirectUrl: '',
+  tpaasUrl: ''
 };
