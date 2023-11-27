@@ -1,8 +1,8 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
-import { ImportScheduleReceiveController } from './import-schedule-receive-controller';
+import { ImportScheduleReceiveController } from '../../../receive-controllers/import-schedule-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Store } from '@ngrx/store';
 import { BrowseClick, ChangeDialogHeight, ImportScheduleClick } from '../../../+state/import-schedule/import-schedule-actions';
@@ -50,7 +50,9 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
-    this.selectedFileNameSub.unsubscribe();
+    if(this.selectedFileNameSub){
+      this.selectedFileNameSub.unsubscribe();
+    }
   }
 
   onBrowseClick() {
@@ -113,7 +115,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
     this.store.dispatch(ImportScheduleClick({scheduleName: this.scheduleName}));    
   }
 
-  private handleStorageEvent(event: StorageEvent): void {    
+  public handleStorageEvent(event: StorageEvent): void {    
     if (event.key === 'importScheduleResult') {      
       if(event.newValue === ''){
         return;
