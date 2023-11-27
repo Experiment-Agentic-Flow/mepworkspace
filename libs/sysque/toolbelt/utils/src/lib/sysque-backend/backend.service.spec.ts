@@ -104,4 +104,21 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith('GetMaterialTypes');
   });
 
+  it('should send ChangeHeight notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.changeDialogHeight(0);
+    expect(spy).toHaveBeenCalledWith('ChangeHeight');
+  });
+
+  it('should send OnBrowseClick notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.browseClick();
+    expect(spy).toHaveBeenCalledWith('OnBrowseClick');
+  });
+
+  it('should send OnImportClick notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.importScheduleClick('name');
+    expect(spy).toHaveBeenCalledWith('OnImportClick');
+  });
 });
