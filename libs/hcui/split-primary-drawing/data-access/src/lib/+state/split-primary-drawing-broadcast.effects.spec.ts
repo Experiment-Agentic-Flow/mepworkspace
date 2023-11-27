@@ -1,24 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
 import * as BroadcastedSplitPrimaryDrawingActions from './split-primary-drawing-broadcasted.actions';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import { Action } from '@ngrx/store';
 
 describe('SplitPrimaryDrawingBroadcastEffects', () => {
-  let actions$: Observable<any>;
+  let actions$: Observable<Action>;
   let effects: SplitPrimaryDrawingBroadcastEffects;
-  const broadcastServiceStub = MockService(BroadcastService, {
-    publish() {},
-    onMessage$: new BehaviorSubject<Action>(null),
-  });
+  let broadcastServiceStub: BroadcastService;
 
   beforeEach(() => {
+    broadcastServiceStub = MockService(BroadcastService, {
+      onMessage$: new BehaviorSubject<Action>(null),
+    });
+    spyOnAllFunctions(broadcastServiceStub);
+
     TestBed.configureTestingModule({
       providers: [
         SplitPrimaryDrawingBroadcastEffects,
@@ -59,13 +61,11 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
 
   describe('broadcastActions$', () => {
     it('should publish the action', () => {
-      const broadcastServiceSpy = spyOn(broadcastServiceStub, 'publish');
-
       const action = SplitPrimaryDrawingActions.combinePrimaryDrawing();
       actions$ = hot('-a-|', { a: action });
 
       expect(effects.broadcastActions$).toBeObservable(hot('-a-|', { a: action }));
-      expect(broadcastServiceSpy).toHaveBeenCalledWith(action);
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(action);
     });
   });
 });
