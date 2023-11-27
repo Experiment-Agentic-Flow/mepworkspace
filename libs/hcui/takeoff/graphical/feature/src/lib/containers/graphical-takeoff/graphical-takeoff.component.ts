@@ -6,7 +6,6 @@ import {
   DiscriminatorIndustry,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -826,11 +825,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.openAndEnableBottomPanel();
         }
         this.isCanvasToolbarDisabled = isTakeoffInProgress;
-        this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
+        this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;        
         if (this.isCanvasVisible) {
           this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
-        } else {
-          this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow();          
+        } else {          
+          this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow(this.selectedLineItemId);          
         }
       });
   }
