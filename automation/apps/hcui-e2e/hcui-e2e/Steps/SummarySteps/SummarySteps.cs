@@ -4,21 +4,18 @@ using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
-using liveCount_e2e.TestData.Canvas;  
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.project.Helper;
-using MEP.automation.quantityTakeoff.Configs;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
-using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.core.Pages;
-using hcui_e2e.Pages.ContentSearch;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
@@ -234,6 +231,7 @@ namespace hcui_e2e.Steps.SummarySteps
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
       _navigationMenuPage.ClickSummaryLink();
     }
+
     [Given(@"the estimator navigate to summary page after takeoff multiple Trade Service item in Fullscreen Takeoff")]
     public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffAMultipleTradeServiceItemInFullscreenTakeoff()
     {
@@ -256,6 +254,7 @@ namespace hcui_e2e.Steps.SummarySteps
       _commonHelper.CommonStepsToTakeoffMultipleTradeserviceitemsInGraphical();
       _navigationMenuPage.ClickSummaryLink();
     }
+
     [Given(@"the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff")]
     public void GivenTheEstimatorNavigateToSummaryPageAfterTakeoffACountBasedAssemblyItemInFullscreenTakeoff()
     {
@@ -344,8 +343,19 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       Assert.True(_summaryPage.IsSupplierFilterInvisible());
       Assert.Equal(2, _summaryPage.ReturnNoOfRowsInSummaryGrid());
-       var _tradeserviceItemsInSummaryGrid = new List<EstimateLineItemData>() { tradeserviceItemDataList[1], tradeserviceItemDataList[9]};
+      var _tradeserviceItemsInSummaryGrid = new List<EstimateLineItemData>() { tradeserviceItemDataList[1], tradeserviceItemDataList[9] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("Trade service items", _tradeserviceItemsInSummaryGrid);
+    }
+
+    [Then(@"the summary grid is displayed with no Manufacturer grouping header")]
+    public void ThenTheSummaryGridIsDisplayedWithNoManufacturerGroupingHeader()
+    {
+      {
+        Assert.True(_summaryPage.IsDrawingFilterInvisible());
+        Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+        var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
+        _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
+      }
     }
 
     [Then(@"the summary grid is displayed with Supplier for Assembly")]

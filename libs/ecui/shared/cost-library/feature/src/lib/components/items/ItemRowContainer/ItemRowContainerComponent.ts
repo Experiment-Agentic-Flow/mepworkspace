@@ -17,9 +17,6 @@ import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FileHelper } from '@hcworkspace/ecui/utils-common';
 import {
   TabsComponent,
-  MoreKeys,
-  DropdownItem,
-  KeyboardEventKey,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   SnackbarService,
@@ -53,7 +50,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Input() hidden: boolean;
   @Input() tabResize: boolean
   //@Input() item: Item;
-  @Input() itemColumnInfos: { fieldName: string; width: string }[]; //optional
   @Input() testItemUniqueItemCode: { exists: (value: string) => boolean };
   @Input() updated$: Observable<ItemUpdate<Item>>;
   @Input() selectedChipCostCenter: CostCenter[];
@@ -71,9 +67,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     item: Item | CostItem | GrandCostItem;
     trackableChangeUpdate: TrackableChangeUpdate;
   }>();
-  @Output() itemAdded = new EventEmitter<{ itemRow: ItemRow; item: Item | CostItem }>();
-  @Output() itemDeleted = new EventEmitter<{ itemRow: ItemRow; item: Item | CostItem }>();
-  @Output() itemDuplicated = new EventEmitter<{ itemRow: ItemRow; item: Item | CostItem }>();
+  @Output() itemAdded = new EventEmitter<ItemRow>();
+  @Output() itemDeleted = new EventEmitter<ItemRow>();
+  @Output() itemDuplicated = new EventEmitter<ItemRow>();
   @Output() itemExpandedOrCollapsed = new EventEmitter<{ itemRow: ItemRow; isExpanded: boolean }>();
   @Output() imageTabClick = new EventEmitter<{ itemRow: ItemRow; isExpanded: boolean }>();
   @Output() itemsLoaded = new EventEmitter<{ showLoader: boolean; isImageUploaded: boolean }>();
@@ -92,7 +88,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   public chooseCrewResult$ = this.chooseCrewResultSubject.asObservable();
   private readonly _reader = new FileReader();
   accept = FileHelper.acceptImageExts;
-  public menuItems: DropdownItem[] = [];
   private _updatedSubscription: Subscription;
 
   private _flatWbsTypes: WbsHierarchy[] = [];
@@ -151,18 +146,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     if (changes[nameof<ItemRowContainerComponent>('updated$')]) this.initFromUpdated();
 
     if (changes['itemRow'] && changes['itemRow'].currentValue) {
-      this.menuItems.clear();
-
-      let menuItem = new DropdownItem(this.translation.translate("duplicate"));
-      menuItem.key = MoreKeys.Duplicate;
-      menuItem.visible = !this.itemRow.isNewRow;
-      this.menuItems.push(menuItem);
-
-      menuItem = new DropdownItem(this.translation.translate("delete"));
-      menuItem.key = MoreKeys.Delete;
-      menuItem.disabled = this.itemRow.pendingDelete;
-      this.menuItems.push(menuItem);
-
       if (this.isExpanded) {
         setTimeout(() => {
           this.setTabsHeights();
@@ -507,29 +490,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             }
         }
     */
-  moreClicked(key: string) {
-    if (key === MoreKeys.Duplicate) {
-      // Don't disable menu since duplicate is similar to add and not destructive
-      if (this.itemRow && !this.itemRow.hasErrors) {
-        this.itemDuplicated.emit({ itemRow: this.itemRow, item: this.item });
-      }
-    } else if (key === MoreKeys.Delete) {
-      this.itemRow.pendingDelete = true;
-      this.itemDeleted.emit({ itemRow: this.itemRow, item: this.item });
-    }
-  }
 
   focusChanged(itemRow: ItemRow, focused: boolean) {
     this.rowHelper.rowHilited(focused ? itemRow : undefined);
-  }
-
-  textFieldChanged(update: {newValue: string, fieldName: string}) {
-    
-    if (update.fieldName === nameof<Item>('code')) {
-       this.item.code = update.newValue;
-    } else if (update.fieldName === nameof<Item>('description')) {
-       this.item.description = update.newValue;
-    }
   }
 
   // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
@@ -550,7 +513,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   }
 
   itemWasCreated() {
-    this.menuItems[0].visible = true;
     this.itemRow.isNewlyAdded = true;
     const fileInput = document.querySelector('#file') as HTMLInputElement;
     if (this.file || this.imgSrc) {
