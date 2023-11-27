@@ -27,11 +27,11 @@ describe('BroadcastService', () => {
   });
 
   it('should publish messages', () => {
-    const action = { type: 'test' } as Action;
+    const testAction: Action = { type: 'TEST_ACTION' };
 
-    broadcastService.publish(action);
+    broadcastService.publish(testAction);
 
-    expect(mockBroadcastChannel.postMessage).toHaveBeenCalledWith(action);
+    expect(mockBroadcastChannel.postMessage).toHaveBeenCalledWith(testAction);
   });
 
   it('should close broadcast channel when ngOnDestroy is called', () => {
