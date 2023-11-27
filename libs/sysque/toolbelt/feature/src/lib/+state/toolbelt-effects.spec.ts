@@ -104,35 +104,43 @@ describe('ToolbeltEffects', () => {
       },
     ])
   );
-  dataInitializerService.UpdateSystemInfo = jest.fn(() => of([{
-    name: "test",
-    type: "test",
-    id: "test",
-    inVisibility: "test",
-  }]));
+  dataInitializerService.UpdateSystemInfo = jest.fn(() =>
+    of([
+      {
+        name: 'test',
+        type: 'test',
+        id: 'test',
+        inVisibility: 'test',
+      },
+    ])
+  );
 
-  dataInitializerService.GetFolderPath = jest.fn(() => of(["test", ConfigurationLocationReturnCodes.Success]));
+  dataInitializerService.GetFolderPath = jest.fn(() => of(['test', ConfigurationLocationReturnCodes.Success]));
 
-  dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() => of([{
-    specId: "test",
-    id: "test",
-    type: "test",
-    unit: "test",
-    path: "test",
-    name: "test",
-    systemName: "test",
-    diameter: "test",
-    depth: "test",
-    width: "test",
-    spacing: "test",
-    distFromFittings: "test",
-    distFromCoupling: "test",
-    distFromBeam: "test",
-    errHangRodLen: "test",
-    errHangColor: "test",
-    rodDia: "test",
-    noOverride: "test",
-  }]));
+  dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() =>
+    of([
+      {
+        specId: 'test',
+        id: 'test',
+        type: 'test',
+        unit: 'test',
+        path: 'test',
+        name: 'test',
+        systemName: 'test',
+        diameter: 'test',
+        depth: 'test',
+        width: 'test',
+        spacing: 'test',
+        distFromFittings: 'test',
+        distFromCoupling: 'test',
+        distFromBeam: 'test',
+        errHangRodLen: 'test',
+        errHangColor: 'test',
+        rodDia: 'test',
+        noOverride: 'test',
+      },
+    ])
+  );
 
   dataInitializerService.InitializeFittingsList = jest.fn(() =>
     of([
@@ -160,17 +168,18 @@ describe('ToolbeltEffects', () => {
   backendService.sendPopupRouting = jest.fn(() => of('ok'));
   backendService.sendClosePopupAction = jest.fn(() => of('ok'));
 
-curateSearchService.getCurateSearchOption = jest.fn(() => of({
-  groups:[],
-  installTypes: [],
-  manufacturers: [],
-  productTypes: [],
-  subProductTypes:[],
-}
-) );
-curateSearchService.getFittingDataByQuery = jest.fn(async() => [] );
+  curateSearchService.getCurateSearchOption = jest.fn(() =>
+    of({
+      groups: [],
+      installTypes: [],
+      manufacturers: [],
+      productTypes: [],
+      subProductTypes: [],
+    })
+  );
+  curateSearchService.getFittingDataByQuery = jest.fn(async () => []);
 
-dataInitializerService.InitializeRootPath=jest.fn(() => of("test"));
+  dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -308,5 +317,4 @@ dataInitializerService.InitializeRootPath=jest.fn(() => of("test"));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
-
 });

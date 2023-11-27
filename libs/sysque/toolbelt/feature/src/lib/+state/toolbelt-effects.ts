@@ -27,14 +27,9 @@ import {
   InitializeRootPath,
   InitializeRootPathSuccess,
   UpdateRootPath,
-
 } from './toolbelt.actions';
 
-import {
-  BackendService,
-  CurateSearchService,
-  DataInitializerService,
-} from '../../../../utils/src';
+import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
 import { from } from 'rxjs';
 
 @Injectable()
@@ -43,7 +38,8 @@ export class ToolbeltEffects {
     private readonly actions$: Actions,
     private dataInitializerService: DataInitializerService,
     private backendService: BackendService,
-    private curateSearchService: CurateSearchService) { }
+    private curateSearchService: CurateSearchService
+  ) {}
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -75,7 +71,7 @@ export class ToolbeltEffects {
           .UpdateSystemInfo()
           .pipe(map((data) => UpdateSystemInfoSuccess({ systemInfo: data })))
       )
-    )
+    );
   });
 
   GetFolderPath$ = createEffect(() => {
@@ -86,8 +82,8 @@ export class ToolbeltEffects {
           .GetFolderPath()
           .pipe(map((data) => GetFolderPathSuccess({ folderPath: data[0], statusCode: data[1] })))
       )
-    )
-  })
+    );
+  });
 
   InitializeHangerSpecifications$ = createEffect(() => {
     return this.actions$.pipe(
@@ -163,11 +159,9 @@ export class ToolbeltEffects {
     );
   });
 
- 
-
- RootPath$ = createEffect(() => {
+  RootPath$ = createEffect(() => {
     return this.actions$.pipe(
-     ofType(InitializeRootPath),
+      ofType(InitializeRootPath),
       concatMap((action) =>
         this.dataInitializerService
           .InitializeRootPath()
