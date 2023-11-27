@@ -66,5 +66,4 @@ describe('RootPathSelectorComponent', () => {
     component.handleStorageEvent(event);
     expect(component.rootPath$.subscribe((path) => expect(path).toEqual('test')));
   });
-
 });
