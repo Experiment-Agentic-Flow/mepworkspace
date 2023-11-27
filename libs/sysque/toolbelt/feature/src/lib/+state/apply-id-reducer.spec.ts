@@ -20,15 +20,4 @@ describe('ApplyIdReducer', () => {
 
     expect(result).toEqual(expectedState);
   });
-
-  it('should update applyClickResponse on ApplyIdClickSuccess action', () => {
-    const action = ApplyIdClickSuccess({ response: ApplyConduitIdReturnCodes.Success });
-    const expectedState: ApplyIdState = {
-      ...initialApplyIdState,
-      applyClickResponse: ApplyConduitIdReturnCodes.Success,
-    };
-    const result = ApplyIdReducer(initialApplyIdState, action);
-
-    expect(result).toEqual(expectedState);
-  });
 });

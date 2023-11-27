@@ -65,6 +65,7 @@ export const environment: IEnvironment = {
     url: 'https://services.trimbleplatform.com/copyjoborchestrators/duplicatehub'
   },
   distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
+  relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingCompareSettings: {

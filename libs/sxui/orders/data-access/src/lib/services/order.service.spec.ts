@@ -1,7 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import {
-  CivicAddress,
   CreateOrdersRequest,
   ErpSync,
   OrderEmailRequestModel,
@@ -14,6 +13,7 @@ import {
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrderService', () => {
   let mockAddress: CivicAddress;

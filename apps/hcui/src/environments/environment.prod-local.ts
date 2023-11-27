@@ -79,6 +79,7 @@ export const environment: IEnvironment = {
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
+  relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingCompareSettings: {

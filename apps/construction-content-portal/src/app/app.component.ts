@@ -14,7 +14,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'Construction Content Portal';
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,

@@ -14,6 +14,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 
 export class FmsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
+  private isInitialized = false;
   constructor(
     @Inject(FmsEnvironmentsConfig) private fmsConfig: FmsEnvironmentsConfig,
     private stateService: StateService) {}
@@ -26,7 +27,7 @@ export class FmsComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe)
     )
     .subscribe(([sessionToken,explorerConfig]) =>{
-        if(!sessionToken || !sessionToken.accessToken)
+        if(!sessionToken || !sessionToken.accessToken || this.isInitialized)
         {
           return;
         }
@@ -38,6 +39,7 @@ export class FmsComponent implements OnInit, OnDestroy {
         const currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
         currentIframe.src = workspaceAPI.getConnectEmbedUrl(this.fmsEnvironmentConfig);
         currentIframe.hidden = false;
+        this.isInitialized = true;
 
         workspaceAPI.connect(
           currentIframe,

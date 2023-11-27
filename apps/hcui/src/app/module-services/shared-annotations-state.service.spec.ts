@@ -69,12 +69,12 @@ describe('SharedAnnotationStateService', () => {
   };
 
   const scalesFacadeStub = {
-    scales$: of(),
+    scales$: of({}),
   };
 
   const layersFacadeStub = {
-    activeLayer$: of(),
-    activeLayerId$: of(),
+    activeLayer$: of({}),
+    activeLayerId$: of({}),
     setActiveLayer: (() => {}) as any,
   } as LayersFacade;
 

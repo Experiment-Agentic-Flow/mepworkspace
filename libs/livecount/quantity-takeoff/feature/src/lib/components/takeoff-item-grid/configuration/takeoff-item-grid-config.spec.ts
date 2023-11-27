@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, isNumber } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, isNumber, TranslocoService } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginTypeTranslated, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
@@ -11,6 +11,17 @@ describe('TakeoffItemGridConfig', () => {
   const stateServiceStub = MockService(StateService, {
     userId$: EMPTY,
   });
+
+  const origin: OriginTypeTranslated[] = [
+    {
+      key: 'Manual',
+      translation: 'Manual',
+    },
+    {
+      key: '3D Model',
+      translation: '3D Model',
+    },
+  ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -28,6 +39,7 @@ describe('TakeoffItemGridConfig', () => {
     const dataFields = [
       'itemDescription',
       'itemType',
+      'origin',
       'documentName',
       'count',
       'length',
@@ -76,5 +88,21 @@ describe('TakeoffItemGridConfig', () => {
     const config = TestBed.inject(TakeoffItemGridConfig);
     expect(config.options).toBeDefined();
     expect(config.options.stateStoring.storageKey).toEqual('takeoff-manager-grid-user-state-1');
+  });
+
+  it('should show the origin value in the alphabetical order', () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = (text) => {
+      if (text === 'quantityTakeoffFeature.origin.manual') {  
+        return <any>'Manual';
+      }
+      if (text === 'quantityTakeoffFeature.origin.model3D') {
+        return <any>'3D Model';
+      }
+    };
+
+    const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+    const result = gridConfigFactory.getOriginValues();
+    expect(result).toEqual(origin);
   });
 });

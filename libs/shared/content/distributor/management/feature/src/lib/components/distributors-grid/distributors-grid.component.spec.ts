@@ -19,6 +19,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { StateService } from '../../application-services/state.service';
 import { ContractorIntegrationService } from 'libs/shared/content/distributor/management/data-access/src/lib/services/contractor-integration.service';
+import { EditRelationshipComponent } from '../edit-relationship-dialog/edit-relationship-dialog.component';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -108,7 +109,7 @@ describe('DistributorsGridComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
-        declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
+        declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent), MockComponent(EditRelationshipComponent), MockDirective(SpinnerDirective)],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
@@ -132,21 +133,7 @@ describe('DistributorsGridComponent', () => {
   });
 
   describe('Grid configuration', () => {
-    it('should allow grid editing when allowUpdating is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isVendorCodeVisible$ = of(true);
-      stateService.isSendToERPEnabled$ = of(true);
-
-      fixture = TestBed.createComponent(DistributorsGridComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-
-      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
-    });
-
-    it('should not allow grid editing when allowUpdating is false', () => {
+    it('should not allow grid editing', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isVendorCodeVisible$ = of(false);
       stateService.isSendToERPEnabled$ = of(true);
@@ -172,6 +159,34 @@ describe('DistributorsGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'vendorCode')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.length).toEqual(4);
+    });
+
+    it('should exclude actions column from grid when it is configured not to show it', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(false);
+      stateService.isSendToERPEnabled$ = of(false);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'actions')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.length).toEqual(4);
+    });
+  });
+
+  describe('onCloseEditDialog', () => {
+    it('should set the displayEditDialog to false when dialog is close', () => {
+      const fixture = TestBed.createComponent(DistributorsGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.onCloseEditDialog();
+
+      expect(component.displayEditDialog).toEqual(false);
     });
   });
 
@@ -290,58 +305,6 @@ describe('DistributorsGridComponent', () => {
 
       expect(component.erpVendors).toEqual([]);
       expect(loadErpVendorsSpy).toHaveBeenCalledWith(1, 100);
-    });
-  });
-
-  describe('renderTemplate', () => {
-    it('should render the correct template for given item data', () => {
-      const itemData = {
-          erpVendorCode: 'testCode',
-          name: 'testName'
-      };
-
-      const template = component.renderTemplate(itemData);
-
-      expect(template.children[0].tagName).toBe('B');
-      expect(template.children[0].textContent).toBe('testCode');
-      expect(template.children[1].tagName).toBe('DIV');
-      expect(template.children[1].textContent).toBe('testName');
-      expect(template.children[1].className).toBe('erp-vendor-name');
-    });
-  });
-
-  describe('onEditorPreparing', () => {
-    it('should configure the editor for "vendorCode" dataField', () => {
-      const mockEvent = {
-          dataField: 'vendorCode',
-          editorName: '',
-          editorOptions: {}
-      } as any;
-
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject' as any)
-        .withArgs('distributorManagement.erpVendrCodePlaceholder')
-        .and.returnValue('ERP Place Holder Test' as any);
-
-      component.onEditorPreparing(mockEvent);
-
-      expect(mockEvent.editorName).toBe('dxSelectBox');
-      expect(mockEvent.editorOptions.placeholder).toBe('ERP Place Holder Test');
-      expect(mockEvent.editorOptions.searchEnabled).toBe(true);
-      expect(mockEvent.editorOptions.acceptCustomValue).toBe(true);
-    });
-
-    it('should not modify editor options for non "vendorCode" dataField', () => {
-      const mockEvent = {
-          dataField: 'someOtherField',
-          editorName: '',
-          editorOptions: {}
-      };
-
-      component.onEditorPreparing(mockEvent);
-
-      expect(mockEvent.editorName).toBe('');
-      expect(mockEvent.editorOptions).toEqual({});
     });
   });
 
