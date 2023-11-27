@@ -4,6 +4,8 @@ import * as primaryDrawingActions from './split-primary-drawing.actions';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
 
+export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
+
 @Injectable({
   providedIn: 'root',
 })

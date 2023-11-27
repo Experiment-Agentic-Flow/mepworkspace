@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import {
+  PRIMARY_APPLICATION_WINDOW_NAME,
+  SplitPrimaryDrawingFacade,
+} from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
@@ -39,11 +41,14 @@ describe('SplitPrimaryDrawingComponent', () => {
   describe('constructor', () => {
     it('should call window.self.close when isPrimaryDrawingDetached$ emits false', () => {
       primaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
-      let windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
+      const windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
+      const windowFocusSpy = jasmine.createSpyObj('Window', ['focus']);
+      spyOn(window, 'open').and.returnValue(windowFocusSpy);
 
       initComponent();
 
       expect(windowCloseSpy).toHaveBeenCalled();
+      expect(window.open).toHaveBeenCalledWith('', PRIMARY_APPLICATION_WINDOW_NAME);
     });
 
     it('should not call window.self.close when isPrimaryDrawingDetached$ emits true', () => {

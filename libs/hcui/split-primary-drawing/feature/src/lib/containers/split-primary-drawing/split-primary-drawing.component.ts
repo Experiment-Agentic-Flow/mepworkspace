@@ -1,6 +1,9 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import {
+  PRIMARY_APPLICATION_WINDOW_NAME,
+  SplitPrimaryDrawingFacade,
+} from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -16,6 +19,7 @@ export class SplitPrimaryDrawingComponent implements OnInit {
       .subscribe((isPrimaryDrawingDetached) => {
         if (!isPrimaryDrawingDetached) {
           window.self.close();
+          window.open('', PRIMARY_APPLICATION_WINDOW_NAME).focus();
         }
       });
   }
@@ -24,7 +28,6 @@ export class SplitPrimaryDrawingComponent implements OnInit {
 
   @HostListener('window:beforeunload', ['$event'])
   beforeUnloadHandler() {
-    window.parent.focus();
     this.primaryDrawingFacade.combinePrimaryDrawing();
   }
 }
