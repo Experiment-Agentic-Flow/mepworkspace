@@ -3,6 +3,7 @@ import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ng
 import * as fromRouter from '@ngrx/router-store';
 import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
+import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -29,6 +30,7 @@ export class Storage implements Action {
 
 const keys = [
   SUPPLY_FEATURE_KEY,
+  MEP_AUTHENTICATE_FEATURE_KEY
 ];
 
 //devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
