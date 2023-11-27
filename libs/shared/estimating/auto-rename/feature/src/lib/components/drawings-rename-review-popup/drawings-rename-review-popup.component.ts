@@ -70,7 +70,9 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
   }
 
   getProgressIndicatorMessage(count: number): string {
-    return this.translate(`progressIndicator`, count);
+    if (this.isImageTextExtractionInProgress$){
+      return this.translate(`progressIndicator`, count);
+    }
   }
 
   getSelectedDrawingsMessage(count: number): string {
