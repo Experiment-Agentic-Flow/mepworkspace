@@ -13,21 +13,30 @@ import { hot } from 'jasmine-marbles';
 import { Action } from '@ngrx/store';
 
 describe('AnnotationsBroadcastEffects', () => {
-  let actions$: Observable<Action> = <any>{};
+  let actions$: Observable<Action>;
   let effects: AnnotationsBroadcastEffects;
-  const mepToastServiceStub = MockService(MepToastService);
-  const broadcastServiceStub = MockService(BroadcastService, {
-    publish() {},
-    onMessage$: new BehaviorSubject<Action>(null),
-  });
+  let mepToastServiceStub: MepToastService;
+  let broadcastServiceStub: BroadcastService;
+  let translocoServiceStub: TranslocoService;
 
   beforeEach(() => {
+    broadcastServiceStub = MockService(BroadcastService, {
+      onMessage$: new BehaviorSubject<Action>(null),
+    });
+    spyOnAllFunctions(broadcastServiceStub);
+
+    mepToastServiceStub = MockService(MepToastService);
+    spyOnAllFunctions(mepToastServiceStub);
+
+    translocoServiceStub = MockService(TranslocoService);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         AnnotationsBroadcastEffects,
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
         provideMockStore({}),
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -64,32 +73,29 @@ describe('AnnotationsBroadcastEffects', () => {
     );
   });
 
-  describe('Broadcast actions', () => {
+  describe('broadcastActions$', () => {
     [AnnotationActions.deleteTakeoffSuccess, AnnotationActions.deleteTakeoffFailure].forEach((testCase) => {
-      it('should publish delete takeoff failure action via broadcastService on deleteTakeoffFailure action', () => {
-        const serviceSpy = spyOn(broadcastServiceStub, 'publish');
+      it('should publish ${testCase.type} via broadcastService', () => {
         actions$ = hot('a', {
           a: testCase,
         });
-  
+
         expect(effects.broadcastActions$).toBeObservable(
           hot('a', {
             a: testCase,
           })
         );
-        expect(serviceSpy).toHaveBeenCalledWith(testCase);
-      });  
+        expect(broadcastServiceStub.publish).toHaveBeenCalledWith(testCase);
+      });
     });
   });
 
-  describe('Delete Takeoff Success', () => {
+  describe('broadcastedDeleteTakeoffSuccess$', () => {
     it('should show delete success toast message on broadcastedDeleteTakeoffSuccess action', () => {
       const successMessage = 'delete success message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
-      const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate').withArgs(args).and.returnValue(successMessage);
-      const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
+
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
         a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(deletedAnnotationGroupId),
@@ -100,19 +106,16 @@ describe('AnnotationsBroadcastEffects', () => {
           a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(deletedAnnotationGroupId),
         })
       );
-      expect(toastService.success).toHaveBeenCalledOnceWith(successMessage);
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
   });
 
-  describe('Delete Takeoff Failure', () => {
+  describe('broadcastedDeleteTakeoffFailure$', () => {
     it('should show delete failure toast message on broadcastedDeleteTakeoffFailure action', () => {
       const errorMessage = 'delete error message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.failureDelete';
-      const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate').withArgs(args).and.returnValue(errorMessage);
-      const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(errorMessage);
       actions$ = hot('a', {
         a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffFailure(),
       });
@@ -122,7 +125,7 @@ describe('AnnotationsBroadcastEffects', () => {
           a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffFailure(),
         })
       );
-      expect(toastService.error).toHaveBeenCalledOnceWith(errorMessage);
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(errorMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
   });

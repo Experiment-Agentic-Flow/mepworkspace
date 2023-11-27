@@ -147,6 +147,17 @@ describe('AssignProjectPopupComponent', () => {
     });
   });
 
+  describe('onCreate', () => {
+    it('should close popup and emit createProject', () => {
+      const createProjectSpy = spyOn(component.createProject, 'emit');
+      const onCloseSpy = spyOn(component, 'onClose');
+
+      component.onCreate();
+
+      expect(createProjectSpy).toHaveBeenCalled();
+      expect(onCloseSpy).toHaveBeenCalled();
+    });
+  });
 
   describe('setAssignProjectForm()', () => {
     it('should create the form with assignedProject and selectBom controls', () => {
