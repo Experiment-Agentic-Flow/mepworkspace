@@ -20,7 +20,7 @@ describe('HvacTakeoffPanelComponent', () => {
   const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
   const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({})],
       declarations: [
@@ -39,7 +39,7 @@ describe('HvacTakeoffPanelComponent', () => {
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
@@ -67,11 +67,11 @@ describe('HvacTakeoffPanelComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.activeToolbarOption = HvacTakeoffToolbarOptions.Takeoff;
-      
+
       activeTakeoffSubject.next({id:"" } as any)
 
       fixture.detectChanges();
-      
+
       expect(component.activeToolbarOption).toBe(HvacTakeoffToolbarOptions.Dimensions);
     });
   });
@@ -90,7 +90,7 @@ describe('HvacTakeoffPanelComponent', () => {
 
     const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
     ngMocks.render(mockDirective, mockDirective, expectedForm);
-   
+
     const descriptionComponent = fixture.debugElement
       .query(By.directive(ItemDescriptionComponent))
       .injector.get(ItemDescriptionComponent);
@@ -234,7 +234,7 @@ describe('HvacTakeoffPanelComponent', () => {
     it('should set the activeToolbarOption', () => {
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
       const component = fixture.componentInstance;
-      
+
       component.onActiveToolbarOptionChange(HvacTakeoffToolbarOptions.Takeoff);
 
       expect(component.activeToolbarOption).toEqual(HvacTakeoffToolbarOptions.Takeoff);
@@ -262,6 +262,6 @@ describe('HvacTakeoffPanelComponent', () => {
       expect(typeof value).toBe(typeof HvacTakeoffToolbarOptions);
     });
   });
- 
+
 });
 

@@ -2,7 +2,6 @@
  * Copyright © 2023 Trimble Inc. All rights reserved.
  */
 
-import { MockStore } from '@ngrx/store/testing';
 import {
   InitializeHangerSpecificationsSuccess,
   InitializeSystemInfoSuccess,
@@ -12,6 +11,7 @@ import {
   setManageModeAction,
   showAddFittingResultPanelAction,
   getCategoryListActionSuccess,
+  getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, UpdateSystemInfoSuccess, GetFolderPathSuccess, getFittingsListActionSuccess,
   getCurateSearchOptionsActionSuccess,
   searchForCurateSearchActionSuccess,
   UpdateRootPathSuccess,
@@ -23,9 +23,10 @@ import { CurateSearchVm } from '../models/curate-search-vm';
 import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../../data-access/src/lib/domain/tab-description';
 import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reducer';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 
 describe('ToolBelt Reducer', () => {
-  let store: MockStore<ToolBeltState>;
   let state: ToolBeltState;
 
   beforeEach(() => {
@@ -34,7 +35,6 @@ describe('ToolBelt Reducer', () => {
 
   it('should return the previous state', () => {
     const result = toolbeltReducer(state, { type: 'NO ACTION' });
-
     expect(result).toBe(state);
   });
 
@@ -50,6 +50,29 @@ describe('ToolBelt Reducer', () => {
     const action = InitializeSystemInfoSuccess({ systemInfo: systemInfo });
     const result = toolbeltReducer(state, action);
     expect(result.systemInfo).toEqual(systemInfo);
+  });
+
+  it('should handle UpdateSystemInfoSuccess', () => {
+    const systemInfo: SystemInfo[] = [
+      {
+        name: '',
+        id: '',
+        type: '',
+        inVisibility: '',
+      },
+    ];
+    const action = UpdateSystemInfoSuccess({ systemInfo: systemInfo });
+    const result = toolbeltReducer(state, action);
+    expect(result.systemInfo).toEqual(systemInfo);
+  });
+
+  it('should handle GetFolderPathSuccess', () => {
+    const folderPath = '';
+    const statusCode = ConfigurationLocationReturnCodes.Success;
+    const action = GetFolderPathSuccess({ folderPath: folderPath, statusCode: statusCode });
+    const result = toolbeltReducer(state, action);
+    expect(result.folderPath).toEqual(folderPath);
+    expect(result.statusCode).toEqual(statusCode);
   });
 
   it('should handle InitializeHangerSpecificationsSuccess', () => {
@@ -96,7 +119,6 @@ describe('ToolBelt Reducer', () => {
   });
 
   it('should handle ShowSysquePopupAction', () => {
-    const comp = null;
     const action = ShowSysquePopupAction({ sysquePopupConfig: null });
     const result = toolbeltReducer(state, action);
 
@@ -146,12 +168,39 @@ describe('ToolBelt Reducer', () => {
 
     expect(result.categoryList).toEqual(categoryList);
   });
+
+  it('should show fittings list', () => {
+    const fittingsList: Item[] = [
+      {
+        description: '',
+        id: '',
+        isDefault: false,
+        displayPosition: '',
+        image: '',
+        isEnabled: false,
+        connectors: '',
+        shape: '',
+        lengthTooltip: '',
+        manufacturer: '',
+        sizeRange: '',
+        serviceType: '',
+        serviceColor: '',
+        bendRadius: '',
+        leadLength: '',
+        angle: '',
+      }
+    ];
+    const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
+    const result = toolbeltReducer(state, action);
+
+    expect(result.fittingsList).toEqual(fittingsList);
+  });
+
   it('should get last index and be equal to 1000', () => {
     const action = searchForCurateSearchActionSuccess({
       response: [],
       lastCurateSearchQuery: new CurateSearchVm(),
-      resetIndex: false,
-    });
+      resetIndex: false});
 
     const state = toolbeltReducer(initialState, action);
     expect(state.curateSearchLastIndex).toEqual(1000);
@@ -168,6 +217,7 @@ describe('ToolBelt Reducer', () => {
     const action = UpdateRootPathSuccess({ updatedRootPath: '' });
 
     const state = toolbeltReducer(initialState, action);
+    expect(state.curateSearchOptions).toEqual([]);
     expect(state.updateRootPath).toEqual('');
   });
 

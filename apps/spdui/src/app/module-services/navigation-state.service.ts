@@ -19,7 +19,7 @@ export class NavigationStateService implements StateService {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
 
-    this.headerText$ = of();
+    this.headerText$ = of('');
   }
 
   logout() {

@@ -24,7 +24,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Output() takeoffCommitted = new EventEmitter<void>();
   @Output() takeoffPanelClosed = new EventEmitter<void>();
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   isOpen: boolean;
 
   isPanelBusy$: Observable<boolean>;
@@ -33,7 +33,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   isFormSubmitted = false;
   showTakeoffQuantitiesSection = false;
 
-  saveAnnotationGroups$ = new Subject();
+  saveAnnotationGroups$ = new Subject<void>();
   addTakeoffInProgress: boolean;
   selectedDrawing = null;
 

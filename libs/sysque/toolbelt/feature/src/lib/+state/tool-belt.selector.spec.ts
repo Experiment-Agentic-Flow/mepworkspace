@@ -13,9 +13,11 @@ import {
   selectSysquePopup,
   selectSystemInfo,
   selectToolBeltItems,
+  selectFittings,
+  selectFolderPath
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
-import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 
 describe('toolbelt Selectors', () => {
   let store: MockStore<toolbeltReducer.ToolBeltState>;
@@ -34,10 +36,12 @@ describe('toolbelt Selectors', () => {
             addFittingMode: false,
             manageMode: false,
             showAddFittingResultPanel: false,
-            curateSearchResult:[],
-            lastCurateSearchResult:{},
+            curateSearchResult: [],
+            lastCurateSearchResult: {},
             curateSearchLastIndex: 0,
             hideGetMoreCurateSearchResult: false,
+            folderPath: '',
+            statusCode: ConfigurationLocationReturnCodes.Success
           },
         }),
       ],
@@ -67,6 +71,12 @@ describe('toolbelt Selectors', () => {
     expect(result).toEqual([]);
   });
 
+  it('should select the folder path and status code', () => {
+    const result = selectFolderPath.projector(state);
+    expect(result.folderPath).toEqual('');
+    expect(result.statusCode).toEqual(ConfigurationLocationReturnCodes.Success);
+  });
+
   it('should select the selectSysquePopup', () => {
     const result = selectSysquePopup.projector(state);
     expect(result).toEqual(undefined);
@@ -92,15 +102,10 @@ describe('toolbelt Selectors', () => {
     expect(result).toEqual(false);
   });
 
-
   it('should select the CurateSearchResult state', () => {
     const result = selectCurateSearchResult.projector(state);
     expect(result).toEqual([]);
   });
-
-
-
-  
 
   it('should select the categories', () => {
     const result = selectCategories.projector(state);
@@ -114,6 +119,11 @@ describe('toolbelt Selectors', () => {
 
   it('should update the root path', () => {
     const result = selectCategories.projector(state);
+    expect(result).toEqual(undefined);
+  });
+
+  it('should select the fittings', () => {
+    const result = selectFittings.projector(state);
     expect(result).toEqual(undefined);
   });
 });

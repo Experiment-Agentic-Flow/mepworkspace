@@ -36,7 +36,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
   projectDetails: ProjectDetails;
   get project(): ProjectDto { return this.projectDetails?.project; }
 
-  private ngUnSubscribe = new Subject();
+  private ngUnSubscribe = new Subject<void>();
   showSettings = false;
   projectDetailsLoaded = false;
   projectSettingsDataSaved = false;

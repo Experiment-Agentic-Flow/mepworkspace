@@ -9,9 +9,12 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Subject, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import CustomStore from 'devextreme/data/custom_store';
 import { By } from '@angular/platform-browser';
+import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { featureScopeName } from '../../transloco.scope';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('ContentListItemsGridComponent', () => {
   let fixture: ComponentFixture<ContentListItemsGridComponent>;
@@ -22,6 +25,12 @@ describe('ContentListItemsGridComponent', () => {
 
     const contentListGridFacade = MockService(ContentListGridFacade);
     contentListGridFacade.selectedList$ = new Subject<ContentList>();
+    contentListGridFacade.itemDeletedFailure$ = EMPTY;
+    contentListGridFacade.itemDeletedSuccess$ = EMPTY;
+
+    const mepDialogService = MockService(MepDialogService, {
+      customDialog: () => ({ afterClosed$: EMPTY }),
+    });
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -42,6 +51,14 @@ describe('ContentListItemsGridComponent', () => {
         {
           provide: CustomStoreProviderService,
           useFactory: () => customStoreProviderService,
+        },
+        {
+          provide: MepDialogService,
+          useFactory: () => mepDialogService,
+        },
+        {
+          provide: MepToastService,
+          useValue: MockService(MepToastService),
         },
       ],
     })
@@ -142,6 +159,12 @@ describe('ContentListItemsGridComponent', () => {
 
         expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
           jasmine.objectContaining({
+            template: 'deleteAction',
+            location: 'after',
+          })
+        );
+        expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+          jasmine.objectContaining({
             template: 'createAction',
             location: 'after',
           })
@@ -239,12 +262,201 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   describe('Toolbar Item', () => {
-    it('addContentListItem should emit openAddListItem event', () => {
-      initializeComponent();
-      spyOn(component.addItemClicked, 'emit');
-      component.gridOptions.toolbarOptions.items[0].itemClicked('test');
+    describe('deleteContentListItem', () => {
+      it('deleteContentListItem should be disabled when no item is selected', () => {
+        initializeComponent();
+        const emits = [];
 
-      expect(component.addItemClicked.emit).toHaveBeenCalledWith(true);
+        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
+
+        expect(emits).toEqual([true]);
+      });
+
+      it('deleteContentListItem should be disabled when the content is changed', () => {
+        initializeComponent();
+
+        component.gridOptions.onContentReady({} as any);
+        const emits = [];
+
+        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
+
+        component.gridOptions.dataSource = new CustomStore();
+        expect(emits).toEqual([true]);
+      });
+
+      it('deleteContentListItem should be enabled when an item is selected', () => {
+        initializeComponent();
+
+        component.gridOptions.onRowClick({ data: { id: '1234' } } as any);
+        const emits = [];
+
+        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
+
+        expect(emits).toEqual([false]);
+      });
+
+      it('deleteContentListItem should set the tooltip text to the correct translation when an item is selected', () => {
+        initializeComponent();
+
+        component.gridOptions.onRowClick({ data: { id: '1234' } } as any);
+
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('listManagement.contentListsGrid.toolbar.deleteItemTooltip')
+          .and.returnValue('translated-message');
+        const emits = [];
+
+        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
+
+        expect(emits).toEqual(['translated-message']);
+      });
+
+      it('deleteContentListItem should set the tooltip text to the correct translation when no item is selected', () => {
+        initializeComponent();
+
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('listManagement.contentListsGrid.toolbar.deleteItemTooltipDisabled')
+          .and.returnValue('translated-message');
+
+        const emits = [];
+
+        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
+
+        expect(emits).toEqual(['translated-message']);
+      });
+
+      it('deleteContentListItem should open the dialog', () => {
+        initializeComponent();
+
+        const mepDialogService = TestBed.inject(MepDialogService);
+        const confirmationDialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+          afterClosed$: of(false),
+        });
+
+        component.gridOptions.toolbarOptions.items[0].itemClicked('test');
+
+        expect(confirmationDialogSpy).toHaveBeenCalled();
+        expect(mepDialogService.customDialog).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            title: `en.${featureScopeName}.contentListsGrid.deleteItemDialogTitle`,
+            message: `en.${featureScopeName}.contentListsGrid.deleteItemDialogDescription`,
+            primaryButtonText: `en.${featureScopeName}.contentListsGrid.deleteItemDialogConfirmButton`,
+          } as MEPDialogOptions)
+        );
+      });
+
+      it('deleteContentListItem should call deleteItem on the facade when the dialog is confirmed', () => {
+        const mepDialogService = TestBed.inject(MepDialogService);
+        spyOn(mepDialogService, 'customDialog').and.returnValue({
+          afterClosed$: of(true),
+        });
+
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        const deleteItemSpy = spyOn(contentListGridFacade, 'itemDeleted');
+        contentListGridFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+
+        initializeComponent();
+
+        component.gridOptions.onRowClick({ data: { id: '4567' } } as any);
+        component.gridOptions.toolbarOptions.items[0].itemClicked('test');
+
+        expect(deleteItemSpy).toHaveBeenCalledWith('1234', '4567');
+      });
+
+      it('should show success toast when an item has been deleted with success and refresh the grid', () => {
+        initializeComponent();
+
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              refresh: jasmine.createSpy('refresh'),
+            },
+          },
+        };
+
+        const mepDialogService = TestBed.inject(MepDialogService);
+        spyOn(mepDialogService, 'customDialog').and.returnValue({
+          afterClosed$: of(true),
+        });
+
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.itemDeletedSuccess$ = of({} as any);
+        contentListGridFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+
+        const toastService = TestBed.inject(MepToastService);
+        spyOn(toastService, 'success');
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.callFake((key) => {
+          if (key === `${featureScopeName}.contentListsGrid.itemDeletedSuccess`) {
+            return 'success';
+          }
+
+          return '' as any;
+        });
+
+        component.ngOnInit();
+
+        component.gridOptions.onRowClick({ data: { id: '4567' } } as any);
+        component.gridOptions.toolbarOptions.items[0].itemClicked('test');
+
+        expect(toastService.success).toHaveBeenCalledWith('success');
+        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+      });
+
+      it('should show error toast when an item has not been deleted', () => {
+        initializeComponent();
+
+        const mepDialogService = TestBed.inject(MepDialogService);
+        spyOn(mepDialogService, 'customDialog').and.returnValue({
+          afterClosed$: of(true),
+        });
+
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.itemDeletedFailure$ = of({} as any);
+        contentListGridFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+
+        const toastService = TestBed.inject(MepToastService);
+        spyOn(toastService, 'error');
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.callFake((key) => {
+          if (key === `${featureScopeName}.contentListsGrid.itemDeletedFailure`) {
+            return 'error';
+          }
+
+          return '' as any;
+        });
+
+        component.ngOnInit();
+
+        component.gridOptions.onRowClick({ data: { id: '4567' } } as any);
+        component.gridOptions.toolbarOptions.items[0].itemClicked('test');
+
+        expect(toastService.error).toHaveBeenCalledWith('error');
+      });
+    });
+
+    describe('addContentListItem', () => {
+      it('addContentListItem should emit openAddListItem event', () => {
+        initializeComponent();
+        spyOn(component.addItemClicked, 'emit');
+        component.gridOptions.toolbarOptions.items[1].itemClicked('test');
+
+        expect(component.addItemClicked.emit).toHaveBeenCalledWith(true);
+      });
     });
   });
 });

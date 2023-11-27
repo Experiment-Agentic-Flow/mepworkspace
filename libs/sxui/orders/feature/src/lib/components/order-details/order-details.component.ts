@@ -5,7 +5,7 @@ import { combineLatest, merge, Observable, Subject } from 'rxjs';
 import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CivicAddress, OrderResponse, OrderStatusEnum, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderResponse, OrderStatusEnum, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -14,7 +14,7 @@ import { StateService } from '../../application-services/state.service';
 import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
-import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
@@ -52,7 +52,7 @@ export class OrderDetailsComponent implements OnInit {
   suppliers: MyDistributor[] = [];
   billingPanelExpanded = true;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   emailToSupplierCheck: EventEmitter<boolean> = new EventEmitter<boolean>();

@@ -6,9 +6,11 @@ import { Environments } from '../../../../../../../apps/sysque-electrical/src/ap
 import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
 import { CurateSearchVm, QueryParams } from 'libs/sysque/toolbelt/feature/src/lib/models/curate-search-vm';
 import { Store } from '@ngrx/store';
-import { selectCurateSearchLastIndex, selectLastCurateSearchQuery } from '../../../../feature/src/lib/+state/tool-belt.selector';
+import { selectLastCurateSearchQuery } from '../../../../feature/src/lib/+state/tool-belt.selector';
 
-Injectable({ providedIn: 'root' });
+@Injectable({
+  providedIn: 'root',
+})
 export class BuildingDataApiService extends BaseApiService {
   apiDomain = '';
   version = 'v1';

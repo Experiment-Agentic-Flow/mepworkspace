@@ -39,6 +39,10 @@ describe('SummaryGridNaElectricalConfig', () => {
   it('should provide currency to summary grid for NA Electrical', () => {
     currencySymbolSubject.next('$e');
 
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService.userId$ = of('user-id-1');
+
     const config = TestBed.inject(SummaryGridNaElectricalConfig);
 
     expect(config.options.currencySymbol).toEqual('$e');
@@ -84,6 +88,9 @@ describe('SummaryGridNaElectricalConfig', () => {
       },
     ];
     stateService.estimateWbsTrees$ = of(wbsTreeList);
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService.userId$ = of('user-id-1');
+
     const config = TestBed.inject(SummaryGridNaElectricalConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

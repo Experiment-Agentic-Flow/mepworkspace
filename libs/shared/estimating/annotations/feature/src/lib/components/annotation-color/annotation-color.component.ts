@@ -31,7 +31,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
   selectedAnnotationIds: string[];
   groupId: string;
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   private readonly colorChanged$ = new Subject<string>();
 
   presetColors = [
