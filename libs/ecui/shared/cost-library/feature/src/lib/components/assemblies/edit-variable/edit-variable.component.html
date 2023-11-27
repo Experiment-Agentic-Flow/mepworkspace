@@ -10,57 +10,59 @@
         [tabTitle]="tl('costLibrary.createAssembly.generalTab')"
         style="background-color:#F3F3F7"
       >
-        <div class="row justify-content-between textinput">
-          <div class="col">
-            <text-input
-              #textVariableName
-              [id]="'variableName'"
-              [textInput]="variableNameLogic"
-              [includeMagicLabel]="true"
-              label="{{ tl('costLibrary.createAssembly.general.variableName') }}"
-              placeHolder="{{ tl('costLibrary.createAssembly.general.variableNamePlaceHolder') }}"
-              [maxLength]="variableNameMax + 1"
-              [title]="toolTipVariableName"
-              [isBubbleErrorToolTip]="true"
-              [isCssMedium]="true"
-              [alwaysShowLabel]="true"
-              [isEditingComplete]="true"
-              (editingComplete)="onNameChange()"
-              [restoreFocusOnError]="false"
-              [disabled]="isAssemblyNameHasError"
-              [asterisk]="true"
-            >
-            </text-input>
+        <div [style.height]="'400px'"> <!-- need something better here -->
+          <div class="row justify-content-between textinput">
+            <div class="col">
+              <text-input
+                #textVariableName
+                [id]="'variableName'"
+                [textInput]="variableNameLogic"
+                [includeMagicLabel]="true"
+                label="{{ tl('costLibrary.createAssembly.general.variableName') }}"
+                placeHolder="{{ tl('costLibrary.createAssembly.general.variableNamePlaceHolder') }}"
+                [maxLength]="variableNameMax + 1"
+                [title]="toolTipVariableName"
+                [isBubbleErrorToolTip]="true"
+                [isCssMedium]="true"
+                [alwaysShowLabel]="true"
+                [isEditingComplete]="true"
+                (editingComplete)="onNameChange()"
+                [restoreFocusOnError]="false"
+                [disabled]="isAssemblyNameHasError"
+                [asterisk]="true"
+              >
+              </text-input>
+            </div>
           </div>
-        </div>
-        <div class="row justify-content-between textinput">
-          <div class="col-6">
-            <auto-complete
-              rightIconIsMaterial="true"
-              [rightIcon]="'chevron_down'"
-              iconSize="20px"
-              height="37px"
-              inputDivHeight="38px"
-              width="100%"
-              menuWidth="100%"
-              [id]="'units-combo'"
-              label="{{ tl('costLibrary.createAssembly.unitsSettings.variableUnit') }}"
-              [title]="toolTipVariableUnitLogic"
-              [includeMagicLabel]="true"
-              [alwaysShowLabel]="true"
-              placeHolder="{{ tl('costLibrary.createAssembly.formulaHeader.unitSelect') }}"
-              [textInput]="variableUnitLogic"
-              [searchProvider]="unitSearchProvider"
-              [escapeKeyReverts]="unitEscapeKeyReverts"
-              [overrideCss]= "true"
-              [isBubbleErrorToolTip]="true"
-              [disabled]="isAssemblyNameHasError"
-              (focusEventAutoComplete)= "onFocus()"
-              (suggestionSelected)="onUnitSelected($event)"
-              (suggestionEntered)="onUnitEntered()"
-            >
-            </auto-complete>
-          </div>        
+          <div class="row justify-content-between textinput">
+            <div class="col-6">
+              <auto-complete
+                rightIconIsMaterial="true"
+                [rightIcon]="'chevron_down'"
+                iconSize="20px"
+                height="37px"
+                inputDivHeight="38px"
+                width="100%"
+                menuWidth="100%"
+                [id]="'units-combo'"
+                label="{{ tl('costLibrary.createAssembly.unitsSettings.variableUnit') }}"
+                [title]="toolTipVariableUnitLogic"
+                [includeMagicLabel]="true"
+                [alwaysShowLabel]="true"
+                placeHolder="{{ tl('costLibrary.createAssembly.formulaHeader.unitSelect') }}"
+                [textInput]="variableUnitLogic"
+                [searchProvider]="unitSearchProvider"
+                [escapeKeyReverts]="unitEscapeKeyReverts"
+                [overrideCss]= "true"
+                [isBubbleErrorToolTip]="true"
+                [disabled]="isAssemblyNameHasError"
+                (focusEventAutoComplete)= "onFocus()"
+                (suggestionSelected)="onUnitSelected($event)"
+                (suggestionEntered)="onUnitEntered()"
+              >
+              </auto-complete>
+            </div>        
+          </div>
         </div>
       </twn-tab>
       <twn-tab id="{{ id }}-tab2" [tabTitle]="tl('costLibrary.createAssembly.detailsTab')">
