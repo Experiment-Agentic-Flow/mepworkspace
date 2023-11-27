@@ -99,7 +99,14 @@ export const hideShowMoreBtnAction = createAction(
   props<{ mode: boolean }>()
 );
 
+export const UpdateRootPath = createAction(
+  ToolbeltActionsNames.UpdateRootPath(),
+);
 
+export const UpdateRootPathSuccess = createAction(
+  ToolbeltActionsNames.UpdateRootPathSuccess(),
+  props<{ updatedRootPath: string}>()
+);
 
 
 export const InitializeRootPath = createAction(ToolbeltActionsNames.InitializeRootPath());

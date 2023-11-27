@@ -12,9 +12,10 @@ import { DataInitializerService } from '../../../../utils/src/lib/sysque-backend
 import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend.service';
 import { CurateSearchService } from '../../../../utils/src/lib/sysque-backend/curate-search.service';
 import { initialState } from './tool-belt.reducer';
-import { getCategoryListAction, getCategoryListActionSuccess,InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, getCurateSearchOptionsAction, getCurateSearchOptionsActionSuccess, searchForCurateSearchAction, searchForCurateSearchActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess } from './toolbelt.actions';
+import { getCategoryListAction, getCategoryListActionSuccess,InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, getCurateSearchOptionsAction, getCurateSearchOptionsActionSuccess, searchForCurateSearchAction, searchForCurateSearchActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess, InitializeRootPathSuccess, InitializeRootPath } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
+import { init } from 'logrocket';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -78,7 +79,7 @@ curateSearchService.getCurateSearchOption = jest.fn(() => of({
 ) );
 curateSearchService.getFittingDataByQuery = jest.fn(async() => [] );
 
-
+dataInitializerService.InitializeRootPath=jest.fn(() => of("test"));
 
   beforeEach(() => {
 
@@ -175,6 +176,15 @@ curateSearchService.getFittingDataByQuery = jest.fn(async() => [] );
     const spy = jest.spyOn(curateSearchService, 'getFittingDataByQuery');
     effects.searchForCurateSearchAction$.subscribe((res) => {
       expect(res).toEqual(searchForCurateSearchActionSuccess({ response: res.response, lastCurateSearchQuery: res.lastCurateSearchQuery, resetIndex: res.resetIndex}));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should send routing', () => {
+    actions$ = of(InitializeRootPath);
+    const spy = jest.spyOn(dataInitializerService, 'InitializeRootPath');
+    effects.RootPath$.subscribe((res) => {
+      expect(res).toEqual(sendPopupRoutingActionSuccess({ response: res.filePath }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
