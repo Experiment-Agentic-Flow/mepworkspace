@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('CategoryScopeComponent', () => {

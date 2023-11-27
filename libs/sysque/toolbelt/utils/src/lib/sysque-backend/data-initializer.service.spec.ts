@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 
 describe('DataInitializerService', () => {
   let service: DataInitializerService;
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -16,10 +16,8 @@ describe('DataInitializerService', () => {
     });
     service = TestBed.inject(DataInitializerService);
 
-    service.InitializeSystemInfo = ()=>of([]);
+    service.InitializeSystemInfo = () => of([]);
   });
-
-
 
   it('should be created', () => {
     expect(service).toBeTruthy();
@@ -30,32 +28,38 @@ describe('DataInitializerService', () => {
       expect(data).toEqual(toolGroupsData);
     });
   })
-    it('should InitializeSystemInfo', () => {
-        service.InitializeSystemInfo().subscribe((data) => {
-          expect(data).toEqual([]);
-        });
-   
+
+  it('should InitializeSystemInfo', () => {
+    service.InitializeSystemInfo().subscribe((data) => {
+      expect(data).toEqual([]);
+    });
+
+  })
+
+  it('should UpdateSystemInfo', () => {
+    service.UpdateSystemInfo().subscribe((data) => {
+      expect(data).toEqual([]);
+    });
   })
 
   it('should InitializeHangerSpecificationFromJson', () => {
-    service. InitializeHangerSpecificationFromJson().subscribe((data) => {
+    service.InitializeHangerSpecificationFromJson().subscribe((data) => {
       expect(data).toEqual(systemSpecification['hangerSpecifications'] as HangerSpecification[]);
     });
 
-})
+  })
 
-it('should send request and return category list', (done) => {
-  service.InitializeCategoryList("").subscribe((data) => {
-    expect(data).toEqual(null);
-    done();
+  it('should send request and return category list', (done) => {
+    service.InitializeCategoryList("").subscribe((data) => {
+      expect(data).toEqual(null);
+      done();
+    });
   });
-});
 
-it('should send request and return fittings list', (done) => {
-  service.InitializeFittingsList("", "").subscribe((data) => {
-    expect(data).toEqual(null);
-    done();
+  it('should send request and return fittings list', (done) => {
+    service.InitializeFittingsList("", "").subscribe((data) => {
+      expect(data).toEqual(null);
+      done();
+    });
   });
-});
-
 })

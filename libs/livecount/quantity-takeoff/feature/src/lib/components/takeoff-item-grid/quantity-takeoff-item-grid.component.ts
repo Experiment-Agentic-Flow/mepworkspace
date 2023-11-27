@@ -365,8 +365,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
-    this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
-
+    this.gridOptions.groupPanel.visible = true;
     this.setUpToolbarOptions();
   }
 
@@ -391,7 +390,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   setUpToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
-    this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
@@ -410,6 +408,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         id: 'showConnectViewer',
         location: 'before',
         htmlTemplateRef: this.showConnectViewer,
+      },
+      {
+        name: 'groupPanel',
       },
       {
         ...defaultDeleteToolbarItem,
@@ -497,7 +498,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
    * @returns
    */
   private loadColumnsByRowsItemType(uniqueItemTypes: string[]) {
-    //Remove the below filter line once all the item types implementations are done.
     if (uniqueItemTypes) {
       let tempCol = [];
       uniqueItemTypes.forEach((itemType) => {
@@ -526,6 +526,19 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   private onOptionChanged = (event) => {
+    if (event.fullName.includes(ValidEditOperations.grouping)) {
+      let columnName: string = event.component.getController("columns").getColumnByPath(event.fullName).name;
+      this.groupKeys = this.groupKeys ?? [];
+      
+      if (event.value >= 0) { // group added
+        this.groupKeys = [...this.groupKeys, columnName];
+      } else { // group removed
+        this.groupKeys = this.groupKeys.filter(key => key !== columnName);
+      }
+
+      this.isGroupingApplied = this.groupKeys.length > 0;
+      this.onGroupingApplied.emit(this.isGroupingApplied ? this.groupKeys : undefined);
+    }
     this.validateIsGridEditEvent(event);
 
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
@@ -569,12 +582,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       }
       setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
-  }
-
-  private onGroupingSelectionChanged(groupKeys: string[]) {
-    this.groupKeys = groupKeys;
-    this.isGroupingApplied = groupKeys.length > 0;
-    this.onGroupingApplied.emit(this.isGroupingApplied ? groupKeys : undefined);
   }
 
   deleteSelectedRow() {
