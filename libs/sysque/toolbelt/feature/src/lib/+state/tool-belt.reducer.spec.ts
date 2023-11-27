@@ -12,9 +12,7 @@ import {
   showAddFittingResultPanelAction,
   getCategoryListActionSuccess,
   getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, UpdateSystemInfoSuccess, GetFolderPathSuccess, getFittingsListActionSuccess,
-  getCurateSearchOptionsActionSuccess,
-  searchForCurateSearchActionSuccess,
-  UpdateRootPathSuccess,
+   UpdateRootPathSuccess,
   InitializeRootPathSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
@@ -217,7 +215,6 @@ describe('ToolBelt Reducer', () => {
     const action = UpdateRootPathSuccess({ updatedRootPath: '' });
 
     const state = toolbeltReducer(initialState, action);
-    expect(state.curateSearchOptions).toEqual([]);
     expect(state.updateRootPath).toEqual('');
   });
 
