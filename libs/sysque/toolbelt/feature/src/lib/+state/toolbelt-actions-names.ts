@@ -42,7 +42,9 @@ export class ToolbeltActionsNames {
   
   static  hideShowMoreBtnAction = (): string => '[Curate Search] hide show more btn action';
 
-   
+  static UpdateRootPath = (): string => '[Toolbelt] UpdateRootPath';
+
+  static UpdateRootPathSuccess = (): string => '[Toolbelt] UpdateRootPath Success';
 
   
 

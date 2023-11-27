@@ -5,6 +5,8 @@ import {
   InitializeSystemInfoSuccess, 
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
+  UpdateRootPath,
+  UpdateRootPathSuccess,
   getCategoryListActionSuccess,
   getCurateSearchOptionsActionSuccess,
   hideShowMoreBtnAction,
@@ -36,7 +38,7 @@ export interface ToolBeltState {
   curateSearchLastIndex: number;
   hideGetMoreCurateSearchResult: boolean;
   lastCurateSearchQuery?:CurateSearchVm;
-
+updateRootPath: string;
   rootPath:string;
 }
 
@@ -54,6 +56,7 @@ export const initialState: ToolBeltState = {
   curateSearchLastIndex: 0,
   hideGetMoreCurateSearchResult: true,
   rootPath:"",
+  updateRootPath:"",
   lastCurateSearchQuery:new CurateSearchVm(),
   curateSearchOptions:{
     groups:[],
@@ -121,7 +124,13 @@ export const toolbeltReducer = createReducer(
     rootPath: action.filePath,
   })),
 
- 
+  on(UpdateRootPathSuccess, (state, action) => {
+    localStorage.setItem('rootPath', JSON.stringify(action.updatedRootPath));
+    return ({
+      ...state,
+      updateRootPath: action.updatedRootPath,
+    });
+  }),
   
 
   

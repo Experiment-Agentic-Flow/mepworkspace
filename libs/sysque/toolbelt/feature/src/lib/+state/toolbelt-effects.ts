@@ -20,6 +20,7 @@ import {
   sendPopupRoutingActionSuccess,
   InitializeRootPath,
   InitializeRootPathSuccess,
+  UpdateRootPath,
 
 } from './toolbelt.actions';
 
@@ -140,7 +141,7 @@ export class ToolbeltEffects {
     );
   });
 
-
+ 
 
  RootPath$ = createEffect(() => {
     return this.actions$.pipe(

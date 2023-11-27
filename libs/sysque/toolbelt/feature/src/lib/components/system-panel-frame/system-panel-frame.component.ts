@@ -29,7 +29,7 @@ export class SystemPanelFrameComponent {
   @Input() categoryList$: Observable<any[]>;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
-  
+
   //as sample data
   checkBoxConfigs: CheckBoxConfig[] = [
     CheckBoxConfig.create('11', true),
@@ -90,5 +90,5 @@ export class SystemPanelFrameComponent {
       default:
         break;
     }
-  }
+  }    
 }
