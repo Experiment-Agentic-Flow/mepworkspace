@@ -91,6 +91,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     valueExpr: 'key',
     displayExpr: 'translation',
   };
+  showColumnOptionsModal = false;
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -399,6 +400,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         imageSrc: 'assets/shared/images/column-picker.svg',
         tooltipText: this.translocoService.translate('quantityTakeoffFeature.columnOptions'),
         showPopupOnClick: true,
+        popupTemplateRef: this.columnOptionsTemplate,
         itemClicked: () => {
           this.setupGridcolumnOptions();
         },
@@ -426,7 +428,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   setupGridcolumnOptions() {
-    alert("test");
+    this.showColumnOptionsModal = true;
   }
 
   onAddTakeoffItemClick() {
@@ -599,5 +601,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       groupInfo: this.groupKeys,
     });
     this.quantityTakeoffManagerFacade.setGridEdited(false);
+  }
+
+  onColumnOptionsPanelClose(){
+    this.showColumnOptionsModal = false;
   }
 }

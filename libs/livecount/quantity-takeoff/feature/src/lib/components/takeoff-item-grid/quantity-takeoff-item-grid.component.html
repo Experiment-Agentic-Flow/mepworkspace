@@ -10,8 +10,25 @@
   <mep-view-selector></mep-view-selector>
 </ng-template>
 <ng-template #viewMenus>
-  <mep-view-options (discardViewChanges)="updateGridState()" (saveViewChanges)="saveCurrentGridState()"></mep-view-options>
+  <mep-view-options
+    (discardViewChanges)="updateGridState()"
+    (saveViewChanges)="saveCurrentGridState()"
+  ></mep-view-options>
 </ng-template>
 <ng-template #columnOptions>
-  <mep-column-options></mep-column-options>
+  <dx-popup
+    *transloco="let t;"
+    id="columnOptionsModalId"
+    [(visible)]="showColumnOptionsModal"
+    [width]="'calc(100vw - 300px)'"
+    [height]="'calc(100vh - 100px)'"
+    [dragEnabled]="false"
+    [showCloseButton]="true"
+    [hideOnOutsideClick]="false"
+    [showTitle]="true"
+    title="{{ t('quantityTakeoffFeature.columnOptions') }}"
+    [wrapperAttr]="{ class: 'column-options-dialog' }"
+  >
+    <mep-column-options-container (columnOptionsPanelClosed)="onColumnOptionsPanelClose()"></mep-column-options-container>
+  </dx-popup>
 </ng-template>

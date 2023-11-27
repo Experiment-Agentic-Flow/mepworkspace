@@ -1,0 +1,30 @@
+<div id="column-options-container" class="h-100" *transloco="let t; read: 'quantityTakeoffUi.columnOptions'">
+  <label>{{ t('description') }}</label>
+  <div class="row col-12">
+    <as-split direction="horizontal" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
+      <as-split-area style="overflow: hidden">
+        <div class="hidden-visible-sections">
+          <h4 class="col-12 col-md-10" id="headerTitle">{{ t('hiddenSectionHeader') }}</h4>
+        </div>
+      </as-split-area>
+      <as-split-area id="takeoffBottomPanelSplit">
+        <div class="hidden-visible-sections">
+          <h4 class="col-12 col-md-10" id="headerTitle">{{ t('visibleSectionHeader') }}</h4>
+        </div>
+      </as-split-area>
+    </as-split>
+  </div>
+  <div class="footer">
+    <button
+      id="cancelButton"
+      type="button"
+      class="theme-button-secondary cancel-button"
+      (click)="onCancelButtonClick()"
+    >
+      {{ t('cancel') }}
+    </button>
+    <button id="submitButton" type="submit" class="theme-button-primary submit-button">
+      {{ t('applyChanges') }}
+    </button>
+  </div>
+</div>
