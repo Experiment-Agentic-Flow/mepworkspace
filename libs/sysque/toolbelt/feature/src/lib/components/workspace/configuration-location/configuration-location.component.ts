@@ -40,9 +40,11 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   nonAlertHeight = 282;
   showOrNotShow: boolean = false;
   folderChange: string = "";
+  folderName: string = "";
   private unsubscribe$ = new Subject<void>();
 
   constructor(private store: Store, private folderService: FolderService, private backendCallsService: CallsService) {
+   
   }
 
   ngOnDestroy(): void {
@@ -51,11 +53,12 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.folderChange = this.folderService.getFolderChange();
+    this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
   }
 
-  get folderName(): string {
-    return this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
-  }
+  // get folderName(): string {
+  //   return this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
+  // }
 
   closeWindow() {
     const response = this.backendCallsService.OnCloseWindow('OnCloseWindow');
@@ -81,6 +84,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
       }
       else if (this.responseCode == ConfigurationLocationReturnCodes.Success) {
         this.folderChange = response.folderPath;
+        this.folderName = this.folderChange;
         this.folderService.setFolderChange(this.folderChange);
         this.defaultLocation = this.folderService.getFolderChange();
         this.isDisabledPath = false;
@@ -98,10 +102,12 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   onRevertClick() {
     this.folderService.setFolderChange("");
+    this.folderName = this.defaultLocation;
   }
 
   onApplyClick() {
     this.store.dispatch(UpdateSystemInfo());
+    this.folderName = this.folderChange;
     this.closeWindow();
   }
 
