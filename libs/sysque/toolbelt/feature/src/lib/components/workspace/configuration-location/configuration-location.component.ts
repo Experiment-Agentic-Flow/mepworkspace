@@ -44,7 +44,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(private store: Store, private folderService: FolderService, private backendCallsService: CallsService) {
-   
   }
 
   ngOnDestroy(): void {
@@ -55,10 +54,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     this.folderChange = this.folderService.getFolderChange();
     this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
   }
-
-  // get folderName(): string {
-  //   return this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
-  // }
 
   closeWindow() {
     const response = this.backendCallsService.OnCloseWindow('OnCloseWindow');
