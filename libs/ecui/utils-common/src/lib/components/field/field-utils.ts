@@ -6,6 +6,7 @@ import { DataType } from "./datatype"
 import { FieldPath } from "./fieldpath";
 import { FormatParse } from "../localization/formatparse";
 import { Guid } from "guid-typescript";
+import { TwineException } from "../common/twineexception";
 
 export class FieldUtils {
 
