@@ -107,7 +107,7 @@ describe('BackendService', () => {
   it('should send ChangeHeight notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.changeDialogHeight(0);
-    expect(spy).toHaveBeenCalledWith('ChangeHeight');
+    expect(spy).toHaveBeenCalledWith('ChangeHeight', 0);
   });
 
   it('should send OnBrowseClick notification', () => {
@@ -119,6 +119,6 @@ describe('BackendService', () => {
   it('should send OnImportClick notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.importScheduleClick('name');
-    expect(spy).toHaveBeenCalledWith('OnImportClick');
+    expect(spy).toHaveBeenCalledWith('OnImportClick', 'name');
   });
 });
