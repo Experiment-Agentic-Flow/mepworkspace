@@ -3,7 +3,7 @@ import { createAction, props } from '@ngrx/store';
 
 export const itemSelectedToAdd = createAction(
   '[Content List Management] Item Selected To Add',
-  props<{ itemProvider: string, itemId: string }>()
+  props<{ itemProvider: string; itemId: string }>()
 );
 
 export const itemAddedToListSuccess = createAction(
@@ -11,18 +11,23 @@ export const itemAddedToListSuccess = createAction(
   props<{ item: ContentListItem }>()
 );
 
-export const itemAddedToListFailure = createAction(
-  '[Content List Management] Add List Item Failure'
-);
+export const itemAddedToListFailure = createAction('[Content List Management] Add List Item Failure');
 
 export const itemResolveSuccess = createAction(
   '[Content List Management] Item Resolve Success',
   props<{ item: ResolvedListItem }>()
 );
 
-export const itemResolveFailure = createAction(
-  '[Content List Management] Item Resolve Failure'
+export const itemResolveFailure = createAction('[Content List Management] Item Resolve Failure');
+
+export const itemDeleted = createAction(
+  '[Content List Management] Item Deleted',
+  props<{ listId: string; itemId: string }>()
 );
+
+export const itemDeletedSuccess = createAction('[Content List Management] Item Deleted Success');
+
+export const itemDeletedFailure = createAction('[Content List Management] Item Deleted Failure');
 
 export const categoriesUpdated = createAction(
   '[Content List Management] Categories Updated',

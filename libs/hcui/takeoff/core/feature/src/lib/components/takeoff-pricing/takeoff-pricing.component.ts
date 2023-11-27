@@ -32,7 +32,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
   @Input() currency: string;
   @Input() priceColumnCaption: string = null;
   @Input() showPriceQuantity = true;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   private priceArrayStore: ArrayStore;
   private cellEditDataField = '';

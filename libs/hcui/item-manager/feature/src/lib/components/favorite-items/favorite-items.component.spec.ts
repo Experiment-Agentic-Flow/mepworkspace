@@ -360,7 +360,7 @@ describe('FavoriteItemsComponent', () => {
 
       const addfavoriteItemSpy = spyOn(favoritesService, 'addFavoriteListItemFromContentSearch').and.callFake(() => {});
 
-      const addItemSubject = new Subject();
+      const addItemSubject = new Subject<any>();
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
