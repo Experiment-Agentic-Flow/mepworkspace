@@ -6,7 +6,7 @@ export const SPLIT_PRIMARY_DRAWING_FEATURE_KEY = 'splitPrimaryDrawing';
 
 export interface PrimaryDrawingState {
   isPrimaryDrawingDetached: boolean;
-  isLinkingInProgress: boolean;
+  selectedLineItemIdToBeLinked: string;
 }
 
 export interface PrimaryDrawingPartialState {
@@ -15,7 +15,7 @@ export interface PrimaryDrawingPartialState {
 
 export const initialState: PrimaryDrawingState = {
   isPrimaryDrawingDetached: false,
-  isLinkingInProgress: false,
+  selectedLineItemIdToBeLinked: null,
 };
 
 const reducer = createReducer(
@@ -36,9 +36,9 @@ const reducer = createReducer(
       isPrimaryDrawingDetached: false,
     })
   ),
-  on(BroadcastedSplitPrimaryDrawingActions.broadcastedShowSnackbarForLinkAnnotation, (state) => ({
+  on(BroadcastedSplitPrimaryDrawingActions.broadcastedShowSnackbarForLinkAnnotation, (state, action) => ({
     ...state,
-    isLinkingInProgress: true,
+    selectedLineItemIdToBeLinked: action.payload.selectedLineItemId,
   }))
 );
 

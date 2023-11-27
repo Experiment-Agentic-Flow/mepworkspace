@@ -5,7 +5,8 @@ export const broadcastedCombinePrimaryDrawing = createAction(
 );
 
 export const broadcastedShowSnackbarForLinkAnnotation = createAction(
-  '[Broadcasted Split Primary Drawing] Show Snackbar For Link Annotation'
+  '[Broadcasted Split Primary Drawing] Show Snackbar For Link Annotation',
+  (payload: { selectedLineItemId: string }) => ({ payload })
 );
 
 export const linkLineItemAnnotation = createAction(

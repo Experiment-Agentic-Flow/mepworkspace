@@ -12,7 +12,9 @@ export class SplitPrimaryDrawingOrchestrationEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow),
       map((action) => {
-        return SplitPrimaryDrawingActions.showSnackbarForLinkAnnotation();
+        return SplitPrimaryDrawingActions.showSnackbarForLinkAnnotation({
+          selectedLineItemId: action.selectedLineItemId,
+        });
       })
     )
   );
