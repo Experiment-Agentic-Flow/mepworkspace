@@ -20,13 +20,17 @@ import {
   MEPExtensionMethods,
 } from './extensions/extension-methods';
 import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { rowSelectorColumn, MEPColumnOptions, defaultColumnOptions, createColumnOptions } from './options/column-options';
+import {
+  rowSelectorColumn,
+  MEPColumnOptions,
+  createColumnOptions,
+} from './options/column-options';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { createGridOptions } from './options/grid-options';
-import { CellPreparedEvent } from "devextreme/ui/data_grid";
+import { CellPreparedEvent, EditorPreparingEvent } from "devextreme/ui/data_grid";
 import { DxElement } from "devextreme/core/element";
 
 @Component({ selector: 'mock-cell-template' })
@@ -577,7 +581,7 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  describe('should deal with column header tooltips via onCellPrepared', () => {
+  describe('should deal with column header tooltips and disabled cell editing via onCellPrepared', () => {
     it('should addEventListener when expected', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
@@ -599,9 +603,21 @@ describe('MEPGridComponent', () => {
 
       const cellElement = document.createElement('div');
 
-      const cellPreparedEventWrongType = { rowType: '', columnIndex: 0, cellElement: <any>cellElement } as CellPreparedEvent;
-      const cellPreparedEventBadColumn = { rowType: 'header', columnIndex: 3, cellElement: <any>cellElement } as CellPreparedEvent;
-      const cellPreparedEvent = { rowType: 'header', columnIndex: 1, cellElement: <any>cellElement } as CellPreparedEvent;
+      const cellPreparedEventWrongType = {
+        rowType: '',
+        columnIndex: 0,
+        cellElement: <any>cellElement,
+      } as CellPreparedEvent;
+      const cellPreparedEventBadColumn = {
+        rowType: 'header',
+        columnIndex: 3,
+        cellElement: <any>cellElement,
+      } as CellPreparedEvent;
+      const cellPreparedEvent = {
+        rowType: 'header',
+        columnIndex: 1,
+        cellElement: <any>cellElement,
+      } as CellPreparedEvent;
 
       spyOn(cellElement, 'addEventListener');
 
@@ -619,6 +635,61 @@ describe('MEPGridComponent', () => {
       expect(cellElement.addEventListener).toHaveBeenCalled();
     });
 
+    it('should setCellElementDisabled when expected', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions = <any>{
+        columns: [] as MEPColumnOptions[],
+        editing: {},
+        toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
+      };
+
+      const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
+      const column2 = createColumnOptions({ caption: 'caption2', dataField: 'quantity' });
+
+      component.gridOptions.columns.push(column1);
+      component.gridOptions.columns.push(column2);
+
+      fixture.detectChanges();
+
+      const cellElement = document.createElement('div');
+
+      const cellPreparedEventDataBadColumn = { rowType: 'data', row: { rowIndex: 0 }, column: { dataField: 'a'}, cellElement: <any>cellElement } as CellPreparedEvent;
+      const cellPreparedEventDataNoDisableCellEditor = { rowType: 'data', row: { rowIndex: 0 }, column: { dataField: 'a'}, cellElement: <any>cellElement } as CellPreparedEvent;
+      const cellPreparedEvent = { rowType: 'data', row: { rowIndex: 0 }, column: { dataField: 'a'}, cellElement: <any>cellElement } as CellPreparedEvent;
+
+      spyOn(component, 'setCellElementDisabled');
+
+      component.onCellPrepared(cellPreparedEventDataBadColumn);
+      expect(component.setCellElementDisabled).not.toHaveBeenCalled();
+
+      component.onCellPrepared(cellPreparedEventDataNoDisableCellEditor);
+      expect(component.setCellElementDisabled).not.toHaveBeenCalled();
+
+      component.gridOptions.disableCellEditor = (a, b, c) => { return true; };
+       
+      component.onCellPrepared(cellPreparedEvent);
+      expect(component.setCellElementDisabled).toHaveBeenCalled();
+    });
+
+    it('should setCellElementDisabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      const cellElement = document.createElement('div');
+      const textElement = document.createElement('span');
+
+      cellElement.querySelector = () => { return undefined; };
+      
+      spyOn(cellElement, 'setAttribute');
+      cellElement.querySelector = () => { return textElement; };
+      
+      component.setCellElementDisabled(cellElement);
+      expect(cellElement.setAttribute).toHaveBeenCalled();
+
+    });    
+
     it('should mouseOverCellHandler', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
@@ -635,7 +706,11 @@ describe('MEPGridComponent', () => {
       const component = fixture.componentInstance;
 
       const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
-      const column2 = createColumnOptions({ caption: 'caption2', dataField: 'quantity', columnHeaderTooltip: 'tooltip2' });
+      const column2 = createColumnOptions({
+        caption: 'caption2',
+        dataField: 'quantity',
+        columnHeaderTooltip: 'tooltip2',
+      });
       const cellElement = document.createElement('div');
       let tooltip = '';
 
@@ -651,6 +726,49 @@ describe('MEPGridComponent', () => {
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBe('tooltip2');
     });
+  });
+
+
+  describe('should disabled cell editing via onEditorPreparing', () => {
+    it('should setEditorEventDisabled when expected', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions = <any>{
+        columns: [] as MEPColumnOptions[],
+        editing: {},
+        toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
+        disableCellEditor: undefined
+      };
+
+      fixture.detectChanges();
+
+      const epEventWrongType = { parentType: '' } as EditorPreparingEvent;
+      const epEvent = { parentType: 'dataRow', editorOptions: { disabled: false}, row: {} } as EditorPreparingEvent;
+
+      spyOn(component, 'setEditorEventDisabled');
+
+      component.onEditorPreparing(epEventWrongType);
+      expect(component.setEditorEventDisabled).not.toHaveBeenCalled();
+
+      component.onEditorPreparing(epEvent);
+      expect(component.setEditorEventDisabled).not.toHaveBeenCalled();
+
+      component.gridOptions.disableCellEditor = (a, b, c) => { return true; }
+
+      component.onEditorPreparing(epEvent);
+      expect(component.setEditorEventDisabled).toHaveBeenCalled();
+    });
+
+    it('should setEditorEventDisabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      const epEvent = { parentType: 'data', editorElement: {style: {} }, editorOptions: { disabled: false} } as EditorPreparingEvent;
+      component.setEditorEventDisabled(epEvent);
+      expect(epEvent.editorOptions.disabled).toBe(true);
+    });    
   });
 
   describe('Summary read only cell', () => {
@@ -1278,7 +1396,7 @@ describe('MEPGridComponent', () => {
       it('should show when the custom store finishes loading and has NO data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new CustomStore(<any>{}) as any;
-        let dataSourceDataChangedCallBack;
+        let dataSourceDataChangedCallBack: (e: { data: any[]; totalCount: number }) => void;
         dataSource.on = jasmine.createSpy('on').and.callFake((loaded, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;
         });
@@ -1295,11 +1413,8 @@ describe('MEPGridComponent', () => {
         };
         fixture.detectChanges();
 
-        fixture.componentInstance.dxGrid.instance = {
-          totalCount: jasmine.createSpy('totalCount').and.returnValue(0),
-        } as any;
-
-        dataSourceDataChangedCallBack();
+        const eventData = { data: [], totalCount: 0 };
+        dataSourceDataChangedCallBack(eventData);
         fixture.detectChanges();
         const noDataPlaceholder = fixture.debugElement
           .query(By.directive(MepInfographicComponent))
@@ -1311,7 +1426,7 @@ describe('MEPGridComponent', () => {
       it('should NOT show when the custom store finishes loading and has data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new CustomStore();
-        let dataSourceDataChangedCallBack;
+        let dataSourceDataChangedCallBack: (e: { data: any[]; totalCount: number }) => void;
         dataSource.on = jasmine.createSpy('on').and.callFake((loaded, eventCallBack) => {
           dataSourceDataChangedCallBack = eventCallBack;
         });
@@ -1328,11 +1443,8 @@ describe('MEPGridComponent', () => {
         };
         fixture.detectChanges();
 
-        fixture.componentInstance.dxGrid.instance = {
-          totalCount: jasmine.createSpy('totalCount').and.returnValue(1),
-        } as any;
-
-        dataSourceDataChangedCallBack();
+        const eventData = { data: [{}], totalCount: 1 };
+        dataSourceDataChangedCallBack(eventData);
         fixture.detectChanges();
         const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
 
@@ -2225,7 +2337,7 @@ describe('MEPGridComponent', () => {
 
       component.gridOptions.toolbarOptions.showColumnGrouping = true;
       component.gridOptions.toolbarOptions.visible = true;
-      component.gridOptions.toolbarOptions.items =  [{ template: '123456', location: 'after' }];
+      component.gridOptions.toolbarOptions.items = [{ template: '123456', location: 'after' }];
 
       component.ngAfterViewInit();
 

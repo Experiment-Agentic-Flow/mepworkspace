@@ -14,7 +14,7 @@
   <i *ngIf="isRowSelected(row.key, row.component)" class="ticons ticons-check"></i>
 </div>
 
-<!-- TODO: Figure out how to use something besides 'item' for dynamic templating -->
+<!-- Figure out how to use something besides 'item' for dynamic templating -->
 <div *dxTemplate="let row of 'item'" class="flat-template">
   <span [title]="row.name">{{ row.name }}</span>
 </div>

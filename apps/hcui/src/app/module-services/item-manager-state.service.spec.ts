@@ -14,8 +14,8 @@ describe('ItemManagerStateService', () => {
   const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };
 
   const licenseFacade = {
-    featureFlagData$: of(),
-    license$: of(),
+    featureFlagData$: of({}),
+    license$: of({}),
   };
 
   const appSettingsFacadeStub = {
@@ -30,7 +30,7 @@ describe('ItemManagerStateService', () => {
   };
 
   const customerFacade = <any>{
-    selectedCustomer$: of(),
+    selectedCustomer$: of({}),
   };
 
   const contentViewTypeService = MockService(ContentViewTypeService, {

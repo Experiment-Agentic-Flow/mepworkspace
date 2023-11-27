@@ -60,13 +60,15 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   ];
   private applicationName = this.stateService.applicationName;
   private selectedProject: ProjectResponse;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   isBusy = false;
   isGridLoadPanelDisabled = true;
   displayEditDialog = false;
   selectedBomLinesCount : number;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   private canDeleteBomLines: BomItemDeleteModalEnum = BomItemDeleteModalEnum.Forbidden;
+  assignProjectPopupVisible: boolean = false;
+  manageProjectPopupVisible: boolean = false;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -116,6 +118,22 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
 
     this.setCanDeleteBomLines();
+    if (!this.selectedBom.projectId) {
+      this.setAssignProjectPopupVisible(true);
+    }
+  }
+
+  setAssignProjectPopupVisible(value: boolean) {
+    this.assignProjectPopupVisible = value;
+  }
+
+  setManageProjectPopupVisible(value: boolean) {
+    this.manageProjectPopupVisible = value;
+  }
+
+  openPreviousPopup() {
+    this.setManageProjectPopupVisible(false);
+    this.setAssignProjectPopupVisible(true);
   }
 
   async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {
@@ -270,7 +288,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   public setSelectedItemsText(){
-    return this.translocoService.translate(this.selectedRows$.value.length === 1 ? 
+    return this.translocoService.translate(this.selectedRows$.value.length === 1 ?
     `${this.bomGridTranslationKey}.selectedItem` : `${this.bomGridTranslationKey}.selectedItems`);
   }
 

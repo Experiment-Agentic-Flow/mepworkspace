@@ -1,6 +1,6 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SysqueToolbeltUtilsModule } from './sysque-toolbelt-utils.module';
-import { DataInitializerService } from './data-initializer.service';
+import { DataInitializerService } from '../lib/sysque-backend/data-initializer.service';
 
 describe('SysqueToolbeltUtilsModule', () => {
   const dataInitializerService = <DataInitializerService>{};
