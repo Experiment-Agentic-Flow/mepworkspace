@@ -257,6 +257,12 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       sourceId: uploadResponse.metadata.sourceId,
     };
 
+    const uploadBomFileMetadata = {...uploadResponse.metadata};
+
+    if (action.createBomDefinitionRequest.costCode) {
+      uploadBomFileMetadata.costCode = action.createBomDefinitionRequest.costCode;
+    }
+
     return this.bomService
       .createBomDefinition(createBomDefinitionRequest)
       .pipe(
@@ -264,7 +270,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           this.bomService
             .uploadBomFile(
               uploadResponse.sharedUploadUrl,
-              uploadResponse.metadata,
+              uploadBomFileMetadata,
               action.file
             )
             .pipe(
