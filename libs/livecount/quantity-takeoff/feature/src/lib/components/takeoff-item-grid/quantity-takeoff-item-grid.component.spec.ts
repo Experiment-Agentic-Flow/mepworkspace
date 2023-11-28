@@ -489,7 +489,7 @@ describe('TakeoffItemGridComponent', () => {
       let spy = spyOn(component.addTakeoff, 'emit');
       let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
 
-      component.gridOptions.toolbarOptions.items[3].itemClicked({});
+      component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffButton').itemClicked({});
       expect(spy).toHaveBeenCalled();
       expect(selectedTakeoffIdSpy).toHaveBeenCalled();
     });
@@ -593,7 +593,7 @@ describe('TakeoffItemGridComponent', () => {
       takeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
       const deleteLineItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       fixture.detectChanges();
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.itemClicked(undefined);
       fixture.detectChanges();
       expect(deleteLineItemSpy).toHaveBeenCalledWith('123456');
@@ -605,7 +605,7 @@ describe('TakeoffItemGridComponent', () => {
       createComponent();
 
       let buttonIsDisabled = false;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
@@ -635,7 +635,7 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = true;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
@@ -1108,5 +1108,32 @@ describe('TakeoffItemGridComponent', () => {
 
     expect(component.groupKeys).toEqual([]);
     expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith(undefined);
+  });
+
+  describe('Column Options', () => {
+    it('should have column options on toolbar items', () => {
+      createComponent();
+
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+    });
+
+    it('should show Column Options Popup on item click', () => {
+      createComponent();
+      fixture.detectChanges();
+      expect(component.showColumnOptionsModal).toBeFalsy();
+
+      component.showColumnOptionsPopup();
+      expect(component.showColumnOptionsModal).toBeTruthy();
+    });
+
+    it('should close the column options modal on cancel',()=>{
+      createComponent();
+      fixture.detectChanges();
+      expect(component.showColumnOptionsModal).toBeFalsy();
+      component.showColumnOptionsModal = true;      
+
+      component.onColumnOptionsPanelClose();
+      expect(component.showColumnOptionsModal).toBeFalsy();
+    })
   });
 });

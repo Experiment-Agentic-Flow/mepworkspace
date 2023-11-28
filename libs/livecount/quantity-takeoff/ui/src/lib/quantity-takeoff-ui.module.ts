@@ -3,13 +3,15 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from './transloco.scope';
-import { ColumnOptionsContainerComponent } from './containers/column-options-container/column-options-container.component';
+import { ColumnOptionsContainerComponent } from './components/column-options-container/column-options-container.component';
+import { AngularSplitModule } from 'angular-split';
 
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
-    TranslocoModule
+    TranslocoModule,
+    AngularSplitModule,
   ],
   declarations: [ColumnOptionsContainerComponent],
   exports: [

@@ -14,14 +14,12 @@ import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-gr
 import { TranslocoService } from '@ngneat/transloco';
 import {
   ItemType,
-  OriginTypeTranslated,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
   QuantityValue,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
+  createToolbarItem,
   defaultCreateToolbarItem,
-  defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -56,6 +54,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
   @ViewChild('columnOptions', { static: true }) columnOptionsTemplate: TemplateRef<any>;
+  @ViewChild('columnOptionsButton', { static: true }) columnOptionsButtonTemplate: TemplateRef<any>;
 
   gridOptions: MEPGridOptions;
   itemTypes: ItemType[];
@@ -388,20 +387,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   setUpToolbarOptions() {
+    let columnOptionsIcon = createToolbarItem()
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultCustomButtonToolbarItem,
+        ...defaultCustomHtmlToolbarItem,
         id: "columnOptions",
         location: 'before',
-        imageSrc: 'assets/shared/images/column-picker.svg',
-        tooltipText: this.translocoService.translate('quantityTakeoffFeature.columnOptions'),
-        showPopupOnClick: true,
-        popupTemplateRef: this.columnOptionsTemplate,
-        itemClicked: () => {
-          this.setupGridcolumnOptions();
-        },
+        htmlTemplateRef: this.columnOptionsButtonTemplate,
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -414,6 +408,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       },
       {
         ...defaultDeleteToolbarItem,
+        id: "deleteItemButton",
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         tooltipText: this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteItem'),
         itemClicked: () => {
@@ -422,13 +417,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       },
       {
         ...defaultCreateToolbarItem,
+        id: "addTakeoffButton",
         text: this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemClick(),
       },
     ];
   }
 
-  setupGridcolumnOptions() {
+  showColumnOptionsPopup() {
     this.showColumnOptionsModal = true;
   }
 

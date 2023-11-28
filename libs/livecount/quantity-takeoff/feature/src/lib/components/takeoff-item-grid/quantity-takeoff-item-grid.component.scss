@@ -26,7 +26,9 @@
   width: 200px;
 }
 
-:host ::ng-deep .ng-select div, .ng-select input, .ng-select span {
+:host ::ng-deep .ng-select div,
+.ng-select input,
+.ng-select span {
   gap: 12px;
   min-width: 143px;
   width: 100%;
@@ -35,9 +37,9 @@
 :host ::ng-deep .ng-select .ng-dropdown-panel {
   width: 292px;
   border-radius: 2px;
-  border: 1px solid var(--neutral-gray-2, #B7B9C3);
-  background: var(--neutral-white, #FFF);
-  box-shadow: 0px 0px 4px 0px rgba(54, 53, 69, 0.30);
+  border: 1px solid var(--neutral-gray-2, #b7b9c3);
+  background: var(--neutral-white, #fff);
+  box-shadow: 0px 0px 4px 0px rgba(54, 53, 69, 0.3);
 }
 
 :host ::ng-deep {
@@ -48,14 +50,34 @@
 }
 
 ::ng-deep .column-options-dialog {
-  .dx-overlay-content{
-    padding: 0px 20px 10px 20px;
+  .dx-overlay-content {
+    padding: 16px 0px 20px 0px;
   }
   .dx-popup-content {
-    padding: 0px 20px 10px 20px;
+    padding: 16px 0px 20px 20px;
 
     &.dx-popup-content-scrollable {
       overflow: hidden;
     }
   }
+  .dx-popup-title.dx-toolbar {
+    padding: 6px 20px;
+    overflow: hidden;
+    color: var(--primary-palette-trimble-gray, #252a2e);
+    text-overflow: ellipsis;
+    font-family: Open Sans;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 27px;
+    letter-spacing: 0.027px;
+  }
+
+  .dx-popup-title.dx-toolbar .dx-closebutton {
+    left: 0;
+  }
+}
+
+.image-button {
+  @include trimble-toolbar-icon-wrapper;
 }
