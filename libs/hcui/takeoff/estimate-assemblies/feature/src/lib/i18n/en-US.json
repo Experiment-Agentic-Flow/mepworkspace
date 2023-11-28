@@ -4,9 +4,9 @@
   "itemDescriptionRequired": "Description is required",
   "grid": {
     "source": "Source",
-    "itemDescription": "Assembly Description",
-    "creationDate": "Created Date",
-    "modificationDate": "Modified Date",    
+    "itemDescription": "Assembly Name",
+    "creationDate": "Created On",
+    "modificationDate": "Modified On",
     "noData": "No data",
     "noDataText": "There are no items to display."
   },
