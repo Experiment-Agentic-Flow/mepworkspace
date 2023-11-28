@@ -4,9 +4,9 @@
   "itemDescriptionRequired": "La description est requise",
   "grid": {
     "source": "Source",
-    "itemDescription": "Description de l'assemblage",
-    "creationDate": "Date de création",
-    "modificationDate": "Date de modification",
+    "itemDescription": "Nom de l'assemblage",
+    "creationDate": "Créé sur",
+    "modificationDate": "Modifié le",
     "noData": "Pas de données",
     "noDataText": "Il n'y a pas d'articles à afficher."
   },

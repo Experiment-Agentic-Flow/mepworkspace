@@ -7,6 +7,7 @@ import DataSource from 'devextreme/data/data_source';
 import { take, tap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { EstimateAssembliesConfig } from '../config/estimate-assemblies.config';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -27,7 +28,58 @@ export class EstimateAssembliesDataSourceBuilderService {
   }
 
   getDataSourceConfiguration(dataSource: any) {
-    this.dataSource = new DataSource([]);
-    return this.dataSource;
+    if (!this.selectedEstimateId) {
+      throw new Error('Invalid options provided: estimate id was not provided!');
+    }
+    let loadUrl: string;
+    loadUrl = `${this.estimateAssembliesConfig.estimateLineItemURI}/assemblylineitem/records/estimate-assemblies`;
+
+    let errorHandler: (error: any) => void;
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: async (method: any, options: any) => {
+        errorHandler = (error) => this.onErrorHandler(method, error);
+        const accessToken$ =this.stateService.accessToken$
+          .pipe(
+            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
+            take(1)
+          );
+        return await lastValueFrom(accessToken$);
+      },
+      loadUrl: loadUrl,
+      errorHandler: (error) => errorHandler(error),
+    };
+
+    options.loadParams = {
+      distinctBy: 'ItemId',
+      estimateId: this.selectedEstimateId,
+    };
+    const store = AspNetData.createStore(options);
+
+    dataSource = new DataSource({
+      store: store,
+      filter: this.buildFilter(),
+      reshapeOnPush: true,
+    });
+
+    this.dataSource = dataSource;
+
+    return dataSource;
   }
+
+  private onErrorHandler(method: any, error: Error) {
+    if (method === 'update') {
+      this.toastService.error(this.translocoService.translate('takeoffCustomItemsDataAccess.changeNotSavedMessage'));
+    } else {
+      this.toastService.error(error.message);
+    }
+  }
+
+  private buildFilter() {
+    const filter = [['estimateId', '=', this.selectedEstimateId]];
+    filter.push(['catalog', '=', ContentCatalog.Custom]);
+
+    return filter;
+  }
+
 }
