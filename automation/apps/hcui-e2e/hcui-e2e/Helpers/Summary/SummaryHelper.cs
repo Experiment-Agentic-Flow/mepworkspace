@@ -4,7 +4,6 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using System.Collections.Generic;
-using TechTalk.SpecFlow;
 using Xunit;
 
 namespace hcui_e2e.Helpers.Summary
@@ -168,6 +167,17 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
+    public void VerifyMultipleRowsInTheSummaryGridWithManufacturerGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _assertHelper.AssertSummaryGridWithManufacturerGrouping(summaryGridDataList[index], index);
+      }
+    }
+
     public void VerifySummaryFooterPriceAndLabor(string totalLaborInFooter, string totalPriceInFooter, bool scroll)
     {
       _waitHelper.PowerNap("large");
@@ -195,6 +205,7 @@ namespace hcui_e2e.Helpers.Summary
         Assert.Equal(summaryGridDataList[index].TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
       }
     }
+
     public void VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(List<EstimateLineItemData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");
@@ -209,6 +220,7 @@ namespace hcui_e2e.Helpers.Summary
         Assert.Equal(summaryGridDataList[index].TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
       }
     }
+
     public void EntersSupplierName(List<EstimateLineItemData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");
@@ -218,11 +230,12 @@ namespace hcui_e2e.Helpers.Summary
         _waitHelper.PowerNap("large");
         _summaryPage.ClickSupplierTextBox(index);
         _waitHelper.PowerNap("large");
-        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index,16);
+        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 16);
         _waitHelper.PowerNap("large");
         _waitHelper.PowerNap("large");
       }
     }
+
     public void groupItemsBy(string groupBy)
     {
       _summaryPage.ClickColumnGrouping();
@@ -232,6 +245,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickColumnGrouping();
       _waitHelper.PowerNap("large");
     }
+
     public void clearAppliedGroup()
     {
       _summaryPage.ClickColumnGrouping();

@@ -23,7 +23,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import {
-  CivicAddress,
   ErpSync,
   OrderLineResponse,
   OrderResponse,
@@ -40,6 +39,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsComponent } from './order-items.component';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;

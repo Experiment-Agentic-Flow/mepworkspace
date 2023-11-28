@@ -34,7 +34,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
     unitLogic: TextInputLogic;
     unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
     unitEscapeKeyReverts = true;
-    ngUnSubscribe = new Subject();
+    ngUnSubscribe = new Subject<void>();
     estimates: MEPEstimateDto[] = [];
     private translationLanguageChanged: TranslationLanguageChanged;
     private focusHelper = new FocusHelper();

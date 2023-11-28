@@ -1,11 +1,19 @@
 export class ToolbeltActionsNames {
   static InitializeToolbeltAccordionGroups = (): string => '[Toolbelt] InitializeToolbeltAccordionGroups';
 
-  static InitializeToolbeltAccordionGroupsSuccess = (): string =>'[Toolbelt] InitializeToolbeltAccordionGroups Success';
+  static InitializeToolbeltAccordionGroupsSuccess = (): string => '[Toolbelt] InitializeToolbeltAccordionGroups Success';
 
   static InitializeSystemInfo = (): string => '[Toolbelt] InitializeSystemInfo';
 
   static InitializeSystemInfoSuccess = (): string => '[Toolbelt] InitializeSystemInfo Success';
+
+  static UpdateSystemInfo = (): string => '[Toolbelt] UpdateSystemInfo';
+
+  static UpdateSystemInfoSuccess = (): string => '[Toolbelt] UpdateSystemInfo Success';
+
+  static GetFolder = (): string => '[Toolbelt] GetFolderPath';
+
+  static GetFolderSuccess = (): string => '[Toolbelt] GetFolder Success';
 
   static InitializeHangerSpecifications = (): string => '[Toolbelt] InitializeHangerSpecifications';
 
@@ -18,7 +26,7 @@ export class ToolbeltActionsNames {
   static setAddFittingModeAction = (): string => '[Toolbelt] show Add Fitting Panel';
 
   static setManageModeAction = (): string => '[Toolbelt] Set Manage Panel';
-  
+
   static showAddFittingResultPanelAction = (): string => '[Toolbelt] Set Add Fitting Panel';
 
   static sendPopupRoutingAction = (): string => '[Toolbelt] Send popup routing action';
@@ -36,14 +44,14 @@ export class ToolbeltActionsNames {
   static searchForCurateSearchAction = (): string => '[Curate Search] Curate search action';
 
   static searchForCurateSearchActionSuccess = (): string => '[Curate Search] Curate search action Success';
-  
+
   static getCurateSearchOptionsAction = (): string => '[Curate Search] get curate Search options action ';
+
   static getCurateSearchOptionsActionSuccess = (): string => '[Curate Search] get curate Search options action success';
-  
-  static  hideShowMoreBtnAction = (): string => '[Curate Search] hide show more btn action';
 
-   
+  static hideShowMoreBtnAction = (): string => '[Curate Search] hide show more btn action';
 
-  
+  static getFittingsListAction = (): string => '[Toolbelt] Get fittings list action';
 
+  static getFittingsListActionSuccess = (): string => '[Toolbelt] Get fittings list action success';
 }

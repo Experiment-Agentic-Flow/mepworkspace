@@ -1,10 +1,10 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
-import { CivicAddress } from "@hcworkspace/sxui/orders/model";
 import { TranslocoService } from "@ngneat/transloco";
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
+import { CivicAddress } from "./model/civic-address.model";
 
 @Component({
   selector: 'mep-civic-address',
@@ -41,7 +41,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   isSubmitted = false;
   translationBaseSelector = "mepCivicAddress";
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   get countryControl() {
     return this.civicAddressForm?.get('country');

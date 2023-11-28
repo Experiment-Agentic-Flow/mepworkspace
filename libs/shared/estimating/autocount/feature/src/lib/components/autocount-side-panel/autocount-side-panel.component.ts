@@ -27,7 +27,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   private patternDataUrls = [];
   private drawingRotation: number;
 
-  private readonly unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject<void>();
 
   searchResults$: Observable<SearchResult[]>;
   doneAndRepeatableSearches$: Observable<SearchResult[]>;

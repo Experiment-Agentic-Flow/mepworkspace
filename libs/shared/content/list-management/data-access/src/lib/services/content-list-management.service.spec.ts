@@ -180,6 +180,26 @@ describe('ContentListManagementService', () => {
     });
   });
 
+  describe('deleteItem', () => {
+    it('should call the specified URI with selected listId and itemId', () => {
+      const config = TestBed.inject(ContentListManagementConfig);
+      const uri = 'https://list-management-config';
+      config.listManagementURI = uri;
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.deleteItem('listId', 'itemId').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(
+        `${config.listManagementURI}/contentlist/lists/listId/items/itemId`
+      );
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(testRequest.request.body).toBeNull();
+    });
+  });
+
   describe('deleteList', () => {
     it('should call the specified URI with selected listId', () => {
       const config = TestBed.inject(ContentListManagementConfig);
