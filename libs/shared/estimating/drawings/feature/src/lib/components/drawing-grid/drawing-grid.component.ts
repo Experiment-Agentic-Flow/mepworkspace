@@ -32,7 +32,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
   drawings: Drawing[];

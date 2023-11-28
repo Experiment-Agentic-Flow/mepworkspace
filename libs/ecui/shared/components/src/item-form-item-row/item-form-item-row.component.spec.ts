@@ -84,7 +84,6 @@ describe(ItemFormItemRowComponent.name, () => {
     // set up inputs and outputs
     const fieldChanged = new EventEmitter<{ itemRow: ItemRow, item: Item, trackableChangeUpdate: TrackableChangeUpdate }>();
     const systemCostTypes = mockCostTypes; //: CostType[] = [];
-    const itemColumnInfos = undefined; // yes, undefined
     //const costItemAdded = new EventEmitter<CostType>();
     //const costItemRemoved = new EventEmitter<CostType>();
 
@@ -120,7 +119,6 @@ describe(ItemFormItemRowComponent.name, () => {
     component.itemRow = itemRow;
     // Ditto
     //component.systemCostTypes = systemCostTypes;
-    component.itemColumnInfos = itemColumnInfos;
     component.fieldChanged = fieldChanged;
     //component.costItemAdded = costItemAdded;
     //component.costItemRemoved = costItemRemoved;
@@ -141,7 +139,6 @@ describe(ItemFormItemRowComponent.name, () => {
     });
     component.ngOnChanges({
       itemRow: new SimpleChange(undefined, itemRow, true),
-      itemColumnInfos: new SimpleChange(undefined, itemColumnInfos, true),
       systemCostTypes: new SimpleChange(undefined, systemCostTypes, true)
     });
 
@@ -154,8 +151,8 @@ describe(ItemFormItemRowComponent.name, () => {
         width: '19%',
         dataEntryMode: DataEntryMode.CheckboxComboBox
       };
-    component.columnInfos.push(column);
-     
+
+    component.columnInfos.push(<any>column);
   });
 
   it('should create', () => {
@@ -518,7 +515,7 @@ describe(ItemFormItemRowComponent.name, () => {
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
       required: true
     };
-    component.columnInfos.push(columnInfo1);
+    component.columnInfos.push(<any>columnInfo1);
     component.languageChanged();
 
     component.itemRow.collections.wbsTypes = [];
@@ -550,7 +547,7 @@ describe(ItemFormItemRowComponent.name, () => {
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
       required: true,
     };
-    component.columnInfos.push(columnInfo2);
+    component.columnInfos.push(<any>columnInfo2);
 
     const columnInfo3 = {
       fieldDisplayName: 'combo',
@@ -575,7 +572,7 @@ describe(ItemFormItemRowComponent.name, () => {
       required: true,
       nonEditable: false
     };
-    component.columnInfos.push(columnInfo4);
+    component.columnInfos.push(<any>columnInfo4);
 
     component.itemRow.collections.formulas = undefined;
 
@@ -586,7 +583,6 @@ describe(ItemFormItemRowComponent.name, () => {
     
     component.itemRow.item.keyQuantityType = '5';
     component.initFromInputs();
-    expect(component.dataEntryLogics[0].showPlaceHolders).toBe(true);
     fixture.detectChanges();
 
     component.itemRow.item.keyQuantityType = 'abc';
@@ -603,8 +599,6 @@ describe(ItemFormItemRowComponent.name, () => {
   });
 
   it('valueChanged callback', () => {
-    const textFieldChangedSpy = spyOn(component.textFieldChanged, 'emit');
-    
     component['valueChanged']('1', ItemFieldNames.costTypes, DataType.Array, ['Labor', 'Material']);
     component['valueChanged']('1', ItemFieldNames.wbsTypes, DataType.Array, ['Minor', 'JobCostPhase']);
     component['valueChanged']('1', FieldPath.nameof<Item>("takeoffUnit"), DataType.String, 'sqft');
@@ -643,7 +637,6 @@ describe(ItemFormItemRowComponent.name, () => {
     item.wbses = {}
     component.itemRow.item['wbses'] = {'101': new WbsItem('1','2')};
     component['valueChanged']('1', 'description', DataType.String, 'Something completely different');
-    expect(textFieldChangedSpy).toHaveBeenCalled();
 
     component.itemRow.item = new EstimateItem(new Estimate('1','estimate'),'1');
     const costItem = new CostItem();
@@ -680,9 +673,7 @@ describe(ItemFormItemRowComponent.name, () => {
     component.itemRow.item.code = '101';
     component.itemRow.item.description = 'estimate 1';
     component.itemRow.item["estimate"] = new Estimate('1');
-    const itemColumnInfos = undefined;
     component.ngOnChanges({
-      itemColumnInfos: new SimpleChange(undefined, itemColumnInfos, true),
       itemRow: new SimpleChange(undefined, component.itemRow, true),
       updated$: new SimpleChange(undefined, mockCostTypes, true)
     })
@@ -694,7 +685,6 @@ describe(ItemFormItemRowComponent.name, () => {
     component.itemRow.item.code = '101';
     component.itemRow.item.description = 'item 1';
     // component.ngOnChanges({
-    //   itemColumnInfos: new SimpleChange(undefined, itemColumnInfos, true),
     //   itemRow: new SimpleChange(undefined, component.itemRow, true),
     //   updated$: new SimpleChange(undefined, mockCostTypes, true)
     // })

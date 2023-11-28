@@ -22,7 +22,7 @@ describe('AddBomPopupComponent', () => {
     applicationName: 'Dummy App',
     createDate: new Date(),
     createdBy: 'Dummy User',
-    lastUpdatedDate: new Date(),
+    lastUpdatedDate: new Date()
   };
 
   const mockedAddNewBom = {
@@ -31,7 +31,7 @@ describe('AddBomPopupComponent', () => {
     description: 'Dummy Description',
     applicationName: 'Dummy App',
     createdBy: 'Dummy User',
-    lastUpdatedDate: new Date(),
+    lastUpdatedDate: new Date()
   };
 
   const stateServiceStub = {
@@ -67,7 +67,7 @@ describe('AddBomPopupComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: StateService, useFactory: () => stateServiceStub }
       ],
-      schemas: [NO_ERRORS_SCHEMA],
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
   });
 
@@ -144,7 +144,7 @@ describe('AddBomPopupComponent', () => {
     });
   });
 
-  describe('boms$ subscrilption', () => {
+  describe('boms$ subscription', () => {
     it('should call bomSelected and emit addNewBomWithItems when a matching bom is found', fakeAsync(() => {
       const bomSelectedSpy = spyOn(stateServiceStub, 'bomSelected');
       const addNewBomWithItemsSpy = spyOn(component.addNewBomWithItems, 'emit');

@@ -20,6 +20,7 @@ export class AssignProjectPopupComponent implements OnDestroy {
   projectDisplayList: string[] = [];
 
   @Output() closePopup = new EventEmitter();
+  @Output() createProject = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -63,6 +64,11 @@ export class AssignProjectPopupComponent implements OnDestroy {
       this.projectFacade.assignProject(this.bomId, this.assignedProjectId);
       this.onClose();
     }
+  }
+
+  onCreate() {
+    this.onClose();
+    this.createProject.emit();
   }
 
   setAssignProjectForm() {
