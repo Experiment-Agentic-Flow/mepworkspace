@@ -38,13 +38,15 @@ export class EstimateAssembliesDataSourceBuilderService {
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: async (method: any, options: any) => {
-        errorHandler = (error) => this.onErrorHandler(method, error);
+        errorHandler = (error) => this.toastService.error(error.message);
         const accessToken$ =this.stateService.accessToken$
           .pipe(
             tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
             take(1)
           );
-        return await lastValueFrom(accessToken$);
+        
+          //To promise has been deprecated in rxjs 7.0.0
+          return await lastValueFrom(accessToken$);
       },
       loadUrl: loadUrl,
       errorHandler: (error) => errorHandler(error),
@@ -65,14 +67,6 @@ export class EstimateAssembliesDataSourceBuilderService {
     this.dataSource = dataSource;
 
     return dataSource;
-  }
-
-  private onErrorHandler(method: any, error: Error) {
-    if (method === 'update') {
-      this.toastService.error(this.translocoService.translate('takeoffCustomItemsDataAccess.changeNotSavedMessage'));
-    } else {
-      this.toastService.error(error.message);
-    }
   }
 
   private buildFilter() {
