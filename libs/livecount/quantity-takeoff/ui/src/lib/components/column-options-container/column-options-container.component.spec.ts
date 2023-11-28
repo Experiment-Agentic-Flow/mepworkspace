@@ -18,4 +18,11 @@ describe('ColumnOptionsContainerComponentTsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit cancel clicked event on Cancel Button Click', () => {
+    let cancelSpy = spyOn(component.columnOptionsPanelClosed,"emit");
+    component.onCancelButtonClick();
+
+    expect(cancelSpy).toHaveBeenCalled();
+  });
 });

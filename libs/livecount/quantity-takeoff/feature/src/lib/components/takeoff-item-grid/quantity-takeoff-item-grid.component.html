@@ -15,20 +15,32 @@
     (saveViewChanges)="saveCurrentGridState()"
   ></mep-view-options>
 </ng-template>
-<ng-template #columnOptions>
-  <dx-popup
-    *transloco="let t;"
-    id="columnOptionsModalId"
-    [(visible)]="showColumnOptionsModal"
-    [width]="'calc(100vw - 300px)'"
-    [height]="'calc(100vh - 100px)'"
-    [dragEnabled]="false"
-    [showCloseButton]="true"
-    [hideOnOutsideClick]="false"
-    [showTitle]="true"
+
+<ng-template #columnOptionsButton>
+  <button
+    *transloco="let t"
+    id="columnOptionsButton"
+    class="btn image-button"
+    type="button"
+    (click)="showColumnOptionsPopup()"
     title="{{ t('quantityTakeoffFeature.columnOptions') }}"
-    [wrapperAttr]="{ class: 'column-options-dialog' }"
   >
-    <mep-column-options-container (columnOptionsPanelClosed)="onColumnOptionsPanelClose()"></mep-column-options-container>
-  </dx-popup>
+    <img src="assets/shared/images/column-picker.svg" alt="" />
+  </button>
 </ng-template>
+
+<dx-popup
+  *transloco="let t"
+  id="columnOptionsModalId"
+  [(visible)]="showColumnOptionsModal"
+  [width]="'calc(100vw - 300px)'"
+  [height]="'calc(100vh - 150px)'"
+  [dragEnabled]="false"
+  [showCloseButton]="true"
+  [hideOnOutsideClick]="true"
+  [showTitle]="true"
+  title="{{ t('quantityTakeoffFeature.columnOptions') }}"
+  [wrapperAttr]="{ class: 'column-options-dialog' }"
+>
+  <mep-column-options-container (columnOptionsPanelClosed)="onColumnOptionsPanelClose()"></mep-column-options-container>
+</dx-popup>
