@@ -19,7 +19,7 @@ Scenario: Delete a Takeoff Item that has annotations linked
   When the estimator selects an item in the Takeoff Manager Table
   And clicks the delete button
   Then the delete confirmation toast should be displayed
-  And the annotation linked to the Count quantity field of the selected item should be deleted
+  And the annotation linked to the Count quantity field should be deleted
 
   Examples: 
     | unitOfMeasure                | 
