@@ -156,17 +156,15 @@
             </div>
             <div class="row scroll-box" style="overflow-y: auto; height: 100%; flex-wrap: nowrap">
               <div class="col">
-                <!-- <twineworkspace-add-assembly-formula [variables]="assemblyVariables" [isDisable]="isDisableButton" [formula]= "assembly" (onChanges)=onFormulaChanged($event)  (onSelect)= "onFormulaPanelSelected()" 
-                ></twineworkspace-add-assembly-formula> -->
                 <twineworkspace-edit-formula-definition
                   [id]="assembly?.id + '@formula'"
                   [formulaDefinition]="assembly?.formulaDefinition"
                   [unit]="assembly?.unit"
                   [variables]="assemblyVariables"
                   [formulaMetaData]="assembly?.formulaMetaData"
-                  (onChanges)="onFormulaChanged($event)"
+                  (onChanges)="onFormulaDefinitionChanged($event)"
                   (onSelect)="formulaDefinitionSelected()"
-                  [definitionRowCount]="10"
+                  [definitionRowCount]="7"
                   [isDisable]="isDisableButton"
                 ></twineworkspace-edit-formula-definition>
                 <!-- (onSelect)="disableRightPanel($event)" -->
@@ -208,7 +206,7 @@
         ></edit-variable>
       </div>
 
-      <div *ngIf="showCalculatorPanel" class="container">
+      <div *ngIf="showCalculatorPanel && toggle.formula" class="container">
         <twineworkspace-takeoff-calculator  
           #takeoffCalculator                    
           [isActive]="true"
@@ -217,12 +215,10 @@
           [unitByCodeRepository]="unitByCodeRepository"
           [formula]="formulaForCalculator"
         ></twineworkspace-takeoff-calculator>
-
       </div>      
 
       <div
-        *ngIf="noAssembliesSelected || !toggle.assemblyMember || !toggle.variable"
-        #noAssembliesSelected
+        *ngIf="!((showEditMemberPanel && toggle.assemblyMember) || (showEditVariablePanel && toggle.variable) || (showCalculatorPanel && toggle.formula))"
         class="card h-100 mw-100"
       >
         <div class="row h-100" style="margin: 75px; align-items: center; align-self: center">
