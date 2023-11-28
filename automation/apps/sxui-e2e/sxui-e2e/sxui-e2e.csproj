@@ -169,6 +169,9 @@
     <None Update="TestData\BOMImportFiles\Accubid_Classic_FiveHundred_Items.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\BOMImportFiles\Accubid_Anywhere_Nine_Items.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
