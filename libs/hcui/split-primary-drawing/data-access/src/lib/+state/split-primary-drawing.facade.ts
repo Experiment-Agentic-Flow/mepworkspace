@@ -9,7 +9,7 @@ import { primaryDrawingQuery } from './split-primary-drawing.selector';
 })
 export class SplitPrimaryDrawingFacade {
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
-  getSelectedLineItemIdToBeLinked$ = this.store.select(primaryDrawingQuery.getSelectedLineItemIdToBeLinked);
+  getSelectedLineItemToBeLinked$ = this.store.select(primaryDrawingQuery.getSelectedLineItemToBeLinked);
 
   constructor(private store: Store<PrimaryDrawingPartialState>) {}
 
@@ -25,8 +25,8 @@ export class SplitPrimaryDrawingFacade {
     this.store.dispatch(primaryDrawingActions.setIsPrimaryDrawingDetached());
   }
 
-  showSnackbarForLinkAnnotation(selectedLineItemId: string) {
-    this.store.dispatch(primaryDrawingActions.showSnackbarForLinkAnnotation({ selectedLineItemId }));
+  showSnackbarForLinkAnnotation(selectedLineItemId: string, itemDescription: string) {
+    this.store.dispatch(primaryDrawingActions.showSnackbarToLinkAnnotation({ selectedLineItemId, itemDescription }));
   }
 
   linkLineItemAnnotation(linkItem: {

@@ -23,6 +23,7 @@ import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
+  isPrimaryDrawingDetachable$: Observable<boolean>;
   isPrimaryDrawingDetached$: Observable<boolean>;
   alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
@@ -114,6 +115,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isAutoRenameSnapshotPanelOpen$ = this.autoRenameFacade.isAutoRenameSnapshotPanelOpen$;
     this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
     this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$; 
+    this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;
     this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
   }

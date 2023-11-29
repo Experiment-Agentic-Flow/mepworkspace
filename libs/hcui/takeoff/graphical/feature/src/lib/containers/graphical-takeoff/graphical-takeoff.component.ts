@@ -99,6 +99,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSaveEditedAssembliesEnabled: boolean;
   isCanvasVisible = true;
   isAssemblyItemTakeoff$: Observable<boolean>;
+  isPrimaryDrawingDetachable: boolean;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -385,6 +386,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((isPrimaryDrawingDetached) => {
         this.setCanvasVisibility(!isPrimaryDrawingDetached);
       });
+
+    this.stateService.isPrimaryDrawingDetachable$.pipe(take(1)).subscribe((isPrimaryDrawingDetachable) => {
+      this.isPrimaryDrawingDetachable = isPrimaryDrawingDetachable;
+    });
   }
 
   private setCanvasVisibility(isCanvasVisible: boolean) {
@@ -825,11 +830,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.openAndEnableBottomPanel();
         }
         this.isCanvasToolbarDisabled = isTakeoffInProgress;
-        this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;        
+        this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
+
         if (this.isCanvasVisible) {
           this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
-        } else {          
-          this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow(this.selectedLineItemId);          
+        } else if (this.isPrimaryDrawingDetachable) {
+          this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow(this.selectedLineItemId, this.itemDescription);
         }
       });
   }

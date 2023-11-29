@@ -5,6 +5,9 @@ const getPrimaryDrawingState = createFeatureSelector<PrimaryDrawingState>(SPLIT_
 
 const getIsPrimaryDrawingDetached = createSelector(getPrimaryDrawingState, (state) => state.isPrimaryDrawingDetached);
 
-const getSelectedLineItemIdToBeLinked = createSelector(getPrimaryDrawingState, (state) => state.selectedLineItemIdToBeLinked);
+const getSelectedLineItemToBeLinked = createSelector(
+  getPrimaryDrawingState,
+  (state) => state.selectedLineItemToBeLinked
+);
 
-export const primaryDrawingQuery = { getIsPrimaryDrawingDetached, getSelectedLineItemIdToBeLinked };
+export const primaryDrawingQuery = { getIsPrimaryDrawingDetached, getSelectedLineItemToBeLinked };

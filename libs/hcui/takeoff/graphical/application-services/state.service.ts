@@ -31,6 +31,7 @@ export abstract class StateService {
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isLineItemReplaced$: Observable<boolean>;
+  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
 
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {

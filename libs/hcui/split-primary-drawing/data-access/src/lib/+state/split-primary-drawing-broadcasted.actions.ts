@@ -1,15 +1,15 @@
-import { createAction } from '@ngrx/store';
+import { Action, createAction } from '@ngrx/store';
 
 export const broadcastedCombinePrimaryDrawing = createAction(
   '[Broadcasted Split Primary Drawing] Combine Primary Drawing'
 );
 
-export const broadcastedShowSnackbarForLinkAnnotation = createAction(
-  '[Broadcasted Split Primary Drawing] Show Snackbar For Link Annotation',
-  (payload: { selectedLineItemId: string }) => ({ payload })
+export const broadcastedShowSnackbarToLinkAnnotation = createAction(
+  '[Broadcasted Split Primary Drawing] Show Snackbar To Link Annotation',
+  (payload: { selectedLineItemId: string; itemDescription: string }) => ({ payload })
 );
 
-export const linkLineItemAnnotation = createAction(
+export const broadcastedLinkLineItemAnnotation = createAction(
   '[Broadcasted Split Primary Drawing] Link LineItem Annotation',
   (payload: {
     linkItem: {
