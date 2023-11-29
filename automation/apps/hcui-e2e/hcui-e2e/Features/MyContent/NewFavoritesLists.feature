@@ -1,4 +1,4 @@
-@ignore
+#@ignore
 
 # Ignoring this feature file because the related feature is still in development
 
@@ -91,6 +91,15 @@ Scenario: Graphical TakeOff a Length based Item Library item
   Given the estimator for <regionIndustry> has logged in
   When the estimator takeoff a Length based Item Library item from Favorites in Graphical Takeoff
   Then the Length based Item Library item  is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+  Scenario: Move a List 
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator choose to move the favorite lists
+  Then the first favorite list is added to the second favorite list
 
 Examples:
   | regionIndustry |
