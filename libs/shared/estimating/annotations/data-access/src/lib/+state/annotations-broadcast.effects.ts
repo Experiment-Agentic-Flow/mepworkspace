@@ -18,18 +18,18 @@ export class AnnotationsBroadcastEffects {
     private broadcastService: BroadcastService
   ) {}
 
-  onMessage$ = createEffect(() =>
-    this.broadcastService.onMessage$.pipe(
-      filter(
-        ({ type }) =>
-          type === AnnotationActions.deleteTakeoffSuccess.type || type === AnnotationActions.deleteTakeoffFailure.type
-      ),
-      map((action) => ({
-        ...action,
-        type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
-      }))
-    )
-  );
+  // onMessage$ = createEffect(() =>
+  //   this.broadcastService.onMessage$.pipe(
+  //     filter(
+  //       ({ type }) =>
+  //         type === AnnotationActions.deleteTakeoffSuccess.type || type === AnnotationActions.deleteTakeoffFailure.type
+  //     ),
+  //     map((action) => ({
+  //       ...action,
+  //       type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
+  //     }))
+  //   )
+  // );
 
   deleteTakeoffSuccess$ = createEffect(
     () =>

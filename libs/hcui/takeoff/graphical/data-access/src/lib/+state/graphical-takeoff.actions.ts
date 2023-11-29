@@ -78,5 +78,5 @@ export const initializeStateForCreateLineItemsAnnotation = createAction(
 
 export const showDrawingSnackbarInSplitWindow = createAction(
   '[GraphicalTakeoff] Show Drawing Snackbar In Split Window',
-  props<{ selectedLineItemId: string }>()
+  props<{ selectedLineItemId: string; itemDescription: string }>()
 );

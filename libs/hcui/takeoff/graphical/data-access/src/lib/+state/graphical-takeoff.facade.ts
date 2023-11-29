@@ -63,7 +63,7 @@ export class GraphicalTakeoffFacade {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  showDrawingSnackbarInSplitWindow(selectedLineItemId: string) {
-    this.store.dispatch(GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({ selectedLineItemId }));
+  showDrawingSnackbarInSplitWindow(selectedLineItemId: string, itemDescription: string ) {
+    this.store.dispatch(GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({ selectedLineItemId, itemDescription }));
   }
 }

@@ -15,6 +15,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 export class SplitPrimaryDrawingComponent implements OnInit {
   private shouldSendCombineMessage = true;
   private selectedLineItemId: string;
+  private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
 
   constructor(
@@ -34,13 +35,14 @@ export class SplitPrimaryDrawingComponent implements OnInit {
         }
       });
 
-    this.primaryDrawingFacade.getSelectedLineItemIdToBeLinked$
+    this.primaryDrawingFacade.getSelectedLineItemToBeLinked$
       .pipe(
         takeUntilDestroyed(),
-        filter((selectedLineItemId) => !!selectedLineItemId)
+        filter((selectedLineItem) => !!selectedLineItem)
       )
-      .subscribe((selectedLineItemId) => {
-        this.selectedLineItemId = selectedLineItemId;
+      .subscribe((selectedLineItem) => {
+        this.selectedLineItemId = selectedLineItem.id;
+        this.selectedLineItemDescription = selectedLineItem.description;
         this.drawingSnackbarService.toggleAnnotationLink(true);
       });
 
@@ -70,7 +72,7 @@ export class SplitPrimaryDrawingComponent implements OnInit {
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
-      itemDescription: this.selectedAnnotationGroup.description,
+      itemDescription: this.selectedLineItemDescription,
     });
   }
 }

@@ -1,4 +1,4 @@
-import { createAction } from '@ngrx/store';
+import { Action, createAction } from '@ngrx/store';
 
 export const splitPrimaryDrawing = createAction('[Split Primary Drawing] Split Primary Drawing');
 
@@ -6,9 +6,9 @@ export const combinePrimaryDrawing = createAction('[Split Primary Drawing] Combi
 
 export const setIsPrimaryDrawingDetached = createAction('[Split Primary Drawing] Set Is Primary Drawing Detached');
 
-export const showSnackbarForLinkAnnotation = createAction(
-  '[Split Primary Drawing] Show Snackbar For Link Annotation',
-  (payload: { selectedLineItemId: string }) => ({ payload })
+export const showSnackbarToLinkAnnotation = createAction(
+  '[Split Primary Drawing] Show Snackbar To Link Annotation',
+  (payload: { selectedLineItemId: string, itemDescription: string }) => ({ payload })
 );
 
 export const linkLineItemAnnotation = createAction(
@@ -24,3 +24,4 @@ export const linkLineItemAnnotation = createAction(
     };
   }) => ({ payload })
 );
+

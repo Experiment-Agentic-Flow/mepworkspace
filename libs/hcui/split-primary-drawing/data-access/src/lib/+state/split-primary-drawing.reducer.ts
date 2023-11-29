@@ -1,12 +1,12 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import * as BroadcastedSplitPrimaryDrawingActions from './split-primary-drawing-broadcasted.actions';
+import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcasted.actions';
 
 export const SPLIT_PRIMARY_DRAWING_FEATURE_KEY = 'splitPrimaryDrawing';
 
 export interface PrimaryDrawingState {
   isPrimaryDrawingDetached: boolean;
-  selectedLineItemIdToBeLinked: string;
+  selectedLineItemToBeLinked: { id: string; description: string };
 }
 
 export interface PrimaryDrawingPartialState {
@@ -15,7 +15,7 @@ export interface PrimaryDrawingPartialState {
 
 export const initialState: PrimaryDrawingState = {
   isPrimaryDrawingDetached: false,
-  selectedLineItemIdToBeLinked: null,
+  selectedLineItemToBeLinked: null,
 };
 
 const reducer = createReducer(
@@ -30,15 +30,18 @@ const reducer = createReducer(
   ),
   on(
     SplitPrimaryDrawingActions.combinePrimaryDrawing,
-    BroadcastedSplitPrimaryDrawingActions.broadcastedCombinePrimaryDrawing,
+    SplitPrimaryDrawingBroadcastedActions.broadcastedCombinePrimaryDrawing,
     (state) => ({
       ...state,
       isPrimaryDrawingDetached: false,
     })
   ),
-  on(BroadcastedSplitPrimaryDrawingActions.broadcastedShowSnackbarForLinkAnnotation, (state, action) => ({
+  on(SplitPrimaryDrawingBroadcastedActions.broadcastedShowSnackbarToLinkAnnotation, (state, action) => ({
     ...state,
-    selectedLineItemIdToBeLinked: action.payload.selectedLineItemId,
+    selectedLineItemToBeLinked: {
+      id: action.payload.selectedLineItemId,
+      description: action.payload.itemDescription,
+    },
   }))
 );
 
