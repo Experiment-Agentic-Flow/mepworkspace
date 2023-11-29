@@ -18,7 +18,6 @@ import {
   QuantityValue,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
-  createToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
@@ -90,7 +89,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     valueExpr: 'key',
     displayExpr: 'translation',
   };
-  showColumnOptionsModal = false;
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -387,7 +385,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   setUpToolbarOptions() {
-    let columnOptionsIcon = createToolbarItem()
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.toolbarOptions.items = [
@@ -422,10 +419,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         itemClicked: (_) => this.onAddTakeoffItemClick(),
       },
     ];
-  }
-
-  showColumnOptionsPopup() {
-    this.showColumnOptionsModal = true;
   }
 
   onAddTakeoffItemClick() {
@@ -606,7 +599,4 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
-  onColumnOptionsPanelClose(){
-    this.showColumnOptionsModal = false;
-  }
 }

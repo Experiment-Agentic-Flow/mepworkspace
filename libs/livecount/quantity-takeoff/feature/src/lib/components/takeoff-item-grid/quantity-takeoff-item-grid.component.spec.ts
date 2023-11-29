@@ -1116,24 +1116,5 @@ describe('TakeoffItemGridComponent', () => {
 
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
     });
-
-    it('should show Column Options Popup on item click', () => {
-      createComponent();
-      fixture.detectChanges();
-      expect(component.showColumnOptionsModal).toBeFalsy();
-
-      component.showColumnOptionsPopup();
-      expect(component.showColumnOptionsModal).toBeTruthy();
-    });
-
-    it('should close the column options modal on cancel',()=>{
-      createComponent();
-      fixture.detectChanges();
-      expect(component.showColumnOptionsModal).toBeFalsy();
-      component.showColumnOptionsModal = true;      
-
-      component.onColumnOptionsPanelClose();
-      expect(component.showColumnOptionsModal).toBeFalsy();
-    })
   });
 });
