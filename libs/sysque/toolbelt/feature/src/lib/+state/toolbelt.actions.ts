@@ -1,10 +1,12 @@
 import { createAction, props } from '@ngrx/store';
 import { ToolbeltActionsNames } from './toolbelt-actions-names';
-import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info' //'../../../data-access/src/lib/domain/system-info';
+import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
+import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
 import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { CurateSearchVm } from '../models/curate-search-vm';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -18,6 +20,24 @@ export const InitializeSystemInfo = createAction(ToolbeltActionsNames.Initialize
 export const InitializeSystemInfoSuccess = createAction(
   ToolbeltActionsNames.InitializeSystemInfoSuccess(),
   props<{ systemInfo: SystemInfo[] }>()
+);
+
+export const UpdateSystemInfo = createAction(
+  ToolbeltActionsNames.UpdateSystemInfo(),
+);
+
+export const UpdateSystemInfoSuccess = createAction(
+  ToolbeltActionsNames.UpdateSystemInfoSuccess(),
+  props<{ systemInfo: SystemInfo[] }>()
+);
+
+export const GetFolderPath = createAction(
+  ToolbeltActionsNames.GetFolder()
+);
+
+export const GetFolderPathSuccess = createAction(
+  ToolbeltActionsNames.GetFolderSuccess(),
+  props<{ folderPath: string, statusCode: ConfigurationLocationReturnCodes }>()
 );
 
 export const InitializeHangerSpecifications = createAction(ToolbeltActionsNames.InitializeSystemInfo());
@@ -72,7 +92,7 @@ export const getCategoryListAction = createAction(
 );
 export const searchForCurateSearchAction = createAction(
   ToolbeltActionsNames.searchForCurateSearchAction(),
-  props<{ query: CurateSearchVm , resetIndex:boolean}>()
+  props<{ query: CurateSearchVm, resetIndex: boolean }>()
 );
 
 export const getCategoryListActionSuccess = createAction(
@@ -82,7 +102,7 @@ export const getCategoryListActionSuccess = createAction(
 
 export const searchForCurateSearchActionSuccess = createAction(
   ToolbeltActionsNames.searchForCurateSearchActionSuccess(),
-  props<{ response: ResultInformation[] , lastCurateSearchQuery: CurateSearchVm, resetIndex:boolean}>()
+  props<{ response: ResultInformation[], lastCurateSearchQuery: CurateSearchVm, resetIndex: boolean }>()
 );
 
 export const getCurateSearchOptionsAction = createAction(
@@ -99,5 +119,12 @@ export const hideShowMoreBtnAction = createAction(
   props<{ mode: boolean }>()
 );
 
+export const getFittingsListAction = createAction(
+  ToolbeltActionsNames.getFittingsListAction(),
+  props<{ systemName: string, category: string }>()
+);
 
-
+export const getFittingsListActionSuccess = createAction(
+  ToolbeltActionsNames.getFittingsListActionSuccess(),
+  props<{ fittingsList: Item[] }>()
+);

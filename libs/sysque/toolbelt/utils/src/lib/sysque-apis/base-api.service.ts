@@ -5,7 +5,10 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-Injectable({ providedIn: 'root' });
+
+@Injectable({
+  providedIn: 'root',
+})
 export class BaseApiService {
   accessToken!: string;
   apiKey!: string;
@@ -73,7 +76,7 @@ export class BaseApiService {
    * @param _payload
    * @returns
    */
-  public async post<TBody, TResult>(href: string, body: TBody): Promise<TResult> {
+  public async post<TBody, TResult>(href: string, body: TBody): Promise<TResult | undefined> {
     this.initHeaders();
     const url = href;
     const result = await this.httpClient.post<TResult>(url, body,{ headers: this.headers});

@@ -3,20 +3,23 @@ import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
+  MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
-  defaultDeleteToolbarItem, MEPToolbarItem
+  defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -32,7 +35,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
   drawings: Drawing[];
@@ -46,6 +49,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   userId: string = undefined;
   selectedEstimateId: string;
   selectedEstimateName: string;
+  setProjectMode: 'create' | 'select' = undefined;
 
   private readonly uploadButtonId = 'new-drawing-list-upload-button';
   uploadButtonElement: HTMLElement;
@@ -64,9 +68,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isAddDrawingsModalVisible = false;
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
+  estimateHasProjectId = false;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
+    private estimatesFacade: EstimatesFacade,
     private newDrawingsListGridConfig: DrawingGridConfig,
     private scalesService: ScalesService,
     private toastService: ToastService,
@@ -81,6 +87,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableState) => {
       this.enableTrimbleConnectProjects = enableState;
+    });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
+      this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
     });
   }
 
@@ -356,7 +366,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (parentType === 'dataRow' && dataField === 'status') {
       editorOptions.searchEnabled = false;
-      editorOptions.placeholder = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingStatus.none`);
+      editorOptions.placeholder = this.translocoService.translate(
+        `${featureScopeName}.newDrawingList.drawingStatus.none`
+      );
     } else if (parentType === 'dataRow' && dataField === 'scaleId') {
       const scalesData = this.getScalesData(row.data);
       editorOptions.searchEnabled = false;
@@ -477,7 +489,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (drawingContainsAnnotations) {
       const confirmDelete: Promise<boolean> = this.dialogFns
         .custom({
-          messageHtml: this.translocoService.translate(`${featureScopeName}.newDrawingList.deleteDrawing.cannotDeleteDrawing`),
+          messageHtml: this.translocoService.translate(
+            `${featureScopeName}.newDrawingList.deleteDrawing.cannotDeleteDrawing`
+          ),
           buttons: [
             {
               text: this.translocoService.translate(`${featureScopeName}.newDrawingList.deleteDrawing.ok`),
@@ -603,5 +617,19 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
+  }
+
+  createNewProject() {
+    this.toggleAddDrawingModal();
+    this.setProjectMode = 'create';
+  }
+
+  selectExistingProject() {
+    this.toggleAddDrawingModal();
+    this.setProjectMode = 'select';
+  }
+
+  onCloseSetProject() {
+    this.setProjectMode = undefined;
   }
 }

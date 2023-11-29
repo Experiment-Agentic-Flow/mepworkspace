@@ -1,3 +1,5 @@
+@import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
 .file-input{
     display: none;
 }
@@ -19,6 +21,16 @@
     height: 100%;
   }
 
+  ::ng-deep #sysque-popup {
+    .component-title {
+     font-size: 20px;
+     line-height: 28px;
+     padding: 0px;
+     margin-top: 20px;
+     margin-left: 30px;
+   }
+   }
+
   .content-container {
     position: relative;
     display: flex;
@@ -38,6 +50,17 @@
       font-weight: 400;
       line-height: 20px;
       margin-top: 20px;
+    }
+
+    .folder-label{
+      color: var(--light-fill-color-text-secondary, rgba(0, 0, 0, 0.61));
+      font-feature-settings: 'rclt' off;
+      font-family:"Segoe UI Variable", system-ui, sans-serif;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 20px;
+      margin-top: 10px;
     }
     
     .icon-button:focus {

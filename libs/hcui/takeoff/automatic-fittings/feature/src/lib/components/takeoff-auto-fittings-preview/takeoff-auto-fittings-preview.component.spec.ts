@@ -26,7 +26,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
   });
 
   const automaticFittingsFacadeStub = {
-    fittingsSolutions$: of(),
+    fittingsSolutions$: of({}),
   } as AutomaticFittingsFacade;
 
   const coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {

@@ -7,13 +7,15 @@ import * as DistributorManagementActions from './distributor-management.actions'
 import { DistributorManagementService } from '../services/distributor-management.service';
 import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
+import { RelationshipManagerService } from '../services/relationship-manager.service';
 
 @Injectable()
 export class DistributorManagementEffects {
   constructor(
     private actions$: Actions,
     private distributorManagementService: DistributorManagementService,
-    private contractorIntegrationService: ContractorIntegrationService
+    private contractorIntegrationService: ContractorIntegrationService,
+    private relationshipManagerService: RelationshipManagerService
     ) {}
 
   loadMyDistributors$ = createEffect(() =>
@@ -45,6 +47,26 @@ export class DistributorManagementEffects {
           }),
           catchError((error) => {
             return of(DistributorManagementActions.loadErpVendorsFailure({ errorMessage: error }));
+          })
+        )
+      })
+    )
+  );
+
+  updateRelationship$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.updateRelationship),
+      switchMap((action) => {
+        return this.relationshipManagerService.updateRelationship(action.relationshipId, action.operations).pipe(
+          map((response) => {
+            if(response.status === 204) {
+              return DistributorManagementActions.updateRelationshipSuccess();
+            }
+
+            return DistributorManagementActions.updateRelationshipFailure({ errorMessage: response.body });
+          }),
+          catchError((error) => {
+            return of(DistributorManagementActions.updateRelationshipFailure({ errorMessage: error }));
           })
         )
       })

@@ -1,162 +1,166 @@
-<div class="contractors-container">
+<div class='contractors-container'>
   <div
-    id="manageContractorsHeaderPanel"
-    class="fx-layout-row"
+    id='manageContractorsHeaderPanel'
+    class='fx-layout-row'
     *transloco="let t; read: 'manageContractors.contractorsListGrid'"
   >
-    <div class="fx-flex-80 fx-layout-align-start">
-      <div class="header">{{ t('manageContractors') }}</div>
+    <div class='fx-flex-80 fx-layout-align-start'>
+      <div class='header'>{{ t('manageContractors') }}</div>
     </div>
-    <div class="fx-flex-20 fx-layout-align-end">
+    <div class='fx-flex-20 fx-layout-align-end'>
       <dx-button
-        id="downloadBtn"
-        class="download-btn"
-        stylingMode="outlined"
-        type="default"
+        id='downloadBtn'
+        class='download-btn'
+        stylingMode='outlined'
+        type='default'
         text="{{ t('download') }}"
-        icon="/assets/images/download.svg"
-        height="32px"
+        icon='/assets/images/download.svg'
+        height='32px'
       >
       </dx-button>
     </div>
   </div>
   <div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
     <dx-drawer
-      id="relationshipSideDrawer"
-      openedStateMode="overlap"
-      position="right"
-      revealMode="slide"
-      template="template"
-      [(opened)]="isDrawerOpen"
-      [closeOnOutsideClick]="true"
-      [shading]="false"
+      id='relationshipSideDrawer'
+      openedStateMode='overlap'
+      position='right'
+      revealMode='slide'
+      template='template'
+      [(opened)]='isDrawerOpen'
+      [closeOnOutsideClick]='true'
+      [shading]='false'
     >
-      <div *dxTemplate="let data of 'template'" class="side-drawer-template">
-        <div *ngIf="isDrawerOpen">
-          <div class="side-drawer-header fx-layout-row">
-            <div class="fx-flex-85 margin-right-13 fx-layout-align-start">
-              <span id="relationshipDetailsHeader" class="header">
+      <div *dxTemplate="let data of 'template'" class='side-drawer-template'>
+        <div *ngIf='isDrawerOpen'>
+          <div class='side-drawer-header fx-layout-row'>
+            <div class='fx-flex-85 margin-right-13 fx-layout-align-start'>
+              <span id='relationshipDetailsHeader' class='header'>
                 <h4>{{ t('relationshipDetails') }}</h4>
               </span>
             </div>
-            <div class="fx-flex-15 fx-layout-align-end">
-              <a id="relationshipDetailsCloseIcon" class="close-icon" (click)="isDrawerOpen = false"
-                ><img src="/assets/images/close.svg"
+            <div class='fx-flex-15 fx-layout-align-end'>
+              <a id='relationshipDetailsCloseIcon' class='close-icon' (click)='isDrawerOpen = false'
+              ><img src='/assets/images/close.svg'
               /></a>
             </div>
           </div>
           <mep-sxui-contractors-relationship-details
-            [rowData]="clickedRowData"
+            [rowData]='clickedRowData'
           ></mep-sxui-contractors-relationship-details>
         </div>
       </div>
-      <div id="contractorsListContainer" class="mep-grid mep-grid-list" *transloco="'manageContractors'">
-        <div id="contractorsListGrid" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
+      <div id='contractorsListContainer' class='mep-grid mep-grid-list' *transloco="'manageContractors'">
+        <div id='contractorsListGrid' [mepSpinner]='isBusy' mepSpinnerSize='large' mepSpinnerPosition='centre'>
           <dx-data-grid
-            id="contractorsDataGrid"
-            [dataSource] = "contractors"
-            [hoverStateEnabled]="true"
-            [remoteOperations]="false"
-            [allowColumnReordering]="false"
-            [allowColumnResizing]="true"
-            [rowAlternationEnabled]="false"
-            [showBorders]="true"
-            [showColumnLines]="true"
-            [enabled]="false"
-            (onCellClick)="onCellClick($event)"
+            id='contractorsDataGrid'
+            [dataSource]='contractors'
+            [repaintChangesOnly]='true'
+            [hoverStateEnabled]='true'
+            [remoteOperations]='false'
+            [allowColumnReordering]='false'
+            [allowColumnResizing]='true'
+            [rowAlternationEnabled]='false'
+            [showBorders]='true'
+            [showColumnLines]='true'
+            [enabled]='false'
+            (onCellClick)='onCellClick($event)'
           >
-            <dxo-sorting mode="multiple"></dxo-sorting>
-            <dxo-scrolling mode="Standard"></dxo-scrolling>
-            <dxo-paging [enabled]="false"> </dxo-paging>
-            <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
-            <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
+            <dxo-sorting mode='multiple'></dxo-sorting>
+            <dxo-scrolling mode='Standard'></dxo-scrolling>
+            <dxo-paging [enabled]='false'></dxo-paging>
+            <dxo-header-filter [visible]='true' [texts]="{ ok: t('apply') }"></dxo-header-filter>
+            <dxo-column-chooser [enabled]='true' mode='select' height='400'></dxo-column-chooser>
             <dxo-toolbar>
               <dxi-item
-                cssClass="custom-column-chooser-btn"
-                location="before"
-                name="columnChooserButton"
+                cssClass='custom-column-chooser-btn'
+                location='before'
+                name='columnChooserButton'
                 [options]="{
                   icon: 'assets/shared/images/column-picker.svg',
                   hint: t('showHideColumns')
                 }"
               ></dxi-item>
-              <dxi-item location="before" id="ContractorRelationShipsCount" cssClass="list-count" name="listCount">
+              <dxi-item location='before' id='ContractorRelationshipsCount' cssClass='list-count' name='listCount'>
                 {{ contractors.length }} {{ t(getTranslation(contractors.length)) }}
               </dxi-item>
             </dxo-toolbar>
-            <dxi-column name="groupHeaderSupplier" caption="{{ t('supplier') }}" headerCellTemplate="customGroupHeaderCellTemplate">
+            <dxi-column name='groupHeaderSupplier' caption="{{ t('supplier') }}"
+                        headerCellTemplate='customGroupHeaderCellTemplate'>
               <dxi-column
-                dataField="branch"
+                dataField='branch'
                 caption="{{ t('branch') }}"
-                sortOrder="asc"
-                filterType="exclude"
-                cellTemplate="customCellTemplate"
-                headerCellTemplate="headerCustomCellTemplate"
+                sortOrder='asc'
+                filterType='exclude'
+                cellTemplate='customCellTemplate'
+                headerCellTemplate='headerCustomCellTemplate'
               ></dxi-column>
               <dxi-column
-                dataField="address"
+                dataField='address'
                 caption="{{ t('address') }}"
-                filterType="exclude"
-                [allowHeaderFiltering]="false"
-                cellTemplate="customCellTemplate"
-                headerCellTemplate="headerCustomCellTemplate"
+                filterType='exclude'
+                [allowHeaderFiltering]='false'
+                cellTemplate='customCellTemplate'
+                headerCellTemplate='headerCustomCellTemplate'
               ></dxi-column>
             </dxi-column>
-            <dxi-column name="groupHeaderContractor" caption="{{ t('contractor') }}" headerCellTemplate="customGroupHeaderCellTemplate">
+            <dxi-column name='groupHeaderContractor' caption="{{ t('contractor') }}"
+                        headerCellTemplate='customGroupHeaderCellTemplate'>
               <dxi-column
-                dataField="contractorName"
+                dataField='contractorName'
                 caption="{{ t('contractorName') }}"
-                filterType="exclude"
-                cellTemplate="customCellTemplate"
-                headerCellTemplate="headerCustomCellTemplate"
+                filterType='exclude'
+                cellTemplate='customCellTemplate'
+                headerCellTemplate='headerCustomCellTemplate'
               ></dxi-column>
               <dxi-column
-                dataField="user"
+                dataField='user'
                 caption="{{ t('user') }}"
-                filterType="exclude"
-                [allowHeaderFiltering]="false"
-                cellTemplate="customCellTemplate"
-                headerCellTemplate="headerCustomCellTemplate"
+                filterType='exclude'
+                [allowHeaderFiltering]='false'
+                cellTemplate='customCellTemplate'
+                headerCellTemplate='headerCustomCellTemplate'
               ></dxi-column>
               <dxi-column
-                dataField="companyAddress"
+                dataField='companyAddress'
                 caption="{{ t('companyAddress') }}"
-                filterType="exclude"
-                [allowHeaderFiltering]="false"
-                cellTemplate="customCellTemplate"
-                headerCellTemplate="headerCustomCellTemplate"
+                filterType='exclude'
+                [allowHeaderFiltering]='false'
+                cellTemplate='customCellTemplate'
+                headerCellTemplate='headerCustomCellTemplate'
               ></dxi-column>
             </dxi-column>
-            <dxi-column name="groupHeaderRelationship" caption="{{ t('relationship') }}" headerCellTemplate="customGroupHeaderCellTemplate">
+            <dxi-column name='groupHeaderRelationship' caption="{{ t('relationship') }}"
+                        headerCellTemplate='customGroupHeaderCellTemplate'>
               <dxi-column
-                dataField="status"
+                dataField='status'
                 caption="{{ t('status') }}"
-                filterType="exclude"
-                cellTemplate="statusTemplate"
-                headerCellTemplate="headerCustomCellTemplate"
+                filterType='exclude'
+                cellTemplate='statusTemplate'
+                headerCellTemplate='headerCustomCellTemplate'
               ></dxi-column>
               <dxi-column
-                dataField="statusDate"
+                dataField='statusDate'
                 caption="{{ t('statusDate') }}"
-                filterType="exclude"
-                [allowHeaderFiltering]="false"
-                [sortingMethod]="onSortingMethod"
-                cellTemplate="statusDateTemplate"
-                headerCellTemplate="headerCustomCellTemplate"
+                filterType='exclude'
+                [allowHeaderFiltering]='false'
+                [sortingMethod]='onSortingMethod'
+                cellTemplate='statusDateTemplate'
+                headerCellTemplate='headerCustomCellTemplate'
               ></dxi-column>
               <dxi-column
-                dataField="priceColumn"
+                dataField='priceColumn'
                 caption="{{ t('priceColumn') }}"
-                filterType="exclude"
-                cellTemplate="customCellTemplate"
-                headerCellTemplate="headerCustomCellTemplate"
+                filterType='exclude'
+                cellTemplate='customCellTemplate'
+                headerCellTemplate='headerCustomCellTemplate'
               ></dxi-column>
               <dxi-column
-                dataField="actions"
+                dataField='actions'
                 caption="{{ t('actions') }}"
-                [allowHeaderFiltering]="false"
-                cellTemplate="actionsTemplate"
-                headerCellTemplate="headerCustomCellTemplate"
+                [allowHeaderFiltering]='false'
+                cellTemplate='actionsTemplate'
+                headerCellTemplate='headerCustomCellTemplate'
               >
               </dxi-column>
             </dxi-column>
@@ -173,37 +177,39 @@
   </div>
 
   <dx-popup
-    id="assignPointOfContactPopUp"
-    [width]="575"
-    [height]="400"
+    id='assignPointOfContactPopUp'
+    [width]='575'
+    [height]='400'
     [wrapperAttr]="{ class: 'assign-contact-wrapper' }"
-    [dragEnabled]="false"
-    [hideOnOutsideClick]="true"
-    [showCloseButton]="false"
-    title="Assign Points of Contact"
-    [visible]="isAssignPopupVisible$ | async"
-    contentTemplate="popup-content"
-    (onHiding)="onAssignPopUpClose()"
+    [dragEnabled]='false'
+    [hideOnOutsideClick]='true'
+    [showCloseButton]='false'
+    title='Assign Points of Contact'
+    [visible]='isAssignPopupVisible$ | async'
+    contentTemplate='popup-content'
+    (onHiding)='onAssignPopUpClose()'
   >
-    <dxi-toolbar-item toolbar="top" location="after">
-      <button id="pointOfContactCloseBtn" type="button" class="btn close-icon-holder point-of-contact-close-btn" (click)="onAssignPopUpClose()">
-          <i class="ticons ticons-content_close"></i>
+    <dxi-toolbar-item toolbar='top' location='after'>
+      <button id='pointOfContactCloseBtn' type='button' class='btn close-icon-holder point-of-contact-close-btn'
+              (click)='onAssignPopUpClose()'>
+        <i class='ticons ticons-content_close'></i>
       </button>
     </dxi-toolbar-item>
     <div *dxTemplate="let data of 'popup-content'">
-      <dx-scroll-view [height]="250" [width]="auto" direction="vertical">
-        <mep-sxui-assign-point-of-contact *ngIf="isAssignPopupVisible$ | async"></mep-sxui-assign-point-of-contact>
+      <dx-scroll-view [height]='250' [width]='auto' direction='vertical'>
+        <mep-sxui-assign-point-of-contact *ngIf='isAssignPopupVisible$ | async'></mep-sxui-assign-point-of-contact>
       </dx-scroll-view>
     </div>
-    <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="pointOfContactCancelBtn" class="theme-button-outline" (click)="onAssignPopUpClose()">Cancel</button>
+    <dxi-toolbar-item toolbar='bottom' location='after'>
+      <button id='pointOfContactCancelBtn' class='theme-button-outline' (click)='onAssignPopUpClose()'>Cancel</button>
     </dxi-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="pointOfContactSubmitBtn" class="theme-button-primary">Submit</button>
+    <dxi-toolbar-item toolbar='bottom' location='after'>
+      <button id='pointOfContactSubmitBtn' class='theme-button-primary'>Submit</button>
     </dxi-toolbar-item>
   </dx-popup>
 
-  <mep-sxui-upload-price-file *ngIf="isUploadPopupVisible$ | async"></mep-sxui-upload-price-file>
-  <mep-sxui-edit-relationship *ngIf="isEditPopupVisible$ | async"></mep-sxui-edit-relationship>
+  <mep-sxui-upload-price-file *ngIf='isUploadPopupVisible$ | async'></mep-sxui-upload-price-file>
+  <mep-sxui-edit-relationship *ngIf='isEditPopupVisible$ | async'
+                              (editRelationshipFormStatus)='onUpdate($event)'></mep-sxui-edit-relationship>
 </div>

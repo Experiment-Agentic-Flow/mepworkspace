@@ -17,18 +17,8 @@ export class StyleConstants {
     padding: 2,
   };
 
-  private static readonly apprentice_Style = {
-    border: '#a94442',
-    borderDashArray: [4, 2],
-    corner: '#a94442',
-    cornerSize: 6,
-    borderScaleFactor: 2,
-    padding: 2,
-  };
-
   static get SELECT_STYLE() {
     return {
-      apprentice: { ...this.apprentice_Style },
       unlinked: { ...this.unlinked_Style },
       linked: { ...this.linked_Style },
     };

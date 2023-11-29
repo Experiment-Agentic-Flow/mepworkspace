@@ -3,8 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, RouterModule } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { OAuthModule } from 'angular-oauth2-oidc';
-import { MockProfilesService } from 'libs/shared/data-sharing/util/src/lib/mocks/mock-profiles-service';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { ErrorService } from '../../../../../src/app/services/error.service';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
@@ -14,6 +12,7 @@ import { MockIdentityService } from '../../../../../src/testing/mocks/mock-ident
 import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
 
 import { LoginComponent } from './login.component';
+import { ProfilesService, MockProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;

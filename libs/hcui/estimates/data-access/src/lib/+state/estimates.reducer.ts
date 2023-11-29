@@ -41,8 +41,8 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.deleteAllEstimatesForProjectSuccess, (state, action) => ({
     ...state,
-    estimateList: [
-      ...state.estimateList.filter((estimate) => (estimate as HcuiEstimate).projectId !== action.projectId),
+    loadedEstimates: [
+      ...state.loadedEstimates.filter((estimate) => (estimate as HcuiEstimate).projectId !== action.projectId),
     ],
     estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
   })),
@@ -79,16 +79,16 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.duplicateEstimateSuccess, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: { success: true, estimate: action.estimate },
-    estimateList: [...state.estimateList, action.estimate],
-    selectedId: action.estimate.id,
+    duplicateEstimateInformation: action.duplicateEstimateInformation,
+    loadedEstimates: [...state.loadedEstimates, action.duplicateEstimateInformation.estimate],
+    selectedId: action.duplicateEstimateInformation.estimate.id,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
   })),
   on(HcuiEstimateActions.duplicateEstimateFailed, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: { success: false, errorMessage: action.errorMessage },
+    duplicateEstimateInformation: action.duplicateEstimateInformation,
     isSpinnerVisible: false
   }))
 );

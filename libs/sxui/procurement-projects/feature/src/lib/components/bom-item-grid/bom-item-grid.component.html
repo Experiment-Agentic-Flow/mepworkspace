@@ -21,10 +21,23 @@
   </mep-edit-bom-line-dialog>
 
   <mep-assign-project-popup
-    (closePopup)="closeAssignProjectPopup()"
+    (closePopup)="setAssignProjectPopupVisible(false)"
+    (createProject)="setManageProjectPopupVisible(true)"
     [popupVisible]="assignProjectPopupVisible"
     [bomId]="selectedBom.id"
   ></mep-assign-project-popup>
+  <mep-manage-project
+    manageProjectComponent
+    (close)="setManageProjectPopupVisible(false)"
+    (showPreviousPopup)="openPreviousPopup()"
+    [isPopUpVisible]="manageProjectPopupVisible"
+    *ngIf="manageProjectPopupVisible"
+    [isNewProject]="true"
+  >
+    <mep-manage-procurement-project
+      manageProjectSecondColumnAdditionalFields>
+    </mep-manage-procurement-project>
+  </mep-manage-project>
 </div>
 <ng-template #showItemsSelected>
     <span

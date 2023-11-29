@@ -53,7 +53,7 @@ export class ProjectSettingsComponent {
   isDateDropSelected: boolean;
 
   projectId: string;
-  private ngUnSubscribe = new Subject();
+  private ngUnSubscribe = new Subject<void>();
   // Required for duplicate check
   projects: ProjectDto[] = [];
   oldValue: ProjectDto; // TODO: Phase it out
