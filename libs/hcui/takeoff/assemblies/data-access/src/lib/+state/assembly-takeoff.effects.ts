@@ -217,4 +217,19 @@ export class AssemblyTakeoffEffects {
       })
     )
   );
+
+  generateNewItemId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        AssemblyItemAction.assemblyItemHowManyChanged,
+        AssemblyItemAction.assemblyItemHowOftenChanged,
+        AssemblyItemAction.assemblyItemMeasureTypeChanged,
+        AssemblyItemAction.assemblyItemDeleted,
+        AssemblyItemAction.assemblyCustomItemAdded,
+        AssemblyItemAction.assemblyFavoriteItemAdded,
+        AssemblyItemAction.assemblyLibraryItemAdded,
+      ),
+      map((action) => CoreTakeoffAction.generateNewItemId())
+    )
+  );
 }
