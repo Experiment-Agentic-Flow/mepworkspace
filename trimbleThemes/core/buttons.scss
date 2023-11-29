@@ -65,6 +65,22 @@ $tb_button_outline_disabled_color: rgba($col_trimble_brand_neutral_gray, 0.3);
 $tb_button_outline_disabled_background_color: transparent;
 $tb_button_outline_disabled_border_color: rgba($col_trimble_brand_neutral_gray, 0.3);
 
+$color_structural: $col_blue;
+$background_color_structural: transparent;
+$border_color_structural: $col_blue;
+$hover_color_structural: $col_light_blue_structural_1;
+$hover_background_color_structural: rgba($col_light_blue_structural_2, 0.15);
+$hover_border_color_structural: $col_light_blue_structural_1;
+$focused_color_structural: $col_light_blue_structural_1;
+$focused_background_color_structural: $col_trimble_brand_blue_dark;
+$focused_border_color_structural: $col_trimble_brand_blue_dark;
+$disabled_color_structural: $col_blue;
+$disabled_background_color_structural: transparent;
+$disabled_border_color_structural: $col_blue;
+$active_color_structural: $col_light_blue_structural_3;
+$active_background_color_structural: $col_trimble_brand_blue_dark;
+$active_border_color_structural: $col_blue;
+
 $tb_button_ghost_color: $col_blue;
 $tb_button_ghost_background_color: transparent;
 $tb_button_ghost_hover_color: $col_blue_light;
@@ -233,6 +249,26 @@ $tb_button_delete_active_background_color: $col_red_pale;
     $tb_button_outline_disabled_color,
     $tb_button_outline_disabled_background_color,
     $tb_button_outline_disabled_border_color );
+}
+
+.theme-button-primary-outline {
+  @extend .theme-button;
+  @include theme-btn($color_structural,
+    $background_color_structural,
+    $border_color_structural,
+    $hover_color_structural,
+    $hover_background_color_structural,
+    $hover_border_color_structural,
+    $focused_color_structural,
+    $focused_background_color_structural,
+    $focused_border_color_structural,
+    $disabled_color_structural,
+    $disabled_background_color_structural,
+    $disabled_border_color_structural,
+    $active_color_structural,
+    $active_background_color_structural,
+    $active_border_color_structural,
+  );
 }
 
 //Ghost button theme
