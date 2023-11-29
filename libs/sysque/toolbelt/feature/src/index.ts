@@ -33,5 +33,3 @@ export * from './lib/+state/apply-id-actions';
 export * from './lib/+state/apply-id-effects';
 export * from './lib/+state/apply-id-reducer';
 export * from './lib/+state/apply-id-selector';
-
-
