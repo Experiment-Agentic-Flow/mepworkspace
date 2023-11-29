@@ -31,5 +31,16 @@
     "ExpectedRequiredQuantity": "678",
     "ExpectedOrderedQuantity": "0",
     "ExpectedOutstandingQuantity": "678"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "4 items selected",
+    "ExpectedManufacturer": "Cooper Bussmann",
+    "ExpectedCatalogNumber": "50GD33",
+    "ExpectedDescription": "Self-Tapping Screw Wafer Head Phillips up to 12 Gauge",
+    "ExpectedRequiredQuantity": "65",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "65"
   }
 ]
