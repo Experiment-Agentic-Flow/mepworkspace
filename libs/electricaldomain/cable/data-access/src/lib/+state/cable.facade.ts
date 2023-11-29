@@ -35,10 +35,19 @@ export class CableFacade {
   fetchedEarthFaultDisconnectionTimeOptions$ = this.store.pipe(select(CableSelectors.fetchedEarthFaultDisconnectionTimeOptions));
   fetchedParallelCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.fetchedParallelCablesSettingsOptions));
 
+  cableTypeId$ = this.store.pipe(select(CableSelectors.cableTypeId));
+
   groupedCablesSettings$ = this.store.pipe(select(CableSelectors.groupedCablesSettings));
   groupedCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.groupedCablesSettingsOptions));
 
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
   applying$= this.store.pipe(select(CableSelectors.isApplying));
+
+
+  //Dispatch Actions
+  typeIdChanged(typeId: number): void {
+    console.log("Facade dispatching setCableTypeId with value:", typeId);
+    this.store.dispatch(CableActions.setCableTypeId({ cableTypeId: typeId }))
+  }
 
 }
