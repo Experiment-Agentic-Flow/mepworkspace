@@ -22,7 +22,7 @@ import { DxTemplateModule } from 'devextreme-angular';
 import {AuthGuard} from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 
 
 @NgModule({
@@ -59,7 +59,8 @@ import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchS
     HttpClient,
     DotNetRequestMessageService,
     BuildingDataApiService,
-    CurateSearchService
+    CurateSearchService,
+    LocalStorageService
   ],
   bootstrap: [AppComponent],
 })

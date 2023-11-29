@@ -18,6 +18,9 @@ export class GlobalConstants {
     public static APPLY_EQUIPMENT_ID_DIALOG: string = "Apply Equipment/Device ID";    
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
 
+    //local storage keys
+    public static SYSTEM_STATE: string = "systemState";
+
 }
 
     // map between routing and the dialog name
