@@ -23,6 +23,7 @@ namespace sxui_e2e.Steps
     private BOMCreation _bOMFieldsAccubidClassic500;
     private BOMCreation _bOMFieldsAutobid;
     private BOMCreation _bOMFieldsContractMaster;
+    private BOMCreation _bOMFieldsSysqueFabrication;
     private BOMHelper _bOMHelper;
     private static List<BOMResults> _bOMResults;
     private BOMResults _bOMResults500Items;
@@ -30,6 +31,7 @@ namespace sxui_e2e.Steps
     private BOMResults _bOMResultsAccubidAnywhere;
     private BOMResults _bOMResultsAutoBid;
     private BOMResults _bOMResultsContractMaster;
+    private BOMResults _bOMResultsSysqueFabrication;
     private PricingHelper _pricingHelper;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
@@ -52,12 +54,14 @@ namespace sxui_e2e.Steps
       _bOMFieldsAccubidClassic500 = _bOMCreationDataAll[1];
       _bOMFieldsAutobid = _bOMCreationDataAll[2];
       _bOMFieldsContractMaster = _bOMCreationDataAll[4];
+      _bOMFieldsSysqueFabrication = _bOMCreationDataAll[5];
       _bOMDetailPage = bOmDetailPage;
       _bOMResults500Items = _bOMResults[1];
       _bOMResultsAccubidClassic = _bOMResults[0];
       _bOMResultsAccubidAnywhere = _bOMResults[2];
       _bOMResultsAutoBid = _bOMResults[0];
       _bOMResultsContractMaster = _bOMResults[3];
+      _bOMResultsSysqueFabrication = _bOMResults[4];
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
@@ -91,6 +95,12 @@ namespace sxui_e2e.Steps
     public void ThenTheFiveHundredBomIsCreated()
     {
       AssertBom(_bOMResults500Items);
+    }
+
+    [Then(@"the Sysque/Fabrication BOM is created")]
+    public void ThenTheSysqueFabricationBomIsCreated()
+    {
+      AssertBom(_bOMResultsSysqueFabrication);
     }
 
     [When(@"BOM pricing is initiated")]
@@ -129,6 +139,12 @@ namespace sxui_e2e.Steps
     public void WhenTheUserCreatesAnContractMasterBom()
     {
       SetupBOM(_bOMFieldsContractMaster);
+    }
+
+    [When(@"the user creates an Sysque/Fabrication BOM")]
+    public void WhenTheUserCreatesAnSysqueFabricationBom()
+    {
+      SetupBOM(_bOMFieldsSysqueFabrication);
     }
     private void AssertBom(BOMResults bomResults)
     {
