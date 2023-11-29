@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  CANVAS_CALLBACK_NAME,
   CanvasTool,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
-  ObjectConnection,
+  ObjectConnection
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -62,11 +61,12 @@ describe('AnnotationDeleteProcessor', () => {
       },
     };
 
-    spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
-    spyOn(CallbackInvoker, 'invokeDeletePrevented');
-    spyOn(CallbackInvoker, 'invokeToggleLegendCallBack');
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeData');
+    spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
+    spyOn(CallbackInvoker, 'invokeDeleteLinkedViewsCallBack');
+    spyOn(CallbackInvoker, 'invokeDeletePrevented');
+    spyOn(CallbackInvoker, 'invokeToggleLegendCallBack');
 
     spyOn(Connection, 'disconnect').and.callThrough();
 
@@ -744,7 +744,9 @@ describe('AnnotationDeleteProcessor', () => {
           //         D
 
           // ARRANGE
-          const horizontalRun = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { idPrefix: 'horizontal-' });
+          const horizontalRun = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, {
+            idPrefix: 'horizontal-',
+          });
           const pointA = horizontalRun[0] as FabricLengthTakeoffCircleAnnotation;
           const lineAX = horizontalRun[1] as FabricLengthTakeoffLineAnnotation;
           const pointX = horizontalRun[2] as FabricLengthTakeoffCircleAnnotation;
@@ -889,7 +891,7 @@ describe('AnnotationDeleteProcessor', () => {
   });
 
   describe('deleteLinkedView', () => {
-    it('should call savesaveAnnotationGroups with the link and its partner to delete', () => {
+    it('should invoke delete linked views callback with the link and its partner to delete', () => {
       const linkedViewObject = {
         groupId: '123',
         drawingId: 'DRAW_123',
@@ -900,19 +902,9 @@ describe('AnnotationDeleteProcessor', () => {
         },
       };
 
-      const saveObjects = [
-        { annotationGroup: { id: '123', annotations: [] }, crudOperation: 'delete' },
-        { annotationGroup: { id: 'GRP_567', annotations: [] }, crudOperation: 'delete' },
-      ];
-
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invokeData).toHaveBeenCalledWith(
-        CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-        'saveGroups',
-        { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } }
-      );
-
+      expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
       expect(ObjectUtils.destroy).toHaveBeenCalledWith([linkedViewObject]);
     });
 
@@ -935,27 +927,16 @@ describe('AnnotationDeleteProcessor', () => {
           linkedViewPartnerGroupId: '123',
         },
       };
-
-      const saveObjects = [
-        { annotationGroup: { id: '123', annotations: [] }, crudOperation: 'delete' },
-        { annotationGroup: { id: 'GRP_567', annotations: [] }, crudOperation: 'delete' },
-      ];
-
       spyResults.Selector.getObjectGroup = [linkViewPartner];
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invokeData).toHaveBeenCalledWith(
-        CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-        'saveGroups',
-        { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } }
-      );
-
+      expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
       expect(destroySpy.calls.allArgs()[0]).toEqual([[linkViewPartner]]);
       expect(destroySpy.calls.allArgs()[1]).toEqual([[linkedViewObject]]);
     });
 
-    it('should only destroy the selected link annotation if links are on diffferent drawings', () => {
+    it('should only destroy the selected link annotation if links are on different drawings', () => {
       const linkedViewObject = {
         groupId: '123',
         drawingId: 'DRAW_123',
@@ -965,7 +946,6 @@ describe('AnnotationDeleteProcessor', () => {
           linkedViewPartnerGroupId: 'GRP_567',
         },
       };
-
       const linkViewPartner = {
         groupId: 'GRP_567',
         groupType: AnnotationGroupType.linkedView,
@@ -975,22 +955,11 @@ describe('AnnotationDeleteProcessor', () => {
           linkedViewPartnerGroupId: '123',
         },
       };
-
-      const saveObjects = [
-        { annotationGroup: { id: '123', annotations: [] }, crudOperation: 'delete' },
-        { annotationGroup: { id: 'GRP_567', annotations: [] }, crudOperation: 'delete' },
-      ];
-
       spyResults.Selector.getObjectGroup = [linkViewPartner];
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invokeData).toHaveBeenCalledWith(
-        CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-        'saveGroups',
-        { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } }
-      );
-
+      expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
       expect(destroySpy).toHaveBeenCalledTimes(1);
       expect(destroySpy).toHaveBeenCalledWith([linkedViewObject]);
     });
