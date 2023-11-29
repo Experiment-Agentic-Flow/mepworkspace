@@ -53,7 +53,7 @@ Basic CRUD for BOMs
     | ProjectOwner |
 
   @BOM
-  Scenario: Create Sysque/Fabrication BOM
+  Scenario: Create Sysque Fabrication BOM
     Given the <user> has logged in
     When the user creates an Sysque/Fabrication BOM
     Then the Sysque/Fabrication BOM is created
