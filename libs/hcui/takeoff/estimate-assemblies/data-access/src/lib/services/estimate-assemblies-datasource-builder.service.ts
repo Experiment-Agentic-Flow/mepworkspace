@@ -1,12 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
-import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+
 import DataSource from 'devextreme/data/data_source';
-import { take, tap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { EstimateAssembliesConfig } from '../config/estimate-assemblies.config';
+import { EstimateLineItem, Metadata } from '@hcworkspace/takeoff/estimate/model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -17,8 +15,6 @@ export class EstimateAssembliesDataSourceBuilderService {
 
   constructor(
     @Inject(EstimateAssembliesConfig) private estimateAssembliesConfig: EstimateAssembliesConfig,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService,
     private stateService: StateService
   ) {
     this.stateService.selectedEstimateId$.subscribe((selectedEstimateId) => {
@@ -27,7 +23,21 @@ export class EstimateAssembliesDataSourceBuilderService {
   }
 
   getDataSourceConfiguration(dataSource: any) {
-    this.dataSource = new DataSource([]);
+    let mockItem1: Partial<EstimateLineItem> = { 
+      id: "12345", 
+      isAssembly: true, 
+      itemDescription: "First mock estimate assembly", 
+      metadata: { createdDate: new Date(Date.now()), lastUpdatedDate: new Date(Date.now()) } as Metadata,
+      catalog: Catalog.Custom 
+    };
+    let mockItem2: Partial<EstimateLineItem> = { 
+      id: "67890", 
+      isAssembly: true, 
+      itemDescription: "Second mock estimate assembly", 
+      metadata: { createdDate: new Date(Date.now()), lastUpdatedDate: new Date(Date.now()) } as Metadata,
+      catalog: Catalog.Custom 
+    };
+    this.dataSource = new DataSource([mockItem1, mockItem2]);    
     return this.dataSource;
   }
 }
