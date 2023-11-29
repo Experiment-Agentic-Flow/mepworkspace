@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
   AnnotationGroup,
-  AnnotationGroupSaveObject,
+  AnnotationGroupSaveObjectRequest,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
@@ -11,8 +11,8 @@ import {
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
-import { AnnotationsConfig } from '../config/annotations.config';
 import { tap } from 'rxjs/operators';
+import { AnnotationsConfig } from '../config/annotations.config';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
@@ -45,10 +45,10 @@ export class AnnotationsService {
     );
   }
 
-  saveAnnotationGroups(annotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
+  saveAnnotationGroups(annotationGroupSaveObjectRequests: AnnotationGroupSaveObjectRequest[]) {
     return this.httpClient.post(
       this.annotationsConfig.annotationsURI + '/annotations/annotationgroups',
-      annotationGroupSaveObjects
+      annotationGroupSaveObjectRequests
     );
   }
 
@@ -171,5 +171,4 @@ export class AnnotationsService {
   deleteAnnotationGroupsByItemIds(itemIds: string[]) {
     return this.httpClient.delete(`${this.annotationsConfig.annotationsURI}/annotations/line-items`, { body: itemIds });
   }
-
 }

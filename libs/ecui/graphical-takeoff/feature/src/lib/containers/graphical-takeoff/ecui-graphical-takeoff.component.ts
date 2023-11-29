@@ -109,7 +109,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.saveAnnotationGroup(e.data);
         break;
       }
-      case CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack: {
+      case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
         if (e.data.length > 0) {
           this.stateService.saveAnnotationGroupsByAction(e.data);
         }

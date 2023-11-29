@@ -57,6 +57,7 @@ export interface IFeatureToggle {
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
+  TruEst_LC_MultipleSelectAnnotations: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_DuplicateEstimate: boolean;
@@ -136,6 +137,7 @@ export class FeatureToggleData implements IFeatureToggle {
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
+  TruEst_LC_MultipleSelectAnnotations: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_DuplicateEstimate: boolean;
@@ -216,6 +218,7 @@ export const initialFeatureData: FeatureToggleData = {
   LiveCount_TakeoffManager: false,
   TruEst_DEV_AutomaticFittingsPreview: false,
   TruEst_LC_BranchLengthTakeoff: false,
+  TruEst_LC_MultipleSelectAnnotations: false,
   TruEst_Hvac_Dynamic_Forms: false,
   TruEst_DEV_EditAssemblyAfterTO: false,
   TruEst_DEV_DuplicateEstimate: false,
