@@ -1064,7 +1064,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   onShowLinkButtonClick(variable: TakeoffVariable) {
     if (variable.annotationId) {
-      //this.stateService.setSelectedAnnotations(variable.annotationId, [])
       this.selectAnnotationGroup.emit(variable.annotationId);
     }
   }

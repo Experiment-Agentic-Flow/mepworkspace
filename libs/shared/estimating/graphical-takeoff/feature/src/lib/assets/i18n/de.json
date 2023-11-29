@@ -1,4 +1,5 @@
 {
+  "annotationGroupsSelected": "[annotation groups selected.]",
   "annotationLinkToast": {
     "toastContent": "Wählen Sie eine Anmerkung zur Verknüpfung mit Ihrem Stücklistenartikel aus",
     "linkButton": "Verknüpfen",

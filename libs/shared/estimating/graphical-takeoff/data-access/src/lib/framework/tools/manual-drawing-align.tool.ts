@@ -1,4 +1,3 @@
-import { ObjectUtils } from '../core/utilities.object';
 import {
   CANVAS_CALLBACK_NAME,
   FabricManualDrawingAlignPoint,
@@ -9,8 +8,10 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import { MODES } from '../config/constants';
-import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
+import CallbackInvoker from '../core/callback-invoker';
+import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
+import { ObjectUtils } from '../core/utilities.object';
 import { AnnotationTool } from './tool.annotation';
 
 export class ManualDrawingAlignTool extends AnnotationTool {
@@ -93,7 +94,7 @@ export class ManualDrawingAlignTool extends AnnotationTool {
 
     this.resetToolState();
     ActiveRun.run.length = 0;
-    
+
     return data;
   }
 
