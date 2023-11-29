@@ -75,7 +75,6 @@ export interface AnnotationsState {
   isAnnotationGroupError: boolean;
   activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
-  selectedAnnotationGroupId: string;
   selectedAnnotationIds: string[];
   annotationsSaved: {
     annotationGroupIds: string[];
@@ -115,7 +114,6 @@ export const initialState: AnnotationsState = {
   isAnnotationGroupError: false,
   activeCommand: null,
   isAnnotationScaleUpdated: false,
-  selectedAnnotationGroupId: null,
   selectedAnnotationIds: [],
   annotationsSaved: {
     annotationGroupIds: [],
@@ -401,7 +399,6 @@ export function annotationsReducer(
         annotationGroups,
         annotationsDeleted,
         isAnnotationGroupDeleted: true,
-        selectedAnnotationGroupId: null,
       };
       break;
     }
@@ -496,7 +493,6 @@ export function annotationsReducer(
     case setSelectedAnnotations.type: {
       state = {
         ...state,
-        selectedAnnotationGroupId: action.annotationGroupId,
         selectedAnnotationIds: [...action.annotationIds],
       };
       break;
@@ -504,7 +500,6 @@ export function annotationsReducer(
     case clearSelectedAnnotations.type: {
       state = {
         ...state,
-        selectedAnnotationGroupId: null,
         selectedAnnotationIds: [],
       };
       break;
@@ -825,7 +820,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups,
-        selectedAnnotationGroupId: null,
       };
       break;
     }

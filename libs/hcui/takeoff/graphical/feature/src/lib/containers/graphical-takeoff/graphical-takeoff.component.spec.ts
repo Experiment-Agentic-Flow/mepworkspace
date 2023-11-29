@@ -17,10 +17,13 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationGroupType,
+  CrudOperation,
   DescriptionByTakeoffIds,
   SnackbarNames,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -30,6 +33,7 @@ import {
   Quantities,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   ActiveCanvasService,
@@ -43,6 +47,7 @@ import {
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
+  CANVAS_CALLBACK_NAME,
   CanvasCommand,
   COMMAND,
   TOOL_CATEGORY,
@@ -57,8 +62,6 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/es
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/src/lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
@@ -71,13 +74,16 @@ describe('GraphicalTakeoffComponent', () => {
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
 
   let activeCanvasService: ActiveCanvasService;
+  let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
+  let graphicalTakeoffFacade: GraphicalTakeoffFacade;
+  let primaryDrawingFacade: PrimaryDrawingFacade;
   let router: Router;
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
-  let primaryDrawingFacade: PrimaryDrawingFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -137,10 +143,11 @@ describe('GraphicalTakeoffComponent', () => {
       updateDescriptionsByTakeoffIds: () => {},
     });
 
-    const graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade, {
+    graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade, {
       saveAnnotationsSuccess$: of(false),
       updateScaleSuccess$: of(false),
     });
+    spyOnAllFunctions(graphicalTakeoffFacade);
 
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
       isTakeoffPanelOpenForEdit$: of(false),
@@ -149,11 +156,13 @@ describe('GraphicalTakeoffComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
-    const annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {
+    annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {
       getGroupQuantities() {
         return <Quantities>{};
       },
     });
+    spyOnAllFunctions(annotationQuantityProcessor);
+    (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({});
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -168,6 +177,9 @@ describe('GraphicalTakeoffComponent', () => {
       nextTakeoff$: of(null),
     });
     spyOnAllFunctions(activeCanvasService);
+
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
 
     toolsProvider = MockService(ToolsProvider, {
       get manualCountTakeoffAnnotation(): CanvasCommand {
@@ -252,6 +264,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
@@ -622,9 +635,6 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
-    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    const updateLineItemAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateLineItemAnnotationGroup');
-
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -635,7 +645,7 @@ describe('GraphicalTakeoffComponent', () => {
       .injector.get(MainGraphicalTakeoffComponent);
     mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
-    expect(updateLineItemAnnotationGroupSpy).toHaveBeenCalledWith(
+    expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledWith(
       mockEventData.annotationGroup,
       mockEventData.countedCount,
       mockEventData.countedLength
@@ -672,7 +682,6 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('Refresh audit trail', () => {
     it('should refresh audit trail when scale was updated successfully', () => {
-      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
       const updatedSubject = new BehaviorSubject(false);
       graphicalTakeoffFacade.updateScaleSuccess$ = updatedSubject.asObservable();
       stateService.isAnnotationGroupUpdated$ = of(false);
@@ -693,7 +702,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should refresh audit trail when annotation group was updated', () => {
-      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
       graphicalTakeoffFacade.updateScaleSuccess$ = of(false);
       const updatedSubject = new BehaviorSubject(false);
       stateService.isAnnotationGroupUpdated$ = updatedSubject.asObservable();
@@ -732,7 +740,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should not refresh audit trail when scale was not updated successfully', () => {
-      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
       graphicalTakeoffFacade.updateScaleSuccess$ = of(false);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -767,7 +774,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should not refresh audit trail when scale was updated and if selected tab is not AuditTrail', () => {
-      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
       const updatedSubject = new BehaviorSubject(false);
       graphicalTakeoffFacade.updateScaleSuccess$ = updatedSubject.asObservable();
       stateService.isAnnotationGroupUpdated$ = of(false);
@@ -788,7 +794,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should not refresh audit trail when annotation group was updated and if selected tab is not AuditTrail', () => {
-      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
       graphicalTakeoffFacade.updateScaleSuccess$ = of(false);
       const updatedSubject = new BehaviorSubject(false);
       stateService.isAnnotationGroupUpdated$ = updatedSubject.asObservable();
@@ -860,11 +865,132 @@ describe('GraphicalTakeoffComponent', () => {
     }));
   });
 
+  describe('onCanvasCallback', () => {
+    describe('on saveLinkedAnnotationGroupsCallBack', () => {
+      it('happy', () => {
+        // ARRANGE
+        const linkedGroupToSave1 = {
+          id: 'linked-group-to-save-id-1',
+          estimateLineItemId: 'takeoff-to-save-id-1',
+        } as AnnotationGroup;
+        const linkedGroupToDelete1 = {
+          id: 'linked-group-to-delete-id-1',
+          estimateLineItemId: 'takeoff-to-delete-id-1',
+        } as AnnotationGroup;
+        const linkedGroupToSave2 = {
+          id: 'linked-group-to-save-id-2',
+          estimateLineItemId: 'takeoff-to-save-id-2',
+        } as AnnotationGroup;
+        const linkedGroupToDelete2 = {
+          id: 'linked-group-to-delete-id-2',
+          estimateLineItemId: 'takeoff-to-delete-id-2',
+        } as AnnotationGroup;
+        const unlinkedGroupToSave = {
+          id: 'unlinked-group-to-save-id-1',
+          estimateLineItemId: undefined,
+        } as AnnotationGroup;
+        const unlinkedGroupToDelete = {
+          id: 'unlinked-group-to-delete-id-1',
+          estimateLineItemId: undefined,
+        } as AnnotationGroup;
+
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.callFake(
+          (group: AnnotationGroup): Quantities => {
+            switch (group) {
+              case linkedGroupToSave1: {
+                return {
+                  countedCount: 1001,
+                  countedLength: 1002,
+                } as Quantities;
+              }
+              case linkedGroupToSave2: {
+                return {
+                  countedCount: 2001,
+                  countedLength: 2002,
+                } as Quantities;
+              }
+            }
+          }
+        );
+        spyOn(stateService, 'startDeleteTakeoff');
+
+        const data = [
+          {
+            annotationGroup: linkedGroupToSave1,
+            crudOperation: CrudOperation.save,
+          },
+          {
+            annotationGroup: unlinkedGroupToSave,
+            crudOperation: CrudOperation.save,
+          },
+          {
+            annotationGroup: linkedGroupToDelete1,
+            crudOperation: CrudOperation.delete,
+          },
+          {
+            annotationGroup: unlinkedGroupToDelete,
+            crudOperation: CrudOperation.delete,
+          },
+          {
+            annotationGroup: linkedGroupToSave2,
+            crudOperation: CrudOperation.save,
+          },
+          {
+            annotationGroup: linkedGroupToDelete2,
+            crudOperation: CrudOperation.delete,
+          },
+        ] as AnnotationGroupSaveObject[];
+
+        // ACT
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        component.selectedEstimateId = 'estimate-id';
+        component.onCanvasCallback({
+          name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
+          data,
+        });
+
+        // ASSERT
+        expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledTimes(2);
+        expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledWith(
+          linkedGroupToSave1,
+          1001,
+          1002
+        );
+        expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledWith(
+          linkedGroupToSave2,
+          2001,
+          2002
+        );
+
+        expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(2);
+        expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
+          estimateLineItemId: 'takeoff-to-delete-id-1',
+          annotationGroupId: 'linked-group-to-delete-id-1',
+          estimateId: 'estimate-id',
+        });
+        expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
+          estimateLineItemId: 'takeoff-to-delete-id-2',
+          annotationGroupId: 'linked-group-to-delete-id-2',
+          estimateId: 'estimate-id',
+        });
+
+        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([
+          {
+            annotationGroup: unlinkedGroupToSave,
+            crudOperation: CrudOperation.save,
+          },
+          {
+            annotationGroup: unlinkedGroupToDelete,
+            crudOperation: CrudOperation.delete,
+          },
+        ] as AnnotationGroupSaveObject[]);
+      });
+    });
+  });
+
   describe('deleteTakeoff', () => {
-    let graphicalTakeoffFacade: GraphicalTakeoffFacade;
     beforeEach(() => {
-      graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      spyOn(graphicalTakeoffFacade, 'deleteTakeoff');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -904,9 +1030,6 @@ describe('GraphicalTakeoffComponent', () => {
         } as AnnotationGroup,
       ];
       stateService.annotationGroups$ = of(expectedAnnotationGroups);
-
-      graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1212,11 +1335,8 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onScaleChanged', () => {
-    let graphicalTakeoffFacade: GraphicalTakeoffFacade;
     let drawingCanvasBaseComponent: MainGraphicalTakeoffComponent;
     beforeEach(() => {
-      graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      spyOn(graphicalTakeoffFacade, 'updateScale');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1429,8 +1549,6 @@ describe('GraphicalTakeoffComponent', () => {
 
   it('updateLineItemAnnotationGroup should call deleteLineItemsByAnnotations on the graphicalTakeoffFacade when there are objects to delete', () => {
     stateService.featureAutomaticFittings$ = of(true);
-    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    const deleteLineItemsByAnnotationsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotations');
 
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     fixture.detectChanges();
@@ -1454,7 +1572,10 @@ describe('GraphicalTakeoffComponent', () => {
       countedLength: 5,
     };
 
-    expect(deleteLineItemsByAnnotationsSpy).toHaveBeenCalledWith(mockEventData.idsToDelete, annotationDetails);
+    expect(graphicalTakeoffFacade.deleteLineItemsByAnnotations).toHaveBeenCalledWith(
+      mockEventData.idsToDelete,
+      annotationDetails
+    );
   });
 
   it('should set annotationGroups from StateService', () => {
@@ -1820,7 +1941,7 @@ describe('GraphicalTakeoffComponent', () => {
         countedLength: 3.5,
       };
       const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
-      spyOn(annotationQuantityProcessor, 'getGroupQuantities').and.returnValue(groupQuantities);
+      (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue(groupQuantities);
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',

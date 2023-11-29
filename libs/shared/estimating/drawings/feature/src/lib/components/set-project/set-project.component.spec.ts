@@ -9,10 +9,10 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { SetProjectComponent } from './set-project.component';
 
 describe('SetProjectComponent', () => {
@@ -42,6 +42,7 @@ describe('SetProjectComponent', () => {
       declarations: [SetProjectComponent, MockComponent(ManageProjectComponent)],
       imports: [RouterTestingModule, TranslocoTestingModule, DxPopupModule, ScrollingModule, FormsModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: Router, useValue: router },
@@ -50,41 +51,31 @@ describe('SetProjectComponent', () => {
   });
 
   beforeEach(() => {
+    fixture = undefined;
+    component = undefined;
+  });
+
+  function createComponent() {
     fixture = TestBed.createComponent(SetProjectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+    return component;
+  }
 
   it('should create', () => {
+    createComponent();
     expect(component).toBeTruthy();
-  });
-
-  describe('createNew', () => {
-    it(`should open the 'Create New Project' modal`, () => {
-      component.createNew();
-
-      expect(component.isSelectProjectPopupVisible).toEqual(false);
-      expect(component.isCreateNewPopupVisible).toEqual(true);
-    });
   });
 
   describe('onCloseCreateProjectModal', () => {
     it(`should close the 'Create New Project' modal`, () => {
-      const event = false;
+      createComponent();
 
-      component.onCloseCreateProjectModal(event);
+      const onCloseEmitterSpy = spyOn(component.onClose, 'next');
 
-      expect(component.isSelectProjectPopupVisible).toEqual(true);
-      expect(component.isSelectExistingProjectPopupVisible).toEqual(false);
-    });
-  });
+      component.onCloseCreateProjectModal();
 
-  describe('selectExisting', () => {
-    it(`should open the 'Select Existing Project' modal`, () => {
-      component.selectExisting();
-
-      expect(component.isSelectProjectPopupVisible).toEqual(false);
-      expect(component.isSelectExistingProjectPopupVisible).toEqual(true);
+      expect(onCloseEmitterSpy).toHaveBeenCalled();
     });
   });
 
@@ -106,12 +97,13 @@ describe('SetProjectComponent', () => {
       ] as ProjectResponse[];
       projectsFacade.allUserProjects$ = of(projectsList);
 
-      fixture = TestBed.createComponent(SetProjectComponent);
-      component = fixture.componentInstance;
+      createComponent();
+
+      const onCloseEmitterSpy = spyOn(component.onClose, 'next');
+
       component.cancel();
 
-      expect(component.isSelectProjectPopupVisible).toEqual(true);
-      expect(component.isSelectExistingProjectPopupVisible).toEqual(false);
+      expect(onCloseEmitterSpy).toHaveBeenCalled();
       expect(component.isSelectProjectButtonEnabled).toEqual(false);
       expect(component.selectedExistingProjectId).toEqual('');
       expect(component.filteredProjects).toEqual(projectsList);
@@ -137,9 +129,10 @@ describe('SetProjectComponent', () => {
       ] as ProjectResponse[];
       projectsFacade.allUserProjects$ = of(projectsList);
 
-      fixture = TestBed.createComponent(SetProjectComponent);
-      component = fixture.componentInstance;
+      createComponent();
+
       component.handleProjectSearch(filterText);
+      fixture.detectChanges();
 
       expect(component.filteredProjects).toEqual([
         {
@@ -156,7 +149,9 @@ describe('SetProjectComponent', () => {
 
   describe('onContentReady', () => {
     it('should let the the content from popup to be scrollable', () => {
-      component.isSelectExistingProjectPopupVisible = true;
+      createComponent();
+
+      component.projectMode = 'select';
       fixture.detectChanges();
       const popup = fixture.debugElement.query(By.css('#select-existing-project-popup-id'))
         .componentInstance as DxPopupComponent;
@@ -182,6 +177,8 @@ describe('SetProjectComponent', () => {
     it(`should take the project id and enable the 'Select Project' button when click on a project`, () => {
       const projectId = 'project-id';
 
+      createComponent();
+
       component.selectProjectFromList(projectId);
 
       expect(component.isSelectProjectButtonEnabled).toEqual(true);
@@ -191,6 +188,8 @@ describe('SetProjectComponent', () => {
     it(`should NOT take the project id and NOT enable the 'Select Project' button when click on a project if the project id is not defined`, () => {
       const projectId = null;
 
+      createComponent();
+
       component.selectProjectFromList(projectId);
 
       expect(component.isSelectProjectButtonEnabled).toEqual(false);
@@ -199,21 +198,20 @@ describe('SetProjectComponent', () => {
   });
 
   describe('selectProject', () => {
-    it('should redirect to drawings page and edit the new estimate with the project id', () => {
-      const estimate = { id: 'estimate-id', projectId: null } as Estimate;
+    it('should edit the new estimate with the project id after a project has been selected', () => {
+      const estimate = { id: 'estimate-id', projectId: 'project-id' } as Estimate;
       estimatesFacade.selectedEstimate$ = of(estimate);
 
-      fixture = TestBed.createComponent(SetProjectComponent);
-      component = fixture.componentInstance;
+      createComponent();
 
       component.selectProject();
 
+      expect(projectsFacade.selectProject).toHaveBeenCalledWith(estimate.projectId);
       expect(estimatesFacade.editEstimate).toHaveBeenCalledWith(estimate);
-      expect(router.navigate).toHaveBeenCalledWith(['drawings']);
     });
   });
 
-  it(`should redirect to drawings page when click in 'Create' button and project was successfully created`, () => {
+  it(`should call estimatesFacade.editEstimate when project was successfully created`, () => {
     const estimate = { id: 'estimate-id', projectId: null } as Estimate;
     const projectStatusSubject = new Subject<ProjectStatus>();
     const selectedProjectIdSubject = new Subject<string>();
@@ -222,23 +220,22 @@ describe('SetProjectComponent', () => {
     projectsFacade.selectedProjectId$ = selectedProjectIdSubject.asObservable();
     estimatesFacade.selectedEstimate$ = selectedEstimateSubject.asObservable();
 
-    fixture = TestBed.createComponent(SetProjectComponent);
-    component = fixture.componentInstance;
+    createComponent();
 
     projectStatusSubject.next(ProjectStatus.CreateProjectPending);
     selectedProjectIdSubject.next('selected-project-id');
     selectedEstimateSubject.next(estimate);
 
     expect(estimatesFacade.editEstimate).not.toHaveBeenCalledWith(estimate);
-    expect(router.navigate).not.toHaveBeenCalledWith(['drawings']);
 
     projectStatusSubject.next(ProjectStatus.CreateProjectSuccess);
 
     expect(estimatesFacade.editEstimate).toHaveBeenCalledWith(estimate);
-    expect(router.navigate).toHaveBeenCalledWith(['drawings']);
   });
 
   it('should load the projects just one time', () => {
+    createComponent();
+
     expect(projectsFacade.loadCustomerProjects).toHaveBeenCalledTimes(1);
   });
 });

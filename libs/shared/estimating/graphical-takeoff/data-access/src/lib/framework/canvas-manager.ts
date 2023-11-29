@@ -60,7 +60,8 @@ import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import { AnnotationObjectStyler } from './core/annotation.object.styler';
 import Calculate from './core/calculate';
-import CallbackInvoker, { SaveWorkspaceCallbackData } from './core/callback-invoker';
+import CallbackInvoker from './core/callback-invoker';
+import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
@@ -1113,7 +1114,6 @@ export class CanvasManager {
         fontSize: properties.fontSize,
         fontWeight: properties.fontWeight,
         fontFamily: properties.fontFamily,
-        apprentice: properties.apprentice,
         counted: properties.counted,
         elevation: properties.elevation,
         adder: properties.adder,
