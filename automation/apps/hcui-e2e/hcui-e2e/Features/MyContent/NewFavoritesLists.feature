@@ -1,10 +1,10 @@
-#@ignore
+@ignore
 
 # Ignoring this feature file because the related feature is still in development
 
 Feature: NewFavoritesLists
 
-Tests to create, cancel, edit the favorites list
+Tests for FavouritesNewUX
 
 Scenario: Create a Favorites List
   Given the estimator for <regionIndustry> has logged in
@@ -22,24 +22,76 @@ Scenario: Delete all Favorites List
 
 Examples:
   | regionIndustry |
-  | USElec         | 
+  | USElec         |
 
- Scenario: Full screen Takeoff a Count based Trade Service item
+Scenario: Full screen Takeoff a Count based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator adds a count based item to the new Favorites List
-  And the estimator take off a favorite item
+  When the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff
   Then the favorite Trade Service item is displayed in the audit trail
 
 Examples:
   | regionIndustry |
-  | USElec         | 
+  | USElec         |
 
- Scenario: Full screen Takeoff a length based Trade Service item
+Scenario: Full screen Takeoff a length based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator adds a length based item to the new Favorites List
-  And the estimator take off a new favorite item
-  Then the favorite Trade Service item is displayed in the audit trail
+  When the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff
+  Then the new favorite length based Trade Service item is displayed in the audit trail
 
 Examples:
   | regionIndustry |
-  | USElec         | 
+  | USElec         |
+
+Scenario: Full screen Takeoff a Count based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff
+  Then the item is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Full screen Takeoff a Length based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Length based Item Library item from Favorites in Full screen Takeoff
+  Then the Length Based item is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical TakeOff a count based Trade Service
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff
+  Then the new favorite count based Trade Service item is displayed in the audit trail
+  
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical TakeOff a length based Trade Service
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff
+  Then the new favorite length based Trade Service item is displayed in the audit trail after graphical takeoff
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical TakeOff a Count based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Count based Item Library item from Favorites in Graphical Takeoff
+  Then the Count based Item Library item  is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical TakeOff a Length based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Length based Item Library item from Favorites in Graphical Takeoff
+  Then the Length based Item Library item  is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |

@@ -194,6 +194,7 @@
     "MeasureType": "Length Based",
     "NetPrice": "1,252.90",
     "Origin": "Manual",
+    "Length": "10.00",
     "NoData": "There are no items to display.",
     "Price": "1,252.90",
     "PriceUnit": "1000",
