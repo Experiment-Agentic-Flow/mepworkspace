@@ -16,21 +16,31 @@ export class AnnotationsBroadcastEffects {
     private broadcastService: BroadcastService
   ) {}
 
-  onMessage$ = createEffect(() =>
-    this.broadcastService.onMessage$.pipe(
-      filter(({ type }) => broadcastActions.includes(type)),
-      map((action) => ({
-        ...action,
-        type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
-      }))
-    )
-  );
+  // onMessage$ = createEffect(() =>
+  //   this.broadcastService.onMessage$.pipe(
+  //     filter(({ type }) => broadcastActions.includes(type)),
+  //     map((action) => ({
+  //       ...action,
+  //       type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
+  //     }))
+  //   )
+  // );
 
-  broadcastActions$ = createEffect(
+  // broadcastActions$ = createEffect(
+  //   () =>
+  //     this.actions$.pipe(
+  //       ofType(...broadcastActions),
+  //       tap((action) => this.broadcastService.publish(action))
+  //     ),
+  //   { dispatch: false }
+  // );
+
+
+  deleteTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(...broadcastActions),
-        tap((action) => this.broadcastService.publish(action))
+        ofType(AnnotationActions.deleteTakeoffSuccess),
+        tap((action) => this.broadcastService.publish(AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(action.deletedAnnotationGroupId)))
       ),
     { dispatch: false }
   );
