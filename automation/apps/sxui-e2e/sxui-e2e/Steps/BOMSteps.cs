@@ -18,13 +18,18 @@ namespace sxui_e2e.Steps
   {
     private static List<BOMCreation> _bOMCreationDataAll;
     private BOMDetailPage _bOMDetailPage;
+    private BOMCreation _bOMFieldAccubidAnywhere;
     private BOMCreation _bOMFieldsAccubidClassic;
     private BOMCreation _bOMFieldsAccubidClassic500;
     private BOMCreation _bOMFieldsAutobid;
+    private BOMCreation _bOMFieldsContractMaster;
     private BOMHelper _bOMHelper;
     private static List<BOMResults> _bOMResults;
     private BOMResults _bOMResults500Items;
-    private BOMResults _bOMResults9Items;
+    private BOMResults _bOMResultsAccubidClassic;
+    private BOMResults _bOMResultsAccubidAnywhere;
+    private BOMResults _bOMResultsAutoBid;
+    private BOMResults _bOMResultsContractMaster;
     private PricingHelper _pricingHelper;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
@@ -42,31 +47,50 @@ namespace sxui_e2e.Steps
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
       _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"));
       _bOMCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"));
+      _bOMFieldAccubidAnywhere = _bOMCreationDataAll[3];
       _bOMFieldsAccubidClassic = _bOMCreationDataAll[0];
       _bOMFieldsAccubidClassic500 = _bOMCreationDataAll[1];
       _bOMFieldsAutobid = _bOMCreationDataAll[2];
+      _bOMFieldsContractMaster = _bOMCreationDataAll[4];
       _bOMDetailPage = bOmDetailPage;
       _bOMResults500Items = _bOMResults[1];
-      _bOMResults9Items = _bOMResults[0];
+      _bOMResultsAccubidClassic = _bOMResults[0];
+      _bOMResultsAccubidAnywhere = _bOMResults[2];
+      _bOMResultsAutoBid = _bOMResults[0];
+      _bOMResultsContractMaster = _bOMResults[3];
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
     }
 
-    [Then(@"the BOM is created")]
-    public void ThenTheBOMIsCreated()
+    [Then(@"the Accubid Anywhere BOM is created")]
+    public void ThenTheAccubidAnywhereBomIsCreated()
     {
-      var bomResults = _scenarioContext.ScenarioInfo.Title.Equals("Create Accubid Classic BOM 500 Items")
-        ? _bOMResults500Items : _bOMResults9Items;
-      Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnBOMName());
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnProjectName());
-      Assert.Equal(bomResults.ExpectedManufacturer, _bOMDetailPage.ReturnManufacturerName());
-      Assert.Equal(bomResults.ExpectedCatalogNumber, _bOMDetailPage.ReturnCatalogNumber());
-      Assert.Equal(bomResults.ExpectedDescription, _bOMDetailPage.ReturnItemDescription());
-      Assert.Equal(bomResults.ExpectedRequiredQuantity, _bOMDetailPage.ReturnRequiredQuantity());
-      Assert.Equal(bomResults.ExpectedOrderedQuantity, _bOMDetailPage.ReturnOrderedQuantity());
-      Assert.Equal(bomResults.ExpectedOutstandingQuantity, _bOMDetailPage.ReturnOutstandingQuantity());
+      AssertBom(_bOMResultsAccubidAnywhere);
+    }
+
+    [Then(@"the Accubid Classic BOM is created")]
+    public void ThenTheAccubidClassicBomIsCreated()
+    {
+      AssertBom(_bOMResultsAccubidClassic);
+    }
+
+    [Then(@"the Autobid BOM is created")]
+    public void ThenTheAutobidBomIsCreated()
+    {
+      AssertBom(_bOMResultsAutoBid);
+    }
+
+    [Then(@"the Contract Master BOM is created")]
+    public void ThenTheContractMasterBomIsCreated()
+    {
+      AssertBom(_bOMResultsContractMaster);
+    }
+
+    [Then(@"the Five Hundred BOM is created")]
+    public void ThenTheFiveHundredBomIsCreated()
+    {
+      AssertBom(_bOMResults500Items);
     }
 
     [When(@"BOM pricing is initiated")]
@@ -77,33 +101,51 @@ namespace sxui_e2e.Steps
       _pricingHelper.PickSuppliers();
     }
 
+    [When(@"the user creates an Accubid Anywhere BOM")]
+    public void WhenTheUserCreatesAnAccubidAnywhereBom()
+    {
+      SetupBOM(_bOMFieldAccubidAnywhere);
+    }
+
     [When(@"the user creates an Accubid Classic BOM")]
     public void WhenTheUserCreatesAnAccubidClassicBOM()
     {
-      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
-      _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic);
-      _webDriverManager.WebDriver.Manage().Window.Maximize();
-      _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage._byCheckbox);
-      _bOMDetailPage.ClickCheckbox();
-      _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage._bOMDeleteItem);
+      SetupBOM(_bOMFieldsAccubidClassic);
     }
 
     [When(@"the user creates an Accubid Classic BOM 500 Items")]
     public void WhenTheUserCreatesAnAccubidClassicBOM500Items()
     {
-      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
-      _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic500);
-      _webDriverManager.WebDriver.Manage().Window.Maximize();
-      _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage._byCheckbox);
-      _bOMDetailPage.ClickCheckbox();
-      _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage._bOMDeleteItem);
+      SetupBOM(_bOMFieldsAccubidClassic500);
     }
 
     [When(@"the user creates an Autobid BOM")]
     public void WhenTheUserCreatesAnAutobidBOM()
     {
+       SetupBOM(_bOMFieldsAutobid);
+    }
+
+    [When(@"the user creates an Contract Master BOM")]
+    public void WhenTheUserCreatesAnContractMasterBom()
+    {
+      SetupBOM(_bOMFieldsContractMaster);
+    }
+    private void AssertBom(BOMResults bomResults)
+    {
+      Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnBOMName());
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnProjectName());
+      Assert.Equal(bomResults.ExpectedManufacturer, _bOMDetailPage.ReturnManufacturerName());
+      Assert.Equal(bomResults.ExpectedCatalogNumber, _bOMDetailPage.ReturnCatalogNumber());
+      Assert.Equal(bomResults.ExpectedDescription, _bOMDetailPage.ReturnItemDescription());
+      Assert.Equal(bomResults.ExpectedRequiredQuantity, _bOMDetailPage.ReturnRequiredQuantity());
+      Assert.Equal(bomResults.ExpectedOrderedQuantity, _bOMDetailPage.ReturnOrderedQuantity());
+      Assert.Equal(bomResults.ExpectedOutstandingQuantity, _bOMDetailPage.ReturnOutstandingQuantity());
+    }
+    private void SetupBOM(BOMCreation bOMCreation)
+    {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
-      _bOMHelper.CreateBOM(_bOMFieldsAutobid);
+      _bOMHelper.CreateBOM(bOMCreation);
       _webDriverManager.WebDriver.Manage().Window.Maximize();
       _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage._byCheckbox);
       _bOMDetailPage.ClickCheckbox();
