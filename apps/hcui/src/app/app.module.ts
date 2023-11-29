@@ -392,11 +392,7 @@ import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from 
 import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature'
 
 @NgModule({
-  declarations: [
-    ApierrorComponent,
-    McaaUserSettingComponent,
-    AppComponent
-  ],
+  declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
