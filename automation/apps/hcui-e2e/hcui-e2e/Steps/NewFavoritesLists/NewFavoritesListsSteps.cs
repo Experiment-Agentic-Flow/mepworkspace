@@ -4,9 +4,11 @@ using hcui_e2e.Helpers.NewFavoritesLists;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.NewFavoritesLists;
 using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
+using OpenQA.Selenium;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -27,21 +29,24 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     private string _scenarioRegionIndustry;
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private string favoriteListName = favoritesName.FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private string favoriteAnotherListName = "AnotherFavList" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private List<NewFavoritesDataModel> favoritesListsData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
     private List<EstimateLineItemData> graphicalContentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
     private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ItemLibrary.json"));
     private List<EstimateLineItemData> itemList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+    private NewFavoritesListsPage _newFavoritesPage;
 
     public NewFavoritesListsSteps(
       NewFavoritesListsHelper newFavoritesListsHelper,
       ScenarioContext scenarioContext, AssertHelper assertHelper,
-       CommonHelper commonHelper
+       CommonHelper commonHelper, NewFavoritesListsPage newFavoritesPage
       )
     {
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
       _newFavoritesListsHelper = newFavoritesListsHelper;
+      _newFavoritesPage = newFavoritesPage;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
@@ -92,6 +97,27 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     {
       _newFavoritesListsHelper.DeleteAllFavoritesLists(_scenarioRegionIndustry, toastMessageDataList[4]);
       _newFavoritesListsHelper.CreateFavoritesList(favoriteListName, toastMessageDataList[3]);
+    }
+
+    [When(@"the estimator choose to move the favorite lists")]
+    public void WhenTheEstimatorChooseToMoveTheFavoriteLists()
+    {
+      WhenTheEstimatorCreatesANewFavoritesList();
+      _newFavoritesListsHelper.CreateFavoritesList(favoriteAnotherListName, toastMessageDataList[3]);
+      _newFavoritesPage.DragAndDropFavoriteList();
+    }
+
+    [Then(@"the first favorite list is added to the second favorite list")]
+    public void ThenTheFirstFavoriteListIsAddedToTheSecondFavoriteList()
+    {
+      // to check only 2 nd fav exists
+
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, favoriteAnotherListName));
+
+      // to check the 1st fav is inside the 2 nd fav list
+
+      //click on the chevron
+      //   then again the check above for the first fav list
     }
 
     [When(@"the estimator deletes all new favorites lists")]

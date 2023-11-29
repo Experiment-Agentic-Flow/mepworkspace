@@ -32,6 +32,8 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     #region Methods
 
+    public void DragAndDropFavoriteList() => ActionsHelper.DragAndDrop(_byDescription, _byDescription, indexSource: 0, indexTarget: 1);
+
     public void ClickAddListButton() => ActionsHelper.Click(_byAddListButton);
 
     public void ClickCreateListButton()

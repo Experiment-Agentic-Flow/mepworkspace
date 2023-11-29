@@ -6,6 +6,10 @@
   //Message after deleting the Favorite List
   {
     "NoDataMessage": "No data"
+  },
+  //Favorite list name for creating the Favorite List
+  {
+    "FavoriteListName": "NewFavoritesListName02"
   }
 
 ]
