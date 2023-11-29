@@ -16,6 +16,7 @@ import { CovertSystemDialog } from "./dialogs/covert-system-dialog";
 import { ApplyConduitIdDialog } from "./dialogs/apply-conduit-id-dialog";
 import { ApplyEquipmentIdDialog } from "./dialogs/apply-equipment-id-dialog";
 import { AddFittingsDialog } from "./dialogs/add-fittings-dialog";
+import { ElectricalSettingsDialog } from "./dialogs/electrical-settings-dialog";
 
 export abstract class PopupDialogCreator {
   
@@ -104,10 +105,19 @@ export class ApplyEquipmentIdDialogCreator extends PopupDialogCreator {
        return new ApplyEquipmentIdDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
+
  //Create an instance for add fittings Dialog
 export class AddFittingsDialogCreator extends PopupDialogCreator {
     
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
        return new AddFittingsDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for SysQue Settings Dialog
+export class ElectricalSettingsDialogCreator extends PopupDialogCreator {
+    
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+       return new ElectricalSettingsDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }

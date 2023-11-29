@@ -25,7 +25,7 @@ export class GrandCostItem {
 
 export interface CostItem {
   unitCost: number;
-  costType: { id: string; code: string; order: number };
+  costType: { id: string; code: string; name: string; order: number };
   //total: number;
 }
 
@@ -64,6 +64,7 @@ export interface Item {
   imageId: string;
   imageName: string;
   isTaxable: boolean;
+  partNumber: string;
   costItemsByCode: { [costTypeCode: string]: CostItem };
   wbsItemsByCode: { [wbsTypeCode: string]: object };
 }
@@ -81,6 +82,14 @@ export class RecalcedChanges {
 }
 
 export class ItemRow {
+
+  public get description() { return this.item.description}
+  public get code() { return this.item.code; }
+  public get takeoffUnit() { return this.item.takeoffUnit; }
+  public costTypesText: string; // this is a cached copy of the cost types text that has been calculated from the cost data
+  public costTypesIcons: string[]; // this is a cached copy of the cost types icons that has been calculated from the cost data
+  
+  focused = false;
   public item: Item;
   private _costItems: CostItem[];
   private _wbsItems: WbsItem[];
@@ -88,7 +97,6 @@ export class ItemRow {
   public isNewlyAdded = false;
   public pendingDelete = false;
   public memo: string;
-  public isTaxable: boolean;
   public typeId = TypeId.CostLibraryItem;
 
   public jobCostCategoryWbsItems: WbsItem[];
@@ -130,7 +138,6 @@ export class ItemRow {
     //this.formulas = collections.formulas;
     //this.costCenters = costCenters;
     this.memo = item.memo;
-    this.isTaxable = item.isTaxable;
     if (this.collections && this.collections.costCenters && this.collections.costCenters.length > 0) {
       this._showTheseCostCenters = this._showTheseCostCenters.concat(this.collections.costCenters);
     }
