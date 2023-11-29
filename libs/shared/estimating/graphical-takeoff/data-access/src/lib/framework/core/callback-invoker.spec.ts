@@ -1,5 +1,6 @@
 import { CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import CallbackInvoker, { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback-invoker';
+import CallbackInvoker from './callback-invoker';
+import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback.data';
 
 describe('CallbackInvoker', () => {
   beforeEach(() => {

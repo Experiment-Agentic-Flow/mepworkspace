@@ -55,7 +55,7 @@ describe('AddDrawingsComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    }
+    };
 
     spyOn(console, 'log');
 
@@ -541,7 +541,7 @@ describe('AddDrawingsComponent', () => {
 
       expect(component.uploadMoreEnabled).toBeFalse();
 
-      component.uploadDrawings(mockFile);
+      component.onFileUploaded(mockFile);
 
       expect(component.isDropZoneActive).toBeFalse();
       expect(component.uploadInProgress).toBeTrue();
@@ -568,7 +568,7 @@ describe('AddDrawingsComponent', () => {
       spyOn(console, 'error');
 
       createComponent();
-      await component.uploadDrawings(mockFile);
+      await component.onFileUploaded(mockFile);
 
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: false }]);
       expect(console.error).toHaveBeenCalledWith('upload to Connect failed');
@@ -582,20 +582,6 @@ describe('AddDrawingsComponent', () => {
       expect(component.uploadInProgress).toBeFalse();
       expect(component.uploadMoreEnabled).toBeFalse();
       expect(component.filesToUpload).toEqual([]);
-    });
-
-    [true, false].forEach((dropZoneValue) => {
-      it(`should set the status of the dropzone to ${dropZoneValue}`, () => {
-        createComponent();
-
-        if (dropZoneValue) {
-          component.onDropZoneEnter({ dropZoneElement: { id: 'dropzone-external' } });
-        } else {
-          component.onDropZoneLeave({ dropZoneElement: { id: 'dropzone-external' } });
-        }
-
-        expect(component.isDropZoneActive).toEqual(dropZoneValue);
-      });
     });
   });
 

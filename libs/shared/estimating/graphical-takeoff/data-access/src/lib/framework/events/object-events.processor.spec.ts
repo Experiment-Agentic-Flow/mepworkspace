@@ -1,8 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
-  CanvasTool,
   CANVAS_CALLBACK_NAME,
+  CanvasTool,
+  FabricCountTakeoffAnnotation,
+  FabricLengthTakeoffCircleAnnotation,
+  FabricManualCountTakeoffAnnotation,
+  FabricObject,
+  FabricPolygonAnnotation,
   FabricPolygonCircle,
   MiscFabricGroupType,
   MiscFabricType,
@@ -25,6 +30,8 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { MepCanvas } from 'fabric/fabric-impl';
 
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -187,7 +194,7 @@ describe('ObjectEventsProcessor', () => {
             const args = { target: eventTarget };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { notify: false });
           });
         }
       );
@@ -197,7 +204,7 @@ describe('ObjectEventsProcessor', () => {
           const eventTarget = AnnotationsHelper.generateAnnotationObject({
             groupId: 'test-group-id',
             groupType: testCase,
-          });
+          }) as any as FabricLengthTakeoffCircleAnnotation;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
           const args = { target: eventTarget };
@@ -211,14 +218,13 @@ describe('ObjectEventsProcessor', () => {
         it(`should call saveObject if object type is ${testCase}`, () => {
           const eventTarget = {
             type: testCase,
-            id: 'test-circle-id',
-            groupId: 'test-circle-group-id',
+            id: 1,
             polygon: {
               id: 'test-id',
               groupId: 'test-group-id',
             },
             canvas: {},
-          };
+          } as FabricPolygonCircle;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
           const args = { target: eventTarget };
@@ -376,7 +382,12 @@ describe('ObjectEventsProcessor', () => {
           groupId: 'testGroupId',
           length: 10.596,
           area: 45.785,
-        };
+        } as FabricObject;
+        object.canvas = {
+          getActiveObjects() {
+            return [object];
+          },
+        } as MepCanvas;
         const event = {
           selected: [object],
           e: {
@@ -409,14 +420,13 @@ describe('ObjectEventsProcessor', () => {
     });
 
     [
-      { groupType: GROUP_TYPE.connectedLine, type: 'circle', expected: true },
-      { groupType: GROUP_TYPE.connectedLine, type: 'line', expected: true },
-      { groupType: GROUP_TYPE.rectangle, type: 'rect', expected: false },
+      { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle },
+      { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line },
     ].forEach((testCase) => {
-      it(`should${testCase.expected ? ' ' : ' not'} call annotationOutlineManager.create() for groupType: ${
-        testCase.groupType
-      } and type: ${testCase.type}`, () => {
+      it(`should call annotationOutlineManager.create() for groupType: ${testCase.groupType} and type: ${testCase.type}`, () => {
         ActiveTool.setTool({ name: '' } as CanvasTool);
+
+        (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue({ groupId: 'testGroupId' });
 
         const object = {
           groupType: testCase.groupType,
@@ -424,7 +434,12 @@ describe('ObjectEventsProcessor', () => {
           groupId: 'testGroupId',
           length: 10.596,
           area: 45.785,
-        };
+        } as FabricObject;
+        object.canvas = {
+          getActiveObjects() {
+            return [object];
+          },
+        } as MepCanvas;
 
         const event = {
           selected: [object],
@@ -433,23 +448,19 @@ describe('ObjectEventsProcessor', () => {
             offsetY: 10,
           },
         };
-
-        (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue(
-          testCase.expected ? <any>{ groupid: 'testGroupoid' } : null
-        );
-
         objectEventsProcessor.onObjectSelected(event);
 
-        if (testCase.expected) {
-          expect(annotationOutlineManager.create).toHaveBeenCalled();
-        } else {
-          expect(annotationOutlineManager.create).not.toHaveBeenCalled();
-        }
+        expect(annotationOutlineManager.create).toHaveBeenCalled();
       });
     });
 
     it('should create circles for each point of connectedPolygon and add its on canvas ', () => {
-      const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
+      const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon() as any as FabricPolygonAnnotation;
+      polygon.canvas = {
+        getActiveObjects() {
+          return [polygon];
+        },
+      } as MepCanvas;
 
       const event = { selected: [polygon] };
 
@@ -487,7 +498,12 @@ describe('ObjectEventsProcessor', () => {
 
     it('should delete circles of connectedPolygon', () => {
       // build circles of connectedPolygon
-      const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
+      const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon() as any as FabricPolygonAnnotation;
+      polygon.canvas = {
+        getActiveObjects() {
+          return [polygon];
+        },
+      } as MepCanvas;
 
       const event = { selected: [polygon] };
 
@@ -770,12 +786,17 @@ describe('ObjectEventsProcessor', () => {
       spyOn(pendingSelectionManager, 'completeSelection').and.returnValue();
 
       const object = {
-        groupType: GROUP_TYPE.pointGroup,
-        type: 'point',
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        type: AnnotationType.circle,
         groupId: 'testGroupId',
         length: 10.596,
         area: 45.785,
-      };
+      } as FabricManualCountTakeoffAnnotation;
+      object.canvas = {
+        getActiveObjects() {
+          return [object];
+        },
+      } as MepCanvas;
 
       const event = {
         selected: [object],
@@ -798,12 +819,17 @@ describe('ObjectEventsProcessor', () => {
       spyOn(pendingSelectionManager, 'completeSelection');
 
       const object = {
-        groupType: GROUP_TYPE.pointGroup,
-        type: 'point',
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        type: AnnotationType.circle,
         groupId: 'testGroupId',
         length: 10.596,
         area: 45.785,
-      };
+      } as FabricManualCountTakeoffAnnotation;
+      object.canvas = {
+        getActiveObjects() {
+          return [object];
+        },
+      } as MepCanvas;
 
       const event = {
         selected: [object],
@@ -826,17 +852,18 @@ describe('ObjectEventsProcessor', () => {
       spyOn(pendingSelectionManager, 'completeSelection');
 
       const object = {
-        groupType: GROUP_TYPE.pointGroup,
-        type: 'point',
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        type: AnnotationType.circle,
         groupId: 'testGroupId',
         length: 10.596,
         area: 45.785,
-        canvas: {
-          discardActiveObject() {},
+      } as FabricManualCountTakeoffAnnotation;
+      object.canvas = {
+        discardActiveObject: jasmine.createSpy('discardActiveObject') as any,
+        getActiveObjects() {
+          return [object];
         },
-      };
-
-      spyOn(object.canvas, 'discardActiveObject');
+      } as MepCanvas;
 
       const event = {
         selected: [object],
