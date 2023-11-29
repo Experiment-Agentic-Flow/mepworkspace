@@ -19,7 +19,6 @@ import { StoreModule } from '@ngrx/store';
 import { DxPopupModule } from 'devextreme-angular';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { ProjectsComponent } from './components/projects/projects.component';
-import { SetProjectComponent } from './components/set-project/set-project.component';
 import { featureScopeFactory } from './transloco.scope';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -39,7 +38,7 @@ export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent,
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, reducer, { initialState: initialState }),
     EffectsModule.forFeature([ProjectsEffects]),
   ],
-  declarations: [ProjectsComponent, SetProjectComponent, ManageProjectComponent],
+  declarations: [ProjectsComponent, ManageProjectComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

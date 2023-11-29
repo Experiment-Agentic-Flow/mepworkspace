@@ -1,7 +1,7 @@
 import { Canvas, IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
 import { MODES } from '../config/constants';
-import { CancelRunCallBackData } from '../core/callback-invoker';
+import { CancelRunCallBackData } from '../core/callback.data';
 import Utilities from '../core/utilities';
 
 export abstract class AnnotationTool {

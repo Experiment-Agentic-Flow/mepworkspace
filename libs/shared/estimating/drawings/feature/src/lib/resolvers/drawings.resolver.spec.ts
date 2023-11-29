@@ -43,7 +43,7 @@ describe('DrawingsResolverService', () => {
       selectedEstimate$: EMPTY,
       selectedProject$: EMPTY,
       enableTrimbleConnectProjects$: EMPTY,
-      setProjectOnEstimateRoute: '',
+      shouldResolveProject: false,
       getProject: () => {},
     });
     spyOnAllFunctions(stateService);
@@ -145,82 +145,12 @@ describe('DrawingsResolverService', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('should redirect to set project page if current estimate does NOT have project linked and have redirect route set for application and have projects feature available', fakeAsync(() => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    const route: ActivatedRouteSnapshot = <any>{};
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{
-      extras: { state: { waitForResolver: false } },
-    });
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
-    stateService.selectedEstimate$ = of({ projectId: '' } as Estimate);
-    stateService.enableTrimbleConnectProjects$ = of(true).pipe(delay(100));
-    stateService.setProjectOnEstimateRoute = 'set-project';
-
-    subject
-      .resolve(route, <any>{})
-      .pipe(take(1))
-      .subscribe(() => {
-        // subscribing so that the resolver logic is executed
-      });
-
-    expect(router.navigate).not.toHaveBeenCalled();
-    tick(100);
-    expect(router.navigate).toHaveBeenCalledWith(['set-project']);
-  }));
-
-  it('should NOT redirect to set project page if current estimate does have project linked', (done) => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    const route: ActivatedRouteSnapshot = <any>{};
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{
-      extras: { state: { waitForResolver: false } },
-    });
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
-    stateService.selectedEstimate$ = of({ projectId: 'projectId' } as Estimate);
-    stateService.enableTrimbleConnectProjects$ = of(true);
-    stateService.setProjectOnEstimateRoute = 'set-project';
-
-    subject
-      .resolve(route, <any>{})
-      .pipe(take(1))
-      .subscribe((result) => {
-        expect(router.navigate).not.toHaveBeenCalled();
-        expect(result).toEqual(true);
-        done();
-      });
-  });
-
-  it('should NOT redirect to set project page if current estimate does NOT have redirect route set for application', () => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    const route: ActivatedRouteSnapshot = <any>{};
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
-    stateService.enableTrimbleConnectProjects$ = of(true);
-    stateService.setProjectOnEstimateRoute = '';
-
-    subject.resolve(route, <any>{});
-
-    expect(router.navigate).not.toHaveBeenCalledWith(['set-project']);
-  });
-
-  it('should NOT redirect to set project page if current estimate does NOT have LC_TrimbleConnectProjects feature flag assigned', () => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    const route: ActivatedRouteSnapshot = <any>{};
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
-    stateService.enableTrimbleConnectProjects$ = of(false);
-    stateService.setProjectOnEstimateRoute = 'set-project';
-
-    subject.resolve(route, <any>{});
-
-    expect(router.navigate).not.toHaveBeenCalledWith(['set-project']);
-  });
-
   it('should get the current project by currentEstimate.projectId and select it', (done) => {
     const projectId = 'projectId';
     stateService.selectedEstimate$ = of({ projectId } as Estimate);
     stateService.selectedProject$ = of({ id: 'other_project_id' } as ProjectResponse);
     stateService.enableTrimbleConnectProjects$ = of(true);
-    stateService.setProjectOnEstimateRoute = 'set-project';
+    stateService.shouldResolveProject = true;
 
     subject
       .resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
