@@ -44,12 +44,9 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
 } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
-import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { SortingColumnHeadersLogic } from 'libs/ecui/ui-common/src/lib/components/sorting-column-header/sorting-column-header.component';
-import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
-import { BreadcrumbItem, KeyboardEventKey, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbItem, BsComponentModalComponent, KeyboardEventKey, MoreKeys, SortingColumnHeadersLogic, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 class DuplicatingEstimate {

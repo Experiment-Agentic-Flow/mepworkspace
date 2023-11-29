@@ -162,7 +162,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.disableRightPanel();
     expect(component.showEditVariablePanel).toBeFalsy();
     expect(component.showEditMemberPanel).toBeFalsy();
-    expect(component.noAssembliesSelected).toBeTruthy();
+    expect(component.noAssemblyMembersSelected).toBeTruthy();
     expect(component.selectedVariableRow).toBeUndefined();
     expect(component.selectedMemberRow).toBeUndefined();
   });
@@ -244,13 +244,13 @@ describe(EditAssembliesContainerComponent.name, () => {
   it('On Row click', () => {
     component.onMemberRowClick({ row: new AssemblyMember()});
     expect(component.showEditMemberPanel).toBeTruthy();
-    expect(component.noAssembliesSelected).toBeFalsy();
+    expect(component.noAssemblyMembersSelected).toBeFalsy();
     expect(component.showEditVariablePanel).toBeFalsy();
     expect(component.isVariableAddDisabled).toBeFalsy();
 
     component.onVariableRowClick({row: new Variable()});
     expect(component.showEditMemberPanel).toBeFalsy();
-    expect(component.noAssembliesSelected).toBeFalsy();
+    expect(component.noAssemblyMembersSelected).toBeFalsy();
     expect(component.showEditVariablePanel).toBeTruthy();
 
     const variable = new Variable();
@@ -710,14 +710,14 @@ describe(EditAssembliesContainerComponent.name, () => {
     expect(component.deleteDefinedMember).toBe(undefined);
   });
 
-  it('onFormulaChanged', () => {
+  it('onFormulaDefinitionChanged', () => {
     const changes = new FormulaDefinitionChanges('2');
 
     component.assembly.formulaMetaData =
       '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
     component.assembly.id = '2';
 
-    component.onFormulaChanged(changes, true);
+    component.onFormulaDefinitionChanged(changes, true);
     expect(component.assembly).toBeDefined();
 
     component.assembly.unit = 'acre';
@@ -725,14 +725,14 @@ describe(EditAssembliesContainerComponent.name, () => {
     //component.assembly.formulaMetaData = "";
 
     //changes.formulaMetaData = new FormulaMetaData();
-    component.onFormulaChanged(changes, false);
+    component.onFormulaDefinitionChanged(changes, false);
 
     //expect(component.assembly.formulaMetaData.indexOf("isProcedure")).toBeGreaterThanOrEqual(0); // should change
     expect(component.assembly.formulaDefinition).toBe('10 * 2'); // should not change
     expect(component.assembly.unit).toBe('acre'); // should not change
 
     changes.formulaDefinition = '5 * 5';
-    component.onFormulaChanged(changes);
+    component.onFormulaDefinitionChanged(changes);
 
     expect(component.assembly.formulaDefinition).toBe('5 * 5'); // should change
     expect(component.assembly.unit).toBe('acre'); // should not change
@@ -740,18 +740,18 @@ describe(EditAssembliesContainerComponent.name, () => {
     // diff id
     changes.id = '100';
     changes.unit = 'test';
-    component.onFormulaChanged(changes);
+    component.onFormulaDefinitionChanged(changes);
 
     expect(component.assembly.unit).toBe('acre'); // should not change
 
     changes.id = '2';
     changes.formulaDefinition = '2 + 2';
     const spy = spyOn(component, 'saveAssembly');
-    component.onFormulaChanged(changes);
+    component.onFormulaDefinitionChanged(changes);
     // expect(spy).toHaveBeenCalled();
 
     component.assembly = undefined;
-    component.onFormulaChanged(changes, true);
+    component.onFormulaDefinitionChanged(changes, true);
 
   });
 

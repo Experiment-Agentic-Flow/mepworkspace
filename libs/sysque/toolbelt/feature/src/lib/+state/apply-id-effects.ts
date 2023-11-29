@@ -6,38 +6,38 @@ import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend
 
 @Injectable()
 export class ApplyIdEffects {
-constructor(private readonly actions$: Actions,  private backendService: BackendService) {}
+  constructor(private readonly actions$: Actions, private backendService: BackendService) { }
 
-changeDialogDimensions$ = createEffect(() => {
+  changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
-     ofType(ChangeDialogDimensions),
-     concatMap((action) => 
+      ofType(ChangeDialogDimensions),
+      concatMap((action) =>
         this.backendService
-        .changeDialogDimensions(action.width, action.height)
-        .pipe(map((data) => data && ChangeDialogDimensionsSuccess({ response:data })))
-        )
-        );
-      });
+          .changeDialogDimensions(action.width, action.height)
+          .pipe(map((data) => data && ChangeDialogDimensionsSuccess({ response: data })))
+      )
+    );
+  });
 
-validateSelection$ = createEffect(() => {
+  validateSelection$ = createEffect(() => {
     return this.actions$.pipe(
-     ofType(ValidateSelection),
-     concatMap((action) => 
+      ofType(ValidateSelection),
+      concatMap((action) =>
         this.backendService
-        .validateSelection()
-        .pipe(map((data) => data && ValidateSelectionSuccess({ response:data })))
-        )
-        );
-      });
+          .validateSelection()
+          .pipe(map((data) => data && ValidateSelectionSuccess({ response: data })))
+      )
+    );
+  });
 
-applyButtonClick$ = createEffect(() => {
+  applyButtonClick$ = createEffect(() => {
     return this.actions$.pipe(
-     ofType(ApplyIdClick),
-     concatMap((action) => 
+      ofType(ApplyIdClick),
+      concatMap((action) =>
         this.backendService
-        .applyButtonClick(action.id)
-        .pipe(map((data) => data && ApplyIdClickSuccess({ response:data })))
-        )
-        );
-      });
+          .applyButtonClick(action.id)
+          .pipe(map((data) => data && ApplyIdClickSuccess({ response: data})))
+      )
+    );
+  });
 }

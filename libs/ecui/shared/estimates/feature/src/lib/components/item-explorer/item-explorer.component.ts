@@ -73,10 +73,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.labEqEquipmentRateTables = estimateItem.estimate.labEqEquipmentRateTables.getAll() as LabEqRateTableDto[];      
       
       this.keyQuantityTypes = estimateItem.estimate.keyQuantityTypes.getAll();      
-      if (this.keyQuantityTypes.length === 0) 
-        this.itemColumnInfos = this.allItemColumnInfos.filter(ci => ci.fieldName !== FieldPath.nameof<EstimateItem>("keyQuantityType"));
-      else
-        this.itemColumnInfos = [...this.allItemColumnInfos];    
 
       // the item explorer uses the checkbox WBS list and to make that work, we have
       // to remove unassigned items for the set of WBSes.  Related to MEPTW-3584
@@ -164,21 +160,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   wbsChipConfig = new FilterChipConfig();
   selectedChipWbsTypeIds: string[] = [];
   
-  public itemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string }[] = [];
-  public allItemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string }[] = [
-    { fieldName: 'code', fieldDisplayName: 'Item Code', width: '12%' }, //150
-    { fieldName: 'description', fieldDisplayName: 'Description', width: '28%' }, //500
-    { fieldName: 'takeoffQuantity', fieldDisplayName: 'Takeoff Quantity', width: '15%' },
-    { fieldName: 'takeoffQuantityMultiplier', fieldDisplayName: 'Multiplier', width: '12%' },
-    { fieldName: 'takeoffQuantityAdjusted', fieldDisplayName: 'Adjusted Quantity', width: '20%' },
-    { fieldName: 'isTaxable', fieldDisplayName: 'Taxable', width: '10%' },
-    { fieldName: 'takeoffUnit', fieldDisplayName: 'Unit', width: '10%' }, //150
-    { fieldName: 'keyQuantityType', fieldDisplayName: 'Unit', width: '14%' }, //150
-    { fieldName: 'formulaId', fieldDisplayName: 'Formula', width: '15%' }, //250
-    { fieldName: ItemFieldNames.costTypes, fieldDisplayName: 'Cost Type', width: '19%' }, //250
-    { fieldName: ItemFieldNames.wbsTypes, fieldDisplayName: 'Wbs', width: '19%' }
-  ];
-
   constructor(
     private readonly translation: TranslocoService,
     private readonly unitRepository: UnitRepository,
@@ -200,7 +181,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       labEqEquipmentRateTables: [],  
       formulas: []
     };
-    this.itemColumnInfos = [...this.allItemColumnInfos];    
     this.itemRow = new ItemRow(this.estimateItem, this.collections, []);
     this.itemRow.typeId = TypeId.EstimateItem;
 
@@ -246,23 +226,13 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   public myTlM(key: string): string {
     return this.translation.translate('costLibrary.' + key);
   }*/
-  ngOnInit() {
-    const holders: { [key: string]: string } = {};
-    holders[FieldPath.nameof<EstimateItem>("code")] = this.translate('placeHolders.code');
-    holders[FieldPath.nameof<EstimateItem>("description")] = this.translate('placeHolders.description');
-    holders[FieldPath.nameof<EstimateItem>("formulaId")] = this.translate('placeHolders.formulaName');
-    holders[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translate('placeHolders.takeoffUnit');
-    holders[FieldPath.nameof<EstimateItem>("keyQuantityType")] = this.translate('placeHolders.keyQuantityType');    
-    holders[ItemFieldNames.costTypes] = this.translate('placeHolders.costTypes');
-    holders['wbs'] = this.translate('placeHolders.wbs');
-    ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
 
+  ngOnInit() {
     this.unitRepository.getUnits().subscribe(units => {
       //this.unitSearchProvider.setItems(units);
       this.units = units;
       this.collections.units = this.units;
     });
-
 
     //load all the system formulas
     this.formulaRepository.getFormulas().subscribe(
@@ -376,9 +346,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.itemRow.itemUpdated(key);
     });*/
   }
-  textFieldChanged(event){
+
+  fieldChanged(event){
     this.itemHasChanged = true;
   }
+
   selectWbs(event){
     this.itemHasChanged = true;
   }
