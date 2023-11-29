@@ -1,5 +1,4 @@
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ObjectUtils } from '../core/utilities.object';
 import {
   CANVAS_CALLBACK_NAME,
   FabricAutoCountTakeoffAnnotation,
@@ -11,12 +10,14 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
-import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
+import CallbackInvoker from '../core/callback-invoker';
+import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import { AnnotationTool } from './tool.annotation';
 
 export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
@@ -109,9 +110,9 @@ export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
     this.options.opacity = lastPoint.opacity;
     this.options.ordinal = lastPoint.ordinal;
     this.options.pointText = lastPoint.pointText || '';
-    this.options.pointTextBackground = lastPoint.pointTextBackground,
-    this.options.pointTextColor = lastPoint.pointTextColor,
-    this.options.radius = lastPoint.radius;
+    (this.options.pointTextBackground = lastPoint.pointTextBackground),
+      (this.options.pointTextColor = lastPoint.pointTextColor),
+      (this.options.radius = lastPoint.radius);
     this.options.stroke = lastPoint.stroke;
     this.options.strokeWidth = lastPoint.strokeWidth;
     this.options.styleId = lastPoint.styleId;

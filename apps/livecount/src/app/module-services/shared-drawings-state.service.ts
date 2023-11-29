@@ -30,7 +30,7 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
-  setProjectOnEstimateRoute = ROUTE_PATHS.SET_PROJECT;
+  shouldResolveProject = true;
   enableOrganizeDrawings$: Observable<boolean>;
   enableTrimbleConnectProjects$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
