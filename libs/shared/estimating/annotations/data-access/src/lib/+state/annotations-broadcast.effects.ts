@@ -40,7 +40,11 @@ export class AnnotationsBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(AnnotationActions.deleteTakeoffSuccess),
-        tap((action) => this.broadcastService.publish(AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(action.deletedAnnotationGroupId)))
+        tap((action) =>{
+          const bcAction = AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(action.deletedAnnotationGroupId);  
+          const clonedBcAction = { ...bcAction };        
+          this.broadcastService.publish(clonedBcAction);
+        })
       ),
     { dispatch: false }
   );
