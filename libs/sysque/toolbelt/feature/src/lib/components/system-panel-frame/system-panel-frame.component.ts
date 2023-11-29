@@ -10,8 +10,6 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { PopupDialog } from '../../popup-dialog-factory/popup-dialog.interface';
-
 @Component({
   selector: 'hcworkspace-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
