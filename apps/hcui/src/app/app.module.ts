@@ -389,17 +389,13 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
-import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
-import { QuantityTakeoffComponent } from './libs/livecount/quantity-takeoff/quantity-takeoff.component';
-import { ColumnOptionsComponentTsComponent } from './column-options-component.ts/column-options-component.ts.component';
+import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature'
 
 @NgModule({
   declarations: [
     ApierrorComponent,
     McaaUserSettingComponent,
-    AppComponent,
-    QuantityTakeoffComponent,
-    ColumnOptionsComponentTsComponent,
+    AppComponent
   ],
   providers: [
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
