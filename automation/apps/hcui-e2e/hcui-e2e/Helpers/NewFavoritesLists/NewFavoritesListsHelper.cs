@@ -1,27 +1,24 @@
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.NewFavoritesLists;
-using hcui_e2e.Pages.Takeoff;
 using hcui_e2e.TestData;
-using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using System;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using Xunit;
-using Xunit.Sdk;
 
 namespace hcui_e2e.Helpers.NewFavoritesLists
 {
   public class NewFavoritesListsHelper
   {
-    private NewFavoritesListsPage _newFavoritesListsPage;
     private AddItemsToNewFavoritesListsPage _addItemsPage;
+    private NewFavoritesListsPage _newFavoritesListsPage;
     private Spinners _spinner;
 
-    public NewFavoritesListsHelper(AddItemsToNewFavoritesListsPage AddItemsPage,
+    public NewFavoritesListsHelper(
+      AddItemsToNewFavoritesListsPage AddItemsPage,
       NewFavoritesListsPage newFavoritesListsPage,
-      Spinners Spinner)
+      Spinners Spinner
+      )
 
     {
       _addItemsPage = AddItemsPage;
@@ -29,17 +26,10 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       _spinner = Spinner;
     }
 
-    public void CommonMethodToCreateFavoriteList(string regionIndustry, ToastMessage deleteToastMessage, string favoriteListName, ToastMessage createToastMessage)
-    {
-      DeleteAllFavoritesLists(regionIndustry, deleteToastMessage);
-      CreateFavoritesList(favoriteListName, createToastMessage);
-      SelectAFavoritesList();
-    }
-
     public void AddItemsToAFavoritesList(string regionIndustry, EstimateLineItemData searchItem)
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
-      _addItemsPage.EnterItemSearchText(searchItem.SearchString);
+      _addItemsPage.EnterItemSearchText(searchItem.CatalogNumber);
       _addItemsPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
@@ -62,11 +52,12 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       CommonStepsToAddItemToAFavoritesList();
     }
 
-    public void SelectAFavoritesList()
+    public void AddItemToFavoritesFromItemLibrary(EstimateLineItemData searchItem)
     {
-      NavigateToFavoritesHelper();
-      _newFavoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
-      _newFavoritesListsPage.ClickTitleName();
+      CommonStepsToSelectItemsToAFavoritesList(searchItem);
+      _addItemsPage.ClickFirstItemListFolder();
+      CommonStepsToClickItemToAFavoritesList(searchItem);
+      CommonStepsToAddItemToAFavoritesList();
     }
 
     public bool CheckFavoritesListCreated(string regionIndustry, string favoriteListName, string industry = "default")
@@ -117,6 +108,23 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       return listDeleted;
     }
 
+    public void CommonMethodToCreateFavoriteList(string regionIndustry, ToastMessage deleteToastMessage, string favoriteListName, ToastMessage createToastMessage)
+    {
+      DeleteAllFavoritesLists(regionIndustry, deleteToastMessage);
+      CreateFavoritesList(favoriteListName, createToastMessage);
+      SelectAFavoritesList();
+    }
+
+    public void CommonStepsToAddItemToAFavoritesList()
+    {
+      _addItemsPage.WaitForAddToListButtonDisabledToBeInvisible();
+      _addItemsPage.ClickAddToListButton();
+      _addItemsPage.WaitForToastMessageToBeVisible();
+      _addItemsPage.WaitForToastMessageToNotBeVisible();
+      _addItemsPage.clickCloseIcon();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     public void CreateFavoritesList(string favoriteListName, ToastMessage toastMessage)
     {
       _newFavoritesListsPage.ClickAddListButton();
@@ -141,10 +149,12 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
 
       if (IsElectricalRegion(regionIndustry))
       {
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
         _newFavoritesListsPage.ClickElectricalFavoritesTab();
       }
       else
       {
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
         _newFavoritesListsPage.ClickMechanicalFavoritesTab();
       }
       int numberOfFavoriteLists = _newFavoritesListsPage.CountNameDisplayed();
@@ -171,7 +181,32 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       }
     }
 
+    public void SelectAFavoritesList()
+    {
+      NavigateToFavoritesHelper();
+      _newFavoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
+      _newFavoritesListsPage.ClickTitleName();
+    }
+
     #region Private Methods
+
+    private void CommonStepsToClickItemToAFavoritesList(EstimateLineItemData searchItem)
+    {
+      _addItemsPage.WaitForCatalogNumberToBeVisible();
+      _addItemsPage.ClickListAt(searchItem.CatalogNumber);
+    }
+
+    private void CommonStepsToSelectItemsToAFavoritesList(EstimateLineItemData searchItem)
+    {
+      _addItemsPage.ClickAddItemsButton();
+      _addItemsPage.WaitForClosePanelToBeVisible();
+      _addItemsPage.WaitForBeginYourSearchIconToBeVisible();
+      _addItemsPage.MoveToContentSourcesDropdownArrow();
+      _addItemsPage.ClickContentSourcesDropdownArrow();
+      _addItemsPage.WaitForContentSearchInputToBeClickable();
+      _addItemsPage.SelectContentSource(searchItem.ItemSource);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
 
     private string GetDefaultIndustry(string regionIndustry)
     {
@@ -202,34 +237,6 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
 
       _newFavoritesListsPage.WaitForFavoritesMenuToBeDisplayed();
       _newFavoritesListsPage.ClickFavoritesListsLink();
-    }
-
-    private void CommonStepsToClickItemToAFavoritesList(EstimateLineItemData searchItem)
-    {
-      _addItemsPage.WaitForCatalogNumberToBeVisible();
-      _addItemsPage.ClickListAt(searchItem.CatalogNumber);
-    }
-
-    public void CommonStepsToAddItemToAFavoritesList()
-    {
-      _addItemsPage.WaitForAddToListButtonDisabledToBeInvisible();
-      _addItemsPage.ClickAddToListButton();
-      _addItemsPage.WaitForToastMessageToBeVisible();
-      _addItemsPage.WaitForToastMessageToNotBeVisible();
-      _addItemsPage.clickCloseIcon();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    private void CommonStepsToSelectItemsToAFavoritesList(EstimateLineItemData searchItem)
-    {
-      _addItemsPage.ClickAddItemsButton();
-      _addItemsPage.WaitForClosePanelToBeVisible();
-      _addItemsPage.WaitForBeginYourSearchIconToBeVisible();
-      _addItemsPage.MoveToContentSourcesDropdownArrow();
-      _addItemsPage.ClickContentSourcesDropdownArrow();
-      _addItemsPage.WaitForContentSearchInputToBeClickable();
-      _addItemsPage.SelectContentSource(searchItem.ItemSource);
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     #endregion Private Methods
