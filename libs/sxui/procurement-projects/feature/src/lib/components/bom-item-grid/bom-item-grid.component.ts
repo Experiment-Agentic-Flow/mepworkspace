@@ -16,13 +16,17 @@ import {
   createScrollOptions,
   createSelectionOptions,
   MEPGridComponent,
-  MEPGridOptions,
+  MEPGridOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultCustomButtonToolbarItem, defaultCustomHtmlToolbarItem, defaultEditToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
+  defaultEditToolbarItem
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BehaviorSubject, merge, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, merge, Observable, Subject } from 'rxjs';
 import { filter, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -44,6 +48,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('showItemsSelected', { static: true }) showItemsSelected: TemplateRef<any>;
   @ViewChild('divider', { static: true }) divider: TemplateRef<any>;
+  @ViewChild('addItemsButton', { static: true }) addItemsButton: TemplateRef<any>;
   @Input() selectedBom: BomModel;
 
   @Output() createOrdersSuccess = new EventEmitter<string[]>();
@@ -52,7 +57,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   selectedRows$ = new BehaviorSubject<any[]>([]);
   isDigitalOrdersEnabled: boolean;
   phaseType: string;
-  private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
+  readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
   private readonly hideColumnValuesOnGrouping = [
     this.bomGridColumnDefinition.orderedQuantity.dataField,
     this.bomGridColumnDefinition.requiredQuantity.dataField,
@@ -385,33 +390,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         htmlTemplateRef: this.divider
       },
       {
-        ...defaultCustomButtonToolbarItem,
-        id: 'bom-delete-item',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomLinesButton.text`),
-        imageSrc: 'assets/shared/images/delete-item.svg',
-        itemClicked: () => {
-          if (this.canDeleteBomLines === BomItemDeleteModalEnum.Allowed
-            && this.selectedRows$.value.length === (this.gridOptions.dataSource as any).length
-          ) {
-            this.displayDeleteBomDialog();
-          } else {
-            this.onDeleteBomLineClicked();
-          }
-        },
-        tooltipText$: this.selectedRows$
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              this.translocoService.translate(
-                rows.length
-                  ? `${this.bomGridTranslationKey}.deleteBomLinesButton.text`
-                  : `${this.bomGridTranslationKey}.deleteBomLinesButton.tooltipForNoItemSelected`
-              )
-            )
-          ),
-        disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length)),
-      },
-      {
         ...defaultEditToolbarItem,
         id: 'editBomLineButton',
         templateCssClass: 'theme-button-secondary',
@@ -438,46 +416,32 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'bom-get-supplier-prices',
-        templateCssClass: 'theme-button-primary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPrice`),
+        id: 'bom-delete-item',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomLinesButton.text`),
+        imageSrc: 'assets/shared/images/delete-item.svg',
         itemClicked: () => {
-          const itemsWithoutComponentId =
-            this.selectedRows$.value.filter((item) => this.isEmpty(item.componentId)).length > 0;
-
-          if (itemsWithoutComponentId) {
-            const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
-            const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
-            const result = this.displayDialog(title, message);
-
-            result.afterClosed$.subscribe((result: boolean) => {
-              if (result) {
-                this.onGetPricesClicked();
-              }
-            });
+          if (this.canDeleteBomLines === BomItemDeleteModalEnum.Allowed
+            && this.selectedRows$.value.length === (this.gridOptions.dataSource as any).length
+          ) {
+            this.displayDeleteBomDialog();
           } else {
-            this.onGetPricesClicked();
+            this.onDeleteBomLineClicked();
           }
         },
         tooltipText$: this.selectedRows$
           .asObservable()
           .pipe(
             map((rows) =>
-              this.translocoService.translate( this.getToolTipMessageGetPriceButton(rows) )
+              this.translocoService.translate(
+                rows.length
+                  ? `${this.bomGridTranslationKey}.deleteBomLinesButton.text`
+                  : `${this.bomGridTranslationKey}.deleteBomLinesButton.tooltipForNoItemSelected`
+              )
             )
           ),
-        disableItem$: this.selectedRows$
-          .asObservable()
-          .pipe(
-            map(
-              (rows) =>
-              {
-                var lengthCondition = rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length;
-                return !(lengthCondition > 0 && lengthCondition <= GENERAL_CONSTANTS.LIMIT_ITEMS)
-              }
-            )
-          ),
+        disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length)),
       },
+
       {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-open-quote-page',
@@ -545,14 +509,56 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         ),
       },
       {
-        ...defaultCustomButtonToolbarItem,
+        ...defaultCustomHtmlToolbarItem,
         id: 'bomOpenSearchPage',
-        templateCssClass: 'theme-button-secondary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.addNewButton.text`),
+        htmlTemplateRef: this.addItemsButton
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id:'divider',
+        htmlTemplateRef: this.divider
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'bom-get-supplier-prices',
+        templateCssClass: 'theme-button-primary',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPrice`),
         itemClicked: () => {
-          this.openSearchPage();
+          const itemsWithoutComponentId =
+            this.selectedRows$.value.filter((item) => this.isEmpty(item.componentId)).length > 0;
+
+          if (itemsWithoutComponentId) {
+            const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
+            const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
+            const result = this.displayDialog(title, message);
+
+            result.afterClosed$.subscribe((result: boolean) => {
+              if (result) {
+                this.onGetPricesClicked();
+              }
+            });
+          } else {
+            this.onGetPricesClicked();
+          }
         },
-        disableItem$: of(false),
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate( this.getToolTipMessageGetPriceButton(rows) )
+            )
+          ),
+        disableItem$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map(
+              (rows) =>
+              {
+                var lengthCondition = rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length;
+                return !(lengthCondition > 0 && lengthCondition <= GENERAL_CONSTANTS.LIMIT_ITEMS)
+              }
+            )
+          ),
       },
     ];
   }
