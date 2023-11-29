@@ -154,26 +154,28 @@ describe('ApplyIdComponent', () => {
     expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select equipment or device selection.');
   });
 
-  it('should apply id and verify message when applyId is called and response is ApplyConduitIdReturnCodes.Success', () => {
+  it('should apply id vewy if it was called ', () => {
     const spy = jest.spyOn(component.store, 'dispatch');
-    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyConduitIdReturnCodes.Success));
     component.applyId();
     expect(spy).toHaveBeenCalled();
-    const applyButton = fixture.debugElement.query(By.css('.apply-button'));
-    applyButton.triggerEventHandler('click', null);
-    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle storage event correctly for ApplyConduitIdReturnCodes', () => {
+    const event = new StorageEvent('storage', {
+      key: 'applyIdResponse',
+      newValue: JSON.stringify(ApplyConduitIdReturnCodes.Success)
+    });
+    component.handleStorageEvent(event);
     expect(component.warningMessage).toEqual('<b>Success</b>&nbsp Conduit ID successfully applied.');
   });
 
-  it('should apply id and verify message when applyId is called and response is ApplyEquipmentDeviceIdReturnCodes.Success', () => {
-    const spy = jest.spyOn(component.store, 'dispatch');
-    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.Success));
-    component.applyId();
-    expect(spy).toHaveBeenCalled();
-    const applyButton = fixture.debugElement.query(By.css('.apply-button'));
-    applyButton.triggerEventHandler('click', null);
-    expect(spy).toHaveBeenCalled();
+  it('should handle storage event correctly for ApplyEquipmentDeviceIdReturnCodes', () => {
+    const event = new StorageEvent('storage', {
+      key: 'applyIdResponse',
+      newValue: JSON.stringify(ApplyEquipmentDeviceIdReturnCodes.Success)
+    });
+    component.handleStorageEvent(event);
     expect(component.warningMessage).toEqual('<b>Success</b>&nbsp Equipment/Device ID successfully applied.');
   });
-  
+
 });

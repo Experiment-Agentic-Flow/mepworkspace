@@ -473,7 +473,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.updateVariable = true;
     this.formulaForCalculator = this.getFormulaForCalculator();
     this.saveFormula();
-    this.onFormulaChanged(this.formulaDefinitionChanges);
+    this.onFormulaDefinitionChanged(this.formulaDefinitionChanges);
   }
 
   onVariableRowClick(event: {row: Variable}) {
@@ -624,33 +624,33 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
   // the "changes" object passed in can have an number of propeties set or undefined.  Theundefined
   // ones are not applied, but the defined properties are applied
-    onFormulaChanged(changes: FormulaDefinitionChanges) {
-        let changed = false;
-        this.formulaDefinitionChanges = changes;
-        if (changes) {
-          if (changes.id && this.formula && changes.id === this.formula.id) {
-              if (changes.formulaDefinition !== undefined) {
-                  if (this.formula.formulaDefinition !== changes.formulaDefinition.trim()) {
-                      this.formula.formulaDefinition = changes.formulaDefinition.trim();
-                      changed = true;
-                  }
-              }
-
-            if (changes.unit !== undefined) {
-                if (this.formula.unit !== changes.unit) {
-                    this.formula.unit = changes.unit;
+    onFormulaDefinitionChanged(changes: FormulaDefinitionChanges) {
+      let changed = false;
+      this.formulaDefinitionChanges = changes;
+      if (changes) {
+        if (changes.id && this.formula && changes.id === this.formula.id) {
+            if (changes.formulaDefinition !== undefined) {
+                if (this.formula.formulaDefinition !== changes.formulaDefinition.trim()) {
+                    this.formula.formulaDefinition = changes.formulaDefinition.trim();
                     changed = true;
                 }
             }
-        }
-      
-        if (changed || this.formula?.formulaMetaData?.hasDefinitionError) {
-          this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
-            this.processValidateResult(result);
-            this.saveFormula();
-            this.formulaForCalculator = this.getFormulaForCalculator();
-          });            
-        }
+
+          if (changes.unit !== undefined) {
+              if (this.formula.unit !== changes.unit) {
+                  this.formula.unit = changes.unit;
+                  changed = true;
+              }
+          }
+      }
+    
+      if (changed || this.formula?.formulaMetaData?.hasDefinitionError) {
+        this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
+          this.processValidateResult(result);
+          this.saveFormula();
+          this.formulaForCalculator = this.getFormulaForCalculator();
+        });            
+      }
     }
   }
 }

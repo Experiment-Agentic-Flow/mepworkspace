@@ -20,6 +20,7 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
+  DescriptionByTakeoffIds,
   DrawingCompareConfig,
   LegacyAnnotationGroup,
   LengthTakeoffCircleAnnotation,
@@ -82,7 +83,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
-  showEstimateAssembliesTakeoff$: Observable<boolean>;  
+  showEstimateAssembliesTakeoff$: Observable<boolean>;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
@@ -185,6 +186,25 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
       });
 
+    combineLatest([
+      this.stateService.isLineItemReplaced$,
+      this.stateService.selectedLineItem$,
+      this.selectedItemIdFromAuditTrail$,
+    ])
+      .pipe(
+        filter(([isLineItemReplaced, selectedLineItem, selectedItemFromAuditTrail]) => {
+          return isLineItemReplaced && Boolean(selectedLineItem) && Boolean(selectedItemFromAuditTrail);
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([isLineItemReplaced, selectedLineItem, selectedItemFromAuditTrail]) => {
+        const payload: DescriptionByTakeoffIds = {
+          takeoffIds: [selectedItemFromAuditTrail],
+          description: selectedLineItem.itemDescription,
+        };
+        this.stateService.updateDescriptionsByTakeoffIds(payload);
+      });
+
     this.stateService.isAnnotationGroupDeleted$
       .pipe(
         filter(
@@ -222,14 +242,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.showEstimateAssembliesTakeoff$ = combineLatest([
       this.stateService.isAssembliesTakeoffEnabled$,
       this.stateService.selectedEstimate$,
-      this.stateService.featureSaveEditedAssembly$,      
+      this.stateService.featureSaveEditedAssembly$,
     ]).pipe(
       filter(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => Boolean(selectedEstimate)),
       map(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => {
         return isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
       })
     );
-    
+
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
       this.isAutomaticFittings = featureAutomaticFittings;
     });

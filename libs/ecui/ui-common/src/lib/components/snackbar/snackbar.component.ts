@@ -17,8 +17,8 @@ import { SnackbarEntryActionType } from "./snackbar-entry"
 export class SnackbarComponent {
     // Mainly for auto test
     @Input() id = "snackbar";
+    private spreadsheetDisplayed = false;
     private timerId: number;
-
     constructor(readonly service: SnackbarService,
         router: Router) {
         this.service.onShow.subscribe(() => {
@@ -30,6 +30,12 @@ export class SnackbarComponent {
         router.events
             .pipe(filter(event => event instanceof NavigationStart))
             .subscribe((event: NavigationStart) => {
+                if (event.url.startsWith("/estimates/") || event.url.startsWith("/labor/ratetable/")) {
+                    this.spreadsheetDisplayed = true;
+                } else {
+                    this.spreadsheetDisplayed = false;
+                }
+                
                 // Hide when router switches, and clear entry in a central way
                 // TODO: Delayed calls like those from banner
                 if (this.service.entry && event.url.indexOf(this.service.entry.caller) === -1) {
@@ -75,5 +81,9 @@ export class SnackbarComponent {
         if (this.timerId)
             window.clearTimeout(this.timerId);
         this.timerId = undefined;
+    }
+
+    get heightFromBottom(): string {
+        return this.spreadsheetDisplayed ? "120px" : "40px";
     }
 }
