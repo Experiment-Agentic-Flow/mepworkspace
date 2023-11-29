@@ -51,3 +51,13 @@ Basic CRUD for BOMs
   Examples:
     | user         |
     | ProjectOwner |
+
+  @BOM
+  Scenario: Create Sysque Fabrication BOM
+    Given the <user> has logged in
+    When the user creates an Sysque/Fabrication BOM
+    Then the Sysque/Fabrication BOM is created
+
+  Examples:
+    | user         |
+    | ProjectOwner |
