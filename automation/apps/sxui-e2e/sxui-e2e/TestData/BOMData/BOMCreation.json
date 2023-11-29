@@ -34,5 +34,14 @@
     "Description": "This is a test BOM",
     "Folder": "TestData/BOMImportFiles",
     "FileName": "Accubid_Anywhere_Nine_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Contract Master",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Contract_Master_Four_Items_TSICode.csv"
   }
 ]

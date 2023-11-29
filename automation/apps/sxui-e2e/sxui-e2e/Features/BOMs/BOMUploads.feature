@@ -41,3 +41,13 @@ Basic CRUD for BOMs
   Examples:
     | user           |
     | ProjectOwner   |
+
+  @BOM
+  Scenario: Create Contract Master BOM
+    Given the <user> has logged in
+    When the user creates an Contract Master BOM
+    Then the Contract Master BOM is created
+
+  Examples:
+    | user         |
+    | ProjectOwner |
