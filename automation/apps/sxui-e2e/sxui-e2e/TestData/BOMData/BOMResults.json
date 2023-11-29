@@ -20,5 +20,16 @@
     "ExpectedRequiredQuantity": "678",
     "ExpectedOrderedQuantity": "0",
     "ExpectedOutstandingQuantity": "678"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "9 items selected",
+    "ExpectedManufacturer": "Arlington",
+    "ExpectedCatalogNumber": "SG38",
+    "ExpectedDescription": "#10 Black Flex / AC-90 / MC Connector Saddle Type",
+    "ExpectedRequiredQuantity": "678",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "678"
   }
 ]

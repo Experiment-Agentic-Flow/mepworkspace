@@ -25,5 +25,14 @@
     "Description": "This is a test BOM",
     "Folder": "TestData/BOMImportFiles",
     "FileName": "Autobid_Nine_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Accubid Anywhere",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Accubid_Anywhere_Nine_Items.csv"
   }
 ]
