@@ -29,8 +29,8 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.DeleteTakeoffItem
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
-    [Then(@"the annotation linked to the Count quantity field of the selected item should be deleted")]
-    public void ThenTheAnnotationLinkedToTheCountQuantityFieldOfTheSelectedItemShouldBeDeleted()
+    [Then(@"the annotation linked to the Count quantity field should be deleted")]
+    public void ThenTheAnnotationLinkedToTheCountQuantityFieldShouldBeDeleted()
     {
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(annotationSelectionCoordinates.MouseDragCoordinates);
       Assert.False(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
