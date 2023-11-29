@@ -42,5 +42,16 @@
     "ExpectedRequiredQuantity": "65",
     "ExpectedOrderedQuantity": "0",
     "ExpectedOutstandingQuantity": "65"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "9 items selected",
+    "ExpectedManufacturer": "Erico",
+    "ExpectedCatalogNumber": "SMS8",
+    "ExpectedDescription": "Self-Tapping Screw Wafer Head Phillips up to 12 Gauge",
+    "ExpectedRequiredQuantity": "65",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "65"
   }
 ]
