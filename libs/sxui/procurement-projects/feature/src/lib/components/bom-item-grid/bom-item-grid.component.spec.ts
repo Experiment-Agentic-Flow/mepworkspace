@@ -27,11 +27,11 @@ import {
   BomModel,
   CrossReference,
   OrderLineModel,
+  Paginated,
   Pricing,
   Product,
   Supplier,
-  WorkBreakDown,
-  Paginated
+  WorkBreakDown
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -2842,7 +2842,6 @@ describe('BomGridComponent', () => {
 
   describe('Add New Button', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;
-    let buttons;
 
     beforeEach(() => {
       fixture = TestBed.createComponent(BomItemGridComponent);
@@ -2850,17 +2849,6 @@ describe('BomGridComponent', () => {
       component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       fixture.detectChanges();
-
-      buttons = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === 'bomOpenSearchPage'
-      );
-    });
-
-    it('should call openSearchPage and redirect to it', () => {
-      const openSearchPage = spyOn(fixture.componentInstance, 'openSearchPage');
-      buttons.itemClicked({});
-
-      expect(openSearchPage).toHaveBeenCalled();
     });
 
     it('should call openSearchPage and redirect to search page', () => {
