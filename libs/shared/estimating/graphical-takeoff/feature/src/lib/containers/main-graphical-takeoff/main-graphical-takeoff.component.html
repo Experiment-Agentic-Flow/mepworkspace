@@ -453,3 +453,7 @@
   (snackbarCancel)="onLinkedViewCancelled()"
   [config]="snackbarService.linkedViewNextConfig"
 ></mep-snackbar>
+
+<ng-container *ngIf="multipleAnnotationGroupsSelectedConfig$ | async as config">
+  <mep-snackbar [config]="config"></mep-snackbar>
+</ng-container>

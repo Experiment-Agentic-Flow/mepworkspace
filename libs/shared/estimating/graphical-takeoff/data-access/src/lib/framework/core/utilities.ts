@@ -248,9 +248,6 @@ export default class Utilities implements OnDestroy {
     if (object.takeoffId) {
       selectStyle = StyleConstants.SELECT_STYLE.linked;
     }
-    if (object.apprentice) {
-      selectStyle = StyleConstants.SELECT_STYLE.apprentice;
-    }
 
     if (
       !(
