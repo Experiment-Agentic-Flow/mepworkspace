@@ -80,7 +80,7 @@ export class LoadEffects {
 
   callLoadActionsUpdateLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadActions.setLoadType,LoadActions.setLoadPhase),
+      ofType(LoadActions.setLoadTypeId, LoadActions.setLoadTypeIsDomesticLighting, LoadActions.setLoadPhase),
       withLatestFrom(this.loadFacade$.fetchedProjectId$),
       withLatestFrom(this.loadFacade$.fetchedLoadId$),
       withLatestFrom(this.loadFacade$.fetchedLoad$),

@@ -5,7 +5,7 @@ import {
   DistributorResponse,
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
-import { createReducer, on, Action } from '@ngrx/store';
+import { Action, createReducer, on } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
@@ -21,7 +21,7 @@ export interface ManageContractorsState {
   contractorDetails: BatchResponse<ContactResponseItem>;
   distributorBranches: Paginated<DistributorResponse>;
   assignPopupData: Contractor;
-  editRelationShipData: Contractor;
+  editRelationshipData: Contractor;
   uploadPopupVisible: boolean;
   editPopupVisible: boolean;
   uploadPriceData: Contractor;
@@ -41,7 +41,7 @@ export const initialManageContractorsState: ManageContractorsState = {
   distributorBranches: null,
   uploadPopupVisible: false,
   editPopupVisible: false,
-  editRelationShipData: null,
+  editRelationshipData: null,
   uploadPriceData: null
 };
 
@@ -81,7 +81,7 @@ const reducer = createReducer(
     return {
       ...state,
       editPopupVisible: action.editPopupRequest.flag,
-      editRelationShipData:action.editPopupRequest.data
+      editRelationshipData: action.editPopupRequest.data
     };
   }),
 
@@ -92,22 +92,22 @@ const reducer = createReducer(
     };
   }),
 
-  on(ManageContractorsActions.loadAllRelationships, (state) => ({ ...state, undefined})),
+  on(ManageContractorsActions.loadAllRelationships, (state) => ({ ...state, undefined })),
   on(ManageContractorsActions.loadAllRelationshipsSuccess, (state, action) => ({
     ...state,
-    relationships: action.relationships,
+    relationships: action.relationships
   })),
 
-  on(ManageContractorsActions.loadDistributorBranches, (state) => ({ ...state, undefined})),
+  on(ManageContractorsActions.loadDistributorBranches, (state) => ({ ...state, undefined })),
   on(ManageContractorsActions.loadDistributorBranchesSuccess, (state, action) => ({
     ...state,
-    distributorBranches: action.distributorBranches,
+    distributorBranches: action.distributorBranches
   })),
 
-  on(ManageContractorsActions.loadContractorDetails, (state) => ({ ...state, undefined})),
+  on(ManageContractorsActions.loadContractorDetails, (state) => ({ ...state, undefined })),
   on(ManageContractorsActions.loadContractorDetailsSuccess, (state, action) => ({
     ...state,
-    contractorDetails: action.contractorDetails,
+    contractorDetails: action.contractorDetails
   }))
 );
 

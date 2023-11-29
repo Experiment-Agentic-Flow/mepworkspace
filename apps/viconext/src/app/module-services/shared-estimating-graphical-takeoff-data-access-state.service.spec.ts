@@ -1,27 +1,36 @@
 import { TestBed } from '@angular/core/testing';
+import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('SharedEstimatingGraphicalTakeoffDataAccessStateService', () => {
+  let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
+  let symbolPointsFacade: SymbolPointsFacade;
+  let licenseFacade: LicenseFacade;
+
   beforeEach(() => {
+    sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
+      userSettings$: of(),
+    });
+
+    symbolPointsFacade = MockService(SymbolPointsFacade, {
+      allSymbolPoints$: of(),
+    });
+
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: of({} as FeatureToggleData),
+    });
+
     TestBed.configureTestingModule({
       providers: [
-        SharedEstimatingGraphicalTakeoffDataAccessStateService,
-        {
-          provide: SharedGraphicalTakeoffSettingsStateService,
-          useValue: {
-            userSettings$: of(),
-          },
-        },
-        {
-          provide: SymbolPointsFacade,
-          useValue: {
-            allSymbolPoints$: of(),
-          },
-        },
+        { provide: SharedGraphicalTakeoffSettingsStateService, useValue: sharedGraphicalTakeoffSettingsStateService },
+        { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
       ],
     });
   });

@@ -74,7 +74,7 @@ export class SharedAnnotationStateService extends StateService {
     private mockService: MockService
   ) {
     super();
-    this.featureFlagData$ = of();
+    this.featureFlagData$ = of(<FeatureToggleData>{});
     this.allDrawings$ = of(this.mockService.loadDrawings());
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;

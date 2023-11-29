@@ -18,7 +18,7 @@ export class CustomCheckBoxComponent {
     @Input() paddingLeft = '35';
     @Input() marginLeft: string;
     // tslint:disable-next-line: no-output-on-prefix
-    @Output() onFocusEvent = new EventEmitter();
+    @Output() onFocusEvent = new EventEmitter<void>();
 
     id: string;
     value: any;

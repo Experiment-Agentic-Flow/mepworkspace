@@ -40,7 +40,7 @@ export class HvacProjectsComponent implements OnInit {
   @Output() editClickEvent = new EventEmitter();
 
   breadcrumbs: Breadcrumb[] = [];
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   toolbarItemDisabled$ = new BehaviorSubject(true);
   selectTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');

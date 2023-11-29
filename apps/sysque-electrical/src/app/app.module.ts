@@ -15,7 +15,10 @@ import {
   ApplyPanelDataKey,
   ApplyIdKey, 
   ApplyIdReducer,
-  ApplyIdEffects
+  ApplyIdEffects,
+  ImportScheduleKey, 
+  ImportScheduleReducer,
+  ImportScheduleEffects
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
@@ -43,11 +46,13 @@ import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchS
       StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
       StoreModule.forFeature(ApplyPanelDataKey, ApplyPanelDataReducer),
       StoreModule.forFeature(ApplyIdKey, ApplyIdReducer),
-      
+      StoreModule.forFeature(ImportScheduleKey, ImportScheduleReducer),
+
       EffectsModule.forFeature([
         ToolbeltEffects, 
         ApplyPanelDataEffects, 
-        ApplyIdEffects]),
+        ApplyIdEffects,
+        ImportScheduleEffects]),
       StoreDevtoolsModule.instrument({ maxAge: 25 }),
       ],
 

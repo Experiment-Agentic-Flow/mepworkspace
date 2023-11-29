@@ -15,7 +15,6 @@ import { OrdersComponent } from './orders.component';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import {
-  CivicAddress,
   ErpSync,
   OrderLineResponse,
   OrderResponse,
@@ -34,7 +33,7 @@ import {
   MepDialogService
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ActivatedRoute, Navigation, NavigationExtras, Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
@@ -42,6 +41,7 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { OrderTemplateService } from '../../services/order-template.service';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -532,12 +532,12 @@ describe('OrdersComponent', () => {
         });
 
         describe('Delete Order/Quote Failure', () => {
-          let isDeleteOrderFailureSubject: Subject<any>;
+          let isDeleteOrderFailureSubject: Subject<void>;
 
           beforeEach(() => {
             isDeleteOrderFailureSubject = new Subject();
             const ordersFacade = TestBed.inject(OrdersFacade);
-            ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailureSubject.asObservable();
+            ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailureSubject as Observable<any>;
           });
 
           it('should stop the busy spinner when order/quote deletion failed', () => {
@@ -579,7 +579,7 @@ describe('OrdersComponent', () => {
       describe('Select Next Order/Return to previous page After Delete Success', () => {
         let orderIdsSubject: Subject<string[]>;
         let orderSubject: Subject<OrderResponse>;
-        let deleteSuccessSubject: Subject<any>;
+        let deleteSuccessSubject: Subject<void>;
 
         beforeEach(() => {
           orderIdsSubject = new Subject();
@@ -588,7 +588,7 @@ describe('OrdersComponent', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.orderIds$ = orderIdsSubject.asObservable();
           ordersFacade.order$ = orderSubject.asObservable();
-          ordersFacade.isDeleteOrderSuccess$ = deleteSuccessSubject.asObservable();
+          ordersFacade.isDeleteOrderSuccess$ = deleteSuccessSubject as Observable<any>;
 
           const dialogService = TestBed.inject(MepDialogService);
           dialogService.customDialog = jasmine.createSpy('customDialog').and.returnValue({ afterClosed$: of(true) });

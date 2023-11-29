@@ -14,7 +14,6 @@ import { BehaviorSubject, Subject, of } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
-import { CustomGridOptions } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-projects',
@@ -26,11 +25,11 @@ export class ProjectsComponent implements OnInit {
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
   @Input() isDeleteButtonHidden: boolean;
-  @Input() customGridOptions: CustomGridOptions;
+  @Input() customGridOptions: MEPGridOptions;
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   gridOptions: MEPGridOptions;
   hasProjects = false;
   isManageProjectPopUpVisible: boolean;
