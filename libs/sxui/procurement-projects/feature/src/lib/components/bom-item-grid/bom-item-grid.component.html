@@ -87,3 +87,12 @@
 <ng-template #divider>
   <div class="divider"></div>
 </ng-template>
+
+<ng-template #addItemsButton>
+  <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center"
+          (click)="openSearchPage()"
+          *transloco="let t; read: bomGridTranslationKey">
+    <i class="ticons ticons-add small-icon"></i>
+    <span>{{t('addNewButton.text')}}</span>
+  </button>
+</ng-template>
