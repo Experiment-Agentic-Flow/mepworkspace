@@ -172,7 +172,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawingPanel = false;
-  isAutoRenameDrawingEnabled = false;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -696,10 +695,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimate]) => {
         this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
       });
-
-    this.stateService.autoRenameDrawingEnabled$
-      .pipe(take(1))
-      .subscribe((autoRenameDrawingEnabled) => (this.isAutoRenameDrawingEnabled = autoRenameDrawingEnabled));
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -830,13 +825,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   get showRenameMenu() {
     const result =
       this.isRenameDrawingActive &&
-      this.isAutoRenameDrawingEnabled &&
       !this.showManualRenameDrawing &&
       !this.showAutoRenameDrawingPanel;
     return result;
   }
   get showManualRename() {
-    return this.isRenameDrawingActive && (this.showManualRenameDrawing || !this.isAutoRenameDrawingEnabled);
+    return this.isRenameDrawingActive && this.showManualRenameDrawing;
   }
 
   processCommand(command: CanvasCommand) {
