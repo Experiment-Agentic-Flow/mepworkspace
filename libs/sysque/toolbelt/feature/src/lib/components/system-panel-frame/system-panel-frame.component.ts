@@ -72,14 +72,18 @@ export class SystemPanelFrameComponent{
     this.fittingsList$ = of([]);
     this.categoryList$ = of([]);
     this.isPanelSystem = !this.isPanelSystem;
-    this.showAddFittingBtn = true;
-    this.system = e.value;
+    if(e.value){
+      this.showAddFittingBtn = true;
+      this.system = e.value;
+      this.systemState.selectedSystem = e.value;
+    this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
+
+    }
     this.menuItems[1].disabled = false;
     this.menuItems[2].disabled = false;
     this.store.dispatch(getCategoryListAction({ systemName: e.value }));
     this.categoryList$ = this.store.select(selectCategories);
-    this.systemState.selectedSystem = e.value;
-    this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
+  
   }
 
   onCategoryChanged(e: any) {
@@ -117,6 +121,8 @@ export class SystemPanelFrameComponent{
   @HostListener('window:beforeunload', ['$event'])
   beforeunloadHandler(event) {
     console.log('By refreshing this page you may lost all data.');
+    this.showAddFittingBtn = false;
     this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, new SystemState());
+
 }
 }
