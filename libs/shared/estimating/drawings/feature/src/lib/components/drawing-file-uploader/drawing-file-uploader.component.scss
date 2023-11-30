@@ -1,0 +1,89 @@
+@import 'trimbleThemes/theme.scss';
+
+.drawing-upload-area {
+  cursor: pointer;
+  height: 390px;
+}
+
+#dropzone-external {
+  background-color: rgba(183, 183, 183, 0.1);
+  border-width: 2px;
+  border-style: dashed;
+  padding: 10px;
+}
+
+#dropzone-external > * {
+  pointer-events: none;
+}
+
+#dropzone-external.dropzone-active {
+  border-style: solid;
+}
+
+.widget-container {
+  span {
+    font-size: $font-size-22;
+    font-weight: bold;
+    margin-bottom: $spacing-03;
+  }
+}
+
+.uploadIcon {
+  height: $spacing-06;
+  opacity: 0.6;
+}
+
+:host ::ng-deep #dropzone-text {
+  margin-bottom: 30px;
+
+  span {
+    font-size: 24px;
+    font-weight: 200;
+    opacity: 0.9;
+  }
+
+  .browse-button {
+    color: $col_blue;
+  }
+}
+
+.upload-status {
+  max-height: 100%;
+  overflow-y: auto;
+  font-size: $font-size-14;
+
+  .file-to-upload {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 25px;
+
+    .uploadInProgressSpinner {
+      height: 25px;
+    }
+
+    .upload-icon {
+      font-size: 25px;
+    }
+
+    .upload-icon-completed {
+      color: $col_green;
+    }
+
+    .upload-icon-failed {
+      color: $col_red_dark;
+    }
+  }
+}
+
+#upload-progress {
+  display: flex;
+  margin-top: 10px;
+}
+
+.drawing-upload-flex-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}

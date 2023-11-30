@@ -12,6 +12,8 @@ import cloneDeep from 'lodash/cloneDeep';
 import { CommonTakeoffAnnotationProps } from '../../../model/src/lib/server/annotation-domain/annotations/common-annotation-props';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
+export type SerializedAnnotationObject = Partial<UngroupedAnnotation> & { rawShape: string };
+
 @Injectable({
   providedIn: 'root',
 })
@@ -37,7 +39,7 @@ export class AnnotationSerializer {
 
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
-  serializeObject(obj) {
+  serializeObject(obj): SerializedAnnotationObject {
     let rawShape = JSON.stringify(obj);
     const shape = JSON.parse(rawShape);
     const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
@@ -58,7 +60,6 @@ export class AnnotationSerializer {
       ordinal: obj.ordinal,
       rawShape,
       type: obj.type,
-      apprentice: obj.apprentice,
       counted: obj.counted,
       elevation: obj.elevation,
       adder: obj.adder,
@@ -76,14 +77,10 @@ export class AnnotationSerializer {
       circleStyle: obj.circleStyle,
       symbolPointId: obj.symbolPointId,
       radius: obj.radius,
-      fill: obj.fill,
       styleId: obj.styleId,
-      layer: obj.layer,
       layerId: obj.layerId,
-      industry: obj.industry,
       multiDrawingLink: obj.multiDrawingLink,
       linkedView: obj.linkedView,
-      searchId: obj.searchId,
       opacity: obj.opacity,
       pointText: obj.pointText,
       multiPageId: obj.multiPageId,
@@ -181,7 +178,7 @@ export class AnnotationSerializer {
   }
 
   getAnnotationObjectsAsAnnotationGroup<TAnnotation extends Annotation = Annotation>(
-    objects: (UngroupedAnnotation<TAnnotation> & { rawShape: string })[],
+    objects: SerializedAnnotationObject[],
     activeDrawingId: string,
     estimateId: string,
     subJobId: string,
