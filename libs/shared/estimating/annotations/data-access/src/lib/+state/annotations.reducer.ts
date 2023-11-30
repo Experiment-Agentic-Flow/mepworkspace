@@ -65,7 +65,11 @@ import {
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
 } from './annotations.actions';
-import { AnnotationBroadcastedActionsUnion, broadcastedDeleteTakeoffSuccess } from './annotations-broadcasted.actions';
+import {
+  AnnotationBroadcastedActionsUnion,
+  broadcastedDeleteTakeoffSuccess,
+  broadcastedLinkAnnotationSuccess,
+} from './annotations-broadcasted.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -719,6 +723,7 @@ export function annotationsReducer(
       break;
     }
 
+    case broadcastedLinkAnnotationSuccess.type:
     case linkAnnotationSuccess.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
