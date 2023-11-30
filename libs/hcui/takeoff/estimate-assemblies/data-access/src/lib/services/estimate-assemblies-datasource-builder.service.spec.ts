@@ -1,15 +1,11 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import CustomStore from 'devextreme/data/custom_store';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { EstimateAssembliesConfig } from '../config/estimate-assemblies.config';
 import { EstimateAssembliesDataSourceBuilderService } from './estimate-assemblies-datasource-builder.service';
 
 describe('EstimateAssembliesDataSourceBuilderService', () => {
@@ -28,7 +24,6 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         EstimateAssembliesDataSourceBuilderService,
-        { provide: EstimateAssembliesConfig, useFactory: () => configStub },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideMockStore(),

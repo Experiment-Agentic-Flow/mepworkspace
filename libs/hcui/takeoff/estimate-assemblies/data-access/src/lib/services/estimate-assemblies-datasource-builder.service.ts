@@ -6,7 +6,6 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
 import { take, tap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { EstimateAssembliesConfig } from '../config/estimate-assemblies.config';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +15,6 @@ export class EstimateAssembliesDataSourceBuilderService {
   selectedEstimateId: string;
 
   constructor(
-    @Inject(EstimateAssembliesConfig) private estimateAssembliesConfig: EstimateAssembliesConfig,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private stateService: StateService
