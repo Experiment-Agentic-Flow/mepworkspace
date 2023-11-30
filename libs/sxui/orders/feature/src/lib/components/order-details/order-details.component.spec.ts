@@ -9,7 +9,7 @@ import { OrderDetailsComponent } from './order-details.component';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, PhaseTypeEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { ErpSync, OrderResponse, OrderStatusEnum, PhaseTypeEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
@@ -17,7 +17,7 @@ import { StateService } from '../../application-services/state.service';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
@@ -1486,7 +1486,7 @@ describe('OrderDetailsComponent', () => {
                     expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
                   });
                 });
-                
+
 
                 it('should display contact-email field as required when the "email order" option has been checked', () => {
                   const orderSubject = new Subject<OrderResponse>();
@@ -1555,7 +1555,7 @@ describe('OrderDetailsComponent', () => {
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
-        
+
                 orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: null, isEmailToSupplier: true, contactEmails: [], supplierName: null});
 
                 spyOrderFormGetControl(fixture)

@@ -169,6 +169,15 @@
     <None Update="TestData\BOMImportFiles\Accubid_Classic_FiveHundred_Items.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\BOMImportFiles\Accubid_Anywhere_Nine_Items.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\BOMImportFiles\Contract_Master_Four_Items_TSICode.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\BOMImportFiles\Sysque_Fabrication_Nine_Items.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

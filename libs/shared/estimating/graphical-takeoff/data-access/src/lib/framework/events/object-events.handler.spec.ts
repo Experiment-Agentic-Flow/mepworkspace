@@ -114,7 +114,7 @@ describe('ObjectEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onObjectSelected).toHaveBeenCalledWith(fabricEvent);
+      expect(processor.onObjectSelected).toHaveBeenCalledWith(fabricEvent as any);
     });
 
     it('should bind on selection cleared', () => {
@@ -140,7 +140,7 @@ describe('ObjectEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onObjectSelected).toHaveBeenCalledWith(fabricEvent);
+      expect(processor.onObjectSelected).toHaveBeenCalledWith(fabricEvent as any);
     });
 
     it('should bind on mouse down', () => {

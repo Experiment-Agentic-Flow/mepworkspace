@@ -284,7 +284,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   onSelectAnnotationGroup(event: string) {
     const annotationGroupId = event;
     this.canvasManager.selectObjectsByGroupId(annotationGroupId, true);
-    this.stateService.setSelectedAnnotations(annotationGroupId, []); //Is annotationIds required here?
   }
 
   estimateHasChildWindow(estimateId: string): boolean {

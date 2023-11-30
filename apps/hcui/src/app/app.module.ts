@@ -181,10 +181,7 @@ import {
   SharedAssembliesDataAccessModule,
   StateService as SharedAssembliesDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import {
-  SharedAssembliesFeatureModule,
-  StateService as SharedAssembliesStateServiceInterface,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { AssembliesComponent, AssembliesGuard, AssemblyBuilderComponent, StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -570,6 +567,7 @@ import { AppEndpointModule } from './app-endpoint.module';
       provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
       useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
     },
+    AssembliesGuard,
   ],
   imports: [
     AppEndpointModule,
@@ -678,7 +676,8 @@ import { AppEndpointModule } from './app-endpoint.module';
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    SharedAssembliesFeatureModule,
+    AssembliesComponent,
+    AssemblyBuilderComponent,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,

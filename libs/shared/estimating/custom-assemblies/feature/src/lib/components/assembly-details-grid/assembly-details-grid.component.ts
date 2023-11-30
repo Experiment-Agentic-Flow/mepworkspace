@@ -1,23 +1,29 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { MEPGridComponent, MEPGridOptions, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
-import * as $ from 'jquery';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import * as $ from 'jquery';
 
-import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
-import { featureScopeName } from '../../transloco.scope';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { featureScopeName } from '../../transloco.scope';
+
 
 @Component({
   selector: 'mep-assembly-details-grid',
   templateUrl: './assembly-details-grid.component.html',
   styleUrls: ['./assembly-details-grid.component.scss'],
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
+  standalone: true,
+  imports: [
+    SharedUserInterfaceMepGridModule,
+  ]
 })
 export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();
@@ -107,6 +113,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.onRowValidating = this.onRowValidating;
     this.gridOptions.onKeyDown = (event) => this.onKeyDown(event);
+
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',

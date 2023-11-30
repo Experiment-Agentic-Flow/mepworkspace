@@ -28,6 +28,8 @@ export class EstimateAssembliesGridColumnDefinition {
       allowResizing: false,
       allowSorting: false,
       allowFiltering: false,
+      allowEditing: true,
+      allowReordering: false,      
       width: '50%',
 
       validationRules: [
@@ -53,6 +55,7 @@ export class EstimateAssembliesGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: false,
+      allowReordering: false,      
       width: '25%',
       cssClass: 'read-only-cell',
       dataType: 'date',
@@ -69,6 +72,7 @@ export class EstimateAssembliesGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: false,
+      allowReordering: false,      
       width: '25%',
       cssClass: 'read-only-cell',
       dataType: 'date',

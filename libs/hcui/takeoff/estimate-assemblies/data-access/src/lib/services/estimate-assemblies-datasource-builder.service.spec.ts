@@ -12,7 +12,6 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
 
   beforeEach(() => {
-    const configStub = {};
     const stateServiceStub = MockService(StateService, {
       accessToken$: of(accessTokenValue),
       selectedEstimateId$: of('testEstimateId'),

@@ -37,10 +37,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
     #region Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
     private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+    private CanvasCoordinates xy350CanvasCoordinates = coordinates[8];
 
     #endregion Data
 
@@ -75,11 +76,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
     [Then(@"the estimator validates the linked length with elevation via Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheLinkedLengthWithElevationViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      int[] xyCoords = {
-        xy200CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      int[] xyCoordsOutsideAnnotation = { xy350CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoordsSelectAnnotation = { xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsOutsideAnnotation);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelectAnnotation);
 
       var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultElevationData = ElevationLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
