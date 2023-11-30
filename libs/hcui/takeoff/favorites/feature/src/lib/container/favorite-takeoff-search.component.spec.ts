@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -30,7 +30,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
       takeoffFinished$: EMPTY
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         FavoriteTakeoffSearchComponent,

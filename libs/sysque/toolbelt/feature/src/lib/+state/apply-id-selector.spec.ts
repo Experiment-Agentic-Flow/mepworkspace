@@ -4,7 +4,6 @@ import * as applyIdReducer from './apply-id-reducer';
 import {
   selectApplyIdState,
   selectValidSelection,
-  selectApplyClickResponse,
 } from './apply-id-selector';
 
 describe('ApplyId Selectors', () => {
@@ -25,8 +24,7 @@ describe('ApplyId Selectors', () => {
 
     store = TestBed.inject(MockStore);
     state = {
-      validSelection: true,
-      applyClickResponse: 'Success',
+      validSelection: true
     };
     store.setState(state);
   });
@@ -36,8 +34,4 @@ describe('ApplyId Selectors', () => {
     expect(result).toEqual(true);
   });
 
-  it('should select the applyClickResponse state', () => {
-    const result = selectApplyClickResponse.projector(state);
-    expect(result).toEqual('Success');
-  });
 });

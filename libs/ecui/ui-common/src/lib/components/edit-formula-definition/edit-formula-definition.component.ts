@@ -268,7 +268,7 @@ export class FormulaDefinitionChanges {
     id: string;
     formulaDefinition: string;
     //formulaMetaData: string;
-    //formulaMetaData: FormulaMetaData;
+    formulaMetaData: FormulaMetaData;
     unit: string;
 
     constructor(id: string) {

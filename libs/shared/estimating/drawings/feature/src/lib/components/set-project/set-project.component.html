@@ -1,55 +1,23 @@
-<ng-container>
-  <div *ngIf="isSelectProjectPopupVisible">
-    <dx-popup
-      id="select-project-popup-id"
-      *transloco="let t; read: 'projects'"
-      [height]="'auto'"
-      [width]="400"
-      [showTitle]="true"
-      title="{{ t('selectProjects') }}"
-      [dragEnabled]="false"
-      [hideOnOutsideClick]="false"
-      [showCloseButton]="false"
-      [visible]="true"
-    >
-      <div id="select-project-popup-description">
-        {{ t('selectProjectsDescription') }}
-      </div>
-      <div class="dialog-buttons">
-        <button id="projectPopupCreateNewButton" type="button" class="theme-button-primary" (click)="createNew()">
-          {{ t('createNew') }}
-        </button>
-        <button
-          id="projectPopupSelectExistingButton"
-          type="button"
-          class="theme-button-primary"
-          (click)="selectExisting()"
-        >
-          {{ t('selectExisting') }}
-        </button>
-      </div>
-    </dx-popup>
-  </div>
-
-  <div *ngIf="isCreateNewPopupVisible">
+<div class="set-project-container">
+  <div *ngIf="projectMode === 'create'">
     <mep-manage-project
       id="create-new-popup-id"
       [isNewProject]="true"
       [isPopUpVisible]="true"
-      [newProjectName]="selectedEstimate.name"
+      [newProjectName]="selectedEstimate?.name"
       (close)="onCloseCreateProjectModal($event)"
     >
     </mep-manage-project>
   </div>
 
-  <div *ngIf="isSelectExistingProjectPopupVisible">
+  <div *ngIf="projectMode === 'select'">
     <dx-popup
       id="select-existing-project-popup-id"
-      *transloco="let t; read: 'projects'"
+      *transloco="let t; read: 'drawingsFeature'"
       [height]="auto"
       [width]="400"
       [showTitle]="true"
-      title="{{ t('selectExistingProject') }}"
+      title="{{ t('newDrawingList.selectExistingProject') }}"
       [dragEnabled]="false"
       [closeOnOutsideClick]="false"
       [showCloseButton]="false"
@@ -57,11 +25,11 @@
       [visible]="true"
     >
       <div id="select-existing-project-popup-description">
-        {{ t('selectExistingProjectsDescription') }}
+        {{ t('newDrawingList.selectExistingProjectsDescription') }}
         <div>
           <i class="ticons ticons-info_outline"></i>
           <span>
-            {{ t('beAwareOnlyProjectsSharedAreVisible') }}
+            {{ t('newDrawingList.beAwareOnlyProjectsSharedAreVisible') }}
           </span>
         </div>
       </div>
@@ -71,7 +39,7 @@
           id="txtSearch"
           class="theme-input input-with-icon"
           type="text"
-          placeholder="{{ t('searchTextForExistingProjects') }}"
+          placeholder="{{ t('newDrawingList.searchTextForExistingProjects') }}"
           [ngModel]="filterProjectsText"
           (ngModelChange)="handleProjectSearch($event)"
         />
@@ -96,7 +64,7 @@
           class="theme-button-secondary"
           (click)="cancel()"
         >
-          {{ t('cancel') }}
+          {{ t('newDrawingList.cancel') }}
         </button>
         <button
           id="selectExistingProjectPopupSelectPropjectButton"
@@ -105,9 +73,9 @@
           [disabled]="!isSelectProjectButtonEnabled"
           (click)="selectProject()"
         >
-          {{ t('selectProject') }}
+          {{ t('newDrawingList.selectProject') }}
         </button>
       </div>
     </dx-popup>
   </div>
-</ng-container>
+</div>
