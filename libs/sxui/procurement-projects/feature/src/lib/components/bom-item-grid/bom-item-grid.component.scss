@@ -62,23 +62,25 @@
   justify-content: space-between;
   align-items: center;
   text-align: center;
-  .bom-footer-txt {
-    margin-left: 20px;
-    a {
-      font-weight: bold;
-      color: $col_blue;
-      cursor: pointer;
-      &:hover {
-        text-decoration: underline;
+  .footer-text-wrapper {
+    width: 440px;
+    .bom-footer-txt {
+      margin-left: 20px;
+      a {
+        font-weight: bold;
+        color: $col_blue;
+        cursor: pointer;
+        &:hover {
+          text-decoration: underline;
+        }
       }
     }
   }
 
-  .footer-text-wrapper {
-    width: 440px;
-  }
-
-  .footer-text-buttons-wrapper {
+  .footer-buttons-wrapper {
     width: 770px;
+    #bom-open-quote-page {
+      margin-right: 20px;
+    }
   }
 }
