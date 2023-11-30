@@ -7,6 +7,7 @@ import { SysqueCheckBoxContainerComponent } from './components/sysque-check-box-
 import { FormsModule } from '@angular/forms';
 import { CanvasAlertComponent } from '../../../../../../libs/shared/estimating/annotations/feature/src/lib/components/canvas-alert/canvas-alert.component';
 import { SysqueAlertComponent } from './components/sysque-alert/sysque-alert.component';
+import { SysqueTooltipComponent } from './components/sysque-tooltip/sysque-tooltip.component';
 
 @NgModule({
   imports: [CommonModule, DxPopupModule, DxSelectBoxModule, FormsModule, CommonModule, DxPopupModule,DxTemplateModule],
@@ -17,8 +18,9 @@ import { SysqueAlertComponent } from './components/sysque-alert/sysque-alert.com
     SysqueSelectBoxComponent,
     SysqueCheckBoxContainerComponent,
     CanvasAlertComponent,
-    SysqueAlertComponent
+    SysqueAlertComponent,
+    SysqueTooltipComponent
   ],
-  exports: [SysQuePopupComponent, DxPopupComponent, SysqueSelectBoxComponent, SysqueCheckBoxContainerComponent, SysqueAlertComponent],
+  exports: [SysQuePopupComponent, DxPopupComponent, SysqueSelectBoxComponent, SysqueCheckBoxContainerComponent, SysqueAlertComponent, SysqueAlertComponent],
 })
 export class SysQueSharedUiModule {}
