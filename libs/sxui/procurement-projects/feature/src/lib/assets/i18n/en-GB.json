@@ -66,7 +66,7 @@
         "text": "Start Order"
       },
       "addNewButton": {
-        "text": "Add New Item(s)"
+        "text": "Add Items"
       },
       "quoteButton": {
         "tooltipForNoItemSelected": "To create a quote, select item(s) first",

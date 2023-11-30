@@ -16,13 +16,17 @@ import {
   createScrollOptions,
   createSelectionOptions,
   MEPGridComponent,
-  MEPGridOptions,
+  MEPGridOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultCustomButtonToolbarItem, defaultCustomHtmlToolbarItem, defaultEditToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
+  defaultEditToolbarItem
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BehaviorSubject, merge, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, merge, Observable, Subject } from 'rxjs';
 import { filter, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -44,6 +48,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('showItemsSelected', { static: true }) showItemsSelected: TemplateRef<any>;
   @ViewChild('divider', { static: true }) divider: TemplateRef<any>;
+  @ViewChild('addItemsButton', { static: true }) addItemsButton: TemplateRef<any>;
   @Input() selectedBom: BomModel;
 
   @Output() createOrdersSuccess = new EventEmitter<string[]>();
@@ -52,7 +57,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   selectedRows$ = new BehaviorSubject<any[]>([]);
   isDigitalOrdersEnabled: boolean;
   phaseType: string;
-  private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
+  readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
   private readonly hideColumnValuesOnGrouping = [
     this.bomGridColumnDefinition.orderedQuantity.dataField,
     this.bomGridColumnDefinition.requiredQuantity.dataField,
@@ -385,6 +390,31 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         htmlTemplateRef: this.divider
       },
       {
+        ...defaultEditToolbarItem,
+        id: 'editBomLineButton',
+        templateCssClass: 'theme-button-secondary',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.editButton.text`),
+        itemClicked: () => {
+          let selectedBomLineIds = this.selectedRows$.value.map((row) => row.id);
+
+          this.projectsFacade.selectedBomLines(selectedBomLineIds);
+          this.displayEditDialog = true;
+          this.selectedBomLinesCount = this.selectedRows$.value.length;
+        },
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.length > 0
+                  ? `${this.bomGridTranslationKey}.editButton.text`
+                  : `${this.bomGridTranslationKey}.editButton.tooltip`
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length === 0))
+      },
+      {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-delete-item',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomLinesButton.text`),
@@ -412,29 +442,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length)),
       },
       {
-        ...defaultEditToolbarItem,
-        id: 'editBomLineButton',
-        templateCssClass: 'theme-button-secondary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.editButton.text`),
-        itemClicked: () => {
-          let selectedBomLineIds = this.selectedRows$.value.map((row) => row.id);
-
-          this.projectsFacade.selectedBomLines(selectedBomLineIds);
-          this.displayEditDialog = true;
-          this.selectedBomLinesCount = this.selectedRows$.value.length;
-        },
-        tooltipText$: this.selectedRows$
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              this.translocoService.translate(
-                rows.length > 0
-                  ? `${this.bomGridTranslationKey}.editButton.text`
-                  : `${this.bomGridTranslationKey}.editButton.tooltip`
-              )
-            )
-          ),
-        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length === 0))
+        ...defaultCustomHtmlToolbarItem,
+        id: 'bomOpenSearchPage',
+        htmlTemplateRef: this.addItemsButton
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id:'divider',
+        htmlTemplateRef: this.divider
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -477,16 +492,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
               }
             )
           ),
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'bomOpenSearchPage',
-        templateCssClass: 'theme-button-secondary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.addNewButton.text`),
-        itemClicked: () => {
-          this.openSearchPage();
-        },
-        disableItem$: of(false),
       },
     ];
   }
