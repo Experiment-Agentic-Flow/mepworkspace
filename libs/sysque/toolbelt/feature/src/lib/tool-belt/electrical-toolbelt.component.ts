@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
@@ -40,7 +40,6 @@ export class ElectricalToolbeltComponent {
   }
 
   showSysquePopup(event: any) {
-    console.log(event);
     if (event.itemData.itemName === 'Add Data Parameters') {
       const selectionExist = this.messageHandler.sendRequest('SelectionExists');
       event.itemData.items.forEach((x: { disabled: boolean; }) => x.disabled = !selectionExist);
