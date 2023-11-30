@@ -6,6 +6,7 @@
   [showClearButton]="showClearButton"
   (onValueChanged)="onValueChanged($event)"
   [ngClass]="cssClass"
+  [(value)]="value"
   placeholder="{{placeholder}}">
   <div *dxTemplate="let data of 'dropDownButton'">
     <img
