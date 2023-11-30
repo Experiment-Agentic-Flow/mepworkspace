@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { FabricWorkspaceAnnotation, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricObjectWith, FabricWorkspaceAnnotation, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import groupBy from 'lodash/groupBy';
 import sortBy from 'lodash/sortBy';
@@ -43,8 +43,8 @@ export default class WorkspaceUtil {
     return workspaces.find((workspace) => this.areAnnotationsInWorkspace([annotation], workspace));
   }
 
-  updateWorkspaceOnObjects(annotations: any[]) {
-    const objectsToSave = new Set();
+  updateWorkspaceOnObjects(annotations: FabricObjectWith<'groupId'>[]) {
+    const objectsToSave = new Set<FabricObjectWith<'groupId'>>();
 
     const annotationsByGroupId: Record<string, any[]> = groupBy(annotations, 'groupId');
 

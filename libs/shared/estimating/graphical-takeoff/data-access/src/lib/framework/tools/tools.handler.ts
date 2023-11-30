@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { Canvas } from 'fabric/fabric-impl';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
-import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
+import CallbackInvoker from '../core/callback-invoker';
+import { CancelRunCallBackData } from '../core/callback.data';
 import { AnnotationTool } from './tool.annotation';
 
 @Injectable({
