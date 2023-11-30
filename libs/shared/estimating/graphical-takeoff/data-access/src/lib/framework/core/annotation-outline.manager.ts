@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { AnnotationOutline } from 'fabric/fabric-impl';
@@ -57,7 +57,7 @@ export default class AnnotationOutlineManager implements OnDestroy {
       const objectsToOutline = [] as any;
 
       objects.forEach((obj, index) => {
-        if (obj.type === CANVAS_OBJECT_TYPE.circle && obj.groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine) {
+        if (obj.type === AnnotationType.circle && obj.groupType === AnnotationGroupType.lengthTakeoff) {
           const outlinable = this.coordsFromObject(obj) as any;
           outlinable.width = obj.radius + obj.strokeWidth / 2;
           objectsToOutline.push(outlinable);
@@ -84,8 +84,8 @@ export default class AnnotationOutlineManager implements OnDestroy {
         // ^------^
         else if (
           !obj.counted &&
-          obj.type === CANVAS_OBJECT_TYPE.line &&
-          obj.groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine
+          obj.type === AnnotationType.line &&
+          obj.groupType === AnnotationGroupType.lengthTakeoff
         ) {
           const outline =
             objectsToOutline.length > 1
