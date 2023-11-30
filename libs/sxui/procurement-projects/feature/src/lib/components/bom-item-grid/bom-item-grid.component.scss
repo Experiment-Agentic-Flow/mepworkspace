@@ -56,10 +56,10 @@
   position: fixed;
   bottom: 0;
   width: 100%;
-  padding-left: 50px;
-  height: 60px;
+  height: 70px;
   background-color: $col_neutral_gray_light;
   display: flex;
+  justify-content: space-between;
   align-items: center;
   text-align: center;
   .bom-footer-txt {
@@ -72,5 +72,13 @@
         text-decoration: underline;
       }
     }
+  }
+
+  .footer-text-wrapper {
+    width: 440px;
+  }
+
+  .footer-text-buttons-wrapper {
+    width: 770px;
   }
 }
