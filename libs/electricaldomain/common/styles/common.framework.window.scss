@@ -42,13 +42,16 @@
 /* #region Content-Area*/
 .common-contentarea {
     display: flex;
+    width:100%; 
+    // padding: 20px; //Uncommenting this brings up the the horizontal and vertical scroll bars; do not remove this line yet.
     align-items: flex-start;
-    flex-direction: column;
     gap: 1px;
     flex: 1 0 0;
-    padding: 0px 20px 0px 20px;
-    border-radius: 8px;
-    border: 1px dashed var(--neutral-gray-0, #E0E1E9);
+    position: fixed;
+    //Ideally top(header) and bottom(footer/nav area) should be the same height.
+    //TODO: Consider changing these to percentages of the window height if required to be visible on smaller screens.
+    top: 72px;
+    bottom: 80px;
 }
 
 .common-item-content-area {
@@ -158,11 +161,15 @@
 /*#region Footer/Nav-area*/
 .common-footer {
     display: flex;
-    width: 1262px;
-    padding: 20px 16px;
+    width: 100%;
     justify-content: flex-end;
-    align-items: center;
+    align-items: flex-end;
     gap: 8px;
+    border-radius: 2px;
+    background-color: #E0E1E9;
+    position: fixed; 
+    bottom: 0%;
+    overflow-y: hidden;
 }
 
 // .common-footer-button-area {
@@ -199,8 +206,6 @@
     flex-shrink: 0;
     border-radius: 2px;
 }
-
-
 
 .common-footer-button {
     background-color: #0063a3;
