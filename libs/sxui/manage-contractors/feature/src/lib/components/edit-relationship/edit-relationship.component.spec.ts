@@ -421,7 +421,7 @@ describe('EditRelationshipComponent', () => {
       component.relationshipData = mockData;
 
       component.ngOnInit();
-      isUpdatedRelationshipDetailsSuccess$.next();
+      isUpdatedRelationshipDetailsSuccess$.next(true);
       tick();
 
       expect(component.showSpinner).toBe(false);
@@ -444,7 +444,7 @@ describe('EditRelationshipComponent', () => {
       const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
       component.ngOnInit();
-      isUpdatedRelationshipDetailsFailure$.next();
+      isUpdatedRelationshipDetailsFailure$.next(true);
       tick();
 
       expect(component.showSpinner).toBe(false);

@@ -1,4 +1,3 @@
-import { ObjectUtils } from '../core/utilities.object';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
@@ -6,10 +5,12 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
+import CallbackInvoker from '../core/callback-invoker';
+import { CancelRunCallBackData } from '../core/callback.data';
 import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
@@ -112,7 +113,7 @@ export class PatternSearchTool extends AnnotationTool {
         patternY,
         points,
         secondarySearchArea: ActiveTool.tool.secondarySearchArea,
-        source: ActiveTool.tool.source
+        source: ActiveTool.tool.source,
       });
 
       this.resetToolState();

@@ -69,7 +69,7 @@ export class EstimateTakeoffAssembliesEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.duplicateAssembly),
       concatMap((action) =>
-        this.estimateItemService.duplicateAssembly(action.assembly, true).pipe(
+        this.estimateItemService.duplicateAssembly(action.assembly).pipe(
           map((assembly) => {
             const itemDescription = assembly.itemDescription;
             this.toastService.success(
