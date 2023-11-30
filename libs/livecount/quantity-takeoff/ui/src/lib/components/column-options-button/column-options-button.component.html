@@ -9,21 +9,24 @@
     <img src="assets/shared/images/column-picker.svg" alt="" />
   </button>
 
-  <dx-popup
-    *ngIf="showColumnOptionsModal"
-    id="columnOptionsModalId"
-    title="{{ t('quantityTakeoffFeature.columnOptions') }}"
-    [(visible)]="showColumnOptionsModal"
-    [width]="'calc(100vw - 300px)'"
-    [height]="'calc(100vh - 150px)'"
-    [dragEnabled]="false"
-    [showCloseButton]="true"
-    [hideOnOutsideClick]="true"
-    [showTitle]="true"
-    [wrapperAttr]="{ class: 'column-options-dialog' }"
-  >
-    <mep-column-options-container
-      (columnOptionsPanelClosed)="onColumnOptionsPanelClose()"
-    ></mep-column-options-container>
-  </dx-popup>
+  <div #columnOptionsPopupSection>
+    <dx-popup
+      *ngIf="showColumnOptionsModal"
+      id="columnOptionsModalId"
+      title="{{ t('quantityTakeoffFeature.columnOptions') }}"
+      [(visible)]="showColumnOptionsModal"
+      [width]="'calc(100vw - 300px)'"
+      [height]="'calc(100vh - 150px)'"
+      [position]="{ offset: { x: 115, y: 0 } }"
+      [dragEnabled]="false"
+      [showCloseButton]="true"
+      [hideOnOutsideClick]="false"
+      [showTitle]="true"
+      [wrapperAttr]="{ class: 'column-options-dialog' }"
+    >
+      <mep-column-options-container
+        (columnOptionsPanelClosed)="onColumnOptionsPanelClose()"
+      ></mep-column-options-container>
+    </dx-popup>
+  </div>
 </div>
