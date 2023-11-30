@@ -43,7 +43,7 @@
 </div>
 <footer class="bom-footer" *transloco="let t; read: 'procurementProjects.projectDetails.bomGrid'">
   <div class="footer-text-wrapper">
-    <img src="assets/shared/images/info-outline-blue.svg">
+    <img src="assets/shared/images/info-outline-blue.svg" id="footer-text-icon">
     <span class="bom-footer-txt">
       {{ t('footerTextBeginning') }}
       <a>{{ t('footerTextLink') }}</a>
@@ -52,7 +52,7 @@
   </div>
   <div class="footer-buttons-wrapper">
     <button id="bom-open-quote-page"
-            class="theme-button-secondary"
+            class="theme-button-secondary-dark-gray"
             (click)="onQuoteButtonClicked()"
             [disabled]="quoteButtonDisabled()"
     >
@@ -64,7 +64,7 @@
       </dx-tooltip>
     </button>
     <button id="bom-open-order-page"
-            class="theme-button-secondary"
+            class="theme-button-secondary-dark-gray"
             (click)="onOrderButtonClicked()"
             [disabled]="orderButtonDisabled()"
     >
