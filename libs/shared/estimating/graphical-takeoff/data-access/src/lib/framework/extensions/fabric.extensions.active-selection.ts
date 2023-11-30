@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ConnectableLine, ConnectedObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ConnectedObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { IObjectOptions } from 'fabric/fabric-impl';
+import { StateService } from '../../application-services/state.service';
 import Connection from '../core/connection';
 
 @Injectable({
@@ -15,11 +17,18 @@ export class FabricExtensionsActiveSelection {
     addWithUpdate?: Function;
   } = {};
 
+  private canSelectMultipleGroups = false;
+
   constructor(
     private connection: Connection,
     private toastService: ToastService,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    stateService: StateService
+  ) {
+    stateService.canSelectMultipleAnnotationGroups$.pipe(takeUntilDestroyed()).subscribe((canSelectMultipleGroups) => {
+      this.canSelectMultipleGroups = canSelectMultipleGroups;
+    });
+  }
 
   initializeExtension() {
     if (this.base.initialize) {
@@ -27,10 +36,7 @@ export class FabricExtensionsActiveSelection {
       return;
     }
 
-    const base = this.base;
-    const connection = this.connection;
-    const toastService = this.toastService;
-    const translocoService = this.translocoService;
+    const _this = this;
 
     this.tryRegister(initialize, 'initialize');
     this.tryRegister(addWithUpdate, 'addWithUpdate');
@@ -47,7 +53,7 @@ export class FabricExtensionsActiveSelection {
         options.lockMovementY = true;
       }
 
-      base.initialize.call(this, objectsToSelect, options);
+      _this.base.initialize.call(this, objectsToSelect, options);
     }
 
     function filterObjectsToSelect(objects: any[], canvas?: fabric.Canvas) {
@@ -66,17 +72,19 @@ export class FabricExtensionsActiveSelection {
         groupId = selectableObjects.length && selectableObjects[selectableObjects.length - 1].groupId;
       }
 
-      const newObjectsToSelect = selectableObjects.filter((obj) => {
-        if (obj.groupId !== groupId) {
-          warning = translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
-          return false;
-        }
+      const newObjectsToSelect = _this.canSelectMultipleGroups
+        ? selectableObjects
+        : selectableObjects.filter((obj) => {
+            if (obj.groupId !== groupId) {
+              warning = _this.translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
+              return false;
+            }
 
-        return true;
-      });
+            return true;
+          });
 
       if (warning) {
-        toastService.warning(warning);
+        _this.toastService.warning(warning);
       }
 
       const distinctObjectsToSelect = [...new Set([...existing, ...newObjectsToSelect])];
@@ -107,18 +115,18 @@ export class FabricExtensionsActiveSelection {
       const groupId = this._objects[0].groupId;
 
       let warning = null;
-      if (object.groupId !== groupId) {
-        warning = translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
+      if (!_this.canSelectMultipleGroups && object.groupId !== groupId) {
+        warning = _this.translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
       } else if (object.type === 'line') {
-        warning = translocoService.translate('canvas.selection.onlyPoints');
+        warning = _this.translocoService.translate('canvas.selection.onlyPoints');
       }
 
       if (warning) {
-        toastService.warning(warning);
+        _this.toastService.warning(warning);
         return;
       }
 
-      base.addWithUpdate.call(this, object);
+      _this.base.addWithUpdate.call(this, object);
     }
 
     function containsPoint(point: fabric.Point) {
@@ -135,7 +143,7 @@ export class FabricExtensionsActiveSelection {
 
       const containsLineConnectedToSelectedObjects = canvas.getObjects(AnnotationType.line).some((line) => {
         const isBetween =
-          line && connection.isLineFullyConnectedToObjects(line, selectedObjects as Partial<ConnectedObject>[]);
+          line && _this.connection.isLineFullyConnectedToObjects(line, selectedObjects as Partial<ConnectedObject>[]);
         const contains = isBetween && canvas.searchPossibleTarget(line, point);
         return contains;
       });

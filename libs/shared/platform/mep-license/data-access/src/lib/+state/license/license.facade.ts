@@ -51,6 +51,7 @@ export class LicenseFacade {
   featureSplitPrimaryDrawing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow));
   featureDevFavouritesNewUX$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_FavouritesNewUX));
   featureDevSaveEditedAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_SaveEditedAssembly));
+  featureTruEstDevTopazPriceUpdate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazPriceUpdate));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

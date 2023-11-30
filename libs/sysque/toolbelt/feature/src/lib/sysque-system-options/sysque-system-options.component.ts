@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
@@ -112,7 +112,7 @@ export class SysqueSystemOptionsComponent {
   }
 
   requestSystemOptions() {
-     return this.data.buttonLabel == 'Create'
+    return this.data.buttonLabel == 'Create'
       ? this.messageHandler.sendRequest('OnCreateSystemDialogClick', [this.systemName, this.selectedCategory])
       : this.messageHandler.sendRequest('OnRenameSystemDialogClick', [this.systemName, this.oldSystemName, this.selectedCategory]);
   }
@@ -125,9 +125,8 @@ export class SysqueSystemOptionsComponent {
   categories = SystemCategories.getSystemCategories();
 }
 
-export enum SystemOptionsReturnCodes
-{
-    SystemExists =0,
-    Success = 1,
-    Failed = 2
+export enum SystemOptionsReturnCodes {
+  SystemExists = 0,
+  Success = 1,
+  Failed = 2
 }
