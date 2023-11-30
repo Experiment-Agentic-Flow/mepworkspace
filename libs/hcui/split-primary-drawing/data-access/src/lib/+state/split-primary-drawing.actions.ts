@@ -8,7 +8,7 @@ export const setIsPrimaryDrawingDetached = createAction('[Split Primary Drawing]
 
 export const showSnackbarToLinkAnnotation = createAction(
   '[Split Primary Drawing] Show Snackbar To Link Annotation',
-  (payload: { selectedLineItemId: string, itemDescription: string }) => ({ payload })
+  (payload: { selectedLineItemId: string; itemDescription: string }) => ({ payload })
 );
 
 export const linkLineItemAnnotation = createAction(
@@ -25,3 +25,6 @@ export const linkLineItemAnnotation = createAction(
   }) => ({ payload })
 );
 
+export const linkLineItemAnnotationCompleted = createAction(
+  '[Split Primary Drawing] Link LineItem Annotation Completed'
+);

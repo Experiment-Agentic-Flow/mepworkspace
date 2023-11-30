@@ -15,7 +15,7 @@ export interface PrimaryDrawingPartialState {
 
 export const initialState: PrimaryDrawingState = {
   isPrimaryDrawingDetached: false,
-  selectedLineItemToBeLinked: null,
+  selectedLineItemToBeLinked: undefined,
 };
 
 const reducer = createReducer(
@@ -42,6 +42,10 @@ const reducer = createReducer(
       id: action.payload.selectedLineItemId,
       description: action.payload.itemDescription,
     },
+  })),
+  on(SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted, (state) => ({
+    ...state,
+    selectedLineItemToBeLinked: undefined,
   }))
 );
 

@@ -5,6 +5,7 @@ import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-dra
 import * as SplitPrimaryDrawingBroadcastedActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable()
 export class SplitPrimaryDrawingOrchestrationEffects {
@@ -29,6 +30,15 @@ export class SplitPrimaryDrawingOrchestrationEffects {
         return TakeoffOrchestratorActions.linkLineItemAnnotation({
           linkItem: action.payload.linkItem,
         });
+      })
+    )
+  );
+
+  broadcastedLinkAnnotationSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationBroadcastActions.broadcastedLinkAnnotationSuccess),
+      map((action) => {
+        return SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted();
       })
     )
   );

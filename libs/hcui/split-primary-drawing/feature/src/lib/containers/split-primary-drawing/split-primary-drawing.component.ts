@@ -36,14 +36,11 @@ export class SplitPrimaryDrawingComponent implements OnInit {
       });
 
     this.primaryDrawingFacade.getSelectedLineItemToBeLinked$
-      .pipe(
-        takeUntilDestroyed(),
-        filter((selectedLineItem) => !!selectedLineItem)
-      )
-      .subscribe((selectedLineItem) => {
-        this.selectedLineItemId = selectedLineItem.id;
-        this.selectedLineItemDescription = selectedLineItem.description;
-        this.drawingSnackbarService.toggleAnnotationLink(true);
+      .pipe(takeUntilDestroyed())
+      .subscribe((selectedLineItemToBeLinked) => {
+        this.selectedLineItemId = selectedLineItemToBeLinked?.id;
+        this.selectedLineItemDescription = selectedLineItemToBeLinked?.description;
+        this.drawingSnackbarService.toggleAnnotationLink(!!selectedLineItemToBeLinked); 
       });
 
     this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {

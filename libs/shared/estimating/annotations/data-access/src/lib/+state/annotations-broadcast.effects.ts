@@ -18,24 +18,17 @@ export class AnnotationsBroadcastEffects {
     private broadcastService: BroadcastService
   ) {}
 
-  // onMessage$ = createEffect(() =>
-  //   this.broadcastService.onMessage$.pipe(
-  //     filter(
-  //       ({ type }) =>
-  //         type === AnnotationActions.deleteTakeoffSuccess.type || type === AnnotationActions.deleteTakeoffFailure.type
-  //     ),
-  //     map((action) => ({
-  //       ...action,
-  //       type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
-  //     }))
-  //   )
-  // );
-
   deleteTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(AnnotationActions.deleteTakeoffSuccess),
-        tap((action) => this.broadcastService.publish(action))
+        tap((action) => {
+          const bcAction = AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(
+            action.deletedAnnotationGroupId
+          );
+          //const clonedBcAction = { ...bcAction };
+          this.broadcastService.publish(bcAction);
+        })
       ),
     { dispatch: false }
   );
@@ -69,6 +62,35 @@ export class AnnotationsBroadcastEffects {
         tap(() => {
           this.toastService.error(
             this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.failureDelete')
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  linkAnnotationSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationActions.linkAnnotationSuccess),
+        tap((action) => {
+          const bcAction = AnnotationBroadcastedActions.broadcastedLinkAnnotationSuccess(
+            action.estimateLineItemId,
+            action.annotationGroupId,
+            action.itemDescription
+          );
+          this.broadcastService.publish(bcAction);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastedLinkAnnotationSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationBroadcastedActions.broadcastedLinkAnnotationSuccess),
+        tap(() => {
+          this.toastService.success(
+            this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink')
           );
         })
       ),
