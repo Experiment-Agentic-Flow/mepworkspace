@@ -15,11 +15,6 @@ export class SysqueTooltipComponent {
     tooltipList: string;
     tooltipItems: TooltipItem[];
 
-    getTooltipType() {
-
-        return this.tooltipList;
-    }
-
     ngOnInit() {
         this.tooltipItems = [
             { header: 'FiitingTYpe', value: 'FittingType' },
