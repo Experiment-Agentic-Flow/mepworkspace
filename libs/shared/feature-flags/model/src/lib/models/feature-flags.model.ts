@@ -49,7 +49,6 @@ export interface IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_DEV_Alternates: boolean;
@@ -64,6 +63,7 @@ export interface IFeatureToggle {
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
+  TruEst_DEV_TopazPriceUpdate: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -127,7 +127,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_OpenFromProjectSight: boolean;
@@ -145,6 +144,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_SaveEditedAssembly: boolean;
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
+  TruEst_DEV_TopazPriceUpdate: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -208,7 +208,6 @@ export const initialFeatureData: FeatureToggleData = {
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LC_OrganizeDrawings: false,
-  TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
   TruEst_ImproveFinalPricing: false,
   TruEst_OverlaySettings: false,
   TruEst_OpenFromProjectSight: false,
@@ -226,4 +225,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_SaveEditedAssembly: false,
   CX_Distributor_Management_NAMech: false,
   TruEst_CX_Supplier_Pricing_NAMech: false,
+  TruEst_DEV_TopazPriceUpdate: false,
 };
