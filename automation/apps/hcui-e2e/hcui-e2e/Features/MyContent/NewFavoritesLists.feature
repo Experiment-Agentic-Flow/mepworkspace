@@ -96,10 +96,10 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-  Scenario: Move a List 
+Scenario: Move a List
   Given the estimator for <regionIndustry> has logged in
   When the estimator choose to move the favorite lists
-  Then the first favorite list is added to the second favorite list
+  Then the favorite list is moved
 
 Examples:
   | regionIndustry |
