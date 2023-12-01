@@ -1768,13 +1768,13 @@ describe('BomGridComponent', () => {
     });
 
     it('should disable Quote button if no row is selected', () => {
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+      component.selectedRows$.next([]);
 
       expect(component.quoteButtonDisabled()).toEqual(true);
     });
 
     it("should disable Quote button if selected row doesn't have componentId", () => {
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
+      component.selectedRows$.next([{ id: 1 }]);
 
       expect(component.quoteButtonDisabled()).toEqual(true);
     });
@@ -1794,8 +1794,8 @@ describe('BomGridComponent', () => {
     it('should show disable tooltip text from translocoService if no row selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
+      component.selectedRows$.next([]);
       component.getQuoteButtonTooltip();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
         'procurementProjects.projectDetails.bomGrid.quoteButton.tooltipForNoItemSelected'
