@@ -1,6 +1,9 @@
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
+using MEP.automation.core.Pages;
+using MEP.automation.project.Helper;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -9,11 +12,21 @@ namespace hcui_e2e.Helpers.AssertHelper
   public class AssertHelper
   {
     private AuditTrailPage _auditTrailPage;
+    private ContentSearchPage _contentSearchPage;
+    private ProjectHelper _projectHelper;
+    private Spinners _spinner;
     private SummaryPage _summaryPage;
 
-    public AssertHelper(AuditTrailPage auditTrailPage, SummaryPage summaryPage)
+    public AssertHelper(
+      AuditTrailPage auditTrailPage,
+      ProjectHelper projectHelper,
+      SummaryPage summaryPage, Spinners spinner, ContentSearchPage contentSearchPage
+      )
     {
       _auditTrailPage = auditTrailPage;
+      _contentSearchPage = contentSearchPage;
+      _projectHelper = projectHelper;
+      _spinner = spinner;
       _summaryPage = summaryPage;
     }
 
@@ -96,6 +109,25 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
       Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+    }
+
+    public void VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowIndex)
+    {
+      WaitForWhiteAndTinySpinners();
+
+      _contentSearchPage.ClickAuditTrailLink();
+
+      WaitForWhiteAndTinySpinners();
+
+      AssertHelper_AuditTrailGrid(regionIndustry, estimateLineItemData, lineItemRowIndex);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    private void WaitForWhiteAndTinySpinners()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
   }
 }
