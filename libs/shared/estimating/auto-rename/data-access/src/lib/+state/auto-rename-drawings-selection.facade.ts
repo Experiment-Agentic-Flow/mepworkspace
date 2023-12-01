@@ -24,24 +24,18 @@ export class AutoRenameDrawingsSelectionFacade {
   continueClicked() {
     this.store.dispatch(AutoRenameActions.drawingsSelectionContinueClicked());
 
-    this.selectedDrawingImages$.pipe(
-      take(1),
-      switchMap((selectedDrawingImages) =>
-        forkJoin(
-          this.batchService.splitAndDispatchRequests(selectedDrawingImages, undefined, (batch, totalBatches) => {
-            return this.store.dispatch(
-              AutoRenameActions.imageTextExtraction({ drawings: batch, totalBatches })
-            );
-          })
+    this.selectedDrawingImages$
+      .pipe(
+        take(1),
+        switchMap((selectedDrawingImages) =>
+          forkJoin(
+            this.batchService.splitAndDispatchRequests(selectedDrawingImages, undefined, (batch, totalBatches) => {
+              return this.store.dispatch(AutoRenameActions.imageTextExtraction({ drawings: batch, totalBatches }));
+            })
+          )
         )
       )
-    ).subscribe();
-
-    this.progressIndicator$.pipe().subscribe((progressIndicator) => {
-      if (progressIndicator === 100){
-        this.store.dispatch(AutoRenameActions.drawingsSelectionContinueFinished());
-      }
-    });
+      .subscribe();
   }
 
   drawingImagesSelected(selectedDrawingImages: DrawingImage[]) {

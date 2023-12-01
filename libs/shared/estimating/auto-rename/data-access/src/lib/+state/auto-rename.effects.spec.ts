@@ -489,4 +489,34 @@ describe('AutoRenameEffects', () => {
       );
     });
   });
+
+  describe('progressIndicator$', () => {
+    it('should dispatch an drawing selection continue finished action when batch progress is finished', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getProgressIndicator, 100);
+      const effect = TestBed.inject(AutoRenameEffects);
+      const emits = [];
+      effect.progressIndicator$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AutoRenameActions.imageTextExtractionSuccess({ imageTextExtractionResult: [{} as ExtractedImageText] })
+      );
+
+      expect(emits[0]).toEqual(AutoRenameActions.drawingsSelectionContinueFinished());
+    });
+
+    it('should not dispatch an drawing selection continue finished action when batch progress is not yet finished', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getProgressIndicator, 50);
+      const effect = TestBed.inject(AutoRenameEffects);
+      const emits = [];
+      effect.progressIndicator$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AutoRenameActions.imageTextExtractionFailure()
+      );
+
+      expect(emits.length).toEqual(0);
+    });
+  });
 });
