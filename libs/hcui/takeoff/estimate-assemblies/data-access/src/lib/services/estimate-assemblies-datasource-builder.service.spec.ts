@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { EstimateAssembliesConfig } from '../config/estimate-assemblies.config';
 import { EstimateAssembliesDataSourceBuilderService } from './estimate-assemblies-datasource-builder.service';
+import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 
 describe('EstimateAssembliesDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
@@ -41,127 +42,97 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     expect(service).toBeTruthy();
   });
 
-  // it('should validate that an estimate id has been specified', () => {
-  //   const stateService = TestBed.inject(StateService);
-  //   stateService.selectedEstimateId$ = of(undefined);
+  it('should validate that an estimate id has been specified', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of(undefined);
 
-  //   const customItemDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-  //   const getStore = (options: any) => new CustomStore(options);
-  //   const options: AspNetData.Options = {
-  //     key: 'id',
-  //     onBeforeSend: (method: any, options: any) => {},
-  //     loadUrl: `summaryURI`,
-  //     errorHandler: (error) => {},
-  //   };
+    const customItemDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+    const getStore = (options: any) => new CustomStore(options);
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `summaryURI`,
+      errorHandler: (error) => {},
+    };
 
-  //   spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-  //   expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
-  // });
-
-  // it('should append token on header before making request', () => {
-  //   const getStore = (options: any) => new CustomStore(options);
-  //   const options: AspNetData.Options = {
-  //     key: 'id',
-  //     onBeforeSend: (method: any, options: any) => {},
-  //     loadUrl: `estimateLineItemUri`,
-  //     errorHandler: (error) => {},
-  //   };
-
-  //   const estimateLineItemService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-
-  //   const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-  //   const stateService = TestBed.inject(StateService);
-  //   stateService.selectedEstimateId$ = of('123');
-
-  //   estimateLineItemService.getDataSourceConfiguration(null);
-  //   const beforeSendOptions = { headers: <any>{} };
-  //   createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
-
-  //   expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
-  // });
-
-  // it('getDataSourceConfiguration should set the filter with estimateId', () => {
-  //   const stateService = TestBed.inject(StateService);
-  //   stateService.selectedEstimateId$ = of('123');
-
-  //   const expectedFilterOptions = [
-  //     ['estimateId', '=', '123'],
-  //   ];
-
-  //   const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-  //   const result = service.getDataSourceConfiguration(null);
-
-  //   expect(result).toBeDefined();
-  //   expect(result.filter()).toEqual(expectedFilterOptions);
-  // });
-
-  it('getDataSourceConfiguration should set DataSource', () => {
-    const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-    const result = service.getDataSourceConfiguration(null);
-
-    expect(result).toBeDefined();
-    //expect(result.key()).toEqual('id');
+    expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });
 
-  // it('should notify with an update failed message for update request failure', () => {
-  //   const translocoService = TestBed.inject(TranslocoService);
-  //   const toastService = TestBed.inject(MepToastService);
-  //   const config = TestBed.inject(EstimateAssembliesConfig);
-  //   config.estimateLineItemURI = 'http://estimatelineitem.service';
+  it('should append token on header before making request', () => {
+    const getStore = (options: any) => new CustomStore(options);
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `estimateLineItemUri`,
+      errorHandler: (error) => {},
+    };
 
-  //   spyOn(toastService, 'error');
-  //   translocoService.translate = jasmine
-  //     .createSpy('translate')
-  //     .withArgs('takeoffEstimateAssembliesDataAccess.changeNotSavedMessage')
-  //     .and.returnValue('changeNotSavedMessage');
+    const estimateLineItemService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
 
-  //   const getMockStore = (options: any) => {
-  //     const store = new CustomStore(options);
-  //     return store;
-  //   };
+    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('123');
 
-  //   let configuredOptions: AspNetData.Options;
-  //   spyOn(AspNetData, 'createStore').and.callFake((options) => {
-  //     configuredOptions = options;
-  //     return getMockStore(options);
-  //   });
+    estimateLineItemService.getDataSourceConfiguration(null);
+    const beforeSendOptions = { headers: <any>{} };
+    createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
 
-  //   const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-  //   service.getDataSourceConfiguration(null);
+    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
+  });
 
-  //   // Act
-  //   configuredOptions.onBeforeSend('update', {});
-  //   configuredOptions.errorHandler(<any>{ message: 'error' });
+  describe('getDataSourceConfiguration', () => {
+    it('should set the filter with estimateId', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of('123');
+  
+      const expectedFilterOptions = [
+        ['estimateId', '=', '123'],
+        ['catalog', '=', ContentCatalog.Custom]
+      ];
+  
+      const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const result = service.getDataSourceConfiguration(null);
+  
+      expect(result).toBeDefined();
+      expect(result.filter()).toEqual(expectedFilterOptions);
+    });
 
-  //   expect(toastService.error).toHaveBeenCalledWith('changeNotSavedMessage');
-  // });
+    it('getDataSourceConfiguration should set DataSource', () => {
+      const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const result = service.getDataSourceConfiguration(null);
+  
+      expect(result).toBeDefined();
+      //expect(result.key()).toEqual('id');
+    });
+  });
 
-  // it('should notify with a failed message for non-update request failures', () => {
-  //   const toastService = TestBed.inject(MepToastService);
-  //   const config = TestBed.inject(EstimateAssembliesConfig);
-  //   config.estimateLineItemURI = 'http://estimatelineitem.service';
+  it('should notify with a failed message for non-update request failures', () => {
+    const toastService = TestBed.inject(MepToastService);
+    const config = TestBed.inject(EstimateAssembliesConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
 
-  //   spyOn(toastService, 'error');
+    spyOn(toastService, 'error');
 
-  //   const getMockStore = (options: any) => {
-  //     const store = new CustomStore(options);
-  //     return store;
-  //   };
+    const getMockStore = (options: any) => {
+      const store = new CustomStore(options);
+      return store;
+    };
 
-  //   let configuredOptions: AspNetData.Options;
-  //   spyOn(AspNetData, 'createStore').and.callFake((options) => {
-  //     configuredOptions = options;
-  //     return getMockStore(options);
-  //   });
+    let configuredOptions: AspNetData.Options;
+    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+      configuredOptions = options;
+      return getMockStore(options);
+    });
 
-  //   const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-  //   service.getDataSourceConfiguration(null);
+    const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+    service.getDataSourceConfiguration(null);
 
-  //   // Act
-  //   configuredOptions.onBeforeSend('load', {});
-  //   configuredOptions.errorHandler(<any>{ message: 'load error' });
+    // Act
+    configuredOptions.onBeforeSend('load', {});
+    configuredOptions.errorHandler(<any>{ message: 'load error' });
 
-  //   expect(toastService.error).toHaveBeenCalledWith('load error');
-  // });
+    expect(toastService.error).toHaveBeenCalledWith('load error');
+  });
 });
