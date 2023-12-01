@@ -89,6 +89,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     valueExpr: 'key',
     displayExpr: 'translation',
   };
+  visibleColumnsList: string[];
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -169,6 +170,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         this.isGridLoaded = true;
+        this.visibleColumnsList = this.mepGrid.dxGrid?.instance
+          .getVisibleColumns()
+          .filter((column) => column.name !== this.rowSelector)
+          .map((column) => column.caption);
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
