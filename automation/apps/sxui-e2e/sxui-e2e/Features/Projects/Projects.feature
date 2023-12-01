@@ -2,7 +2,7 @@ Feature: Projects
 	Basic CRUD for projects
 
 @projects
-# There is a bug already created for this.  I will get with Kathi to list number here.
+# There is a bug created for this.  Will remove comment once bug is fixed.
 Scenario: Create Project
 Given the <user> has logged in
 	When the user creates a project
