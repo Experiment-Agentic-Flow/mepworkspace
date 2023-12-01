@@ -5,17 +5,18 @@ import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool
 import { systemSpecification } from '../../../../data-access/src/lib/domain/data/system-spec';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { of } from 'rxjs';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 describe('DataInitializerService', () => {
   let service: DataInitializerService;
-
+  let dotNetRequestMessageService: DotNetRequestMessageService;
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [DataInitializerService],
     });
     service = TestBed.inject(DataInitializerService);
-
+    dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
     service.InitializeSystemInfo = () => of([]);
   });
 
@@ -64,9 +65,9 @@ describe('DataInitializerService', () => {
   });
 
   it('should send request and return root path', (done) => {
-    service.InitializeRootPath().subscribe((data) => {
-      expect(data).toEqual(null);
-      done();
-    });
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.InitializeRootPath();
+    expect(spy).toHaveBeenCalledWith('GetRootPath');
+    done();
   });
 })
