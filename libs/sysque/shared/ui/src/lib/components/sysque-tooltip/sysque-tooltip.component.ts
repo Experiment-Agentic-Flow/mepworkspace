@@ -11,24 +11,24 @@ class TooltipItem {
     styleUrls: ['./sysque-tooltip.component.scss'],
 })
 
-export class SysqueTooltipComponent {
-    tooltipList: string;
+export class SysqueTooltipComponent {   
     tooltipItems: TooltipItem[];
+    @Input() tooltipId: string;
 
     ngOnInit() {
         this.tooltipItems = [
-            { header: 'FiitingTYpe', value: 'FittingType' },
-            { header: 'Angle', value: 'Angle' },
-            { header: 'Connectors', value: 'Connectors' },
-            { header: 'Position', value: 'Position' },
-            { header: 'Manufacturer', value: 'Manufacturer' },
-            { header: 'Sizes', value: 'Sizes' },
-            { header: 'Service Color', value: 'Service Color' },
-            { header: 'Shape', value: 'Shape' },
-            { header: 'Length', value: 'Length' },
-            { header: 'Service Type', value: 'Service Type' },
-            { header: 'Lead Length', value: 'Lead Length' },
-            { header: 'Bend Radius', value: 'Bend Radius' }
+            { header: 'FiitingTYpe', value: 'FittingTypeVal' },
+            { header: 'Angle', value: 'AngleVal' },
+            { header: 'Connectors', value: 'ConnectorsVal' },
+            { header: 'Position', value: 'PositionVal' },
+            { header: 'Manufacturer', value: 'ManufacturerVal' },
+            { header: 'Sizes', value: 'SizesVal' },
+            { header: 'Service Color', value: 'Service ColorVal' },
+            { header: 'Shape', value: 'ShapeVal' },
+            { header: 'Length', value: 'LengthVal' },
+            { header: 'Service Type', value: 'Service TypeVal' },
+            { header: 'Lead Length', value: 'Lead LengthVal' },
+            { header: 'Bend Radius', value: 'Bend RadiusVal' }
         ];
     }
 }
