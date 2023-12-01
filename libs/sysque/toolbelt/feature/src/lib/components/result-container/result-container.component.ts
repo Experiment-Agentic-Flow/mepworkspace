@@ -31,7 +31,18 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
         selectable: true, 
         items: [
           { text: '0.5x0.5', selectable: false, },
-          { text: '1.25x1.25' ,selectable: false, }]},
+          { text: '1.25x1.25' ,selectable: false, },
+          { text: '2.25x1.25' ,selectable: false, },
+          { text: '3.25x1.25' ,selectable: false, },
+          { text: '3.25x1.25' ,selectable: false, },
+          { text: '5.25x1.25' ,selectable: false, },
+          { text: '6.25x1.25' ,selectable: false, },
+          { text: '7.25x1.25' ,selectable: false, },
+          { text: '8.25x1.25' ,selectable: false, },
+          { text: '9.25x1.25' ,selectable: false, },
+          { text: '0.25x1.25' ,selectable: false, },
+        
+        ]},
         ];
       
   constructor(private store:Store){
