@@ -4,38 +4,24 @@
       <!-- <img id="{{item.FittingId}}" src="assets/img/ItemImage.png" class="img-borderless" alt="logo" /> -->
       <img id="f_{{ item.FittingId }}" src="assets/img/ItemImage.png" style="transform: rotate(-90deg)" />
 
-      <dx-context-menu [dataSource]="dataSource" target="#f_{{ item.FittingId }}">
+      <dx-context-menu  [dataSource]="dataSource" target="#f_{{ item.FittingId }}">
         <div *dxTemplate="let e of 'item'">
-          <div
-            style="
-              display: flex;
-              flex-direction: row;
-              height: 30px;
-              justify-content: space-between;
-              vertical-align: middle;
-            "
-          >
+          <div class="item-container">
+            <div>
             <input
               *ngIf="e.selectable"
               type="checkbox"
               id="vehicle1"
               name="vehicle1"
               value="Bike"
-              style="
-                width: 1.3em;
-                height: 1.3em;
-                background-color: white;
-                border-radius: 50%;
-                vertical-align: middle;
-                border: 1px solid #ddd;
-                appearance: none;
-                -webkit-appearance: none;
-                outline: none;
-                cursor: pointer;
-              "
+              class="checkbox-round"
             />
-            {{ e.text }}<span *ngIf="e.items" class="dx-icon-spinright"></span>
+            </div>
+            <div>
+            {{ e.text }}</div>
+            <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto;"></span>
           </div>
+         
         </div>
       </dx-context-menu>
     </div>
