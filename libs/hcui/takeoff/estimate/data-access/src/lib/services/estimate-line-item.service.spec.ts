@@ -251,8 +251,8 @@ describe('EstimateLineItemService', () => {
         },
       ],
     };
-    const isDuplicate = true;
-    subject.duplicateAssembly(assembly, isDuplicate).subscribe();
+    
+    subject.duplicateAssembly(assembly).subscribe();
 
     const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
     const request = httpTestingController.expectOne(`${estimateLineItemURI}/assemblylineitem/duplicate`);
@@ -654,7 +654,7 @@ describe('EstimateLineItemService', () => {
       };
       let resultResponse: any;
       subject
-        .calculateLengthCountAssemblyPriceLabor(estimateLineItem, false)
+        .calculateLengthCountAssemblyPriceLabor(estimateLineItem)
         .subscribe((result) => (resultResponse = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
