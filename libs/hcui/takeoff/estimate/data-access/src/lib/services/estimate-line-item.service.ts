@@ -65,8 +65,7 @@ export class EstimateLineItemService {
   }
 
   calculateLengthCountAssemblyPriceLabor(
-    estimateLineItem: EstimateLineItem,
-    isDuplicate: boolean
+    estimateLineItem: EstimateLineItem
   ): Observable<AssemblyPriceLabor> {
     const assemblyLength = estimateLineItem.assemblyLength;
     const assemblyCount = estimateLineItem.assemblyCount;
@@ -75,7 +74,7 @@ export class EstimateLineItemService {
       assemblyLength: assemblyLength,
       assemblyContents: estimateLineItem.children.map((child) => ({
         discountMultiplier: child.discountMultiplier,
-        quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
+        quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
         unitPrice: child.unitPrice,
         labor: child.labor,
         measureType: child.measureType,
@@ -88,7 +87,7 @@ export class EstimateLineItemService {
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
-  duplicateAssembly(assembly: EstimateLineItem, isDuplicate: boolean) {
+  duplicateAssembly(assembly: EstimateLineItem) {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;
 
@@ -96,7 +95,7 @@ export class EstimateLineItemService {
       (child) =>
         <any>{
           ...child,
-          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
+          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
         }
     );
 
