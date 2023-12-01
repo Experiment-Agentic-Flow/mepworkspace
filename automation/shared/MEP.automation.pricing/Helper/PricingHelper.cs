@@ -43,6 +43,7 @@ namespace MEP.automation.pricing.Helper
     public void ApplyPriceSelections()
     {
       _pricingResultsPage.ClickApplySelectionsButton();
+      _waitHelper.WaitUntilElementIsClickable(_pricingResultsPage._byAddItemsButton);
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();

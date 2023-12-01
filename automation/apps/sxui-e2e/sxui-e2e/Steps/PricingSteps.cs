@@ -21,7 +21,8 @@ namespace sxui_e2e.Steps
     private static List<PricingResultsFields> _pricingResultsFieldsDataAll;
     private BOMDetailPage _bomdetailPage;
     private BOMHelper _bOMHelper;
-    private PricingResultsFields _initalPricingResultsFields;
+    private PricingResultsFields _initalPricingResultsFieldsWithAlternates;
+    private PricingResultsFields _initalPricingResultsFieldsWithoutAlternates;
     private PickSuppliersPage _pickSuppliersPage;
     private PricingAssertHelper _pricingAssertHelper;
     private PricingFields _pricingFields;
@@ -43,7 +44,8 @@ namespace sxui_e2e.Steps
       _pricingFields = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"))[0];
       _pricingPickSuppliersFields = JsonConvert.DeserializeObject<List<PricingPickSuppliersFields>>(File.ReadAllText(@"TestData/PricingPickSuppliersData.json"))[0];
       _pricingResultsFieldsDataAll = JsonConvert.DeserializeObject<List<PricingResultsFields>>(File.ReadAllText(@"TestData/PricingResultsData.json"));
-      _initalPricingResultsFields = _pricingResultsFieldsDataAll[0];
+      _initalPricingResultsFieldsWithAlternates = _pricingResultsFieldsDataAll[2];
+      _initalPricingResultsFieldsWithoutAlternates = _pricingResultsFieldsDataAll[0];
       _pricingResultsAfterLowestPriceSelectionFields = _pricingResultsFieldsDataAll[1];
       _pickSuppliersPage = pickSuppliersPage;
       _pricingAssertHelper = pricingAssertHelper;
@@ -57,19 +59,23 @@ namespace sxui_e2e.Steps
     [Then(@"the BOM Detail page is valid")]
     public void ThenTheBOMDetailPageIsValid()
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(_pricingFields.ManualSupplierName, _bomdetailPage.ReturnSupplierName());
-      Assert.Equal(_initalPricingResultsFields.PricingResultsAcceptedPriceWithoutDollarSign, _bomdetailPage.ReturnSupplierPrice());
+      Assert.Equal(_initalPricingResultsFieldsWithoutAlternates.PricingResultsAcceptedPriceWithoutDollarSign, _bomdetailPage.ReturnSupplierPrice());
 
       //_orderHelper.DeleteAllOrders();
     }
 
-    [Then(@"the Initial Pricing Results page is valid")]
-    public void ThenTheInitialPricingResultsPageIsValid()
+    [Then(@"the Initial Pricing Results With Alternates page is valid")]
+    public void ThenTheInitialPricingResultsWithAlternatesPageIsValid()
     {
-      _pricingAssertHelper.AssertPricingResults(_initalPricingResultsFields);
+      _pricingAssertHelper.AssertPricingResults(_initalPricingResultsFieldsWithAlternates);
+    }
 
-      //_orderHelper.DeleteAllOrders();
+    [Then(@"the Initial Pricing Results WithOut Alternates page is valid")]
+    public void ThenTheInitialPricingResultsWithOutAlternatesPageIsValid()
+    {
+      _pricingAssertHelper.AssertPricingResults(_initalPricingResultsFieldsWithoutAlternates);
     }
 
     [Then(@"the Pick Suppliers page loads")]
