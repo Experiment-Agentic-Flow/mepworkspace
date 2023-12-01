@@ -243,9 +243,8 @@ namespace hcui_e2e.Helpers.Common
       _itemHelper.CreateItem(naElecItem);
       NavigateToAppropriateFavoritesPage(naElecItem);
       CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForItemLibrary(naElecItem.Source);
-      _itemHelper.TakeoffItem(naElecItem, quantity);
-      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      _contentSearchHelper.SearchForFavorites();
+      _contentSearchHelper.TakeoffContent(naElecItem, quantity);
     }
 
     public void CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical()
@@ -258,7 +257,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(naElecItem.Source, naElecItem.CatalogNumber);
+      _contentSearchHelper.SearchForFavoritesInGraphical();
       _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
@@ -410,9 +409,8 @@ namespace hcui_e2e.Helpers.Common
       _itemHelper.CreateItem(naElecItem_lengthBased, true);
       NavigateToAppropriateFavoritesPage(naElecItem_lengthBased);
       CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForItemLibrary(naElecItem_lengthBased.Source);
-      _itemHelper.TakeoffItem(naElecItem_lengthBased, quantity);
-      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      _contentSearchHelper.SearchForFavorites();
+      _contentSearchHelper.TakeoffContent(quantity);
     }
 
     public void CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphical()
@@ -425,7 +423,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(naElecItem_lengthBased.Source, naElecItem_lengthBased.CatalogNumber);
+      _contentSearchHelper.SearchForFavoritesInGraphical();
       _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
