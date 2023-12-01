@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { createEffect, Actions, ofType, act } from '@ngrx/effects';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { from, of, race } from 'rxjs';
-import { catchError, delay, filter, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, delay, filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
 import { ImageTextExtractionStatus, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -64,7 +64,8 @@ export class AutoRenameEffects {
   drawingsSelectionContinueClicked$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutoRenameActions.drawingsSelectionContinueClicked),
-      mapTo(AutoRenameActions.imageTextExtractionStarted()))
+      map(() => AutoRenameActions.imageTextExtractionStarted())
+    )
   );
 
   imageTextExtraction$ = createEffect(() =>
@@ -90,9 +91,18 @@ export class AutoRenameEffects {
     )
   );
 
+  progressIndicator$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutoRenameActions.imageTextExtractionSuccess, AutoRenameActions.imageTextExtractionFailure),
+      withLatestFrom(this.store.select(AutoRenameSelectors.getProgressIndicator)),
+      filter(([_, progressIndicator]) => progressIndicator === 100),
+      map(() => AutoRenameActions.drawingsSelectionContinueFinished())
+    )
+  );
+
   imageTextExtractionCancel$ = this.actions$.pipe(
     ofType(AutoRenameActions.drawingsSelectionCancelClicked, AutoRenameActions.autoRenameContainerDestroyed),
-    mapTo(AutoRenameActions.imageTextExtractionCancelled())
+    map(() => AutoRenameActions.imageTextExtractionCancelled())
   );
 
   renameDrawings$ = createEffect(() =>
@@ -117,7 +127,7 @@ export class AutoRenameEffects {
 
   renameDrawingsCancel$ = this.actions$.pipe(
     ofType(AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.drawingsRenameReviewCancelled),
-    mapTo(AutoRenameActions.renameDrawingsCancelled())
+    map(() => AutoRenameActions.renameDrawingsCancelled())
   );
 
   sheetNumberSnapshotCrop$ = createEffect(() =>

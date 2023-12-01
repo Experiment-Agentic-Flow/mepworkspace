@@ -73,25 +73,12 @@ describe('AutoRenameDrawingsSelectionFacade', () => {
     it('should dispatch the drawings selection continue clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{} as DrawingImage]);
-      storeMock.overrideSelector(AutoRenameSelectors.getProgressIndicator, 50);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       subject.continueClicked();
 
       expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.drawingsSelectionContinueClicked());
-    });
-
-    it('should dispatch drawingsSelectionContinueFinished action when progressIndicator is 100', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{} as DrawingImage]);
-      storeMock.overrideSelector(AutoRenameSelectors.getProgressIndicator, 100);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
-      subject.continueClicked();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.drawingsSelectionContinueFinished());
     });
   });
 
