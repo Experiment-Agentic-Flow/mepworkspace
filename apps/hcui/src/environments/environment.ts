@@ -170,14 +170,6 @@ export const environment: IEnvironment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  get estimateLineItemURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
-    //return "https://localhost:50649/estimatelineitem";
-  },
-  get estimateLineItemURIV2() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2';
-    //return "https://localhost:50649/estimatelineitem/v2";
-  },
   get extendedProjectsURI() {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
@@ -251,10 +243,6 @@ export const environment: IEnvironment = {
   },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
-  },
-  get pricingUpdateURI() {
-    return 'https://dev-services.trimbleplatform.ninja/priceupdates';
-    //return "http://localhost:49769/priceupdates";
   },
   get scalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
