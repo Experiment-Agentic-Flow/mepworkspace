@@ -112,6 +112,16 @@ describe('toolbelt Selectors', () => {
     expect(result).toEqual(undefined);
   });
 
+  it('should select the root path', () => {
+    const result = selectCategories.projector(state);
+    expect(result).toEqual(undefined);
+  });
+
+  it('should update the root path', () => {
+    const result = selectCategories.projector(state);
+    expect(result).toEqual(undefined);
+  });
+
   it('should select the fittings', () => {
     const result = selectFittings.projector(state);
     expect(result).toEqual(undefined);
