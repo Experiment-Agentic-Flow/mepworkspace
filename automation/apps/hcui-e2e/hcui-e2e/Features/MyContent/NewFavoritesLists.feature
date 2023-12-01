@@ -1,4 +1,4 @@
-#@ignore
+@ignore
 
 # Ignoring this feature file because the related feature is still in development
 
