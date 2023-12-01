@@ -399,6 +399,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
+
+      this.estimateTakeoffFacade.editAssemblySuccess$.pipe(takeUntil(this.unsubscribe$))
+        .subscribe(() => {
+          this.refreshGrid();
+      });
+
     combineLatest([
                    this.stateService.isDeleteTakeoffSuccessfully$,
                    this.stateService.deleteErrorInformation$])
