@@ -1,16 +1,53 @@
-<div style="display: flex; flex-direction: column;">
-<div class="result-container">
-  <div *ngFor="let item of resultInformation">
-    <modus-button button-style="borderless">
-      <img src="{{item.path}}" class="img-borderless" alt="logo" />
-    </modus-button>
-    <div class="image-label">{{item.ManufacturerResult}}</div>
-  </div>
-</div>
-<button id="showMoreBnt" [ngClass]="hideGetMoreCurateSearchResult?'show-more-button':'show-more-button-enable'"   [disabled]="hideGetMoreCurateSearchResult" (click)="getNext()">
-  <div [ngClass]="hideGetMoreCurateSearchResult?'show-more-label':'show-more-label-enable'">
-    ({{documentsCount}}) Show More..
-  </div>
-</button>
+<div style="display: flex; flex-direction: column">
+  <div class="result-container">
+    <div *ngFor="let item of resultInformation">
+      <!-- <img id="{{item.FittingId}}" src="assets/img/ItemImage.png" class="img-borderless" alt="logo" /> -->
+      <img id="f_{{ item.FittingId }}" src="assets/img/ItemImage.png" style="transform: rotate(-90deg)" />
 
+      <dx-context-menu [dataSource]="dataSource" target="#f_{{ item.FittingId }}">
+        <div *dxTemplate="let e of 'item'">
+          <div
+            style="
+              display: flex;
+              flex-direction: row;
+              height: 30px;
+              justify-content: space-between;
+              vertical-align: middle;
+            "
+          >
+            <input
+              *ngIf="e.selectable"
+              type="checkbox"
+              id="vehicle1"
+              name="vehicle1"
+              value="Bike"
+              style="
+                width: 1.3em;
+                height: 1.3em;
+                background-color: white;
+                border-radius: 50%;
+                vertical-align: middle;
+                border: 1px solid #ddd;
+                appearance: none;
+                -webkit-appearance: none;
+                outline: none;
+                cursor: pointer;
+              "
+            />
+            {{ e.text }}<span *ngIf="e.items" class="dx-icon-spinright"></span>
+          </div>
+        </div>
+      </dx-context-menu>
+    </div>
+  </div>
+  <button
+    id="showMoreBnt"
+    [ngClass]="hideGetMoreCurateSearchResult ? 'show-more-button' : 'show-more-button-enable'"
+    [disabled]="resultInformation.length < 1000"
+    (click)="getNext()"
+  >
+    <div [ngClass]="hideGetMoreCurateSearchResult ? 'show-more-label' : 'show-more-label-enable'">
+      ({{ resultInformation.length }}) Show More..
+    </div>
+  </button>
 </div>
