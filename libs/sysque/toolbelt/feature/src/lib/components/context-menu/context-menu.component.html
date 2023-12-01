@@ -1,7 +1,23 @@
-<div class="context-menu" *ngIf="menuItems && menuItems.length > 0 && isContextMenuVisible">
+<div class="context-menu" *ngIf="!selectable && menuItems && menuItems.length > 0 && isContextMenuVisible">
   <dx-context-menu>
     <dx-context-menu-item *ngFor="let item of menuItems">
       <button [disabled]="item.disabled" (click)="emitEvent(item.label)">{{ item.label }}</button>
     </dx-context-menu-item>
   </dx-context-menu>
 </div>
+
+
+  <dx-context-menu  *ngIf="selectable && menuItems && menuItems.length > 0"
+    [dataSource]="menuItems"
+    [width]="200"
+    target="{{target}}"
+    >
+
+    <div *dxTemplate="let e of 'item'">
+      <div>
+        <span [ngClass]="e.icon"></span>
+        <span *ngIf="e.items" class="dx-icon-spinright"></span> {{ e.text }}
+      </div>
+    </div>
+</dx-context-menu>
+

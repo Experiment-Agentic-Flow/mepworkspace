@@ -5,6 +5,7 @@ import { selectCurateSearchResult, selectLastCurateSearchQuery, selectHideGetMor
 import { searchForCurateSearchAction, showAddFittingResultPanelAction } from '../../+state/toolbelt.actions';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
+import { MenuItem } from '../../models/tool-item-group';
 
 @Component({
   selector: 'hcworkspace-result-container',
@@ -19,13 +20,25 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   hideGetMoreCurateSearchResult$:Observable<boolean>;
   hideGetMoreCurateSearchResultSub$:Subscription;
   hideGetMoreCurateSearchResult:boolean;
-  documentsCount:number =0;
+
+  dataSource = [{
+          text: 'Add to System',
+          selectable: true,
+         
+        },
+        { 
+        text: 'Sizes', 
+        selectable: true, 
+        items: [
+          { text: '0.5x0.5', selectable: false, },
+          { text: '1.25x1.25' ,selectable: false, }]},
+        ];
+      
   constructor(private store:Store){
       }
   ngOnInit(): void {
     this.resultInformation$ = this.store.select(selectCurateSearchResult);
     this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>this.resultInformation = data);
-    this.resultInformation$.subscribe((data)=>this.documentsCount = data.length);
     this.store.select(selectLastCurateSearchQuery).subscribe((data) =>this.lastCurateSearchQuery = data);
     this.hideGetMoreCurateSearchResultSub$ =this.store.select(selectHideGetMoreCurateSearchResult).subscribe((data) => {this.hideGetMoreCurateSearchResult = data})
   }
@@ -37,5 +50,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   getNext(){
     this.store.dispatch(searchForCurateSearchAction({ query: this.lastCurateSearchQuery, resetIndex:false }));
     this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
+  }
+  handleContextMenuItem(item: string) {
+    console.log(item);
+  }
+  itemClick(e:any){
+    console.log(e);
+    
   }
 }
