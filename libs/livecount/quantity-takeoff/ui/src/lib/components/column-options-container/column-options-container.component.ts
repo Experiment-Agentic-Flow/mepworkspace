@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-column-options-container',
@@ -6,6 +6,8 @@ import { Component, EventEmitter, Output } from '@angular/core';
   styleUrls: ['./column-options-container.component.scss'],
 })
 export class ColumnOptionsContainerComponent {
+  @Input() visibleColumnsList: string[];
+  @Input() hiddenColumnsList: string[];
 
   @Output() columnOptionsPanelClosed = new EventEmitter<void>();
 
