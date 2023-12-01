@@ -19,8 +19,8 @@
             <div class="icon-and-text1" *ngFor="let item of itemList">
                 <div>
                     <img style="width: 10px; height: 10px;" src="assets/img/list-bulleted.png" alt="">
-                </div>
-                <div class="body2"><strong>{{item}}</strong></div>
+                </div>                
+                <div class="body2"><strong>{{item}}</strong></div>           
             </div>
         </div>
 
@@ -33,8 +33,10 @@
     <div class="button-grid" style="background: rgba(243, 243, 243, 0.5);">
         <modus-checkbox style="padding-top: 3px;" (checkboxClick)="onIgonreValueChanged($event)" [checked]="isIgnore"
             [label]="'Ignore this message for this SysQue session'"></modus-checkbox>
-        <dx-button class="button-button text" text={{btnContent}} (onClick)="savedata($event)">
+        <dx-button id="btnConvert" class="button-button text" text={{btnContent}} (onClick)="savedata($event)">
         </dx-button>
+        <sysque-tooltip tooltipId="#btnConvert" >
+            </sysque-tooltip>
     </div>
 
 </sysque-popup>
