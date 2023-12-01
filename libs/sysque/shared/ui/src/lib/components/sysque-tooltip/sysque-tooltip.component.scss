@@ -1,3 +1,12 @@
+::ng-deep .dx-tooltip .dx-overlay-content[role='tooltip'] {
+  background-color: white;
+  color: black;
+}
+
+::ng-deep .dx-tooltip-wrapper {
+  z-index: 15001 !important;
+}
+
 .tooltipLayout {
     display: flex;
     width: 438px;
