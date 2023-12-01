@@ -62,4 +62,11 @@ describe('DataInitializerService', () => {
       done();
     });
   });
+
+  it('should send request and return root path', (done) => {
+    service.InitializeRootPath().subscribe((data) => {
+      expect(data).toEqual(null);
+      done();
+    });
+  });
 })
