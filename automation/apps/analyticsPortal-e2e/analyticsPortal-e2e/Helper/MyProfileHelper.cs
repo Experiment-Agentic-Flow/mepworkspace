@@ -97,7 +97,6 @@ namespace analyticsPortal_e2e.Helper
             jsonData = _dataHelper.GetProfileData("ChooseCustomerMFGbasic");
             break;
         }
-
         Regex regx = new Regex(@"\r\n");
         string[] profileAffiliates = regx.Split(profileData.affiliates);
         _output.WriteLine(" ~~~ Choose Customer VALIDATION: {0}", profileData.companyName);
@@ -154,19 +153,22 @@ namespace analyticsPortal_e2e.Helper
       }
       _myProfilePage.ClickChooseCompanySaveButton();
       if(modalName == "My Profile") _myProfilePage.ClickMyProfileSaveButton();
-      _reportsPage.WaitForLoadingDataModalToBeVisible();
-      _reportsPage.WaitForLoadingDataModalToClose();
+      //_reportsPage.WaitForLoadingDataModalToBeVisible();
+      //_reportsPage.WaitForLoadingDataModalToClose();
+      _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+      _uiCommon.WaitForDataLoadingModalToClose();
       _reportsPage.WaitForReportsPageTitleToDisplay();
       return affiliateNameFromModal;
     }
 
-    public string SelectUserRoleAffiliateCompany(string targetUserrole, string affiliateName)    //  INTERNAL users switching Affiliates in Choose Customer 
+    public string SelectUserRoleAffiliateAndSave(string targetUserrole, string affiliateName)    //  INTERNAL users switching Affiliates in Choose Customer 
     {
       _myProfilePage.ClickChooseCompanyReportType();
       if (targetUserrole == "InternalUser")
       {
         _myProfilePage.ClickbyIndexChooseCompanyReportType(0);
-        _myProfilePage.ClickChooseCompanySaveButton();
+        string affiliates = _myProfilePage.GetChooseCompanyAffiliate();
+        _myProfilePage.WaitForTrimbleInternalAffiliate();
         _output.WriteLine("~~~ targetUserrole= InternalUser");
       }
       else if (targetUserrole == "Manufacturer")
@@ -175,18 +177,37 @@ namespace analyticsPortal_e2e.Helper
         _output.WriteLine("~~~ targetUserrole= Manufacturer");
         _myProfilePage.ClickChooseCompanyParentCompanyField();
         _myProfilePage.ParentCompanyDropdownSelectNo4();
-        _myProfilePage.ClickChooseCompanySaveButton();
       }
       else
       {        
         _myProfilePage.ClickbyIndexChooseCompanyReportType(2);
         _myProfilePage.ClickChooseCompanyParentCompanyField();
         _myProfilePage.ParentCompanyDropdownSelectNo4();
-        _myProfilePage.ClickChooseCompanySaveButton();
         _output.WriteLine("~~~ targetUserrole= Contractor");
       }
-      _reportsPage.WaitForLoadingDataModalToBeVisible();
-      _reportsPage.WaitForLoadingDataModalToClose();
+      _waitHelper.PowerNap("small");
+      _myProfilePage.ClickChooseCompanySaveButton();
+      //_reportsPage.WaitForLoadingDataModalToBeVisible();
+      //_reportsPage.WaitForLoadingDataModalToClose();
+      _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+      _uiCommon.WaitForDataLoadingModalToClose();
+      _reportsPage.WaitForReportsPageTitleToDisplay();
+      return GetCustomerNameTopHeader();
+    }
+
+    public string SelectContractorAndClose2Modals()                    // INTERNAL users switching to Contractor, closing Choose Customer and MyProfile
+    {
+      _myProfilePage.ClickbyIndexChooseCompanyReportType(2);
+      _myProfilePage.ClickChooseCompanyParentCompanyField();
+      _myProfilePage.ParentCompanyDropdownSelectNo4();
+      _output.WriteLine("~~~ targetUserrole= Contractor");
+      _waitHelper.PowerNap("small");
+      _myProfilePage.ClickChooseCompanySaveButton();
+      _myProfilePage.ClickMyProfileSaveButton();
+      //_reportsPage.WaitForLoadingDataModalToBeVisible();
+      //_reportsPage.WaitForLoadingDataModalToClose();
+      _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+      _uiCommon.WaitForDataLoadingModalToClose();
       _reportsPage.WaitForReportsPageTitleToDisplay();
       return GetCustomerNameTopHeader();
     }
@@ -197,13 +218,14 @@ namespace analyticsPortal_e2e.Helper
       _myProfilePage.ClickbyIndexChooseCompanyReportType(1);
       _output.WriteLine("~~~ targetUserrole= Manufacturer");
       _myProfilePage.ParentCompanyDropdownSendText("NIBCO");
-       _myProfilePage.ClickChooseCompanySaveButton();
-      _reportsPage.WaitForLoadingDataModalToBeVisible();
-      _reportsPage.WaitForLoadingDataModalToClose();
+      _myProfilePage.ClickChooseCompanySaveButton();
+      //_reportsPage.WaitForLoadingDataModalToBeVisible();
+      //_reportsPage.WaitForLoadingDataModalToClose();
+      _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+      _uiCommon.WaitForDataLoadingModalToClose();
       _reportsPage.WaitForReportsPageTitleToDisplay();
 
       return GetCustomerNameTopHeader();
-
     }
 
       public string GetCustomerNameTopHeader()

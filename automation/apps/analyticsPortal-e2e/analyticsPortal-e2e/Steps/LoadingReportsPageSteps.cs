@@ -66,9 +66,10 @@ namespace analyticsPortal_e2e.Steps
         else _modusNavHelper.ClickReportTab(tabname);
         reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(tabname));
       }
-      foreach (bool r in reportLoaded)
+
+      for (int b= 0; b< reportLoaded.Count(); b++)
       {
-        _output.WriteLine(" >>reportLoaded  results: {0}" + r.ToString());
+        _output.WriteLine(" --- Reportname: {0}, result: {1}", allReportNames[b], reportLoaded[b].ToString());
       }
     }
   }

@@ -134,9 +134,9 @@ namespace analyticsPortal_e2e.Steps
         Assert.True(value);
       }
 
-      result = _reportsHelper.compareResults(_reportData, _reportData2);        // compare the values captured from first run, second run
+      result = _reportsHelper.compareResults(_reportData, _reportData2);        // expected result is FALSE, indicating the Reports data is different after filtering
       _mfgReportsPage.SwitchToParentFrame();
-      Assert.True(result);  
+      Assert.False(result);  
     }
   }
 }

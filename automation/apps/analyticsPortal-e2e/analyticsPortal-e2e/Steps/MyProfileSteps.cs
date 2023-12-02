@@ -1,6 +1,7 @@
 using analyticsPortal_e2e.Helper;
 using analyticsPortal_e2e.Pages;
 using analyticsPortal_e2e.Pages.Reports;
+using analyticsPortal_e2e.TestData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using System.Collections;
@@ -64,26 +65,34 @@ namespace analyticsPortal_e2e.Steps
     }
 
     [When(@"User opens the (.*) modal")]
-    public void WhenUserOpensTheMyProfileModal(string modalName)
+    public void WhenUserOpensTheModal(string modalName)
     {
-      _scenarioContext.Add("ModalName", modalName);       
+      bool IsMyProfileOpen = _myProfilePage.IsMyProfileModalOpen();
+      if(!IsMyProfileOpen) _scenarioContext.Add("ModalName", modalName);
       _uiCommon.WaitForChooseCustomerElement();      //  waits for button to render, after GET AllChildren request finishes
 
-      if (modalName == "Choose Customer")
+      if (modalName == "Choose Customer" && IsMyProfileOpen == false)     // opens Choose Customer modal from button in top header
       {
-        _uiCommon.ClickChooseCustomer();
+        _uiCommon.ClickChooseCustomerTopHeader();
+        _profileData = _myProfileHelper.CaptureMyProfileData(modalName, testRole);
+        _profileData.userRole = testRole;             // the User login executing this test
+      }
+      else if (modalName == "Choose Customer" && IsMyProfileOpen == true)  // opens Choose Customer modal from button in MyProfile modal
+      {
+        _scenarioContext.Set<string>("My Profile", "ModalName");
+        _myProfilePage.ClickChooseCustomer();
         _profileData = _myProfileHelper.CaptureMyProfileData(modalName, testRole);
         _profileData.userRole = testRole;             // the User login executing this test
       }
       else 
       {
-        _uiCommon.ClickMyProfile();
+        _uiCommon.ClickMyProfileTopHeader();
         _profileData = _myProfileHelper.CaptureMyProfileData(modalName, testRole);
       }
     }
 
     [When(@"User visits Reports page and opens the (.*) modal")]
-    public void WhenUserVisitsReportsPageThenOpensMyProfileModal(string modalName)
+    public void WhenUserVisitsReportsPageThenOpensModal(string modalName)
     {
       int iFrameIndex = 0;
       if (testRole == "InternalUser") iFrameIndex = _navHelper.ReportsPageRefresh("TrimbleConstructionContent");
@@ -91,17 +100,18 @@ namespace analyticsPortal_e2e.Steps
       _reportDataPage.SwitchToIframe(iFrameIndex);
       _reportData1 = _reportsHelper.CaptureDataFromReport();                                // capture initial values from Report
       _reportDataPage.SwitchToParentFrame();
+      _scenarioContext.Add("ModalName", modalName);
 
       if (modalName == "Choose Customer" && testRole == "InternalUser")
       {
-        _uiCommon.ClickChooseCustomer();
+        _uiCommon.ClickChooseCustomerTopHeader();
         _myProfilePage.WaitChooseCompany2ndSpinnerInVisible();
       }
       else if (modalName == "Choose Customer" && testRole != "InternalUser")
       {
-        _uiCommon.ClickChooseCustomer();
+        _uiCommon.ClickChooseCustomerTopHeader();
       }
-      else _uiCommon.ClickMyProfile();
+      else _uiCommon.ClickMyProfileTopHeader();
     }
 
     [Then(@"Profile information for this User is displayed")]
@@ -143,11 +153,11 @@ namespace analyticsPortal_e2e.Steps
     public void ThenReportsPageDisplaysReportsForTheAffiliateCompany()      // Manufacturer, ManufacturerBasic users
     {
       bool result = RunCaptureDataForAffiliate();
-      Assert.True(result);
+      Assert.False(result);           // expected result is FALSE, indicating the Reports data is different from 1st to 2nd run
 
-      if (result)                     // opens Choose-Customer modal to switch back to parent company, at end of the test
+      if (!result)                    // opens Choose-Customer modal to switch back to parent company, at end of the test
       {
-        _uiCommon.ClickChooseCustomer();
+        _uiCommon.ClickChooseCustomerTopHeader();
         string affiliateNameFromModal = _myProfileHelper.SelectAffiliateCompany("Choose Customer", "first");
         _output.WriteLine(" ~~~~~ Resetting back to parent customer");
         Assert.True(_profileData.companyName == _myProfileHelper.GetCustomerNameTopHeader());
@@ -160,21 +170,28 @@ namespace analyticsPortal_e2e.Steps
       string newCustomerNameTopHeader = "";
       _profileData = _myProfileHelper.CaptureMyProfileData("Choose Customer", testRole);         // capture profile data from ChooseCustomer modal
       _scenarioContext.Add("TargetUserRole", targetUserRole);
+      string modalName = _scenarioContext.Get<string>("ModalName");
 
-      if (targetUserRole == "Contractor")
+      if (targetUserRole == "Contractor" && modalName == "Choose Customer")
       {
-        newCustomerNameTopHeader = _myProfileHelper.SelectUserRoleAffiliateCompany("Contractor", "TRIMBLE CONTRACTOR");
+        newCustomerNameTopHeader = _myProfileHelper.SelectUserRoleAffiliateAndSave("Contractor", "TRIMBLE CONTRACTOR");
+        _waitHelper.PowerNap("large");
+        string customerName = _uiCommon.GetAllTextTopHeader();
+      }
+      else if (targetUserRole == "Contractor" && modalName == "My Profile")
+      {
+        newCustomerNameTopHeader = _myProfileHelper.SelectContractorAndClose2Modals();
         _waitHelper.PowerNap("large");
         string customerName = _uiCommon.GetAllTextTopHeader();
       }
       else
       {
-        newCustomerNameTopHeader = _myProfileHelper.SelectUserRoleAffiliateCompany("Manufacturer", "3M");
+        newCustomerNameTopHeader = _myProfileHelper.SelectUserRoleAffiliateAndSave("Manufacturer", "4th entry");
         _waitHelper.PowerNap("large");
         string customerName = _uiCommon.GetAllTextTopHeader();
         RunValidationsChooseCustomerModal(newCustomerNameTopHeader);
       }
-      _output.WriteLine("^^^^^^^^ WHEN[ ] - topheader companyname= " + newCustomerNameTopHeader);
+      _output.WriteLine(" ^^^^^ Topheader companyname= " + newCustomerNameTopHeader);
     }
 
     [When(@"User changes Report Type and selects Manufacturer Company and Affiliate by text-entry")]
@@ -189,52 +206,99 @@ namespace analyticsPortal_e2e.Steps
       string customerName = _uiCommon.GetAllTextTopHeader();
     }
 
+    [When(@"User selects Manufacturer Report Type and selects Company and Affiliate")]
+    public void WhenUserSelectsManufacturerReportTypeAndSelectsCompanyAndAffiliate()
+    {
+      _myProfilePage.ClickbyIndexChooseCompanyReportType(1);
+      _myProfilePage.ClickChooseCompanyParentCompanyField();
+      _myProfilePage.ParentCompanyDropdownSelectNo4();
+    }
+
+
     [Then(@"Reports page displays reports for the selected company")]
     public void ThenReportsPageDisplaysReportsForTheSelectedCompany()       // Internal users
     {
       bool result = false;    
       _reportDataPage.SwitchToParentFrame();
-      string targetUserRole = _scenarioContext.Get<string>("TargetUserRole");
-      if (targetUserRole == "Contractor") result = true;
+      if (_scenarioContext.Get<string>("TargetUserRole") == "Contractor") result = false;
       else result = RunCaptureDataForAffiliate();
-      Assert.True(result);
+      Assert.False(result);                           // expected result is FALSE, indicating the Reports data is different from 1st to 2nd run
 
-      if (result)                                                     // to switch back to parent company, at end of the test
+      if (!result)                                    // to switch back to parent company, at end of the test
       {
-        _uiCommon.ClickChooseCustomer();
+        _uiCommon.ClickChooseCustomerTopHeader();
         _myProfilePage.WaitChooseCompany2ndSpinnerInVisible();
-        _myProfileHelper.SelectUserRoleAffiliateCompany("InternalUser", "Internal");
+        _myProfileHelper.SelectUserRoleAffiliateAndSave("InternalUser", "Internal");
         _waitHelper.PowerNap("small");      
         Assert.Contains(_myProfileHelper.GetCustomerNameTopHeader(), _profileData.companyName);
         _output.WriteLine(" Last check, profiledata.companyname= {0}, CustomerNameTopHeader= {1}", _profileData.companyName, _myProfileHelper.GetCustomerNameTopHeader());
       }
     }
 
+    [When(@"User tests clear text and Cancel buttons")]
+    public void WhenUserTestsClearTextAndCancelButtons()
+    {
+      _waitHelper.PowerNap("medium");
+      _myProfilePage.ClickChooseCompanyInternalXButton();
+      _waitHelper.PowerNap("medium");
+      _myProfilePage.ParentCompanyDropdownSendText("NIBCO");
+      _waitHelper.PowerNap("medium");
+      _myProfilePage.ClickChooseCompanyInternalXButton();
+      _waitHelper.PowerNap("medium");
+      _myProfilePage.ParentCompanyDropdownSendText("NIBCO");
+      _waitHelper.PowerNap("medium");
+      _myProfilePage.ClickChooseCompanyCancel();
+      _output.WriteLine("~~~ Company name in top header= " + _uiCommon.GetAllTextTopHeader());
+    }
+
+    [Then(@"Verify no change to Report settings on Choose a Company tab")]
+    public void ThenVerifyNoChangeToReportSettingsOnChooseACompanyTab()
+    {
+      _output.WriteLine("Then Verify no change to Report settings ");
+      bool result = RunCaptureDataForAffiliate();           // expected result is TRUE, indicating the Reports data is same from 1st to 2nd run
+      _uiCommon.PressEscKey();                              // closes any modals remaining open
+      Assert.True(result);
+    }
+
     [When(@"Update the user-editable fields and Save")]
     public void WhenUpdateTheUser_EditableFieldsAndSave()
     {
-      string modalName = _scenarioContext.Get<string>("ModalName");
-      //  ADD steps to edit the JobTitle, PhoneNumber fields on MyProfile modal
-      //  ADD steps to SAVE changes to MyProfile modal
+      _myProfilePage.SetMyProfileJobTitle("CEO");
+      _myProfilePage.SetMyProfilePhoneNumber("1-800-Trimble");
+      _myProfilePage.ClickMyProfileSaveButton();
+      _uiCommon.WaitForDataLoadingModalToBeVisible("Updating Profile");
+      _uiCommon.WaitForDataLoadingModalToClose();
     }
 
     [Then(@"Updated information is displayed in MyProfile")]
     public void ThenUpdatedInformationIsDisplayedInMyProfile()
     {
-      // ADD steps to validate the changes to MyProfile / ChooseCustomer modal
+      _uiCommon.ClickMyProfileTopHeader();
+      _output.WriteLine("~~~ Updated profile: jobtitle= {0}, phone number= {1}", _myProfilePage.GetMyProfileJobTitle(), _myProfilePage.GetMyProfilePhoneNumber());
+      // Assert.jobtitle, Assert.phonenumber;
+      _myProfilePage.ClearMyProfilePhoneNumber();
+      _myProfilePage.ClearMyProfilePhoneNumber();
+      _myProfilePage.ClickMyProfileSaveButton();
+      _uiCommon.WaitForDataLoadingModalToBeVisible("Updating Profile");
+      _uiCommon.WaitForDataLoadingModalToClose();
     }
 
     [When(@"User makes changes and clicks Cancel/Close buttons")]
     public void WhenUserMakesChangesAndClicksCancelCloseButtons()
     {
-      string modalName = _scenarioContext.Get<string>("ModalName");
-      //  ADD steps to edit the JobTitle, PhoneNumber fields on MyProfile modal  (no save), then click Cancel button
+      _myProfilePage.SetMyProfileJobTitle("Business Analyst");
+      _myProfilePage.SetMyProfilePhoneNumber("1-555-Trimble");
+      _myProfilePage.ClickMyProfileCancelButton();
     }
 
     [Then(@"Verify no change to user-editable fields in MyProfile")]
     public void ThenVerifyNoChangeToUserEditableFieldsInMyProfile()
     {
-      // ADD steps to reopen MyProfile modal, capture data again, validate no-change to MyProfile data from previous steps
+      // reopen MyProfile modal, capture data again, validate no-change to MyProfile data from previous steps
+      _uiCommon.ClickMyProfileTopHeader();
+      _output.WriteLine("~~~ Updated profile: jobtitle= {0}, phone number= {1}", _myProfilePage.GetMyProfileJobTitle(), _myProfilePage.GetMyProfilePhoneNumber());
+      // Assert.Jobtitle, Assert.phonenumber;
+      _myProfilePage.ClickMyProfileCancelButton();
     }
 
     private void RunValidationsChooseCustomerModal(string affiliateName)
@@ -254,9 +318,9 @@ namespace analyticsPortal_e2e.Steps
     private bool RunCaptureDataForAffiliate()
     {
       _reportDataPage.SwitchToIframe(0);
-      _reportData2 = _reportsHelper.CaptureDataFromReport();                // capture values from Report again and validate the data in Report has changed
+      _reportData2 = _reportsHelper.CaptureDataFromReport();                // capture values again and validate if the Report data has changed
+      bool result = _reportsHelper.compareResults(_reportData1, _reportData2);   // if TRUE, the report data is same after filtering
       _reportDataPage.SwitchToParentFrame();
-      bool result = _reportsHelper.compareResults(_reportData1, _reportData2);
       return result;
     }
   }

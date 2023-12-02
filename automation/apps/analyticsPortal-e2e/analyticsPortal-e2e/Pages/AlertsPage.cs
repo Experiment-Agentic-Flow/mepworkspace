@@ -38,7 +38,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byAlertEditButton = By.Id("alertButtonEdit");
     private By _byAlertsPageTitleTextMFG = By.CssSelector("div > h4");
     private By _byAlertsPageTitleTextMFGbasic = By.CssSelector("div > h1");
-    private By _byDataLoadingModal = By.Id("dataLoadingModal");
+    //private By _byDataLoadingModal = By.Id("dataLoadingModal");
     private By _ByDeleteModalDeleteButton = By.CssSelector("app-confirm-delete button.btn-primary");
     private By _byGettingAlertsModal = By.CssSelector("div.progress-container > img[alt='Loading Animation']");
     private By _byLeftPanelAlertsList = By.Id("list-group");
@@ -125,9 +125,9 @@ namespace analyticsPortal_e2e.Pages
 
     public void WaitForAlertSavedToastMsgToBeVisible() => ActionsHelper.IsElementTextPresent(_byAlertCreatedToastMsg, "Alert changes saved!");
 
-    public void WaitForDataLoadingModalToBeVisible(string text) => ActionsHelper.IsElementTextPresent(_byDataLoadingModal, text);
+    //public void WaitForDataLoadingModalToBeVisible(string text) => ActionsHelper.IsElementTextPresent(_byDataLoadingModal, text);
 
-    public void WaitForDataLoadingModalToClose() => ActionsHelper.IsElementInvisible(_byDataLoadingModal);
+    //public void WaitForDataLoadingModalToClose() => ActionsHelper.IsElementInvisible(_byDataLoadingModal);
 
     public void WaitForGettingAlertsModalToBeVisible() => ActionsHelper.IsElementTextPresent(_byTextElementGettingAlertsModal, "Getting Alerts...");
 
