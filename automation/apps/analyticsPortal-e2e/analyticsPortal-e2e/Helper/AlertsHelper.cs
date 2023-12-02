@@ -18,6 +18,7 @@ namespace analyticsPortal_e2e.Helper
     private ITestOutputHelper _output;
     private readonly DataHelper _dataHelper;
     private readonly CAPageHelper _modusPageHelper;
+    private readonly UICommonPage _uiCommon;
 
     public AlertsHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
@@ -26,6 +27,7 @@ namespace analyticsPortal_e2e.Helper
       _alertsPage = new AlertsPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
       _modusPageHelper = new CAPageHelper(_webDriverManager, output);
+      _uiCommon = new UICommonPage(_webDriverManager);
       _output = output;
     }
 
@@ -209,8 +211,8 @@ namespace analyticsPortal_e2e.Helper
       {
         _alertsPage.ClickAlertDeleteButton();
         _alertsPage.ClickDeleteButtonDeleteModal();
-        _alertsPage.WaitForDataLoadingModalToBeVisible("Deleting Alert...");
-        _alertsPage.WaitForDataLoadingModalToClose();
+        _uiCommon.WaitForDataLoadingModalToBeVisible("Deleting Alert...");
+        _uiCommon.WaitForDataLoadingModalToClose();
         _alertsPage.WaitForToastMsgToBeVisible("Alert deleted.");
       }
       _alertsPage.WaitForToastMsgToClose();
