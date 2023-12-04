@@ -2,14 +2,22 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
-  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
-  UngroupedAnnotation,
+  CrudOperation,
+  LegacyAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { DeletePreventedCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  AnnotationObjectInfo,
+  AnnotationSerializer,
+  SerializedAnnotationObject,
+} from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  CanvasDataSaveOptions,
+  DeletePreventedCallbackData,
+  SaveAnnotationGroupsCallbackData,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CANVAS_CALLBACK_NAME, CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -20,9 +28,15 @@ export interface NotifyHandlerOptions {
   deleteLinkedAnnotationGroupCallback?(args: { takeoffId?: string; groupId: string }): void;
 }
 
+export interface QuantityEventData {
+  options: CanvasDataSaveOptions;
+  objects: SerializedAnnotationObject[];
+  groupCount: { countedLength: number; countedCount: number };
+}
+
 export interface DataHandlerOptions {
-  saveNewIsometricCallback?: (data) => void;
-  saveAnnotationGroupsCallBack?: (data: AnnotationGroupSaveObject[]) => void;
+  saveNewIsometricCallback?: (data: QuantityEventData) => void;
+  saveLinkedAnnotationGroupsCallBack?: (data: AnnotationGroupSaveObject[]) => void;
   updateLinkedAnnotationsCallback?: (args: {
     annotationGroup: AnnotationGroup;
     countedCount: number;
@@ -100,66 +114,67 @@ export class CanvasCallbackHandler implements OnDestroy {
     }
 
     switch (event?.action) {
-      case 'save': {
-        if (
-          (event.data.options.isNew || event.data.options.isAddition) &&
-          event.data.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
-          event.data.objects[1]?.isIsometric
-        ) {
-          dataHandlerOptions.saveNewIsometricCallback(event.data);
-        } else {
-          const { objects, groupCount, options, takeoffIdsToDelete, viewport } = event.data;
-          this.saveAnnotationObjects(
-            objects,
-            groupCount,
-            options,
-            takeoffIdsToDelete,
-            dataHandlerOptions,
-            activeDrawingId,
-            viewport
-          );
-        }
-
-        this.annotationsFacade.resetCurrentAnnotationGroup();
+      case 'deleteLinkedViews': {
+        this.annotationsFacade.deleteLinkedViewAnnotations(event.data.objects);
         break;
       }
       case 'saveGroups': {
-        if (event.data.objects.length > 0 && event.data.options.actionType === ActionType.linkedViewDelete) {
-          this.annotationsFacade.deleteLinkedViewAnnotations(event.data.objects);
-          break;
-        }
-
-        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = this.getAnnotationGroupSaveObjects(
-          event.data.objects,
-          event.data.options.actionType,
-          activeDrawingId
-        );
-
-        if (
-          annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup as AnnotationGroup))
-        ) {
-          dataHandlerOptions.saveAnnotationGroupsCallBack?.(annotationGroupSaveObjects);
-
-          const takeoffIds: string[] = annotationGroupSaveObjects
-            .filter((g) => Boolean(g.annotationGroup.estimateLineItemId))
-            .map((a) => a.annotationGroup.estimateLineItemId);
-
-          this.annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
-        } else if (annotationGroupSaveObjects.length > 0) {
-          this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroupSaveObjects);
-        }
-
-        this.annotationsFacade.resetCurrentAnnotationGroup();
+        this.onSaveGroups(event.data, dataHandlerOptions, activeDrawingId);
         break;
       }
     }
   }
 
+  private onSaveGroups(
+    data: SaveAnnotationGroupsCallbackData,
+    dataHandlerOptions: DataHandlerOptions,
+    activeDrawingId: string
+  ) {
+    if (data.objects.length === 1 && data.objects[0].crudOperation === CrudOperation.save) {
+      const command = data.objects[0].command;
+      if (
+        (command.options.isNew || command.options.isAddition) &&
+        command.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
+        command.objects[1]?.isIsometric
+      ) {
+        // handle iso separately, because it should show quantity popup
+        dataHandlerOptions.saveNewIsometricCallback(command);
+      } else {
+        this.saveAnnotationObjects(
+          command.objects,
+          command.groupCount,
+          command.options,
+          dataHandlerOptions,
+          activeDrawingId,
+          command.viewport
+        );
+      }
+      return;
+    }
+
+    const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(
+      data.objects,
+      data.options.actionType,
+      activeDrawingId
+    );
+
+    if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup as AnnotationGroup))) {
+      dataHandlerOptions.saveLinkedAnnotationGroupsCallBack?.(annotationGroupSaveObjects);
+
+      const takeoffIds: string[] = annotationGroupSaveObjects
+        .filter((x) => Boolean(x.annotationGroup.estimateLineItemId))
+        .map((x) => x.annotationGroup.estimateLineItemId);
+
+      this.annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
+    } else if (annotationGroupSaveObjects.length > 0) {
+      this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroupSaveObjects);
+    }
+  }
+
   saveAnnotationObjects(
-    objects: (UngroupedAnnotation & { rawShape: string })[],
+    objects: SerializedAnnotationObject[],
     groupCount: { countedLength: number; countedCount: number },
-    options,
-    takeoffIdsToDelete: string[],
+    options: CanvasDataSaveOptions,
     dataHandlerOptions: DataHandlerOptions,
     activeDrawingId: string,
     viewport?: any
@@ -175,7 +190,7 @@ export class CanvasCallbackHandler implements OnDestroy {
       this.subJobId,
       existingGroup
     );
-    if (this.isLinked(annotationGroup)) { /**/ 
+    if (this.isLinked(annotationGroup)) {
       if (options.runEnded && options.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
 
@@ -183,9 +198,14 @@ export class CanvasCallbackHandler implements OnDestroy {
 
         this.annotationFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
       } else {
-        this.updateLinkedAnnotationObjects(annotationGroup, groupCount, takeoffIdsToDelete, dataHandlerOptions);
+        this.updateLinkedAnnotationObjects(
+          annotationGroup,
+          groupCount,
+          options.takeoffIdsToDelete || [],
+          dataHandlerOptions
+        );
       }
-    } else if (annotationGroup.annotations[0].groupType === 'linkedView') {
+    } else if (annotationGroup.annotations[0].groupType === AnnotationGroupType.linkedView) {
       const transform = {
         a: viewport.zoomValue,
         b: 0,
@@ -212,7 +232,7 @@ export class CanvasCallbackHandler implements OnDestroy {
   }
 
   private getAnnotationGroupSaveObjects(saveObjects, actionType, activeDrawingId: string) {
-    const annotationGroupSaveObjects = [];
+    const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
 
     saveObjects.forEach((saveObject) => {
       const objects = saveObject.command.objects;
@@ -228,7 +248,7 @@ export class CanvasCallbackHandler implements OnDestroy {
           this.selectedEstimateId,
           this.subJobId,
           existingGroup
-        ),
+        ) as LegacyAnnotationGroup,
         crudOperation: saveObject.crudOperation,
         actionType: actionType,
       });

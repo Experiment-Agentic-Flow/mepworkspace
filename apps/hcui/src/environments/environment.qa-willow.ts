@@ -1,5 +1,4 @@
 import { environment as devEnvironment } from "./environment.dev";
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { IEnvironment } from "./ienvironment";
 
 export const environment: IEnvironment = {

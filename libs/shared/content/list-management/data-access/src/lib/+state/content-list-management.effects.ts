@@ -61,6 +61,22 @@ export class ContentListManagementEffects {
     )
   );
 
+  itemDeleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.itemDeleted),
+      switchMap((action) =>
+        this.contentListManagementService.deleteItem(action.listId, action.itemId).pipe(
+          map(() => {
+            return ContentListManagementActions.itemDeletedSuccess();
+          }),
+          catchError(() => {
+            return of(ContentListManagementActions.itemDeletedFailure());
+          })
+        )
+      )
+    )
+  );
+
   categoriesUpdated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.categoriesUpdated),

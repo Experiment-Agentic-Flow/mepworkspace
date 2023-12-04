@@ -1,5 +1,4 @@
 import {
-  CivicAddress,
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
@@ -10,6 +9,7 @@ import {
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersState } from './orders.reducer';
 import * as OrdersSelectors from './orders.selectors';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('Orders Selectors', () => {
   let storeState: {

@@ -5,22 +5,22 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AnnotationGroup, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -48,6 +48,7 @@ describe('GraphicalTakeoffStateService', () => {
       buildLineItem() {},
       updateSelectedAssemblyQuantities() {},
       selectedEstimateIndustry$: EMPTY,
+      isLineItemReplaced$: of(),
     };
 
     annotationsFacade = MockService(AnnotationsFacade, {
@@ -57,6 +58,7 @@ describe('GraphicalTakeoffStateService', () => {
       },
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
+      updateDescriptionsByTakeoffIds(descriptionByTakeoffIds: DescriptionByTakeoffIds[]) {},
     });
 
     const estimateLineItemService = {
@@ -543,7 +545,7 @@ describe('GraphicalTakeoffStateService', () => {
       annotationGroupId: 'annotationGroupId1',
       count: 3,
       length: 0,
-      itemDescription: "itemDescription",
+      itemDescription: 'itemDescription',
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
@@ -615,5 +617,35 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isLineItemReplaced$', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemReplaced$ = of(testcase);
+
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isLineItemReplaced$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call updateDescriptionsByTakeoffIds on the AnnotationsFacade', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOn(annotationsFacade, 'updateDescriptionsByTakeoffIds');
+    const selectedItemToUpdate = '1234';
+    const updatedItemDescription = 'update description';
+    const actionPayload: DescriptionByTakeoffIds = {
+      takeoffIds: [selectedItemToUpdate],
+      description: updatedItemDescription,
+    };
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.updateDescriptionsByTakeoffIds(actionPayload);
+
+    expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith([actionPayload]);
   });
 });

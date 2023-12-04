@@ -14,7 +14,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as ProjectsHcuiComponent } from './projects.component';
@@ -60,6 +60,10 @@ describe('ProjectsComponent', () => {
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       clearSelectedEstimate() {},
       hasEstimatesWithoutAProject$: of(true),
+      userId$: EMPTY,
+      featureDuplicateEstimate$: EMPTY,
+      disconnectDuplicateEstimateHub() {},
+      duplicateEstimateHubConnection() {}
     };
 
     const projectsFacadeStub = <any>{
@@ -362,5 +366,62 @@ describe('ProjectsComponent', () => {
       expect(component.projectsGrid.isManageProjectPopUpVisible).toEqual(false);
       expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should call duplicateEstimateHubConnection with the userId when featureDuplicateEstimate$ is true', () => {
+    const stateService = TestBed.inject(StateService);
+    const userId = 'UserId';
+    stateService.userId$ = of(userId);
+    stateService.featureDuplicateEstimate$ = of(true);
+    const duplicateHubConnectionSpy = spyOn(stateService, 'duplicateEstimateHubConnection');
+
+    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(subject.userId).toEqual(userId);
+    expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  it('should not call duplicateEstimateHubConnection when featureDuplicateEstimate$ is false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureDuplicateEstimate$ = of(false);
+    const duplicateHubConnectionSpy = spyOn(stateService, 'duplicateEstimateHubConnection');
+
+    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
+    fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(duplicateHubConnectionSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call disconnectDuplicateEstimateHub with the userId when featureDuplicateEstimate$ is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const userId = 'userId1';
+    stateService.userId$ = of(userId);
+    stateService.featureDuplicateEstimate$ = of(true);
+    const disconnectDuplicateHubSpy = spyOn(stateService, 'disconnectDuplicateEstimateHub');
+
+    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.ngOnDestroy();
+
+    expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  it('should not call disconnectDuplicateEstimateHub when featureDuplicateEstimate$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDuplicateEstimate$ = of(false);
+    const disconnectDuplicateHubSpy = spyOn(stateService, 'disconnectDuplicateEstimateHub');
+
+    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.ngOnDestroy();
+
+    expect(disconnectDuplicateHubSpy).not.toHaveBeenCalled();
   });
 });
