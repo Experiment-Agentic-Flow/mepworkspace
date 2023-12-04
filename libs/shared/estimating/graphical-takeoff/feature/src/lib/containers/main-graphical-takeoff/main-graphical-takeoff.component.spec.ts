@@ -246,7 +246,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       replaceDrawingOverlay() {},
       drawingOverlays$: EMPTY,
       isDrawingsLoaded$: EMPTY,
-      autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
       getDrawingOverlays() {},
     });
@@ -4851,7 +4850,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('Rename Toolbar Item', () => {
     it('should show rename menu when the rename toolbar item is selected and auto-rename is enabled', () => {
       createComponent();
-      component.isAutoRenameDrawingEnabled = true;
       component.onToolSelected({
         command: COMMAND.renameCurrentDrawing,
         state: false,
@@ -4861,7 +4859,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should hide the rename menu when the rename toolbar item is de-selected and auto-rename is enabled', () => {
       createComponent();
-      component.isAutoRenameDrawingEnabled = true;
 
       component.onToolSelected({
         command: COMMAND.renameCurrentDrawing,
@@ -4873,25 +4870,14 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should NOT show rename menu when the rename toolbar item is selected and auto-rename is disabled ', () => {
       createComponent();
-      component.isAutoRenameDrawingEnabled = false;
 
       component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
 
       expect(component.showRenameMenu).toBeFalse();
     });
 
-    it('should show the rename dialog when the rename toolbar item is selected and auto-rename is disabled', () => {
-      createComponent();
-      component.isAutoRenameDrawingEnabled = false;
-
-      component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: false } as CanvasCommand);
-
-      expect(component.showManualRename).toBeTrue();
-    });
-
     it('should hide the rename dialog when the rename toolbar item is deselected and auto-rename is disabled', () => {
       createComponent();
-      component.isAutoRenameDrawingEnabled = false;
 
       component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
 
@@ -5264,16 +5250,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('Auto Rename', () => {
-    describe('AutoRenameDrawingEnabled Flag', () => {
-      [true, false].forEach((value) => {
-        it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
-          stateService.autoRenameDrawingEnabled$ = of(value);
-          createComponent();
-          expect(component.isAutoRenameDrawingEnabled).toEqual(value);
-        });
-      });
-    });
-
     it('should show the auto rename panel when the auto-rename menu option is selected', () => {
       createComponent();
       component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
@@ -5432,7 +5408,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should show the menu items when rename icon is click', () => {
         component.isRenameDrawingActive = true;
-        component.isAutoRenameDrawingEnabled = true;
         component.showManualRenameDrawing = false;
         component.showAutoRenameDrawingPanel = false;
         fixture.detectChanges();

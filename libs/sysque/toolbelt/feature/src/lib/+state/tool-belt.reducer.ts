@@ -1,11 +1,14 @@
 import { createReducer, on } from '@ngrx/store';
 import {
   GetFolderPathSuccess,
-  InitializeHangerSpecificationsSuccess,
-  InitializeSystemInfoSuccess,
+  InitializeHangerSpecificationsSuccess, 
+  InitializeRootPathSuccess, 
+  InitializeSystemInfoSuccess, 
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
   UpdateSystemInfoSuccess,
+  UpdateRootPath,
+  UpdateRootPathSuccess,
   getCategoryListActionSuccess,
   getCurateSearchOptionsActionSuccess,
   hideShowMoreBtnAction,
@@ -43,6 +46,8 @@ export interface ToolBeltState {
   lastCurateSearchQuery?: CurateSearchVm;
   folderPath?: string;
   statusCode?: number;
+  updateRootPath: string;
+  rootPath:string;
 }
 
 export const initialState: ToolBeltState = {
@@ -59,17 +64,21 @@ export const initialState: ToolBeltState = {
   lastCurateSearchResult: {},
   curateSearchLastIndex: 0,
   hideGetMoreCurateSearchResult: true,
-  lastCurateSearchQuery: new CurateSearchVm(),
-  curateSearchOptions: {
-    groups: [],
+  rootPath:"",
+  updateRootPath:"",
+  curateSearchOptions:{
+    groups:[],
     installTypes: [],
     manufacturers: [],
     productTypes: [],
     subProductTypes: [],
   },
   folderPath: '',
-  statusCode: 0
-};
+  statusCode: 0,
+  };
+ 
+ 
+
 
 export const toolbeltReducer = createReducer(
   initialState,
@@ -143,6 +152,22 @@ export const toolbeltReducer = createReducer(
     fittingsList: action.fittingsList,
   })),
 
+
+  on(InitializeRootPathSuccess, (state, action) => ({
+    ...state,
+    rootPath: action.filePath,
+  })),
+
+  on(UpdateRootPathSuccess, (state, action) => {
+    localStorage.setItem('rootPath', JSON.stringify(action.updatedRootPath));
+    return ({
+      ...state,
+      updateRootPath: action.updatedRootPath,
+    });
+  }),
+  
+
+  
   on(getCurateSearchOptionsActionSuccess, (state, action) => ({
     ...state,
     curateSearchOptions: action.response,
