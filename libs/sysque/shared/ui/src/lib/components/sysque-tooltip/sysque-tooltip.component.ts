@@ -11,11 +11,13 @@ class TooltipItem {
     styleUrls: ['./sysque-tooltip.component.scss'],
 })
 
-export class SysqueTooltipComponent {   
+export class SysqueTooltipComponent {    
     tooltipItems: TooltipItem[];
     @Input() tooltipId: string;
+    @Input() fittingName: string;
 
     ngOnInit() {
+        this.fittingName = 'FittingNameInfo';
         this.tooltipItems = [
             { header: 'FiitingTYpe', value: 'FittingTypeVal' },
             { header: 'Angle', value: 'AngleVal' },

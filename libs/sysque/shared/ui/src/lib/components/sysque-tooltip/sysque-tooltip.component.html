@@ -1,15 +1,16 @@
-<dx-tooltip target={{tooltipId}} position="bottom"
-      showEvent="mouseenter" 
-      [hideOnOutsideClick]="false" > <!-- hideEvent="mouseleave" -->
+<dx-tooltip target={{tooltipId}} position="bottom" showEvent="mouseenter" hideEvent="mouseleave"
+    [hideOnOutsideClick]="false">
     <div class="tooltipLayout">
         <div class="frameLayout">
-            <div class="subtitle">FittingName</div>
-            <div class="contentLayout">
-                <div class="itemLayout" *ngFor="let item of tooltipItems">
-                    <div class="fitItemheader">{{item.header}}</div>
-                    <div class="fitItem">{{item.value}}</div>
+            <div class="subtitle">{{fittingName}}</div>
+            <dx-scroll-view style="height: 100px; width:430px;">
+                <div class="contentLayout">
+                    <div class="itemLayout" *ngFor="let item of tooltipItems">
+                        <div class="fitItemheader">{{item.header}}</div>
+                        <div class="fitItem">{{item.value}}</div>
+                    </div>
                 </div>
-            </div>
+            </dx-scroll-view>
         </div>
     </div>
 </dx-tooltip>

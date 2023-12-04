@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxPopupComponent, DxPopupModule, DxSelectBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { DxPopupComponent, DxPopupModule, DxSelectBoxModule, DxTemplateModule, DxTooltipModule, DxScrollViewModule } from 'devextreme-angular';
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
 import { SysqueSelectBoxComponent } from './components/sysque-select-box/sysque-select-box.component';
 import { SysqueCheckBoxContainerComponent } from './components/sysque-check-box-container/sysque-check-box-container.component';
@@ -10,7 +10,7 @@ import { SysqueAlertComponent } from './components/sysque-alert/sysque-alert.com
 import { SysqueTooltipComponent } from './components/sysque-tooltip/sysque-tooltip.component';
 
 @NgModule({
-  imports: [CommonModule, DxPopupModule, DxSelectBoxModule, FormsModule, CommonModule, DxPopupModule, DxTemplateModule, DxTooltipModule],
+  imports: [CommonModule, DxPopupModule, DxSelectBoxModule, FormsModule, CommonModule, DxPopupModule, DxTemplateModule, DxTooltipModule, DxScrollViewModule ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
     SysQuePopupComponent,
