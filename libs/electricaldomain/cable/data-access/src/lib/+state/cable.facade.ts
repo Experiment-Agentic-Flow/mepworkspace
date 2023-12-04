@@ -3,6 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
+import { CableEuroClassification } from './cable.models';
 
 @Injectable()
 export class CableFacade {
@@ -43,11 +44,21 @@ export class CableFacade {
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
   applying$= this.store.pipe(select(CableSelectors.isApplying));
 
+  cableEuroClass$ = this.store.pipe(select(CableSelectors.cableEuroClass));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
     console.log("Facade dispatching setCableTypeId with value:", typeId);
     this.store.dispatch(CableActions.setCableTypeId({ cableTypeId: typeId }))
   }
+
+  euroClassChanged(euroclass: CableEuroClassification): void {
+    console.log("Called the \"setCableEuroClassification\" action");
+    this.store.dispatch(CableActions.setCableEuroClassification({ cableEuroClassification: euroclass }))
+    
+    console.log("Called the \"getCableEuroClassificationOptions\" action");
+    this.store.dispatch(CableActions.getCableEuroClassificationOptions({euroClass: euroclass.euroClass}));
+  }
+ 
 
 }
