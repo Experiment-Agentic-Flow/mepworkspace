@@ -11,6 +11,7 @@ import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
+import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -72,6 +73,9 @@ describe('MenuEstimatesConfig', () => {
     separator() {
       return <any>{ isSeparator: true };
     },
+    allEstimates() {
+      return <any>{ id: 'menuAllEstimates' };
+    },
   };
 
   const myDistributorsMenuServiceStub = {
@@ -100,7 +104,13 @@ describe('MenuEstimatesConfig', () => {
     selectedProjectId$: of(undefined),
   };
 
+  let myAllEstimatesMenuServiceStub;
+
   beforeEach(() => {
+    myAllEstimatesMenuServiceStub = {
+      allEstimatesManagement$: of([]),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         MenuEstimatesConfig,
@@ -117,6 +127,10 @@ describe('MenuEstimatesConfig', () => {
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimateFacadeStub) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade, drawingFacadeStub) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
+        {
+          provide: AllEstimatesMenuService,
+          useFactory: () => MockService(AllEstimatesMenuService, myAllEstimatesMenuServiceStub),
+        },
       ],
     });
   });
@@ -146,6 +160,32 @@ describe('MenuEstimatesConfig', () => {
       expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
       expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
       expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
+    })
+  );
+
+  [<PhysicalDrawing>{ name: 'name', id: '123' }, []].forEach((phDrawings) =>
+    it('should include the Drawings link when estimate version is 2 and it has or not physical drawings when DevEstimatesLandingPage FF is enabled', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: phDrawings, version: 2 });
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of('1');
+      myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
+
+      const subject = TestBed.inject(MenuEstimatesConfig);
+
+      const emissions = [];
+      subject.menuOptions$.subscribe((opt: MenuOptions) => {
+        emissions.push(opt);
+      });
+
+      expect(emissions[0].menuTop.length).toEqual(10);
+      expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+      expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+      expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+      expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
     })
   );
 
@@ -229,6 +269,35 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
+  it('should include the GraphicalTakeoff link when estimate version is 2 and has digital drawing when DevEstimatesLandingPage FF is enabled', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true }]);
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProjectId$ = of('1');
+    myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+    expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+    expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+    expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[7].id).toEqual('menuGraphicalTakeoff');
+    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+  });
+
   it('should include the EstimateTakeoff link when estimate version is 2 and no digital drawing', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
@@ -253,6 +322,35 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[6].id).toEqual('menuEstimateTakeoff');
     expect(emissions[0].menuTop[7].id).toEqual('menuSummary');
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
+  });
+
+  it('should include the EstimateTakeoff link when estimate version is 2 and no digital drawing when DevEstimatesLandingPage FF is enabled', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProjectId$ = of('1');
+
+    myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
+
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+    expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+    expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+    expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
   });
 
   describe('attachments link', () => {
@@ -285,6 +383,38 @@ describe('MenuEstimatesConfig', () => {
       })
     );
 
+    ['123456', undefined, null, ''].forEach((projectId) =>
+      it('should include the attachments link in the following scenarios and DevEstimatesLandingPage FF is enabled', () => {
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.selectedProjectId$ = of(projectId);
+
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDistributorManagement$ = of(false);
+
+        myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
+
+        const subject = TestBed.inject(MenuEstimatesConfig);
+
+        const emissions = [];
+        subject.menuOptions$.subscribe((v) => {
+          emissions.push(v);
+        });
+        expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+        expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+        expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+        expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+        expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+        expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+        expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+        expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
+        expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+        expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+      })
+    );
+
     it('should not include the attachments link in the following scenarios', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
@@ -308,6 +438,34 @@ describe('MenuEstimatesConfig', () => {
       expect(emissions[0].menuTop[5].id).toEqual('menuEstimateTakeoff');
       expect(emissions[0].menuTop[6].id).toEqual('menuSummary');
       expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
+    });
+
+    it('should not include the attachments link in the following scenarios and DevEstimatesLandingPage FF is enabled', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of('noproject');
+
+      myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
+
+      const subject = TestBed.inject(MenuEstimatesConfig);
+
+      const emissions = [];
+      subject.menuOptions$.subscribe((v) => {
+        emissions.push(v);
+      });
+
+      expect(emissions[0].menuTop.length).toEqual(9);
+      expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+      expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+      expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
+      expect(emissions[0].menuTop[6].id).toEqual('menuEstimateTakeoff');
+      expect(emissions[0].menuTop[7].id).toEqual('menuSummary');
+      expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
     });
   });
 
@@ -334,6 +492,31 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
+  it('should include projects link and DevEstimatesLandingPage FF is enabled', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+    myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
+
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+    expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+    expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+    expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+  });
+
   it('should append the projectId to the estimates link', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
@@ -357,5 +540,32 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[6].id).toEqual('menuEstimateTakeoff');
     expect(emissions[0].menuTop[7].id).toEqual('menuSummary');
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
+  });
+
+  it('should append the projectId to the estimates link and DevEstimatesLandingPage FF is enabled', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProjectId$ = of('1');
+    myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
+
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+    expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].link).toEqual('/1/estimates');
+    expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+    expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
   });
 });
