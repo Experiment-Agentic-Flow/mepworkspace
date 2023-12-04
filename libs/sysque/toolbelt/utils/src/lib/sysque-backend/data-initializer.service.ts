@@ -50,4 +50,9 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, category]);
     return of(result as Item[]);
   }
+
+  InitializeRootPath(): Observable<string> {
+    const result = this.messageHandler.sendRequest('GetRootPath');
+    return of(result);
+  }
 }
