@@ -145,6 +145,7 @@ export class FeatureToggleData implements IFeatureToggle {
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
+  TruEst_DEV_RecommendedProducts: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -226,4 +227,5 @@ export const initialFeatureData: FeatureToggleData = {
   CX_Distributor_Management_NAMech: false,
   TruEst_CX_Supplier_Pricing_NAMech: false,
   TruEst_DEV_TopazPriceUpdate: false,
+  TruEst_DEV_RecommendedProducts: false
 };
