@@ -137,19 +137,31 @@ namespace MEP.automation.core.Helpers
     {
       IWebElement sourceElement;
       IWebElement targetElement;
-      if (indexSource.HasValue && indexTarget.HasValue)
-      {
-        sourceElement = _waitHelper.WaitUntilAllElementsArePresent(source, maxWaitMs).ElementAt(indexSource.Value);
-        targetElement = _waitHelper.WaitUntilAllElementsArePresent(target, maxWaitMs).ElementAt(indexTarget.Value);
 
-        _wait.Until(ExpectedConditions.ElementToBeClickable(sourceElement));
-        _wait.Until(ExpectedConditions.ElementToBeClickable(targetElement));
+      var sourceElements = _waitHelper.WaitUntilAllElementsArePresent(source, maxWaitMs);
+      var targetElements = _waitHelper.WaitUntilAllElementsArePresent(target, maxWaitMs);
+
+      if (indexSource.HasValue && indexSource.Value >= 0 && indexSource.Value < sourceElements.Count)
+      {
+        sourceElement = sourceElements.ElementAt(indexSource.Value);
       }
       else
       {
         sourceElement = _waitHelper.WaitUntilElementIsClickable(source, maxWaitMs);
+      }
+
+      if (indexTarget.HasValue && indexTarget.Value >= 0 && indexTarget.Value < targetElements.Count)
+      {
+        targetElement = targetElements.ElementAt(indexTarget.Value);
+      }
+      else
+      {
         targetElement = _waitHelper.WaitUntilElementIsClickable(target, maxWaitMs);
       }
+
+      _wait.Until(ExpectedConditions.ElementToBeClickable(sourceElement));
+      _wait.Until(ExpectedConditions.ElementToBeClickable(targetElement));
+
       _actions.Reset();
       _actions.DragAndDrop(sourceElement, targetElement).Perform();
       _actions.Release();
