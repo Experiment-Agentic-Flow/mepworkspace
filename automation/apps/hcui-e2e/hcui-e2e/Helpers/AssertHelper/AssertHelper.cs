@@ -129,6 +129,17 @@ namespace hcui_e2e.Helpers.AssertHelper
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
-  
+    public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)
+    {
+      Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemTypeFilter(index));
+
+      int totalPriceIndex = index + index;
+      int laborIndex = totalPriceIndex + 1;
+
+      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+
+    }
+  }
 }
-}
+
