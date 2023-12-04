@@ -2,7 +2,7 @@ import { inject, TestBed } from '@angular/core/testing';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
@@ -12,6 +12,7 @@ import { MyDistributorsMenuService } from '../services/my-distributors-menu.serv
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -74,7 +75,7 @@ describe('MenuEstimatesConfig', () => {
       return <any>{ isSeparator: true };
     },
     allEstimates() {
-      return <any>{ id: 'menuAllEstimates' };
+      return { id: 'menuAllEstimates' } as Menu;
     },
   };
 
@@ -164,9 +165,9 @@ describe('MenuEstimatesConfig', () => {
   );
 
   [<PhysicalDrawing>{ name: 'name', id: '123' }, []].forEach((phDrawings) =>
-    it('should include the Drawings link when estimate version is 2 and it has or not physical drawings when DevEstimatesLandingPage FF is enabled', () => {
+    it('should include the Drawings link when estimate version is 2 and it has or not physical drawings and allEstimatesManagement$ contains menuAllEstimates', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: phDrawings, version: 2 });
+      estimatesFacade.selectedEstimate$ = of({ physicalDrawings: phDrawings, version: 2 } as Estimate);
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('1');
       myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
@@ -269,12 +270,12 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
-  it('should include the GraphicalTakeoff link when estimate version is 2 and has digital drawing when DevEstimatesLandingPage FF is enabled', () => {
+  it('should include the GraphicalTakeoff link when estimate version is 2, has digital drawing and allEstimatesManagement$ contains menuAllEstimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+    estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true }]);
+    drawingsFacade.allDrawings$ = of([{ isDigitalDrawing: true }]as Drawing []);
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProjectId$ = of('1');
     myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
@@ -324,9 +325,9 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
-  it('should include the EstimateTakeoff link when estimate version is 2 and no digital drawing when DevEstimatesLandingPage FF is enabled', () => {
+  it('should include the EstimateTakeoff link when estimate version is 2 and no digital drawing and allEstimatesManagement$ contains menuAllEstimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+    estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
 
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProjectId$ = of('1');
@@ -384,9 +385,9 @@ describe('MenuEstimatesConfig', () => {
     );
 
     ['123456', undefined, null, ''].forEach((projectId) =>
-      it('should include the attachments link in the following scenarios and DevEstimatesLandingPage FF is enabled', () => {
+      it('should include the attachments link in the following scenarios and allEstimatesManagement$ contains menuAllEstimates', () => {
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+        estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
 
         const projectsFacade = TestBed.inject(ProjectsFacade);
         projectsFacade.selectedProjectId$ = of(projectId);
@@ -440,9 +441,9 @@ describe('MenuEstimatesConfig', () => {
       expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
     });
 
-    it('should not include the attachments link in the following scenarios and DevEstimatesLandingPage FF is enabled', () => {
+    it('should not include the attachments link in the following scenarios and allEstimatesManagement$ contains menuAllEstimates', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+      estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('noproject');
@@ -492,9 +493,9 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
-  it('should include projects link and DevEstimatesLandingPage FF is enabled', () => {
+  it('should include projects link and allEstimatesManagement$ contains menuAllEstimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+    estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
     myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
 
     const subject = TestBed.inject(MenuEstimatesConfig);
@@ -542,9 +543,9 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
-  it('should append the projectId to the estimates link and DevEstimatesLandingPage FF is enabled', () => {
+  it('should append the projectId to the estimates link and allEstimatesManagement$ contains menuAllEstimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+    estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProjectId$ = of('1');
     myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);

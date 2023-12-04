@@ -25,7 +25,7 @@ describe('MenuHomeConfig', () => {
       return <any>{ id: 'menuMycontent' };
     },
     allEstimates() {
-      return <any>{ id: 'menuAllEstimates' };
+      return { id: 'menuAllEstimates' } as Menu;
     },
   };
 
@@ -84,7 +84,7 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuBottom[1].id).toEqual('menuContacts');
   });
 
-  it('should get the home menu with all estimates and projects when DevEstimatesLandingPage FF is enabled', () => {
+  it('should get the home menu with all estimates and projects and allEstimatesManagement$ contains menuAllEstimates', () => {
     myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
     const subject = TestBed.inject(MenuHomeConfig);
 
