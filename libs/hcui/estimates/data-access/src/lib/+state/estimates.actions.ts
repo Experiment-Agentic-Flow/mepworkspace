@@ -45,11 +45,11 @@ export const duplicateEstimate = createAction(
 );
 export const duplicateEstimateSuccess = createAction(
   '[Estimates] Duplicate Estimate Success',
-  props<{ estimate: Estimate }>()
+  props<{ duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 export const duplicateEstimateFailed = createAction(
   '[Estimates] Duplicate Estimate Failed',
-  props<{ errorMessage: string }>()
+  props<{ duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 
 export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');

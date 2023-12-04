@@ -1,5 +1,6 @@
 import { createAction, props } from "@ngrx/store";
 import { ApplyIdActionsNames } from "./apply-id-action-name";
+import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from "../models/apply-id-return-codes";
 
 export const ChangeDialogDimensions = createAction(
     ApplyIdActionsNames.ChangeDialogDimensions(),
@@ -27,5 +28,5 @@ export const ApplyIdClick = createAction(
 
 export const ApplyIdClickSuccess = createAction(
   ApplyIdActionsNames.ApplyIdClickSuccess(),
-  props<{ response: any }>()
+  props<{ response: string }>()
 );

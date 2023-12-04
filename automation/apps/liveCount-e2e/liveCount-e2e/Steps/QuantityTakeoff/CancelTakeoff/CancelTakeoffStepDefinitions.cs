@@ -1,3 +1,4 @@
+using MEP.automation.quantityTakeoff.Helper;
 using MEP.automation.quantityTakeoff.Models;
 using MEP.automation.quantityTakeoff.Pages;
 using Newtonsoft.Json;
@@ -11,10 +12,8 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.CancelTakeoff
   public class CancelTakeoffStepDefinitions
   {
     private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
-    private TakeoffManagerTablePage _takeoffManagerTablePage;
-    public CancelTakeoffStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage)
+    public CancelTakeoffStepDefinitions(AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage)
     {
-      _takeoffManagerTablePage = takeoffManagerTablePage;
       _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
     }
 
