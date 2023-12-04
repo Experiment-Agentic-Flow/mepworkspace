@@ -53,7 +53,6 @@ export class LengthCountAssemblyComponent implements OnInit {
     const validators = [
       Validators.min(-9999999999.999),
       Validators.max(9999999999.999),
-      this.notEqualsZeroValidation.bind(this),
     ];
 
     this.lengthCountForm = this.formBuilder.group({

@@ -68,18 +68,27 @@ $tb_button_outline_disabled_border_color: rgba($col_trimble_brand_neutral_gray, 
 $color_structural: $col_blue;
 $background_color_structural: transparent;
 $border_color_structural: $col_blue;
-$hover_color_structural: $col_light_blue_structural_1;
-$hover_background_color_structural: rgba($col_light_blue_structural_2, 0.15);
-$hover_border_color_structural: $col_light_blue_structural_1;
-$focused_color_structural: $col_light_blue_structural_1;
-$focused_background_color_structural: $col_trimble_brand_blue_dark;
-$focused_border_color_structural: $col_trimble_brand_blue_dark;
-$disabled_color_structural: $col_blue;
+$hover_color_structural: $col_light_blue_structural_4;
+$hover_background_color_structural: rgba($col_blue, 0.17);
+$hover_border_color_structural: $col_blue;
+$focused_color_structural: $col_light_blue_structural_3;
+$focused_background_color_structural: rgba($col_blue, 0.2);
+$focused_border_color_structural: $col_blue;
+$disabled_color_structural: rgba($col_blue, 0.3);
 $disabled_background_color_structural: transparent;
-$disabled_border_color_structural: $col_blue;
+$disabled_border_color_structural: rgba($col_blue, 0.3);
 $active_color_structural: $col_light_blue_structural_3;
-$active_background_color_structural: $col_trimble_brand_blue_dark;
+$active_background_color_structural: rgba($col_blue, 0.2);
 $active_border_color_structural: $col_blue;
+
+$tb_button_secondary_dark_gray_color: $col_neutral_white;
+$tb_button_secondary_dark_gray_background_color: $col_neutral_gray_6;
+$tb_button_secondary_dark_gray_hover_color: $col_neutral_white;
+$tb_button_secondary_dark_gray_hover_background_color: $col_light_gray_1;
+$tb_button_secondary_dark_gray_focused_color: $col_neutral_white;
+$tb_button_secondary_dark_gray_focused_background_color: $col_light_gray_2;
+$tb_button_secondary_dark_gray_disabled_color: $col_neutral_white;
+$tb_button_secondary_dark_gray_disabled_background_color: rgba($col_neutral_gray_8, 0.3);
 
 $tb_button_ghost_color: $col_blue;
 $tb_button_ghost_background_color: transparent;
@@ -218,6 +227,22 @@ $tb_button_delete_active_background_color: $col_red_pale;
     null);
 }
 
+.theme-button-secondary-dark-gray {
+  @extend .theme-button;
+  @include theme-btn($tb_button_secondary_dark_gray_color,
+    $tb_button_secondary_dark_gray_background_color,
+    null,
+    $tb_button_secondary_dark_gray_hover_color,
+    $tb_button_secondary_dark_gray_hover_background_color,
+    null,
+    $tb_button_secondary_dark_gray_focused_color,
+    $tb_button_secondary_dark_gray_focused_background_color,
+    null,
+    $tb_button_secondary_dark_gray_disabled_color,
+    $tb_button_secondary_dark_gray_disabled_background_color,
+    null);
+}
+
 //Tertiary button theme
 .theme-button-tertiary {
   @extend .theme-button;
@@ -269,6 +294,10 @@ $tb_button_delete_active_background_color: $col_red_pale;
     $active_background_color_structural,
     $active_border_color_structural,
   );
+  &:focus {
+    border-color: $active_color_structural;
+    outline: none;
+  }
 }
 
 //Ghost button theme
