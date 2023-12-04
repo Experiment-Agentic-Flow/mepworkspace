@@ -193,10 +193,22 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length only Assembly Item", _lengthOnlyAssemblyItem);
     }
 
-    [When(@"the estimator clears out the applied filter")]
-    public void WhenTheEstimatorClearsOutTheAppliedFilter()
+    [When(@"the estimator clears out the applied filter by clicking Clear")]
+    public void WhenTheEstimatorClearsOutTheAppliedFilterByClickingClear()
     {
-      _summaryHelper.ClearEmptyPriceNotification();
+      _summaryHelper.ClearEmptyPriceOrLaborNotification();
+    }
+
+    [When(@"the estimator clears out the applied filter for empty price by clicking Show All Rows")]
+    public void WhenTheEstimatorClearsOutTheAppliedFilterForEmptyPriceByClickingShowAllRows()
+    {
+      _summaryHelper.ClearEmptyPriceByClickingShowAllRows();
+    }
+
+    [When(@"the estimator clears out the applied filter for empty labor by clicking Show All Rows")]
+    public void WhenTheEstimatorClearsOutTheAppliedFilterForEmptyLaborByClickingShowAllRows()
+    {
+      _summaryHelper.ClearEmptyLaborByClickingShowAllRows();
     }
 
     [Given(@"the estimator navigates to Summary")]
