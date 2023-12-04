@@ -63,14 +63,14 @@
       "orderButton": {
         "tooltipForNoItemSelected": "To create an order, select item(s) first",
         "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
-        "text": "Order"
+        "text": "Start Order"
       },
       "addNewButton": {
         "text": "Add Items"
       },
       "quoteButton": {
         "tooltipForNoItemSelected": "To create a quote, select item(s) first",
-        "text": "Quote"
+        "text": "Create Quote"
       },
       "editButton": {
         "tooltip": "To edit a BOM line, select item(s) first",
@@ -141,7 +141,10 @@
         "noSupplier": "No supplier"
       },
       "selectedItem": "item selected",
-      "selectedItems": "items selected"
+      "selectedItems": "items selected",
+      "footerTextBeginning": "Click on",
+      "footerTextLink": "Get Prices",
+      "footerTextEnding": "to update supplier and prices"
     },
     "assignProjectPopup": {
       "title": "Assign to Project",
