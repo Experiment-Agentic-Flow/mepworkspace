@@ -1,4 +1,5 @@
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using Xunit;
@@ -10,11 +11,13 @@ namespace hcui_e2e.Helpers.AssertHelper
   {
     private AuditTrailPage _auditTrailPage;
     private SummaryPage _summaryPage;
+    private EstimatesPage _estimatesPage;
 
-    public AssertHelper(AuditTrailPage auditTrailPage, SummaryPage summaryPage)
+    public AssertHelper(AuditTrailPage auditTrailPage, SummaryPage summaryPage, EstimatesPage estimatesPage)
     {
       _auditTrailPage = auditTrailPage;
       _summaryPage = summaryPage;
+      _estimatesPage = estimatesPage;
     }
 
     public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex)
@@ -96,6 +99,13 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
       Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+    }
+
+    public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
+    {
+      Assert.Equal(estimateGridData.EstimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      Assert.Equal(estimateGridData.EstimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
+      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
     }
   }
 }
