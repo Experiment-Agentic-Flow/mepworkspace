@@ -4,11 +4,12 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { MockService } from 'ng-mocks';
 import { MenuDefinition } from '../menu/menu-definition';
 import { AllEstimatesMenuService } from './all-estimates-menu.service';
+import { Menu } from '@hcworkspace/shared/application/navigation/model';
 
 describe('AllEstimatesMenuService', () => {
   const menuDefinitionStub = {
     allEstimates() {
-      return <any>{ id: 'menuAllEstimates' };
+      return { id: 'menuAllEstimates' } as Menu;
     },
   };
 

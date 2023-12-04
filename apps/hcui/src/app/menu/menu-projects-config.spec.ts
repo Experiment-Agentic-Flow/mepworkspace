@@ -34,7 +34,7 @@ describe('MenuProjectsConfig', () => {
       return <any>{ id: 'menuDocumentManager' };
     },
     allEstimates() {
-      return <any>{ id: 'menuAllEstimates' };
+      return { id: 'menuAllEstimates' } as Menu;
     },
   };
 
@@ -113,11 +113,8 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 
-  it('should get the home menu with all estimates and projects when DevEstimatesLandingPage FF is enabled', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDistributorManagement$ = of(false);
+  it('should get the home menu with all estimates and projects when allEstimatesManagement$ contains menuAllEstimates', () => {
     myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
-
     const config = TestBed.inject(MenuProjectsConfig);
 
     const emissions = [];
@@ -179,10 +176,7 @@ describe('MenuProjectsConfig', () => {
   });
 
   ['123456', null, ''].forEach((projectId) => {
-    it(`should not include the attachments menu when projectId is ${projectId} and DevEstimatesLandingPage FF is enabled`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDistributorManagement$ = of(false);
-
+    it(`should not include the attachments menu when projectId is ${projectId} and allEstimatesManagement$ contains menuAllEstimates`, () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of(projectId);
 
