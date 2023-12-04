@@ -51,6 +51,8 @@ import { SummaryBreadcrumbResolver } from './services/summary-breadcrumb.resolve
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SummaryDescriptionCellTemplateComponent } from './components/summary-grid/templates/summary-description-template/summary-description-template.component';
 import { SharedUserInterfaceMepItemInfoModule } from '@hcworkspace/shared/user-interface/mep-item-info';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SendBomButtonComponent } from './components/send-bom-button/send-bom-button.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -131,7 +133,8 @@ export const summaryRoutes: Route[] = [
     SharedPlatformProjectsFeatureModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepItemInfoModule
+    SharedUserInterfaceMepItemInfoModule,
+    SharedUserInterfaceMepToolbarModule
   ],
   declarations: [
     SummaryComponent,
@@ -146,7 +149,8 @@ export const summaryRoutes: Route[] = [
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
-    SummaryDescriptionCellTemplateComponent
+    SummaryDescriptionCellTemplateComponent,
+    SendBomButtonComponent,
   ],
   exports: [
     SummaryComponent,
@@ -156,6 +160,7 @@ export const summaryRoutes: Route[] = [
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
+    SendBomButtonComponent,
   ],
   providers: [
     NotificationService,

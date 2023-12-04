@@ -1,10 +1,15 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { Observable, Subject } from 'rxjs';
-import { filter, map, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, map, of, takeWhile } from 'rxjs';
 import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import {
+  MEPToolbarItem,
+  createToolbarItem,
+  defaultCustomHtmlToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Component({
   selector: 'mep-summary',
@@ -12,10 +17,23 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   styleUrls: ['./summary.component.scss'],
 })
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
+  @ViewChild('sendBomButton', { static: true }) sendBomButton: TemplateRef<any>;
+  sendBomHidden$ = new BehaviorSubject(true);
+  areSelectedRows: boolean = false;
   isAlive = true;
   cannotDeactivate = false;
+  toolbarItems = [];
 
-  constructor(private summaryFacade: SummaryFacade, stateService: StateService, private dialogService: MepDialogService) {}
+  constructor(
+    private summaryFacade: SummaryFacade,
+    stateService: StateService,
+    private dialogService: MepDialogService,
+    private licenseFacade: LicenseFacade
+  ) {}
+
+  onGridSelectionChanged(event: boolean) {
+    this.areSelectedRows = event;
+  }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
     switch (property) {
@@ -41,11 +59,30 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
     return navigateAway$;
   }
 
+  private setupToolbarItems() {
+    this.toolbarItems = [
+      createToolbarItem({
+        ...defaultCustomHtmlToolbarItem,
+        htmlTemplateRef: this.sendBomButton,
+        hideItem$: this.sendBomHidden$,
+        id: 'sendBomButtonToolbarItem',
+      }),
+    ] as MEPToolbarItem[];
+  }
+
   ngOnDestroy() {
     this.isAlive = false;
   }
 
   ngOnInit() {
+    this.licenseFacade.featureProcurement$.pipe(takeWhile(() => this.isAlive)).subscribe((hasAccess) => {
+      hasAccess = true; //TODO DI: Remove this line when procurement is ready
+      if (hasAccess) {
+        this.sendBomHidden$.next(false);
+      }
+    });
+
+    this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
   }
 }
