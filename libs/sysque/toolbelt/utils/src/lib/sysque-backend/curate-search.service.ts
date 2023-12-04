@@ -4,7 +4,6 @@ import { BuildingDataApiService } from '../sysque-apis/building-data-api.service
 import { CurateSearchVm, QueryParams } from '../../../..//feature/src/lib/models/curate-search-vm';
 import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
 import { Store } from '@ngrx/store';
-import { hideShowMoreBtnAction } from '../../../../feature/src/lib/+state/toolbelt.actions';
 import { ResultInformation } from '../../../../feature/src/lib/models/result-information';
 import { Discipline } from '../../../../feature/src/lib/models/result-information';
 import { Observable, forkJoin } from 'rxjs';
@@ -103,9 +102,6 @@ export class CurateSearchService {
         page++;
       }
     });
-
-    this.store.dispatch(hideShowMoreBtnAction({ mode: resultInformation.length < 1000 }));
-
     return resultInformation;
   }
 
@@ -121,7 +117,6 @@ export class CurateSearchService {
     if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline)) {
       resultInfo.ManufacturerResult = fittingData.manufacturerName;
       resultInfo.NameResult = fittingData.sysQueLongDescription;
-      // resultInfo.Path = 'data:image/png;base64,' + fittingData.base64Image;
       resultInfo.Path = "assets/img/ItemImage.png";
       resultInfo.Discipline = discipline;
       resultInfo.FittingId = fittingData.fittingEntryID;

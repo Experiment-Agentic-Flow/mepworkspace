@@ -8,7 +8,6 @@ import {
   UpdateSystemInfoSuccess,
   getCategoryListActionSuccess,
   getCurateSearchOptionsActionSuccess,
-  hideShowMoreBtnAction,
   searchForCurateSearchActionSuccess,
   getFittingsListActionSuccess,
   setAddFittingModeAction,
@@ -148,13 +147,6 @@ export const toolbeltReducer = createReducer(
     curateSearchOptions: action.response,
 
   })),
-
-  on(hideShowMoreBtnAction, (state, action) => ({
-    ...state,
-    hideGetMoreCurateSearchResult: action.mode,
-
-  })),
-
 
 );
 
