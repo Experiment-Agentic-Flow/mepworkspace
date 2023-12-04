@@ -116,7 +116,7 @@ const reducer = createReducer(
   })),
   on(AutoRenameActions.imageTextExtractionSuccess, (state, action) => {
     const completedBatches = state.completedBatches + 1;
-    const batchProgress = (completedBatches / state.totalBatches) * 100;
+    const batchProgress = Math.round((completedBatches / state.totalBatches) * 100);
 
     return {
       ...state,
@@ -127,7 +127,7 @@ const reducer = createReducer(
   }),
   on(AutoRenameActions.imageTextExtractionFailure, (state) => {
     const completedBatches = state.completedBatches + 1;
-    const batchProgress = (completedBatches / state.totalBatches) * 100;
+    const batchProgress = Math.round((completedBatches / state.totalBatches) * 100);
 
     return {
       ...state,
