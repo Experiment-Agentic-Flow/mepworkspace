@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { from, of, race } from 'rxjs';
+import { forkJoin, from, of, race } from 'rxjs';
 import { catchError, delay, filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
@@ -12,6 +12,7 @@ import { AutoRenameDrawingImageService } from '../services/auto-rename-drawing-i
 import { AutoRenameService } from '../services/auto-rename.service';
 import { NameFormatterService } from '../services/name-formatter.service';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { BatchService } from '../services/batch.service';
 
 @Injectable()
 export class AutoRenameEffects {
@@ -23,6 +24,7 @@ export class AutoRenameEffects {
     private autoRenameService: AutoRenameService,
     private drawingsFacade: DrawingsFacade,
     private nameFormatterService: NameFormatterService,
+    private batchService: BatchService,
     private store: Store
   ) {}
 
@@ -66,6 +68,22 @@ export class AutoRenameEffects {
       ofType(AutoRenameActions.drawingsSelectionContinueClicked),
       map(() => AutoRenameActions.imageTextExtractionStarted())
     )
+  );
+
+  batchImageTextExtraction$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AutoRenameActions.drawingsSelectionContinueClicked),
+        withLatestFrom(this.store.select(AutoRenameSelectors.getSelectedDrawingImages)),
+        switchMap(([_, selectedDrawingImages]) =>
+          forkJoin(
+            this.batchService.splitAndDispatchRequests(selectedDrawingImages, undefined, (batch, totalBatches) => {
+              return this.store.dispatch(AutoRenameActions.imageTextExtraction({ drawings: batch, totalBatches }));
+            })
+          )
+        )
+      ),
+    { dispatch: false }
   );
 
   imageTextExtraction$ = createEffect(() =>

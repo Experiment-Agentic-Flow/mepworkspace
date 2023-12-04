@@ -25,6 +25,7 @@ import { AutoRenameService } from '../services/auto-rename.service';
 import { NameFormatterService } from '../services/name-formatter.service';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { BatchService } from '../services/batch.service';
 
 describe('AutoRenameEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -165,6 +166,25 @@ describe('AutoRenameEffects', () => {
       actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
 
       expect(emits[0]).toEqual(AutoRenameActions.imageTextExtractionStarted());
+    });
+  });
+
+  describe('batchImageTextExtraction$', () => {
+    it('should dispatch image text extraction action for each batch', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{}] as DrawingImage[]);
+      const batchService = TestBed.inject(BatchService);
+      spyOn(batchService, 'splitAndDispatchRequests')
+        .withArgs(jasmine.anything(), undefined, jasmine.anything())
+        .and.callThrough();
+      spyOn(store, 'dispatch').and.callThrough();
+
+      const effect = TestBed.inject(AutoRenameEffects);
+      const emits = [];
+      effect.batchImageTextExtraction$.subscribe((action) => emits.push(action));
+      actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
+
+      expect(store.dispatch).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -512,9 +532,7 @@ describe('AutoRenameEffects', () => {
       const emits = [];
       effect.progressIndicator$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        AutoRenameActions.imageTextExtractionFailure()
-      );
+      actions$.next(AutoRenameActions.imageTextExtractionFailure());
 
       expect(emits.length).toEqual(0);
     });
