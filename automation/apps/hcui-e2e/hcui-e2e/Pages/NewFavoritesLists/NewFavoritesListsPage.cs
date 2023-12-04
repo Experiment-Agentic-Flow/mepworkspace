@@ -1,6 +1,6 @@
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
-using MEP.automation.core;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.NewFavoritesLists
@@ -34,7 +34,12 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public void ClickAddListButton() => ActionsHelper.Click(_byAddListButton);
 
-    public void ClickCreateListButton() => ActionsHelper.Click(_byCreateListButton);
+    public void ClickCreateListButton()
+    {
+      ActionsHelper.MoveToElement(_byCreateListButton);
+
+      ActionsHelper.Click(_byCreateListButton);
+    }
 
     public void ClickDeleteListButton() => ActionsHelper.Click(_byDeleteListButton);
 
@@ -66,6 +71,8 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public int CountNameDisplayed() => ActionsHelper.ReturnCount(_byDescription, Times.FIVE_SECONDS);
 
+    public void DoubleClickTitleName() => ActionsHelper.DoubleClick(_byDescription);
+
     public string ElectricalIndustryDisplayed() => ActionsHelper.ReturnText(_byElectricalFavoritesTab, index: 0, Times.FIVE_SECONDS);
 
     public void EnterFavoriteListName(string listName) => ActionsHelper.SendKeys(_byListName, listName);
@@ -78,6 +85,8 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public string NameDisplayedValue() => ActionsHelper.ReturnText(_byDescription, index: 0, Times.FIVE_SECONDS);
 
+    public string ReturnTextForFavoriteListName() => ActionsHelper.ReturnText(_byDescription, index: 0, Times.FIVE_SECONDS);
+
     public string ReturnTextForNoData() => ActionsHelper.ReturnText(_byNoData, index: 0, Times.FIVE_SECONDS);
 
     public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
@@ -85,6 +94,8 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     public void WaitForCancelButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byModalCancel);
 
     public void WaitForCancelButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byModalCancel);
+
+    public void WaitForFavoriteListDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byDescription);
 
     public void WaitForFavoritesListsToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewFavoritesMenu);
 

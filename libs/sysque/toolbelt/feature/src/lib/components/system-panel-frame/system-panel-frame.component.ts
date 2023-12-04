@@ -10,7 +10,6 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-
 @Component({
   selector: 'hcworkspace-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
@@ -19,19 +18,19 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 export class SystemPanelFrameComponent {
   isPanelSystem = true;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
-  showAddFittingBtn = false;
   menuItems: any[] = [
     { label: 'Create System', disabled: false },
     { label: 'Rename System', disabled: () => this.system === '' },
     { label: 'Remove System', disabled: () => this.system === '' },
   ];
   system: string = '';
-  @Input() addFittingMode: boolean ;
+  @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
+  @Input() showAddFittingBtn: boolean ;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
-  
+
   //as sample data
   checkBoxConfigs: CheckBoxConfig[] = [
     CheckBoxConfig.create('11', true),
@@ -61,7 +60,7 @@ export class SystemPanelFrameComponent {
     CheckBoxConfig.create('7', true),
   ];
 
-  constructor(private store: Store<ToolBeltState>) {}
+  constructor(private store: Store<ToolBeltState>) { }
 
   onValueChanged(e: any) {
     this.fittingsList$ = of([]);
@@ -75,29 +74,31 @@ export class SystemPanelFrameComponent {
     this.categoryList$ = this.store.select(selectCategories);
   }
 
-  onCategoryChanged(e: any){
+  onCategoryChanged(e: any) {
     this.store.dispatch(getFittingsListAction({ systemName: this.system, category: e.value }));
     this.fittingsList$ = this.store.select(selectFittings);
   }
 
   handleContextMenuItem(item: string) {
     let sysquePopupConfig = new SysquePopupConfig();
-    let dialog = createDialog(sysquePopupConfig, item);
     switch (item) {
       case 'Create System':
+        createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
         this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
         break;
 
       case 'Rename System':
+        createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
         this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
         break;
 
       case 'Remove System':
+        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
         this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
         break;
 
       default:
         break;
     }
-  }
+  }    
 }

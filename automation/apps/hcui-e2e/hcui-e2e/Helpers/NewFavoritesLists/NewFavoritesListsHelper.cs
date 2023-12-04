@@ -1,5 +1,7 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.NewFavoritesLists;
+using hcui_e2e.TestData;
+using MEP.automation.core.Pages;
 using System;
 using System.Linq;
 using Xunit;
@@ -8,11 +10,54 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
 {
   public class NewFavoritesListsHelper
   {
+    private AddItemsToNewFavoritesListsPage _addItemsPage;
     private NewFavoritesListsPage _newFavoritesListsPage;
+    private Spinners _spinner;
 
-    public NewFavoritesListsHelper(NewFavoritesListsPage newFavoritesListsPage)
+    public NewFavoritesListsHelper(
+      AddItemsToNewFavoritesListsPage AddItemsPage,
+      NewFavoritesListsPage newFavoritesListsPage,
+      Spinners Spinner
+      )
+
     {
+      _addItemsPage = AddItemsPage;
       _newFavoritesListsPage = newFavoritesListsPage;
+      _spinner = Spinner;
+    }
+
+    public void AddItemsToAFavoritesList(string regionIndustry, EstimateLineItemData searchItem)
+    {
+      CommonStepsToSelectItemsToAFavoritesList(searchItem);
+      _addItemsPage.EnterItemSearchText(searchItem.CatalogNumber);
+      _addItemsPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      if (regionIndustry == "USElec")
+      {
+        _addItemsPage.WaitForUSCatalogNumberToBeVisible();
+        _addItemsPage.ClickUSListAt(searchItem.CatalogNumber);
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      }
+      else if (regionIndustry == "CAElec")
+      {
+        _addItemsPage.WaitForCanCatalogNumberToBeVisible();
+        _addItemsPage.ClickCAListAt(searchItem.CatalogNumber);
+      }
+      else
+      {
+        CommonStepsToClickItemToAFavoritesList(searchItem);
+      }
+
+      CommonStepsToAddItemToAFavoritesList();
+    }
+
+    public void AddItemToFavoritesFromItemLibrary(EstimateLineItemData searchItem)
+    {
+      CommonStepsToSelectItemsToAFavoritesList(searchItem);
+      _addItemsPage.ClickFirstItemListFolder();
+      CommonStepsToClickItemToAFavoritesList(searchItem);
+      CommonStepsToAddItemToAFavoritesList();
     }
 
     public bool CheckFavoritesListCreated(string regionIndustry, string favoriteListName, string industry = "default")
@@ -63,6 +108,23 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       return listDeleted;
     }
 
+    public void CommonMethodToCreateFavoriteList(string regionIndustry, ToastMessage deleteToastMessage, string favoriteListName, ToastMessage createToastMessage)
+    {
+      DeleteAllFavoritesLists(regionIndustry, deleteToastMessage);
+      CreateFavoritesList(favoriteListName, createToastMessage);
+      SelectAFavoritesList();
+    }
+
+    public void CommonStepsToAddItemToAFavoritesList()
+    {
+      _addItemsPage.WaitForAddToListButtonDisabledToBeInvisible();
+      _addItemsPage.ClickAddToListButton();
+      _addItemsPage.WaitForToastMessageToBeVisible();
+      _addItemsPage.WaitForToastMessageToNotBeVisible();
+      _addItemsPage.clickCloseIcon();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     public void CreateFavoritesList(string favoriteListName, ToastMessage toastMessage)
     {
       _newFavoritesListsPage.ClickAddListButton();
@@ -87,10 +149,12 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
 
       if (IsElectricalRegion(regionIndustry))
       {
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
         _newFavoritesListsPage.ClickElectricalFavoritesTab();
       }
       else
       {
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
         _newFavoritesListsPage.ClickMechanicalFavoritesTab();
       }
       int numberOfFavoriteLists = _newFavoritesListsPage.CountNameDisplayed();
@@ -117,7 +181,32 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       }
     }
 
+    public void SelectAFavoritesList()
+    {
+      NavigateToFavoritesHelper();
+      _newFavoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
+      _newFavoritesListsPage.ClickTitleName();
+    }
+
     #region Private Methods
+
+    private void CommonStepsToClickItemToAFavoritesList(EstimateLineItemData searchItem)
+    {
+      _addItemsPage.WaitForCatalogNumberToBeVisible();
+      _addItemsPage.ClickListAt(searchItem.CatalogNumber);
+    }
+
+    private void CommonStepsToSelectItemsToAFavoritesList(EstimateLineItemData searchItem)
+    {
+      _addItemsPage.ClickAddItemsButton();
+      _addItemsPage.WaitForClosePanelToBeVisible();
+      _addItemsPage.WaitForBeginYourSearchIconToBeVisible();
+      _addItemsPage.MoveToContentSourcesDropdownArrow();
+      _addItemsPage.ClickContentSourcesDropdownArrow();
+      _addItemsPage.WaitForContentSearchInputToBeClickable();
+      _addItemsPage.SelectContentSource(searchItem.ItemSource);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
 
     private string GetDefaultIndustry(string regionIndustry)
     {
