@@ -92,17 +92,20 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
     });
 
-    it('should call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveAnnotationGroupsCallBack', () => {
+    it('should call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveLinkedAnnotationGroupsCallBack', () => {
       const updateGroup = {
         annotationGroup: { annotations: [{ takeoffId: 'test-takeoff-id' }] },
       } as AnnotationGroupSaveObject;
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
+      component.onCanvasCallback({
+        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
+        data: [updateGroup],
+      });
 
       expect(annotationsFacade.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
     });
 
-    it('should not call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveAnnotationGroupsCallBack and data does not contain groups to save', () => {
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [] });
+    it('should not call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveLinkedAnnotationGroupsCallBack and data does not contain groups to save', () => {
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack, data: [] });
 
       expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
     });

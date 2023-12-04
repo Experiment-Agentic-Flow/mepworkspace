@@ -529,11 +529,6 @@ describe('ItemExplorerComponent', () => {
     component.updateMemoOrNote();
     expect(component.itemHasChanged).toBeTruthy();
   });
-
-  it('textFieldChanged', () => {
-    component.textFieldChanged("");
-    expect(component.itemHasChanged).toBeTruthy();
-  });
   
   it('selectWbs', () => {
     component.selectWbs("");

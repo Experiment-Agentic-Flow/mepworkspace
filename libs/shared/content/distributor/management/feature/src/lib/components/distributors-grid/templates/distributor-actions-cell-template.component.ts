@@ -1,0 +1,49 @@
+import { Component } from "@angular/core";
+import { DistributorsGridComponent } from "../distributors-grid.component";
+import { DistributorManagementFacade } from "@hcworkspace/shared/content/distributor/management/data-access";
+
+@Component({
+  selector: 'mep-actions-template',
+  template: `
+    <div
+      *dxTemplate="let cell of 'actionsTemplate'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+    >
+      <button
+        id="editButton"
+        type="button"
+        class="theme-input-icon ticons ticons-edit action-icon"
+        (click)="onClick(cell.data.relationshipId)"
+      ></button>
+    </div>
+  `,
+  styles:[`
+    .theme-input-icon {
+      margin-top: 10px;
+      position: relative;
+      font-size: 20px;
+      color: #252A2E;
+
+      &:hover {
+        color: #252A2E;
+        background-color: #DCEDF9;
+      }
+
+      &:focus {
+        background-color: #DCEDF9;
+      }
+    }
+  `]
+})
+export class DistributorActionsCellTemplateComponent {
+  constructor(
+    private distributorGrid: DistributorsGridComponent,
+    private distributorFacade: DistributorManagementFacade
+    ) {}
+
+  onClick(id: string) {
+    this.distributorFacade.selectedRelationshipId(id);
+    this.distributorGrid.displayEditDialog = true;
+  }
+}

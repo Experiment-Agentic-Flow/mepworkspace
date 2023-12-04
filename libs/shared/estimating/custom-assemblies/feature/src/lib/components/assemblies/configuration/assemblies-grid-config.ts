@@ -7,15 +7,11 @@ import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definit
  **/
 @Injectable({ providedIn: 'root' })
 export class AssembliesGridConfig {
-  options: MEPGridOptions;
+  constructor(private columnDefinitions: AssembliesGridColumnDefinition) {}
 
-  constructor(private columnDefinitions: AssembliesGridColumnDefinition) {
-    this.options = createGridOptions({
-      columns: this.getGridColumns(),
-    });
-  }
-
-  getGridOptions = (): MEPGridOptions => this.options;
+  getGridOptions = (): MEPGridOptions => createGridOptions({
+    columns: this.getGridColumns(),
+  });
 
   private getGridColumns() {
     return [

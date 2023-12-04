@@ -14,7 +14,7 @@ describe('HcuiTakeoffEstimateFeatureModule', () => {
     expect(HcuiTakeoffEstimateFeatureModule).toBeDefined();
   });
 
-  ['favorite', 'audit-trail', 'library', 'assembly', 'custom-items', 'hvac'].forEach((path) => {
+  ['favorite', 'audit-trail', 'library', 'assembly', 'estimate-assemblies', 'custom-items', 'hvac'].forEach((path) => {
     it(`${path} path should NOT have a breadcrumb`, () => {
       const menuType = {
         estimates: 'Estimates',

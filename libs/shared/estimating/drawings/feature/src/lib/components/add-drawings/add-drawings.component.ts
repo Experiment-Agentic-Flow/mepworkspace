@@ -4,19 +4,19 @@ import {
   DrawingsService
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
-  excludeFilesAndEmptyFoldersAndSortByName,
-  mapToConnectFileOrFolderItems,
-} from '@hcworkspace/shared/platform/project-files/util';
-import {
   ACCEPTED_FILE_EXTENSIONS,
   ConnectFileOrFolderItem,
   FILE_TYPE,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  excludeFilesAndEmptyFoldersAndSortByName,
+  mapToConnectFileOrFolderItems,
+} from '@hcworkspace/shared/platform/project-files/util';
+import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
@@ -26,10 +26,11 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
+  
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
   readonly uploadTabId = 'uploadDrawingId';
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
   selectedEstimateName: string;
   selectedEstimateId: string;
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
@@ -151,19 +152,7 @@ export class AddDrawingsComponent implements OnDestroy {
       });
   }
 
-  onDropZoneEnter(e) {
-    if (e.dropZoneElement.id === 'dropzone-external') {
-      this.isDropZoneActive = true;
-    }
-  }
-
-  onDropZoneLeave(e) {
-    if (e.dropZoneElement.id === 'dropzone-external') {
-      this.isDropZoneActive = false;
-    }
-  }
-
-  uploadDrawings = async (file: File) => {
+  onFileUploaded = async (file: File) => {
     this.isDropZoneActive = false;
     this.uploadInProgress = true;
 

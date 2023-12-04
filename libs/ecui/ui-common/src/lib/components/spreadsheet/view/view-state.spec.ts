@@ -22,6 +22,7 @@ import { FilterChangeTypes } from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod } from '../../../../../../utils-common/src/lib/components/change/change-method';
 import { DefaultViewRecManager } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager';
 import { TestBed } from '@angular/core/testing';
+import { Guid } from 'guid-typescript';
 
 class SimpleGroupRec implements ViewGroupRec {
   constructor(public id: string, public name: string, public quantity: number) {}
@@ -31,7 +32,7 @@ class SimpleGroupRec implements ViewGroupRec {
 
   static factory(params: any, template: object): SimpleGroupRec {
     // TODO: this is temp code
-    const rand = Math.random();
+    const rand = Guid.create().toString();
     const dataItem = new SimpleGroupRec('@' + rand, '', 0);
 
     return dataItem;

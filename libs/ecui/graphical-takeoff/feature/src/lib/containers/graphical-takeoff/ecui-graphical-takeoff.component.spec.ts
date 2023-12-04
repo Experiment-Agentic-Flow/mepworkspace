@@ -145,21 +145,24 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
     });
 
-    it('should call saveAnnotationGroupsByAction on the state service when the callback is saveAnnotationGroupsCallBack', () => {
+    it('should call saveAnnotationGroupsByAction on the state service when the callback is saveLinkedAnnotationGroupsCallBack', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'saveAnnotationGroupsByAction');
       const updateGroup = {
         annotationGroup: { annotations: [{ takeoffId: 'test-takeoff-id' }] },
       } as AnnotationGroupSaveObject;
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
+      component.onCanvasCallback({
+        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
+        data: [updateGroup],
+      });
 
       expect(stateService.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
     });
 
-    it('should not call saveAnnotationGroupsByAction on the state service when the callback is saveAnnotationGroupsCallBack and data does not contain groups to save', () => {
+    it('should not call saveAnnotationGroupsByAction on the state service when the callback is saveLinkedAnnotationGroupsCallBack and data does not contain groups to save', () => {
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'saveAnnotationGroupsByAction');
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [] });
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack, data: [] });
 
       expect(stateService.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
     });

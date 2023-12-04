@@ -127,6 +127,10 @@ export const environment: IEnvironment = {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
     //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
   },
+  get relationshipManagerURI() {
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager';
+    // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager';
+  },
   get contractorIntegrationURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
@@ -165,14 +169,6 @@ export const environment: IEnvironment = {
       drawingCompareFeatureCount: 5000,
       drawingCompareFeaturePercent: 40,
     };
-  },
-  get estimateLineItemURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
-    //return "https://localhost:50649/estimatelineitem";
-  },
-  get estimateLineItemURIV2() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2';
-    //return "https://localhost:50649/estimatelineitem/v2";
   },
   get extendedProjectsURI() {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
@@ -247,10 +243,6 @@ export const environment: IEnvironment = {
   },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
-  },
-  get pricingUpdateURI() {
-    return 'https://dev-services.trimbleplatform.ninja/priceupdates';
-    //return "http://localhost:49769/priceupdates";
   },
   get scalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
