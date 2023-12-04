@@ -82,7 +82,7 @@ import { AllEstimatesComponent } from './containers/all-estimates/all-estimates.
     SelectEstimateComponent,
     AllEstimatesComponent
   ],
-  exports: [EstimatesComponent, ManageEstimateComponent,AllEstimatesComponent],
+  exports: [EstimatesComponent, ManageEstimateComponent, AllEstimatesComponent],
   providers: [
     ProjectEstimatesResolverService,
     UserResolverService,

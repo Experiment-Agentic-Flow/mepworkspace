@@ -165,7 +165,7 @@ describe('MenuEstimatesConfig', () => {
   );
 
   [<PhysicalDrawing>{ name: 'name', id: '123' }, []].forEach((phDrawings) =>
-    it('should include the Drawings link when estimate version is 2 and it has or not physical drawings and allEstimatesManagement$ contains menuAllEstimates', () => {
+    it('should include the Drawings link when estimate version is 2 and it has or not physical drawings when allEstimatesManagement$ contains menuAllEstimates', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of({ physicalDrawings: phDrawings, version: 2 } as Estimate);
       const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -270,7 +270,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
-  it('should include the GraphicalTakeoff link when estimate version is 2, has digital drawing and allEstimatesManagement$ contains menuAllEstimates', () => {
+  it('should include the GraphicalTakeoff link when estimate version is 2, has digital drawing when allEstimatesManagement$ contains menuAllEstimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
 
@@ -325,7 +325,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
-  it('should include the EstimateTakeoff link when estimate version is 2 and no digital drawing and allEstimatesManagement$ contains menuAllEstimates', () => {
+  it('should include the EstimateTakeoff link when estimate version is 2 and no digital drawing when allEstimatesManagement$ contains menuAllEstimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
 
@@ -385,7 +385,7 @@ describe('MenuEstimatesConfig', () => {
     );
 
     ['123456', undefined, null, ''].forEach((projectId) =>
-      it('should include the attachments link in the following scenarios and allEstimatesManagement$ contains menuAllEstimates', () => {
+      it('should include the attachments link in the following scenarios when allEstimatesManagement$ contains menuAllEstimates', () => {
         const estimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
 
@@ -441,7 +441,7 @@ describe('MenuEstimatesConfig', () => {
       expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
     });
 
-    it('should not include the attachments link in the following scenarios and allEstimatesManagement$ contains menuAllEstimates', () => {
+    it('should not include the attachments link in the following scenarios when allEstimatesManagement$ contains menuAllEstimates', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
 
@@ -493,7 +493,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
-  it('should include projects link and allEstimatesManagement$ contains menuAllEstimates', () => {
+  it('should include projects link when allEstimatesManagement$ contains menuAllEstimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
     myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
@@ -543,7 +543,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
   });
 
-  it('should append the projectId to the estimates link and allEstimatesManagement$ contains menuAllEstimates', () => {
+  it('should append the projectId to the estimates link when allEstimatesManagement$ contains menuAllEstimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
     const projectsFacade = TestBed.inject(ProjectsFacade);
