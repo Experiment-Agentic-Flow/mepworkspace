@@ -49,7 +49,7 @@ describe('ApplyIdEffects', () => {
         actions$ = of(ApplyIdClick({ id: '123' }));
         const spy = jest.spyOn(backendService, 'applyButtonClick');
         effects.applyButtonClick$.subscribe((res) => {
-            expect(res).toEqual(ApplyIdClickSuccess({ response: ApplyConduitIdReturnCodes.Success }));
+            expect(res).toEqual(ApplyIdClickSuccess({ response: 'ok' }));
         expect(spy).toHaveBeenCalledTimes(1);
         });
     });

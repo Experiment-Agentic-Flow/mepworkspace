@@ -18,7 +18,7 @@ export abstract class StateService {
   abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   abstract selectedPhysicalDrawingId$: Observable<string>;
   abstract isMetric$: Observable<boolean>;
-  abstract setProjectOnEstimateRoute: string;
+  abstract shouldResolveProject: boolean;
   abstract enableOrganizeDrawings$: Observable<boolean>;
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;

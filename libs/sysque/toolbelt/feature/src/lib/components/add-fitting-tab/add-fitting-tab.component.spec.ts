@@ -7,6 +7,8 @@ import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
 import { toolGroupsData } from '../../../../../data-access/src/lib/domain/data/tool-items.data';
+import { InitializeRootPath } from '../../+state/toolbelt.actions';
+
 const initialState = {
   toolItemGroups: toolGroupsData,
 };
@@ -64,6 +66,12 @@ describe('AddFittingTabComponent', () => {
     const compiled = fixture.nativeElement;
     expect(compiled.querySelector('hcworkspace-fitting-tree-view')).toBeTruthy();
     
+  });
+
+  it('should dispatch InitializeRootPath init', () => {
+    jest.spyOn(store, 'dispatch');
+    component.ngOnInit();
+    expect(store.dispatch).toHaveBeenCalledWith(InitializeRootPath());
   });
  
 });

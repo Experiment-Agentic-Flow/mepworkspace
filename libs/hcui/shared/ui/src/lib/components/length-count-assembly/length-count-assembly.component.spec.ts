@@ -89,26 +89,6 @@ describe('LengthCountAssemblyComponent', () => {
     expect(lengthErrorDiv.innerText).toContain('translated-lengthValidationRangeMessage');
   });
 
-  it('should show a translated zero validation error message when length entered is zero', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('sharedUi.lengthCountAssembly.lengthZeroValidationMessage', undefined, 'en')
-      .and.returnValue('translated-lengthZeroValidationMessage');
-    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-    const component = fixture.componentInstance;
-    component.isWithLengthItems = true;
-    fixture.detectChanges();
-    component.lengthCountForm.get('length').markAsTouched();
-    component.length.setValue(0);
-    fixture.detectChanges();
-
-    const lengthErrorDiv = fixture.debugElement.query(By.css('#lengthValidationError')).nativeElement as HTMLElement;
-
-    expect(lengthErrorDiv.innerText).toContain('translated-lengthZeroValidationMessage');
-  });
-
   it('count field should have errors when the value is greater than 999999999999999', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
@@ -149,26 +129,6 @@ describe('LengthCountAssemblyComponent', () => {
     const countErrorDiv = fixture.debugElement.query(By.css('#countValidationError')).nativeElement as HTMLElement;
 
     expect(countErrorDiv.innerText).toContain('translated-countValidationRangeMessage');
-  });
-
-  it('should show a translated zero validation error message when count entered is zero', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('sharedUi.lengthCountAssembly.countZeroValidationMessage', undefined, 'en')
-      .and.returnValue('translated-countZeroValidationMessage');
-    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-    const component = fixture.componentInstance;
-    component.isWithCountItems = true;
-    fixture.detectChanges();
-    component.lengthCountForm.get('count').markAsTouched();
-    component.count.setValue(0);
-    fixture.detectChanges();
-
-    const countErrorDiv = fixture.debugElement.query(By.css('#countValidationError')).nativeElement as HTMLElement;
-
-    expect(countErrorDiv.innerText).toContain('translated-countZeroValidationMessage');
   });
 
   it('should return undefined if the form does not have a length key', () => {

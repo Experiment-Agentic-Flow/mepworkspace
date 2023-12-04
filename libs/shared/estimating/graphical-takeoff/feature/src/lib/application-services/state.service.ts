@@ -18,7 +18,6 @@ export abstract class StateService {
   abstract activeStyleId$: Observable<string>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract allLayers$: Observable<LayerNode[]>;
-  abstract autoRenameDrawingEnabled$: Observable<boolean>;
   abstract canBranchLengthTakeoff$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentAdderOrElevationValue$: Observable<number>;

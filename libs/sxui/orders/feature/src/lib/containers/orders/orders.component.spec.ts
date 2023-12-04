@@ -15,7 +15,6 @@ import { OrdersComponent } from './orders.component';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import {
-  CivicAddress,
   ErpSync,
   OrderLineResponse,
   OrderResponse,
@@ -42,6 +41,7 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { OrderTemplateService } from '../../services/order-template.service';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
