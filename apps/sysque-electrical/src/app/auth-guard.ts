@@ -9,7 +9,6 @@ export class AuthGuard {
   constructor(private router: Router, private messageHandler: DotNetRequestMessageService) {}
 
   canActivate(next: ActivatedRouteSnapshot): boolean | UrlTree | Observable<boolean | UrlTree> {
-    return true;
     console.log(next);
     
     const token = next.queryParams['accesstoken'];
