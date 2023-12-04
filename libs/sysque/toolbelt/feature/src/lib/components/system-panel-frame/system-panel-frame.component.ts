@@ -18,7 +18,6 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 export class SystemPanelFrameComponent {
   isPanelSystem = true;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
-  showAddFittingBtn = false;
   menuItems: any[] = [
     { label: 'Create System', disabled: false },
     { label: 'Rename System', disabled: () => this.system === '' },
@@ -28,6 +27,7 @@ export class SystemPanelFrameComponent {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
+  @Input() showAddFittingBtn: boolean ;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
 
@@ -100,5 +100,5 @@ export class SystemPanelFrameComponent {
       default:
         break;
     }
-  }
+  }    
 }
