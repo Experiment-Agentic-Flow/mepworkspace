@@ -824,17 +824,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         const isTakeoffInProgress = Boolean(nextTakeoff);
         const isLinkingInProgress = Boolean(nextTakeoff?.isLinkToEstimatingStep);
 
-        if (isTakeoffInProgress) {
-          this.closeAndDisableBottomPanel();
-        } else {
-          this.openAndEnableBottomPanel();
-        }
-        this.isCanvasToolbarDisabled = isTakeoffInProgress;
-        this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
-
         if (this.isCanvasVisible) {
+          if (isTakeoffInProgress) {
+            this.closeAndDisableBottomPanel();
+          } else {
+            this.openAndEnableBottomPanel();
+          }
+          this.isCanvasToolbarDisabled = isTakeoffInProgress;
+          this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
+
           this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
-        } else if (this.isPrimaryDrawingDetachable) {
+        } else if (this.isPrimaryDrawingDetachable && isLinkingInProgress) {
           this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow(this.selectedLineItemId, this.itemDescription);
         }
       });
