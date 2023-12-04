@@ -1,7 +1,8 @@
 export class ToolbeltActionsNames {
   static InitializeToolbeltAccordionGroups = (): string => '[Toolbelt] InitializeToolbeltAccordionGroups';
 
-  static InitializeToolbeltAccordionGroupsSuccess = (): string => '[Toolbelt] InitializeToolbeltAccordionGroups Success';
+  static InitializeToolbeltAccordionGroupsSuccess = (): string =>
+    '[Toolbelt] InitializeToolbeltAccordionGroups Success';
 
   static InitializeSystemInfo = (): string => '[Toolbelt] InitializeSystemInfo';
 
@@ -52,6 +53,14 @@ export class ToolbeltActionsNames {
   static hideShowMoreBtnAction = (): string => '[Curate Search] hide show more btn action';
 
   static getFittingsListAction = (): string => '[Toolbelt] Get fittings list action';
+  
+  static UpdateRootPath = (): string => '[Toolbelt] UpdateRootPath';
+
+  static UpdateRootPathSuccess = (): string => '[Toolbelt] UpdateRootPath Success';
+
+  static InitializeRootPath = (): string => '[Toolbelt] InitializeRootPath';
+
+  static InitializeRootPathSuccess = (): string => '[Toolbelt] InitializeRootPath Success';
 
   static getFittingsListActionSuccess = (): string => '[Toolbelt] Get fittings list action success';
 }
