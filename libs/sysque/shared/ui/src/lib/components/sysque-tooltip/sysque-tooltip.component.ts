@@ -19,7 +19,7 @@ export class SysqueTooltipComponent {
     ngOnInit() {
         this.fittingName = 'FittingNameInfo';
         this.tooltipItems = [
-            { header: 'FiitingTYpe', value: 'FittingTypeVal' },
+            { header: 'FittingType', value: 'FittingTypeVal' },
             { header: 'Angle', value: 'AngleVal' },
             { header: 'Connectors', value: 'ConnectorsVal' },
             { header: 'Position', value: 'PositionVal' },

@@ -34,7 +34,7 @@ describe('SysqueTooltipComponent', () => {
   it('should initialize tooltipItems with correct values on ngOnInit', () => {
     component.ngOnInit();
     const expectedTooltipItems = [
-      { header: 'FiitingTYpe', value: 'FittingTypeVal' },
+      { header: 'FittingType', value: 'FittingTypeVal' },
       { header: 'Angle', value: 'AngleVal' },
       { header: 'Connectors', value: 'ConnectorsVal' },
       { header: 'Position', value: 'PositionVal' },
