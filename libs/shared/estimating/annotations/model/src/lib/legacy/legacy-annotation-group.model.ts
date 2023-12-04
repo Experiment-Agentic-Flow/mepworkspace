@@ -19,9 +19,12 @@ export interface LegacyAnnotationGroup {
   customDescription?: string;
 }
 
-export interface AnnotationGroupSaveObject {
+export interface AnnotationGroupSaveObjectRequest {
   annotationGroup: LegacyAnnotationGroup;
   crudOperation: CrudOperation;
+}
+
+export type AnnotationGroupSaveObject = AnnotationGroupSaveObjectRequest & {
   actionType: ActionType;
 }
 

@@ -1,9 +1,4 @@
 <div class="d-flex flex-column h-100" style="width: 100%;">
-    <div class="column-heading-row">
-        <ng-container *ngFor="let column of itemColumnInfos">
-            <div class="column-heading-cell" [style.min-width]="column.width" [style.text-align]="column.align">{{translate(column.fieldName)}}</div>
-        </ng-container>
-    </div>
     <div id="items-list" class="flex-grow-1 item-list">
             <item-row-container
                 *ngIf="library?.items?.length > 0 && itemRows?.length > 0; else noItems" 
@@ -14,7 +9,6 @@
                 [expanded]="expanded"
                 [hidden]="false"
                 [itemRow]="expanded.itemRow" 
-                [itemColumnInfos]="itemColumnInfos" 
                 [testItemUniqueItemCode]="testItemUniqueItemCode"
                 [updated$]="expanded.itemRow ? expanded.itemRow.itemUpdated$ : undefined"
                 [selectedChipCostCenter]="currentCostCentersSelected"
@@ -29,18 +23,19 @@
                 (itemsLoaded) = "setLoaderValue($event)"
                 [tabResize]="tabResize"
             ></item-row-container>
+
             <!-- itemSize matches row height (collapsed, in pixels); 
                 Seems SystemlevelTablesComponent's scroll bar trick doesn't work w/ the viewport
                 With few rows, viewport hides vscroll, and may clip last row's combo like More button (BS4 dropdown). Since it doesn't have the problem
                 when vscroll shows up, a work-around is to increase the min-height of viewport's first child, a div w/ class cdk-virtual-scroll-content-wrapper.
                 The work-around's side-effect is in some cases, vscroll may go beneath the wrapper.
             -->
-            <cdk-virtual-scroll-viewport 
+            <!-- <cdk-virtual-scroll-viewport 
                 [class.d-none]="expanded.isExpanded"
                 itemSize="64"
-                style="height: auto; min-height: 100%" (scrolledIndexChange)="onScroll()">
+                style="height: auto; min-height: 100%" (scrolledIndexChange)="onScroll()"> -->
                 <!-- Don't use size-to-parent, but above, or layout may have subtle problem which adding more chips pushes the container across the bottom -->
-                <ng-container *cdkVirtualFor="let itemRow of itemRows">
+                <!-- <ng-container *cdkVirtualFor="let itemRow of itemRows">
                     <item-row-container 
                         [library]="library"
                         [selectedChipWbsHierarchies]="selectedChipWbsHierarchies"
@@ -59,9 +54,101 @@
                         (imageTabClick)="onImageTabClick($event)"
                         (itemsLoaded) = "setLoaderValue($event)"
                     ></item-row-container>
-                </ng-container>
+                </ng-container> -->
                 <!-- TODO: Switch CheckBoxComboBoxComponent to BS4 so that it can drop UP -->
-            </cdk-virtual-scroll-viewport>
+            <!-- </cdk-virtual-scroll-viewport> -->
+            <div [ngClass]="['row', expanded.isExpanded ? 'd-none' : '']">
+                <div class="column-header-row col centerVertical">
+                    <div class="row w-100 h-100">
+                        <div class="col-auto column-header-cell" style="width: 52px">
+                        &nbsp;
+                        </div>
+                        <div id="header4" class="col-1 column-header-cell centerVertical" style="cursor: pointer">
+                            <sorting-column-header
+                                fieldName="costTypesText" 
+                                [isCssMedium]="true" 
+                                label="{{translate('costTypes')}}" 
+                                (onSortBy)="resortedRows()"
+                                [columnHeadersLogic]="columnHeadersLogic">
+                            </sorting-column-header>
+                        </div>                        
+                        <div id="header1" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
+                            <sorting-column-header 
+                                fieldName="code" 
+                                [isCssMedium]="true" 
+                                label="{{translate('code')}}" 
+                                (onSortBy)="resortedRows()"
+                                [columnHeadersLogic]="columnHeadersLogic">
+                            </sorting-column-header>
+                        </div>
+                        <div id="header2" class="col-6 column-header-cell centerVertical" style="cursor: pointer">
+                            <sorting-column-header 
+                                fieldName="description" 
+                                [isCssMedium]="true" 
+                                label="{{translate('description')}}" 
+                                (onSortBy)="resortedRows()"
+                                [columnHeadersLogic]="columnHeadersLogic">
+                            </sorting-column-header>
+                        </div>
+                        <div id="header3" class="col-1 column-header-cell centerVertical" style="cursor: pointer">
+                            <sorting-column-header 
+                                fieldName="takeoffUnit" 
+                                [isCssMedium]="true" 
+                                label="{{translate('takeoffUnit')}}" 
+                                (onSortBy)="resortedRows()"
+                                [columnHeadersLogic]="columnHeadersLogic">
+                            </sorting-column-header>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="column-header-cell" style="width: 50px">
+                            &nbsp;
+                        </div>
+                    </div>
+                </div>
+                <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
+                    <cdk-virtual-scroll-viewport
+                    itemSize="64"
+                    style="height: auto; min-height: 100%">
+            
+                    <div *cdkVirtualFor="let itemRow of itemRows" id="item-row" class="row item-row item-table-row centerVertical">
+                        <div class="col w-100" style="height: 56px;" (click)="itemRowClicked(itemRow)" (focus)="itemRow.focused = true" (focusout)="itemRow.focused = false"
+                            click-on-enter-or-space (keypress)="onKeyPress($event)" tabindex="0">
+                            <div class="row">
+                                <div style="text-align: center; font-size: 24px;" class="col-auto centerVertical" (click)="itemRowClicked(itemRow)">
+                                    <i ngClass="ticons ticons-chevron_right" style="padding-left: 14px; padding-right: 14px;"></i>
+                                </div>
+                                <div id="item-row-cost-types" style="text-align: center; font-size: 16px;" class="col-1 centerVertical " [title]="costTypesText(itemRow)" (click)="itemRowClicked(itemRow)">
+                                    <ng-container *ngFor="let icon of costTypesIcons(itemRow)">
+                                        <i *ngIf="icon !== ''" class="ticons ticons-{{ icon }}" style="width: 16px; font-size: 16px; color:#363545;"></i>
+                                        <i *ngIf="icon === ''" class="ticons ticons-image" style="width: 16px; font-size: 16px; color:#363545; opacity: 0"></i>
+                                        <!-- <span *ngIf="icon === ''" style="width: 20px;">&nbsp;</span> -->
+                                    </ng-container>            
+                                </div>
+                                <div id="item-row-code" class="col-2 useEllipses item-row-cell" [title]="itemRow.code" style="width: 'calc(100vw / 4)';" (click)="itemRowClicked(itemRow)">
+                                    {{itemRow.code}}
+                                </div>
+                                <div id="item-row-description" class="col-6 useEllipses item-row-cell" [title]="itemRow.description" (click)="itemRowClicked(itemRow)">
+                                    {{itemRow.description}}
+                                </div>
+                                <div id="item-row-takeoff-unit" class="col-1 item-row-cell useEllipses" [title]="itemRow.takeoffUnit" (click)="itemRowClicked(itemRow)">
+                                    {{ itemRow.takeoffUnit}}
+                                </div>
+<!-- 
+                                <div id="item-row-cost-types" class="col-2 item-row-cell useEllipses" [title]="costTypesText(itemRow)" (click)="itemRowClicked(itemRow)">
+                                    {{costTypesText(itemRow)}}
+                                </div>
+ -->
+                            </div>
+                        </div>
+                        <div class="col-auto more-menu" style="width: 40px;">
+                            <more-menu [items]="menuItems" (onItem)="moreClicked(itemRow, $event)"></more-menu>
+                        </div>
+                    </div>
+                    </cdk-virtual-scroll-viewport>
+                </div>
+            </div>
+
         <ng-template #noItems>
             <twineworkspace-empty-state 
                 *ngIf="!isLoading"

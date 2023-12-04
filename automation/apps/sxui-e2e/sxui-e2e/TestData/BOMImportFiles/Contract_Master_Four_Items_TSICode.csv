@@ -1,0 +1,5 @@
+PID Code,TSI Code,Manufacturer Name,Catalog Number,Description,Size,Price Unit,Trade Price,Phase,Phase Description,Section Code,Section Description,Location Code,Location Description,Sublevel Code,Sublevel Description,Quantity,Supplier Code,Supplier Name
+T9CX6,1030671,Cooper Bussmann,50GD33,Self-Tapping Screw Wafer Head Phillips up to 12 Gauge,"20mmx3.75m, Conduit, Heavy Gau",1,0,,,S0001,Section one,,,,,65,,
+T0TLQ,1034790,Cooper Bussmann,OSD100,Flex / AC-90 / MC Connector Saddle Type,"25mmx1in, Adaptor, Zinc Plated",1,17.06,,,S0001,Section one,,,,,678,,
+T0TKM,1045271,Cooper Bussmann,OSD100M160,MC Cable (to #10) w/ Steel Armor - Copper Solid,"25mm, Bend, Normal, Black",1,5.76,,,S0001,Section one,,,,,44,,
+T04UJ,1052170,HellermannTyton Ltd,G51PD,Conduit Clip to Rod Hanger,"0.75mmx100m, Black, Cable, 2 C",1,2.45,,,S0001,Section one,L0001,General,,,111,,
