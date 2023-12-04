@@ -25,7 +25,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   allEstimates: HcuiEstimateViewModel[] = [];
 
   hideCreateEstimateButton = true;
-  hideCopyEstimateButton = true;
   hideEditEstimateButton = true;
 
   user: string;
