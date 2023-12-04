@@ -5,13 +5,6 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
   templateUrl: './all-estimates.component.html',
   styleUrls: ['./all-estimates.component.scss'],
 })
-export class AllEstimatesComponent implements OnInit, OnDestroy {
-  alive = true;
+export class AllEstimatesComponent{
 
-  constructor() {}
-  ngOnInit() {}
-
-  ngOnDestroy() {
-    this.alive = false;
-  }
 }
