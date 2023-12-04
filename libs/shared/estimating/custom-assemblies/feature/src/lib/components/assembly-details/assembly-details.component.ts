@@ -4,6 +4,7 @@ import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-
 import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-price-labor.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -14,6 +15,7 @@ import { featureScopeFactory } from '../../transloco.scope';
     TranslocoModule,
     FormsModule,
     ReactiveFormsModule,
+    SharedLegacyUiModule,
     AssemblyDetailsGridComponent,
     AssemblyPriceLaborComponent
   ],
@@ -32,7 +34,7 @@ export class AssemblyDetailsComponent implements OnInit {
 
   assemblyNameForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
     this.assemblyNameForm = this.formBuilder.group({
