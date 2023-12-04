@@ -1,4 +1,4 @@
-{
+﻿{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -125,5 +125,6 @@
   "origin": {
     "manual": "Manual",
     "model3D": "3D Model"
-  }
+  },
+  "columnOptions": "Column Options"
 }

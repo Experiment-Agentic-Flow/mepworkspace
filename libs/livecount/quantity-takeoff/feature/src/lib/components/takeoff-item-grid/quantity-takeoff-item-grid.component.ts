@@ -14,9 +14,7 @@ import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-gr
 import { TranslocoService } from '@ngneat/transloco';
 import {
   ItemType,
-  OriginTypeTranslated,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
   QuantityValue,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
@@ -54,6 +52,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   @ViewChild('showConnectViewer', { static: true }) showConnectViewer: TemplateRef<any>;
   @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
+  @ViewChild('columnOptions', { static: true }) columnOptionsTemplate: TemplateRef<any>;
+  @ViewChild('columnOptionsButton', { static: true }) columnOptionsButtonTemplate: TemplateRef<any>;
 
   gridOptions: MEPGridOptions;
   itemTypes: ItemType[];
@@ -390,6 +390,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomHtmlToolbarItem,
+        id: "columnOptions",
+        location: 'before',
+        htmlTemplateRef: this.columnOptionsButtonTemplate,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
         id: 'showConnectViewer',
         location: 'before',
         htmlTemplateRef: this.showConnectViewer,
@@ -399,6 +405,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       },
       {
         ...defaultDeleteToolbarItem,
+        id: "deleteItemButton",
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         tooltipText: this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteItem'),
         itemClicked: () => {
@@ -407,6 +414,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       },
       {
         ...defaultCreateToolbarItem,
+        id: "addTakeoffButton",
         text: this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemClick(),
       },
@@ -590,4 +598,5 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     });
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
+
 }
