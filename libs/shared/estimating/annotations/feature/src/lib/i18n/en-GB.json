@@ -79,7 +79,9 @@
     "unlinked": "Unlinked",
     "stylePresetLabel": "Style Preset",
     "customDescription": "Description",
-    "enterDescription": "Enter description"
+    "enterDescription": "Enter description",
+    "annotationTag": "Annotation Tag",
+    "enterAnnotationTag": "Enter annotation tag"
   },
   "sidebar": {
     "annotationDetails": "Annotation Details",

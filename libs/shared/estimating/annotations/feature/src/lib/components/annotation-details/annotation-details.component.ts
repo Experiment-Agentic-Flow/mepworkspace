@@ -41,11 +41,14 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   updateNoteTextValue$ = this.updateNoteTextValue.asObservable();
   private updateCustomDescriptionTextValue: Subject<string> = new Subject();
   private updateCustomDescriptionTextValue$ = this.updateCustomDescriptionTextValue.asObservable();
+  private updateAnnotationTagValue: Subject<string> = new Subject();
+  private updateAnnotationTagValue$ = this.updateAnnotationTagValue.asObservable();
   unsubscribe = new Subject<void>();
   selectedAnnotationSegment: Annotation;
   includeInLength: boolean;
   groupId: string;
   customDescription: string = '';
+  annotationTag: string = '';
   canDisplayAreaAndPerimeter = false;
 
   get detailScale() {
@@ -101,6 +104,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
           this.previousNoteTextValue = firstAnnotation.text;
           this.text.setValue(firstAnnotation.text);
         }
+        this.annotationTag = this.annotationGroupDetails.annotationTag;
       }
     });
 
@@ -142,6 +146,19 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         this.annotationsFacade.updateAnnotationProperties({
           groupId: this.groupId,
           customDescription: customDescription,
+        });
+      });
+
+      this.updateAnnotationTagValue$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged(),
+        debounceTime(1000)
+      )
+      .subscribe((annotationTag: string) => {
+        this.annotationsFacade.updateAnnotationProperties({
+          groupId: this.groupId,
+          annotationTag: annotationTag,
         });
       });
 
@@ -208,6 +225,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
   onChangeCustomDescriptionText(description: string) {
     this.updateCustomDescriptionTextValue.next(description);
+  }
+
+  onChangeAnnotationTagText(annotationTag: string) {
+    this.updateAnnotationTagValue.next(annotationTag);
   }
 
   private setCanDisplayAreaAndPerimeter() {

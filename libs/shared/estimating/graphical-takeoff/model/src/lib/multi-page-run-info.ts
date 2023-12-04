@@ -22,6 +22,7 @@ export interface MultiPageRunInfo {
     baseVertexStroke: AnnotationWith<'baseVertexStroke'>['baseVertexStroke'];
     circleStyle: AnnotationWith<'circleStyle'>['circleStyle'];
     customDescription: UngroupedAnnotation['customDescription'];
+    annotationTag: UngroupedAnnotation['annotationTag'];
     description: UngroupedAnnotation['description'];
     detailScaleMultiplier: UngroupedAnnotation['detailScaleMultiplier'];
     elevation: AnnotationWith<'elevation'>['elevation'];

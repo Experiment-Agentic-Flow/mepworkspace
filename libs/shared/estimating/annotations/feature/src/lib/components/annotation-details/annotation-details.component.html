@@ -46,6 +46,19 @@
           />
         </div>
       </div>
+      <div class="row">
+        <div class="annotation-details col" *ngIf="canApplyCustomDescription$ | async">
+          <label class="theme-input-label">{{ t('annotationTag') }}</label>
+          <input
+            id="annotation-tag-input"
+            type="text"
+            class="theme-input"
+            [value]="annotationTag"
+            (keyup)="onChangeAnnotationTagText($event.target.value)"
+            placeholder="{{ t('enterAnnotationTag') }}"
+          />
+        </div>
+      </div>
       <div class="annotation-details">
         <label>{{ t('user') }}: </label>
         <span class="annotation-detail-value"> {{ annotationGroupDetails?.user?.name || t('unknown') }} </span>
