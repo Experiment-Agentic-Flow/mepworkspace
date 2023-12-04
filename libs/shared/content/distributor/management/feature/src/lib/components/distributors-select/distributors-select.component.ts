@@ -20,7 +20,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   @Output() selectionChanged = new EventEmitter<Distributor[]>();
   gridOptions: MEPGridOptions;
   isBusy = false;
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   constructor(
     private translocoService: TranslocoService,

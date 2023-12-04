@@ -552,6 +552,7 @@
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
     "assembliesTakeoff": "Assemblages",
+    "estimateAssembliesTakeoff": "Assemblages de devis",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés",
     "estimateItemText": "Articles d’estimation",
@@ -615,7 +616,7 @@
     "LuckinsIGH": "IGH",
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Assemblage personnalisé",
+    "CustomAssembly": "Assemblages de devis",
     "AssemblyLibrary": "Bibliothèque des assemblages",
     "UPCCODE": "Prix ​​du fournisseur",
     "EstimateAssembly": "Assemblage de devis"

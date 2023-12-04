@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { AssemblyItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable, of } from 'rxjs';
-import { AssemblyTakeoffConfig } from '../config/assembly-takeoff.config';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -11,13 +11,13 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 export class AssemblyTakeoffService {
 
   constructor(
-    @Inject(AssemblyTakeoffConfig) private assemblyTakeoffConfig: AssemblyTakeoffConfig,
+    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient,
   ) { }
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
-      `${this.assemblyTakeoffConfig.estimateLineItemURI}/assemblylineitem/records/get-assembly-contents` +
+      `${this.estimateLineItemBaseURI}/assemblylineitem/records/get-assembly-contents` +
         `?estimateId=${estimateId}` +
         `&assemblyLineItemId=${assemblyLineItemId}`
     );
@@ -47,14 +47,14 @@ export class AssemblyTakeoffService {
       })),
     };
 
-    const url = `${this.assemblyTakeoffConfig.estimateLineItemURIV2}/assemblylineitem/calculate-pricelabor`;
+    const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
   assemblyItemExists(estimateId: string, itemDescription: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
-      `${this.assemblyTakeoffConfig.estimateLineItemURI}/assemblylineitem/records/exists` +
+      `${this.estimateLineItemBaseURI}/assemblylineitem/records/exists` +
         `?estimateId=${estimateId}` +
         `&itemDescription=${encodedDescription}`
     );

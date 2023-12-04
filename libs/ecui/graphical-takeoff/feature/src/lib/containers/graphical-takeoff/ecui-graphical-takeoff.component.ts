@@ -19,7 +19,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
 })
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject<void>();
   isSpinnerVisible: boolean;
   unlinkDetails: { itemId: string; annotationGroupId: string };
   selectedAnnotationGroup: AnnotationGroup;
@@ -109,7 +109,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.saveAnnotationGroup(e.data);
         break;
       }
-      case CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack: {
+      case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
         if (e.data.length > 0) {
           this.stateService.saveAnnotationGroupsByAction(e.data);
         }

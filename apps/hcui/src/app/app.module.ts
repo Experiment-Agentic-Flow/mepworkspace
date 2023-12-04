@@ -41,7 +41,6 @@ import {
   StateService as EstimateTakeoffStateServiceInterface,
   HcuiTakeoffEstimateFeatureModule,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { customItemsConfig } from './module-configs/custom-items.config';
 import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
 
 import {
@@ -80,7 +79,6 @@ import {
   HcuiProjectsFeatureModule,
   StateService as ProjectsHcuiFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/projects/feature';
-import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import {
   BreadcrumbsStateService as BreadcrumbsStateServiceInterface,
   HcuiSharedUtilBreadcrumbsModule,
@@ -104,10 +102,14 @@ import {
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { StateService as AutomaticFittingsFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import {
-  HcuiTakeoffCustomItemsDataAccessModule,
   StateService as TakeoffCustomItemsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import {
+  HcuiTakeoffEstimateAssembliesDataAccessModule,
+  StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface,
+} from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { TakeoffHvacFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
@@ -137,6 +139,7 @@ import {
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ContractorIntegrationConfig,
+  RelationshipManagerConfig,
   SharedContentDistributorManagementDataAccessModule,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
@@ -172,15 +175,13 @@ import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hc
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { SharedEstimatingContentProviderFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import {
   AssetManagerConfig,
   SharedAssembliesDataAccessModule,
   StateService as SharedAssembliesDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import {
-  SharedAssembliesFeatureModule,
-  StateService as SharedAssembliesStateServiceInterface,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { AssembliesComponent, AssembliesGuard, AssemblyBuilderComponent, StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -275,12 +276,12 @@ import { contactsConfig } from './module-configs/contacts.config';
 import { contentDataConfig } from './module-configs/content-data.config';
 import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
+import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
-import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
@@ -301,11 +302,9 @@ import { patternConfig } from './module-configs/pattern.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { sharedFeatureConfig } from './module-configs/shared-feature.config';
 import { stylesConfig } from './module-configs/styles.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
-import { assemblyTakeoffConfig } from './module-configs/takeoff-assemblies-data-access.config';
 import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
 import { termsConfig } from './module-configs/terms.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
@@ -368,6 +367,8 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { TakeoffCustomItemsDataAccessStateService } from './module-services/takeoff-custom-items-data-access-state.service';
 import { TakeoffCustomItemsStateService } from './module-services/takeoff-custom-items-state.service';
+import { TakeoffEstimateAssembliesDataAccessStateService } from './module-services/takeoff-estimate-assemblies-data-access-state.service';
+import { TakeoffEstimateAssembliesStateService } from './module-services/takeoff-estimate-assemblies-state.service';
 import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
 import { TakeoffHvacFeatureStateService } from './module-services/takeoff-hvac-feature-state.service';
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
@@ -380,11 +381,19 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
-
+import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
+import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
+    { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
     { provide: ContentProviderItemLibraryFeatureStateService, useExisting: ContentProviderItemLibraryStateService },
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
@@ -511,6 +520,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
       useValue: contractorIntegrationConfig,
     },
     {
+      provide: RelationshipManagerConfig,
+      useValue: relationshipManagerConfig,
+    },
+    {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
@@ -542,12 +555,22 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
       provide: TakeoffCustomItemsDataAccessStateServiceInterface,
       useExisting: TakeoffCustomItemsDataAccessStateService,
     },
+    {
+      provide: TakeoffEstimateAssembliesDataAccessStateServiceInterface,
+      useExisting: TakeoffEstimateAssembliesDataAccessStateService,
+    },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
     { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
+    {
+      provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
+      useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
+    },
+    AssembliesGuard,
   ],
   imports: [
+    AppEndpointModule,
     HcuiContentProviderLuckinsFeatureModule,
     SharedEstimatingContentProviderTopazComponentFeatureModule,
     SharedLegacyUtilsCommonModule,
@@ -609,7 +632,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedContactsDataAccessModule.forRoot(contactsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     HcuiApplicationSettingsDataAccessModule,
-    HcuiTakeoffEstimateDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiTakeoffEstimateFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     FeatureToggleModule,
@@ -626,12 +648,12 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(
       distributorManagementConfig,
+      relationshipManagerConfig,
       contractorIntegrationConfig
     ),
     SharedLegacyUiModule,
@@ -654,13 +676,12 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    SharedAssembliesFeatureModule,
+    AssembliesComponent,
+    AssemblyBuilderComponent,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
-    HcuiTakeoffCustomItemsDataAccessModule.forRoot(customItemsConfig),
     HcuiSharedUtilBreadcrumbsModule,
-    HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig),
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
     SharedEstimatingFavoriteListsDataAccessModule,
@@ -669,6 +690,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig),
     HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
     HcuiSplitPrimaryDrawingFeatureModule,
+    SharedEstimatingContentProviderFavoriteListsFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

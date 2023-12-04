@@ -23,6 +23,6 @@ export class ApplicationSettingsDataAccessStateService extends AppSettingsStateS
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
-    return of();
+    return of('');
   }
 }

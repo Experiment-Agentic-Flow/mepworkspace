@@ -9,6 +9,7 @@ import { MEP_GRID_VIEWS_FEATURE_KEY, MepGridViewsFacade } from '@hcworkspace/liv
 import { filter } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
@@ -27,13 +28,12 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   createdView$: Observable<View> = this.mepGridViewsFacade.createdView$;
   isGridViewUpdated$: Observable<boolean> = this.mepGridViewsFacade.isGridViewUpdated$;
   isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
-
+  activeDrawing$: Observable<Drawing> = of(this.mockService.loadDrawings()[0]);
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
   showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
   loadSelectedViewGridConfig = this.mepGridViewsFacade.loadSelectedViewGridConfig;
   setIsGridUpdated = (isUpdated: boolean) => this.mepGridViewsFacade.setIsGridUpdated(isUpdated);
-  
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -75,5 +75,9 @@ export class QuantityTakeoffFeatureStateService extends StateService {
 
   checkApplicationSettingsGroupExists() {
     this.mepGridViewsFacade.checkApplicationSettingsGroupExists(this.viewSettingsGroupKey);
+  }
+
+  getAllDocumentNames() {
+    return [];
   }
 }

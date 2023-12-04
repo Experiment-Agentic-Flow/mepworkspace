@@ -1,5 +1,4 @@
 import {
-  CivicAddress,
   CreateOrdersRequest,
   OrderLineResponse,
   OrderResponse,
@@ -13,6 +12,7 @@ import {
 } from '@hcworkspace/sxui/orders/model';
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('Orders Reducer', () => {
   const mockAddress = {
