@@ -1,21 +1,27 @@
-<a
+<button
   *ngIf="(isPrimaryDrawingDetachable$ | async) && !isPrimaryDrawingDetached"
   (click)="splitPrimaryDrawingWindow()"
-  target="_blank"
+  class="theme-button-primary-outline-small"
+  id="btnSplitPrimaryDwg"
+  type="button"
 >
-  <i class="ticons ticons-launch_new" id="btn-split-primary-dwg"> </i>
-  <dx-tooltip target="#btn-split-primary-dwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-    <span>'Open canvas in separate window'</span>
-  </dx-tooltip>
-</a>
+  <img src="/assets/estimation/images/separate-windows.svg" />
+  {{ 'Separate Windows' }}
+</button>
+<dx-tooltip target="#btnSplitPrimaryDwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+  <span>'Separate drawing into a new tab'</span>
+</dx-tooltip>
 
-<a
+<button
   *ngIf="(isPrimaryDrawingDetachable$ | async) && isPrimaryDrawingDetached"
   (click)="combinePrimaryDrawingWindow()"
-  target="_blank"
+  class="theme-button-primary-outline-small"
+  id="btnCombinePrimaryDwg"
+  type="button"
 >
-  <i class="ticons ticons-launch_collapse" id="btn-combine-primary-dwg"> </i>
-  <dx-tooltip target="#btn-combine-primary-dwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-    <span>'Combine with primary drawing window'</span>
-  </dx-tooltip>
-</a>
+  <img src="/assets/estimation/images/combine-windows.svg" />
+  {{ 'Combine Windows' }}
+</button>
+<dx-tooltip target="#btnCombinePrimaryDwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+  <span>'Combine drawing with Takeoff window'</span>
+</dx-tooltip>
