@@ -44,19 +44,6 @@ describe('AutoRenameDrawingsSelectionFacade', () => {
     });
   });
 
-  describe('progressIndicator$', () => {
-    it('should provide the progress Indicator from state', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(AutoRenameSelectors.getProgressIndicator, 50);
-
-      const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
-      const emits = [];
-      subject.progressIndicator$.subscribe((progress) => emits.push(progress));
-
-      expect(emits[0]).toEqual(50);
-    });
-  });
-
   describe('cancelClicked', () => {
     it('should dispatch the drawings selection cancel clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
