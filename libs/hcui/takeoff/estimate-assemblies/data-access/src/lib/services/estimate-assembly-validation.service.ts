@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { EstimateAssembliesConfig } from '../config/estimate-assemblies.config';
 import { of } from 'rxjs';
 
 @Injectable({
@@ -8,7 +7,6 @@ import { of } from 'rxjs';
 })
 export class EstimateAssemblyValidationService {
   constructor(
-    @Inject(EstimateAssembliesConfig) private estimateAssembliesConfig: EstimateAssembliesConfig,
     private httpClient: HttpClient
   ) {}
 

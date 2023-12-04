@@ -1,5 +1,4 @@
 export * from './lib/hcui-takeoff-estimate-assemblies-data-access.module';
-export * from './lib/config/estimate-assemblies.config';
 export * from './lib/services/estimate-assemblies-datasource-builder.service';
 export * from './lib/application-services/state.service';
 export * from './lib/services/estimate-assembly-validation.service';

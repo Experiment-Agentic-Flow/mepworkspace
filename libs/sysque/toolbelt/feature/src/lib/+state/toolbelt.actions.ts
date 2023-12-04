@@ -123,8 +123,24 @@ export const getFittingsListAction = createAction(
   ToolbeltActionsNames.getFittingsListAction(),
   props<{ systemName: string, category: string }>()
 );
+export const UpdateRootPath = createAction(
+  ToolbeltActionsNames.UpdateRootPath(),
+);
+
+export const UpdateRootPathSuccess = createAction(
+  ToolbeltActionsNames.UpdateRootPathSuccess(),
+  props<{ updatedRootPath: string}>()
+);
 
 export const getFittingsListActionSuccess = createAction(
   ToolbeltActionsNames.getFittingsListActionSuccess(),
   props<{ fittingsList: Item[] }>()
 );
+
+export const InitializeRootPath = createAction(ToolbeltActionsNames.InitializeRootPath());
+
+export const InitializeRootPathSuccess = createAction(
+  ToolbeltActionsNames.InitializeRootPathSuccess(),
+  props<{ filePath: string }>()
+);
+
