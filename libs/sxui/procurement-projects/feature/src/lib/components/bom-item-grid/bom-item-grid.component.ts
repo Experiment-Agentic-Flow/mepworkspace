@@ -7,6 +7,7 @@ import {
   BomLineResponse,
   BomModel,
   CrossReference,
+  GetBomLinesRequest,
   SourceEnum,
   UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
@@ -26,8 +27,8 @@ import {
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BehaviorSubject, merge, Observable, Subject } from 'rxjs';
-import { filter, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, merge, Observable, Subject } from 'rxjs';
+import { bufferCount, filter, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
@@ -694,14 +695,40 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   onEditCompleted() {
-    this.loadAllBomLines(this.selectedBom.id);
-
-    this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      if (response && response.items) {
-        this.gridOptions.dataSource = this.mapResponse(response.items);
-      }
+    this.isBusy = true;
+    this.projectsFacade.selectedBomLines$.pipe(
+      take(1),
+      bufferCount(100),
+      filter(batch => batch.length > 0)
+    )
+    .subscribe((selectedBomLinesBatched) => {
+      selectedBomLinesBatched.forEach(batch => {
+        let request: GetBomLinesRequest = {
+          bomLineIds: batch
+        };
+        this.projectsFacade.loadBomLinesBatch(request);
+      });
     });
-    this.mepGrid.dxGrid?.instance.deselectAll();
+
+    combineLatest([this.projectsFacade.isLoadBomLinesBatchSuccess$, this.projectsFacade.bomLines$])
+      .pipe(takeUntil(this.unsubscribe$)).subscribe(([_, response]) => {
+        this.isBusy = false;
+
+        if (response && response.items) {
+          this.gridOptions.dataSource = this.mapResponse(response.items);
+        }
+
+        this.mepGrid.dxGrid?.instance.deselectAll();
+      });
+
+    this.projectsFacade.isLoadBomLinesBatchFailure$.pipe(take(1)).subscribe((_) => {
+      this.toastService.error(
+        this.translocoService.translateObject('procurementProjects.loadBomLinesFailure'),
+        null,
+        1000
+      );
+      this.isBusy = false;
+    });
   }
 
   private mapOrderItemsFromSelectedRows(itemsWithComponentId) {

@@ -7,7 +7,9 @@ import {
   JobContentsSource,
   UpdateBomLineRequest,
   BomLineInterface,
-  Paginated
+  Paginated,
+  BatchResponse,
+  GetBomLinesRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
@@ -61,6 +63,21 @@ export const loadBomLinesSuccess = createAction(
 
 export const loadBomLinesFailure = createAction(
   '[Procurement Projects] Load Bom Lines Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const loadBomLinesBatch = createAction(
+  '[Procurement Projects] Load Bom Lines Batch',
+  props<{ request: GetBomLinesRequest; }>()
+);
+
+export const loadBomLinesBatchSuccess = createAction(
+  '[Procurement Projects] Load Bom Lines Batch Success',
+  props<{ batchResponse: BatchResponse<BomLineResponse> }>()
+);
+
+export const loadBomLinesBatchFailure = createAction(
+  '[Procurement Projects] Load Bom Lines Batch Failure',
   props<{ errorMessage: any }>()
 );
 
