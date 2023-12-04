@@ -121,12 +121,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
     }
 
     [Given(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
+    [When(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen();
     }
 
     [Given(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
+    [When(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
