@@ -5,14 +5,14 @@ import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cab
 import {MatSelectChange, MatSelectModule} from '@angular/material/select';
 import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-
+import { MatIconModule } from '@angular/material/icon';
 
 defineCustomElements();
 @Component({
   selector: 'mep-cable-type-ui',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule,FormsModule, MatSelectModule],
+  imports: [CommonModule,FormsModule, MatSelectModule, MatIconModule],
   templateUrl: './cable-type.ui.html',
   styleUrls: ['./cable-type.ui.scss'],
 })
@@ -41,10 +41,5 @@ export class CableTypeUi implements OnInit {
     this.cableFacade.typeIdChanged(event.value);
   }
 
-  onUpdateCableType1(event: any): void {
-    console.log("Entered the \"onUpdateCableType\" function");
-    console.log(event);
-   // this.cableFacade.typeIdChanged(event.value);
-  }
   
 }
