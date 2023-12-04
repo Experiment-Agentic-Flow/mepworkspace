@@ -1,10 +1,8 @@
 <div style="display: flex; flex-direction: column">
   <div class="result-container">
     <div *ngFor="let item of resultInformation">
-      <!-- <img id="{{item.FittingId}}" src="assets/img/ItemImage.png" class="img-borderless" alt="logo" /> -->
-      <img id="f_{{ item.FittingId }}" src="assets/img/ItemImage.png" style="transform: rotate(-90deg)" />
-
-      <dx-context-menu  [dataSource]="dataSource" target="#f_{{ item.FittingId }}">
+      <img   id="f_{{ item.FittingId }}" src="assets/img/ItemImage.png" style="transform: rotate(-90deg)" />
+      <dx-context-menu [dataSource]="dataSource" target="#f_{{ item.FittingId }}"   (onItemClick)="itemClick($event)">
         <div *dxTemplate="let e of 'item'">
           <div class="item-container">
             <div>
@@ -28,12 +26,12 @@
   </div>
   <button
     id="showMoreBnt"
-    [ngClass]="hideGetMoreCurateSearchResult ? 'show-more-button' : 'show-more-button-enable'"
-    [disabled]="resultInformation.length < 1000"
+    [ngClass]="resultInformation.length === 0 ||  resultInformation.length % 1000 > 0 ? 'show-more-button' : 'show-more-button-enable'"
+    [disabled]="resultInformation.length === 0 || resultInformation.length % 1000 > 0"
     (click)="getNext()"
   >
-    <div [ngClass]="hideGetMoreCurateSearchResult ? 'show-more-label' : 'show-more-label-enable'">
-      ({{ resultInformation.length }}) Show More..
+    <div [ngClass]="resultInformation.length ===  0 ||  resultInformation.length % 1000 > 0 ? 'show-more-label' : 'show-more-label-enable'">
+      Show More..
     </div>
   </button>
 </div>

@@ -8,18 +8,12 @@ import { Component, EventEmitter, Output, Input } from '@angular/core';
 export class ContextMenuComponent {
   @Input() system: string;
   @Input() menuItems: any[];
-  @Input() selectable: boolean = false;
-  @Input() target: string;
   @Output() contextMenuItemSelected = new EventEmitter<string>();
   isContextMenuVisible = false;
 
   constructor() {}
 
   showContextMenu(event: MouseEvent) {
-    console.log(event);
-    console.log(this.menuItems);
-    
-    
     event.stopPropagation();
 
     if (this.isContextMenuVisible) {
