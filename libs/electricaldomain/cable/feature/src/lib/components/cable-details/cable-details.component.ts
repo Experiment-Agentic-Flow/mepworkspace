@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableTypeUi } from '../cable-type/cable-type.ui';
+import { CableEuroClassUi } from '../cable-euro-class/cable-euro-class.ui';
 
 @Component({
   selector: 'mep-cable-details',
@@ -8,6 +9,7 @@ import { CableTypeUi } from '../cable-type/cable-type.ui';
   imports: [
     CommonModule,
     CableTypeUi,
+    CableEuroClassUi,
   ],
   templateUrl: './cable-details.component.html',
   styleUrls: ['./cable-details.component.scss'],
