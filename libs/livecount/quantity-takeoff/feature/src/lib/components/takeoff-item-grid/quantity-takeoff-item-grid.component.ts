@@ -12,11 +12,7 @@ import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcwor
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  ItemType,
-  QuantityTakeoffItem,
-  QuantityValue,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -170,10 +166,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         this.isGridLoaded = true;
-        this.visibleColumnsList = this.mepGrid.dxGrid?.instance
-          .getVisibleColumns()
-          .filter((column) => column.name !== this.rowSelector)
-          .map((column) => column.caption);
+        this.getVisibleColumnsList();
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
@@ -395,7 +388,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomHtmlToolbarItem,
-        id: "columnOptions",
+        id: 'columnOptions',
         location: 'before',
         htmlTemplateRef: this.columnOptionsButtonTemplate,
       },
@@ -410,7 +403,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       },
       {
         ...defaultDeleteToolbarItem,
-        id: "deleteItemButton",
+        id: 'deleteItemButton',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         tooltipText: this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteItem'),
         itemClicked: () => {
@@ -419,7 +412,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       },
       {
         ...defaultCreateToolbarItem,
-        id: "addTakeoffButton",
+        id: 'addTakeoffButton',
         text: this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemClick(),
       },
@@ -521,13 +514,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   private onOptionChanged = (event) => {
     if (event.fullName.includes(ValidEditOperations.grouping)) {
-      let columnName: string = event.component.getController("columns").getColumnByPath(event.fullName).name;
+      let columnName: string = event.component.getController('columns').getColumnByPath(event.fullName).name;
       this.groupKeys = this.groupKeys ?? [];
-      
-      if (event.value >= 0) { // group added
+
+      if (event.value >= 0) {
+        // group added
         this.groupKeys = [...this.groupKeys, columnName];
-      } else { // group removed
-        this.groupKeys = this.groupKeys.filter(key => key !== columnName);
+      } else {
+        // group removed
+        this.groupKeys = this.groupKeys.filter((key) => key !== columnName);
       }
 
       this.isGroupingApplied = this.groupKeys.length > 0;
@@ -551,6 +546,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         case ValidEditOperations.resizing:
         case ValidEditOperations.orderChange: {
           this.isGridEdited = event.previousValue !== event.value;
+          this.getVisibleColumnsList();
         }
         case ValidEditOperations.filtering:
         case ValidEditOperations.grouping:
@@ -604,4 +600,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
+  getVisibleColumnsList() {
+    let allVisibleColumns = this.mepGrid.dxGrid?.instance
+      .getVisibleColumns()
+      .filter((column) => column.name !== this.rowSelector);
+    //filter group by columns from the list
+    if(allVisibleColumns){
+      this.visibleColumnsList = allVisibleColumns
+      .filter((column) => column.groupIndex === undefined)
+      .map((column) => column.caption);
+    }
+    
+  }
 }
