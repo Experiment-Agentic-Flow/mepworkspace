@@ -26,8 +26,8 @@ describe('ListManagementSearchAdapterFactory', () => {
   it('should provide a new search adapter instance', () => {
     const subject = TestBed.inject(ListManagementSearchAdapterFactory);
 
-    const adapterA = subject.createAdapter([]);
-    const adapterB = subject.createAdapter([]);
+    const adapterA = subject.createAdapter([], []);
+    const adapterB = subject.createAdapter([], []);
 
     expect(adapterA).not.toBe(adapterB);
   });
@@ -37,10 +37,11 @@ describe('ListManagementSearchAdapterFactory', () => {
     const contentListManagementService = TestBed.inject(ContentListManagementService);
 
     const listCategories = ['listA', 'listB'];
-    const adapter = subject.createAdapter(listCategories);
+    const sourceFilters = ['source-1', 'source-2'];
+    const adapter = subject.createAdapter(listCategories, sourceFilters);
 
     expect(adapter).toEqual(
-      new ListManagementSearchAdapter(contentListManagementService, listCategories)
+      new ListManagementSearchAdapter(contentListManagementService, listCategories, sourceFilters)
     );
   });
 });
