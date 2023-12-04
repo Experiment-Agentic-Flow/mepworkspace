@@ -38,6 +38,7 @@ export class SharedAnnotationStateService extends StateService {
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   enableAddersElevation$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
+  featureRecommendedProducts$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
@@ -101,6 +102,7 @@ export class SharedAnnotationStateService extends StateService {
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
     this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
+    this.featureRecommendedProducts$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RecommendedProducts));
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
     );

@@ -46,8 +46,8 @@
           />
         </div>
       </div>
-      <div class="row">
-        <div class="annotation-details col" *ngIf="canApplyCustomDescription$ | async">
+      <div class="row" *ngIf="canApplyAnnotationTag$ | async">
+        <div class="annotation-details col">
           <label class="theme-input-label">{{ t('annotationTag') }}</label>
           <input
             id="annotation-tag-input"

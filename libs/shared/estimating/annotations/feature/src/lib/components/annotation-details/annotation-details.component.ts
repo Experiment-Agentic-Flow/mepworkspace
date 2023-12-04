@@ -10,7 +10,7 @@ import {
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -64,6 +64,12 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   canApplyCustomDescription$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
     map((annotationGroup) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]);
+    })
+  );
+
+  canApplyAnnotationTag$ = combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.stateService.featureRecommendedProducts$]).pipe(
+    map(([annotationGroup, featureRecommendedProducts]) => {
+      return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureRecommendedProducts;
     })
   );
 
