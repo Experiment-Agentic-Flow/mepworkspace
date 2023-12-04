@@ -441,73 +441,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           ),
         disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length)),
       },
-
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'bom-open-quote-page',
-        templateCssClass: 'theme-button-tertiary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.quoteButton.text`),
-        itemClicked: () => {
-          this.phaseType = PhaseTypeEnum.Quote;
-          const itemsWithComponentId = this.selectedRows$.value.filter((item) => !this.isEmpty(item.componentId));
-
-          if (itemsWithComponentId.length !== this.selectedRows$.value.length) {
-            const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
-            const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
-            const result = this.displayDialog(title, message);
-
-            result.afterClosed$.subscribe((result: boolean) => {
-              if (result) {
-                this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
-              }
-            });
-          } else {
-            this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
-          }
-        },
-        tooltipText$: this.selectedRows$
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              this.translocoService.translate(
-                rows.filter((item) => !this.isEmpty(item.componentId)).length > 0
-                  ? `${this.bomGridTranslationKey}.quoteButton.text`
-                  : rows.length === 0
-                  ? `${this.bomGridTranslationKey}.quoteButton.tooltipForNoItemSelected`
-                  : `${this.bomGridTranslationKey}.operationNotAllowed`
-              )
-            )
-          ),
-        disableItem$: this.selectedRows$.pipe(
-          map((rows) => rows.filter((item) => !this.isEmpty(item.componentId)).length === 0)
-        ),
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'bom-open-order-page',
-        templateCssClass: 'theme-button-secondary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`),
-        itemClicked: () => {
-          this.phaseType = PhaseTypeEnum.Order;
-          this.checkSuppliersName();
-        },
-        tooltipText$: this.selectedRows$
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              this.translocoService.translate(
-                rows.filter((row) => !!row.supplierName?.trim()).length > 0
-                  ? `${this.bomGridTranslationKey}.orderButton.text`
-                  : rows.length === 0
-                  ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
-                  : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
-              )
-            )
-          ),
-        disableItem$: this.selectedRows$.pipe(
-          map((rows) => rows.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0)
-        ),
-      },
       {
         ...defaultCustomHtmlToolbarItem,
         id: 'bomOpenSearchPage',
@@ -561,6 +494,58 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           ),
       },
     ];
+  }
+
+  onQuoteButtonClicked(): void {
+    this.phaseType = PhaseTypeEnum.Quote;
+    const itemsWithComponentId = this.selectedRows$.value.filter((item) => !this.isEmpty(item.componentId));
+
+    if (itemsWithComponentId.length !== this.selectedRows$.value.length) {
+      const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
+      const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
+      const result = this.displayDialog(title, message);
+
+      result.afterClosed$.subscribe((result: boolean) => {
+        if (result) {
+          this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
+        }
+      });
+    } else {
+      this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
+    }
+  }
+
+  getQuoteButtonTooltip(): string {
+    return this.translocoService.translate(
+      this.selectedRows$.value.filter((item) => !this.isEmpty(item.componentId)).length > 0
+        ? `${this.bomGridTranslationKey}.quoteButton.text`
+        : this.selectedRows$.value.length === 0
+          ? `${this.bomGridTranslationKey}.quoteButton.tooltipForNoItemSelected`
+          : `${this.bomGridTranslationKey}.operationNotAllowed`
+    );
+  }
+
+  quoteButtonDisabled(): boolean {
+    return this.selectedRows$.value.filter((item) => !this.isEmpty(item.componentId)).length === 0;
+  }
+
+  onOrderButtonClicked(): void {
+    this.phaseType = PhaseTypeEnum.Order;
+    this.checkSuppliersName();
+  }
+
+  getOrderButtonTooltip(): string {
+    return this.translocoService.translate(
+      this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).length > 0
+        ? `${this.bomGridTranslationKey}.orderButton.text`
+        : this.selectedRows$.value.length === 0
+          ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
+          : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
+    );
+  }
+
+  orderButtonDisabled(): boolean {
+    return this.selectedRows$.value.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0;
   }
 
   private onDeleteBomLineClicked(): void {
