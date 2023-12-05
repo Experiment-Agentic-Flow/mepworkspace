@@ -20,17 +20,16 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
   [Binding]
   internal class MultiPageLinkedLengthFeatureSteps
   {
-
     #region Data
 
-    private CanvasDrawings canvasDrawingPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+    private CanvasDrawings canvasDrawingPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
     private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Data
 

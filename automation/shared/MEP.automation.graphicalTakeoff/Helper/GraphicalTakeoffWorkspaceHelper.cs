@@ -7,10 +7,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class GraphicalTakeoffWorkspaceHelper
   {
-    private WebDriverManager _webDriverManager;
     private ActionsHelper _actionsHelper;
-    private GraphicalTakeoffWorkspacePage _graphicalTakeoffWorkspacePage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private GraphicalTakeoffWorkspacePage _graphicalTakeoffWorkspacePage;
+    private WebDriverManager _webDriverManager;
 
     public GraphicalTakeoffWorkspaceHelper(WebDriverManager WebDriverManager)
     {
@@ -18,6 +18,23 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _actionsHelper = new ActionsHelper(_webDriverManager);
       _graphicalTakeoffWorkspacePage = new GraphicalTakeoffWorkspacePage(_webDriverManager);
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
+    }
+
+    public void CreateCalibratedWorkspaceWithParameters(int[] xyCoords2, string distance)
+    {
+      _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceScaleDropdown();
+      _actionsHelper.PressDownArrowKey();
+      _actionsHelper.PressPageDownKey();
+      _actionsHelper.PressPageDownKey();
+      _actionsHelper.PressPageDownKey();
+      _graphicalTakeoffWorkspacePage.ClickCalibratedScaleInDropdown("Calibrated");
+      _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceSaveButton();
+      _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
+      _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCalibrateWorkspaceScaleModal();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _graphicalTakeoffWorkspacePage.SendKeysCalibrateWorkspaceDistanceInputField(distance);
+      _graphicalTakeoffWorkspacePage.ClickSetCalibratedScaleButton();
+      _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCalibrateWorkspaceScaleModal();
     }
 
     public void CreateWorkspaceWithParameters(string name = null, string scale = null)
@@ -43,23 +60,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       Thread.Sleep(500); // temporary solution until the select the workspace name from modal is removed.
       _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceSaveButton();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
-    }
-
-    public void CreateCalibratedWorkspaceWithParameters(int[] xyCoords2, string distance)
-    {
-      _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceScaleDropdown();
-      _actionsHelper.PressDownArrowKey();
-      _actionsHelper.PressPageDownKey();
-      _actionsHelper.PressPageDownKey();
-      _actionsHelper.PressPageDownKey();
-      _graphicalTakeoffWorkspacePage.ClickCalibratedScaleInDropdown("Calibrated");
-      _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceSaveButton();
-      _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
-      _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCalibrateWorkspaceScaleModal();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
-      _graphicalTakeoffWorkspacePage.SendKeysCalibrateWorkspaceDistanceInputField(distance);
-      _graphicalTakeoffWorkspacePage.ClickSetCalibratedScaleButton();
-      _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCalibrateWorkspaceScaleModal();
     }
   }
 }

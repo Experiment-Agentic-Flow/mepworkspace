@@ -30,9 +30,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string GetTextActiveDrawingName() => ActionsHelper.ReturnText(_byActiveDrawingName, index: 0);
 
-    public string ReturnTextDropdownDrawingList(int index) => ActionsHelper.ReturnText(_byExpandedListDrawingName, index: index);
-
     public int ReturnCountOfAllDropdownDrawingList() => ActionsHelper.ReturnCount(_byExpandedListDrawingName);
+
+    public string ReturnTextDropdownDrawingList(int index) => ActionsHelper.ReturnText(_byExpandedListDrawingName, index: index);
 
     public string[] ReturnTextOfAllDropdownDrawingList()
     {

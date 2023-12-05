@@ -17,9 +17,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _annotationPropertiesSidePanel = By.Id("style-title");
-    private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
     private By _byAdderValueField = By.Id("editAdderElevation");
-    private By _byAnnotationContent = By.Id("annotation-content");
+    private By _byAnnotationContent = By.Id("annotation-content");
+    private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
