@@ -5,7 +5,7 @@
 }
 
 :host ::ng-deep .dx-template-wrapper {
-  button {
+  #updatePricesButtonToolbarItem, #sendBomButtonToolbarItem {
     color: $col_white;
     &:hover {
       color: $col_white !important;
@@ -17,10 +17,6 @@
       color: $col_white !important;
     }
   }
-}
-
-.summaryToolbar {
-  background-color: green;
 }
 
 .summary-container {
