@@ -92,40 +92,6 @@ export class AssemblyTakeoffEffects {
     )
   );
 
-  // takeoffLoadingForEdit$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
-  //     map((action) => CoreTakeoffAction.contentLoading({ catalog: action.assembly.catalog, itemId: action.assembly.id }))
-  //   )
-  // );
-
-  takeoffLoadingForEdit$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(AssemblyAction.assemblyLoaded),
-    map((action) => CoreTakeoffAction.contentLoading({ catalog: action.assembly.catalog, itemId: action.assembly.estimateLineItemId }))
-  )
-  ); 
-
-  // takeoffLoadingForEdit$ = createEffect(() =>
-  // this.actions$.pipe(
-  //   ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
-  //   withLatestFrom(),
-  //   switchMap(([action, providers]) =>
-  //       providers
-  //         .find((p) => p.providerKey === action.catalog)
-  //         .getContentDetails(action.itemId)
-  //         .pipe(
-  //           map((itemContent) => {
-  //             return CoreTakeoffAction.contentLoading({ catalog: action.assembly.catalog, itemId: action.assembly.estimateLineItemId });
-  //           }),
-  //           catchError((error) => {
-  //             return of(CoreTakeoffAction.contentLoadingFailure({ error }));
-  //           })
-  //         )
-  //     )
-  //   )
-  // ); 
-
   loadAssemblyForEdit$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
@@ -146,7 +112,7 @@ export class AssemblyTakeoffEffects {
   assemblyLoadingForEdit$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
-      map((action) => CoreTakeoffAction.contentLoadingForEdit())
+      map((action) => CoreTakeoffAction.contentLoadingForEdit({ catalog: action.assembly.catalog, itemId: action.assembly.itemId }))
     )
   );
 
@@ -188,10 +154,8 @@ export class AssemblyTakeoffEffects {
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
           isAssembly: true,
           annotationGroupId: assemblyTakeoff.annotationGroupId,
-          id: assemblyTakeoff.estimateLineItemId
-          // id: coreTakeoff.id
+          id: coreTakeoff.id
         };
-        console.log('id', line.id)
         return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
       })
     )

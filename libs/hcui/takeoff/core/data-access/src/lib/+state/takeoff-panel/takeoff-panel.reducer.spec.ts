@@ -70,7 +70,8 @@ describe('TakeoffPanelReducer', () => {
 
   describe('assemblyLoadingForEdit reducer', () => {
     it('should show the edit assembly panel', () => {
-      const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoadingForEdit());
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoadingForEdit(selectedContent));
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeTrue();

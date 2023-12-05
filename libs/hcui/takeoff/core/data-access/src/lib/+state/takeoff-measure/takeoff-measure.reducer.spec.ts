@@ -172,9 +172,10 @@ describe('TakeoffMeasureReducer', () => {
 
   describe('takeoffContentLoadingForEdit', () => {
     it('should set edit mode', () => {
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
       const result = takeoffMeasureReducer(
         state,
-        CoreTakeoffAction.contentLoadingForEdit()
+        CoreTakeoffAction.contentLoadingForEdit(selectedContent)
       );
 
       let expectedResult = { ...initialMeasureState, isInEditMode: true };
