@@ -8,7 +8,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private WebDriverManager _webDriverManager;
     private CanvasStylePage _canvasStylePage;
  
-
     public CanvasStyleHelper(WebDriverManager WebDriverManager)
     {
       _webDriverManager = WebDriverManager;

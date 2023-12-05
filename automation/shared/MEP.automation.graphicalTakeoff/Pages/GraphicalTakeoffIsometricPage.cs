@@ -7,9 +7,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 {
   public class GraphicalTakeoffIsometricPage : BasePageModel
   {
+    private WebDriverManager _webDriverManager;
     private readonly Actions _actions;
     private readonly WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
 
     public GraphicalTakeoffIsometricPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
@@ -19,21 +19,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     #region By Locators
-
     private By _byIsometricLengthInputDialog = By.CssSelector("[class=\"dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable\"]");
-    private By _byIsometricQuantityField = By.CssSelector("[placeholder='Enter Quantity']");
     private By _byIsometricSaveLengthButton = By.CssSelector("[class=\"btn btn-primary\"]");
+    private By _byIsometricQuantityField = By.CssSelector("[placeholder='Enter Quantity']");
 
-    #endregion By Locators
+    #endregion
 
     #region Methods
 
-    public void ClickSaveIsometricLengthButton() => ActionsHelper.Click(_byIsometricSaveLengthButton);
-
     public void SendKeysIsometricQuantityField(string isometricLength) => ActionsHelper.SendKeys(_byIsometricQuantityField, isometricLength);
-
+    public void ClickSaveIsometricLengthButton() => ActionsHelper.Click(_byIsometricSaveLengthButton);
     public void WaitForVilibilityOfIsometricLengthInputDialog() => ActionsHelper.IsElementVisible(_byIsometricLengthInputDialog);
 
-    #endregion Methods
+    #endregion
   }
 }

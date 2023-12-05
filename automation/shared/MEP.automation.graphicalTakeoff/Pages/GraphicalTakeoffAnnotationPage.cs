@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System;
 
@@ -22,11 +23,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAutoDrawingRenameMenuItem = By.Id("autoRenameMenuItem");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
     private By _byCircleAnnotationButton = By.Id("canvasToolCircle");
-    private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
     private By _byContinueAutoRenameSidePanelButton = By.CssSelector("#sidePanel > div.panel-footer > div > button.theme-button-primary");
+    private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
-    private By _byDownloadMeasurementSummaryButton = By.Id("canvasMeasurementSummary");
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
@@ -143,11 +143,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAutoDrawingRenameMenuItem() => ActionsHelper.Click(_byAutoDrawingRenameMenuItem);
 
-    public void ClickContinueAutoRenameModalButton() => ActionsHelper.Click(_byContinueAutoRenameModalButton);
-
     public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton);
 
-    public void ClickDownloadMeasurementSummaryButton() => ActionsHelper.Click(_byDownloadMeasurementSummaryButton);
+    public void ClickContinueAutoRenameModalButton() => ActionsHelper.Click(_byContinueAutoRenameModalButton);
 
     public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
 

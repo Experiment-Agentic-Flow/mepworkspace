@@ -6,9 +6,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
   public class CanvasContextMenuHelper
   {
     private WebDriverManager _webDriverManager;
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
- 
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+
     public CanvasContextMenuHelper(WebDriverManager WebDriverManager)
     {
       _webDriverManager = WebDriverManager;

@@ -1,6 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace MEP.automation.graphicalTakeoff.Pages
@@ -17,31 +17,31 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _annotationPropertiesSidePanel = By.Id("style-title");
+    private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
     private By _byAdderValueField = By.Id("editAdderElevation");
     private By _byAnnotationContent = By.Id("annotation-content");
-    private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
-    private By _byColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
-    private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
-    private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
-    private By _byJobStyleNameField = By.Id("create-style-input-popup-id");
-    private By _byLayerDropdown = By.Id("layer-selector");
-    private By _byLayerDropdownValue = By.XPath("//div[@id='layer-section']//span[@class='ng-value-label']");
-    private By _byLineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Line')]//input");
-    private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
-    private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
-    private By _byLineStyle = By.CssSelector("[formcontrolname='linePattern'] .dx-texteditor-input");
-    private By _byNoteTextField = By.Id("updateNoteTextInput");
-    private By _byOutlineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Outline')]//input");
-    private By _byPerimeterQuantity = By.CssSelector("#annotation-content div:nth-of-type(2) > .annotation-detail-value");
-    private By _byPointSizeField = By.Id("point-size-input");
-    private By _bySaveAsNewStyleButton = By.Id("style-creation-annotation-side-pannel-button-id");
-    private By _bySaveStyleChangesButton = By.Id("save-changes-button-id");
+    private By _byColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
+    private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
+    private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
+    private By _byJobStyleNameField = By.Id("create-style-input-popup-id");
+    private By _byLayerDropdown = By.Id("layer-selector");
+    private By _byLayerDropdownValue = By.XPath("//div[@id='layer-section']//span[@class='ng-value-label']");
+    private By _byLineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Line')]//input");
+    private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
+    private By _byLineStyle = By.CssSelector("[formcontrolname='linePattern'] .dx-texteditor-input");
+    private By _byNoteTextField = By.Id("updateNoteTextInput");
+    private By _byOutlineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Outline')]//input");
+    private By _byPerimeterQuantity = By.CssSelector("#annotation-content div:nth-of-type(2) > .annotation-detail-value");
+    private By _byPointSizeField = By.Id("point-size-input");
+    private By _bySaveAsNewStyleButton = By.Id("style-creation-annotation-side-pannel-button-id");
+    private By _bySaveStyleChangesButton = By.Id("save-changes-button-id");
     private By _byScrollbar = By.CssSelector("[class=\"dx-scrollable-container\"]");
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
-    private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
+    private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStyleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
@@ -53,25 +53,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
     private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
-
     #endregion By Locators
 
     #region Methods
 
     public void ClickColorPicker(int index) => ActionsHelper.Click(_byColorPicker, index: index);
-
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(_byIncludeInCheckBox);
 
     public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, 1);
-
     public void ClickSaveAsNewStyleButton() => ActionsHelper.Click(_bySaveAsNewStyleButton);
-
     public void ClickSaveStyleChangesButton() => ActionsHelper.Click(_bySaveStyleChangesButton);
-
     public void ClickSpecificLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
-
     public bool IsAnnotationDetailsSidePanelOpen() => ActionsHelper.IsElementVisible(_byAnnotationDetailsSidePanel, Times.FIVE_SECONDS);
-
     public void MoveAnnotationPropertiesScrollbarDown(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
     public void MoveAnnotationPropertiesSidePanelDown()
@@ -135,21 +128,19 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void SendKeysJobStyleNameField(string styleName)
     {
       ActionsHelper.Clear(_byJobStyleNameField);
-      ActionsHelper.SendKeys(_byJobStyleNameField, styleName);
-    }
-
+      ActionsHelper.SendKeys(_byJobStyleNameField, styleName);
+    }
+
     public void SendKeysPointSizeField(string pointSize)
     {
       ActionsHelper.Clear(_byPointSizeField);
       ActionsHelper.SendKeys(_byPointSizeField, pointSize);
     }
-
     public void SendKeysStrokeWidthField(string strokeWidth)
     {
       ActionsHelper.Clear(_byStrokeWidthField);
       ActionsHelper.SendKeys(_byStrokeWidthField, strokeWidth);
     }
-
     public void SendKeysVerticalTakeoffValueField(string verticalValue)
     {
       ActionsHelper.Clear(_byAdderValueField);
@@ -158,12 +149,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForIncludeInCheckBoxToBeVisible() => ActionsHelper.IsElementVisible(_byIncludeInCheckBox);
 
-    /// <summary>
-    /// e.g. if given a "totalLengthWithUom" such as "10.00 ft", waits until the text "Total Length: 10.00 ft" is
-    /// present in the annotation side panel.
+    /// <summary>
+    /// e.g. if given a "totalLengthWithUom" such as "10.00 ft", waits until the text "Total Length: 10.00 ft" is
+    /// present in the annotation side panel.
     /// </summary>
     public void WaitForTotalLengthText(string totalLengthWithUom) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationContent, $"Total Length: {totalLengthWithUom}");
-
     #endregion Methods
   }
 }
