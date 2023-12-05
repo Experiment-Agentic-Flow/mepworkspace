@@ -1,6 +1,8 @@
 {
   "summary": "Zusammenfassung",
   "pickSuppliers": "Lieferanten auswählen",
+  "sendBomText": "[Send To Supplier Xchange]",
+  "updatePricesText": "[Get Supplier Prices]",
   "grid": {
     "originalItem": {
       "title": "Original-Artikel",

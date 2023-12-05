@@ -10,6 +10,7 @@ import {
   defaultCustomHtmlToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-summary',
@@ -18,17 +19,22 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 })
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   @ViewChild('sendBomButton', { static: true }) sendBomButton: TemplateRef<any>;
+  @ViewChild('updatePricesButton', { static: true }) updatePricesButton: TemplateRef<any>;
+  
   sendBomHidden$ = new BehaviorSubject(true);
   areSelectedRows: boolean = false;
   isAlive = true;
   cannotDeactivate = false;
   toolbarItems = [];
 
+  updatePricesText = "";
+  sendBOMText = "";
+
   constructor(
     private summaryFacade: SummaryFacade,
-    stateService: StateService,
     private dialogService: MepDialogService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade, 
+    private translocoService: TranslocoService
   ) {}
 
   onGridSelectionChanged(event: boolean) {
@@ -67,6 +73,11 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
         hideItem$: this.sendBomHidden$,
         id: 'sendBomButtonToolbarItem',
       }),
+      createToolbarItem({
+        ...defaultCustomHtmlToolbarItem,
+        htmlTemplateRef: this.updatePricesButton,
+        id: 'updatePricesButtonToolbarItem',
+      })
     ] as MEPToolbarItem[];
   }
 
@@ -81,6 +92,9 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
         this.sendBomHidden$.next(false);
       }
     });
+
+    this.sendBOMText = this.translocoService.translate('summaryFeature.sendBomText');
+    this.updatePricesText = this.translocoService.translate('summaryFeature.updatePricesText');
 
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
