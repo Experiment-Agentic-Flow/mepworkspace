@@ -50,8 +50,6 @@ export class ToolbeltActionsNames {
 
   static getCurateSearchOptionsActionSuccess = (): string => '[Curate Search] get curate Search options action success';
 
-  static hideShowMoreBtnAction = (): string => '[Curate Search] hide show more btn action';
-
   static getFittingsListAction = (): string => '[Toolbelt] Get fittings list action';
   
   static UpdateRootPath = (): string => '[Toolbelt] UpdateRootPath';
