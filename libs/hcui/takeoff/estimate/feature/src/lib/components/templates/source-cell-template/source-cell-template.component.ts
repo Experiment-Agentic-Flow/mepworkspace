@@ -14,7 +14,7 @@ import { take } from 'rxjs';
       [attr.data-test-field]="cell.column.dataField"
     >
       <div *transloco="let t; read: 'source'">
-        {{ t(getCatalog(cell.data)) }}
+        {{ t(getSourceText(cell.data)) }}
       </div>
     </div>
   `,
@@ -34,7 +34,7 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
     });
     }
 
-  getCatalog(lineItem: EstimateLineItem) {
+  getSourceText(lineItem: EstimateLineItem) {
     if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
       return this.isEditAssemblyAfterTOEnabled ? "EstimateAssemblies" : Catalog.CustomAssembly;
     } else if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
