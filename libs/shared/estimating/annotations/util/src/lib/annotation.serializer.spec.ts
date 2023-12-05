@@ -257,6 +257,7 @@ describe('AnnotationSerializer', () => {
         totalIsoLength: 100,
         description: 'test-description',
         customDescription: 'test-custom-description',
+        annotationTag: 'test-annotation-tag',
       } as AnnotationGroup);
 
       expect(result[0]).toEqual({
@@ -269,6 +270,7 @@ describe('AnnotationSerializer', () => {
         totalIsoLength: 100,
         description: 'test-description',
         customDescription: 'test-custom-description',
+        annotationTag: 'test-annotation-tag',
       } as UngroupedAnnotation);
 
       expect(result[1]).toEqual({
@@ -281,6 +283,7 @@ describe('AnnotationSerializer', () => {
         totalIsoLength: 100,
         description: 'test-description',
         customDescription: 'test-custom-description',
+        annotationTag: 'test-annotation-tag',
       } as UngroupedAnnotation);
     });
 
