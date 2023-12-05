@@ -26,10 +26,10 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { MockService } from 'ng-mocks';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
-
 
   beforeEach(() => {
     const contentProviderFactoryStub = <any>{
@@ -62,6 +62,7 @@ describe('EstimateTakeoffStateService', () => {
       get featureTopazDiscoveryUK$() {
         return of(false);
       },
+      featureDevFavouritesNewUX$: EMPTY,
     };
     const estimatesFacadeStub = <any>{
       get selectedEstimateRegion$() {
@@ -219,6 +220,7 @@ describe('EstimateTakeoffStateService', () => {
           useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
         },
         { provide: AssembliesFacade, useValue: assembliesFacade },
+        { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
       ],
     });
   });
@@ -255,22 +257,25 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   it('should set assemblyFavoritesContentProviders$ with the assemblyFavoritesContentProviders$ from ContentProviderFactory', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevFavouritesNewUX$ = of(false);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>{ industry: DiscriminatorIndustry.Electrical }));
     const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-    const expectedFavoritesContentProvider = <ContentProvider[]>[
-      {
-        providerKey: 'noAssembliesFavorites',
-        contentSearchConfig: <any>{ providerName: 'favorites' },
-      },
-    ];
     spyOnProperty(contentProviderFactory, 'takeoffAssemblyFavoritesContentProviders$').and.returnValue(
-      of(expectedFavoritesContentProvider)
+      of(<ContentProvider[]>[
+        {
+          providerKey: 'noAssembliesFavorites',
+          contentSearchConfig: <any>{ providerName: 'favorites' },
+        },
+      ])
     );
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
-    service.assemblyFavoritesContentProviders$.subscribe((res) => result.push(res));
+    service.assemblyFavoritesContentProviderConfigs$.subscribe((res) => result.push(res));
 
-    expect(result[0]).toEqual(expectedFavoritesContentProvider);
+    expect(result[0]).toEqual([{ providerName: 'favorites' }]);
   });
 
   it('should set assembliesContentProviders$ with the assembliesContentProviders$ from ContentProviderFactory', () => {

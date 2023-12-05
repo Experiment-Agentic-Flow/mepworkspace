@@ -41,27 +41,12 @@
     margin-right: 10px;
   }
 
+
   #uploadContainer {
     height: 390px;
 
     .upload-area {
       cursor: pointer;
-    }
-
-    #dropzone-external {
-      height: 390px;
-      background-color: rgba(183, 183, 183, 0.1);
-      border-width: 2px;
-      border-style: dashed;
-      padding: 10px;
-    }
-
-    #dropzone-external > * {
-      pointer-events: none;
-    }
-
-    #dropzone-external.dropzone-active {
-      border-style: solid;
     }
 
     .widget-container {
@@ -75,14 +60,6 @@
     .uploadIcon {
       height: 40px;
       opacity: 0.6;
-    }
-
-    #dropzone-text {
-      span {
-        font-size: 24px;
-        font-weight: 200;
-        opacity: 0.9;
-      }
     }
 
     .upload-status {
@@ -124,14 +101,6 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-    }
-
-    #dropzone-text {
-      margin-bottom: 30px;
-
-      .browse-button {
-        color: $col_blue;
-      }
     }
   }
 

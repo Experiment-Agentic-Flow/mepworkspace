@@ -52,7 +52,6 @@ export class ObjectFactory {
       opacity: ActiveTool.properties.opacity,
       selectable: false,
       locked: false,
-      apprentice: false,
       counted: true,
       elevation: ActiveTool.properties.elevation,
       length: 0,

@@ -33,7 +33,6 @@ export default class ActiveTool {
     baseFill: '#084a91',
     label: '',
     itemDescription: undefined as string,
-    apprentice: false,
     counted: true,
     adder: 0,
     elevation: 0,
