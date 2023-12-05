@@ -1806,10 +1806,6 @@ describe('SummaryGridComponent', () => {
 
         [
           {
-            item: { id: ['1', '2'], itemId: 'bd-001', catalog: Catalog.BuildingData },
-            expected: { componentInstanceIds: ['1', '2'], identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
-          },
-          {
             item: { id: ['3', '4'], itemId: 'luckins-001', catalog: Catalog.Luckins },
             expected: { componentInstanceIds: ['3', '4'], identifier: 'luckins-001', source: IdentifierSource.TOPAZID },
           },
@@ -1859,13 +1855,14 @@ describe('SummaryGridComponent', () => {
           });
         });
 
-        it(`custom items should be omitted from publishing for distributor pricing`, () => {
+        it(`custom items and building data items should be omitted from publishing for distributor pricing`, () => {
           const stateService = TestBed.inject(StateService);
           spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
               { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
+              { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
             ],
           });
 
@@ -1885,9 +1882,12 @@ describe('SummaryGridComponent', () => {
             jasmine.anything(),
             jasmine.anything(),
             [
-              jasmine.objectContaining({
-                identifier: 'item-id2',
-              }),
+              jasmine.objectContaining([
+                {
+                  identifier: 'item-id2',
+                },
+                { identifier: 'item-id3' },
+              ]),
             ]
           );
         });
