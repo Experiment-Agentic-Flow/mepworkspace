@@ -2,11 +2,9 @@ import { FieldInfo, FieldInfoBase, FieldValueGetter, ValueToText } from "./field
 import { SortCompare, SortCompareMode } from './sortinfo'
 import { TwineException } from "../common/twineexception";
 import { DataType } from "./datatype"
-//import { LocaleFormats } from '../util/Region'
 import { FieldPath } from "./fieldpath";
 import { FormatParse } from "../localization/formatparse";
 import { Guid } from "guid-typescript";
-import { TwineException } from "../common/twineexception";
 
 export class FieldUtils {
 

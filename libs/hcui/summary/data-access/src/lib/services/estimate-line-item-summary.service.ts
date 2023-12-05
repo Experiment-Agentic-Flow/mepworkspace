@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -16,6 +16,7 @@ import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryRequestOptions } from '../models/summary-request-options';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -24,8 +25,8 @@ export class EstimateLineItemSummaryService {
   private rollUpKeys = ['itemId', 'sizeString', 'replacedId'];
 
   constructor(
+    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient,
-    private summaryConfig: SummaryDataAccessConfig,
     private logsFacade: LogsFacade,
     private store: Store<SummaryPartialState>
   ) {}
@@ -37,8 +38,8 @@ export class EstimateLineItemSummaryService {
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.summaryConfig.estimateLineItemURI}/summary/${requestOptions.estimateId}`,
-      updateUrl: `${this.summaryConfig.estimateLineItemURIV2}/estimatelineitem/records`,
+      loadUrl: `${this.estimateLineItemBaseURI}/summary/${requestOptions.estimateId}`,
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -54,20 +55,20 @@ export class EstimateLineItemSummaryService {
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
-      this.summaryConfig.estimateLineItemURI + '/summary/records/notifications?estimateID=' + estimateId
+      this.estimateLineItemBaseURI + '/summary/records/notifications?estimateID=' + estimateId
     );
   }
 
   getReplacedItemDetail(replacedId: string): Observable<ReplacedItemDetail> {
     return this.httpClient.get<ReplacedItemDetail>(
-      `${this.summaryConfig.estimateLineItemURI}/ReplacedItemDetail/${replacedId}`
+      `${this.estimateLineItemBaseURI}/ReplacedItemDetail/${replacedId}`
     );
   }
 
   quoteExists(estimateId: string, quoteName: string): Observable<boolean> {
     return this.httpClient
       .get<boolean>(
-        this.summaryConfig.estimateLineItemURI +
+        this.estimateLineItemBaseURI +
           '/quote/records/quoteExists?estimateID=' +
           estimateId +
           '&quoteName=' +
@@ -77,7 +78,7 @@ export class EstimateLineItemSummaryService {
   }
 
   createAndSendQuote(quoteCreateRequest: QuoteCreateRequestModel): Observable<string> {
-    return this.httpClient.post<string>(this.summaryConfig.estimateLineItemURI + '/quote/records', quoteCreateRequest);
+    return this.httpClient.post<string>(this.estimateLineItemBaseURI + '/quote/records', quoteCreateRequest);
   }
 
   getEstimateLineItemsForPriceUpdate(
@@ -85,7 +86,7 @@ export class EstimateLineItemSummaryService {
     catalogs: string[]
   ): Observable<EstimateLineItemPriceUpdate[]> {
     return this.httpClient.get<EstimateLineItemPriceUpdate[]>(
-      `${this.summaryConfig.estimateLineItemURI}/summary/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
+      `${this.estimateLineItemBaseURI}/summary/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
         catalogs
       )}`
     );
@@ -96,7 +97,7 @@ export class EstimateLineItemSummaryService {
     updates: EstimateLineItemPriceUpdate[]
   ): Observable<boolean> {
     return this.httpClient.post<boolean>(
-      `${this.summaryConfig.estimateLineItemURI}/summary/priceupdate/${estimateId}`,
+      `${this.estimateLineItemBaseURI}/summary/priceupdate/${estimateId}`,
       updates
     );
   }
@@ -122,7 +123,7 @@ export class EstimateLineItemSummaryService {
 
   getSummary(estimateId: string) {
     return this.httpClient.get<any>(
-      this.summaryConfig.estimateLineItemURI +
+      this.estimateLineItemBaseURI +
         '/summary/' +
         estimateId +
         `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`
