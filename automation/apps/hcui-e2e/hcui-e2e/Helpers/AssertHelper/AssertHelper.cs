@@ -128,6 +128,13 @@ namespace hcui_e2e.Helpers.AssertHelper
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
+    {
+      Assert.Equal(estimateGridData.EstimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      Assert.Equal(estimateGridData.EstimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
+      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
+    }
+
     public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)
     {
       Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemTypeFilter(index));
