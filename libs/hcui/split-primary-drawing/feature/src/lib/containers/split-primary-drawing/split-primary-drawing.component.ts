@@ -1,11 +1,11 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -24,7 +24,9 @@ export class SplitPrimaryDrawingComponent implements OnInit {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private stateService: PrimaryDrawingStateService,
     private toolsProvider: ToolsProvider,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private canvasManager: CanvasManager,
   ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
@@ -62,6 +64,14 @@ export class SplitPrimaryDrawingComponent implements OnInit {
             isLinkToEstimatingStep: true,
             canDraw: false,
           });
+
+          if (
+            this.selectedAnnotationGroup != null &&
+            this.annotationObjectInfo.canGroupBeLinkedWithEstimating(this.selectedAnnotationGroup, selectedLineItemToBeLinked.lineItemType)
+          ) {
+            // Keep the annotation selected if is not linked and has the right type
+            this.canvasManager.selectObjectsByGroupId(this.selectedAnnotationGroup.id, false);
+          }
         } else {
           this.activeCanvasService.clearNextTakeoff();
         }
