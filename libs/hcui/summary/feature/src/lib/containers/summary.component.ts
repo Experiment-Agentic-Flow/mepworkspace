@@ -2,12 +2,12 @@ import { Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BehaviorSubject, Observable, Subject, map, of, takeWhile } from 'rxjs';
-import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
   MEPToolbarItem,
   createToolbarItem,
-  defaultCustomHtmlToolbarItem,
+  defaultCustomButtonToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,11 +18,8 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./summary.component.scss'],
 })
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
-  @ViewChild('sendBomButton', { static: true }) sendBomButton: TemplateRef<any>;
-  @ViewChild('updatePricesButton', { static: true }) updatePricesButton: TemplateRef<any>;
-  
   sendBomHidden$ = new BehaviorSubject(true);
-  areSelectedRows: boolean = false;
+  disableSendBom$ = new BehaviorSubject(true);
   isAlive = true;
   cannotDeactivate = false;
   toolbarItems = [];
@@ -38,7 +35,11 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   ) {}
 
   onGridSelectionChanged(event: boolean) {
-    this.areSelectedRows = event;
+    if(event) {
+      this.disableSendBom$.next(false);
+    } else {
+      this.disableSendBom$.next(true);
+    }
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
@@ -68,15 +69,22 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   private setupToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({
-        ...defaultCustomHtmlToolbarItem,
-        htmlTemplateRef: this.sendBomButton,
-        hideItem$: this.sendBomHidden$,
+        ...defaultCustomButtonToolbarItem,
         id: 'sendBomButtonToolbarItem',
+        iconOnly: false,
+        text: this.translocoService.translate('summaryFeature.sendBomText'),
+        templateCssClass: 'theme-button-secondary btn-sm',
+        hideItem$: this.sendBomHidden$,
+        disableItem$: this.disableSendBom$,
+        tooltipText: this.translocoService.translate('summaryFeature.sendBomTooltip'),
+        
       }),
       createToolbarItem({
-        ...defaultCustomHtmlToolbarItem,
-        htmlTemplateRef: this.updatePricesButton,
+        ...defaultCustomButtonToolbarItem,
         id: 'updatePricesButtonToolbarItem',
+        iconOnly: false,
+        text: this.translocoService.translate('summaryFeature.updatePricesText'),
+        templateCssClass: 'theme-button-secondary btn-sm'
       })
     ] as MEPToolbarItem[];
   }
