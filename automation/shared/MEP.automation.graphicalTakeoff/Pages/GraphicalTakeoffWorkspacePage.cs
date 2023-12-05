@@ -58,6 +58,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void WaitForVisibilityOfCreateWorkspaceModal() => WaitHelper.WaitUntilElementIsVisible(_byCreateWorkspaceModalDialog);
     public void WaitForVisibilityOfCreateWorkspaceSaveButton() => WaitHelper.WaitUntilElementIsVisible(_byCreateWorkspaceSaveButton);
 
-    #endregion Methods
+    #endregion
   }
 }

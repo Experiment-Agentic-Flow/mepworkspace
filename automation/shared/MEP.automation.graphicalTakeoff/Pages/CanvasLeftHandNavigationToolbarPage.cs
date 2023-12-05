@@ -53,8 +53,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextCanvasDrawingListDrawingScale(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingScale, index: index);
     public string ReturnTextCanvasDrawingListDrawingStatus(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingStatus, index: index);
     public string ReturnTextSavedNamedView(int index) => ActionsHelper.ReturnText(_bySavedNamedViewText, index: index);
-    public int ReturnCountOfAllCanvasDrawingListDrawingName() => ActionsHelper.ReturnCount(_byCanvasDrawingListDrawingName);
     public string ReturnTextDuplicatedNamedViewWarning() => ActionsHelper.ReturnText(_byDuplicatedNamedViewWarning);
+    public int ReturnCountOfAllCanvasDrawingListDrawingName() => ActionsHelper.ReturnCount(_byCanvasDrawingListDrawingName);
     public string[] ReturnTextOfAllCanvasDrawingListDrawingName()
     {
       var count = ReturnCountOfAllCanvasDrawingListDrawingName();
