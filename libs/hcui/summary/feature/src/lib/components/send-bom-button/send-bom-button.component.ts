@@ -6,5 +6,8 @@ import { Component, Input } from "@angular/core";
     styleUrls: ['./send-bom-button.component.scss'],
   })
   export class SendBomButtonComponent  {
-    @Input() isDisabled: boolean;
+    @Input() isDisabled: boolean = false;
+    @Input() imagePath: string;
+    @Input() imageClass: string;
+    @Input() text: string;
   }

@@ -1,8 +1,9 @@
 <button id="sendBomButton" class="btn btn-secondary trimble-icon-anchor toolbar-icon toolbar-button" [disabled]="isDisabled">
-  <img
+  <i *ngIf="!imagePath" class="ticons ticons-autorenew"></i>
+  <img *ngIf="imagePath"
     id="sendBomButtonImage"
-    src="assets/images/send-procurement.svg"
+    [src]="imagePath"
     class="mep-toolbar-item__image"
   />
-  <span id="sendBomText">Send BOM</span>
+  <span id="sendBomText"> {{text}} </span>
 </button>

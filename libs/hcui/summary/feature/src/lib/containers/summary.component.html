@@ -7,13 +7,16 @@
   </mep-summary-grid>
 
   <mep-toolbar id="summaryToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
-  
-  <!-- <ng-template #updatePricesButton> TODO add updateprices here
-    <mep-send-bom-button [isDisabled]="!areSelectedRows"></mep-send-bom-button>
-  </ng-template> -->
-  
-  <ng-template #sendBomButton>
-    <mep-send-bom-button [isDisabled]="!areSelectedRows"></mep-send-bom-button>
+
+  <ng-template #updatePricesButton>
+    <mep-send-bom-button [imageClass]="'ticons ticons-autorenew'" [text]="updatePricesText"></mep-send-bom-button>
   </ng-template>
 
+  <ng-template #sendBomButton>
+    <mep-send-bom-button
+      [isDisabled]="!areSelectedRows"
+      [imagePath]="'assets/images/send-procurement.svg'"
+      [text]="sendBOMText"
+    ></mep-send-bom-button>
+  </ng-template>
 </div>
