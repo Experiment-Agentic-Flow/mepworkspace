@@ -655,21 +655,29 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           ? this.toolsProvider.lengthTakeoffAnnotation
           : this.toolsProvider.manualCountTakeoffAnnotation;
 
-      this.activeCanvasService.setNextTakeoff({
-        takeoffId: this.selectedLineItemId,
-        command: takeoffTool,
-        isLinkToEstimatingStep: true,
-        canDraw: false,
-      });
+      if (this.isCanvasVisible) {
+        this.activeCanvasService.setNextTakeoff({
+          takeoffId: this.selectedLineItemId,
+          command: takeoffTool,
+          isLinkToEstimatingStep: true,
+          canDraw: false,
+        });
 
-      const selectedAnnotationGroup = this.selectedAnnotationGroup;
+        const selectedAnnotationGroup = this.selectedAnnotationGroup;
 
-      if (
-        selectedAnnotationGroup != null &&
-        this.annotationObjectInfo.canGroupBeLinkedWithEstimating(selectedAnnotationGroup, lineItemType)
-      ) {
-        // Keep the annotation selected if is not linked and has the right type
-        this.canvasManager.selectObjectsByGroupId(selectedAnnotationGroup.id, false);
+        if (
+          selectedAnnotationGroup != null &&
+          this.annotationObjectInfo.canGroupBeLinkedWithEstimating(selectedAnnotationGroup, lineItemType)
+        ) {
+          // Keep the annotation selected if is not linked and has the right type
+          this.canvasManager.selectObjectsByGroupId(selectedAnnotationGroup.id, false);
+        }
+      } else if (this.isPrimaryDrawingDetachable) {
+        this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow(
+          this.selectedLineItemId,
+          this.itemDescription,
+          lineItemType
+        );
       }
     } else {
       this.activeCanvasService.clearNextTakeoff();
@@ -824,19 +832,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         const isTakeoffInProgress = Boolean(nextTakeoff);
         const isLinkingInProgress = Boolean(nextTakeoff?.isLinkToEstimatingStep);
 
-        if (this.isCanvasVisible) {
-          if (isTakeoffInProgress) {
-            this.closeAndDisableBottomPanel();
-          } else {
-            this.openAndEnableBottomPanel();
-          }
-          this.isCanvasToolbarDisabled = isTakeoffInProgress;
-          this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
-
-          this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
-        } else if (this.isPrimaryDrawingDetachable && isLinkingInProgress) {
-          this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow(this.selectedLineItemId, this.itemDescription);
+        if (isTakeoffInProgress) {
+          this.closeAndDisableBottomPanel();
+        } else {
+          this.openAndEnableBottomPanel();
         }
+        this.isCanvasToolbarDisabled = isTakeoffInProgress;
+        this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
+
+        this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
       });
   }
 

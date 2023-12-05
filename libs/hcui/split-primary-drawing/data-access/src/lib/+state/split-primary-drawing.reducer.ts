@@ -1,12 +1,13 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcasted.actions';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const SPLIT_PRIMARY_DRAWING_FEATURE_KEY = 'splitPrimaryDrawing';
 
 export interface PrimaryDrawingState {
   isPrimaryDrawingDetached: boolean;
-  selectedLineItemToBeLinked: { id: string; description: string };
+  selectedLineItemToBeLinked: { id: string; description: string, lineItemType: AnnotationGroupType };
 }
 
 export interface PrimaryDrawingPartialState {
@@ -41,6 +42,7 @@ const reducer = createReducer(
     selectedLineItemToBeLinked: {
       id: action.payload.selectedLineItemId,
       description: action.payload.itemDescription,
+      lineItemType: action.payload.lineItemType,
     },
   })),
   on(SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted, (state) => ({

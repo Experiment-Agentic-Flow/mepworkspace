@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import * as primaryDrawingActions from './split-primary-drawing.actions';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -25,8 +26,8 @@ export class SplitPrimaryDrawingFacade {
     this.store.dispatch(primaryDrawingActions.setIsPrimaryDrawingDetached());
   }
 
-  showSnackbarForLinkAnnotation(selectedLineItemId: string, itemDescription: string) {
-    this.store.dispatch(primaryDrawingActions.showSnackbarToLinkAnnotation({ selectedLineItemId, itemDescription }));
+  showSnackbarForLinkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
+    this.store.dispatch(primaryDrawingActions.showSnackbarToLinkAnnotation({ selectedLineItemId, itemDescription, lineItemType }));
   }
 
   linkLineItemAnnotation(linkItem: {

@@ -1,4 +1,5 @@
-import { Action, createAction } from '@ngrx/store';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { createAction } from '@ngrx/store';
 
 export const broadcastedCombinePrimaryDrawing = createAction(
   '[Broadcasted Split Primary Drawing] Combine Primary Drawing'
@@ -6,7 +7,7 @@ export const broadcastedCombinePrimaryDrawing = createAction(
 
 export const broadcastedShowSnackbarToLinkAnnotation = createAction(
   '[Broadcasted Split Primary Drawing] Show Snackbar To Link Annotation',
-  (payload: { selectedLineItemId: string; itemDescription: string }) => ({ payload })
+  (payload: { selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }) => ({ payload })
 );
 
 export const broadcastedLinkLineItemAnnotation = createAction(

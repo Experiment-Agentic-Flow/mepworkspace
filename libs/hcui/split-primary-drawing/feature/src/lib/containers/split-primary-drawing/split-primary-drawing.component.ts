@@ -2,10 +2,10 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { filter } from 'rxjs/operators';
+import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -22,7 +22,9 @@ export class SplitPrimaryDrawingComponent implements OnInit {
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
     private drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private stateService: PrimaryDrawingStateService
+    private stateService: PrimaryDrawingStateService,
+    private toolsProvider: ToolsProvider,
+    private activeCanvasService: ActiveCanvasService
   ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
@@ -35,17 +37,37 @@ export class SplitPrimaryDrawingComponent implements OnInit {
         }
       });
 
-    this.primaryDrawingFacade.getSelectedLineItemToBeLinked$
-      .pipe(takeUntilDestroyed())
-      .subscribe((selectedLineItemToBeLinked) => {
-        this.selectedLineItemId = selectedLineItemToBeLinked?.id;
-        this.selectedLineItemDescription = selectedLineItemToBeLinked?.description;
-        this.drawingSnackbarService.toggleAnnotationLink(!!selectedLineItemToBeLinked); 
-      });
+    this.onSelectLineItem();
 
     this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {
       this.selectedAnnotationGroup = selectedAnnotationGroup;
     });
+  }
+
+  private onSelectLineItem() {
+    this.primaryDrawingFacade.getSelectedLineItemToBeLinked$
+      .pipe(takeUntilDestroyed())
+      .subscribe((selectedLineItemToBeLinked) => {
+        if (selectedLineItemToBeLinked) {
+          this.selectedLineItemId = selectedLineItemToBeLinked.id;
+          this.selectedLineItemDescription = selectedLineItemToBeLinked.description;
+          const takeoffTool =
+            selectedLineItemToBeLinked.lineItemType === AnnotationGroupType.lengthTakeoff
+              ? this.toolsProvider.lengthTakeoffAnnotation
+              : this.toolsProvider.manualCountTakeoffAnnotation;
+
+          this.activeCanvasService.setNextTakeoff({
+            takeoffId: this.selectedLineItemId,
+            command: takeoffTool,
+            isLinkToEstimatingStep: true,
+            canDraw: false,
+          });
+        } else {
+          this.activeCanvasService.clearNextTakeoff();
+        }
+
+        this.drawingSnackbarService.toggleAnnotationLink(!!selectedLineItemToBeLinked);
+      });
   }
 
   ngOnInit() {}
