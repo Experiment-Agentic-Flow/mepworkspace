@@ -7,22 +7,30 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends StateService {
+  canSelectMultipleAnnotationGroups$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_MultipleSelectAnnotations)
+  );
   renderSettings$: Observable<CanvasRenderSettings>;
   canvasSettings$: Observable<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;
 
-  constructor(sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService, symbolPointsFacade: SymbolPointsFacade) {
+  constructor(
+    private licenseFacade: LicenseFacade,
+    sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
+    symbolPointsFacade: SymbolPointsFacade
+  ) {
     super();
     this.renderSettings$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((settings) => settings?.performanceSettings ?? defaultData.performanceSettings as CanvasRenderSettings)
+      map((settings) => settings?.performanceSettings ?? (defaultData.performanceSettings as CanvasRenderSettings))
     );
     this.canvasSettings$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((settings) => settings?.canvasSettings ?? defaultData.canvasSettings as CanvasSettings)
+      map((settings) => settings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
     );
     this.symbolPoints$ = symbolPointsFacade.allSymbolPoints$;
   }

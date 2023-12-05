@@ -6,7 +6,7 @@
   #estimateCLItem
   [ngClass]="{ highlight: isSelected }"
 >
-  <div *ngFor="let icon of iconNames" id="estimate-item-row-haticon" class="col-auto" style="height: 16px;">
+  <div *ngFor="let icon of iconNames" class="col-auto" style="height: 16px;">
     <div *ngIf="showCostTypeIcons">
       <div *ngIf="icon !== ''"><i class="ticons ticons-{{ icon }}" style="font-size: 16px; color:#363545;"></i></div> 
       <div *ngIf="icon === ''" class="pr-3">&nbsp;</div>

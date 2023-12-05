@@ -15,14 +15,17 @@ import {
   ApplyPanelDataKey,
   ApplyIdKey, 
   ApplyIdReducer,
-  ApplyIdEffects
+  ApplyIdEffects,
+  ImportScheduleKey, 
+  ImportScheduleReducer,
+  ImportScheduleEffects
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
 import {AuthGuard} from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 
 
 @NgModule({
@@ -43,11 +46,13 @@ import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchS
       StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
       StoreModule.forFeature(ApplyPanelDataKey, ApplyPanelDataReducer),
       StoreModule.forFeature(ApplyIdKey, ApplyIdReducer),
-      
+      StoreModule.forFeature(ImportScheduleKey, ImportScheduleReducer),
+
       EffectsModule.forFeature([
         ToolbeltEffects, 
         ApplyPanelDataEffects, 
-        ApplyIdEffects]),
+        ApplyIdEffects,
+        ImportScheduleEffects]),
       StoreDevtoolsModule.instrument({ maxAge: 25 }),
       ],
 
@@ -59,7 +64,8 @@ import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchS
     HttpClient,
     DotNetRequestMessageService,
     BuildingDataApiService,
-    CurateSearchService
+    CurateSearchService,
+    LocalStorageService
   ],
   bootstrap: [AppComponent],
 })

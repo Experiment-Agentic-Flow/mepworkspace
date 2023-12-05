@@ -16,7 +16,6 @@ export const ROUTE_PATHS = {
   LOGOUT: 'logout',
   EXTERNAL_REDIRECT: 'externalRedirect',
   INVALID_LICENSE: 'invalidLicense',
-  SET_PROJECT: 'set-project',
   ATTACHMENTS: 'attachments',
   MANAGE_PROJECT: 'manage-project',
   QUANTITY_TAKEOFF: 'quantity-takeoff',
