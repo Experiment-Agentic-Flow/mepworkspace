@@ -52,7 +52,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SummaryDescriptionCellTemplateComponent } from './components/summary-grid/templates/summary-description-template/summary-description-template.component';
 import { SharedUserInterfaceMepItemInfoModule } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { SendBomButtonComponent } from './components/send-bom-button/send-bom-button.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -150,7 +149,6 @@ export const summaryRoutes: Route[] = [
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
     SummaryDescriptionCellTemplateComponent,
-    SendBomButtonComponent,
   ],
   exports: [
     SummaryComponent,
@@ -160,7 +158,6 @@ export const summaryRoutes: Route[] = [
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
-    SendBomButtonComponent,
   ],
   providers: [
     NotificationService,
