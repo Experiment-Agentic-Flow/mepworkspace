@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const saveAnnotationsFailure = createAction(
   '[GraphicalTakeoff] Save Annotations Failure',
@@ -78,5 +78,5 @@ export const initializeStateForCreateLineItemsAnnotation = createAction(
 
 export const showDrawingSnackbarInSplitWindow = createAction(
   '[GraphicalTakeoff] Show Drawing Snackbar In Split Window',
-  props<{ selectedLineItemId: string; itemDescription: string }>()
+  props<{ selectedLineItemId: string; itemDescription: string, lineItemType: AnnotationGroupType }>()
 );

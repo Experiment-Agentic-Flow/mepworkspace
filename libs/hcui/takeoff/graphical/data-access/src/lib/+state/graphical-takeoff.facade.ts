@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffPartialState } from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -63,7 +63,13 @@ export class GraphicalTakeoffFacade {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  showDrawingSnackbarInSplitWindow(selectedLineItemId: string, itemDescription: string ) {
-    this.store.dispatch(GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({ selectedLineItemId, itemDescription }));
+  showDrawingSnackbarInSplitWindow(
+    selectedLineItemId: string,
+    itemDescription: string,
+    lineItemType: AnnotationGroupType
+  ) {
+    this.store.dispatch(
+      GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({ selectedLineItemId, itemDescription, lineItemType })
+    );
   }
 }

@@ -18,6 +18,7 @@ export class SplitPrimaryDrawingOrchestrationEffects {
         return SplitPrimaryDrawingActions.showSnackbarToLinkAnnotation({
           selectedLineItemId: action.selectedLineItemId,
           itemDescription: action.itemDescription,
+          lineItemType: action.lineItemType,
         });
       })
     )

@@ -1,3 +1,4 @@
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Action, createAction } from '@ngrx/store';
 
 export const splitPrimaryDrawing = createAction('[Split Primary Drawing] Split Primary Drawing');
@@ -8,7 +9,7 @@ export const setIsPrimaryDrawingDetached = createAction('[Split Primary Drawing]
 
 export const showSnackbarToLinkAnnotation = createAction(
   '[Split Primary Drawing] Show Snackbar To Link Annotation',
-  (payload: { selectedLineItemId: string; itemDescription: string }) => ({ payload })
+  (payload: { selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }) => ({ payload })
 );
 
 export const linkLineItemAnnotation = createAction(
