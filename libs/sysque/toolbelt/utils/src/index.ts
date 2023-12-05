@@ -6,3 +6,4 @@ export * from './lib/sysque-apis/sysque-token.service';
 export * from './lib/sysque-apis/building-data-api.service';
 export * from './lib/sysque-apis/base-api.service';
 export * from './lib/backend-calls/calls-backend-service';
+export * from './lib/local-storage/local-storage.service';

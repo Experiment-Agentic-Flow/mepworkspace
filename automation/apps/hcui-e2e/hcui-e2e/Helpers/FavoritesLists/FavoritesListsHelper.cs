@@ -14,7 +14,9 @@ namespace hcui_e2e.Helpers.FavoritesLists
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    public FavoritesListsHelper(AddItemsPage addItemsPage, FavoritesListsPage favoritesListsPage, Spinners spinner, WaitHelper waitHelper)
+    public FavoritesListsHelper(
+      AddItemsPage addItemsPage, FavoritesListsPage favoritesListsPage, Spinners spinner, WaitHelper waitHelper
+      )
     {
       _addItemsPage = addItemsPage;
       _favoritesListsPage = favoritesListsPage;
@@ -413,10 +415,17 @@ namespace hcui_e2e.Helpers.FavoritesLists
       {
         _favoritesListsPage.ClickMenuMyContent();
       }
-
-      _favoritesListsPage.WaitForFavoritesListsToBeDisplayed();
-      _favoritesListsPage.ClickFavoritesListsLink();
-      _favoritesListsPage.WaitForHeaderNameToBeVisible();
+      if (_favoritesListsPage.CheckForFavoritesLists())
+      {
+        _favoritesListsPage.WaitForFavoritesListsToBeDisplayed();
+        _favoritesListsPage.ClickFavoritesListsLink();
+        _favoritesListsPage.WaitForHeaderNameToBeVisible();
+      }
+      else
+      {
+        _favoritesListsPage.WaitForNewFavoritesMenuToBeDisplayed();
+        _favoritesListsPage.ClickNewFavoritesListsLink();
+      }
     }
   }
 }

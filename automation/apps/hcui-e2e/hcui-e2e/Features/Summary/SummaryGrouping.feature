@@ -129,7 +129,6 @@ Scenario: Clear the applied Group By WBS in a Graphical Estimate
 		| regionIndustry |
     | USElec         |
 
-
   Scenario: Clear the applied Group By Manufacturer in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates
@@ -139,3 +138,34 @@ Scenario: Clear the applied Group By WBS in a Graphical Estimate
 	Examples:
 		| regionIndustry |
     | USElec         |
+
+Scenario: Takeoff a count Assembly item and apply Group By Item Type in a Fullscreen Estimate
+Given the estimator for <regionIndustry> has logged in
+And the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff
+When  the estimator group by Item Type
+Then the summary grid grouping is displayed with Item Type 
+
+Examples:
+		| regionIndustry |
+    | USElec         |
+
+Scenario: Takeoff a count Assembly item and apply Group By Item Type in a Graphical Estimate
+Given the estimator for <regionIndustry> has logged in
+And the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates
+When the estimator group by Item Type
+Then the summary grid grouping is displayed with Item Type for Graphical
+
+Examples:
+		| regionIndustry |
+    | USElec         |
+
+Scenario: Clear the appiled Group By Item Type in a Graphical Estimate
+Given the estimator for <regionIndustry> has logged in
+And the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates
+When the estimator clear the appiled group by Item Type
+Then the summary grid is displayed with no Item Type grouping header
+
+Examples:
+		| regionIndustry |
+    | USElec         |
+

@@ -1,0 +1,18 @@
+@import 'trimbleThemes/core/colors.scss';
+
+#allEstimatesContainer {
+  height: 100%;
+  overflow: hidden;
+  background-color: $col_white;
+  padding: 16px 16px 0;
+
+  &.hasBreadcrumbs {
+    height: calc(100% - 35px);
+  }
+
+  .title {
+    font-size: 16px;
+    color: $col_gray_8;
+    margin: 4px 0 4px 0;
+  }
+}

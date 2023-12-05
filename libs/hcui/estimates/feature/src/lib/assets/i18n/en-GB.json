@@ -5,8 +5,6 @@
     "filterEstimates": "Filter estimates",
     "duplicate": "Duplicate",
     "duplicateEstimate": "Duplicate estimate",
-    "copyButtonTooltip": "Duplicate",
-    "disabledCopyButtonTooltip": "To duplicate an item, select a row first",
     "delete": "Delete",
     "edit": "Edit",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
@@ -76,7 +74,7 @@
     "estimateIdPlaceholder": "Enter estimate ID",
     "grid": {
       "noDataText": "There are no Estimates! Click \"Create Estimate\" to create an Estimate.",
-      "externalInvokeNoValidGuidMessage": "ProjectSight did not send all of the required data to Estimation MEP.  Please try again.",      
+      "externalInvokeNoValidGuidMessage": "ProjectSight did not send all of the required data to Estimation MEP.  Please try again.",
       "name": "Name",
       "estimateId": "Estimate ID",
       "status": "Status",
@@ -111,5 +109,6 @@
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",
-  "createNewProject": "Create New Project"
+  "createNewProject": "Create New Project",
+  "allEstimates": "All Estimates"
 }

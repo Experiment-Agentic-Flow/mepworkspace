@@ -442,52 +442,54 @@ describe('AssemblyItemsGridComponent', () => {
     ]);
   });
 
-  it('should disable editing for `base` column when annotation has been started', async () => {
-    const measureEditModeSubject = new BehaviorSubject(undefined);
-    const measureReadOnlySubject = new BehaviorSubject(undefined);
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.measureReadOnly$ = measureReadOnlySubject.asObservable();
-    coreTakeoffFacade.isInEditMode$ = measureEditModeSubject.asObservable();
+  [AssemblyType.Count, AssemblyType.LengthAndCount].forEach((assemblyType) => {
+    it('should disable editing for `base` column when annotation has been started', async () => {
+      const measureEditModeSubject = new BehaviorSubject(undefined);
+      const measureReadOnlySubject = new BehaviorSubject(undefined);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.measureReadOnly$ = measureReadOnlySubject.asObservable();
+      coreTakeoffFacade.isInEditMode$ = measureEditModeSubject.asObservable();
 
-    TestBed.inject(AssemblyItemsFacade);
-    TestBed.inject(AssemblyFacade);
-    TestBed.inject(LicenseFacade);
-    
-    assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);    
-    assemblyTypeSubject.next(AssemblyType.Count);
+      TestBed.inject(AssemblyItemsFacade);
+      TestBed.inject(AssemblyFacade);
+      TestBed.inject(LicenseFacade);
+      
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);    
+      assemblyTypeSubject.next(assemblyType);
 
-    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    const component = fixture.componentInstance;
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
 
-    fixture.detectChanges();
-    await fixture.whenRenderingDone();
+      fixture.detectChanges();
+      await fixture.whenRenderingDone();
 
-    const dxGridMock = {
-      instance: {
-        getVisibleColumns: () => {
-          return [{ name: 'measureType' }];
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: jasmine.createSpy('columnOption'),
         },
-        columnOption: jasmine.createSpy('columnOption'),
-      },
-    };
+      };
 
-    component.mepGrid.dxGrid = dxGridMock as any;
+      component.mepGrid.dxGrid = dxGridMock as any;
 
-    component.isTakeoffMeasureReadOnly = false;
-    measureReadOnlySubject.next(true);
-    measureEditModeSubject.next(true);
+      component.isTakeoffMeasureReadOnly = false;
+      measureReadOnlySubject.next(true);
+      measureEditModeSubject.next(true);
 
-    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-      'measureType',
-      'allowEditing',
-      false,
-    ]);
+      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+        'measureType',
+        'allowEditing',
+        false,
+      ]);
 
-    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)).toEqual([
-      'measureType',
-      'cssClass',
-      'read-only-cell',
-    ]);
+      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)).toEqual([
+        'measureType',
+        'cssClass',
+        'read-only-cell',
+      ]);
+    });
   });
 
   it('should not disable editing for `base` column without an annotation', async () => {

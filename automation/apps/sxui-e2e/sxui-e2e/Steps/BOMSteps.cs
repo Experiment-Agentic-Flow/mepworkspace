@@ -23,6 +23,7 @@ namespace sxui_e2e.Steps
     private BOMCreation _bOMFieldsAccubidClassic500;
     private BOMCreation _bOMFieldsAutobid;
     private BOMCreation _bOMFieldsContractMaster;
+    private BOMCreation _bOMFieldsExcelEstimateTemplate;
     private BOMCreation _bOMFieldsSysqueFabrication;
     private BOMHelper _bOMHelper;
     private static List<BOMResults> _bOMResults;
@@ -31,6 +32,7 @@ namespace sxui_e2e.Steps
     private BOMResults _bOMResultsAccubidAnywhere;
     private BOMResults _bOMResultsAutoBid;
     private BOMResults _bOMResultsContractMaster;
+    private BOMResults _bOMResultsExcelEstimateTemplate;
     private BOMResults _bOMResultsSysqueFabrication;
     private PricingHelper _pricingHelper;
     private ProjectFields _projectFields;
@@ -54,6 +56,7 @@ namespace sxui_e2e.Steps
       _bOMFieldsAccubidClassic500 = _bOMCreationDataAll[1];
       _bOMFieldsAutobid = _bOMCreationDataAll[2];
       _bOMFieldsContractMaster = _bOMCreationDataAll[4];
+      _bOMFieldsExcelEstimateTemplate = _bOMCreationDataAll[6];
       _bOMFieldsSysqueFabrication = _bOMCreationDataAll[5];
       _bOMDetailPage = bOmDetailPage;
       _bOMResults500Items = _bOMResults[1];
@@ -61,6 +64,7 @@ namespace sxui_e2e.Steps
       _bOMResultsAccubidAnywhere = _bOMResults[2];
       _bOMResultsAutoBid = _bOMResults[0];
       _bOMResultsContractMaster = _bOMResults[3];
+      _bOMResultsExcelEstimateTemplate = _bOMResults[4];
       _bOMResultsSysqueFabrication = _bOMResults[4];
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
@@ -89,6 +93,12 @@ namespace sxui_e2e.Steps
     public void ThenTheContractMasterBomIsCreated()
     {
       AssertBom(_bOMResultsContractMaster);
+    }
+
+    [Then(@"the Excel Estimate Template BOM is created")]
+    public void ThenTheExcelEstimateTemplateBomIsCreated()
+    {
+      AssertBom(_bOMResultsExcelEstimateTemplate);
     }
 
     [Then(@"the Five Hundred BOM is created")]
@@ -139,6 +149,12 @@ namespace sxui_e2e.Steps
     public void WhenTheUserCreatesAnContractMasterBom()
     {
       SetupBOM(_bOMFieldsContractMaster);
+    }
+
+    [When(@"the user creates an Excel Estimate Template BOM")]
+    public void WhenTheUserCreatesAnExcelEstimateTemplateBom()
+    {
+      SetupBOM(_bOMFieldsExcelEstimateTemplate);
     }
 
     [When(@"the user creates an Sysque/Fabrication BOM")]

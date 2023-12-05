@@ -1,0 +1,34 @@
+{
+  "name": "livecount-quantity-takeoff-ui",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/livecount/quantity-takeoff/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/livecount/quantity-takeoff/ui/**/*.ts",
+          "libs/livecount/quantity-takeoff/ui/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/livecount/quantity-takeoff/ui/src/test.ts",
+        "tsConfig": "libs/livecount/quantity-takeoff/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/livecount/quantity-takeoff/ui/karma.conf.js",
+        "styles": ["apps/viconext/src/styles.scss"]
+      },
+      "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-ui"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:viconext", "scope:livecount", "type:ui"]
+}
