@@ -113,7 +113,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     };
 
-    const assemblyTakeoffFacadeStub = {};
+    const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
 
     const toastServiceStub = MockService(ToastService);
 
@@ -635,27 +635,36 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should emit the selected rows when editButton is clicked', () => {   
-      // const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      // const component = fixture.componentInstance;
-      // const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
-      // component.dataSource = new DataSource({
-      //   store: {
-      //     type: 'array',
-      //     key: 'id',
-      //     data: mockData,
-      //   },
-      // });
-      // const stateService = TestBed.inject(StateService);
-      // component.isEditAssemblyAfterTOEnabled = true;
-      // fixture.detectChanges();
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;      
+      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      const stateService = TestBed.inject(StateService);
+      component.isEditAssemblyAfterTOEnabled = true;
+      
+      fixture.detectChanges();
 
-      // component.editSelectedRowClicked.emit = jasmine.createSpy('emit');
-      // component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
-      // const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
-      // item.itemClicked(undefined);
-      // fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          getSelectedRowsData() {
+            return <any>[{ id: '1', quantity: 10 }];
+          },
+        },
+      };
 
-      // expect(component.editSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
+      component.editSelectedRowClicked.emit = jasmine.createSpy('emit');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(component.editSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
     });
   });
 
