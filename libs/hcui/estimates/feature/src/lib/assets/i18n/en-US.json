@@ -111,5 +111,6 @@
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",
-  "createNewProject": "Create New Project"
+  "createNewProject": "Create New Project",
+  "allEstimates": "All Estimates"
 }
