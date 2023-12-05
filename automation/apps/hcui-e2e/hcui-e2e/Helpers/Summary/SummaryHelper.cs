@@ -62,7 +62,7 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
     }
 
-    public void ClearEmptyPriceOrLaborNotification()
+    public void ClearEmptyPriceOrLaborNotificationByClickingClear()
     {
       _summaryPage.ClickClearEmptyItemLink();
       _waitHelper.PowerNap("large");

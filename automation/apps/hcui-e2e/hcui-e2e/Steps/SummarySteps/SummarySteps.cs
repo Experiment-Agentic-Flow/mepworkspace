@@ -196,7 +196,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [When(@"the estimator clears out the applied filter by clicking Clear")]
     public void WhenTheEstimatorClearsOutTheAppliedFilterByClickingClear()
     {
-      _summaryHelper.ClearEmptyPriceOrLaborNotification();
+      _summaryHelper.ClearEmptyPriceOrLaborNotificationByClickingClear();
     }
 
     [When(@"the estimator clears out the applied filter for empty price by clicking Show All Rows")]
