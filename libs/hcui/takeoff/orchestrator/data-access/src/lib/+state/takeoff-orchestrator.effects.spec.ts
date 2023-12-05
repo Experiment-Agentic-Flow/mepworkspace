@@ -14,7 +14,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+
 import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 
 describe('TakeoffOrchestratorEffects', () => {
@@ -34,7 +34,7 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     const automaticFittingsFacadeStub = MockService(AutomaticFittingsFacade, {
-      clearSolutionsFromState() {}
+      clearSolutionsFromState() {},
     });
 
     const configStub = {};
@@ -50,7 +50,7 @@ describe('TakeoffOrchestratorEffects', () => {
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
-        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub }
+        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub },
       ],
     });
   });
@@ -362,7 +362,12 @@ describe('TakeoffOrchestratorEffects', () => {
         .withArgs('estimateTakeoffFeature.linkAnnotation.successLink')
         .and.returnValue(message);
 
-      const  linkResult = { success: true,  estimateLineItemId: 'lineItem_id1', annotationGroupId: 'annotationGroup_id1', itemDescription: 'itemDescription'};
+      const linkResult = {
+        success: true,
+        estimateLineItemId: 'lineItem_id1',
+        annotationGroupId: 'annotationGroup_id1',
+        itemDescription: 'itemDescription',
+      };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'LinkLineItemAnnotationCompleted') {
@@ -500,9 +505,9 @@ describe('TakeoffOrchestratorEffects', () => {
 
     const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
     takeoffOrchestratorConfig.takeoffSagaHubConfig = {
-      hubName:'TakeoffHub',
-      url: 'http://takeoffOrchestrator.service'
-    }
+      hubName: 'TakeoffHub',
+      url: 'http://takeoffOrchestrator.service',
+    };
 
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -755,35 +760,6 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
-  describe('deleteTakeoffFailed$', () => {
-    it('should show a failed toast message', () => {
-      const message = 'Failed to delete from Estimate';
-      const toastService = TestBed.inject(ToastService);
-      toastService.error = jasmine.createSpy('error');
-
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoffFeature.deleteItem.failureDelete')
-        .and.returnValue(message);
-
-      const annotationGroupId = 'groupId';
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: annotationGroupId },
-        }),
-      });
-
-      const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-      expect(effect.deleteTakeoffFailed$).toBeObservable(
-        hot('a', {
-          a: SharedGraphicalActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
-        })
-      );
-      expect(toastService.error).toHaveBeenCalledOnceWith(message);
-    });
-  });
-
   describe('linkLineItemAnnotation$', () => {
     it('should trigger the saga orchestration workflow by performing a request using linkLineItemAnnotation() method', () => {
       const item = {
@@ -792,7 +768,7 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
-        itemDescription: 'itemDescription'
+        itemDescription: 'itemDescription',
       };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item }),
@@ -814,7 +790,7 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
-        itemDescription: 'itemDescription'
+        itemDescription: 'itemDescription',
       };
 
       actions$ = hot('a', {

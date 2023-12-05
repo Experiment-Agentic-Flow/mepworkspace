@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { filter, tap, withLatestFrom } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { TranslocoService } from '@ngneat/transloco';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, tap, withLatestFrom } from 'rxjs/operators';
-import * as AnnotationBroadcastActions from "./annotations-broadcast.actions";
+import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
 import * as AnnotationActions from './annotations.actions';
 
 @Injectable()
@@ -15,7 +15,7 @@ export class AnnotationsBroadcastEffects {
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private broadcastService: BroadcastService,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {}
 
   deleteTakeoffSuccess$ = createEffect(
@@ -24,9 +24,10 @@ export class AnnotationsBroadcastEffects {
         ofType(AnnotationActions.deleteTakeoffSuccess),
         withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
-        tap(([action, _]) =>{
-
-          this.broadcastService.publish(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(action.deletedAnnotationGroupId));
+        tap(([action, _]) => {
+          this.broadcastService.publish(
+            AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(action.deletedAnnotationGroupId)
+          );
         })
       ),
     { dispatch: false }

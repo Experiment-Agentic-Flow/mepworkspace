@@ -4,10 +4,10 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as TakeoffOrchestratorBroadcastActions from './takeoff-orchestrator-broadcast.actions';
-import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as TakeoffOrchestratorBroadcastActions from './takeoff-orchestrator-broadcast.actions';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 @Injectable()
 export class TakeoffOrchestratorBroadcastEffects {
@@ -16,7 +16,7 @@ export class TakeoffOrchestratorBroadcastEffects {
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private broadcastService: BroadcastService,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {}
 
   deleteTakeoffFailed$ = createEffect(() =>

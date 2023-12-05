@@ -1,7 +1,8 @@
-import { Action } from '@ngrx/store';
-import { BroadcastService } from './broadcast.service';
+import { Action, Store } from '@ngrx/store';
 import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { BroadcastService } from './broadcast.service';
 
 describe('BroadcastService', () => {
   let broadcastService: BroadcastService;
@@ -13,7 +14,7 @@ describe('BroadcastService', () => {
     //global.BroadcastChannel is replaced with a function that returns mockBroadcastChannel
     (global as any).BroadcastChannel = jest.fn(() => mockBroadcastChannel);
 
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [provideMockStore({})] });
     ngZone = TestBed.inject(NgZone);
     broadcastService = TestBed.inject(BroadcastService);
   });
@@ -40,13 +41,13 @@ describe('BroadcastService', () => {
     expect(mockBroadcastChannel.close).toHaveBeenCalled();
   });
 
-  it('should emit value from onMessage$ when a message is received', (done) => {
+  it('should dispatch action from onMessage$ when a message with an action is received', () => {
     const testAction: Action = { type: 'TEST_ACTION' };
-    broadcastService.onMessage$.subscribe((action) => {
-      expect(action).toEqual(testAction);
-      done();
-    });
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
 
     ngZone.run(() => mockBroadcastChannel.onmessage({ data: testAction } as MessageEvent));
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(testAction);
   });
 });
