@@ -37,14 +37,13 @@ export class EstimateAssembliesDataSourceBuilderService {
       key: 'id',
       onBeforeSend: async (method: any, options: any) => {
         errorHandler = (error) => this.toastService.error(error.message);
-        const accessToken$ =this.stateService.accessToken$
-          .pipe(
-            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
-            take(1)
-          );
-        
-          //To promise has been deprecated in rxjs 7.0.0
-          return await lastValueFrom(accessToken$);
+        const accessToken$ = this.stateService.accessToken$.pipe(
+          tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
+          take(1)
+        );
+
+        //To promise has been deprecated in rxjs 7.0.0
+        return await lastValueFrom(accessToken$);
       },
       loadUrl: loadUrl,
       errorHandler: (error) => errorHandler(error),
@@ -73,5 +72,4 @@ export class EstimateAssembliesDataSourceBuilderService {
 
     return filter;
   }
-
 }
