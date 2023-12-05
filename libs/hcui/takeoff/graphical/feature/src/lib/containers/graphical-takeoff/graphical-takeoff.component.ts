@@ -337,7 +337,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
             featureDevAutomaticFittingsPreview,
             isFittingGenerationEnabled,
             shouldGenerateFittings
-          ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null && shouldGenerateFittings != null
+          ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
         map(
           ([
@@ -416,12 +416,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
 
       if (this.isAutomaticFittings) {
-        if(takeoff.measureType === ItemMeasureType.Length && !(takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary)) {
-           this.shouldGenerateFittings$.next(true);
-        }
-        else {
-          this.shouldGenerateFittings$.next(false);
-        }
+        const isAssemblyItemTakeoff = takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
+
+        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff);
       }
     });
   }
