@@ -3,8 +3,6 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
 import { AddFittingPopupComponent } from './add-fitting-popup.component';
 import { ToolBeltState, initialState } from '../../+state/tool-belt.reducer';
 import { Store } from '@ngrx/store';
