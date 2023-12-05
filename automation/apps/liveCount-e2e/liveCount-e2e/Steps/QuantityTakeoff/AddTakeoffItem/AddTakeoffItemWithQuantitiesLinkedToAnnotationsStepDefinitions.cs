@@ -114,6 +114,15 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
       _addTakeoffItemSidePanelHelper.ClickAddTakeoffButton();
     }
 
+    [Given(@"opened the Add Takeoff Item side panel, entered the Item Description, selected Window from the Item Type dropdown, and linked the Count quantity to an annotation")]
+    public void GivenOpenedTheAddTakeoffItemSidePanelEnteredTheItemDescriptionSelectedWindowFromTheItemTypeDropdownAndLinkedTheCountQuantityToAnAnnotation()
+    {
+      _takeoffManagerTablePage.ClickAddTakeoffButton();
+      _addTakeoffItemSidePanelPage.EnterTakeoffItemDescription(TakeoffItemDescription);
+      _addTakeoffItemSidePanelPage.SelectItemType(ItemType.Window);
+      LinkQuantityToAnnotationHelper(Quantity.count);
+    }
+
     [Then(@"the new Takeoff Item should be added to the Takeoff Manager Table")]
     public void ThenTheNewTakeoffItemShouldBeAddedToTheTakeoffManagerTable()
     {

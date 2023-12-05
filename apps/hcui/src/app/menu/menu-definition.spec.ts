@@ -322,6 +322,20 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuProjects');
   });
 
+  it(`should provide the all estimates menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.allEstimates();
+    expect(data.link).toEqual('/all-estimates');
+    expect(data.icon).toEqual('icon-all-estimates.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuAllEstimates');
+  });
+
   it(`should provide the menu separator`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {

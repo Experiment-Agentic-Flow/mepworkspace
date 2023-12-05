@@ -9,6 +9,7 @@ namespace MEP.automation.settings.Pages
   public class UserSettingsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+
     public UserSettingsPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
@@ -19,16 +20,19 @@ namespace MEP.automation.settings.Pages
     private By _byAddersRadioButton = By.CssSelector("[value='Adder']");
     private By _byElevationRadioButton = By.CssSelector("[value='Elevation']");
     private By _byPolarAngleRadioButton = By.CssSelector("[class=\"angle-interval ng-untouched ng-pristine ng-valid\"]");
+    private By _byPolarModeCountCheckbox = By.CssSelector("[formcontrolname=\"polarCountEnabled\"]");
     private By _byUserSettingsStyleTab = By.CssSelector("[class=\"navigation-link-selected\"]");
-    private By _byPolarModeCountCheckbox = By.CssSelector(".polar-count-enabled");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
     public void ClickAddersRadioButton() => ActionsHelper.Click(_byAddersRadioButton);
+
     public void ClickElevationRadioButton() => ActionsHelper.Click(_byElevationRadioButton);
+
     public void ClickPolarAngleRadioButtonByIndex(int index) => ActionsHelper.Click(_byPolarAngleRadioButton, index: index);
+
     public void ClickUserSettingsTab() => ActionsHelper.Click(_byUserSettingsStyleTab);
 
     public void SelectDeselectPolarModeCountCheckbox(string actionCheckbox)
@@ -49,18 +53,17 @@ namespace MEP.automation.settings.Pages
           {
             ActionsHelper.Click(_byPolarModeCountCheckbox);
           }
-
           else if (statusCheckbox == false)
           {
-            
           }
           break;
+
         default:
           Console.WriteLine("Checkbox status is invalid !!!" + actionCheckbox);
           break;
       }
     }
 
-    #endregion
+    #endregion Methods
   }
 }

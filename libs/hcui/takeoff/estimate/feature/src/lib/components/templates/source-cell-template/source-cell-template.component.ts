@@ -4,6 +4,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../../application-services/state.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { take } from 'rxjs';
 
 @Component({
   template: `
@@ -13,7 +14,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
       [attr.data-test-field]="cell.column.dataField"
     >
       <div *transloco="let t; read: 'source'">
-        {{ t(getCatalog(cell.data)) }}
+        {{ t(getSourceText(cell.data)) }}
       </div>
     </div>
   `,
@@ -22,15 +23,20 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
   private contentViewType: ContentViewType;
+  isEditAssemblyAfterTOEnabled: boolean = false;
 
   constructor(private stateService: StateService) {
     super();
     this.stateService.contentViewType$.subscribe((contentViewType) => (this.contentViewType = contentViewType));
-  }
 
-  getCatalog(lineItem: EstimateLineItem) {
+    this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+      this.isEditAssemblyAfterTOEnabled = enabled;
+    });
+    }
+
+  getSourceText(lineItem: EstimateLineItem) {
     if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
-      return Catalog.CustomAssembly;
+      return this.isEditAssemblyAfterTOEnabled ? "EstimateAssemblies" : Catalog.CustomAssembly;
     } else if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
       return Catalog.Luckins;
     } else {

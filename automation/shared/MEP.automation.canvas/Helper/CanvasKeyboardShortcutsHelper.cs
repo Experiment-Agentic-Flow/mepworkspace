@@ -48,7 +48,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void UndoDefaultKeyboardShortcut()
     {
       _actions.Reset();
-      _actions.SendKeys("z").KeyUp(Keys.LeftControl).Build().Perform();
+      _actions.KeyDown(Keys.Control).SendKeys("z").KeyUp(Keys.Control).Build().Perform();
     }
   }
 }

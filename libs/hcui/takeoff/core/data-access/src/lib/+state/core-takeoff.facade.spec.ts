@@ -296,4 +296,16 @@ describe('CoreTakeoffFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.manufacturerUpdated({ manufacturer }));
     });
   });
+
+  describe('generateNewItemId', () => {
+    it('should dispatch an action to generate a new item id', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      subject.generateNewItemId();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.generateNewItemId());
+    });
+  });
 });

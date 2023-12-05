@@ -1904,30 +1904,27 @@ describe('Annotations Reducer', () => {
   });
 
   describe('setSelectedAnnotation', () => {
-    it('should set selectedAnnotationGroupId', () => {
-      const action = annotationsActions.setSelectedAnnotations('test-groupId', ['test-annotationId']);
+    it('should set selectedAnnotationIds', () => {
+      const action = annotationsActions.setSelectedAnnotations(['test-annotationId']);
 
       const result = annotationsReducer(initialState, action);
 
-      expect(result.selectedAnnotationGroupId).toEqual('test-groupId');
       expect(result.selectedAnnotationIds).toEqual(['test-annotationId']);
     });
   });
 
   describe('clearSelectedAnnotations', () => {
-    it('should clear selectedAnnotationGroupId', () => {
+    it('should clear selectedAnnotationIds', () => {
       const action = annotationsActions.clearSelectedAnnotations();
 
       const result = annotationsReducer(
         {
           ...initialState,
-          selectedAnnotationGroupId: 'test-groupId',
           selectedAnnotationIds: ['test-annotationId'],
         },
         action
       );
 
-      expect(result.selectedAnnotationGroupId).toBeNull();
       expect(result.selectedAnnotationIds).toEqual([]);
     });
   });
@@ -2482,7 +2479,7 @@ describe('Annotations Reducer', () => {
   });
 
   describe('deleteTakeoffSuccess', () => {
-    it('should remove the deleted annotation group with the passed in id and set selectedAnnotationGroupId to null', () => {
+    it('should remove the deleted annotation group with the passed in id', () => {
       const deletedAnnotationGroupId = '156';
       const state = {
         ...initialState,
@@ -2502,7 +2499,6 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: '123456',
           },
         ],
-        selectedAnnotationGroupId: deletedAnnotationGroupId,
       } as AnnotationsState;
 
       const action = annotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId);
@@ -2517,7 +2513,6 @@ describe('Annotations Reducer', () => {
           estimateLineItemId: '999',
         },
       ]);
-      expect(result.selectedAnnotationGroupId).toEqual(null);
     });
   });
 

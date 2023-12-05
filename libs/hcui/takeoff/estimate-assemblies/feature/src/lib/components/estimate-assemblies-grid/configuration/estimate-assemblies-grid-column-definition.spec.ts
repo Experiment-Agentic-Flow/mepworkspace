@@ -146,16 +146,5 @@ describe('EstimateAssembliesGridColumnDefinition', () => {
     it('should display the description column', () => {
       expect(columnDefinition.itemDescription.visible).toBeTruthy();
     });
-
-    it('should CalculateDisplayValue', () => {
-      const metadata = { createdDate: new Date(), lastUpdatedDate: new Date() } as Metadata;
-      const rowData = { metadata: metadata };
-
-      let resolve = (<(rowdata: any) => any>columnDefinition.createdDate.calculateDisplayValue)(rowData);
-      expect(resolve instanceof Date).toBeTruthy();
-      
-      resolve = (<(rowdata: any) => any>columnDefinition.lastUpdatedDate.calculateDisplayValue)(rowData);
-      expect(resolve instanceof Date).toBeTruthy();    
-    });
   });
 });

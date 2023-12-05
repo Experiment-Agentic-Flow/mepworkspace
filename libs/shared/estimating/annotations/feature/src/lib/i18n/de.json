@@ -87,7 +87,8 @@
     "outline-label": "Umriss",
     "line-label": "Linie",
     "highlighter-label": "Textmarker",
-    "selectAnyAnnotation": "Wählen Sie eine beliebige Anmerkung in der Zeichnung aus, um deren Stil, Ebene und Eigenschaften anzuzeigen."
+    "selectAnyAnnotation": "Wählen Sie eine beliebige Anmerkung in der Zeichnung aus, um deren Stil, Ebene und Eigenschaften anzuzeigen.",
+    "selectSingleAnnotationGroup": "[Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.]"
   },
   "canvas": {
     "calibratedScaleName": "Kalibriert",
