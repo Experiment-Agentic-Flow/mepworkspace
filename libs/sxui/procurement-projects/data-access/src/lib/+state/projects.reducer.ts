@@ -100,9 +100,9 @@ const projectsReducer = createReducer(
     bomLines: action.bomLines,
   })),
   on(SxuiProjectsActions.loadBomLinesBatchSuccess, (state, action) => {
-    const updatedBomLines = action.batchResponse?.items || [];
+    const updatedBomLines = action.batchResponse?.items;
     const bomLines = state.bomLines?.items.map(existingBomLine =>
-      updatedBomLines.find(line => line.identifier === existingBomLine.id)?.item || existingBomLine
+      updatedBomLines?.find(line => line.identifier === existingBomLine.id)?.item || existingBomLine
     );
 
     return {
