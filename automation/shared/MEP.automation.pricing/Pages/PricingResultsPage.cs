@@ -12,6 +12,8 @@ namespace MEP.automation.pricing.Pages
 
     #region By Locators
 
+    public By _byAddItemsButton = By.Id("bomOpenSearchPage");
+
     private By _byAcceptedPrice = By.CssSelector("[data-test-field='acceptedPrice']");
     private By _byAcceptedPriceColumnHeader = By.CssSelector("[data-test-header='acceptedPrice']");
     private By _byApplySelectionsButton = By.Id("btnApplySelections");
