@@ -8,6 +8,7 @@
       placeholder="Category"
       displayExpr="tabName"
       valueExpr="tabName"
+      (onValueChanged)="onCategoryChanged($event)"
     >
       <div *dxTemplate="let data of 'dropDownButton'">
         <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
@@ -21,12 +22,13 @@
       >
         <div
           [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
-          *ngFor="let item of items"
+          *ngFor="let item of fittingsList$ | async"
         >
           <modus-button button-style="borderless">
-            <img src="assets/img/{{ item }}" class="img-borderless" alt="logo" />
+            <img [src]="'data:image/png;base64,' + item.image" class="img-borderless" alt="logo" />
           </modus-button>
-          <div class="image-label">Text</div>
+          <div class="image-label">{{item.description}}</div>
+   
         </div>
       </div>
     </div>

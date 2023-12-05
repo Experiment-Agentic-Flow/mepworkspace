@@ -306,7 +306,10 @@ getCalculatedCa$ = createEffect(() =>
         )
       }
     )
-  )
+  ), 
+  //referred to https://stackoverflow.com/questions/57247613/ngrx-effects-type-observableunknown-is-not-assignable-to-type-observable
+  //and since we dont have any effects listening to these actions we can, for now, use dispatch = false.
+  {dispatch : false}
 );
 
 }

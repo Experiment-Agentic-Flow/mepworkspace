@@ -56,7 +56,7 @@ export class NavigationStateService implements StateService {
       filter(([menuType, isLoaded]) => menuType && isLoaded),
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
-    this.headerText$ = of();
+    this.headerText$ = of('');
   }
 
   logout() {

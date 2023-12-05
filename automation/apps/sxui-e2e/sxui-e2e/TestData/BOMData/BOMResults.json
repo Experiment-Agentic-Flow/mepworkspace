@@ -2,7 +2,51 @@
   {
     "ItemExpectedNumberOfOrders": "1",
     "ItemLesserExpectedOutstandingQuantity": "600",
-    "ExpectedNumberOfItems": 9,
+    "ExpectedNumberOfItems": "9 items selected",
+    "ExpectedManufacturer": "Arlington",
+    "ExpectedCatalogNumber": "SG38",
+    "ExpectedDescription": "Flex / AC-90 / MC Connector Saddle Type",
+    "ExpectedRequiredQuantity": "678",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "678"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "500 items selected",
+    "ExpectedManufacturer": "Arlington",
+    "ExpectedCatalogNumber": "SG38",
+    "ExpectedDescription": "Flex / AC-90 / MC Connector Saddle Type",
+    "ExpectedRequiredQuantity": "678",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "678"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "9 items selected",
+    "ExpectedManufacturer": "Arlington",
+    "ExpectedCatalogNumber": "SG38",
+    "ExpectedDescription": "#10 Black Flex / AC-90 / MC Connector Saddle Type",
+    "ExpectedRequiredQuantity": "678",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "678"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "4 items selected",
+    "ExpectedManufacturer": "Cooper Bussmann",
+    "ExpectedCatalogNumber": "50GD33",
+    "ExpectedDescription": "Self-Tapping Screw Wafer Head Phillips up to 12 Gauge",
+    "ExpectedRequiredQuantity": "65",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "65"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "9 items selected",
     "ExpectedManufacturer": "Arlington",
     "ExpectedCatalogNumber": "SG38",
     "ExpectedDescription": "Flex / AC-90 / MC Connector Saddle Type",

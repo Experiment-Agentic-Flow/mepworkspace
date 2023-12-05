@@ -54,7 +54,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   // update this to include non-material materials as necessary
   materialsDataSource: Material[];
   dialogParameters = undefined;

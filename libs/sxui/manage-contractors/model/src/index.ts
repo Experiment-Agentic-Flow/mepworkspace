@@ -13,3 +13,5 @@ export * from './lib/models/distributor-response.model';
 export * from './lib/models/contractor-response.model';
 export * from './lib/models/contact-response.model';
 export * from './lib/models/batch-response.model';
+export * from './lib/models/update-relationship-details-request';
+export * from './lib/models/relationship-status.enum';

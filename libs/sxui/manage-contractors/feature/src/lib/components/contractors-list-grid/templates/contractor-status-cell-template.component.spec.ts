@@ -2,33 +2,32 @@ import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { ContractorStatusCellTemplateComponent } from './contractor-status-cell-template.component';
-import { MockRender, ngMocks } from 'ng-mocks';
-import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 
 @Component({
   template: `
-    <dx-data-grid id="gridContainer" [dataSource]="dataSource">
-      <dxi-column dataField="status" caption="status" cellTemplate="statusTemplate"></dxi-column>
+    <dx-data-grid id='gridContainer' [dataSource]='dataSource'>
+      <dxi-column dataField='status' caption='status' cellTemplate='statusTemplate'></dxi-column>
       <mep-contractor-status-cell-template></mep-contractor-status-cell-template>
     </dx-data-grid>
-  `,
+  `
 })
 class WrapperComponent {
-  statusList = ContractorStatusEnum;
+  statusList = RelationshipStatusEnum;
   dataSource = [
     {
-      status: 'Pending',
-    },
+      status: RelationshipStatusEnum.Pending
+    }
   ];
 }
 
 describe('ContractorStatusCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule,FormsModule, NgSelectModule],
-      declarations: [ContractorStatusCellTemplateComponent, WrapperComponent],
+      imports: [DxDataGridModule, DxTemplateModule, FormsModule, NgSelectModule],
+      declarations: [ContractorStatusCellTemplateComponent, WrapperComponent]
     }).compileComponents();
   }));
 

@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { throwError, merge, of } from 'rxjs';
+import { throwError, merge } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { filter, switchMapTo, switchMap, take } from 'rxjs/operators';
+import { filter, switchMap, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { TermsOfServiceFacade, loadTermsSuccess, termsError } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
@@ -23,13 +23,13 @@ export class TermsOfServiceResolverService  {
 
     const success$ = this.actions$.pipe(
       ofType(loadTermsSuccess),
-      switchMapTo(this.termsOfServiceFacade.isTermsLoaded$),
+      switchMap(() => this.termsOfServiceFacade.isTermsLoaded$),
       filter(loaded => loaded === true)
     );
 
     const error$ = this.actions$.pipe(
       ofType(termsError),
-      switchMap(error => throwError(error))
+      switchMap(error => throwError(() => error))
     );
 
     return merge(success$, error$).pipe(take(1));

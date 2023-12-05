@@ -1,4 +1,4 @@
-import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpEventType, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ProfilesService, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -10,7 +10,6 @@ import { DistributorIntegrationService } from '../services/distributor-integrati
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsEffects } from './projects.effects';
 import { SxuiProjectsFacade } from './projects.facade';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   AddNewBomModel,
   BomLineInterface,
@@ -26,13 +25,16 @@ import {
   Supplier,
   UpdateBomLineRequest,
   UploadBomFileResponse,
-  WorkBreakDown
+  WorkBreakDown,
+  Paginated,
+  BatchResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
+import { ProcurementProjectsService } from "@hcworkspace/sxui/procurement-projects/data-access";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -49,6 +51,14 @@ describe('ProjectsEffects', () => {
     contentType:''
   } as BomMetaData;
 
+  const mockUploadResponse =
+  {
+    metadata: mockMetaDataResonse,
+    fileUrn: '',
+    sharedUploadUrl: '',
+    metadataHeaderKey: ''
+  } as UploadBomFileResponse;
+
   const hubConnectionBuilderStub = <HubConnectionBuilder>{
     build: () => <HubConnection>{},
     withUrl: (url: string) => <HubConnectionBuilder>{},
@@ -59,6 +69,7 @@ describe('ProjectsEffects', () => {
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
   let mockBomLines: Paginated<BomLineResponse>;
   let mockBoms: Paginated<BomModel>;
+  let mockBomLinesBatch: BatchResponse<BomLineResponse>;
 
   beforeEach(() => {
     mockBom1 = {
@@ -137,6 +148,18 @@ describe('ProjectsEffects', () => {
       totalPages: 1
     } as Paginated<BomLineResponse>;
 
+    mockBomLinesBatch = {
+      requestCount: 1,
+      missingCount: 0,
+      itemCount: 1,
+      items: [
+        {
+          identifier: mockBomLine.id,
+          item: mockBomLine
+        }
+      ]
+    } as BatchResponse<BomLineResponse>;
+
     mockBoms = {
       itemCount: 2,
       items: [
@@ -187,6 +210,7 @@ describe('ProjectsEffects', () => {
       providers: [
         SxuiProjectsEffects,
         { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
+        { provide: ProcurementProjectsService, useFactory: () => MockService(ProcurementProjectsService) },
         { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: BomService, useFactory: () => MockService(BomService) },
         { provide: BomConfig, useValue: {} },
@@ -359,18 +383,13 @@ describe('ProjectsEffects', () => {
     it('should set cost code in metadata when present in request', () => {
       const bomService = TestBed.inject(BomService);
       const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
-      const mockUploadResponse =
-        {
-          metadata: mockMetaDataResonse,
-          fileUrn: '',
-          sharedUploadUrl: '',
-          metadataHeaderKey: ''
-        } as UploadBomFileResponse;
+      mockMetaDataResonse.costCode = 'Cost Code';
 
       bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(of(mockUploadResponse));
       signalRService.createBomRequest = new BehaviorSubject<string>('');
       signalRService.createBomRequest.next = jasmine.createSpy('next');
-      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
+      signalRService.signalRConnected$ = of(true);
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of('bc6cb418-236c-44b8-aef1-4da4826e42d3'));
       bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
 
       let result;
@@ -397,18 +416,12 @@ describe('ProjectsEffects', () => {
     it('should GET the file upload url, POST the bom definition, and PATCH the file upload', () => {
       const bomService = TestBed.inject(BomService);
       const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
-      const mockUploadResponse =
-        {
-          metadata: mockMetaDataResonse,
-          fileUrn: '',
-          sharedUploadUrl: '',
-          metadataHeaderKey: ''
-        } as UploadBomFileResponse;
 
       bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(of(mockUploadResponse));
       signalRService.createBomRequest = new BehaviorSubject<string>('');
       signalRService.createBomRequest.next = jasmine.createSpy('next');
-      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
+      signalRService.signalRConnected$ = of(true);
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of('bc6cb418-236c-44b8-aef1-4da4826e42d3'));
       bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
 
       let result;
@@ -433,14 +446,60 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
     });
 
+    it('should fail on the uploadBomFile operation', () => {
+      const bomService = TestBed.inject(BomService);
+      const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
+
+      const httpErrorResponse = new HttpErrorResponse({
+        error: 'Simulated error',
+        status: 500,
+        statusText: 'Internal Server Error'
+      });
+
+      bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(of(mockUploadResponse));
+      signalRService.createBomRequest = new BehaviorSubject<string>('');
+      signalRService.createBomRequest.next = jasmine.createSpy('next');
+      signalRService.signalRConnected$ = of(true);
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of('bc6cb418-236c-44b8-aef1-4da4826e42d3'));
+      bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(throwError(httpErrorResponse));
+
+      let result;
+      effects.createBomDefinition$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.createBomDefinition(
+        {
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
+          name: '',
+          costCode: ''
+        },
+        new File([], ''),
+        JobContentsSource.Estimation));
+
+      expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
+      expect(bomService.createBomDefinition).toHaveBeenCalledTimes(1);
+      expect(bomService.uploadBomFile).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: 'Internal Server Error' }));
+    });
+
     it('should GET the file upload url, then fail', () => {
       const bomService = TestBed.inject(BomService);
       const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
 
-      bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(throwError({ message: 'error' }));
+      const httpErrorResponse = new HttpErrorResponse({
+        error: 'Simulated error',
+        status: 500,
+        statusText: 'Internal Server Error'
+      });
+
+      bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(throwError(httpErrorResponse));
       signalRService.createBomRequest = new BehaviorSubject<string>('');
       signalRService.createBomRequest.next = jasmine.createSpy('next');
-      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
+      signalRService.signalRConnected$ = of(true);
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition');
       bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
 
       let result;
@@ -462,7 +521,7 @@ describe('ProjectsEffects', () => {
       expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
       expect(bomService.createBomDefinition).toHaveBeenCalledTimes(0);
       expect(bomService.uploadBomFile).toHaveBeenCalledTimes(0);
-      expect(result).toEqual(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: 'error' }));
+      expect(result).toEqual(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: 'Internal Server Error' }));
     });
 
     describe('loadBomLines', () => {
@@ -491,6 +550,49 @@ describe('ProjectsEffects', () => {
 
         expect(service.getBomLinesByBomId).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.loadBomLinesFailure({ errorMessage: 'error' }));
+      });
+    });
+
+    describe('loadBomLinesBatch', () => {
+      it('should fetch all bomLines and dispatch loadBonLinesBatchSuccess', () => {
+        const service = TestBed.inject(BomService);
+
+        const expectedResult = mockBomLinesBatch;
+        service.getBomLinesByBomLineIds = jasmine.createSpy('getBomLinesByBomLineIds').and.returnValue(of(mockBomLinesBatch));
+        let result;
+        effects.loadBomLinesBatch$.subscribe((action) => (result = action));
+
+        actions$.next(SxuiProjectsActions.loadBomLinesBatch({ request: { bomLineIds: ['id-1'] } }));
+
+        expect(service.getBomLinesByBomLineIds).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.loadBomLinesBatchSuccess({ batchResponse: expectedResult }));
+      });
+
+      it('should dispatch loadBomLinesBatchFailure action when error is thrown from getBomLinesByBomLineIds() on the service', () => {
+        const service = TestBed.inject(BomService);
+        service.getBomLinesByBomLineIds = jasmine.createSpy('getBomLinesByBomLineIds').and.returnValue(throwError('error'));
+        spyOn<any>(console, 'error');
+        let result;
+        effects.loadBomLinesBatch$.subscribe((action) => (result = action));
+
+        actions$.next(SxuiProjectsActions.loadBomLinesBatch({ request: { bomLineIds: ['id-1'] } }));
+
+        expect(service.getBomLinesByBomLineIds).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.loadBomLinesBatchFailure({ errorMessage: 'error' }));
+      });
+
+      it('should dispatch loadBomLinesBatchFailure action when missingCount is not 0', () => {
+        const service = TestBed.inject(BomService);
+        mockBomLinesBatch.missingCount = 2;
+        service.getBomLinesByBomLineIds = jasmine.createSpy('getBomLinesByBomLineIds').and.returnValue(of(mockBomLinesBatch));
+
+        let result;
+        effects.loadBomLinesBatch$.subscribe((action) => (result = action));
+
+        actions$.next(SxuiProjectsActions.loadBomLinesBatch({ request: { bomLineIds: ['id-1'] } }));
+
+        expect(service.getBomLinesByBomLineIds).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.loadBomLinesBatchFailure({ errorMessage: 'Were missed 2 items in the GET operation.' }));
       });
     });
 
@@ -785,4 +887,32 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(SxuiProjectsActions.deleteBomFailure({ errorMessage: 'error' }));
     });
   })
+
+  describe('assignProject$', () => {
+    it('should get the project and dispatch a assignProjectSuccess action', () => {
+      effects = TestBed.inject(SxuiProjectsEffects);
+      const service = TestBed.inject(ProcurementProjectsService);
+      service.assignProject = jasmine.createSpy('assignProject').and.returnValue(of(true));
+
+      let result;
+      effects.assignProject$.subscribe((action) => (result = action));
+      actions$.next(SxuiProjectsActions.assignProject('bomId', 'projectId'));
+
+      expect(service.assignProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.assignProjectSuccess());
+    });
+
+    it('should dispatch loadProjectsError action when error is thrown', () => {
+      effects = TestBed.inject(SxuiProjectsEffects);
+      const service = TestBed.inject(ProcurementProjectsService);
+      service.assignProject = jasmine.createSpy('assignProject').and.returnValue(throwError('error'));
+
+      let result;
+      effects.assignProject$.subscribe((action) => (result = action));
+      actions$.next(SxuiProjectsActions.assignProject('bomId', 'projectId'));
+
+      expect(service.assignProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.assignProjectFailure({ errorMessage: 'error' }));
+    });
+  });
 });

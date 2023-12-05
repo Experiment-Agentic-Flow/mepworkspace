@@ -4,7 +4,7 @@ namespace MEP.automation.pricing.TestData
   {
     public string PricingResultsAcceptedPrice { get; set; }
     public string PricingResultsAcceptedPriceColumnHeader { get; set; }
-    public string PricingResultsAcceptedPriceWithDollarSign { get; set; }
+    public string PricingResultsAcceptedPriceWithoutDollarSign { get; set; }
     public string PricingResultsBudgetColumnHeader { get; set; }
     public string PricingResultsDescriptionColumnHeader { get; set; }
     public string PricingResultsDistributorPrice { get; set; }
