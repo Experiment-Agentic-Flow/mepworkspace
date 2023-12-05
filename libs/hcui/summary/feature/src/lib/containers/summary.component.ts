@@ -24,9 +24,6 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   cannotDeactivate = false;
   toolbarItems = [];
 
-  updatePricesText = "";
-  sendBOMText = "";
-
   constructor(
     private summaryFacade: SummaryFacade,
     private dialogService: MepDialogService,
@@ -100,9 +97,6 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
         this.sendBomHidden$.next(false);
       }
     });
-
-    this.sendBOMText = this.translocoService.translate('summaryFeature.sendBomText');
-    this.updatePricesText = this.translocoService.translate('summaryFeature.updatePricesText');
 
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
