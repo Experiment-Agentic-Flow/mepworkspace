@@ -230,7 +230,7 @@
     "Quantity": "10.00",
     "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalLabor": "115.390",
     "TotalPrice": "5,243.50",
     "WorkBreakdown": "WBS"
@@ -279,7 +279,7 @@
     "Quantity": "10.00",
     "SearchString": "Steel Strut 4 x Beam Clamp Bolt Washer",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalLabor": "36.100",
     "TotalPrice": "872.77",
     "WorkBreakdown": "WBS"
@@ -302,7 +302,7 @@
     "Quantity": "10.00",
     "TotalLabor": "23.340",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalPrice": "1,399.18",
     "WorkBreakdown": "WBS"
   },
@@ -348,7 +348,7 @@
     "Quantity": "10.00",
     "TotalLabor": "100.830",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalPrice": "1,343.68",
     "WorkBreakdown": "WBS"
   },
@@ -394,7 +394,7 @@
     "Count": "10.00",
     "TotalLabor": "104.537",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalPrice": "251.19",
     "WorkBreakdown": "WBS"
   },
@@ -418,17 +418,17 @@
     "Count": "10.00",
     "TotalLabor": "27.047",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalPrice": "306.69",
     "WorkBreakdown": "WBS"
   },
   //NA Electrical Count based trade service item - Sample Data2
   {
-    "SearchString": "262 Deep Square Box FKO",
+    "SearchString": "262 Deep Square Box FKO_FB",
     "CatalogNumber": "262",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
-    "ItemDescription": "262 Deep Square Box FKO",
+    "ItemDescription": "262 Deep Square Box FKO_FB",
     "Labor": "8.000",
     "MeasureType": "",
     "NetPrice": "9,102.16",
