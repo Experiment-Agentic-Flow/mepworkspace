@@ -19,14 +19,14 @@ describe('SourceCellTemplateComponent', () => {
     }).compileComponents();
   }));
 
-  describe('getCatalog', () => {
+  describe('getSourceText', () => {
     it("should return catalog as custom assembly if line item's catalog is custom and line item is assembly", () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
       stateService.featureDevEditAssemblyAfterTO$ = of(false);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
+      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         isAssembly: true,
         catalog: Catalog.Custom,
       });
@@ -40,7 +40,7 @@ describe('SourceCellTemplateComponent', () => {
       stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
+      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         isAssembly: false,
         catalog: Catalog.Topaz,
       });
@@ -54,7 +54,7 @@ describe('SourceCellTemplateComponent', () => {
       stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
+      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         isAssembly: true,
         catalog: Catalog.Assemblies,
       });
@@ -68,7 +68,7 @@ describe('SourceCellTemplateComponent', () => {
       stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
+      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         catalog: Catalog.TopazComponent,
       });
 
@@ -81,7 +81,7 @@ describe('SourceCellTemplateComponent', () => {
       stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
+      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         catalog: Catalog.Assemblies,
       });
 
@@ -94,7 +94,7 @@ describe('SourceCellTemplateComponent', () => {
       stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getCatalog(<EstimateLineItem>{
+      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         catalog: Catalog.TopazComponent,
       });
 
