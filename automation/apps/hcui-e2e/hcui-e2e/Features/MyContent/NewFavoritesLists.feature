@@ -95,3 +95,12 @@ Scenario: Graphical TakeOff a Length based Item Library item
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario: Move a List
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator choose to move the favorite lists
+  Then the favorite list is moved
+
+Examples:
+  | regionIndustry |
+  | USElec         |
