@@ -1,9 +1,8 @@
-using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.drawingUpload.Pages;
-using Xunit.Sdk;
 using MEP.automation.core.Pages;
+using MEP.automation.drawingUpload.Pages;
+using MEP.automation.graphicalTakeoff.Pages;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {

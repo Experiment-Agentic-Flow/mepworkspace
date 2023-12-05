@@ -5,14 +5,15 @@ namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class GraphicalTakeoffIsometricHelper
   {
-    private WebDriverManager _webDriverManager;
     private GraphicalTakeoffIsometricPage _graphicalTakeoffIsometricPage;
+    private WebDriverManager _webDriverManager;
 
     public GraphicalTakeoffIsometricHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _graphicalTakeoffIsometricPage = new GraphicalTakeoffIsometricPage(_webDriverManager);
     }
+
     public void SetIsometricLengthAnnotationQuantity(string isometricLength)
     {
       _graphicalTakeoffIsometricPage.WaitForVilibilityOfIsometricLengthInputDialog();

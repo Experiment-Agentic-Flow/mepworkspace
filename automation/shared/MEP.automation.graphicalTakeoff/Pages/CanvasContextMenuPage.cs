@@ -1,12 +1,12 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
 
-
 namespace MEP.automation.graphicalTakeoff.Pages
 {
   public class CanvasContextMenuPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+
     public CanvasContextMenuPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
@@ -28,25 +28,38 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _bySplitContextMenu = By.Id("splitMenuItem");
     private By _byUndoContextMenu = By.Id("undoInRunMenuItem");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
     public void ClickAddersContextMenu() => ActionsHelper.Click(_byAddersContextMenu);
+
     public void ClickAddPointContextMenu() => ActionsHelper.Click(_byAddPointContextMenu);
+
     public void ClickAddToRunContextMenu() => ActionsHelper.Click(_byAddToRunContextMenu);
+
     public void ClickCancelRunContextMenu() => ActionsHelper.Click(_byCancelRunContextMenu);
+
     public void ClickCopyContextMenu() => ActionsHelper.Click(_byCopyContextMenu);
+
     public void ClickDeleteContextMenu() => ActionsHelper.Click(_byDeleteContextMenu);
+
     public void ClickElevationContextMenu() => ActionsHelper.Click(_byElevationContextMenu);
+
     public void ClickMergeContextMenu() => ActionsHelper.Click(_byMergeContextMenu);
+
     public void ClickMultiPageContextMenu() => ActionsHelper.Click(_byMultiPageContextMenu);
+
     public void ClickPasteContextMenu() => ActionsHelper.Click(_byPasteContextMenu);
+
     public void ClickSplitContextMenu() => ActionsHelper.Click(_bySplitContextMenu);
+
     public void ClickUndoContextMenu() => ActionsHelper.Click(_byUndoContextMenu);
+
     public bool IsContextMenuVisible() => ActionsHelper.IsElementVisible(_byCanvasContextMenu);
+
     public void WaitForVisibilityOfCanvasContextMenu() => WaitHelper.WaitUntilElementIsVisible(_byCanvasContextMenu);
 
-    #endregion
+    #endregion Methods
   }
 }
