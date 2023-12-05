@@ -1,9 +1,8 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -11,12 +10,15 @@ import {
   AssemblyFolder,
   AssemblyItem,
   AssemblyItemView,
+  CalculationBaseType,
+  MeasureType,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -54,8 +56,7 @@ describe('AssemblyDetailsGridComponent', () => {
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [AssemblyDetailsGridComponent, MockComponent(MEPGridComponent)],
+      imports: [TranslocoTestingModule, AssemblyDetailsGridComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
@@ -65,6 +66,12 @@ describe('AssemblyDetailsGridComponent', () => {
         { provide: AssemblyItemsUpdateMonitor, useValue: assemblyItemsUpdateMonitor },
       ],
     }).compileComponents();
+    TestBed.overrideComponent(AssemblyDetailsGridComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   beforeEach(() => {});
@@ -83,43 +90,44 @@ describe('AssemblyDetailsGridComponent', () => {
   describe('ngOnInit', () => {
     describe('Grid Configuration', () => {
       it('should set the editing mode to cell', () => {
-        initComponent();
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-
-        expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
+        expect(component.gridOptions.editing.mode).toEqual('cell');
       });
 
       it('should set wordWrapEnabled on true', () => {
-        initComponent();
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-
-        expect(mepGrid.gridOptions.wordWrapEnabled).toEqual(true);
+        expect(component.gridOptions.wordWrapEnabled).toEqual(true);
       });
 
       it('should set scrolling options', () => {
-        initComponent();
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-
-        expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-        expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+        expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+        expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
       });
 
       it('should show row selector to select the row', () => {
-        initComponent();
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-
-        expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+        expect(component.gridOptions.selection.showRowSelector).toEqual(true);
       });
 
       it('should validate the row', () => {
-        initComponent();
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-        expect(mepGrid.gridOptions.onRowValidating).toBeDefined();
+        expect(component.gridOptions.onRowValidating).toBeDefined();
       });
     });
 
@@ -143,9 +151,7 @@ describe('AssemblyDetailsGridComponent', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
         fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+        fixture.componentInstance.gridOptions.onContentReady(contentReadyEventArgs);
 
         tick(100);
 
@@ -163,9 +169,7 @@ describe('AssemblyDetailsGridComponent', () => {
         const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
         fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+        fixture.componentInstance.gridOptions.onContentReady(contentReadyEventArgs);
 
         expect(grid.innerHTML).toEqual('');
       });
@@ -177,18 +181,18 @@ describe('AssemblyDetailsGridComponent', () => {
         {
           id: '1',
           topazId: '12345677',
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: { value: 1, oldValue: 1 },
           itemDescription: 'desc',
           labor: 1,
           price: 3,
           size: '1/2',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         },
       ] as AssemblyItemView[];
       assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = of([
         {
@@ -197,7 +201,7 @@ describe('AssemblyDetailsGridComponent', () => {
           size: '1/2',
           labor: 1,
           price: 3,
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
         } as TopazItem,
       ]);
@@ -216,7 +220,7 @@ describe('AssemblyDetailsGridComponent', () => {
     it('should NOT set dataSource without topazItems$', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
       assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = of([]);
 
@@ -231,16 +235,20 @@ describe('AssemblyDetailsGridComponent', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
 
       assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = topazItems;
 
       initComponent();
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          selectRows: (param1: any[], param2: any) => Promise.resolve([]),
-        },
-      };
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: <any>{
+            selectRows: (param1: any[], param2: any) => Promise.resolve([]),
+          }
+        }
+      } as any;
+
       spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
       component.onSelectionChanged({ selectedRowsData: expectedSelection });
 
@@ -254,12 +262,15 @@ describe('AssemblyDetailsGridComponent', () => {
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
         initComponent();
 
-        component.mepGrid.dxGrid = <any>{
-          instance: <any>{
-            saveEditData: () => {},
-            hasEditData: () => false,
-          },
-        };
+        component.mepGrid = {
+          dxGrid: {
+            instance: <any>{
+              saveEditData: () => {},
+              hasEditData: () => false,
+            }
+          }
+        } as any;
+
         component.ngOnInit();
 
         expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledOnceWith(false);
@@ -273,11 +284,13 @@ describe('AssemblyDetailsGridComponent', () => {
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
         assembliesFacade.isEditingAssemblyItem$ = of(true);
 
-        component.mepGrid.dxGrid = <any>{
-          instance: <any>{
-            saveEditData: () => Promise.resolve({}),
-            hasEditData: () => {},
-          },
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: <any>{
+              saveEditData: () => Promise.resolve({}),
+              hasEditData: () => {},
+            },
+          }
         };
 
         const hasEditDataSpy = spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').and.returnValue(true);
@@ -297,12 +310,14 @@ describe('AssemblyDetailsGridComponent', () => {
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
         assembliesFacade.isEditingAssemblyItem$ = of(true);
 
-        component.mepGrid.dxGrid = <any>{
-          instance: <any>{
-            saveEditData: () => Promise.resolve({}),
-            hasEditData: () => {},
-          },
-        };
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: <any>{
+              saveEditData: () => Promise.resolve({}),
+              hasEditData: () => {},
+            }
+          }
+        } as any;
 
         const hasEditDataSpy = spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').and.returnValues(true, false);
 
@@ -329,13 +344,17 @@ describe('AssemblyDetailsGridComponent', () => {
         noDataSpan.className = 'dx-datagrid-nodata';
         grid.append(noDataSpan);
 
-        initComponent();
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-        component.mepGrid.dxGrid = {
-          instance: {
-            element: () => grid,
-          },
-        } as any;
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: <any>{
+              element: () => grid,
+            }
+          }
+        };
 
         window.dispatchEvent(new Event('resize'));
         tick(100);
@@ -444,7 +463,7 @@ describe('AssemblyDetailsGridComponent', () => {
         isValid: true,
         data: {
           id: '1',
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           quantity: {
             oldValue: 10,
             value: 11,
@@ -453,7 +472,7 @@ describe('AssemblyDetailsGridComponent', () => {
       };
 
       component.onRowUpdated(event);
-      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', 'Count', 11);
+      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', MeasureType.Count, 11);
     });
 
     it('should update quantity.oldValue with quantity.value on row updated event', () => {

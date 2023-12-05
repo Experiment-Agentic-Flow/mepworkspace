@@ -4,6 +4,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
+import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -124,7 +125,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       const eventArg = {
         value: 9,
         data: {
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
           quantity: { oldValue: 1, value: 1 },
         },
@@ -146,7 +147,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       const eventArg = {
         value: 8,
         data: {
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: true,
           quantity: { oldValue: 10, value: 10 },
         },
@@ -167,7 +168,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       const eventArg = {
         value: 9,
         data: {
-          measureType: 'Length',
+          measureType: MeasureType.Length,
           hasMateria3DImage: true,
           quantity: { oldValue: 1, value: 1 },
         },
@@ -186,7 +187,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       const eventArg = {
         value: 9,
         data: {
-          measureType: 'Count',
+          measureType: MeasureType.Count,
           hasMateria3DImage: false,
           quantity: { oldValue: 1, value: 1 },
         },
@@ -198,9 +199,9 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     [
-      {expected: false, value: 10.23, measureType: 'Count'},
-      {expected: true, value: 10, measureType: 'Count'},
-      {expected: true, value: 10.23, measureType: 'Length'},
+      {expected: false, value: 10.23, measureType: MeasureType.Count},
+      {expected: true, value: 10, measureType: MeasureType.Count},
+      {expected: true, value: 10.23, measureType: MeasureType.Length},
     ].forEach((testCase) =>
       it("should validate quantity for count items", () => {
         const transloco = TestBed.inject(TranslocoService);

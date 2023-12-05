@@ -28,11 +28,12 @@ export class DataEntryLogic {
     checkBoxComboBoxHasOkCancel = false;
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
+    textColor = "";
     noBorder = false;
     showPlaceHolders: boolean;
     placeHolder: string;
-    header: string;
     disabled: boolean;
+    inheritBackground = false;
     errorStateChanged: (elementId: string, inErrorState: boolean) => void;
     required: boolean;
     get isNewItem() { return this.isNewItemFunc? this.isNewItemFunc() : undefined; }

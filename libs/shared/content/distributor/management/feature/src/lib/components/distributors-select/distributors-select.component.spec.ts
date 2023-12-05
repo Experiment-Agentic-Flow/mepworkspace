@@ -62,7 +62,8 @@ describe('DistributorsSelectComponent', () => {
 
       const distributorManagementFacade = MockService(DistributorManagementFacade, {
         loadMyDistributors: () => EMPTY,
-        myDistributors$: EMPTY
+        myDistributors$: EMPTY,
+        approvedDistributors$: EMPTY,
       });
 
       TestBed.configureTestingModule({

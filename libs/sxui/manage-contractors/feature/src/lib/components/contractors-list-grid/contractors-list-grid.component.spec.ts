@@ -1,9 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { config, of } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -12,25 +12,38 @@ import {
   DxDrawerModule,
   DxDropDownBoxModule,
   DxPopupModule,
-  DxTemplateModule,
+  DxTemplateModule
 } from 'devextreme-angular';
-import { ContractorService, ContractorsManagerDataAccessConfig, ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import {
+  ContractorService,
+  ContractorsManagerDataAccessConfig,
+  ManageContractorsFacade
+} from '@hcworkspace/sxui/manage-contractors/data-access';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
-import { RelationshipResponse, Relationship, DistributorResponse, BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  BatchResponse,
+  ContactResponse,
+  ContactResponseItem,
+  ContractorResponse,
+  DistributorResponse,
+  Relationship,
+  RelationshipResponse,
+  RelationshipStatusEnum
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { BrowserTestingModule } from '@angular/platform-browser/testing';
 import { ContractorCustomCellTemplateComponent } from './templates/contractor-custom-cell-template.component';
-import { ContractorGroupHeaderCustomCellTemplateComponent } from './templates/contractor-group-header-cell-template.component';
+import {
+  ContractorGroupHeaderCustomCellTemplateComponent
+} from './templates/contractor-group-header-cell-template.component';
 import { ContractorActionsCellTemplateComponent } from './templates/contractor-actions-cell-template.component';
 import { ContractorStatusDateCellTemplateComponent } from './templates/contractor-status-date-cell-template.component';
 import { ContractorStatusCellTemplateComponent } from './templates/contractor-status-cell-template.component';
 import { ContractorHeaderCustomCellTemplateComponent } from './templates/contractor-header-custom-cell-template';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { config } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import dxDataGrid from 'devextreme/ui/data_grid';
 import { DxPromise } from 'devextreme/core/utils/deferred';
 
 describe('ContractorsListGridComponent', () => {
@@ -283,7 +296,6 @@ describe('ContractorsListGridComponent', () => {
       const value2 = new Date('2018-04-30T02:15:12.356Z');
       spyOn(component, 'onSortingMethod').and.callThrough();
       const result = component.onSortingMethod(value1, value2);
-      console.log(result);
     });
   });
 
@@ -355,6 +367,29 @@ describe('ContractorsListGridComponent', () => {
       expect(result.contractorDetails).toBe(mockContractorDetails.items);
       expect(manageContractorsFacade.loadContractorDetails).toHaveBeenCalledWith(["12"])
     })
+  });
+
+  describe('onUpdate', () => {
+    it('should update contractors array when called with an existing relationshipId', () => {
+      const data = {
+        updatedData: { status: RelationshipStatusEnum.Approved, branch: mockDistributorResponse.branchName },
+        relationshipId: mockRelationshipResponse.id,
+      };
+
+      component.relationships = mockRelationships.items
+      component.distributorsBranches = [mockDistributorResponse];
+
+      component.onUpdate(data);
+
+      const updatedContractors = component['contractors'];
+
+      expect(updatedContractors.length).toBe(component.contractors.length);
+
+      const updatedContractor = updatedContractors.find(c => c.relationshipId === data.relationshipId);
+      expect(updatedContractor).toBeTruthy();
+
+      expect(updatedContractor).toEqual(jasmine.objectContaining(data.updatedData));
+    });
   });
 })
 

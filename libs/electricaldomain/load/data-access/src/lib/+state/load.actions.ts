@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
-import { LoadEntity, LoadType, ViewLoad } from './load.models';
+import { ApplyResponse, Phase } from '../../../../../common/data-access/src/lib/common.models';
+import { LoadEntity, LoadType, Loading, ViewLoad } from './load.models';
 
 // export const initLoad = createAction('[Load Page] Init');
 export const getLoadOptions = createAction('[Get Load Options]', props<{ projectId: string, loadId: string }>());
@@ -16,3 +16,9 @@ export const applyLoadChangesSuccess = createAction('[Apply Load Changes] Succes
 export const applyLoadChangesFailure = createAction('[Apply Load Changes] Failure', props<{ error: any }>());
 
 export const setLoadType = createAction('[Set Load Type]', props<{ loadType: LoadType }>());
+export const setLoadTypeId = createAction('[Set Load Type Id]', props<{ Id: number }>());
+export const setLoadTypeIsDomesticLighting = createAction('[Set Load Type Domestic Lighting]', props<{ isDomesticLighting: boolean }>());
+//export const setLoadTypeLengthtoFirstFitting = createAction('[Set Load Type Length to First Fitting]', props<{ LengthtoFirstFitting: number}>());
+export const setLoading = createAction('[Set Loading settings]', props<{ loading: Loading }>());
+export const setLoadName = createAction('[Set Load name]', props<{ loadName: string }>());
+export const setLoadPhase = createAction('[Set Load phase]', props<{ phase: Phase }>());

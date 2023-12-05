@@ -15,7 +15,7 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./livecount-graphical-takeoff.component.scss'],
 })
 export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
-  readonly unsubscribe = new Subject();
+  readonly unsubscribe = new Subject<void>();
   drawingCompareConfig: DrawingCompareConfig;
   isDrawingCompareMode = false;
   isSpinnerVisible: boolean;
@@ -50,7 +50,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.saveAnnotationGroup(e.data);
         break;
       }
-      case CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack: {
+      case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
         if (e.data.length > 0) {
           this.annotationsFacade.saveAnnotationGroupsByAction(e.data);
         }

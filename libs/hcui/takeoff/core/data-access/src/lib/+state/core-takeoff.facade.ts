@@ -20,6 +20,7 @@ export class CoreTakeoffFacade {
   activeTakeoff$: Observable<ActiveTakeoff>;
   measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
   measureReadOnly$: Observable<boolean>;
+  isInEditMode$: Observable<boolean>;
   takeoffQuantityCleared$: Observable<void>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   takeoffFinished$: Observable<void>;
@@ -48,6 +49,8 @@ export class CoreTakeoffFacade {
     this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
 
     this.measureReadOnly$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureReadOnly);
+
+    this.isInEditMode$ = this.store.select(TakeoffMeasureQuery.getIsInEditMode);
 
     this.takeoffError$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
   }
@@ -86,5 +89,9 @@ export class CoreTakeoffFacade {
 
   measureTypeChanged(measureType: ItemMeasureType) {
     this.store.dispatch(CoreTakeoffAction.measureTypeChanged({ measureType }));
+  }
+
+  generateNewItemId() {
+    this.store.dispatch(CoreTakeoffAction.generateNewItemId());
   }
 }

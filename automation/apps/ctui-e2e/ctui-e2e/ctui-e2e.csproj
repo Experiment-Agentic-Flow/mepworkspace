@@ -29,7 +29,6 @@
 
   <ItemGroup>
     <Folder Include="Features\DragAndDrop\" />
-    <Folder Include="TestData\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -61,6 +60,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="StgEnv.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\AssemblyLibrary\AssemblyLibraryData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="xunit.runner.json">

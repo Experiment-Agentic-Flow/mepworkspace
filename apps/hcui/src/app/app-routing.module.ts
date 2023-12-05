@@ -5,9 +5,11 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  EstimatesProjectsResolverService,
   EstimatesResolverService,
+  EstimatesWithoutProjectResolverService,
+  ProjectEstimatesResolverService,
   UserResolverService,
+  AllEstimatesComponent,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
@@ -209,7 +211,7 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      EstimatesResolverService,
+      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: ProjectNameBreadcrumbResolver,
     },
@@ -229,7 +231,7 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      EstimatesResolverService,
+      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: ProjectNameBreadcrumbResolver,
     },
@@ -239,7 +241,7 @@ const appRoutes: Routes = [
     component: ProjectsComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    resolve: { ProjectsResolverService, EstimatesProjectsResolverService, user: UserResolverService },
+    resolve: { ProjectsResolverService, EstimatesWithoutProjectResolverService, EstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
@@ -504,6 +506,18 @@ const appRoutes: Routes = [
     path: '',
     component: McaaUserSettingComponent,
     outlet: 'mep-user-settings-menu-custom-content',
+  },
+
+  {
+    path: 'all-estimates',
+    component: AllEstimatesComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: '', useDefaultRedirect: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAllEstimates'],
+    },
   },
 ];
 

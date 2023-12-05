@@ -5,6 +5,7 @@ import {
   BomLineInterface,
   BomModel,
   CreateBomDefinitionRequest,
+  GetBomLinesRequest,
   JobContentsSource,
   UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
@@ -30,6 +31,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isLoadBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesSuccess));
   isLoadBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesFailure));
+  isLoadBomLinesBatchSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesBatchSuccess));
+  isLoadBomLinesBatchFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesBatchFailure));
   isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
   isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
   isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
@@ -98,6 +101,10 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadBomLines({bomId, pageNumber, pageSize }));
   }
 
+  loadBomLinesBatch(request: GetBomLinesRequest) {
+    this.store.dispatch(SxuiProjectsActions.loadBomLinesBatch({ request }));
+  }
+
   updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
     this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operations }));
   }
@@ -124,5 +131,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   deleteBom(bomId: string) {
     this.store.dispatch(SxuiProjectsActions.deleteBom({ bomId: bomId }));
+  }
+
+  assignProject(bomId: string, projectId: string) {
+    this.store.dispatch(SxuiProjectsActions.assignProject(bomId, projectId));
   }
 }

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -26,7 +27,6 @@ import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -476,19 +476,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
         expect(service.featureOverlaySettings$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('autoRenameDrawingEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureDevAutoRenameDrawing$ = of(value);
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        let result: boolean;
-        service.autoRenameDrawingEnabled$.subscribe((res) => (result = res));
-        expect(result).toEqual(value);
       })
     );
   });

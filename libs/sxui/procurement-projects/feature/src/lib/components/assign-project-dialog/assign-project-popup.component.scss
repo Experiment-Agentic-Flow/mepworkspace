@@ -1,0 +1,66 @@
+@import 'trimbleThemes/theme.scss';
+@import 'trimbleStyles/colors';
+
+::ng-deep {
+
+  .assign-project-wrapper {
+    .dx-popup-title.dx-toolbar {
+      padding: 0 16px 0 16px;
+    }
+
+    .dx-widget input {
+      color: $col_gray_13;
+    }
+
+    &.dx-popup-wrapper {
+      .dx-overlay-content {
+        padding: 16px 0;
+
+        .dx-popup-content {
+          height: initial !important;
+          padding: 16px;
+        }
+
+        .dx-item-content {
+          font-weight: $font-weight-bold;
+          font-size: $font-size-16;
+          line-height: 24px;
+        }
+      }
+
+      .dx-popup-title.dx-toolbar {
+        .dx-closebutton {
+          left: 0;
+        }
+
+        .dx-toolbar-after {
+          padding-left: 0;
+        }
+      }
+
+      .dx-popup-bottom.dx-toolbar {
+        padding: 0 16px;
+      }
+    }
+
+    label {
+      &.theme-input-label {
+        font-family: 'Open Sans';
+        font-weight: $font-weight-regular;
+        font-size: $font-size-12;
+        line-height: 18px;
+        letter-spacing: 0.005em;
+        color: #464b52;
+      }
+    }
+
+    .message-txt {
+      font-size: 16px;
+      padding-bottom: 20px;
+    }
+  }
+}
+
+.fx-flex-100 {
+  @include fx-flex-width(100%);
+}

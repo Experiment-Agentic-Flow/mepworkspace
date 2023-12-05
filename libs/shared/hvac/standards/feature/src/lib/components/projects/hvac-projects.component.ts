@@ -12,9 +12,11 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Router } from '@angular/router';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import {
+  ProjectsFacade, 
+  SharedPlatformProjectsDataAccessModule
+} from '@hcworkspace/shared/platform/projects/data-access';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
-import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
@@ -38,7 +40,7 @@ export class HvacProjectsComponent implements OnInit {
   @Output() editClickEvent = new EventEmitter();
 
   breadcrumbs: Breadcrumb[] = [];
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   toolbarItemDisabled$ = new BehaviorSubject(true);
   selectTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');

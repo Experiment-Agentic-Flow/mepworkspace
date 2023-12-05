@@ -1,14 +1,13 @@
 import { Subscription, EMPTY, of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
-import { CivicAddress } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CivicAddressComponent } from './civic-address.component';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CivicAddress } from './model/civic-address.model';
 
 describe('CivicAddress', () => {
   let component: CivicAddressComponent;
@@ -42,10 +41,6 @@ describe('CivicAddress', () => {
       country: "country"
     } as CivicAddress;
 
-    const ordersFacadeStub = MockService(OrdersFacade, {
-      order$: EMPTY
-    });
-
     TestBed.configureTestingModule({
       declarations: [CivicAddressComponent, DxTemplateStubDirective],
       imports: [
@@ -56,7 +51,6 @@ describe('CivicAddress', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: {missingHandler: {logMissingKey: false }}}
       ]
     }).compileComponents();
@@ -250,7 +244,7 @@ describe('CivicAddress', () => {
     stateProvince: 'stateProvince-test',
     postalCode: 'postalCode-test'
   },
-].forEach((data) => 
+].forEach((data) =>
 {
   it('getValidators should return null when id is "project"', () => {
     const fixture = TestBed.createComponent(CivicAddressComponent);
@@ -294,7 +288,7 @@ describe('CivicAddress', () => {
     expect(response).toHaveBeenCalled();
   })
 });
-  
+
 
   it('should set the tooltipText to name of item selected by user from dropdown', () => {
     const event = ({ selectedItem: "test" });
