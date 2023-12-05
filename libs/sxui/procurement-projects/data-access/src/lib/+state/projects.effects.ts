@@ -129,6 +129,26 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
+  loadBomLinesBatch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.loadBomLinesBatch),
+      concatMap((action) => {
+        return this.bomService.getBomLinesByBomLineIds(action.request).pipe(
+          map((batchResponse) => {
+            if(batchResponse.missingCount === 0) {
+              return SxuiProjectsActions.loadBomLinesBatchSuccess({ batchResponse });
+            }
+
+            return SxuiProjectsActions.loadBomLinesBatchFailure({ errorMessage: `Were missed ${batchResponse.missingCount} items in the GET operation.` });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.loadBomLinesBatchFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
   updateBomLine$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.updateBomLine),
