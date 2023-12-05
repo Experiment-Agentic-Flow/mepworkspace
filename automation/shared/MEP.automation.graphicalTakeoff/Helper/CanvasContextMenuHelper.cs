@@ -5,10 +5,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class CanvasContextMenuHelper
   {
+    private WebDriverManager _webDriverManager;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
-    private WebDriverManager _webDriverManager;
-
+ 
     public CanvasContextMenuHelper(WebDriverManager WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
@@ -26,51 +26,39 @@ namespace MEP.automation.graphicalTakeoff.Helper
         case "adders":
           _canvasContextMenuPage.ClickAddersContextMenu();
           break;
-
         case "addPoint":
           _canvasContextMenuPage.ClickAddPointContextMenu();
           break;
-
         case "addToRun":
           _canvasContextMenuPage.ClickAddToRunContextMenu();
           break;
-
         case "cancel":
           _canvasContextMenuPage.ClickCancelRunContextMenu();
           break;
-
         case "copy":
           _canvasContextMenuPage.ClickCopyContextMenu();
           break;
-
         case "delete":
           _canvasContextMenuPage.ClickDeleteContextMenu();
           break;
-
         case "elevation":
           _canvasContextMenuPage.ClickElevationContextMenu();
           break;
-
         case "merge":
           _canvasContextMenuPage.ClickMergeContextMenu();
           break;
-
         case "paste":
           _canvasContextMenuPage.ClickPasteContextMenu();
           break;
-
         case "split":
           _canvasContextMenuPage.ClickSplitContextMenu();
           break;
-
         case "undo":
           _canvasContextMenuPage.ClickUndoContextMenu();
           break;
-
         case "multiPage":
           _canvasContextMenuPage.ClickMultiPageContextMenu();
           break;
-
         default:
           break;
       }

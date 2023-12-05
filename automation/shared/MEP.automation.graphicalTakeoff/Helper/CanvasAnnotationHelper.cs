@@ -9,10 +9,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
   public class CanvasAnnotationHelper
   {
     private readonly Actions _actions;
-    private readonly WaitHelper _waitHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WebDriverManager _webDriverManager;
+    private readonly WaitHelper _waitHelper;
 
     public CanvasAnnotationHelper(WebDriverManager WebDriverManager)
     {

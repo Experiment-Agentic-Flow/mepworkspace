@@ -5,10 +5,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class CanvasScaleHelper
   {
+    private WebDriverManager _webDriverManager;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private GraphicalTakeoffWorkspacePage _graphicalTakeoffWorkspacePage;
-    private WebDriverManager _webDriverManager;
 
     public CanvasScaleHelper(WebDriverManager WebDriverManager)
     {
