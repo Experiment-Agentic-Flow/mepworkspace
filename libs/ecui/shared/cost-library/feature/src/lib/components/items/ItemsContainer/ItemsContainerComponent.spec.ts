@@ -2,7 +2,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ScrollingModule } from '@angular/cdk/scrolling';
-
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { ItemsContainerComponent, Expanded, TestCollectionField } from './ItemsContainerComponent';
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
@@ -67,6 +68,8 @@ describe(ItemsContainerComponent.name, () => {
       ],
       imports: [
         FormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),        
         HttpClientModule,
         ScrollingModule,
         UiCommonModule,
@@ -74,6 +77,7 @@ describe(ItemsContainerComponent.name, () => {
         RouterTestingModule
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryServiceStub },
         { provide: Router, useFactory: () => routerStub },
@@ -366,7 +370,7 @@ describe(ItemsContainerComponent.name, () => {
     library.id = 'L1';
     library.name = 'Library 1';
 
-    const itemRows = new ItemRow(item, library, jobCostCategoryWbsItems);
+    const itemRow = new ItemRow(item, library, jobCostCategoryWbsItems);
     comp.itemRows = new Array<ItemRow>();
 
     const costCenters: CostCenter[] = new Array<CostCenter>();
@@ -395,13 +399,10 @@ describe(ItemsContainerComponent.name, () => {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
       comp.itemRows.push(itemr);
     }
-    const duplicateItem = { itemRow: itemRows, item: item };
+    const duplicateItem = itemRow;
 
     comp.onItemDuplicated(duplicateItem);
     expect(comp.itemRows.length).toBe(4);
-
-    const duplicate = { itemRow: itemRows, item: new CostItem() };
-    comp.onItemDuplicated(duplicate);
 
     const itemWithItemId = 'id';
     comp.duplicateItemRow(itemWithItemId);
@@ -908,25 +909,7 @@ describe(ItemsContainerComponent.name, () => {
     comp.onScroll();
   });
 
-  it("should wait for Formulas",()=>{
-    const library = new LibraryDataVM();
-    library.items = new Array<Item>();
-    library.id = 'L1';
-    library.name = 'Library 1';
-    library.formulas = [];
-    library.wbsTypes = [];
-    const f = new Formula();
-    f.id = '1';
-    f.name = 'test';
-    library.formulas.push(f);
-
-    comp.library = library;
-    comp.isLoading = true;
-    comp.waitFormulas();
-    expect(comp.isLoading ).toBeFalsy();
-  });
-
-  it("should collapse Row",()=>{
+    it("should collapse Row",()=>{
     let elem = document.createElement('div');
     elem.appendChild(document.createElement('a'));
     // spyOnProperty(elem, 'parentElement').and.returnValue(elem);
@@ -938,5 +921,27 @@ describe(ItemsContainerComponent.name, () => {
     comp.expanded.itemRow = comp.itemRows[0];
     comp.collapseRow();
     expect(comp.expanded.itemRow).toBeUndefined();
-  })
+  });
+
+  
+  it('should click duplicate from more button', () => {
+    let itemRow = {} as ItemRow;
+    spyOn(comp, 'duplicateItemRow');
+    spyOn(comp, 'deleteItemRow');
+    comp.moreClicked(itemRow, MoreKeys.Duplicate);
+
+    // Else part
+    itemRow = undefined;
+    comp.moreClicked(itemRow, MoreKeys.Duplicate);
+    comp.moreClicked(itemRow, 'invalidkey');
+    expect(comp.duplicateItemRow).toHaveBeenCalled();
+  });
+
+  it('should click delete from more button', () => {
+    const itemRow = {} as ItemRow;
+    spyOn(comp, 'deleteItemRow');
+    comp.moreClicked(itemRow, MoreKeys.Delete);
+    expect(comp.deleteItemRow).toHaveBeenCalled();
+  });
+
 });

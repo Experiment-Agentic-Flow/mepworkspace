@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -17,7 +17,7 @@ describe('Filtering Service', () => {
       priceUpdateEstimateLineItems$: of([]),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [],
       declarations: [],
       providers: [

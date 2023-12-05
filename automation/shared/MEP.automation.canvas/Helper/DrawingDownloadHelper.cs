@@ -1,6 +1,9 @@
 using System.Threading;
 using System;
 using System.IO;
+using Microsoft.IdentityModel.Tokens;
+using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -25,23 +28,15 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     private static string GetDownloadFolderPath()
     {
-      string os = Environment.OSVersion.Platform.ToString().ToLower();
-      string userProfilePath = Environment.GetEnvironmentVariable("USERPROFILE");
-
-      if (os.Contains("win") && userProfilePath != null)
+      if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) || RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
       {
-        // windows download folder path
-        return Path.Combine(userProfilePath, "Downloads");
-      }
-      else if (os.Contains("nix") || os.Contains("nux"))
-      {
-        // linux download folder path
-        return "/usr/local/bamboo-agent-home/xml-data/build-dir/MEPLCC-LCUI-E2EJOB/automation/apps/liveCount-e2e/liveCount-e2e/bin/Debug/net6.0/Download";
+        // For Windows and Linux, the default downloads folder can be accessed via the user's home directory
+        string homePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return System.IO.Path.Combine(homePath, "Downloads");
       }
       else
       {
-        // returns a default value for unsupported opertating systems
-        return "non supported operating system";
+        throw new NotSupportedException("This method is not supported on your operating system.");
       }
     }
   }

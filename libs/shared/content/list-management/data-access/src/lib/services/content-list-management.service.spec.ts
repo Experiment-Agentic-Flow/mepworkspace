@@ -160,23 +160,25 @@ describe('ContentListManagementService', () => {
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
 
-      const data = [{
-        description: 'item-description',
-        sourceIdentifier: 'item-id',
-        itemProps: { prop: 'item-prop' },
-        source: 'source',
-        sourceName: 'source-name',
-      }];
+      const data = [
+        {
+          description: 'item-description',
+          sourceIdentifier: 'item-id',
+          itemProps: { prop: 'item-prop' },
+          source: 'source',
+          sourceName: 'source-name',
+        },
+      ];
 
-      subject.loadListItems(listId).subscribe((response) => emits.push(response));
+      subject.loadListItems(listId, ['source-1', 'source-2']).subscribe((response) => emits.push(response));
 
       const testRequest = httpTestingController.expectOne(
-        `${config.listManagementURI}/contentlist/lists/${listId}/items`
+        `${config.listManagementURI}/contentlist/lists/${listId}/items?sourceFilters=source-1&sourceFilters=source-2`
       );
       testRequest.flush({ data });
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(emits[0]).toEqual(data); 
+      expect(emits[0]).toEqual(data);
     });
   });
 
@@ -232,9 +234,7 @@ describe('ContentListManagementService', () => {
       testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('PATCH');
-      expect(testRequest.request.body).toEqual([
-        { op: 'replace', path: '/parentId', value: 'newId' },
-      ]);
+      expect(testRequest.request.body).toEqual([{ op: 'replace', path: '/parentId', value: 'newId' }]);
     });
   });
 });
