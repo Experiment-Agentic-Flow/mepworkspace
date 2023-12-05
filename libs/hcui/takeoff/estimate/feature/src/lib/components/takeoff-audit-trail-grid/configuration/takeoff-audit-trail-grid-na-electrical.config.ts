@@ -13,7 +13,7 @@ import { take } from 'rxjs';
 @Injectable()
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
-  isEditAssemblyAfterTOEnabled: boolean = false;
+  isEditAssemblyAfterTOEnabled = false;
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
