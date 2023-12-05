@@ -17,7 +17,6 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 
 export const ngrxSignalr = {
@@ -272,17 +271,6 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
-  deleteTakeoffFailed$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
-      map((action) => {
-        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-        return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
-          groupId: action.deleteErrorInformation.annotationGroupId,
-        });
-      })
-    )
-  );
 
   unlinkAnnotationFailed$ = createEffect(
     () =>
