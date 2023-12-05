@@ -533,6 +533,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
     }
+    else if(event.fullName.includes(ValidEditOperations.orderChange)){
+      this.getVisibleColumnsList();
+    }
   };
 
   private validateIsGridEditEvent(event) {
@@ -546,7 +549,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         case ValidEditOperations.resizing:
         case ValidEditOperations.orderChange: {
           this.isGridEdited = event.previousValue !== event.value;
-          this.getVisibleColumnsList();
         }
         case ValidEditOperations.filtering:
         case ValidEditOperations.grouping:
