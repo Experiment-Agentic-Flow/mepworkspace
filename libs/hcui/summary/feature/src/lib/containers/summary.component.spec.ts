@@ -9,16 +9,11 @@ import { SummaryGridComponent } from '../components/summary-grid/summary-grid.co
 import { SummaryComponent } from './summary.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { test } from 'node:test';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
-describe('SummaryComponent', () => {
-  const stateServiceStub = MockService(StateService, {
-    selectedEstimate$: EMPTY,
-    closeContactsPanel() {},
-  });
-
-  const summaryFacadeStub = MockService(SummaryFacade,{
+fdescribe('SummaryComponent', () => {
+  const summaryFacadeStub = MockService(SummaryFacade, {
     loadSummaryNotifications() {},
   });
 
@@ -27,12 +22,21 @@ describe('SummaryComponent', () => {
     quitCreatingConfirmation() {},
   };
 
+  const licenseFacadeStub: LicenseFacade = <any> {
+    featureProcurement$: of(true)
+  };
+
+  const translocoServiceStub : TranslocoService = <any> {
+    translate(key) { return key; }
+  };
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent)],
       providers: [
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub},
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
@@ -46,6 +50,55 @@ describe('SummaryComponent', () => {
 
     const summaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent));
     expect(summaryGrid).toBeTruthy();
+  });
+
+  it('should set toolbar items', () => { 
+    const fixture = TestBed.createComponent(SummaryComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    expect(component.toolbarItems.length).toBe(2);
+    expect(component.toolbarItems[0]).toEqual(
+      jasmine.objectContaining({
+        iconOnly: false,
+        template: 'customAction',
+        text: 'summaryFeature.sendBomText',
+        templateCssClass: 'theme-button-secondary btn-sm',
+        tooltipText: 'summaryFeature.sendBomTooltip',
+      })
+    );
+    expect(component.toolbarItems[1]).toEqual(
+      jasmine.objectContaining({
+        iconOnly: false,
+        template: 'customAction',
+        text: 'summaryFeature.updatePricesText',
+        templateCssClass: 'theme-button-secondary btn-sm'
+      })
+    );
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should set disableSendBom$ to false if event is true', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      const component = fixture.componentInstance;
+      component.disableSendBom$.next(true);
+      fixture.detectChanges();
+  
+      component.onGridSelectionChanged(true);
+  
+      expect(component.disableSendBom$.value).toEqual(false);
+    });
+
+    it('should set disableSendBom$ to true if event is false', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      const component = fixture.componentInstance;
+      component.disableSendBom$.next(false);
+      fixture.detectChanges();
+  
+      component.onGridSelectionChanged(false);
+  
+      expect(component.disableSendBom$.value).toEqual(true);
+    });
   });
 
   describe('Quote Changes Deactivate Guard', () => {
