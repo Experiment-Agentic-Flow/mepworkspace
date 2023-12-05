@@ -1,5 +1,4 @@
 import { Injectable, NgZone, OnDestroy } from '@angular/core';
-import { Subject } from 'rxjs';
 import { Action, Store } from '@ngrx/store';
 
 @Injectable({
@@ -7,8 +6,6 @@ import { Action, Store } from '@ngrx/store';
 })
 export class BroadcastService implements OnDestroy {
   private broadcastChannel: BroadcastChannel;
-  //private onMessageSubject = new Subject<Action>();
-  //readonly onMessage$ = this.onMessageSubject.asObservable();
 
   constructor(private readonly ngZone: NgZone, private store: Store) {
     this.broadcastChannel = new BroadcastChannel('broadcastChannel');
