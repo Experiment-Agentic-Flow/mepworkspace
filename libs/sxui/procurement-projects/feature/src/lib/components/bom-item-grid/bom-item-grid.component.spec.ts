@@ -1668,7 +1668,7 @@ describe('BomGridComponent', () => {
 
       fixture.detectChanges();
       quoteButtonToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === 'bom-open-quote-page'
+        (i) => i.id === 'bomOpenQuotePage'
       );
     });
 
@@ -2273,7 +2273,7 @@ describe('BomGridComponent', () => {
 
       fixture.detectChanges();
       orderButtonToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === 'bom-open-order-page'
+        (i) => i.id === 'bomOpenOrderPage'
       );
     });
 
