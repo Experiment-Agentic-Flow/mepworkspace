@@ -92,7 +92,6 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
 
   ngOnInit() {
     this.licenseFacade.featureProcurement$.pipe(takeWhile(() => this.isAlive)).subscribe((hasAccess) => {
-      hasAccess = true; //TODO DI: Remove this line when procurement is ready
       if (hasAccess) {
         this.sendBomHidden$.next(false);
       }
