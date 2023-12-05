@@ -12,7 +12,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
-fdescribe('SummaryComponent', () => {
+describe('SummaryComponent', () => {
   const summaryFacadeStub = MockService(SummaryFacade, {
     loadSummaryNotifications() {},
   });
