@@ -22,7 +22,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import * as annotationsActions from './annotations.actions';
-import * as annotationsBroadcastedActions from './annotations-broadcasted.actions';
+import * as annotationsBroadcastActions from './annotations-broadcast.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 
 describe('Annotations Reducer', () => {
@@ -2545,7 +2545,7 @@ describe('Annotations Reducer', () => {
         selectedAnnotationGroupId: deletedAnnotationGroupId,
       } as AnnotationsState;
 
-      const action = annotationsBroadcastedActions.broadcastedDeleteTakeoffSuccess(deletedAnnotationGroupId);
+      const action = annotationsBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
@@ -2700,7 +2700,7 @@ describe('Annotations Reducer', () => {
         id: '111',
         estimateLineItemId: '999',
         annotations: [{ takeoffId: '999' }, { takeoffId: '999' }],
-        itemDescription: 'itemDescription'
+        itemDescription: 'itemDescription',
       };
 
       const action = annotationsActions.linkAnnotationSuccess(
