@@ -17,13 +17,13 @@ namespace sxui_e2e.Pages
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     public By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
-    private By _byColumnGrouping = By.Id("columnGrouping");
+    private By _byColumnGrouping = By.Id("columnGroupingContainer");
     private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _byItemsSelected = By.Id("showItemsSelected");
     private By _byItemDescription = By.CssSelector("[data-test-field='description']");
     private By _byManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
-    private By _byOrderButton = By.Id("bom-open-order-page");
+    private By _byOrderButton = By.Id("bomOpenOrderPage");
     private By _byOrderedQuantity = By.CssSelector("[data-test-field='orderedQuantity']");
     private By _byOutstandingQuantity = By.CssSelector("[data-test-field='outstandingQuantity']");
     private By _byProjectName = By.Id("projectName");
