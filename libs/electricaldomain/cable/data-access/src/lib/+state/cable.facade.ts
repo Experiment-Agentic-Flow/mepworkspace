@@ -52,12 +52,16 @@ export class CableFacade {
     this.store.dispatch(CableActions.setCableTypeId({ cableTypeId: typeId }))
   }
 
-  euroClassChanged(euroclass: CableEuroClassification): void {
+  euroClassChanged(euroclass: CableEuroClassification, getCblEuroClassOptsReqd: boolean): void {
     console.log("Called the \"setCableEuroClassification\" action");
     this.store.dispatch(CableActions.setCableEuroClassification({ cableEuroClassification: euroclass }))
     
-    console.log("Called the \"getCableEuroClassificationOptions\" action");
-    this.store.dispatch(CableActions.getCableEuroClassificationOptions({euroClass: euroclass.euroClass}));
+    //Only get the Cable Euro class options when required i.e. when the actual Euro Class is changed.
+    if(getCblEuroClassOptsReqd) {
+      console.log("Called the \"getCableEuroClassificationOptions\" action");
+      this.store.dispatch(CableActions.getCableEuroClassificationOptions({euroClass: euroclass.euroClass}));
+    }
+
   }
  
 

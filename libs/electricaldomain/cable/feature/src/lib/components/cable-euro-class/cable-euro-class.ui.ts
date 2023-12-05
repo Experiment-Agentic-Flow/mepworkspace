@@ -55,28 +55,28 @@ export class CableEuroClassUi implements OnInit {
     console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.euroClass = event.value;
-    this.cableFacade.euroClassChanged(varEuroClass);
+    this.cableFacade.euroClassChanged(varEuroClass, true);
   }
 
   onUpdateSmokeProduction(event: MatSelectChange, euroClass: CableEuroClassification): void {
     console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.smokeProduction = event.value;
-    this.cableFacade.euroClassChanged(varEuroClass);
+    this.cableFacade.euroClassChanged(varEuroClass, false);
   }
 
   onUpdateFlamingDroplets(event: MatSelectChange, euroClass: CableEuroClassification): void {
     console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.flamingDroplets = event.value;
-    this.cableFacade.euroClassChanged(varEuroClass);
+    this.cableFacade.euroClassChanged(varEuroClass, false);
   }
 
   onUpdateAcidity(event: MatSelectChange, euroClass: CableEuroClassification): void {
     console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.acidity = event.value;
-    this.cableFacade.euroClassChanged(varEuroClass);
+    this.cableFacade.euroClassChanged(varEuroClass, false);
   }
 
 }
