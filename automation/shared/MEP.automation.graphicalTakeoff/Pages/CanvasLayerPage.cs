@@ -1,5 +1,8 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Internal;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
