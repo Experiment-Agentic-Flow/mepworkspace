@@ -140,7 +140,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.Clear(_byStrokeWidthField);
       ActionsHelper.SendKeys(_byStrokeWidthField, strokeWidth);
-    }
+    }
     public void SendKeysVerticalTakeoffValueField(string verticalValue)
     {
       ActionsHelper.Clear(_byAdderValueField);
