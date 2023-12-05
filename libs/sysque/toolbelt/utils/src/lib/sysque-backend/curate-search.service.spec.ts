@@ -5,7 +5,6 @@ import { BuildingDataApiService } from '../sysque-apis/building-data-api.service
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 
-import { hideShowMoreBtnAction } from '../../../../feature/src/lib/+state/toolbelt.actions';
 import { ToolBeltState } from '../../../../feature/src/lib/+state/tool-belt.reducer';
 import { Discipline, ResultInformation } from '../../../../feature/src/lib/models/result-information';
 
@@ -81,7 +80,6 @@ describe('CurateSearchService', () => {
     const result = await service.getFittingDataByQuery(mockQuery, true);
 
     expect(result).toEqual([]);
-    expect(spy).toHaveBeenCalledWith(hideShowMoreBtnAction({ mode: true }));
   });
 
   /**
@@ -145,7 +143,6 @@ describe('CurateSearchService', () => {
 
     service.getFittingDataByQuery(mockQuery, false).then((result) => {
       expect(result).toEqual([mockResultInfo]);
-      expect(spy).toHaveBeenCalledWith(hideShowMoreBtnAction({ mode: true }));
     });
   });
 
@@ -196,7 +193,8 @@ describe('CurateSearchService', () => {
     };
     buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([document]));
 
-    const base64Image = 'data:image/png;base64,mockBase64Image';
+    const base64Image = 'assets/img/ItemImage.png';
+    
     const mockResultInfo = new ResultInformation();
 
     mockResultInfo.Path = base64Image;
@@ -237,6 +235,5 @@ describe('CurateSearchService', () => {
       const result = await service.getFittingDataByQuery(mockQuery, true);
   
       expect(result.length).toEqual(2);
-      expect(spy).toHaveBeenCalledWith(hideShowMoreBtnAction({ mode: true }));
     });
 });

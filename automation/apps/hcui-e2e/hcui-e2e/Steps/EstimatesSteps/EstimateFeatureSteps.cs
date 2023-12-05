@@ -24,6 +24,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
     private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[1];
     private CommonHelper _commonHelper;
+    private CreateEstimateDataModel _copyEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[1];
+    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[0];
 
     public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage,CommonHelper commonHelper)
     {
@@ -194,5 +196,23 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
     }
 
+    [Given(@"the estimator created an estimate as template")]
+    public void GivenTheEstimatorCreatedAnEstimateAsTemplate()
+    {
+      _estimateHelper.CreateTemplateEstimate();
+    }
+
+    [When(@"the estimator copied an estimate")]
+    public void WhenTheEstimatorCopiedAnEstimate()
+    {
+      _estimateHelper.CopyEstimate(_copyEstimateData, _templateEstimateData);
+    }
+
+    [Then(@"Copied estimate is created with right details")]
+    public void ThenCopiedEstimateIsCreatedWithRightDetails()
+    {
+      _estimateHelper.VerifyRowInEstimateGrid(_copyEstimateData);
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }

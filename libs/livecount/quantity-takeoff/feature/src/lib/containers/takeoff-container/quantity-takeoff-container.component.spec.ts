@@ -133,6 +133,8 @@ describe('TakeoffContainerComponent', () => {
     createComponent();
     fixture.detectChanges();
     component.onDragEnd({ sizes: [35, 65] });
+
+    expect(component.showIframeHider).toBeFalsy();
     expect(localStorageSpy).toHaveBeenCalledOnceWith(component.splitSizeStorageKey, 65);
   });
 
@@ -391,5 +393,12 @@ describe('TakeoffContainerComponent', () => {
     let spy = spyOn(component.selectedTakeoffId$, 'next');
     component.selectedTakeoffIdFromGrid('123');
     expect(spy).toHaveBeenCalledWith('123');
+  });
+
+  it('on split area drag start should set showIframeHider to true', () => {
+    createComponent();
+    component.onDragStart();
+
+    expect(component.showIframeHider).toBeTruthy();
   });
 });
