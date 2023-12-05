@@ -50,9 +50,9 @@
     border-width: 0px;
 }
 
-    ::-webkit-scrollbar-track:hover {
-        background-color: #eee;
-    }
+::-webkit-scrollbar-track:hover {
+    background-color: #eee;
+}
 
 ::-webkit-scrollbar-thumb {
     background-color: #ddd;
@@ -71,3 +71,64 @@
 /* :host ::ng-deep cdk-virtual-scroll-viewport .cdk-virtual-scroll-content-wrapper {
   height: 100%;
 } */
+
+
+.column-header-row {
+    white-space: nowrap;
+    background-color: #f9f9fb;
+    height: 56px;
+}
+
+.column-header-cell {
+    color: #363545;
+    font-weight: 600;
+    font-size: 14px;
+    height: 100%;
+}
+.column-header-cell:not(:first-child):focus {
+    background-color: #e2e2e7;
+    text-decoration: none;
+    outline-width: 0;
+}
+.column-header-cell:not(:first-child):hover {
+    background-color: #e2e2e7;  
+}
+
+.sort-arrow {
+    padding-left: 16px;
+    font-size: 16px;
+    color: #6a6976;
+}
+
+.item-row {
+    height: 56px;
+    cursor: pointer;
+    font-size: 14px;
+    border-bottom: solid 1px #d8d8d8;
+}
+
+.item-row .col {
+    outline: none;
+}
+
+.item-row .more-menu {
+    outline: none !important;
+}
+
+.item-row.focused {
+    outline: 1px dotted;
+    outline: 5px auto -webkit-focus-ring-color;
+}
+
+.item-row-cell {
+    height: 100%;
+    line-height: 56px;
+  }
+
+.container {
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-width: 100%;
+    display: inline-block;
+    padding: 0px 0px 0px 0px;
+  }

@@ -222,7 +222,11 @@ String.prototype.trimLeft = function() {
 };
 
 String.prototype.trimRight = function() {
-  return this.replace(/\s+$/, '');
+  // return this.replace(/\s+$/, ''); 
+  // SonarQube flags /\s+$/ as unsafe, see this explanation: 
+  // https://plainenglish.io/blog/preventing-regular-expression-backtracking-in-javascript
+  // The preferred solution is actually /\s*$/
+  return this.replace(/\s*$/, '');
 };
 
 String.prototype.trimExtraSpaces = function() {

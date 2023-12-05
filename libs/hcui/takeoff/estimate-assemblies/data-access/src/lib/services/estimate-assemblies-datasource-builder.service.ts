@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@angular/core';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
 import { take, tap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { EstimateAssembliesConfig } from '../config/estimate-assemblies.config';
+import { lastValueFrom } from 'rxjs';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -16,9 +16,8 @@ export class EstimateAssembliesDataSourceBuilderService {
   selectedEstimateId: string;
 
   constructor(
-    @Inject(EstimateAssembliesConfig) private estimateAssembliesConfig: EstimateAssembliesConfig,
+    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI: string,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
     private stateService: StateService
   ) {
     this.stateService.selectedEstimateId$.subscribe((selectedEstimateId) => {
@@ -27,7 +26,52 @@ export class EstimateAssembliesDataSourceBuilderService {
   }
 
   getDataSourceConfiguration(dataSource: any) {
-    this.dataSource = new DataSource([]);
-    return this.dataSource;
+    if (!this.selectedEstimateId) {
+      throw new Error('Invalid options provided: estimate id was not provided!');
+    }
+    let loadUrl: string;
+    loadUrl = `${this.estimateLineItemBaseURI}/assemblylineitem/records/estimate-assemblies`;
+
+    let errorHandler: (error: any) => void;
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: async (method: any, options: any) => {
+        errorHandler = (error) => this.toastService.error(error.message);
+        const accessToken$ =this.stateService.accessToken$
+          .pipe(
+            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
+            take(1)
+          );
+        
+          //To promise has been deprecated in rxjs 7.0.0
+          return await lastValueFrom(accessToken$);
+      },
+      loadUrl: loadUrl,
+      errorHandler: (error) => errorHandler(error),
+    };
+
+    options.loadParams = {
+      distinctBy: 'ItemId',
+      estimateId: this.selectedEstimateId,
+    };
+    const store = AspNetData.createStore(options);
+
+    dataSource = new DataSource({
+      store: store,
+      filter: this.buildFilter(),
+      reshapeOnPush: true,
+    });
+
+    this.dataSource = dataSource;
+
+    return dataSource;
   }
+
+  private buildFilter() {
+    const filter = [['estimateId', '=', this.selectedEstimateId]];
+    filter.push(['catalog', '=', ContentCatalog.Custom]);
+
+    return filter;
+  }
+
 }

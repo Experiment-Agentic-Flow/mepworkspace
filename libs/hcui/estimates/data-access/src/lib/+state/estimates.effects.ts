@@ -5,7 +5,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, switchMap } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { HubAction, signalrDisconnected, signalrHubUnstarted, startSignalRHub, switchMapHubToAction } from 'ngrx-signalr-core';
@@ -60,7 +60,9 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       switchMap(() => {
         return this.estimateDataService.checkEstimatesWithoutAProject().pipe(
           map((hasEstimatesWithoutProject) => {
-            return HcuiEstimateActions.setHasEstimatesWithoutProject({ hasEstimatesWithoutProject: hasEstimatesWithoutProject });
+            return HcuiEstimateActions.setHasEstimatesWithoutProject({
+              hasEstimatesWithoutProject: hasEstimatesWithoutProject
+            });
           }),
           catchError((error) => {
             console.error('Check Estimates Without Project Id Error', error);
@@ -69,20 +71,27 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           })
         );
       })
-    ));
+    )
+  );
 
   duplicateEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimate),
       switchMap((action) =>
-        this.estimateDataService.duplicateEstimate(action.estimateIdToCopyFrom, action.estimate, action.isNewProject, action.projectInfo).pipe(
-          switchMap(() => {
-            return EMPTY;
-          }),
-          catchError((error) => {
-            return of(HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: error }));
-          })
-        )
+        this.estimateDataService
+          .duplicateEstimate(action.estimateIdToCopyFrom, action.estimate, action.isNewProject, action.projectInfo)
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(
+                HcuiEstimateActions.duplicateEstimateFailed({
+                  duplicateEstimateInformation: { success: false, errorMessage: error }
+                })
+              );
+            })
+          )
       )
     )
   );
@@ -90,20 +99,23 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   listenToDuplicateEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
-      filter(action => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
+      filter((action) => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDuplicateEstimateSuccess$ = hub
-          .on<{ success: boolean; estimate: Estimate }>('DuplicateEstimateCompleted')
+          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('DuplicateEstimateCompleted')
           .pipe(
             map((duplicateResult) => {
-            return HcuiEstimateActions.duplicateEstimateSuccess({ estimate: duplicateResult.estimate });
+              return HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: duplicateResult });
             })
           );
-
-        return merge(
-          onDuplicateEstimateSuccess$,
-          of(ngrxSignalr.startSignalRHub(hub))
-        );
+        const onDuplicateEstimateError$ = hub
+          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('DuplicateEstimateFailed')
+          .pipe(
+            map((duplicateResult) => {
+              return HcuiEstimateActions.duplicateEstimateFailed({ duplicateEstimateInformation: duplicateResult });
+            })
+          );
+        return merge(onDuplicateEstimateSuccess$, onDuplicateEstimateError$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );
@@ -111,11 +123,22 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrDisconnected),
-      filter(action => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
+      filter((action) => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
       map(() => {
         return HcuiEstimateActions.copyjobOrchestratorDisconnected();
       })
     )
+  );
+
+  duplicateEstimateFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(HcuiEstimateActions.duplicateEstimateFailed),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
+        })
+      ),
+    { dispatch: false }
   );
 
   constructor(
