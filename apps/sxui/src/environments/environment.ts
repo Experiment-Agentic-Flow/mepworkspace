@@ -19,7 +19,7 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
   //distributorPricingURI: 'http://localhost:60015/contentpricingmanager/distributorpricing',
 
-  contentProcurementManagerSiganlrURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
+  contentProcurementManagerSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
   contentProcurementManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager',
   // contentProcurementManagerURI: 'http://localhost:39417/contentprocurementmanager',
 

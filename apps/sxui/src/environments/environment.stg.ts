@@ -17,7 +17,7 @@ export const environment: IEnvironment = {
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
   contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
-  contentProcurementManagerSiganlrURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
+  contentProcurementManagerSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
   distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
