@@ -1,4 +1,4 @@
-import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
+import { Action, ActionReducer, INIT, createReducer, on, select } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
 import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import cloneDeep from 'lodash/cloneDeep';
@@ -98,6 +98,27 @@ const contentListManagementReducer = createReducer(
     isSpinnerVisible: false,
   })),
   on(ContentListManagementActions.listMovedDuplicateNameFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listRenamed, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(ContentListManagementActions.listRenamedSuccess, (state, action) => {
+    const updatedLists = cloneDeep(state.lists) as ContentList[];
+    const listIndex = updatedLists.findIndex((list) => list.id === action.listId);
+    updatedLists[listIndex].description = action.newDescription;
+    const selectedList = updatedLists[listIndex];
+
+    return {
+      ...state,
+      lists: updatedLists,
+      selectedList: selectedList,
+      isSpinnerVisible: false,
+    };
+  }),
+  on(ContentListManagementActions.listRenamedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),

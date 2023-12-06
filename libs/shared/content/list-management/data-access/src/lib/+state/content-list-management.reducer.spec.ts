@@ -317,6 +317,57 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
+  describe('listRenamed', () => {
+    it('should set isSpinnerVisible to true', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.listRenamed({ listId: '1234', newDescription: 'test1' })
+      );
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
+  describe('listRenamedSuccess', () => {
+    it('should update list description and selectedList description', () => {
+      const list = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+      const state = Object.freeze({ ...initialState, lists: [list] });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.listRenamedSuccess({
+          listId: list.id,
+          newDescription: 'test2',
+        })
+      );
+      expect(newState).toEqual({
+        ...state,
+        lists: [{ ...list, description: 'test2' }],
+        selectedList: { ...list, description: 'test2' },
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('listRenamedFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listRenamedFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
   describe('listAddedFailure', () => {
     it('should set isSpinnerVisible to false', () => {
       const state = Object.freeze({ ...initialState });
