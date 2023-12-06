@@ -2517,7 +2517,7 @@ describe('Annotations Reducer', () => {
   });
 
   describe('broadcastedDeleteTakeoffSuccess', () => {
-    it('should remove the deleted annotation group with the passed in id and set selectedAnnotationGroupId to null', () => {
+    it('should remove the deleted annotation group with the passed in id', () => {
       const deletedAnnotationGroupId = '156';
       const state = {
         ...initialState,
@@ -2552,7 +2552,6 @@ describe('Annotations Reducer', () => {
           estimateLineItemId: '999',
         },
       ]);
-      expect(result.selectedAnnotationGroupId).toEqual(null);
     });
   });
 

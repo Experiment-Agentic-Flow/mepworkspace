@@ -390,7 +390,6 @@ export const deleteTakeoffSuccess = createAction(
   '[Annotations] Delete Takeoff Success',
   (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
 );
-export const deleteTakeoffFailure = createAction('[Annotations] Delete Takeoff Failure');
 
 export const unlinkAnnotationSuccess = createAction(
   '[Annotations] Unlink Annotation Success',
