@@ -61,7 +61,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[5], 0);
       _projectHelper.DeleteAllProjects();
-      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [When(@"the estimator take off a favorite Assembly item")]
@@ -72,7 +71,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.TakeoffContent(quantity, true);
     }
 
-    [When(@"the estimator take off a favorite item")]
+    [When(@"the estimator takeoff a favorite item")]
     public void WhenTheEstimatorTakeOffAFavoritesItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();

@@ -12,11 +12,10 @@
         <item-form-item-row
           style="width: 100%"
           [itemRow]="itemRow"
-          [itemColumnInfos]="itemColumnInfos"
           [updated$]="itemRow.itemUpdated$"
           [isEstimateItem]="true"
           (fieldChanged)="itemFieldChanged($event)"
-          (itemRowFieldChanged)="textFieldChanged($event)"
+          (itemRowFieldChanged)="fieldChanged($event)"
         >
         </item-form-item-row>
       </div>

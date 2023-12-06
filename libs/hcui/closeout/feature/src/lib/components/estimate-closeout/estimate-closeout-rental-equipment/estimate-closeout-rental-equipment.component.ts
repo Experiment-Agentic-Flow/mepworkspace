@@ -7,7 +7,6 @@ import { combineLatest, Observable } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
-import { watch } from 'rxjs-watcher';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 
@@ -50,7 +49,6 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
     combineLatest([this.closeoutFacade.equipment$, this.closeoutFacade.loadedEquipment$])
       .pipe(
         takeWhile(() => this.alive),
-        watch('equipment', 900),
         filter(([rentalEquipment, loadedEquipment]) => loadedEquipment === true)
       )
       .subscribe(([rentalEquipment, loadedEquipment]) => {

@@ -15,6 +15,8 @@ import {
   DxScrollViewModule,
   DxTreeViewModule,
   DxTreeListModule,
+  DxContextMenuModule,
+
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -35,7 +37,7 @@ import { SelectSystemComponent } from './components/select-system/select-system.
 import { PanelSystemComponent } from './components/system-options/panel-system/panel-system.component';
 import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
-import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
+import { ApplyPanelDataComponent } from './components/detailing/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
 import { ConvertOptionsComponent } from './components/workspace/convert-options/convert-options.component';
 import { AddFittingTabComponent } from './components/add-fitting-tab/add-fitting-tab.component';
@@ -49,11 +51,15 @@ import { ManageBtnComponent } from './components/manage-btn/manage-btn.component
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { NoAccessComponent } from './components/no-access/no-access.component';
-
+import { ResultContainerComponent } from './components/result-container/result-container.component';
+import { ElectricalSettingsComponent } from './components/tools/electrical-settings/electrical-settings.component';
+import { MatTabsModule } from '@angular/material/tabs';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
   imports: [
     CommonModule,
+    BrowserAnimationsModule,
     DxButtonModule,
     DxoLabelModule,
     DxSwitchModule,
@@ -70,8 +76,12 @@ import { NoAccessComponent } from './components/no-access/no-access.component';
     DxDropDownBoxModule,
     DxSelectBoxModule,
     DxMenuModule,
-    DxTreeViewModule
-    ],
+    DxTreeViewModule,
+    MatTabsModule,
+    DxSwitchModule,
+    DxContextMenuModule,
+
+  ],
   declarations: [
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
@@ -103,6 +113,8 @@ import { NoAccessComponent } from './components/no-access/no-access.component';
     SelectCategoryComponent,
     ContextMenuComponent,
     NoAccessComponent,
+    ElectricalSettingsComponent,
+    ResultContainerComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -131,6 +143,8 @@ import { NoAccessComponent } from './components/no-access/no-access.component';
     ManageBtnComponent,
     SelectCategoryComponent,
     NoAccessComponent,
+    ResultContainerComponent,
+    ElectricalSettingsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

@@ -5,8 +5,6 @@
     "filterEstimates": "Filtrer les offres",
     "duplicate": "Dupliquer",
     "duplicateEstimate": "Dupliquer l'offre",
-    "copyButtonTooltip": "Dupliquer",
-    "disabledCopyButtonTooltip": "Pour dupliquer un article, sélectionnez d'abord une ligne",
     "delete": "Supprimer",
     "edit": "Modifier",
     "nameUsed": "Le nom est déjà utilisé. Entrer un nom d'offre unique.",
@@ -76,7 +74,7 @@
     "estimateIdPlaceholder": "Entrer un ID d'offre",
     "grid": {
       "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer une offre» pour créer une offre",
-      "externalInvokeNoValidGuidMessage": "ProjectSight n'a pas envoyé toutes les données requises à Estimation MEP. Veuillez réessayer.",      
+      "externalInvokeNoValidGuidMessage": "ProjectSight n'a pas envoyé toutes les données requises à Estimation MEP. Veuillez réessayer.",
       "name": "Nom",
       "estimateId": "Numéro de l'offre",
       "status": "Statut",
@@ -111,5 +109,6 @@
   },
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",
-  "createNewProject": "Créer un nouveau projet"
+  "createNewProject": "Créer un nouveau projet",
+  "allEstimates": "[All Estimates]"
 }

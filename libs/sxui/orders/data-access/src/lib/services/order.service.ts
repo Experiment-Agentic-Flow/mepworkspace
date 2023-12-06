@@ -7,14 +7,15 @@ import {
   OrderEmailRequestModel,
   CreateOrderResponse,
   OrderSummaryResponse,
-  Paginated,
   SendOrderRequest,
   OrderResponse,
   OrderLineResponse,
   UpdateOrderRequest,
   UpdateOrderLinesRequest,
   UpdateOrderLineView,
-  BatchResponse
+  BatchResponse,
+  ProcurementPage,
+  Paginated
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
@@ -35,12 +36,12 @@ export class OrderService {
     return this.httpClient.get<OrderResponse>(`${this.config.procurementOrderURI}/${secondVersion}/orders/${id}`);
   }
 
-  getOrderSummaries(pageNumber = 1, pageSize = 100, projectId = ''): Observable<Paginated<OrderSummaryResponse>> {
+  getOrderSummaries(pageNumber = 1, pageSize = 100, projectId = ''): Observable<ProcurementPage<OrderSummaryResponse>> {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), ProjectId: projectId };
     const searchParams = new URLSearchParams(paramsObj);
 
     const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/summaries?${searchParams.toString()}`;
-    return this.httpClient.get<Paginated<OrderSummaryResponse>>(url);
+    return this.httpClient.get<ProcurementPage<OrderSummaryResponse>>(url);
   }
 
   getOrderLinesByOrderId(orderId: string, pageNumber = 1, pageSize = 100): Observable<Paginated<OrderLineResponse>> {

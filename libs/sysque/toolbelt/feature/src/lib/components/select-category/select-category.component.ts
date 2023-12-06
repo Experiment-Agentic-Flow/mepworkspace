@@ -2,6 +2,8 @@ import { Component,  EventEmitter,  OnDestroy,  OnInit, Output} from '@angular/c
 import { Store } from '@ngrx/store';
 import { Observable, Subscription, of } from 'rxjs';
 import { selectManageMode } from '../../+state/tool-belt.selector';
+import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
   selector: 'hcworkspace-select-category',
@@ -19,6 +21,7 @@ export class SelectCategoryComponent implements OnInit, OnDestroy {
   height="30px";
   className= "select-category-box"
   isManageModeSubscription: Subscription;
+  selectedCategory: string = "";
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
 
   constructor(private store: Store) {}
@@ -29,6 +32,7 @@ export class SelectCategoryComponent implements OnInit, OnDestroy {
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "472px" : "305px";
   });
+
   }
   
   onValueChanged(e:any){

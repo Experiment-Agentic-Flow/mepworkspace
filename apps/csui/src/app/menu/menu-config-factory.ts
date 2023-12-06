@@ -10,8 +10,7 @@ export class MenuConfigFactory {
   constructor(private menuHomeConfig: MenuHomeConfig) { }
 
   getMenuOptions(viewType: string) {
-    switch (viewType) {
-      case menuType.home:
+    if (viewType === menuType.home) {
         return this.menuHomeConfig.menuOptions$;
     }
   }

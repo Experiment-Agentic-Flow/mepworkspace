@@ -1,116 +1,125 @@
-import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest, Contractor, BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse, DistributorResponse, Relationship, RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  BatchResponse,
+  ContactResponse,
+  ContactResponseItem,
+  Contractor,
+  ContractorResponse,
+  DistributorResponse,
+  Relationship,
+  RelationshipResponse
+} from '@hcworkspace/sxui/manage-contractors/model';
 import * as ManageContractorsActions from './manage-contractors.actions';
-import { ManageContractorsState, manageContractorsReducer } from './manage-contractors.reducer';
+import { manageContractorsReducer, ManageContractorsState } from './manage-contractors.reducer';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 
 let mockDistributorSummary: DistributorSummary;
-  let mockContractorSummary: ContractorSummary;
-  let mockRelationshipResponse: RelationshipResponse;
-  let mockRelationship: Relationship;
-  let mockRelationships: Paginated<Relationship>;
-  let mockDistributors: Paginated<DistributorResponse>;
-  let mockDistributorResponse: DistributorResponse;
-  let mockAddressResponse : AddressResponse;
-  let mockContactResponse: ContactResponse;
-  let mockContractorResponse: ContractorResponse;
-  let mockContactResponseItem: ContactResponseItem;
-  let mockContractorDetails : BatchResponse<ContactResponseItem>;
+let mockContractorSummary: ContractorSummary;
+let mockRelationshipResponse: RelationshipResponse;
+let mockRelationship: Relationship;
+let mockRelationships: Paginated<Relationship>;
+let mockDistributors: Paginated<DistributorResponse>;
+let mockDistributorResponse: DistributorResponse;
+let mockAddressResponse: AddressResponse;
+let mockContactResponse: ContactResponse;
+let mockContractorResponse: ContractorResponse;
+let mockContactResponseItem: ContactResponseItem;
+let mockContractorDetails: BatchResponse<ContactResponseItem>;
 
-  beforeEach(()=>{
-    mockDistributorSummary = {
-      id: "1",
-      name: "distributorTestName",
-      url: "distributorTestUrl"
-    } as DistributorSummary;
-    mockContractorSummary = {
-      id: "2",
-      name: "contractorTestName",
-      url: "contractorTestUrl"
-    } as ContractorSummary;
+beforeEach(() => {
+  mockDistributorSummary = {
+    id: '1',
+    name: 'distributorTestName',
+    url: 'distributorTestUrl'
+  } as DistributorSummary;
+  mockContractorSummary = {
+    id: '2',
+    name: 'contractorTestName',
+    url: 'contractorTestUrl'
+  } as ContractorSummary;
 
-    mockRelationshipResponse = {
-      id: "3",
-      distributor: mockDistributorSummary,
-      contractor: mockContractorSummary,
-      status: "pending",
-      statusUtc: "2020-10-10",
-      details: []
-    } as RelationshipResponse;
+  mockRelationshipResponse = {
+    id: '3',
+    distributor: mockDistributorSummary,
+    contractor: mockContractorSummary,
+    status: 'pending',
+    statusUtc: '2020-10-10',
+    details: []
+  } as RelationshipResponse;
 
-    mockRelationship = {
-      relationship: mockRelationshipResponse,
-      pricingEnabled: true,
-      orderingEnabled : false,
-      accountNumber : 12314,
-      priceColumn: "100",
-      contractorPointOfContact: "12"
-    }as Relationship;
+  mockRelationship = {
+    relationship: mockRelationshipResponse,
+    pricingEnabled: true,
+    orderingEnabled: false,
+    accountNumber: 12314,
+    priceColumn: '100',
+    contractorPointOfContact: '12'
+  } as Relationship;
 
-    mockRelationships = {
-      items: [mockRelationship],
-      itemCount: 1,
-      totalPages: 1,
-      totalItems: 1,
-      pageNumber: 1,
-      pageSize: 100
-    }as Paginated<Relationship>;
+  mockRelationships = {
+    items: [mockRelationship],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 100
+  } as Paginated<Relationship>;
 
-    mockAddressResponse = {
-      address1: 'address-1-test',
-      address2: 'address-2-test',
-      city: 'city-test',
-      country: 'country-test',
-      stateProvince: 'state-test',
-      postalCode: 'postal-code-test'
-    }as AddressResponse;
+  mockAddressResponse = {
+    address1: 'address-1-test',
+    address2: 'address-2-test',
+    city: 'city-test',
+    country: 'country-test',
+    stateProvince: 'state-test',
+    postalCode: 'postal-code-test'
+  } as AddressResponse;
 
-    mockDistributorResponse = {
-      id: "4",
-      name: "distributorTestName",
-      branchName: "distributorBranchName",
-      phone: "834848309",
-      address: mockAddressResponse
+  mockDistributorResponse = {
+    id: '4',
+    name: 'distributorTestName',
+    branchName: 'distributorBranchName',
+    phone: '834848309',
+    address: mockAddressResponse
 
-    }as DistributorResponse;
+  } as DistributorResponse;
 
-    mockDistributors = {
-      items: [mockDistributorResponse],
-      itemCount: 1,
-      totalPages: 1,
-      totalItems: 1,
-      pageNumber: 1,
-      pageSize: 100
-    }as Paginated<DistributorResponse>;
+  mockDistributors = {
+    items: [mockDistributorResponse],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 100
+  } as Paginated<DistributorResponse>;
 
-    mockContractorResponse = {
-      id: "10",
-      name: "contractorTestName",
-      phone: "2134232-322",
-      address: mockAddressResponse
-    }as ContractorResponse;
+  mockContractorResponse = {
+    id: '10',
+    name: 'contractorTestName',
+    phone: '2134232-322',
+    address: mockAddressResponse
+  } as ContractorResponse;
 
-    mockContactResponse = {
-      userId: "10",
-      name: "testUser",
-      contractor: mockContractorResponse,
-      email : "something@gmail.com"
-    } as ContactResponse;
+  mockContactResponse = {
+    userId: '10',
+    name: 'testUser',
+    contractor: mockContractorResponse,
+    email: 'something@gmail.com'
+  } as ContactResponse;
 
-    mockContactResponseItem = {
-      identifier: "10",
-      item: mockContactResponse
-    }as ContactResponseItem;
+  mockContactResponseItem = {
+    identifier: '10',
+    item: mockContactResponse
+  } as ContactResponseItem;
 
-    mockContractorDetails = {
-      requestCount: 1,
-      missingCount: 0,
-      itemCount : 1,
-      items: [mockContactResponseItem]
-    }as BatchResponse<ContactResponseItem>
-  })
+  mockContractorDetails = {
+    requestCount: 1,
+    missingCount: 0,
+    itemCount: 1,
+    items: [mockContactResponseItem]
+  } as BatchResponse<ContactResponseItem>;
+});
 
 describe('ManageContractors Reducer', () => {
   const contractorsMockData = {
@@ -137,24 +146,24 @@ describe('ManageContractors Reducer', () => {
         notificationFlag: true,
         attachmentFlag: true,
         id: 1,
-        imageSrc: '/assets/images/profile.svg',
-      },
-    ],
+        imageSrc: '/assets/images/profile.svg'
+      }
+    ]
   } as Contractor;
 
   const mockRequest1 = {
     flag: true,
-    data: contractorsMockData,
+    data: contractorsMockData
   };
 
   const mockRequest2 = {
     flag: true,
-    data: null,
+    data: null
   };
 
   const mockRequest3 = {
     flag: false,
-    data: null,
+    data: null
   };
 
   describe('assign popup', () => {
@@ -229,11 +238,11 @@ describe('ManageContractors Reducer', () => {
       const action = ManageContractorsActions.openEditPopUp({ editPopupRequest: mockRequest1 });
 
       const result = manageContractorsReducer(
-        { editPopupVisible: mockRequest1.flag, editRelationShipData: mockRequest1.data } as ManageContractorsState,
+        { editPopupVisible: mockRequest1.flag, editRelationshipData: mockRequest1.data } as ManageContractorsState,
         action
       );
 
-      expect(result.editRelationShipData).toEqual(contractorsMockData);
+      expect(result.editRelationshipData).toEqual(contractorsMockData);
     });
   });
 
@@ -255,7 +264,7 @@ describe('ManageContractors Reducer', () => {
       const action = ManageContractorsActions.loadAllRelationships({ pageNumber: 1, pageSize: 100, distributorIds: [] });
 
       const result = manageContractorsReducer(
-        {relationships: null} as ManageContractorsState,
+        { relationships: null } as ManageContractorsState,
         action
       );
 
@@ -265,10 +274,10 @@ describe('ManageContractors Reducer', () => {
 
   describe('load all relationships success', () => {
     it('should get all relationships with success', () => {
-      const action = ManageContractorsActions.loadAllRelationshipsSuccess({ relationships: mockRelationships});
+      const action = ManageContractorsActions.loadAllRelationshipsSuccess({ relationships: mockRelationships });
 
       const result = manageContractorsReducer(
-        {relationships: mockRelationships} as ManageContractorsState,
+        { relationships: mockRelationships } as ManageContractorsState,
         action
       );
 
@@ -278,10 +287,10 @@ describe('ManageContractors Reducer', () => {
 
   describe('load all distributor branches', () => {
     it('should get all distributor branches', () => {
-      const action = ManageContractorsActions.loadDistributorBranches({ pageNumber: 1, pageSize: 100});
+      const action = ManageContractorsActions.loadDistributorBranches({ pageNumber: 1, pageSize: 100 });
 
       const result = manageContractorsReducer(
-        {distributorBranches: null} as ManageContractorsState,
+        { distributorBranches: null } as ManageContractorsState,
         action
       );
 
@@ -291,10 +300,10 @@ describe('ManageContractors Reducer', () => {
 
   describe('load all distributor branches success', () => {
     it('should get all distributor branches with success', () => {
-      const action = ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches: mockDistributors});
+      const action = ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches: mockDistributors });
 
       const result = manageContractorsReducer(
-        {distributorBranches: mockDistributors} as ManageContractorsState,
+        { distributorBranches: mockDistributors } as ManageContractorsState,
         action
       );
 
@@ -304,10 +313,10 @@ describe('ManageContractors Reducer', () => {
 
   describe('load contractor details', () => {
     it('should get contractor details', () => {
-      const action = ManageContractorsActions.loadContractorDetails({contractorIds: []});
+      const action = ManageContractorsActions.loadContractorDetails({ contractorIds: [] });
 
       const result = manageContractorsReducer(
-        {contractorDetails: null} as ManageContractorsState,
+        { contractorDetails: null } as ManageContractorsState,
         action
       );
 
@@ -317,10 +326,10 @@ describe('ManageContractors Reducer', () => {
 
   describe('load contractor details success', () => {
     it('should get contractor details with success', () => {
-      const action = ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails: mockContractorDetails});
+      const action = ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails: mockContractorDetails });
 
       const result = manageContractorsReducer(
-        {contractorDetails: mockContractorDetails} as ManageContractorsState,
+        { contractorDetails: mockContractorDetails } as ManageContractorsState,
         action
       );
 

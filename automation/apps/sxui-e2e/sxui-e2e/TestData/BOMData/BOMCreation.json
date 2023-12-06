@@ -1,0 +1,65 @@
+[
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Accubid Classic",
+    "CostCode": "Sort Code 3",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Accubid_Classic_Nine_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Accubid Classic",
+    "CostCode": "Sort Code 3",
+    "Description": "This is a test of 500 BOM items",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Accubid_Classic_FiveHundred_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Autobid",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Autobid_Nine_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Accubid Anywhere",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Accubid_Anywhere_Nine_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Contract Master",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Contract_Master_Four_Items_TSICode.csv"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Sysque/Fabrication",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Sysque_Fabrication_Nine_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Excel Estimate Template",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Excel_Estimate_Template_Nine_Items.xlsx"
+  }
+]

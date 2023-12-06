@@ -5,19 +5,34 @@ import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sys
 import { DxFileUploaderModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
+import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { ImportScheduleState } from '../../../+state/import-schedule/import-schedule-reducer';
+import { of } from 'rxjs';
+
+
+const initialState = {
+  fileName: 'test.xlsx',
+};
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
   let fixture: ComponentFixture<ImportScheduleComponent>;
-
+  let store: Store<ImportScheduleState>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
-      imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule]
+      imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule],
+      providers: [        
+        provideMockStore({
+          initialState,
+        })],
     }).compileComponents();
   });
 
   beforeEach(() => {
+    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(ImportScheduleComponent);
     component = fixture.componentInstance;
     component.data = new ImportScheduleInfo();
@@ -29,25 +44,31 @@ describe('ImportScheduleComponent', () => {
   });
 
   it('should disable the import button if the selected file has an invalid extension', () => {
-    const file = new File([''], 'test.txt');
-    component.onFileSelected({ value: [file] });
-    expect(component.selectedFileName).toBe('');
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of('test.ext'));
+    component.onBrowseClick();
+    expect(spy).toHaveBeenCalled();
+    expect(component.validFileName).toBe('');
     expect(component.isImportButtonDisabled).toBe(true);
   });
 
   it('should disable the import button if the schedule name is invalid', () => {
-    const file = new File([''], 'test.txt');
-    component.onFileSelected({ value: [file] });
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of('test.txt'));
     component.scheduleName = '0Test Schedule';
-    expect(component.selectedFileName).toBe('');
+    component.onBrowseClick();
+    expect(spy).toHaveBeenCalled();
+    expect(component.validFileName).toBe('');
     expect(component.isImportButtonDisabled).toBe(true);
   });
 
-  it('should enable the import button if the selected file has a valid extension and valid schedule name', () => {
-    const file = new File([''], 'test.xlsx');
+  it('should enable the import button if the selected file has a valid extension and valid schedule name', () => {    
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of('test.xlsx'));
     component.scheduleName = 'Test Schedule';
-    component.onFileSelected({ value: [file] });
-    expect(component.selectedFileName).toBe('test.xlsx');
+    component.onBrowseClick();
+    expect(spy).toHaveBeenCalled();
+    expect(component.validFileName).toBe('test.xlsx');
     expect(component.isImportButtonDisabled).toBe(false);
   });
 
@@ -63,12 +84,6 @@ describe('ImportScheduleComponent', () => {
     expect(component.height).toBe(component.nonAlertHeight);
   });
 
-  it('should log a message to the console when importSchedule is called', () => {
-    const consoleSpy = jest.spyOn(console, 'log');
-    component.importSchedule();
-    expect(consoleSpy).toHaveBeenCalledWith('importSchedule');
-  });
-
   it('should emit the close event and set the visible property to false', () => {
     jest.spyOn(component.close, 'emit');
     component.visible = true;
@@ -81,5 +96,58 @@ describe('ImportScheduleComponent', () => {
     jest.spyOn(component, 'validateImportButton');
     component.onUserInputChanged();
     expect(component.validateImportButton).toHaveBeenCalled();
+  });
+
+  it('should dispatch ImportScheduleClick when called ', () => {
+    const spy = jest.spyOn(component.store, 'dispatch');
+    component.importSchedule();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should show the alert Success message for Success ImportScheduleReturnCodes', () => {
+    const event = new StorageEvent('storage', {
+      key: 'importScheduleResult',
+      newValue: JSON.stringify(ImportScheduleReturnCodes.Success)
+    });
+    component.scheduleName = 'Test Schedule';
+    component.handleStorageEvent(event);
+    expect(component.warningMessage).toEqual('<b>Success</b>&nbsp <b>"' + component.scheduleName + '"</b> was imported successfully');
+  });
+
+  it('should show the alert Error message when OnImportClick returns ExcelNotFound', () => {
+    const event = new StorageEvent('storage', {
+      key: 'importScheduleResult',
+      newValue: JSON.stringify(ImportScheduleReturnCodes.ExcelNotFound)
+    });
+    component.handleStorageEvent(event);
+    expect(component.warningMessage).toEqual('<b>Failure</b>&nbsp Microsoft Excel application not found');
+  });
+
+  it('should show the alert Warning message when OnImportClick returns DataNotFound', () => {
+    const event = new StorageEvent('storage', {
+      key: 'importScheduleResult',
+      newValue: JSON.stringify(ImportScheduleReturnCodes.DataNotFound)
+    });
+    component.handleStorageEvent(event);
+    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp File does not contain importable data');
+  });
+
+  it('should show the alert Warning message when OnImportClick returns DuplicateName', () => {
+    const event = new StorageEvent('storage', {
+      key: 'importScheduleResult',
+      newValue: JSON.stringify(ImportScheduleReturnCodes.DuplicateName)
+    });
+    component.scheduleName = 'Test Schedule';
+    component.handleStorageEvent(event);
+    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp <b>"' + component.scheduleName + '"</b> is already in use, please input a unique unused name');
+  });
+
+  it('should show the alert Warning message when OnImportClick returns GeneralError', () => {
+    const event = new StorageEvent('storage', {
+      key: 'importScheduleResult',
+      newValue: JSON.stringify(ImportScheduleReturnCodes.GeneralError)
+    });
+    component.handleStorageEvent(event);
+    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Something went wrong, please try again');    
   });
 });

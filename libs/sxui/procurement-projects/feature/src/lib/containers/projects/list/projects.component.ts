@@ -1,8 +1,8 @@
 import { Component, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { CustomGridOptions } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-sxui-projects',
@@ -14,7 +14,7 @@ export class ProjectsComponent implements OnInit {
   loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   private allowedPageSizes: number[] = [25, 50, 100];
-  customGridOptions: CustomGridOptions;
+  customGridOptions: MEPGridOptions;
 
   constructor(private projectsFacade: SxuiProjectsFacade, private router: Router) {}
 
@@ -22,7 +22,7 @@ export class ProjectsComponent implements OnInit {
     this.customGridOptions = {
       pager: this.getPagerConfig(),
       paging: this.getPagingConfig()
-    };
+    } as MEPGridOptions;
   }
 
   onChildGridRowDblClick = (e) => {
@@ -37,6 +37,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   onOpenManageProjectPopup() {
+    this.projectsFacade.bomSelected(undefined);
     this.loadErpProjectsEvent.emit();
   }
 

@@ -7,6 +7,7 @@ import { Estimate } from "./Estimate";
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemCalculatedValue, TotalsPageItemType } from "./totalspageitem";
 import { EstimatingEntity, EstimatingGroupEntity } from "./TwineRec";
 import { TypeId } from "./TypeId";
+import { Guid } from "guid-typescript";
 
 export enum TotalsPageRowItemType {
     Markup = 0,
@@ -503,7 +504,7 @@ export class TotalsPageRowItemGroupRow extends TotalsPageRowItem implements Esti
 
     static factory(forTotalize: boolean, params: any, template: object): TotalsPageRowItemGroupRow | ViewGroupRec {
         const estimate = params as Estimate;
-        const rand = Math.random();
+        const rand = Guid.create().toString();
         
         const dataItem = new TotalsPageRowItemGroupRow(estimate, "@" + rand);
         if (template && template instanceof TotalsPageRowItem) {
