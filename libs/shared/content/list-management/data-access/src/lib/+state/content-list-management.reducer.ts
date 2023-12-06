@@ -107,9 +107,8 @@ const contentListManagementReducer = createReducer(
   })),
   on(ContentListManagementActions.listRenamedSuccess, (state, action) => {
     const updatedLists = cloneDeep(state.lists) as ContentList[];
-    const listIndex = updatedLists.findIndex((list) => list.id === action.listId);
-    updatedLists[listIndex].description = action.newDescription;
-    const selectedList = updatedLists[listIndex];
+    const selectedList = updatedLists.find((list) => list.id === action.listId);
+    selectedList.description = action.newDescription;
 
     return {
       ...state,
