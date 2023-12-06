@@ -61,10 +61,10 @@ export class ManageContentListComponent implements OnInit {
       });
   }
 
-  private addNewList(parentId: string, description: string) {
+  private addNewList() {
     const newListData = {
-      parentId: parentId,
-      description: description,
+      parentId: this.selectedList?.id,
+      description: this.manageListForm.get('listDescription').value.trim(),
     } as ContentList;
 
     this.addList.emit(newListData);
@@ -89,9 +89,7 @@ export class ManageContentListComponent implements OnInit {
   }
 
   private submitRequest() {
-    this.isEditModeEnabled
-      ? this.editSelectedList()
-      : this.addNewList(this.selectedList?.id, this.manageListForm.get('listDescription').value.trim());
+    this.isEditModeEnabled ? this.editSelectedList() : this.addNewList();
   }
 
   onClosedPopup() {
