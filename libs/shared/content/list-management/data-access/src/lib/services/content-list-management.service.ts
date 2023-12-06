@@ -64,6 +64,12 @@ export class ContentListManagementService {
     return this.httpClient.patch<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`, body);
   }
 
+  renameList(listId: string, newDescription: string): Observable<boolean> {
+    const body = [{ op: 'replace', path: '/description', value: newDescription }];
+
+    return this.httpClient.patch<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`, body);
+  }
+
   loadListItems(listId: string): Observable<ContentListItem[]> {
     return this.httpClient.get<{data: ContentListItem[]}>(
       `${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}/items`
