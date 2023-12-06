@@ -16,7 +16,6 @@ export abstract class GraphicalTakeoffToolbar {
   constructor(
     protected activeCanvasService: ActiveCanvasService,
     protected isDetached: boolean,
-    protected featureSaveOverlays$: Observable<boolean>,
     protected toolsService: ToolsService
   ) {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
@@ -45,11 +44,11 @@ export abstract class GraphicalTakeoffToolbar {
       });
     });
 
-    combineLatest([this.activeCanvasService.drawingCompareMode$, this.featureSaveOverlays$])
+    combineLatest([this.activeCanvasService.drawingCompareMode$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([value, featureSaveOverlays]) => {
+      .subscribe(([value]) => {
         this.drawingTools.forEach((tool) => {
-          if (tool.command === COMMAND.drawingCompare && featureSaveOverlays) {
+          if (tool.command === COMMAND.drawingCompare) {
             tool.state = value;
           }
         });

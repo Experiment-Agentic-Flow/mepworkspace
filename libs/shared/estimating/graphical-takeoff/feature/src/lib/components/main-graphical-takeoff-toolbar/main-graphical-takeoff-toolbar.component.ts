@@ -67,7 +67,7 @@ export class MainGraphicalTakeoffToolbarComponent
     protected scalesService: ScalesService,
     protected stateService: StateService
   ) {
-    super(activeCanvasService, false, stateService.featureSaveOverlays$, toolsService);
+    super(activeCanvasService, false, toolsService);
 
     this.workspaceTools = this.toolsService.getWorkspaceTools();
     this.drawingTools = this.toolsService.getDrawingTools();

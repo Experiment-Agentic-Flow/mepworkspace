@@ -44,7 +44,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject<void>();
   transformationIsOnlyXandY = false;
   isNextBtnDisabled = true;
-  saveOverlaysEnabled = false;
   modalParameters: any;
   undoToolAsArray = [];
 
@@ -60,10 +59,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   ) {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
-
-    this.stateService.featureSaveOverlays$.pipe(takeUntil(this.unsubscribe$)).subscribe((saveOverlays: boolean) => {
-      this.saveOverlaysEnabled = saveOverlays;
-    });
 
     this.undoToolAsArray.push(this.toolsProvider.undo);
 
@@ -165,16 +160,10 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     )}`;
 
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
-      if (this.saveOverlaysEnabled) {
-        const overlay = this.getOverlay(
-          this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
-        );
-        this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
-      }
-      //Can be removed when the save overlays feature flag is removed
-      else {
-        this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
-      }
+      const overlay = this.getOverlay(
+        this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
+      );
+      this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
     } else {
       this.deactivateDrawingCompareMode(false);
     }

@@ -157,23 +157,10 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('cancel Button', () => {
-    it('should show the cancel button if saveOverlays is not enabled when not in manual align mode', () => {
+    it('should not show the cancel button if not in manual align mode', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = false;
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#cancelButton'));
-      expect(element).toBeTruthy();
-    });
-
-    it('should not show the cancel button if saveOverlays is enabled when not in manual align mode', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = true;
 
       fixture.detectChanges();
 
@@ -185,7 +172,6 @@ describe('CompareDrawingsToolbarComponent', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = true;
-      component.saveOverlaysEnabled = true;
 
       fixture.detectChanges();
 
@@ -195,11 +181,10 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('exit Button', () => {
-    it('should show the exit button if saveOverlays is enabled when not in manual align mode', () => {
+    it('should show the exit button if not in manual align mode', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = true;
 
       fixture.detectChanges();
 
@@ -207,23 +192,10 @@ describe('CompareDrawingsToolbarComponent', () => {
       expect(element).toBeTruthy();
     });
 
-    it('should not show the exit button if saveOverlays is not enabled', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = false;
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#exitButton'));
-      expect(element).toBeFalsy();
-    });
-
-    it('should not show the exit button if saveOverlays is enabled when in manual align mode', () => {
+    it('should not show the exit button if in manual align mode', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = true;
-      component.saveOverlaysEnabled = true;
 
       fixture.detectChanges();
 
@@ -233,11 +205,10 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('save overlay drawing names text', () => {
-    it('should show the text on the left side of the screen if saveOverlays is enabled when not in manual align mode', () => {
+    it('should show the text on the left side of the screen if not in manual align mode', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = true;
       component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
@@ -246,24 +217,10 @@ describe('CompareDrawingsToolbarComponent', () => {
       expect(element).toBeTruthy();
     });
 
-    it('should not show the text on the left side of the screen if saveOverlays is not enabled', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = false;
-      component.drawingNamesText = 'Test Text';
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#saveOverlayDrawingNamesText'));
-      expect(element).toBeFalsy();
-    });
-
-    it('should not show the text on the left side of the screen if saveOverlays is enabled when in manual align mode', () => {
+    it('should not show the text on the left side of the screen if in manual align mode', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = true;
-      component.saveOverlaysEnabled = true;
       component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
@@ -284,11 +241,10 @@ describe('CompareDrawingsToolbarComponent', () => {
       expect(element).toBeFalsy();
     });
 
-    it('should show the manualAlign button in dark gray if saveOverlays is enabled when not in manual align mode', () => {
+    it('should show the manualAlign button in dark gray if not in manual align mode', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = true;
 
       fixture.detectChanges();
 
@@ -297,28 +253,13 @@ describe('CompareDrawingsToolbarComponent', () => {
       expect(element.classes['tertiary-color']).toBeTruthy();
       expect(element.classes['secondary-color']).toBeFalsy();
     });
-
-    it('should show the manualAlign button in light gray if saveOverlays is not enabled when not in manual align mode', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = false;
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#manualAlignButton'));
-      expect(element).toBeTruthy();
-      expect(element.classes['tertiary-color']).toBeFalsy();
-      expect(element.classes['secondary-color']).toBeTruthy();
-    });
   });
 
   describe('saveOverlayButton', () => {
-    it('should show the saveOverlay button if saveOverlays is enabled when not in manual align mode', () => {
+    it('should show the saveOverlay button if not in manual align mode', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = true;
 
       fixture.detectChanges();
 
@@ -326,68 +267,14 @@ describe('CompareDrawingsToolbarComponent', () => {
       expect(element).toBeTruthy();
     });
 
-    it('should not show the saveOverlay button if saveOverlays is not enabled', () => {
+    it('should not show the saveOverlay button if in manual align mode', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = false;
+      component.isInManualAlignMode = true;
 
       fixture.detectChanges();
 
       const element = fixture.debugElement.query(By.css('#saveOverlayButton'));
-      expect(element).toBeFalsy();
-    });
-
-    it('should not show the saveOverlay button if saveOverlays is enabled when in manual align mode', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = true;
-      component.saveOverlaysEnabled = true;
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#saveOverlayButton'));
-      expect(element).toBeFalsy();
-    });
-  });
-
-  describe('drawing names text', () => {
-    it('should show the text on the right side of the screen if saveOverlays is not enabled when not in manual align mode', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = false;
-      component.drawingNamesText = 'Test Text';
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#drawingNamesText'));
-      expect(element).toBeTruthy();
-    });
-
-    it('should not show the text on the right side of the screen if saveOverlays is enabled', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
-      component.saveOverlaysEnabled = true;
-      component.drawingNamesText = 'Test Text';
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#drawingNamesText'));
-      expect(element).toBeFalsy();
-    });
-
-    it('should not show the text on the right side of the screen if saveOverlays is not enabled when in manual align mode', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = true;
-      component.saveOverlaysEnabled = false;
-      component.drawingNamesText = 'Test Text';
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#drawingNamesText'));
       expect(element).toBeFalsy();
     });
   });

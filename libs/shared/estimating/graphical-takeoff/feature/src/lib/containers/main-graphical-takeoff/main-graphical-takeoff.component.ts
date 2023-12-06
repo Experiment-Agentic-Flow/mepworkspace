@@ -145,7 +145,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showFiltersPanel = false;
   showDrawingsPanel = false;
   isAutoCountPanelOpen = false;
-  isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
   isDebugToolsPanelOpen = false;
@@ -564,10 +563,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.stateService.featureSaveOverlays$
-      .pipe(take(1))
-      .subscribe((featureSaveOverlaysFeature) => (this.isSaveOverlaysFeatureEnabled = featureSaveOverlaysFeature));
-
     combineLatest([this.stateService.canvasSettings$, this.stateService.currentAdderOrElevationValue$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([settings, currentAdderOrElevationValue]) => {
@@ -914,11 +909,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommand(command);
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
-      if (this.isSaveOverlaysFeatureEnabled) {
-        this.isDrawingComparePanelOpen = true;
-      } else {
-        this.showDrawingCompareDrawingListDialog();
-      }
+      this.isDrawingComparePanelOpen = true;
     }
   }
 
