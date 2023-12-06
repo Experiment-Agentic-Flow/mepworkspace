@@ -21,12 +21,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import {
-  Count,
-  QuickcountResultItem,
-  ResultsToDraw,
-  SecondarySearchArea,
-} from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -65,7 +60,8 @@ import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import { AnnotationObjectStyler } from './core/annotation.object.styler';
 import Calculate from './core/calculate';
-import CallbackInvoker, { SaveWorkspaceCallbackData } from './core/callback-invoker';
+import CallbackInvoker from './core/callback-invoker';
+import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
@@ -134,7 +130,7 @@ export class CanvasManager {
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 0.65;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -375,6 +371,7 @@ export class CanvasManager {
     areaText: string;
     stickyNoteText: string;
     maxZoomLevel?: number;
+    activeUserName: string;
   }) {
     for (var i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
 
@@ -408,6 +405,7 @@ export class CanvasManager {
     ActiveCanvas.drawingName = '';
     ActiveCanvas.subJobId = options.subJobId;
     ActiveUser.user.id = options.activeUserId;
+    ActiveUser.user.name = options.activeUserName;
     ActiveCanvas.activeLayer = '';
     ActiveCanvas.activeIndustry = '';
     Config.snapAngles = options.snapAngles;
@@ -1116,7 +1114,6 @@ export class CanvasManager {
         fontSize: properties.fontSize,
         fontWeight: properties.fontWeight,
         fontFamily: properties.fontFamily,
-        apprentice: properties.apprentice,
         counted: properties.counted,
         elevation: properties.elevation,
         adder: properties.adder,
@@ -1978,50 +1975,6 @@ export class CanvasManager {
     this.activeOverlayColorSubject$.next(null);
   }
 
-  /* istanbul ignore next */
-  drawQuickCountResults(results: { items: QuickcountResultItem[]; imageHeight: number }) {
-    const items = results.items;
-
-    const options: any = {};
-    options.groupId = ObjectUtils.generateGuid();
-    options.groupType = 'searchResults';
-    options.ordinal = 0;
-    options.customDescription = results.items[0].description;
-    options.version = ActiveCanvas.annotationVersion;
-    const resultsToSave = [];
-
-    for (let item of items) {
-      let x, y;
-      const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-      const canvasImageHeight = img.height * img.scaleY;
-
-      // canvas background image and the image used by quickcount use different DPI
-      // a factor is used to adjust the coordinates of quickcount result
-      const imageSizeRatio = canvasImageHeight / results.imageHeight;
-      x = ((item.boundbox[0] + item.boundbox[2]) / 2) * imageSizeRatio;
-      y = canvasImageHeight - ((item.boundbox[1] + item.boundbox[3]) / 2) * imageSizeRatio;
-
-      // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
-      const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
-
-      options.left = coords.x;
-      options.top = coords.y;
-      options.ordinal += 1;
-
-      // build a new shape and add to canvas for each object in results
-      const newShape = this.objectFactory.buildCircle(options, options.left, options.top) as any;
-      this.utilities.setObjectSpecialStyle(newShape);
-
-      //add them to an array and save it up
-      ActiveCanvas.canvas.add(newShape);
-      resultsToSave.push(newShape);
-    }
-
-    ActiveCanvas.canvas.requestRenderAll();
-
-    if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
-  }
-
   drawSearchResults(results: ResultsToDraw) {
     const matches = results.matches;
 
@@ -2213,10 +2166,6 @@ export class CanvasManager {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
   }
 
-  toggleAutomateTakeoffPanel() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback);
-  }
-
   toggleDebugTools() {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
@@ -2314,23 +2263,5 @@ export class CanvasManager {
     }
 
     ActiveCanvas.requestRenderAll();
-  }
-
-  deleteObjectsFromCanvas(annotationsToDeleteFromCanvas: any) {
-
-    this.forEachCanvas((canvas) => {
-      ActiveCanvas.canvas.remove(annotationsToDeleteFromCanvas);
-    });
-    // ActiveCanvas.canvas.requestRenderAll();
-    // annotationsToDeleteFromCanvas.forEach(element => {
-    //   this.annotationDeleteProcessor.deleteObject(element, true);
-    // });
-    //this.annotationDeleteProcessor.deleteObjects(annotationsToDeleteFromCanvas, true);
-    // annotationsToDeleteFromCanvas.forEach((obj) => {
-    //   ObjectUtils.destroy(obj);
-    // });
-    // ActiveCanvas.canvas.remove(...annotationsToDeleteFromCanvas);
-    this.annotationDeleteProcessor.deleteObjects(annotationsToDeleteFromCanvas, false);
-    ActiveCanvas.canvas.requestRenderAll();
   }
 }

@@ -7,8 +7,6 @@ import { MyContentDataAccessConfig } from '../config/my-content-access.config';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('AssemblyFavoritesSearchAdapter', () => {
   beforeEach(async () => {
@@ -25,12 +23,6 @@ describe('AssemblyFavoritesSearchAdapter', () => {
     const stateServiceStub = <any>{
       selectedEstimate$: of(),
     };
-    const contentListManagementServiceStub = <ContentListManagementService>{
-      loadLists([]) {},
-    };
-    const licenseFacade = <LicenseFacade>{
-      featureDevFavouritesNewUX$: of(false),
-    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -39,8 +31,6 @@ describe('AssemblyFavoritesSearchAdapter', () => {
         { provide: MyContentDataAccessConfig, useFactory: () => config },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: FavoritesSearchService, useFactory: () => favoritesSearchServiceStub },
-        { provide: ContentListManagementService, useFactory: () => contentListManagementServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
   });

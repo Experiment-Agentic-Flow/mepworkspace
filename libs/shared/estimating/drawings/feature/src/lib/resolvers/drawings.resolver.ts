@@ -1,6 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { DrawingsActionTypes, DrawingsFacade, DrawingsLoaded } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  DrawingsActionTypes,
+  DrawingsFacade,
+  DrawingsLoaded,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Observable, combineLatest, merge, of, throwError, zip } from 'rxjs';
@@ -10,7 +14,7 @@ import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class DrawingsResolver  {
+export class DrawingsResolver {
   constructor(
     private actions$: Actions,
     private drawingsFacade: DrawingsFacade,
@@ -19,8 +23,8 @@ export class DrawingsResolver  {
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-    if (this.stateService.setProjectOnEstimateRoute) {
-      return this.resolveOrRedirectToSetProject();
+    if (this.stateService.shouldResolveProject) {
+      return this.resolveProject();
     }
 
     return this._resolve();
@@ -48,26 +52,26 @@ export class DrawingsResolver  {
       return of(true);
     }
 
-    const success$ = 
-      this.actions$.pipe(
-        ofType<DrawingsLoaded>(DrawingsActionTypes.DrawingsLoaded),    
-        switchMap((action) => {
-          if (action.payload.filter((x) => x.isDigitalDrawing).length > 0) {
-            this.router.navigate(['estimate-takeoff']);
-          } else {
-            this.router.navigate(['graphical-takeoff']);
-          }
-          return of(true);    
-        }));
+    const success$ = this.actions$.pipe(
+      ofType<DrawingsLoaded>(DrawingsActionTypes.DrawingsLoaded),
+      switchMap((action) => {
+        if (action.payload.filter((x) => x.isDigitalDrawing).length > 0) {
+          this.router.navigate(['estimate-takeoff']);
+        } else {
+          this.router.navigate(['graphical-takeoff']);
+        }
+        return of(true);
+      })
+    );
 
-    const error$ = merge(
-      this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError)),
-    ).pipe(switchMap((drawingsError) => throwError(drawingsError)));
+    const error$ = merge(this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError))).pipe(
+      switchMap((drawingsError) => throwError(drawingsError))
+    );
 
     return merge(success$, error$).pipe(take(1));
   }
 
-  private resolveOrRedirectToSetProject(): Observable<boolean> {
+  private resolveProject(): Observable<boolean> {
     return this.stateService.enableTrimbleConnectProjects$.pipe(
       take(1),
       switchMap((enableProjectsFeature) => {
@@ -77,9 +81,7 @@ export class DrawingsResolver  {
             selectedEstimate = estimate;
           });
 
-          if (!selectedEstimate?.projectId) {
-            this.router.navigate([this.stateService.setProjectOnEstimateRoute]);
-          } else {
+          if (selectedEstimate?.projectId) {
             this.stateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
               if (selectedEstimate && selectedEstimate.projectId !== selectedProject?.id) {
                 this.stateService.getProject(selectedEstimate.projectId);

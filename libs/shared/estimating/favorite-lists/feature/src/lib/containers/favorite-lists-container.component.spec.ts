@@ -10,6 +10,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { IndustryToolbarComponent } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { By } from '@angular/platform-browser';
+import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
 
 describe('FavoriteListsContainerComponent', () => {
   let component: FavoriteListsContainerComponent;
@@ -29,6 +30,12 @@ describe('FavoriteListsContainerComponent', () => {
     spyOnAllFunctions(favoriteListsFacade);
     favoriteListsFacade.activeIndustry$ = new Subject<string>();
 
+    const favoriteItemsGridColumnDefinition = MockService(FavoriteItemsGridColumnDefinition, {
+      getColumns(): any {
+        return [{ caption: 'caption', dataField: 'dataField' }];
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [MockComponent(ContentListContainerComponent), MockComponent(IndustryToolbarComponent)],
       declarations: [FavoriteListsContainerComponent],
@@ -40,6 +47,10 @@ describe('FavoriteListsContainerComponent', () => {
         {
           provide: FavoriteListsFacade,
           useValue: favoriteListsFacade,
+        },
+        {
+          provide: FavoriteItemsGridColumnDefinition,
+          useValue: favoriteItemsGridColumnDefinition,
         },
       ],
     }).compileComponents();
@@ -94,6 +105,25 @@ describe('FavoriteListsContainerComponent', () => {
     });
   });
 
+  it('should set the selected industry to the first available industry', () => { 
+    const availableIndustries = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+      DiscriminatorIndustry.HVAC,
+    ] as DiscriminatorIndustry[];
+    const applicationSettings = new ApplicationSettings();
+    applicationSettings.selectedIndustries = availableIndustries;
+    const stateService = TestBed.inject(StateService);
+    stateService.applicationSettings$ = of(applicationSettings);
+    stateService.hvacFeatureEnabled$ = of(true);
+
+    const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+    favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+    initComponent();
+
+    expect(component.selectedIndustry).toEqual(availableIndustries[0]);
+  });
+
   describe('Content list configuration', () => {
     it('should configure the list catagories based on the currently active industry and the default category', () => {
       const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
@@ -125,6 +155,19 @@ describe('FavoriteListsContainerComponent', () => {
       expect(contentListContainer.options.addListItemOptions).toEqual({
         searchConfigs: expectedContentSearchConfigs,
       });
+    });
+
+    it('should configure the column options with the columns from the grid column definition', () => {
+      const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+      favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+
+      initComponent();
+
+      const contentListContainer = fixture.debugElement
+        .query(By.directive(ContentListContainerComponent))
+        .injector.get(ContentListContainerComponent);
+
+      expect(contentListContainer.options.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
     });
   });
 

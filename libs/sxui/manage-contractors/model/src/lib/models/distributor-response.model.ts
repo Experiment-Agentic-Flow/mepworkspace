@@ -1,11 +1,11 @@
-import { AddressResponse } from "./address-response.model";
+import { AddressResponse } from './address-response.model';
 
 export class DistributorResponse {
 
-  id:string;
-  name:string;
+  id: string;
+  name: string;
   branchName: string;
-  phone:string;
-  address:AddressResponse;
+  phone: string;
+  address: AddressResponse;
 
 }

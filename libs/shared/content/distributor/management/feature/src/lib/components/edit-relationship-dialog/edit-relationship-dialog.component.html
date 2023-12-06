@@ -1,0 +1,66 @@
+<div *transloco="let t; read:'distributorManagement.editRelationshipDialog'">
+  <dx-popup
+    [width]="'auto'"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [visible]="displayEditDialog"
+    title="{{ t('title') }}"
+    id="editRelationshipDialog"
+    [showCloseButton]="true"
+    (onHidden)="closePopUp()"
+    [wrapperAttr]="{ class: 'edit-relationship-dialog' }"
+  >
+    <div
+      id="editRelationshipPopupContent"
+      *dxTemplate="let data of 'content'"
+      [mepSpinner]="showSpinner"
+      mepSpinnerSize="medium"
+    >
+      <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+        <form [formGroup]="editRelationshipForm" id="editRelationshipForm" name="editRelationshipForm" (ngSubmit)="onUpdateEvent($event)">
+          <div class="row">
+            <div class="edit-container">
+              <div class="col">
+                <div *ngIf="isErpVendorVisible" [formGroup]="editRelationshipForm">
+                  <label class="theme-input-label">{{ t('erpVendorCodeLabel') }}</label>
+                  <dx-select-box
+                    displayExpr="erpVendorCode"
+                    valueExpr="erpVendorCode"
+                    formControlName="erpVendorCode"
+                    id="erpVendorCode"
+                    [elementAttr]="{id: 'dropDownErpVendorCode'}"
+                    [inputAttr]="{id: 'inputErpVendorCode'}"
+                    [placeholder]="t('erpVendorCodePlaceholder')"
+                    [dataSource] = "erpVendors"
+                    [searchEnabled]="true"
+                    [acceptCustomValue]="true"
+                    (onCustomItemCreating)="addCustomItem($event)"
+                    ngDefaultControl>
+
+                    <div *dxTemplate="let data of 'item'">
+                      <b>{{ data.erpVendorCode }}</b>
+                      <div class="erp-vendor-code" title="{{ data.name }}">{{ data.name }}</div>
+                    </div>
+                  </dx-select-box>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </dx-scroll-view>
+    </div>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-secondary" id="btnCancel" (click)="closePopUp()">
+        {{ t('cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-primary" id="btnEdit" form="editRelationshipForm" type="submit">
+        {{ t('save') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>

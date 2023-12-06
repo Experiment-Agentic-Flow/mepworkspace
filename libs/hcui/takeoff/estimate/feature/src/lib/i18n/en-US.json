@@ -95,6 +95,10 @@
     "successUpdate": "Successfully updated the Audit Trail",
     "failedUpdate": "Failed to update the Audit Trail"
   },
+  "updateEditedAssembly": {
+    "successUpdate": "Your changes were saved successfully",
+    "failedUpdate": "Your changes were not saved successfully"
+  },    
   "replaceItem": {
     "title": "Replace Item",
     "searchForReplacementTitle": "Search For Replacement",

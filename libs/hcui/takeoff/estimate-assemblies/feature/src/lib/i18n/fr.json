@@ -1,0 +1,16 @@
+{
+  "itemDescriptionMustBeUnique": "La description de l'assemblage doit être unique. Veuillez entrer une description de l'assemblage différente",
+  "itemDescriptionMustBeUniqueShort": "La description de l'assemblage doit être unique",
+  "itemDescriptionRequired": "La description est requise",
+  "grid": {
+    "source": "Source",
+    "itemDescription": "Description de l'assemblage",
+    "creationDate": "Date de création",
+    "modificationDate": "Date de modification",
+    "noData": "Pas de données",
+    "noDataText": "Il n'y a pas d'articles à afficher."
+  },
+  "estimateAssembly": {
+    "takeoff": "Ajouter"
+  }
+}

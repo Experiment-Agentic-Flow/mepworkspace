@@ -1,0 +1,55 @@
+<sysque-popup [(visible)]="visible" [componentTitle]="componentTitle" [width]="width" [height]="height"
+  [dragEnabled]="dragEnabled" [hideOnOutsideClick]="hideOnOutsideClick" (onHiding)="closeWindow()">
+  <div class="content-container">
+    <div class="tabs-container">
+      <modus-tabs [tabs]="tabs" size="small" (tabChange)="onTabChange($event)"></modus-tabs>
+    </div>
+    <div *ngIf="activeTab === 'Keyboard Shortcuts'">
+      <div class="keyboard-shortcuts">
+        <div class="keyboard-shortcuts-content" *ngFor="let item of items">
+          <label class="feature-shortcut">{{ item.label }}</label>
+          <select id="myComboBox" [(ngModel)]="selectedValue">
+            <option value="" disabled selected hidden>Modifiers</option>
+            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
+          </select>
+          <select id="myComboBox" [(ngModel)]="selectedValue">
+            <option value="" disabled selected hidden>Key 1</option>
+            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
+          </select>
+          <select id="myComboBox" [(ngModel)]="selectedValue">
+            <option value="" disabled selected hidden>Key 2</option>
+            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="restore-button">
+        <dx-button id="restore-button-content" class="revert-container" text="{{data.restoreName}}"></dx-button>
+      </div>
+    </div>
+    <div *ngIf="activeTab === 'Preferences'" class="preferences-container">
+      <div class="preferences">
+        <div class="switch-elements" *ngFor="let item of switchOptions">
+          <label>{{item}}</label>
+          <modus-switch></modus-switch>
+        </div>
+
+        <div class="description-element" *ngFor="let descriptions of descriptionOptions">
+          <label>{{descriptions}}</label>
+          <select id="myComboBox" [(ngModel)]="selectedValue">
+            <option value="" disabled selected hidden>None</option>
+            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
+          </select>
+        </div>
+
+        <div class="selection-element-container" *ngFor="let numberOption of numberOptions">
+          <label>{{numberOption}}</label>
+          <input id="point-size-input" type="number" placeholder="" min="1" max="200" />
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="bottom-container">
+    <dx-button id="apply-button" class="apply-container" text="{{data.applyName}}"></dx-button>
+  </div>
+</sysque-popup>

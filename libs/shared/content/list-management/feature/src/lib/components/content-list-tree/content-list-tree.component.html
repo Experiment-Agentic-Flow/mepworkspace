@@ -5,8 +5,10 @@
 <div class="separator"></div>
 <mep-manage-content-list
   [isPopupVisible]="isManageListPopUpVisible"
-  [parentList]="selectedList"
+  [selectedList]="selectedList"
+  [isEditModeEnabled]="isEditModeEnabled"
   (addList)="onListAdded($event)"
+  (editList)="onListEdited($event)"
   (closePopup)="onClosePopup()"
 >
 </mep-manage-content-list>

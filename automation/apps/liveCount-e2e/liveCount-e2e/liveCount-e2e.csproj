@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -14,27 +14,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Features\Annotations\Dimension\Modify\**" />
-    <Compile Remove="TestData\UnlinkedArea\Move\**" />
-    <EmbeddedResource Remove="Features\Annotations\Dimension\Modify\**" />
-    <EmbeddedResource Remove="TestData\UnlinkedArea\Move\**" />
-    <None Remove="Features\Annotations\Dimension\Modify\**" />
-    <None Remove="TestData\UnlinkedArea\Move\**" />
-    <SpecFlowFeatureFiles Remove="Features\Annotations\Dimension\Modify\**" />
-    <SpecFlowFeatureFiles Remove="TestData\UnlinkedArea\Move\**" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\Dimension\Modify\**" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="TestData\UnlinkedArea\Move\**" />
+    <UpToDateCheckInput Remove="features\annotations\unlinkedlength\annotationproperties\CreateNewStyleFromCanvas.feature" />
   </ItemGroup>
-
-  <ItemGroup>
-    <SpecFlowObsoleteCodeBehindFiles Remove="Features\QuantityTakeoff\AddTakeoffItem\AddTakeoffItemWithManuallyEnteredQuantityValues.feature.cs" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Features\QuantityTakeoff\AddTakeoffItem\AddTakeoffItemWithQuantitiesLinkedToAnnotations.feature.cs" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Features\QuantityTakeoff\CancelTakeoff\CancelTakeoff.feature.cs" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Features\QuantityTakeoff\DeleteTakeoffItem\DeleteTakeoffItem.feature.cs" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Features\QuantityTakeoff\EditTakeoffItem\EditTakeoffItem.feature.cs" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Features\QuantityTakeoff\TakeoffManagerViews\HideOrShowColumn.feature.cs" />
-  </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="DotNetSeleniumExtras.WaitHelpers" Version="3.11.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="7.0.0" />
@@ -60,10 +41,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
-    <ProjectReference Include="..\..\..\shared\MEP.automation.canvas\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingCompare\MEP.automation.drawingCompare.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.project\MEP.automation.project.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.quantityTakeoff\MEP.automation.quantityTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.settings\MEP.automation.settings.csproj" />
@@ -671,7 +652,7 @@
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
     <Folder Include="Features\CanvasDrawingsList\" />
-    <Folder Include="Features\Settings\" />
+    <Folder Include="Features\MeasurementSummary\" />
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />

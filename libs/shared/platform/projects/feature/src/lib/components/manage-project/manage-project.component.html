@@ -15,7 +15,7 @@
     [wrapperAttr]="{ class: 'manage-project-dialog' }"
   >
     <dxi-toolbar-item toolbar="top" location="after">
-      <button id="closeProjectPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
+      <button id="closeProjectPopup" type="button" class="btn close-icon-holder" (click)="closePopUp(); emitPreviousPopupVisibility()">
         <i class="ticons ticons-content_close"></i>
       </button>
     </dxi-toolbar-item>
@@ -143,7 +143,7 @@
                   <mep-civic-address
                     #projectAddress
                     id="project"
-                    [loadEvent]="loadAddressEvent"
+                    [loadedAddress]="loadedAddress"
                     [isRequired]="false">
                   </mep-civic-address>
                 </div>
@@ -166,7 +166,7 @@
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-secondary" id="btnCancelProject" (click)="closePopUp()">
+      <button class="theme-button-secondary" id="btnCancelProject" (click)="closePopUp(); emitPreviousPopupVisibility()">
         {{ t('projects.cancel') }}
       </button>
     </dxi-toolbar-item>

@@ -1,5 +1,5 @@
 <hcworkspace-sysque-select-box
-    [data]="systemDef$ | async"
+    [data]="systemInfo$ | async"
     [key]="key"
     [disabled]="disabled"
     [showClearButton]="showClearButton"
@@ -7,5 +7,6 @@
     [width]="width"
     [height]="height"
     (valueChanged)="onValueChanged($event)"
+    [(value)]="selectedSystem"
   
 ></hcworkspace-sysque-select-box>

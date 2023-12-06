@@ -101,6 +101,23 @@
         "namedChunks": true
       },
       "configurations": {
+        "local": {
+          "optimization": {
+            "scripts": false,
+            "styles": {
+              "minify": false,
+              "inlineCritical": false
+            },
+            "fonts": false
+          },
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
         "dev": {
           "fileReplacements": [
             {

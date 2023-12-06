@@ -1,0 +1,491 @@
+import { TestBed } from '@angular/core/testing';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade, EstimateAssemblyValidationService } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
+import { EstimateAssembliesGridComponent } from './estimate-assemblies-grid.component';
+
+describe('EstimateAssembliesGridComponent', () => {
+  let estimateAssembliesDataSourceBuilderService = MockService(EstimateAssembliesDataSourceBuilderService);
+  let estimateAssembliesGridFacade: EstimateAssembliesGridFacade;
+
+  beforeEach(() => {
+    const stateService = {
+      userId$: EMPTY,
+    };
+
+    const coreTakeoffFacade = {
+      takeoffSuccess$: EMPTY,
+    };
+    
+    const estimateAssemblyValidationServiceStub = {
+        estimateAssemblyExists: of(false)
+    }
+    
+    estimateAssembliesGridFacade = MockService(EstimateAssembliesGridFacade);
+    spyOnAllFunctions(estimateAssembliesGridFacade);
+    estimateAssembliesGridFacade.refreshEstimateAssemblies$ = new Subject();
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      declarations: [EstimateAssembliesGridComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        EstimateAssembliesGridColumnDefinition,
+        { provide: EstimateAssemblyValidationService, useFactory: () => estimateAssemblyValidationServiceStub },
+        { provide: StateService, useFactory: () => stateService },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: EstimateAssembliesDataSourceBuilderService, useValue: estimateAssembliesDataSourceBuilderService },
+      ],
+    }).compileComponents();
+    
+    TestBed.overrideProvider(EstimateAssembliesGridFacade, { useFactory: () => estimateAssembliesGridFacade });
+  });
+
+  it('should create', () => {
+    const stateservice = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any>{};
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should use the EstimateAssembliesDataSourceBuilderService to get the data source', () => {
+      const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSourceConfiguration');
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration).toHaveBeenCalled();
+    });
+
+    it('should refresh grid when the takeoffSuccess$ emits a value', () => {
+      const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSourceConfiguration');
+      const facade = TestBed.inject(CoreTakeoffFacade);
+      facade.takeoffSuccess$ = new BehaviorSubject(undefined);
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      const spy = spyOn(component, 'refreshGrid');
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should refresh grid when the takeoffSuccess$ emits a value', () => {
+      const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      spyOn(estimateAssembliesDataSourceBuilderService, "getDataSourceConfiguration");
+      const facade = TestBed.inject(EstimateAssembliesGridFacade);
+      facade.refreshEstimateAssemblies$ = new BehaviorSubject(undefined);
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      const spy = spyOn(component, 'refreshGrid');
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Estimate Assemblies Grid Configuration', () => {
+    it('should allow grid to get data from server side', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.remoteOperations).toBeTruthy();
+    });
+
+    it('should allow cell level editing', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.editing.mode).toEqual('cell');
+    });
+
+    it('should select the whole text of cell when starting to edit', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.editing.selectTextOnEditStart).toBeTruthy();
+    });
+
+    it('should show row selector to select the row', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.selection.showRowSelector).toBeTruthy();
+    });
+
+    it('should show the scroll bar when hover on the grid', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    });
+
+    it('should allow on demand data loading', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+      expect(component.gridOptions.scrolling.mode).toEqual('virtual');
+    });
+
+    it('should allow grid load 100 data at a time', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.paging.pageSize).toEqual(100);
+    });
+
+    it('should allow editing on keyboard navigation', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.keyboardNavigation.editOnKeyPress).toBeTruthy();
+    });
+
+    it('should allow grid to show toolbar on the top', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      component.isToolbarVisible = true;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.visible).toBeTruthy();
+    });
+
+    it('should provide a storage key for saving grid state that is unique for the user and the custom item grid', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.userId$ = of('user-id-1');
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+
+      fixture.detectChanges();
+
+      expect(component.gridOptions.stateStoring.storageKey).toEqual('estimate-assemblies-grid-user-state-user-id-1');
+    });
+
+    it('should set grid editing refresh mode to repaint', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.editing.refreshMode).toEqual('repaint');
+    });
+
+    it('should generate a storage key from gridStoreKey input and userid for saving the custom item grid state ', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.userId$ = of('user-id-1');
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      component.gridStoreKey = 'sampleKey';
+
+      fixture.detectChanges();
+
+      expect(component.gridOptions.stateStoring.storageKey).toEqual('sampleKey-user-state-user-id-1');
+    });
+
+    it('should set repaintChangesOnly on true', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(component.gridOptions.repaintChangesOnly).toEqual(true);
+    });
+  });
+
+  it('should deselect the row when deselectRow is true', () => {
+    const stateservice = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(true);
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+    fixture.detectChanges();
+
+    expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should NOT call deselect row when deselectRow input is not supplied', () => {
+    const stateservice = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+    fixture.detectChanges();
+
+    expect(deselectSpy).not.toHaveBeenCalled();
+  });
+
+  it('should hide the error row message on grid', () => {
+    const stateservice = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+
+    expect(component.gridOptions.errorRowEnabled).toBeFalsy();
+  });
+
+  it('should change cell to previous value when error occurs', () => {
+    const stateservice = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+    const grid = { component: { cancelEditData: jasmine.createSpy('cancelEditData') } };
+    component.gridOptions.onDataErrorOccurred(<any>grid);
+    expect(grid.component.cancelEditData).toHaveBeenCalled();
+  });
+
+  it('should emit selectionChanged when  grid row selection changed', () => {
+    const stateservice = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(false);
+    fixture.detectChanges();
+
+    spyOn(component.selectionChanged, 'emit');
+    component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
+
+    expect(component.selectionChanged.emit).toHaveBeenCalledWith([{ id: 1 } as any]);
+  });
+
+  describe('Grid toolbar items', () => {
+    it('should be visible while isToolbarVisible is true ', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      component.isToolbarVisible = true;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.visible).toBeTruthy();
+    });
+
+    it('should NOT be visible while isToolbarVisible is false ', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      component.isToolbarVisible = false;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.visible).toBeFalsy();
+    });
+
+    it('should not enable takeoff toolbar button if grid row not selected', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      let expected;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+
+      expect(expected).toBeTruthy();
+    });
+
+    it('should enable takeoff toolbar button on grid row selection', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      let expected;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+
+      expect(expected).toBeFalsy();
+    });
+
+    it('should takeoff selected custom grid row', () => {
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+      spyOn(component.takeoffSelectedEstimateAssembly, 'emit');
+
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+
+      expect(component.takeoffSelectedEstimateAssembly.emit).toHaveBeenCalledWith(jasmine.objectContaining({ id: '1' }));
+    });
+
+  });
+
+  describe('Estimate Assembly Grid', () => {
+    it('should allow cell level editing while isGridEditingDisabled is false', () => {
+      const columnList: any = [
+        {
+          dataField: 'itemDescription',
+        },
+      ];
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      component.isGridEditingDisabled = false;
+      stateservice.userId$ = of('user1');
+      component.gridOptions.columns = columnList;
+      fixture.detectChanges();
+
+      component.gridOptions.columns.forEach((column) => {
+        expect(column.allowEditing).toBeTruthy();
+      });
+    });
+
+    it('should NOT allow cell level editing while isGridEditingDisabled is true', () => {
+      const columnList: any = [
+        {
+          dataField: 'itemDescription',
+        },
+      ];
+      const stateservice = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      component.isGridEditingDisabled = true;
+      component.gridOptions.columns = columnList;
+      fixture.detectChanges();
+
+      component.gridOptions.columns.forEach((column) => {
+        expect(column.allowEditing).toBeFalsy();
+      });
+    });
+  });
+
+  it('should clear the selection while clearRowSelection is called', () => {
+    const stateService = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+      },
+    });
+    fixture.detectChanges();
+
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {}, refresh() {} } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.clearRowSelection();
+
+    fixture.detectChanges();
+    component.refreshGrid();
+    expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('refresh grid', () => {
+    it('should refresh the grid when refreshGrid is called', () => {
+      const stateService = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      const refreshGridSpy = spyOn(component, 'refreshGrid');
+      component.refreshGrid();
+
+      fixture.detectChanges();
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+});

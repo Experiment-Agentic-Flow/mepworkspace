@@ -48,6 +48,7 @@ export const coreTakeoffReducer = combineReducers<CoreTakeoffState>({
 
 const clearStateActionTypes = [
   CoreTakeoffAction.takeoffCommitSuccess.type,
+  CoreTakeoffAction.takeoffEditSuccess.type,
   TakeoffPanelAction.panelCancelled.type,
   TakeoffPanelAction.panelDestroyed.type
 ] as string[];

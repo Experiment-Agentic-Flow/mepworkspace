@@ -216,20 +216,30 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-2',
+          selectedAnnotationIds: ['id-2-0'],
           annotationGroups: [
             {
               id: 'id-1',
               annotations: [
-                { type: AnnotationType.rectangle, groupType: AnnotationGroupType.rectangle },
-                { type: AnnotationType.rectangle, groupType: AnnotationGroupType.rectangle },
+                {
+                  id: 'id-1-0',
+                  groupId: 'id-1',
+                  type: AnnotationType.rectangle,
+                  groupType: AnnotationGroupType.rectangle,
+                },
+                {
+                  id: 'id-1-1',
+                  groupId: 'id-1',
+                  type: AnnotationType.rectangle,
+                  groupType: AnnotationGroupType.rectangle,
+                },
               ],
             },
             {
               id: 'id-2',
               annotations: [
-                { type: AnnotationType.circle, groupType: AnnotationGroupType.circle },
-                { type: AnnotationType.circle, groupType: AnnotationGroupType.circle },
+                { id: 'id-2-0', groupId: 'id-2', type: AnnotationType.circle, groupType: AnnotationGroupType.circle },
+                { id: 'id-2-1', groupId: 'id-2', type: AnnotationType.circle, groupType: AnnotationGroupType.circle },
               ],
             },
           ] as AnnotationGroup[],
@@ -244,11 +254,14 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-2',
+          selectedAnnotationIds: ['id-2-0'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-2',
-              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              annotations: [
+                <Annotation>{ id: 'id-2-0', groupId: 'id-2', type: 'line', length: 25 },
+                <Annotation>{ id: 'id-2-1', groupId: 'id-2', type: 'line', length: 75 },
+              ],
             },
           ],
         },
@@ -263,7 +276,7 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-2',
+          selectedAnnotationIds: ['id-2-0'],
           annotationGroups: undefined,
         },
       };
@@ -279,10 +292,11 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: '123',
+          selectedAnnotationIds: ['id-0-0'],
           annotationGroups: <AnnotationGroup[]>[
             {
-              id: '123',
+              id: 'id-0',
+              annotations: [{ id: 'id-0-0', groupId: 'id-0' }],
               user: { id: 'id', name: 'test' },
             },
           ],
@@ -293,15 +307,39 @@ describe('Annotations Selectors', () => {
       expect(result.user).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0].user);
     });
 
-    it('should return null when no annotationDetails', () => {
+    it('should return undefined when no annotationDetails', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: '123',
+          selectedAnnotationIds: ['id-0-0'],
           annotationGroups: null,
         },
       };
       const result = annotationsQuery.getSelectedAnnotationGroup(state);
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined when there is more than 1 annotation group selected', () => {
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [
+        {
+          id: 'group-id-1',
+          annotations: [
+            { id: 'annotation-id-1', groupId: 'group-id-1' },
+            { id: 'annotation-id-2', groupId: 'group-id-1' },
+          ],
+        },
+        {
+          id: 'group-id-2',
+          annotations: [
+            { id: 'annotation-id-3', groupId: 'group-id-2' },
+            { id: 'annotation-id-4', groupId: 'group-id-2' },
+          ],
+        },
+      ] as AnnotationGroup[];
+      state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = ['annotation-id-1', 'annotation-id-3'];
+
+      const result = annotationsQuery.getSelectedAnnotationGroup(state);
+
       expect(result).toBeUndefined();
     });
   });
@@ -311,12 +349,14 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: '123',
+          selectedAnnotationIds: ['1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: '123',
               user: { id: 'id', name: 'test' },
-              annotations: [{ id: '1', styleId: 'style1', groupType: AnnotationGroupType.lengthTakeoff }],
+              annotations: [
+                { id: '1', groupId: '123', styleId: 'style1', groupType: AnnotationGroupType.lengthTakeoff },
+              ],
             },
           ],
         },
@@ -330,7 +370,7 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: '123',
+          selectedAnnotationIds: ['1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: '123',
@@ -338,12 +378,14 @@ describe('Annotations Selectors', () => {
               annotations: [
                 {
                   id: '1',
+                  groupId: '123',
                   styleId: 'style1',
                   groupType: AnnotationGroupType.lineHighlighter,
                   type: AnnotationType.circle,
                 },
                 {
-                  id: '1',
+                  id: '2',
+                  groupId: '123',
                   styleId: 'style1',
                   groupType: AnnotationGroupType.lineHighlighter,
                   type: AnnotationType.line,
@@ -362,7 +404,7 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: null,
+          selectedAnnotationIds: [],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: '123',
@@ -383,12 +425,12 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: '123',
+          selectedAnnotationIds: ['1'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: '123',
               user: { id: 'id', name: 'test' },
-              annotations: [{ id: '1', layerId: 'layer-id' }],
+              annotations: [{ id: '1', groupId: '123', layerId: 'layer-id' }],
             },
           ],
         },
@@ -402,12 +444,12 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: '123',
+          selectedAnnotationIds: ['aid-0'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: '123',
               user: { id: 'id', name: 'test' },
-              annotations: [],
+              annotations: [{ id: 'aid-0' }],
             },
           ],
         },
@@ -421,7 +463,7 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: null,
+          selectedAnnotationIds: [],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: '123',
@@ -442,7 +484,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -450,6 +491,7 @@ describe('Annotations Selectors', () => {
               annotations: [
                 <Annotation>{
                   id: 'test-1',
+                  groupId: 'id-1',
                   type: AnnotationType.line,
                   counted: true,
                   groupType: AnnotationGroupType.lengthTakeoff,
@@ -468,7 +510,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-2',
           selectedAnnotationIds: ['id-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -493,7 +534,7 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-2',
+          selectedAnnotationIds: [],
           annotationGroups: undefined,
         },
       };
@@ -506,14 +547,14 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-2',
-          selectedAnnotationIds: ['id-1'],
+          selectedAnnotationIds: ['id'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-2',
               annotations: [
                 <Annotation>{
                   id: 'id',
+                  groupId: 'id-2',
                   type: AnnotationType.circle,
                   groupType: AnnotationGroupType.manualCountTakeoff,
                 },
@@ -529,15 +570,17 @@ describe('Annotations Selectors', () => {
   });
 
   describe('getSelectedCountAnnotations', () => {
-    it('should return selectedAnnotation if it is having selected annotation id when grouptype is connectedLine', () => {
+    it('should return selectedAnnotation if it is having selected annotation id when group type is connectedLine', () => {
       const connectedLineAnnotation = <LengthTakeoffCircleAnnotation>{
         id: 'test-1',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         pointText: 'text',
         groupType: AnnotationGroupType.lengthTakeoff,
       };
       const circleAnnotation = <Annotation>{
         id: 'test-2',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         groupType: AnnotationGroupType.circle,
       };
@@ -545,7 +588,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -560,15 +602,17 @@ describe('Annotations Selectors', () => {
       expect(result).toEqual([connectedLineAnnotation]);
     });
 
-    it('should return selectedAnnotation if it is having selected annotation id when grouptype is pointGroup', () => {
+    it('should return selectedAnnotation if it is having selected annotation id when group type is pointGroup', () => {
       const pointGroupAnnotation = <ManualCountTakeoffAnnotation>{
         id: 'test-1',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         pointText: 'text',
         groupType: AnnotationGroupType.manualCountTakeoff,
       };
       const circleAnnotation = <Annotation>{
         id: 'test-2',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         groupType: AnnotationGroupType.circle,
       };
@@ -576,7 +620,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -593,12 +636,14 @@ describe('Annotations Selectors', () => {
     it('should return selectedAnnotation if it is having selected annotation id when grouptype is searchResults', () => {
       const searchResultsAnnotation = <AutoCountTakeoffAnnotation>{
         id: 'test-1',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         pointText: 'text',
         groupType: AnnotationGroupType.autoCountTakeoff,
       };
       const circleAnnotation = <Annotation>{
         id: 'test-2',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         groupType: AnnotationGroupType.circle,
       };
@@ -606,7 +651,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -631,7 +675,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: [],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -647,15 +690,17 @@ describe('Annotations Selectors', () => {
   });
 
   describe('getSelectedCircleAnnotations', () => {
-    it('should return selectedAnnotation if it is having selected annotationid when grouptype is connectedLine', () => {
+    it('should return selectedAnnotation if it is having selected annotation id when group type is connectedLine', () => {
       const connectedLineAnnotation = <LengthTakeoffAnnotation>{
         id: 'test-1',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         pointText: 'text',
         groupType: AnnotationGroupType.lengthTakeoff,
       };
       const circleAnnotation = <LengthTakeoffCircleAnnotation>{
         id: 'test-2',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         pointText: 'text',
         groupType: AnnotationGroupType.lengthTakeoff,
@@ -664,7 +709,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-2'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -679,15 +723,17 @@ describe('Annotations Selectors', () => {
       expect(result).toEqual([circleAnnotation]);
     });
 
-    it('should return selectedAnnotation if it is having selected annotationid when grouptype is pointGroup', () => {
+    it('should return selectedAnnotation if it is having selected annotation id when group type is pointGroup', () => {
       const pointGroupAnnotation = <CountTakeoffAnnotation>{
         id: 'test-1',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         pointText: 'text',
         groupType: AnnotationGroupType.manualCountTakeoff,
       };
       const circleAnnotation = <CircleAnnotation>{
         id: 'test-2',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         groupType: AnnotationGroupType.circle,
       };
@@ -695,7 +741,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -709,15 +754,17 @@ describe('Annotations Selectors', () => {
       expect(result).toEqual([pointGroupAnnotation]);
     });
 
-    it('should return selectedAnnotation if it is having selected annotationid when grouptype is searchResults', () => {
+    it('should return selectedAnnotation if it is having selected annotation id when group type is searchResults', () => {
       const searchResultAnnotation = <AutoCountTakeoffAnnotation>{
         id: 'test-1',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         pointText: 'text',
         groupType: AnnotationGroupType.autoCountTakeoff,
       };
       const circleAnnotation = <CircleAnnotation>{
         id: 'test-2',
+        groupId: 'id-1',
         type: AnnotationType.circle,
         groupType: AnnotationGroupType.circle,
       };
@@ -725,7 +772,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -741,14 +787,13 @@ describe('Annotations Selectors', () => {
 
     it('should return empty array when group is other than pointgroup and connectedline , ', () => {
       const annotation = <Annotation>{
-        id: 'test-2',
+        id: 'test-1',
         type: AnnotationType.note,
         groupType: AnnotationGroupType.note,
       };
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: undefined,
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -762,11 +807,10 @@ describe('Annotations Selectors', () => {
       expect(result).toEqual([]);
     });
 
-    it('should return empty array when group undefined , ', () => {
+    it('should return empty array when group undefined', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',
@@ -789,6 +833,8 @@ describe('Annotations Selectors', () => {
           id: 'test-group-id',
           annotations: [
             {
+              id: 'test-annotation-id',
+              groupId: 'test-group-id',
               type: AnnotationType.circle,
               groupType: AnnotationGroupType.lengthTakeoff,
             },
@@ -822,7 +868,7 @@ describe('Annotations Selectors', () => {
           ],
         } as AnnotationGroup<LengthTakeoffAnnotation>,
       ];
-      state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationGroupId = 'test-group-id';
+      state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = ['test-annotation-id'];
 
       const result = annotationsQuery.getSelectedGroupAdders(state);
 
@@ -842,22 +888,26 @@ describe('Annotations Selectors', () => {
           multiPageId: 'test-multi-page-id',
           annotations: [
             {
+              id: 'test-annotation-id',
+              groupId: 'test-group-id',
               type: AnnotationType.circle,
               groupType: AnnotationGroupType.lengthTakeoff,
             },
             {
               type: AnnotationType.line,
+              groupId: 'test-group-id',
               groupType: AnnotationGroupType.lengthTakeoff,
             },
             {
               type: AnnotationType.circle,
+              groupId: 'test-group-id',
               groupType: AnnotationGroupType.lengthTakeoff,
               adder: 10,
             },
           ],
         } as AnnotationGroup<LengthTakeoffAnnotation>,
       ];
-      state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationGroupId = 'test-group-id';
+      state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = ['test-annotation-id'];
 
       const result = annotationsQuery.getSelectedGroupAdders(state);
 
@@ -866,7 +916,7 @@ describe('Annotations Selectors', () => {
 
     it('should return an empty array if there is no selected group', () => {
       state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [];
-      state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationGroupId = null;
+      state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = [];
 
       const result = annotationsQuery.getSelectedGroupAdders(state);
 
@@ -879,7 +929,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -887,6 +936,7 @@ describe('Annotations Selectors', () => {
               annotations: [
                 <Annotation>{
                   id: 'test-1',
+                  groupId: 'id-1',
                   type: AnnotationType.circle,
                   adder: 12,
                   groupType: AnnotationGroupType.lengthTakeoff,
@@ -904,7 +954,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -912,6 +961,7 @@ describe('Annotations Selectors', () => {
               annotations: [
                 <Annotation>{
                   id: 'test-1',
+                  groupId: 'id-1',
                   type: AnnotationType.circle,
                   elevation: 12,
                   groupType: AnnotationGroupType.lengthTakeoff,
@@ -929,7 +979,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -954,7 +1003,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -994,7 +1042,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'selected-annotation-group-id',
           selectedAnnotationIds: ['selected-annotation-id'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -1002,6 +1049,7 @@ describe('Annotations Selectors', () => {
               annotations: [
                 <Annotation>{
                   id: 'selected-annotation-id',
+                  groupId: 'selected-annotation-group-id',
                   type: AnnotationType.circle,
                   elevation: 12,
                   groupType: AnnotationGroupType.lengthTakeoff,
@@ -1014,6 +1062,7 @@ describe('Annotations Selectors', () => {
 
       expect(annotationsQuery.getSelectedAnnotation(state)).toEqual({
         id: 'selected-annotation-id',
+        groupId: 'selected-annotation-group-id',
         type: AnnotationType.circle,
         elevation: 12,
         groupType: AnnotationGroupType.lengthTakeoff,
@@ -1026,7 +1075,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -1034,6 +1082,7 @@ describe('Annotations Selectors', () => {
               annotations: [
                 <Annotation>{
                   id: 'test-1',
+                  groupId: 'id-1',
                   type: AnnotationType.circle,
                   adder: 12,
                   groupType: AnnotationGroupType.lengthTakeoff,
@@ -1051,7 +1100,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -1059,6 +1107,7 @@ describe('Annotations Selectors', () => {
               annotations: [
                 <Annotation>{
                   id: 'test-1',
+                  groupId: 'id-1',
                   type: AnnotationType.circle,
                   adder: null,
                   elevation: 12,
@@ -1077,7 +1126,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: [],
 
           annotationGroups: <AnnotationGroup[]>[
@@ -1102,8 +1150,7 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-2',
-          selectedAnnotationIds: ['test-1'],
+          selectedAnnotationIds: ['test-2'],
           annotationGroups: <AnnotationGroup[]>[
             {
               id: 'id-1',
@@ -1127,7 +1174,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: [
             {
@@ -1135,6 +1181,7 @@ describe('Annotations Selectors', () => {
               annotations: [
                 {
                   id: 'test-1',
+                  groupId: 'id-1',
                   type: AnnotationType.line,
                   groupType: AnnotationGroupType.lengthTakeoff,
                 },
@@ -1151,7 +1198,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: null,
           selectedAnnotationIds: [],
           annotationGroups: [],
         },
@@ -1166,7 +1212,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -1174,6 +1219,7 @@ describe('Annotations Selectors', () => {
               annotations: [
                 <Annotation>{
                   id: 'test-1',
+                  groupId: 'id-1',
                   type: AnnotationType.line,
                   counted: true,
                   groupType: AnnotationGroupType.lengthTakeoff,
@@ -1193,7 +1239,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {
@@ -1201,6 +1246,7 @@ describe('Annotations Selectors', () => {
               annotations: [
                 <Annotation>{
                   id: 'test-1',
+                  groupId: 'id-1',
                   type: AnnotationType.circle,
                   counted: true,
                   groupType: AnnotationGroupType.lengthTakeoff,
@@ -1220,7 +1266,6 @@ describe('Annotations Selectors', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationGroupId: 'id-1',
           selectedAnnotationIds: ['test-1'],
           annotationGroups: <AnnotationGroup[]>[
             {

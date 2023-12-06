@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
 namespace sxui_e2e.Pages
@@ -24,9 +23,18 @@ namespace sxui_e2e.Pages
     private By _byCostCodeDropDownItem = By.CssSelector(".cost-code-item");
     private By _byCreateBOMButton = By.Id("createButton");
     private By _byCreateBOMPopUp = By.Id("createBomContainer");
+    private By _byCreatedByHeader = By.CssSelector("[data-test-header='createdByName']");
     private By _byCreateNewBOMButton = By.Id("createNewBom");
+    private By _byDateCreatedHeader = By.CssSelector("[data-test-header='createdDate']");
+    private By _byDateLastUpdatedHeader = By.CssSelector("[data-test-header='lastUpdatedDate']");
+    private By _byDescriptionHeader = By.CssSelector("[data-test-header='description']");
     private By _byDropZone = By.CssSelector(".dx-fileuploader-input");
+    private By _byNameHeader = By.CssSelector("[data-test-header='name']");
     private By _byProjectName = By.Id("projectName");
+    private By _bySourceTypeHeader = By.CssSelector("[data-test-header='applicationName']");
+
+    private By _byProjectNameHeader = By.CssSelector("[data-test-header='projectName']");
+
 
     #endregion By Locators
 
@@ -62,11 +70,19 @@ namespace sxui_e2e.Pages
       ActionsHelper.ClickOnEqualText(_byCostCodeDropDownItem, costcode);
     }
 
+    public string ReturnCreatedByHeader() => ActionsHelper.ReturnText(_byCreatedByHeader);
+    public string ReturnDateCreatedHeader() => ActionsHelper.ReturnText(_byDateCreatedHeader);
+    public string ReturnDateLastUpdatedHeader() => ActionsHelper.ReturnText(_byDateLastUpdatedHeader);
+    public string ReturnDescriptionHeader() => ActionsHelper.ReturnText(_byDescriptionHeader);
+    public string ReturnNameHeader() => ActionsHelper.ReturnText(_byNameHeader);
     public string ReturnProjectName() => ActionsHelper.ReturnText(_byProjectName);
+    public string ReturnProjectNameHeader() => ActionsHelper.ReturnText(_byProjectNameHeader);
+    public string ReturnSourceTypeHeader() => ActionsHelper.ReturnText(_bySourceTypeHeader);
 
     public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_byDropZone, folder, fileName);
 
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
+
 
     #endregion Methods
   }
