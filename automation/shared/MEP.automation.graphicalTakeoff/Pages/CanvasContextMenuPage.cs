@@ -47,6 +47,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public bool IsContextMenuVisible() => ActionsHelper.IsElementVisible(_byCanvasContextMenu);
     public void WaitForVisibilityOfCanvasContextMenu() => WaitHelper.WaitUntilElementIsVisible(_byCanvasContextMenu);
 
-    #endregion
+    #endregion 
   }
 }

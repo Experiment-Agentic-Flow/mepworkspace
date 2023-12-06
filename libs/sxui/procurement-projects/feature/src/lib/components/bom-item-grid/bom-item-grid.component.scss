@@ -5,8 +5,8 @@
 }
 
 .bom-item-grid-container {
-  padding: 3px 16px 16px;
-  height: calc(100vh - 108px);
+  padding: 3px 16px 0px 16px;
+  height: calc(100vh - 178px);
 }
 
 .mep-spinner-background {
@@ -83,9 +83,6 @@
         font-weight: bold;
         color: $col_blue;
         cursor: pointer;
-        &:hover {
-          text-decoration: underline;
-        }
       }
     }
     #footer-text-icon {
@@ -96,7 +93,7 @@
 
   .footer-buttons-wrapper {
     width: 770px;
-    #bom-open-quote-page {
+    #bomOpenQuotePage {
       margin-right: 20px;
     }
   }

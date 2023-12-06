@@ -7,7 +7,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
   {
     private WebDriverManager _webDriverManager;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
-
+  
     public CanvasDrawingDropdownHelper(WebDriverManager WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
