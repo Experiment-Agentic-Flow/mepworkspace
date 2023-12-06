@@ -26,7 +26,9 @@
   {
     // The undeletion message when try to delete linked annotation via delete key shift delete keys and context menu
     "toasterMessage": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating"
+  },
+  {
+    // Download Measurement Summary
+    "toasterMessage": "The measurement summary has successfully been downloaded"
   }
 ]
-
-
