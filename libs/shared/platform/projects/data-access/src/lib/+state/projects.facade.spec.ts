@@ -47,7 +47,7 @@ describe('ProjectsFacade', () => {
         { provide: ProjectsService, useValue: projectsService },
       ],
     });
-    
+
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });
 

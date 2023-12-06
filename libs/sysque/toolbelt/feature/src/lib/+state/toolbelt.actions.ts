@@ -1,7 +1,12 @@
 import { createAction, props } from '@ngrx/store';
 import { ToolbeltActionsNames } from './toolbelt-actions-names';
-import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
-import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
+import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { CurateSearchVm } from '../models/curate-search-vm';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -10,14 +15,32 @@ export const InitializeToolbeltAccordionGroupsSuccess = createAction(
   props<{ accordionGroups: ToolGroup[] }>()
 );
 
-export const InitializeSystemDef = createAction(ToolbeltActionsNames.InitializeSystemDef());
+export const InitializeSystemInfo = createAction(ToolbeltActionsNames.InitializeSystemInfo());
 
-export const InitializeSystemDefSuccess = createAction(
-  ToolbeltActionsNames.InitializeSystemDefSuccess(),
-  props<{ systemDef: SystemDef[] }>()
+export const InitializeSystemInfoSuccess = createAction(
+  ToolbeltActionsNames.InitializeSystemInfoSuccess(),
+  props<{ systemInfo: SystemInfo[] }>()
 );
 
-export const InitializeHangerSpecifications = createAction(ToolbeltActionsNames.InitializeSystemDef());
+export const UpdateSystemInfo = createAction(
+  ToolbeltActionsNames.UpdateSystemInfo(),
+);
+
+export const UpdateSystemInfoSuccess = createAction(
+  ToolbeltActionsNames.UpdateSystemInfoSuccess(),
+  props<{ systemInfo: SystemInfo[] }>()
+);
+
+export const GetFolderPath = createAction(
+  ToolbeltActionsNames.GetFolder()
+);
+
+export const GetFolderPathSuccess = createAction(
+  ToolbeltActionsNames.GetFolderSuccess(),
+  props<{ folderPath: string, statusCode: ConfigurationLocationReturnCodes }>()
+);
+
+export const InitializeHangerSpecifications = createAction(ToolbeltActionsNames.InitializeSystemInfo());
 
 export const InitializeHangerSpecificationsSuccess = createAction(
   ToolbeltActionsNames.InitializeHangerSpecificationsSuccess(),
@@ -61,5 +84,59 @@ export const sendClosePopupAction = createAction(
 export const sendClosePopupActionSuccess = createAction(
   ToolbeltActionsNames.sendClosePopupActionSuccess(),
   props<{ response: string }>()
+);
+
+export const getCategoryListAction = createAction(
+  ToolbeltActionsNames.getCategoryListAction(),
+  props<{ systemName: string }>()
+);
+export const searchForCurateSearchAction = createAction(
+  ToolbeltActionsNames.searchForCurateSearchAction(),
+  props<{ query: CurateSearchVm, resetIndex: boolean }>()
+);
+
+export const getCategoryListActionSuccess = createAction(
+  ToolbeltActionsNames.getCategoryListActionSuccess(),
+  props<{ categoryList: TabDescription[] }>()
+);
+
+export const searchForCurateSearchActionSuccess = createAction(
+  ToolbeltActionsNames.searchForCurateSearchActionSuccess(),
+  props<{ response: ResultInformation[], lastCurateSearchQuery: CurateSearchVm, resetIndex: boolean }>()
+);
+
+export const getCurateSearchOptionsAction = createAction(
+  ToolbeltActionsNames.getCurateSearchOptionsAction()
+);
+
+export const getCurateSearchOptionsActionSuccess = createAction(
+  ToolbeltActionsNames.getCurateSearchOptionsActionSuccess(),
+  props<{ response: any }>()
+);
+
+
+export const getFittingsListAction = createAction(
+  ToolbeltActionsNames.getFittingsListAction(),
+  props<{ systemName: string, category: string }>()
+);
+export const UpdateRootPath = createAction(
+  ToolbeltActionsNames.UpdateRootPath(),
+);
+
+export const UpdateRootPathSuccess = createAction(
+  ToolbeltActionsNames.UpdateRootPathSuccess(),
+  props<{ updatedRootPath: string}>()
+);
+
+export const getFittingsListActionSuccess = createAction(
+  ToolbeltActionsNames.getFittingsListActionSuccess(),
+  props<{ fittingsList: Item[] }>()
+);
+
+export const InitializeRootPath = createAction(ToolbeltActionsNames.InitializeRootPath());
+
+export const InitializeRootPathSuccess = createAction(
+  ToolbeltActionsNames.InitializeRootPathSuccess(),
+  props<{ filePath: string }>()
 );
 

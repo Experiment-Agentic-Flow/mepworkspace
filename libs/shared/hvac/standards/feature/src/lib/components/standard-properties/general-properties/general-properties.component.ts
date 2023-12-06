@@ -27,7 +27,7 @@ import { featureScopeFactory } from '../../../transloco.scope';
     ]
 })
 export class GeneralPropertiesComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   standards: UiStandard[] = null;
   selectedStandardId: string = null;
 

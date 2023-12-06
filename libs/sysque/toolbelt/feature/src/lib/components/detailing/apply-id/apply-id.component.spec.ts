@@ -8,19 +8,36 @@ import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sys
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
+import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
+import { By } from '@angular/platform-browser';
+import { Store } from '@ngrx/store';
+import { ApplyIdState } from '../../../+state/apply-id-reducer';
+import { of } from 'rxjs';
+import { provideMockStore } from '@ngrx/store/testing';
+
+const initialState = {
+  validSelection: ApplyConduitIdReturnCodes.ValidSelection,
+  applyClickResponse: ApplyConduitIdReturnCodes.Success,
+};
 
 describe('ApplyIdComponent', () => {
   let component: ApplyIdComponent;
   let fixture: ComponentFixture<ApplyIdComponent>;
-
+  let store: Store<ApplyIdState>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyIdComponent],
-      imports: [SysQueSharedUiModule, FormsModule, DxButtonModule]
+      imports: [SysQueSharedUiModule, FormsModule, DxButtonModule],
+      providers: [
+        provideMockStore({
+          initialState,
+        }),
+      ],
     }).compileComponents();
   });
 
   beforeEach(() => {
+    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(ApplyIdComponent);
     component = fixture.componentInstance;
     component.data = new ApplyIdInfo();
@@ -48,13 +65,6 @@ describe('ApplyIdComponent', () => {
     component.validateApplyButton();
     expect(component.isApplyButtonDisabled).toBe(true);
   });
-
-  it('should log a message to the console when applyId is called', () => {
-    const consoleSpy = jest.spyOn(console, 'log');
-    component.applyId();
-    expect(consoleSpy).toHaveBeenCalledWith('applyConduitId');
-  });
-
   
   it('should emit the close event and set the visible property to false', () => {
     jest.spyOn(component.close, 'emit');
@@ -69,4 +79,103 @@ describe('ApplyIdComponent', () => {
     component.onUserInputChanged();
     expect(component.validateApplyButton).toHaveBeenCalled();
   });
+
+  it('should hide alert when Apply button is enabled', () => {
+    component.id = '123';
+    component.validateApplyButton();
+    expect(component.warningMessage).toEqual('');
+  });
+
+  it('should show alert when showAlert is called', () => {
+    const message = '<b>Hint</b>&nbsp Please enter a valid ID';
+    const alertType = 'Info';
+    component.showAlert(message, alertType);
+    expect(component.warningMessage).toEqual(message);
+    expect(component.alertType).toEqual(alertType);
+  });
+
+  it('should hide alert when hideAlert is called', () => {
+    component.hideAlert();
+    expect(component.warningMessage).toEqual('');
+  });
+
+  it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.ValidSelection', () => {
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyConduitIdReturnCodes.ValidSelection));
+    component.verifySelection();
+    expect(spy).toHaveBeenCalled();
+    expect(component.invalidSelection).toEqual(false);
+    expect(component.warningMessage).toEqual('');
+  });
+
+  it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.ValidSelection', () => {
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.ValidSelection));
+    component.verifySelection();
+    expect(spy).toHaveBeenCalled();
+    expect(component.invalidSelection).toEqual(false);
+    expect(component.warningMessage).toEqual('');
+  });
+
+  it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.NoSelection', () => {
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyConduitIdReturnCodes.NoSelection));
+    component.verifySelection();
+    expect(spy).toHaveBeenCalled();
+    expect(component.invalidSelection).toEqual(true);
+    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select something.');
+  });
+
+  it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoSelection', () => {
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.NoSelection));
+    component.verifySelection();
+    expect(spy).toHaveBeenCalled();
+    expect(component.invalidSelection).toEqual(true);
+    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select something.');
+  });
+
+  it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.NoConduitSelection', () => {
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyConduitIdReturnCodes.NoConduitSelection));
+    component.verifySelection();
+    expect(spy).toHaveBeenCalled();
+    expect(component.invalidSelection).toEqual(true);
+    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select conduit selection.');
+  });
+
+  it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection', () => {
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection));
+    component.verifySelection();
+    component.verifySelection();
+    expect(spy).toHaveBeenCalled();
+    expect(component.invalidSelection).toEqual(true);
+    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select equipment or device selection.');
+  });
+
+  it('should apply id vewy if it was called ', () => {
+    const spy = jest.spyOn(component.store, 'dispatch');
+    component.applyId();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle storage event correctly for ApplyConduitIdReturnCodes', () => {
+    const event = new StorageEvent('storage', {
+      key: 'applyIdResponse',
+      newValue: JSON.stringify(ApplyConduitIdReturnCodes.Success)
+    });
+    component.handleStorageEvent(event);
+    expect(component.warningMessage).toEqual('<b>Success</b>&nbsp Conduit ID successfully applied.');
+  });
+
+  it('should handle storage event correctly for ApplyEquipmentDeviceIdReturnCodes', () => {
+    const event = new StorageEvent('storage', {
+      key: 'applyIdResponse',
+      newValue: JSON.stringify(ApplyEquipmentDeviceIdReturnCodes.Success)
+    });
+    component.handleStorageEvent(event);
+    expect(component.warningMessage).toEqual('<b>Success</b>&nbsp Equipment/Device ID successfully applied.');
+  });
+
 });

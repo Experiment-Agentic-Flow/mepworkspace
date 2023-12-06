@@ -31,7 +31,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   ]
 })
 export class ShellComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
 
   customerAccountName: string;
   region: Region;

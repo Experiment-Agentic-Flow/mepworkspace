@@ -61,6 +61,22 @@ export class ContentListManagementEffects {
     )
   );
 
+  itemDeleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.itemDeleted),
+      switchMap((action) =>
+        this.contentListManagementService.deleteItem(action.listId, action.itemId).pipe(
+          map(() => {
+            return ContentListManagementActions.itemDeletedSuccess();
+          }),
+          catchError(() => {
+            return of(ContentListManagementActions.itemDeletedFailure());
+          })
+        )
+      )
+    )
+  );
+
   categoriesUpdated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.categoriesUpdated),
@@ -115,24 +131,6 @@ export class ContentListManagementEffects {
     )
   );
 
-  listSelected$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementActions.listSelected),
-      switchMap((action) =>
-        this.contentListManagementService.loadItems(action.selectedList.id).pipe(
-          map((items) => {
-            return ContentListManagementActions.itemsLoadedSuccess({
-              loadedItems: items,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.itemsLoadedFailure());
-          })
-        )
-      )
-    )
-  );
-
   listDeleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.listDeleted),
@@ -163,6 +161,25 @@ export class ContentListManagementEffects {
               return of(ContentListManagementActions.listMovedDuplicateNameFailure());
             }
             return of(ContentListManagementActions.listMovedFailure());
+          })
+        )
+      )
+    )
+  );
+
+  listRenamed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.listRenamed),
+      switchMap((action) =>
+        this.contentListManagementService.renameList(action.listId, action.newDescription).pipe(
+          map(() => {
+            return ContentListManagementActions.listRenamedSuccess({
+              listId: action.listId,
+              newDescription: action.newDescription,
+            });
+          }),
+          catchError(() => {
+            return of(ContentListManagementActions.listRenamedFailure());
           })
         )
       )

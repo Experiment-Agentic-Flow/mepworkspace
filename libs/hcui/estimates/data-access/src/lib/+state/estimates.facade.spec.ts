@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { DRAFT, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { DRAFT, Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -22,7 +22,7 @@ describe('HcuiEstimatesFacade', () => {
 
   beforeEach(() => {
     const initialState: HcuiEstimatesState = {
-      estimateList: [
+      loadedEstimates: [
         <HcuiEstimate>{
           id: 'estimateId',
           name: 'estname',
@@ -45,6 +45,7 @@ describe('HcuiEstimatesFacade', () => {
           contentLanguage: 'en',
         },
       ],
+      allEstimatesInfo: [],
       loaded: false,
       selectedId: null,
       selectedEstimateLoaded: false,
@@ -248,15 +249,35 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id', () => {
-    const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-    const estimateId = '112';
+  [
+    {
+      isNewProject: false,
+      projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+    },
+    { isNewProject: false, projectInfo: undefined },
+    { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' } },
+  ].forEach((data) => {
+    it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject and projectInfo', () => {
+      const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      const estimateIdToCopyFrom = '112';
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
 
-    subject.duplicateEstimate(estimateId);
+      subject.duplicateEstimate(estimateIdToCopyFrom, estimate, data.isNewProject, data.projectInfo);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        HcuiEstimateActions.duplicateEstimate({
+          estimateIdToCopyFrom: estimateIdToCopyFrom,
+          estimate: estimate,
+          isNewProject: data.isNewProject,
+          projectInfo: data.projectInfo,
+        })
+      );
+    });
   });
 
   it('should provide the duplicateEstimateInformation from state', () => {

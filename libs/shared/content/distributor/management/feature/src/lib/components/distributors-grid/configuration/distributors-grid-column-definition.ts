@@ -4,6 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { StateService } from '../../../application-services/state.service';
+import { DistributorActionsCellTemplateComponent } from '../templates/distributor-actions-cell-template.component';
 
 @Injectable()
 export class DistributorsGridColumnDefinition {
@@ -33,8 +34,7 @@ export class DistributorsGridColumnDefinition {
   get vendorCode(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'vendorCode',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.vendorCode'),
-      allowEditing: true
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.vendorCode')
     });
   }
 
@@ -55,6 +55,16 @@ export class DistributorsGridColumnDefinition {
         component: DistributorStatusCellTemplateComponent,
       },
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
+    });
+  }
+
+  get actions(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField:'actions',
+      customCellTemplate: {
+        templateName: 'actionsTemplate',
+        component: DistributorActionsCellTemplateComponent,
+      }
     });
   }
 }

@@ -11,7 +11,7 @@ import { Observable, Subject } from 'rxjs';
   providers: [CustomItemsTakeoffSearchFacade]
 })
 export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   @Input() gridStoreKey = 'custom-item-grid';
   @Input() isAutoFittingsEnabled = false;
 

@@ -2,18 +2,19 @@ import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   AddNewBomModel,
+  BomLineInterface,
   BomModel,
   CreateBomDefinitionRequest,
+  GetBomLinesRequest,
   JobContentsSource,
   UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
-import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
 import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { Actions, ofType } from '@ngrx/effects';
-import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
@@ -30,6 +31,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isLoadBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesSuccess));
   isLoadBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesFailure));
+  isLoadBomLinesBatchSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesBatchSuccess));
+  isLoadBomLinesBatchFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesBatchFailure));
   isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
   isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
   isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
@@ -40,6 +43,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isDeleteBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomFailure));
   isDeleteBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
   isDeleteBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
+  isLoadBomsFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomsFailure))
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -97,6 +101,10 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadBomLines({bomId, pageNumber, pageSize }));
   }
 
+  loadBomLinesBatch(request: GetBomLinesRequest) {
+    this.store.dispatch(SxuiProjectsActions.loadBomLinesBatch({ request }));
+  }
+
   updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
     this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operations }));
   }
@@ -123,5 +131,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   deleteBom(bomId: string) {
     this.store.dispatch(SxuiProjectsActions.deleteBom({ bomId: bomId }));
+  }
+
+  assignProject(bomId: string, projectId: string) {
+    this.store.dispatch(SxuiProjectsActions.assignProject(bomId, projectId));
   }
 }

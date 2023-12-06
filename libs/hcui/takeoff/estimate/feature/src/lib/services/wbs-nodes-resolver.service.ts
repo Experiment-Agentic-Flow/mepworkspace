@@ -68,13 +68,13 @@ export class WbsNodesResolverService  {
 
     const success$ = this.actions$.pipe(
       ofType(WbsActions.loadNodesSuccess),
-      switchMapTo(this.stateService.nodesLoaded$),
+      switchMap(() => this.stateService.nodesLoaded$),
       filter((nodesLoaded) => nodesLoaded)
     );
 
     const error$ = this.actions$.pipe(
       ofType(WbsActions.loadNodesError),
-      switchMap((error) => throwError(error))
+      switchMap((error) => throwError(() => error))
     );
 
     return merge(success$, error$).pipe(take(1));

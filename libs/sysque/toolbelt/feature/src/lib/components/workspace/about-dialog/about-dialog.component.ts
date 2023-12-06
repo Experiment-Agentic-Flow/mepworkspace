@@ -19,10 +19,11 @@ export class AboutDialogComponent {
   showCloseButton = false;
   userEmail: string = 'dummyuser@trimble.com';
   version: string = '1.1.1';
-  constructor(private messageHandler: DotNetRequestMessageService) {
+  constructor(public messageHandler: DotNetRequestMessageService) {
     this.getInitialData();
   }
   closeWindow() {
+    this.messageHandler.sendRequest('OnCloseWindow');
     this.visible = false;
     this.close.emit();
   }

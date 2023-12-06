@@ -62,7 +62,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   @Output() itemsLoaded = new EventEmitter<{ showLoader: boolean; isImageUploaded: boolean }>();
 
   @ViewChild('myFileInput') myFileInput: ElementRef;
-  private ngUnSubscribe = new Subject();
+  private ngUnSubscribe = new Subject<void>();
 
   @Input("assembly") set setAssembly(assembly: Assembly) {
     if (assembly) {

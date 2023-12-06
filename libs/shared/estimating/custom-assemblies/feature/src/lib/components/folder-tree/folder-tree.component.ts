@@ -1,31 +1,52 @@
-import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import {
-  createToolbarItem,
-  defaultAddToolbarItem,
-  defaultDeleteToolbarItem,
-  defaultEditToolbarItem,
-  MEPToolbarItem,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
-import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
+import { AfterViewInit, Component, Inject, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { combineLatest, Subject } from 'rxjs';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { TranslocoModule, TranslocoService, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
+
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { combineLatest, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
+import { DxPopupComponent, DxTemplateModule, DxTreeListComponent, DxTreeListModule } from 'devextreme-angular';
+
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import {  createToolbarItem,  defaultAddToolbarItem,  defaultDeleteToolbarItem,
+  defaultEditToolbarItem,  MEPToolbarItem,  SharedUserInterfaceMepToolbarModule,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+
+import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
+import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 
 export const ROOT_FOLDER = 'root';
 @Component({
+  standalone: true,
+  imports: [
+    TranslocoModule,
+    CommonModule,
+    DxTreeListModule,
+    ManageFolderComponent,
+    DxTemplateModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepSpinnerModule,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ],
   selector: 'mep-folder-tree',
   templateUrl: './folder-tree.component.html',
   styleUrls: ['./folder-tree.component.scss'],
+
 })
 export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
-  @ViewChild('treeList', { static: false }) treeList: DxTreeListComponent;
-  @ViewChild(DxPopupComponent, { static: false }) manageFolderPopUp: DxPopupComponent;
+  @ViewChild('treeList', { static: true }) treeList: DxTreeListComponent;
+  @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
   @ViewChild('searchPanel', { static: true }) searchPanel: TemplateRef<any>;
   @ViewChild('drag', { static: true }) drag: DxoAppointmentDraggingComponent;
   @Input() dragAndDropGroup = 'none';
@@ -43,12 +64,15 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedAssemblyId: string;
   private draggedFolderId: string;
   folders: AssemblyFolder[];
+  translationScope: ProviderScope;
 
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
-    private mepDialog: MepDialogService
+    private mepDialog: MepDialogService,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
   ) {
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
     this.onAdd = this.onAdd.bind(this);
     this.onDragChange = this.onDragChange.bind(this);
     this.onDragEnd = this.onDragEnd.bind(this);
@@ -56,7 +80,10 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit() {
     this.isSpinnerVisible = true;
-    this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
+    this.translocoService.selectTranslate('assembliesFoldersTree.noData', {}, this.translationScope).pipe(take(1))
+    .subscribe((payload) => {
+      this.noDataText = payload;
+    });
 
     combineLatest([this.assembliesFacade.selectedRootFolderId$, this.assembliesFacade.folders$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -172,10 +199,10 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         id: 'deleteFolderButton',
         disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
         tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
-          map((folder) =>
+          switchMap((folder) =>
             folder
-              ? this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip')
+              ? this.translocoService.selectTranslate('assembliesFoldersTree.deleteButtonTooltip', {}, this.translationScope)
+              : this.translocoService.selectTranslate('assembliesFoldersTree.deleteButtonDisabledTooltip', {}, this.translationScope)
           )
         ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -187,10 +214,10 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         id: 'editFolderButton',
         disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
         tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
-          map((folder) =>
+          switchMap((folder) =>
             folder
-              ? this.translocoService.translate('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip')
-              : this.translocoService.translate('assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip')
+              ? this.translocoService.selectTranslate('assembliesFoldersTree.editAssembliesFolderTooltip', {}, this.translationScope)
+              : this.translocoService.selectTranslate('assembliesFoldersTree.selectAssembliesFolderToEditTooltip', {}, this.translationScope)
           )
         ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -200,7 +227,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       createToolbarItem({
         ...defaultAddToolbarItem,
         id: 'addFolderButton',
-        tooltipText: this.translocoService.translate('assemblies.assembliesFoldersTree.addAssembliesFolder'),
+        tooltipText$:  this.translocoService.selectTranslate('assembliesFoldersTree.addAssembliesFolder', {}, this.translationScope),
         itemClicked: (action: MEPToolbarItem) => {
           this.isManageFolderPopUpVisible = true;
         },

@@ -10,7 +10,7 @@ namespace MEP.automation.pricing.Helper
 {
   public class PricingHelper
   {
-    private static List<PricingFields> _pricingDataAll;  
+    private static List<PricingFields> _pricingDataAll;
     private PickSuppliersPage _pickSuppliersPage;
     private PricingFields _pricingFields;
     private PricingResultsPage _pricingResultsPage;
@@ -23,7 +23,7 @@ namespace MEP.automation.pricing.Helper
       _pickSuppliersPage = pickSuppliersPage;
       _pricingResultsPage = pricingResultsPage;
       _spinner = spinner;
-      _waitHelper = waitHelper;      
+      _waitHelper = waitHelper;
       _pricingDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
       _pricingFields = _pricingDataAll[0];
     }
@@ -43,6 +43,7 @@ namespace MEP.automation.pricing.Helper
     public void ApplyPriceSelections()
     {
       _pricingResultsPage.ClickApplySelectionsButton();
+      _waitHelper.WaitUntilElementIsClickable(_pricingResultsPage._byAddItemsButton);
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();

@@ -769,14 +769,20 @@ describe('HvacStandardsEffects', () => {
       },
     ];
     const projectStandard2: UiStandard = { name: projectStandards[0].name + ' 1', id: projectStandards[0].id, pressureClasses: [] };
+    const projectStandardsImported: ProjectStandardResponse[] = [{ id: "Dumy Standard 1", name: "Dumy Standard 1" }, { id: "Dumy Standard 2", name: "Dumy Standard 2" }];
+    const projectStandardImported: ProjectStandardResponse = { id: "dummy standard id", name: "dummy standard id" };
+
+    const standardsImported: UiStandard[] = [{ id: "Dumy Standard 1", name: "Dumy Standard 1", projectId: projectId, pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }], }, { id: "Dumy Standard 2", name: "Dumy Standard 2", projectId: projectId, pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }] }];
+    const standardImported: UiStandard = { id: "dummy standard id", name: "dummy standard id", projectId: projectId, pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }], };
 
     [
       {
         shopId: shopId,
         projectId: projectId,
         shopStandardsToImport: shopStandardsRequests,
-        shopStandardsImported: ["Dumy Standard 1", "Dumy Standard 2"],
+        shopStandardsImported: projectStandardsImported,
         projectStandards: projectStandards,
+        successfullyImported: standardsImported,
         errorCalled: 0,
         warnningCalled: 0,
         successCalled: 1,
@@ -785,8 +791,9 @@ describe('HvacStandardsEffects', () => {
         shopId: shopId,
         projectId: projectId,
         shopStandardsToImport: shopStandardsRequests,
-        shopStandardsImported: ["Dumy Standard 1", "Dumy Standard 2"],
+        shopStandardsImported: projectStandardsImported,
         projectStandards: [...projectStandards, projectStandard2],
+        successfullyImported: standardsImported,
         errorCalled: 0,
         warnningCalled: 0,
         successCalled: 1
@@ -795,8 +802,9 @@ describe('HvacStandardsEffects', () => {
         shopId: shopId,
         projectId: projectId,
         shopStandardsToImport: shopStandardsRequests,
-        shopStandardsImported: ["dummy standard id", null],
+        shopStandardsImported: [projectStandardImported, null],
         projectStandards: projectStandards,
+        successfullyImported: [standardImported],
         errorCalled: 0,
         warnningCalled: 1,
         successCalled: 0,
@@ -810,6 +818,7 @@ describe('HvacStandardsEffects', () => {
       const toastSuccessSpy = spyOn(toastServiceStub, 'success');
       const toastErrorSpy = spyOn(toastServiceStub, 'error');
       const toastWarningSpy = spyOn(toastServiceStub, 'warning');
+      const guidSpy = spyOn(Guid, 'create').and.returnValue(Guid.createEmpty());
       const serviceSpyImportStandards = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of(testCase.shopStandardsImported));
       const facade = TestBed.inject(HvacStandardsFacade);
       facade.standards$ = of(testCase.projectStandards);
@@ -818,10 +827,8 @@ describe('HvacStandardsEffects', () => {
 
       expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.loadStandards({
-            payload: {
-              projectId, shopId: testCase.shopId
-            }
+          a: hvacStandardsActions.importShopStandardsSuccess({
+            standards: testCase.successfullyImported
           })
         })
       );
