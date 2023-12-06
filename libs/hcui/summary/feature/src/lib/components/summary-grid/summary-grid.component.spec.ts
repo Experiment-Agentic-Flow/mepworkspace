@@ -1677,7 +1677,7 @@ describe('SummaryGridComponent', () => {
     it('should disable get prices button if no row selected from the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(emit).toEqual(true);
     });
@@ -1714,7 +1714,7 @@ describe('SummaryGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
     });
@@ -2017,7 +2017,7 @@ describe('SummaryGridComponent', () => {
     it('should disable send for quote button if no row selected from the grid', () => {
       let emit: boolean;
       sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(emit).toEqual(true);
     });
@@ -2226,7 +2226,7 @@ describe('SummaryGridComponent', () => {
     it('should not disable send to procurement button if no rows are selected in the grid', () => {
       let emit: boolean;
       sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(emit).toEqual(false);
     });
