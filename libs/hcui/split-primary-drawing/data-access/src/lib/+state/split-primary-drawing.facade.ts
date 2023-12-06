@@ -1,33 +1,42 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import * as primaryDrawingActions from './split-primary-drawing.actions';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Actions, ofType } from '@ngrx/effects';
+import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcasted.actions';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SplitPrimaryDrawingFacade {
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
-  getSelectedLineItemToBeLinked$ = this.store.select(primaryDrawingQuery.getSelectedLineItemToBeLinked);
+  selectedLineItemToBeLinked$ = this.actions$.pipe(
+    ofType(SplitPrimaryDrawingBroadcastedActions.broadcastedShowSnackbarToLinkAnnotation)
+  );
+  linkLineItemAnnotationCompleted$ = this.actions$.pipe(
+    ofType(SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted)
+  );
 
-  constructor(private store: Store<PrimaryDrawingPartialState>) {}
+  constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {}
 
   splitPrimaryDrawing() {
-    this.store.dispatch(primaryDrawingActions.splitPrimaryDrawing());
+    this.store.dispatch(SplitPrimaryDrawingActions.splitPrimaryDrawing());
   }
 
   combinePrimaryDrawing() {
-    this.store.dispatch(primaryDrawingActions.combinePrimaryDrawing());
+    this.store.dispatch(SplitPrimaryDrawingActions.combinePrimaryDrawing());
   }
 
   setIsPrimaryDrawingDetached() {
-    this.store.dispatch(primaryDrawingActions.setIsPrimaryDrawingDetached());
+    this.store.dispatch(SplitPrimaryDrawingActions.setIsPrimaryDrawingDetached());
   }
 
-  showSnackbarForLinkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
-    this.store.dispatch(primaryDrawingActions.showSnackbarToLinkAnnotation({ selectedLineItemId, itemDescription, lineItemType }));
+  showSnackbarForLinkAnnotation(selectedLineItemId: string, itemDescription: string, takeoffTool: CanvasCommand) {
+    this.store.dispatch(
+      SplitPrimaryDrawingActions.showSnackbarToLinkAnnotation({ selectedLineItemId, itemDescription, takeoffTool })
+    );
   }
 
   linkLineItemAnnotation(linkItem: {
@@ -38,6 +47,6 @@ export class SplitPrimaryDrawingFacade {
     length: number;
     itemDescription: string;
   }) {
-    this.store.dispatch(primaryDrawingActions.linkLineItemAnnotation({ linkItem }));
+    this.store.dispatch(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   }
 }
